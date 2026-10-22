@@ -1,0 +1,159 @@
+/*
+ * Save / info / confirm dialogs.
+ *
+ * These are Material dialogs living inside an Ionic app, so nothing here
+ * inherits the Ionic palette on its own: the surface stayed white in dark mode
+ * and the type was Trebuchet at 12.5px while the rest of the app is Plus Jakarta
+ * Sans. Everything below is expressed in the same tokens as the pages, so the
+ * dialog follows light and dark with them. The Material surface itself sits
+ * outside this component's styles and is themed in global.scss.
+ */
+
+:host {
+  display: block;
+  color: var(--ion-text-color);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.dialog_cross_close_icon {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  border-radius: 50%;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--ion-color-medium);
+  background: transparent;
+}
+
+.dialog_cross_close_icon:hover {
+  background: var(--app-muted-bg);
+  color: var(--ion-text-color);
+}
+
+h2 {
+  margin: 0 0 6px;
+  padding: 20px 52px 0 22px;
+  background: transparent;
+  color: var(--ion-text-color) !important;
+  font-size: 17px !important;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-align: left;
+}
+
+.dialog_info_confirm,
+.dialog_search_data_content,
+.dialog_wait {
+  margin: 0;
+  padding: 4px 22px 4px !important;
+  font-family: inherit;
+  font-size: 14px !important;
+  line-height: 1.5;
+  color: var(--ion-color-medium);
+  max-width: 750px;
+}
+
+/* No display rule here on purpose: the template toggles these blocks with an
+   inline [style.display], and an !important display would override it and show
+   the wait block alongside the info block. Only the inner layout is styled. */
+.dialog_wait > div:first-child {
+  width: auto !important;   /* the template hard-codes 15% / 80%, which leaves
+                               the spinner and its text badly split on a phone */
+  margin-right: 12px;
+}
+
+.dialog_wait > div:last-child {
+  width: auto !important;
+  float: none !important;
+  overflow: hidden;         /* sits beside the floated spinner */
+}
+
+.dialog_wait::after {
+  content: '';
+  display: block;
+  clear: both;
+}
+
+.dialog_custom_content {
+  max-height: 200px;
+  padding: 4px 22px !important;
+  font-size: 14px;
+  color: var(--ion-color-medium);
+}
+
+/* Actions right-aligned, primary filled — the same shape as the page save bar */
+.dialog_actions {
+  display: flex !important;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0;
+  padding: 14px 18px 18px !important;
+  min-height: 0;
+}
+
+.dialog_actions button {
+  min-width: 84px;
+  height: 40px;
+  padding: 0 18px;
+  margin: 0;
+  border: none;
+  border-radius: 12px;
+  background-color: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast, #fff);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dialog_actions button:hover,
+.dialog_actions button:focus {
+  background-color: var(--ion-color-primary-shade, #1b45c0) !important;
+  border: none !important;
+}
+
+.dialog_actions button:active {
+  transform: translateY(1px);
+}
+
+.dialog-checkbox:disabled:checked {
+  height: 17px !important;
+  width: 17px !important;
+  text-align: center;
+}
+
+.dialog_search_data_content {
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 350px;
+  max-height: 650px;
+  font-size: 12px;
+  overflow-y: hidden;
+  overflow-x: auto;
+}
+
+div.dataTables_scrollHead {
+  border-top: 1px solid var(--app-border) !important;
+}
+
+#tblSearchData {
+  font-size: 12px !important;
+  color: var(--ion-text-color);
+}
+
+.modal-dialog-debug {
+  padding-top: 3px;
+  color: var(--ion-color-primary);
+  background-color: var(--app-muted-bg);
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 12px;
+  font-weight: bold;
+}

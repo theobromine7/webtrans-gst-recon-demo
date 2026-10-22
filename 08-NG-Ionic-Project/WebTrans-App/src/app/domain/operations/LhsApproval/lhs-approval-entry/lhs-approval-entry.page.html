@@ -1,0 +1,178 @@
+<!-- One screen, three modes: new entry, read-only request, and an approver's pending request. -->
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/domain/lhs-approval-list"></ion-back-button>
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>{{ title }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="refreshData($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="loading" *ngIf="loading"><ion-spinner name="crescent"></ion-spinner></div>
+
+  <div class="cn-entry-container" *ngIf="!loading && entity">
+
+    <div class="form-section form-section--entry-header">
+    <app-entry-header-card
+      [statusLabel]="statusLabel" [statusColorKey]="statusColor(statusLabel)"
+      dateLabel="Request Date" [dateValue]="approvalRecord?.RequestedAt || entity.lhsHead?.CreatedDate"
+      numberLabel="LHS No" [numberValue]="approvalRecord?.LhsNo || entity.lhsHead?.LhsNo">
+    </app-entry-header-card>
+  </div>
+
+    <!-- Who raised it: only meaningful once the record exists, and only an approver acts on it. -->
+    <ion-note class="requester-note" color="medium" *ngIf="approvalRecord?.RequestedByUser">
+      <span *ngIf="approvalRecord.RequestNo">Request {{ approvalRecord.RequestNo }} · </span>Raised by {{ approvalRecord.RequestedByUser }}
+      <span *ngIf="approvalRecord.RequestedByBranch">({{ approvalRecord.RequestedByBranch }})</span>
+      on {{ approvalRecord.RequestedAt | appDateTime }}
+    </ion-note>
+
+    <!-- Who signed it off. A direct save has no human approver, so it reads as system approved. -->
+    <ion-note class="requester-note approved-note" color="success" *ngIf="approvedByLabel">
+      {{ approvedByLabel }}
+      <span *ngIf="approvalRecord?.DecisionAt"> on {{ approvalRecord.DecisionAt | appDateTime }}</span>
+    </ion-note>
+
+    <ion-note class="requester-note" color="danger" *ngIf="approvalRecord?.ApprovalStatus === 'REJECTED' && approvalRecord?.RejectionReason">
+      Rejected by {{ approvalRecord.DecidedByUser || 'approver' }}: {{ approvalRecord.RejectionReason }}
+    </ion-note>
+
+    <div class="form-section">
+      <div class="section-title"><ion-icon name="document-text-outline"></ion-icon> LHS details</div>
+
+      <label class="account-toggle" *ngIf="!isReadOnly || payOnAccountOnly">
+        <ion-checkbox [(ngModel)]="payOnAccountOnly" [disabled]="isReadOnly"></ion-checkbox>
+        <span>
+          <strong>Pay on account only</strong>
+          <small>Only the vehicle is required. Always goes for approval; no LHS is created.</small>
+        </span>
+      </label>
+
+      <div class="form-group">
+        <app-lookup-field
+          label="GC No" [required]="true" [value]="gcNo" [search]="searchGc"
+          [disabled]="isReadOnly" [clearable]="!isReadOnly"
+          (selected)="selectGc($event)" (cleared)="gcNo = ''"></app-lookup-field>
+      </div>
+
+      <div class="form-group">
+        <app-lookup-field
+          label="Vehicle No" [required]="true"
+          [value]="entity.lhsHead.VehicleRtoNo.Text" [currentCode]="entity.lhsHead.VehicleRtoNo.Code"
+          [search]="searchVehicle" [disabled]="isReadOnly" [clearable]="!isReadOnly"
+          (selected)="selectVehicle($event)"
+          (cleared)="entity.lhsHead.VehicleRtoNo = { Code: '-1', Text: '' }"></app-lookup-field>
+      </div>
+
+      <!-- To City / Billing Party / Consignor come from the LR, so they are shown, not entered. -->
+      <div class="readonly-grid">
+        <div class="readonly-cell">
+          <span class="readonly-label">To City</span>
+          <span class="readonly-value">{{ toCity || '—' }}</span>
+        </div>
+        <div class="readonly-cell">
+          <span class="readonly-label">Billing Party</span>
+          <span class="readonly-value">{{ billingParty || '—' }}</span>
+        </div>
+        <div class="readonly-cell">
+          <span class="readonly-label">Consignor</span>
+          <span class="readonly-value">{{ consignor || '—' }}</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <ion-input
+          class="app-input" label="Mobile No *" labelPlacement="floating" type="tel"
+          inputmode="numeric" maxlength="10" placeholder="10 digit mobile number"
+          [disabled]="isReadOnly" [(ngModel)]="entity.lhsHead.DriverCellNo"></ion-input>
+      </div>
+
+      <div class="form-group">
+        <app-lookup-field
+          label="Driver Name" [value]="entity.lhsHead.DriverName" [search]="searchDriver"
+          [disabled]="isReadOnly" [clearable]="!isReadOnly"
+          (selected)="selectDriver($event)" (cleared)="entity.lhsHead.DriverName = ''"></app-lookup-field>
+      </div>
+
+      <!-- ------------------------------------------------------------------ charges -->
+      <section class="charges-panel">
+        <div class="section-title charges-title">
+          <span><ion-icon name="calculator-outline"></ion-icon> Charges</span>
+          <ion-button
+            class="secondary-action" size="small" fill="outline" color="medium"
+            *ngIf="!isReadOnly" (click)="applyContract()">Apply Contract</ion-button>
+        </div>
+
+        <div class="charge-row charge-head" [class.no-contract]="!showContractColumn">
+          <span>Charge</span>
+          <span *ngIf="showContractColumn">Contract</span>
+          <span>Amount</span>
+        </div>
+
+        <!-- Freight is rated off the LR, not the purchase contract, so it sits on its own. -->
+        <div
+          class="charge-row" *ngIf="freightCharge"
+          [class.no-contract]="!showContractColumn">
+          <span>{{ freightCharge.ChargeHead?.Text || freightCharge.ChargeCode }}</span>
+          <span class="money" *ngIf="showContractColumn">{{ contractAmountOf(freightCharge) | number:'1.2-2' }}</span>
+          <ion-input
+            class="amount-input" type="number" inputmode="decimal"
+            [disabled]="!canEditAmounts" [(ngModel)]="freightCharge.Amount"
+            (ionInput)="recalculate()"></ion-input>
+        </div>
+
+        <!-- Everything below here is rated by the purchase contract and drives the approval check. -->
+        <div class="charge-divider"><span>Advance</span></div>
+
+        <div
+          class="charge-row" *ngFor="let charge of advanceCharges"
+          [class.no-contract]="!showContractColumn"
+          [class.over-contract]="isOverContract(charge)">
+          <span>{{ charge.ChargeHead?.Text || charge.ChargeCode }}</span>
+          <span class="money" *ngIf="showContractColumn">{{ contractAmountOf(charge) | number:'1.2-2' }}</span>
+          <ion-input
+            class="amount-input" type="number" inputmode="decimal"
+            [disabled]="!canEditAmounts" [(ngModel)]="charge.Amount"
+            (ionInput)="recalculate()"></ion-input>
+        </div>
+
+        <div class="totals">
+          <span *ngIf="showContractColumn">Contract <strong>{{ contractAmount | number:'1.2-2' }}</strong></span>
+          <span>Advance <strong>{{ requestedAmount | number:'1.2-2' }}</strong></span>
+        </div>
+
+        <ion-note color="warning" *ngIf="exceedsContract && mode === 'new'">
+          Advance charges exceed the applied contract. Saving will send this LHS for approval instead of creating it.
+        </ion-note>
+      </section>
+
+      <!-- ------------------------------------------------------------------ balance -->
+      <div class="balance-strip">
+        <span>Balance</span>
+        <strong>{{ balanceAmount | number:'1.2-2' }}</strong>
+      </div>
+
+      <!-- ------------------------------------------------------------------ reject reason -->
+      <ion-textarea
+        class="app-input" *ngIf="mode === 'approve'"
+        label="Rejection reason" labelPlacement="floating" fill="outline"
+        placeholder="Required when rejecting" [(ngModel)]="rejectionReason"></ion-textarea>
+    </div>
+  </div>
+</ion-content>
+
+<app-entry-action-bar *ngIf="!loading && entity"
+  [showCancel]="mode !== 'approve'" [cancelLabel]="mode === 'view' ? 'Back to list' : 'View list'" cancelRoute="/domain/lhs-approval-list"
+  [showSave]="mode !== 'view'" [busy]="saving"
+  [saveLabel]="mode === 'approve' ? 'Approve' : (exceedsContract ? 'Submit for Approval' : 'Save')"
+  [saveIcon]="mode === 'approve' || exceedsContract ? 'checkmark-circle-outline' : 'save-outline'"
+  [saveColor]="mode === 'approve' ? 'success' : 'primary'"
+  (save)="mode === 'approve' ? approve() : submit()">
+  <ion-button extraAction *ngIf="mode === 'approve'" color="danger" fill="outline" [disabled]="saving" (click)="reject()">Reject</ion-button>
+</app-entry-action-bar>

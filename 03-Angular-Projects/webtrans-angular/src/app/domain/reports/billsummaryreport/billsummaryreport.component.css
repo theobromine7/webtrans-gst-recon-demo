@@ -1,0 +1,24 @@
+.label-party {
+	display: inline-block;
+	width: 100%;
+}
+
+/* big box that lists every selected party */
+.div-party-list {
+	height: 76px;
+	padding: 5px;
+	border: 1px solid lightgrey;
+	border-radius: 4px;
+	overflow-y: auto;
+	overflow-x: hidden;
+}
+
+.label-as-party-item {
+	display: inline-block;
+	max-width: 98%;
+	padding: 3px 6px;
+	margin: 2px;
+	background-color: #e6e6e6;
+	border-radius: 3px;
+	font-size: 11px;
+}

@@ -1,0 +1,113 @@
+<div *ngIf="lPageDataLoaded | async">
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">Route Utility Master</div>
+				</div>
+				<div class="page-title white mb-2">
+				</div>
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+
+					<!-- <button type="button" id="savebtn" class="btn btn-primary btn-icon-text btn-fw"
+                    (click)="onSubmitLocationForm($event)"><i
+                        class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button> -->
+				</div>
+				<div class="page-header flex-wrap mb-3">
+					<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+						<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+							<button type="button" class="btn btn-outline-primary btn-icon-text btn-fw"
+								(click)="onClickBackToViewList($event)">
+								View List </button>
+
+							<button id="btnaddnew" type="button" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="onClickGoToRouteUtilityEntry('-1')"><i
+									class="mdi mdi-plus action-btn-icon-prepend"></i>
+								Add New</button>
+
+							<button id="btnsave" type="button" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="SaveEntity($event)">
+								<i class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- first row starts here -->
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body">
+						<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+							<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode_head === 'Error',
+														'warning-message-data': sUxMsgMode_head === 'Warning', 
+													  'info-message-data': sUxMsgMode_head === 'Info'}" data-xtype={{sUxMsgMode_head}}>
+								<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_head === 'Error',
+															'fa-exclamation-circle': sUxMsgMode_head === 'Warning',
+															'fa-info-circle': sUxMsgMode_head === 'Info'}" aria-hidden="true"></i>
+								{{ sUxMsgHead }}
+							</div>
+						</div>
+						<div class="form-wrapper mt-3 mb-3">
+							<div class="row">
+								<div class="col-md-3">
+									<div class="form-group">
+										<label id="party" for="Party" #Party class="combo-dialog-label form-label">Party Name
+											<span class="star">*</span>
+										</label>
+										<input type="text" class="form-control form-control-sm" class="form-control inputs"
+											name="Party" id="Party" [(ngModel)]="P_party.Text"
+											data-xcombo="SelectPartyForRoute" />
+									</div>
+								</div>
+								<div class="col-md-3">
+									<div class="form-group">
+										<label id="route" for="Route" #Route class="combo-dialog-label form-label">Route
+											<span class="star">*</span>
+										</label>
+										<input type="text" class="form-control form-control-sm" class="form-control inputs"
+											name="Route" id="Route" [(ngModel)]="oDataEntity.partyMaster.LocalRoute.Text"
+											data-xcombo="SelecLocalRouteParty" />
+									</div>
+								</div>
+
+
+							</div>
+
+							<div class="row mt-3">
+								<div class="col-12">
+									<div class="d-flex justify-content-end gap-2">
+
+
+										<!-- <button type="button" id="btnsave" class="btn btn-primary btn-icon-text btn-fw"
+                    (click)="SaveEntity($event)">
+                    <i class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button> -->
+									</div>
+								</div>
+							</div>
+
+
+
+						</div> <!-- end of .form-wrapper -->
+
+					</div> <!-- end of .card-body -->
+				</div> <!-- end of .card -->
+			</div> <!-- end of .col-xl-12 -->
+		</div> <!-- end of .row -->
+	</div>
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+			<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+            <div class="d-flex text-muted">
+              <a href="#" class="ps-4">About</a>
+              <a href="#" class="ps-4">Help</a>
+              <a href="#" class="ps-4">Support</a>
+            </div>
+          </span> -->
+		</div>
+	</footer>
+</div>

@@ -1,0 +1,48 @@
+/* .dashboard-container {
+    background-image: url('../../../assets/undraw_global-team_8jok.png');
+    background-size: contain;  
+    background-repeat: no-repeat;
+    background-position: center center;
+ 
+  
+  }
+   */
+   .layout-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+  
+  .topbar {
+    height: 0px;
+  }
+  
+  .main-content {
+    display: flex;
+    flex: 1;
+    height: calc(100vh - 40px);
+    overflow: hidden;
+  }
+  
+  .sidebar {
+    width: 40px;
+    transition: width 0.3s ease;
+    overflow: hidden;
+    background-color: #ffffff; 
+  }
+  
+  .sidebar:hover {
+    width: 250px;
+  }
+  
+  .dashboard {
+    flex: 1;
+    padding: 16px;
+    height: 100%;
+    overflow: auto;
+    box-sizing: border-box;
+    white-space: nowrap;
+    margin-top:50px;
+  }
+  
+  

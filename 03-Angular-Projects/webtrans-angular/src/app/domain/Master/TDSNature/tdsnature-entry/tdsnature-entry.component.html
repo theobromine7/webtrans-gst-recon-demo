@@ -1,0 +1,122 @@
+<div *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">Add New TDS Nature</div>
+					<!-- <nav aria-label="breadcrumb">
+					<ol class="breadcrumb">
+						<li class="breadcrumb-item active">Dashboard</li>
+						<li class="breadcrumb-item active" aria-current="page">Add New TDS Nature</li>
+					</ol>
+				</nav> -->
+				</div>
+				<div class="page-header flex-wrap mb-3">
+					<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+						<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+							<button type="button" class="btn btn-outline-primary btn-icon-text btn-fw"
+								(click)="onClickBackToTDSNatureViewList($event)">
+								View List </button>
+							<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="GoToTDSNatureEntry($event,'-1')">
+								<i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New</button>
+
+							<button id="btnsave" type="button" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="SaveTDSNatureEntity($event)">
+								<i class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body">
+
+						<!--Validation Message Variable Start-->
+						<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+							<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode_head === 'Error',
+														'warning-message-data': sUxMsgMode_head === 'Warning', 
+													  'info-message-data': sUxMsgMode_head === 'Info'}" data-xtype={{sUxMsgMode_head}}>
+								<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_head === 'Error',
+															'fa-exclamation-circle': sUxMsgMode_head === 'Warning',
+															'fa-info-circle': sUxMsgMode_head === 'Info'}" aria-hidden="true"></i>
+								{{ sUxMsgHead }}
+							</div>
+						</div>
+						<!-- 4 Static Fields Start-->
+						<div class="row">
+							<div class="form-group col-md-3">
+								<label id="lblTDSNature" for="TdsNature" #TdsNature class="combo-dialog-label form-label">TDS
+									Nature
+								</label>
+								<input class="form-control inputs" id="TdsNature" name="TdsNature" type="text"
+									[(ngModel)]="oTDSNatureDataEntity.tdsNatureDataModel.TDSNature">
+							</div>
+
+							<div class="form-group col-md-3">
+								<label for="Ledger" id="lblCategory" #Ledger class="combo-dialog-label form-label">Ledger <span
+										class="star">*</span></label>
+								<input class="form-control inputs" id="Ledger" name="Ledger" type="text"
+									[(ngModel)]="oTDSNatureDataEntity.tdsNatureDataModel.Ledger.Text"
+									data-xcombo="SelectLedgerForParty_Master">
+							</div>
+
+							<div class="form-group col-md-3">
+								<label for="lblAssignee" id="txtStatus" #txtStatus>Status<span class="star">*</span>
+								</label>
+
+								<select [(ngModel)]="oTDSNatureDataEntity.tdsNatureDataModel.Status.Code"
+									(ngModelChange)="onApplistDropchange($event)" class="form-select inputs" id="txtStatus"
+									name="txtStatus">
+									<option *ngFor="let oOption of oAppDataLists.OBJECT_STATUS" [value]="oOption.Code">
+										{{ oOption.Text }}
+									</option>
+								</select>
+							</div>
+
+							<!-- <div class="form-group col-md-3">
+									<label for="Ledger" id="lblLedger" #Ledger
+										class="combo-dialog-label form-label">Ledger <span class="star">*</span></label>
+									<input class="form-control inputs" id="Ledger" name="Ledger" type="text"
+										[(ngModel)]="oTDSNatureDataEntity.tdsNatureDataModel.Ledger.Text"
+										data-xcombo="SelectLedgerForTDSNature">
+								</div> -->
+
+						</div>
+						<!-- 4 Static Fields End-->
+
+							<!-- <div class="d-flex justify-content-end flex-wrap mt-3 btn-wrapper">
+								<button type="button" class="btn btn-outline-primary btn-icon-text btn-fw"
+									(click)="onClickBackToTDSNatureViewList($event)">Close Page</button>
+	
+								<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+									(click)="SaveTDSNatureEntity($event)"><i
+										class="mdi mdi-content-save action-btn-icon-prepend"></i>
+									Save</button>
+							</div> -->
+							<!-- <button type="button" class="btn btn-primary btn-icon-text btn-fw"
+							(click)="SaveTDSNatureEntity($event)"><i class="mdi mdi-content-save action-btn-icon-prepend"></i>
+							Save</button> -->
+						
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+			<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+						<div class="d-flex text-muted">
+							<a href="#" class="ps-4">About</a>
+							<a href="#" class="ps-4">Help</a>
+							<a href="#" class="ps-4">Support</a>
+						</div>
+					</span> -->
+		</div>
+	</footer>
+</div>

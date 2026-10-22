@@ -1,0 +1,75 @@
+<input #dialogId value="{{data.DlgData.id}}" style="display: none;">
+<span [style.display]="((lCrossIcon || (nSearchDataStage > -1)) ? 'block' : 'none')" #dialog_cross_close_icon
+    class='dialog_cross_close_icon'
+    (click)='closeDialog(dialogId.value,"CrossClose")'>
+    &#215;
+</span>
+<h2 [style.display]="(lTitle ? 'block' : 'none')" mat-dialog-title>{{data.DlgData.title}}</h2>
+<div [style.display]="(lWait ? 'block' : 'none')" mat-dialog-content #dialog_wait class='dialog_wait'>
+	 <div style='width: 15%; float: left;'>
+		<img src="assets/images/icons/truck-loader.gif" style="width: 35px; height: 35px;">
+	 </div>
+	 <div style='width: 80%; float: right;'>
+		{{data.DlgData.message}}
+	 </div>
+</div>
+<div [style.display]="lInfoConfirm===true ? 'block' : 'none'" mat-dialog-content #dialog_info_confirm class='dialog_info_confirm'>
+    {{data.DlgData.message}}
+</div>
+<div [style.display]="lCustom===true ? 'block' : 'none'" mat-dialog-content #dialog_custom_content class="dialog_custom_content">
+    {{data.DlgData.message}}
+    <br><br><br><br><br><br><br>
+    After many line breaks
+    <br><br><br><br><br><br><br>
+    After many line breaks
+    <br><br><br><br><br><br><br>
+    After many line breaks
+    <br><br><br><br><br><br><br>
+</div>
+<div [style.display]="(lSearchData===true ? 'block' : 'none')" mat-dialog-content #dialog_search_data_content class="dialog_search_data_content">
+    <!--Please wait while selection data getting loaded from server ...-->
+    <div class="combo-ag-grid-shell">
+        <div class="combo-grid-toolbar">
+            <label class="combo-page-size">
+                Show
+                <select [ngModel]="nAgPaginationPageSize" (ngModelChange)="onAgPageSizeChanged($event)">
+                    <option *ngFor="let nPageSize of aAgPaginationPageSizes" [ngValue]="nPageSize">{{nPageSize}}</option>
+                </select>
+                entries
+            </label>
+            <label class="combo-grid-search">
+                Search:
+                <input type="text" [ngModel]="sAgQuickFilterText" (ngModelChange)="onAgQuickFilterChanged($event)">
+            </label>
+        </div>
+
+        <ag-grid-angular
+            class="ag-theme-alpine combo-ag-grid"
+            [rowData]="aSearchDataList"
+            [columnDefs]="aAgColumnDefs"
+            [defaultColDef]="oAgDefaultColDef"
+            [rowSelection]="sAgRowSelection"
+            [rowMultiSelectWithClick]="lIsMultiSelectSearchDialog"
+            [suppressRowClickSelection]="false"
+            [pagination]="true"
+            [paginationPageSize]="nAgPaginationPageSize"
+            [animateRows]="false"
+            [suppressCellFocus]="true"
+            [getRowNodeId]="getAgRowNodeId"
+            (gridReady)="onAgGridReady($event)"
+            (selectionChanged)="onAgSelectionChanged($event)"
+            (filterChanged)="onAgFilterChanged()"
+            (rowDoubleClicked)="onAgRowDoubleClicked($event)">
+        </ag-grid-angular>
+
+        <div class="combo-grid-status">
+            Showing {{nFilteredRecordCount}} of {{aSearchDataList.length}} entries
+        </div>
+    </div>
+</div>
+<div [style.display]="(lActionButtons ? 'block' : 'none')" mat-dialog-actions class='dialog_actions'>
+    <ng-container *ngFor="let sDlgAction of data.DlgData.dialogActions">
+        <input #buttonId value="{{sDlgAction}}" style="display: none;">
+        <button (click)='closeDialog(dialogId.value,buttonId.value)'>{{sDlgAction}}</button>
+    </ng-container>
+</div>

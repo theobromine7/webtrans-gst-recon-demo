@@ -1,0 +1,105 @@
+<!-- LHS view list. Follows the shared CN/LHS list visual structure. -->
+<!-- No status tabs: every record is listed by default and the dropdown narrows it. -->
+<app-list-header title="LHS List" [count]="rows.length"
+  searchPlaceholder="Search LHS, GC, vehicle or party" [searchValue]="searchText" (search)="applySearch($event)">
+  <ion-button listActions (click)="toggleViewMode()" [attr.aria-label]="isTableView ? 'Switch to cards' : 'Switch to table'">
+    <ion-icon slot="icon-only" [name]="isTableView ? 'albums-outline' : 'grid-outline'"></ion-icon>
+  </ion-button>
+
+  <app-lookup-field
+    listTools label="Status" [value]="statusText" [currentCode]="status"
+    [options]="statusOptions" (selected)="onStatusChange($event)"></app-lookup-field>
+</app-list-header>
+
+<ion-content class="has-list-fab">
+  <ion-refresher slot="fixed" (ionRefresh)="load($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="list-wrap" *ngIf="!isTableView">
+    <div class="entry-card" *ngFor="let row of rows" role="button" tabindex="0" (click)="open(row)" (keydown.enter)="$event.target === $event.currentTarget && open(row)">
+      <div class="entry-top">
+        <div>
+          <span class="entry-kicker">{{ row.LhsNo ? 'LHS No.' : 'Request No.' }}</span>
+          <h3>{{ row.LhsNo || row.RequestNo }}</h3>
+        </div>
+        <!-- The approval status label is only shown to an approver, per the spec. -->
+        <span
+          class="pill"
+          *ngIf="isApprover"
+          [class.approved]="row.ApprovalStatus === 'APPROVED' || row.ApprovalStatus === 'AUTO'"
+          [class.rejected]="row.ApprovalStatus === 'REJECTED'">{{ statusLabel(row) }}</span>
+      </div>
+
+      <div class="route">
+        <div class="route-point">
+          <span class="dot from"></span>
+          <div>
+            <small>Vehicle / GC</small>
+            <strong>{{ row.VehicleNo || '—' }}</strong>
+            <span class="addr">GC {{ row.GcNo || '—' }}</span>
+          </div>
+        </div>
+        <div class="route-line"></div>
+        <div class="route-point">
+          <span class="dot to"></span>
+          <div>
+            <small>Destination</small>
+            <strong>{{ row.ToCity || '—' }}</strong>
+            <span class="addr">{{ row.BillingParty || row.Consignor || 'Party not set' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Who signed it off. AUTO rows read as system approved. -->
+      <div class="approved-by" *ngIf="approverName(row)">
+        <ion-icon name="checkmark-circle-outline"></ion-icon>
+        <span>{{ approverName(row) }}</span>
+      </div>
+
+      <div class="entry-foot">
+        <span>{{ row.RequestedAt | appDateTime }}</span>
+        <span class="amount">₹ {{ row.RequestedAmount | number:'1.2-2' }}</span>
+      </div>
+    </div>
+
+    <app-list-empty *ngIf="!rows.length && !loading" title="No LHS entries found" message="Try another search term or status."></app-list-empty>
+  </div>
+
+  <div class="table-container" *ngIf="isTableView">
+    <div class="scrollable-table">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>LHS / Request</th>
+            <th *ngIf="isApprover">Status</th>
+            <th>GC No</th>
+            <th>Vehicle</th>
+            <th>Destination</th>
+            <th>Billing Party</th>
+            <th>Approved by</th>
+            <th>Contract</th>
+            <th>Advance</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of rows" (click)="open(row)">
+            <td><a>{{ row.LhsNo || row.RequestNo }}</a></td>
+            <td *ngIf="isApprover">{{ statusLabel(row) }}</td>
+            <td>{{ row.GcNo }}</td>
+            <td>{{ row.VehicleNo }}</td>
+            <td>{{ row.ToCity }}</td>
+            <td>{{ row.BillingParty }}</td>
+            <td>{{ approverName(row) || '—' }}</td>
+            <td>{{ row.ContractAmount | number:'1.2-2' }}</td>
+            <td>{{ row.RequestedAmount | number:'1.2-2' }}</td>
+            <td>{{ row.RequestedAt | appDateTime }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <app-list-create-fab slot="fixed" route="/domain/lhs-approval-entry" label="New LHS"></app-list-create-fab>
+</ion-content>

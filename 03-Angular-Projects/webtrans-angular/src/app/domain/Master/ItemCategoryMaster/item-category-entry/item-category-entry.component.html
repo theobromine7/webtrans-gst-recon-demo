@@ -1,0 +1,228 @@
+<div *ngIf="lPageDataLoaded | async">
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">Add Item Category </div>
+
+					<!-- <nav aria-label="breadcrumb">
+								<ol class="breadcrumb">
+									<li class="breadcrumb-item active">Dashboard</li>
+									<li class="breadcrumb-item active" aria-current="page">Add New Category</li>
+								</ol>
+							</nav> -->
+				</div>
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+				</div>
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+					<!-- <button type="button" class="btn btn-outline-secondary btn-fw"
+								(click)="onClickGoToRouteList($event, '-1')">
+								<i class="mdi mdi-plus action-btn-icon-prepend"></i>BACK TO ROUTELIST
+							</button> -->
+					<button id="btnviewlist" type="button" class="btn  btn-outline-primary btn-icon-text"
+						(click)="onClickGoToCategoryList($event)">View List</button>
+
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="onClickGoToNewEntry($event,'-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i>
+
+						Add New</button>
+
+
+					<!-- (click)="onClickGoToRouteList($event)" -->
+
+					<!-- <button type="button" class="btn btn-outline-secondary btn-fw">CANCEL PART</button> -->
+					<!-- <button type="button" class="btn btn-outline-secondary btn-fw">PRINT</button> -->
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="onSubmitCategoryForm($event)">
+
+						<i class="mdi mdi-content-save action-btn-icon-prepend"></i> SAVE
+					</button>
+				</div>
+
+			</div>
+		</div><!-- Form for adding a new route -->
+
+
+
+				                  											<div class="title-with-right-data justify-content-start mb-3 mt-0 w-100">
+												<div
+													class="d-flex flex-wrap light-highlight-box-container light-highlight-box-container-consignment">
+
+													<div class="d-flex read-only-image light-highlight-box">
+														<strong>Created Date:</strong>
+														<div><span>{{ oDataEntity.categoryMaster?.CreatedDateDisplay
+																}}</span></div>
+													</div>
+
+													<div class="d-flex read-only-image light-highlight-box">
+														<strong>Created By:</strong>
+														<div><span>{{ oDataEntity.categoryMaster?.CreatedBy?.Text }}</span>
+														</div>
+													</div>
+
+													<div class="d-flex read-only-image light-highlight-box">
+														<strong>Modified Date:</strong>
+														<div><span>{{ oDataEntity.categoryMaster?.UpdatedDateDisplay
+																}}</span></div>
+													</div>
+
+													<div class="d-flex read-only-image light-highlight-box">
+														<strong>Modified By:</strong>
+														<div><span>{{ oDataEntity.categoryMaster?.UpdatedBy?.Text }}</span>
+														</div>
+													</div>
+
+												</div>
+											</div>
+		<!-- Form for adding a new route -->
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<!-- <p class="msg-panel">
+						<i class="fa fa-times-circle" aria-hidden="true"></i> {{sUxMsg}}
+						<i aria-hidden="true"></i>	{{sUxMsg}} 
+					</p> -->
+					<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+						<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode_head === 'Error',
+													  'warning-message-data': sUxMsgMode_head === 'Warning', 
+													 'info-message-data': sUxMsgMode_head === 'Info'}" data-xtype={{sUxMsgMode_head}}>
+							<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_head === 'Error',
+														 'fa-exclamation-circle': sUxMsgMode_head === 'Warning',
+														 'fa-info-circle': sUxMsgMode_head === 'Info'}" aria-hidden="true"></i>
+							{{ sUxMsgHead }}
+						</div>
+					<div class="card-body">
+						<!-- Route Header Info -->
+						<form #routeForm="ngForm" (ngSubmit)="onSubmitCategoryForm($event)" novalidate>
+
+							<div class="row">
+								<!-- <div class="form-group col-md-3">
+					<div class="form-group ">
+						<label id="itemnature" for="ItemNature" #ItemNature class="form-label">
+							Item Nature<span class="star">*</span>
+						</label>
+	
+						<select class="form-select  form-control-sm inputs"
+							id="ItemNature" name="ItemNature"
+							[(ngModel)]="oDataEntity.categoryMaster.ItemNature.Code"
+							(ngModelChange)="onApplistDropchange('ITEM_NATURE')">
+							<option *ngFor="let oOption of oAppDataLists.ITEM_NATURE"
+								[value]="oOption.Code">
+								{{oOption.Text}}
+							</option>
+						</select>
+					</div>
+				</div> -->
+								<div class="form-group col-md-3">
+									<label for="routeName">Category Name
+										<span class="star">*</span>
+									</label>
+									<input [(ngModel)]="oDataEntity.categoryMaster.category_name" id="categoryname"
+										name="categoryname" class="form-control" placeholder="Enter Category Name">
+								</div>
+								<!-- <div class="form-group col-md-3">
+					<label for="ledger" >ledger
+						<span class="star">*</span>
+					</label>
+					
+					<input [(ngModel)]="oDataEntity.categoryMaster.ledger" id="ledger"  type='text'
+						name="ledger" class="form-control" placeholder="Select ledger" 
+						>
+				</div> -->
+
+
+
+
+								<div class="form-group col-md-3">
+									<label #ledger for='ledger' class="combo-dialog-label form-label">ledger Name
+										<span class="star">*</span></label>
+									<input tabindex='3' data-xcombo='SelectLedgerForItemCategoryMaster'
+										class="form-control inputs" id='ledger' name='ledger' type='text'
+										[(ngModel)]="oDataEntity.categoryMaster.ledger.Text">
+								</div>
+
+
+								<!-- <div class="form-group col-md-3">
+					<label #Hsn_no for='Hsn_no' class="combo-dialog-label form-label">HSN
+						<span class="star">*</span></label>
+					<input tabindex='3' data-xcombo='SelectHSNforItemMaster' class="form-control inputs"
+						id='Hsn_no' name='hsn_no' type='text'
+						[(ngModel)]="oDataEntity.categoryMaster.hsn.Text">
+				</div> -->
+
+
+								<div class="form-group col-md-3">
+									<label for="routeName">Description</label>
+									<input [(ngModel)]="oDataEntity.categoryMaster.description" id="Description" type='text'
+										name="Description" class="form-control" placeholder="Add Description ">
+								</div>
+
+
+								<!-- <div class="form-group col-md-3">
+					<label for="routeName">Remarks</label>
+					<input [(ngModel)]="oDataEntity.categoryMaster.category_busproc" id="Remarks"  type='text'
+						name="Remarks" class="form-control" placeholder="Enter Remarks" 
+						>
+				</div> -->
+
+
+
+								<!-- <div class="form-group col-md-3">
+				<div class="form-check mb-1">
+					<input 
+					  class="form-check-input" 
+					  type="checkbox" 
+					  id="isGstExempted"
+					  [(ngModel)]="oDataEntity.categoryMaster.hsn"
+					  name="isGstExempted"
+					/>
+					<label class="form-check-label" for="isGstExempted">
+					  Is GST Exempted
+					</label>
+				 </div> -->
+
+								<!-- <input type="text" class="form-control" id="AddToBillRemark" placeholder="Enter details..."
+					[(ngModel)]="opartEmptyRecord.is_gst_exempted" /> -->
+							</div>
+							<div class="form-group col-md-3">
+								<!-- <label #FromBranch for='FromBranch' class="combo-dialog-label form-label">From
+						Branch<span class="star">*</span></label> -->
+								<!-- <input tabindex='3' data-xcombo='SelectFromBranchForRoute'
+						class="form-control inputs" id='FromBranch' name='FromBranch' type='text'
+						[(ngModel)]="oDataEntity.routeMaster.FromBranch.Text"> -->
+							</div>
+
+							<div class="form-group col-md-3">
+							</div>
+
+
+
+
+							<!-- Route Details Form -->
+
+						</form>
+
+						<!-- Route Details Table -->
+
+
+					</div> <!-- card-body -->
+				</div> <!-- card -->
+			</div> <!-- col -->
+		</div> <!-- row -->
+	</div>
+
+	<!-- Fixed Footer Outside of Main Content -->
+	<footer class="footer mt-auto py-3 bg-light">
+		<div class="container-fluid d-sm-flex justify-content-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">
+				© 2023 <a href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.
+			</span>
+			<!-- <span class="d-block mt-1 mt-sm-0">
+		 <a href="#" class="text-muted ps-4">About</a>
+		 <a href="#" class="text-muted ps-4">Help</a>
+		 <a href="#" class="text-muted ps-4">Support</a>
+	  </span> -->
+		</div>
+	</footer>
+</div>

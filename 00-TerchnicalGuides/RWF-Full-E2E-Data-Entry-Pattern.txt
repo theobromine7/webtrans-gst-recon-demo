@@ -1,0 +1,39 @@
+Angular Code Sections 
+---------------------
+
+	a) We need Promise variable in HTML page to embed unsyn Angular tab so page load API data 
+	   arrives at client	then only page gets rendered
+	b) Identify highest div which contain all HTML of page 
+	c) Use above highest div for a) and b) also attach form change event to same div
+
+Section 1 - Page load and initializations
+	
+	a) Either emtpy entity load or existing from view list - along with other page data needed.	
+	b) Initialize/subcribe combo controls
+	c) Combo setup done call back event
+	d) Any tiny UI event which is linked to structure of HTML of page (like tab management)
+	
+Section 2 - Combo call back events (filter and data selection) and central form change
+
+	All users data entry events responses are captured in this sections (except button clicks)
+
+Section 3 - Essentially Angular view changes event loops 
+
+	1) Angular life cycle hook ngDoCheck() to be used for any refresh of view e.g. in LHS if 
+	   advance or any charges is changed then summations of charge section (total expense, 
+	   total advance, balance) need refresh
+	2) Enable and disable code pattern do not need to use Angular life cycle hook ngDoCheck()
+		as thought when POC done last to last week end will explain in code walk thru
+
+Section 4 - UI event handlers (other then form data entry like click etc)
+
+Section 5 - Central API invoker (invokeLhsDataService) and associated page API calls
+
+Section 6 - Client side business logic (either regular typescipt methods or manage closures)
+	As safe measure we are currently keeping this in same type script file, we can check can we move 
+	to separate "service layer" type script source file once LHS coding is completed
+
+1) List of conditions <control-id-as-key>:<condition> at one place
+2) Central processor method to process condition and return value to Angular
+3) Refer processor method with (control id as parameter) Angular takes care to 
+call it again and again

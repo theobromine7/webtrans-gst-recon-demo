@@ -1,0 +1,30 @@
+.disabled-link {
+	pointer-events: none;
+	opacity: 0.5;
+	cursor: not-allowed;
+ }
+ /* Gradient header for editable */
+.do-header-editable {
+	background: linear-gradient(to right, #0d6efd, #6610f2);
+ }
+ 
+ /* Editable cards are visually distinct */
+ .do-card.do-editable {
+	border-width: 2px;
+ }
+ 
+ /* Sticky headers in scrollable table */
+ .do-table thead th.sticky-th {
+	position: sticky;
+	top: 0;
+	background-color: inherit;
+	z-index: 10;
+ }
+ 
+ /* Clean spacing */
+ .do-table th, .do-table td {
+	vertical-align: middle;
+	white-space: nowrap;
+ }
+ 
+ 

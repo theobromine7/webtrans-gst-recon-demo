@@ -1,0 +1,459 @@
+<div class="container-scroller header-background-image-section">
+	<div class="container-fluid page-body-wrapper" *ngIf="lPageDataLoaded | async">
+		<div class="main-panel">
+			<div class="content-wrapper pb-0">
+				<div class="page-header flex-wrap mb-3">
+					<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+						<div>
+							<div class="page-title white mb-2">Add or Edit Pre Contract</div>
+							<nav aria-label="breadcrumb">
+								<ol class="breadcrumb">
+									<li class="breadcrumb-item active" aria-current="page"><a>Pre Cntr List</a></li>
+									<li class="breadcrumb-item active" aria-current="page">Add or Edit Pre Cntr</li>
+								</ol>
+							</nav>
+						</div>
+
+						<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+							<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+							(click)="onClickGoToNewEntry($event,'-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i>
+							Add New</button>
+							<button type="button" class="btn btn-outline-secondary btn-fw"
+								(click)="onClickBackToPreCntrViewList($event)"> View List</button>
+							<button type="button" class="btn btn-success btn-icon-text btn-fw"
+								(click)="PreCntrEntryApproveSave($event)"
+								[style.display]="oDataEntity.preCntrHead.IsApproved == 0 && IsApprover==1 ? 'block' : 'none'">
+								<i class="mdi mdi-check-circle action-btn-icon-prepend"></i> Approve
+							</button>
+							<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="PreCntrEntrySave($event)"
+								[style.display]="oDataEntity.preCntrHead.IsApproved == 1 ? 'none' : 'block'">
+								<i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+							</button>
+						</div>
+					</div>
+				</div>
+
+				<div class="row">
+					<div class="col-xl-12 stretch-card grid-margin">
+						<div class="card">
+							<div class="card-body">
+								<p class="msg-panel" data-xtype={{sUxMsgMode}}>
+									<i aria-hidden="true"></i> {{sUxMsg}}
+								</p>
+
+								<div class="title-with-right-data extra-mb mt-0">
+									<div class="page-title mb-0">Pre Contract</div>
+									<div class="d-flex flex-wrap light-highlight-box-container">
+										<div class="d-flex read-only-image light-highlight-box">
+											<img src="assets/images/icons/doc.png" width="22px" alt="GDM-No-Icon" /> <strong>Pre
+												Contract No:</strong>
+											<div>
+												<span class="">{{oDataEntity.preCntrHead.PreContractNo}}</span>
+											</div>
+										</div>
+
+										<div class="d-flex read-only-image light-highlight-box">
+											<img src="assets/images/icons/status-1.png" width="23px" alt="Status-Icon" />
+											<strong>Status:</strong>
+											<div>
+												<span class="">{{oDataEntity.preCntrHead.CntrStatus2AppElm.Text}}</span>
+											</div>
+										</div>
+									</div>
+								</div>
+
+								<div class="form-wrapper mt-3 mb-3">
+									<form #frmpreCntrHead id="frmpreCntrHead" (change)="onFormChangeEvent($event)">
+										 
+												<!-- <div *ngIf="isRowVisible" class="hidden-row"
+													style="max-height: 200px; overflow-y: scroll;">
+													<div class="d-flex justify-content-between align-items-center">
+														<h4>Party History</h4>
+														<span style="color: rgb(17, 1, 1);">Party Create Date:
+															{{oPartyHistoryList[0].PartyCreateDate}}</span>
+														<span style="color: rgb(12, 0, 0);">Party Age (Days):
+															{{oPartyHistoryList[0].PartyAgeInDay}}</span>
+														<span style="color: rgb(14, 1, 1);">Last Doc Date:
+															{{oPartyHistoryList[0].LastDocCreationDt }}</span>
+
+														<span class="cross-button" (click)="hideRow()"
+															style="cursor: pointer;">X</span>
+													</div>
+													<div class="table-responsive mt-4">
+														<table class="table table-bordered table-striped primary-table">
+															<thead class="table-dark sticky-header">
+																<tr>
+																	<th>Branch Name</th>
+																	<th>Document Count</th>
+																	<th>Total Quantity</th>
+																	<th>Total Weight</th>
+																</tr>
+															</thead>
+															<tbody>
+																<tr *ngFor="let oPartyHistory of oPartyHistoryList; let i = index">
+																	<td>{{oPartyHistory.BranchName}}</td>
+																	<td>{{oPartyHistory.DocCount}}</td>
+																	<td>{{oPartyHistory.TotalQty}}</td>
+																	<td>{{oPartyHistory.TotalWeight}}</td>
+																</tr>
+															</tbody>
+														</table>
+													</div>
+												</div> -->
+												<div *ngIf="isPopupVisible" class="popup1">
+													<div class="popup-content1">
+													  <!-- Party History Section -->
+													  <div *ngIf="isRowVisible" class="hidden-row1" style="max-height: 400px; overflow-y: auto; padding: 15px;">
+														 <div class="d-flex justify-content-between align-items-center">
+															<h4 class="party-history-title">Party History</h4>
+															<div class="party-history-details">
+															  <span class="party-create-date" style="color: rgb(17, 1, 1);">Create Date: {{oPartyHistoryList[0].PartyCreateDate}}</span>
+															  <span class="party-age" style="color: rgb(12, 0, 0);">Age: {{oPartyHistoryList[0].PartyAgeInDay}}</span>
+															  <span class="last-doc-date" style="color: rgb(14, 1, 1);">Doc Date: {{oPartyHistoryList[0].LastDocCreationDt}}</span>
+															</div>
+															<span class="cross-button1" (click)="hideRow()" style="font-size: 18px; font-weight: bold;"> X</span>
+														 </div>
+												 
+														 <!-- Table for Party History List -->
+														 <div class="table-responsive1 mt-4">
+															<table class="table1 table-bordered table-striped primary-table">
+															  <thead class="table-dark sticky-header1">
+																 <tr>
+																	<th>Branch Name</th>
+																	<th>Document Count</th>
+																	<th>Total Quantity</th>
+																	<th>Total Weight</th>
+																 </tr>
+															  </thead>
+															  <tbody>
+																 <tr *ngFor="let oPartyHistory of oPartyHistoryList; let i = index">
+																	<td>{{oPartyHistory.BranchName}}</td>
+																	<td>{{oPartyHistory.DocCount}}</td>
+																	<td>{{oPartyHistory.TotalQty}}</td>
+																	<td>{{oPartyHistory.TotalWeight}}</td>
+																 </tr>
+															  </tbody>
+															</table>
+														 </div>
+													  </div>
+													</div>
+												 </div>
+												 
+												 
+ 
+
+										<div class="row">
+											<div class="col-md-2 mb-0">
+												<label #CustomerId for='CustomerId' class="combo-dialog-label form-label">Customer
+													GST
+													No <span
+													class="star">*</span></label>
+												<label class="history-checkbox" (click)="toggleRow()"
+													*ngIf="oDataEntity.preCntrHead.CustomerId.Code > 0">
+													<i class="fa"
+														[ngClass]="{ 'fa-history': !isRowVisible, 'fa-times': isRowVisible }"></i>
+												</label>
+												<!-- <input tabindex='1' class="form-control" id='CustomerGST_No' name='CustomerGST_No'
+													type='text' [(ngModel)]="oDataEntity.preCntrHead.CustomerGST_No"> -->
+
+												<input tabindex='1' data-xcombo='SelectCommonGSTCustomer_PreCntr'
+													class="form-control" id='CustomerId' name='CustomerId' type='text'
+													[(ngModel)]="oDataEntity.preCntrHead.CustomerId.Text">
+
+											</div>
+											<div class="col-md-2 mb-0">
+												<label #CustomerName for='CustomerName' class="form-label">Customer Name<span
+													class="star">*</span></label>
+												<input tabindex='2' class="form-control" id='CustomerName' name='CustomerName'
+													type='text' [(ngModel)]="oDataEntity.preCntrHead.CustomerName">
+											</div>
+											<div class="col-md-2 mb-0">
+												<label #CustomerAddress for='CustomerAddress' class="form-label">Customer
+													Address<span
+													class="star">*</span></label>
+												<input tabindex='3' class="form-control" id='CustomerAddress' name='CustomerAddress'
+													type='text' [(ngModel)]="oDataEntity.preCntrHead.CustomerAddress">
+											</div>
+											<div class="col-md-2 mb-0">
+												<label #MobileNumber for='MobileNumber' class="form-label">Mobile Number<span
+													class="star">*</span>
+													</label>
+												<input tabindex='4' class="form-control" id='MobileNumber' name='MobileNumber'
+													type='number' [(ngModel)]="oDataEntity.preCntrHead.MobileNumber" maxlength="10"
+													(keypress)="validateMaxLength($event, 10)">
+											</div>
+											<div class="col-md-2 mb-0">
+												<label #CntrEffectiveDate for='CntrEffectiveDate'
+													class="combo-dialog-label form-label">Cntr. Effective Date<span
+													class="star">*</span></label>
+												<input tabindex='5' class="form-control" id='CntrEffectiveDate'
+													name='CntrEffectiveDate' type='date'
+													[(ngModel)]="oDataEntity.preCntrHead.CntrEffectiveDate">
+
+											</div>
+											<div class="col-md-2 mb-0">
+												<label #CntrStartDate for='CntrStartDate' class="form-label">Cntr. Start
+													Date<span
+													class="star">*</span></label>
+												<input tabindex='6' class="form-control" id='CntrStartDate' name='CntrStartDate'
+													type='date' [(ngModel)]="oDataEntity.preCntrHead.CntrStartDate">
+											</div>
+											<div class="col-md-2 mb-0">
+												<label #CntrEndDate for='CntrEndDate' class="form-label">Cntr. End Date<span
+													class="star">*</span></label>
+												<input tabindex='7' class="form-control" id='CntrEndDate' name='CntrEndDate'
+													type='date' [(ngModel)]="oDataEntity.preCntrHead.CntrEndDate">
+											</div>
+											<div class="col-md-4 mb-0">
+												<label #CntrRemark for='CntrRemark' class="form-label">Remark</label>
+												<input tabindex='8' class="form-control" id='CntrRemark' name='CntrRemark'
+													type='text' [(ngModel)]="oDataEntity.preCntrHead.CntrRemark">
+											</div>
+											<div class="col-md-4" style="margin-top: 30px;">
+												<label class="highlight-checkbox">
+													<input type="checkbox" name="noOtherCharges" 
+													[(ngModel)]="oDataEntity.preCntrHead.NoOtherDeliveryCharges" />
+													No other delivery charges
+												 </label>
+											</div>
+											<div class="col-md-4 mb-0" [style.display]="IsApprover==0  ? 'none' : 'block'">
+												<label #ApprovedRemark for='ApprovedRemark' class="form-label">
+													Approved Remark</label>
+												<input tabindex='9' class="form-control" id='ApprovedRemark' name='ApprovedRemark'
+													type='text' [(ngModel)]="oDataEntity.preCntrHead.ApprovedRemark">
+
+											</div>
+											
+
+										</div>
+									</form>
+
+									<div>
+										<div style="display: flex; align-items: center; gap: 20px; margin-top: 15px;">
+											<div class="page-title">Geo Scope Details</div>
+											<div class="radio-buttons">
+												<label for="bookingCharges" style="margin-right: 10px;">
+												  <input type="radio" name="chargeType" [value]="false" id="bookingcharges"
+												  [(ngModel)]="oPreCntrDetailEmptyRecord.ChargeType"/>
+												  Booking Charges
+												</label>
+												<label *ngIf="!oDataEntity.preCntrHead.NoOtherDeliveryCharges">
+												  <input type="radio" name="chargeType" [value]="true" id="deliverycharges" 
+												  [(ngModel)]="oPreCntrDetailEmptyRecord.ChargeType"/>
+												  Delivery Charges
+												</label>
+												
+											 </div>
+										</div>
+										<div class="row">
+											<!-- <div class="col-md-2 mb-0">
+												<label #CntFrmBr2Branch for='CntFrmBr2Branch'
+													class="combo-dialog-label form-label">Cnt Fr Br</label>
+												<input tabindex='11' data-xcombo='SelectPreCntrCntFromBranch' class="form-control"
+													id='CntFrmBr2Branch' name='CntFrmBr2Branch' type='text'
+													[(ngModel)]="oPreCntrDetailEmptyRecord.CntFrmBr2Branch.Text">
+											</div> -->
+											<div class="col-md-2 mb-0">
+												<label #FrmBr2Branch for='FrmBr2Branch' class="combo-dialog-label form-label">Fr
+													Br<span
+													class="star">*</span></label>
+												<input tabindex='11' data-xcombo='SelectPreCntrFromBranch' class="form-control"
+													id='FrmBr2Branch' name='FrmBr2Branch' type='text'
+													[(ngModel)]="oPreCntrDetailEmptyRecord.FrmBr2Branch.Text">
+											</div>
+											<!-- <div class="col-md-2 mb-0">
+												<label #CntToBr2Branch for='CntToBr2Branch'
+													class="combo-dialog-label form-label">Cnt To
+													Br</label>
+												<input tabindex='12' data-xcombo='SelectPreCntrCntToBranch' class="form-control"
+													id='CntToBr2Branch' name='CntToBr2Branch' type='text'
+													[(ngModel)]="oPreCntrDetailEmptyRecord.CntToBr2Branch.Text">
+											</div> -->
+											<div class="col-md-2 mb-0">
+												<label #ToBr2Branch for='ToBr2Branch' class="combo-dialog-label form-label">To
+													Br<span
+													class="star">*</span></label>
+												<input tabindex='12' data-xcombo='SelectPreCntrToBranch' class="form-control"
+													id='ToBr2Branch' name='ToBr2Branch' type='text'
+													[(ngModel)]="oPreCntrDetailEmptyRecord.ToBr2Branch.Text">
+											</div>
+											<div class="col-md-1 mb-0">
+												<label #GenUnits2AppElm for='GenUnits2AppElm'
+													class="combo-dialog-label form-label">Gen Unit<span
+													class="star">*</span></label>
+												<input tabindex='13' data-xcombo='SelectCommonGenUnit' class="form-control"
+													id='GenUnits2AppElm' name='GenUnits2AppElm' type='text'
+													[(ngModel)]="oPreCntrDetailEmptyRecord.GenUnits2AppElm.Text">
+											</div>
+											<div class="col-md-1 mb-0">
+												<label #Units2AppElm for='Units2AppElm' class="combo-dialog-label form-label">App.
+													Unit<span
+													class="star">*</span></label>
+												<input tabindex='13' data-xcombo='SelectCommonAppUnit' class="form-control"
+													id='Units2AppElm' name='Units2AppElm' type='text'
+													[(ngModel)]="oPreCntrDetailEmptyRecord.Units2AppElm.Text">
+											</div>
+											<div class="col-md-2 mb-0">
+												<label #Items2AppElm for='Items2AppElm' class="combo-dialog-label form-label">Item
+													Desc.</label>
+												<input tabindex='14' data-xcombo='SelectCommonItemList' class="form-control"
+													id='Items2AppElm' name='Items2AppElm' type='text'
+													[(ngModel)]="oPreCntrDetailEmptyRecord.Items2AppElm.Text">
+											</div>
+											<div class="col-md-2 mb-0">
+												<label #PkgType2AppAlm for='PkgType2AppAlm'
+													class="combo-dialog-label form-label">Pkg.Type<span
+													class="star">*</span></label>
+												<input tabindex='15' data-xcombo='SelectCommonPkgList' class="form-control"
+													id='PkgType2AppAlm' name='PkgType2AppAlm' type='text'
+													[(ngModel)]="oPreCntrDetailEmptyRecord.PkgType2AppAlm.Text">
+											</div>
+											<div class="col-md-1 mb-0">
+												<label #FromKM for='FromKM' class="form-label">From KM</label>
+												<input tabindex='16' class="form-control" id='FromKM' name='FromKM' type='number'
+													[(ngModel)]="oPreCntrDetailEmptyRecord.FromKM">
+											</div>
+											<div class="col-md-1 mb-0">
+												<label #ToKM for='ToKM' class="form-label">To Km</label>
+												<input tabindex='17' class="form-control" id='ToKM' name='ToKM' type='number'
+													[(ngModel)]="oPreCntrDetailEmptyRecord.ToKM">
+											</div>
+											<div class="col-md-1 mb-0">
+												<label #FreightRate for='FreightRate' class="form-label">Freight Rate</label>
+												<input tabindex='18' class="form-control" id='FreightRate' name='FreightRate'
+													type='number' [(ngModel)]="oPreCntrDetailEmptyRecord.FreightRate">
+											</div>
+											<div class="col-md-1 mb-0">
+												<label #ExpressCharges for='ExpressCharges' class="form-label">Express charges</label>
+												<input tabindex='18' class="form-control" id='ExpressCharges' name='ExpressCharges'
+													type='number' [(ngModel)]="oPreCntrDetailEmptyRecord.ExpressCharges">
+											</div>
+											<div class="col-md-1 mb-0" *ngIf="!oPreCntrDetailEmptyRecord.ChargeType === false">
+												<label for='HamaliRate' class="form-label">Hamali Rate</label>
+												<input tabindex='19' class="form-control" id='HamaliRate' name='HamaliRate'
+													type='number' [(ngModel)]="oPreCntrDetailEmptyRecord.HamaliRate">
+											</div>
+											<div class="col-md-1 mb-0" *ngIf="!oPreCntrDetailEmptyRecord.ChargeType === false">
+												<label #doordeliveryrate for='doordeliveryrate' class="form-label">Door
+													Delivery</label>
+												<input tabindex='19' class="form-control" id='doordeliveryrate'
+													name='doordeliveryrate' type='number'
+													[(ngModel)]="oPreCntrDetailEmptyRecord.doordeliveryrate">
+											</div>
+											<div class="col-md-2 mb-0">
+												<label #Cone2BusCust for='Cone2BusCust'
+													class="combo-dialog-label form-label">Consignee</label>
+												<input tabindex='21' data-xcombo='SelectCommonCustomer_PreCntr' class="form-control"
+													id='Cone2BusCust' name='Cone2BusCust' type='text'
+													[(ngModel)]="oPreCntrDetailEmptyRecord.Cone2BusCust.Text">
+											</div>
+											<div class="col-md-2 mb-0">
+												<label #VehiType2AppElm for='VehiType2AppElm'
+													class="combo-dialog-label form-label">Vehi Type</label>
+												<input tabindex='22' data-xcombo='SelectCommonVehicleType_PreCntr'
+													class="form-control" id='VehiType2AppElm' name='VehiType2AppElm' type='text'
+													[(ngModel)]="oPreCntrDetailEmptyRecord.VehiType2AppElm.Text">
+											</div>
+											<div class="col-md-1 mb-0">
+												<label for='Add' class="combo-dialog-label form-label"> </label>
+												<button tabindex='23' Id="Add" type="button"
+													class="btn btn-outline-primary btn-icon-text btn-fw"
+													(click)="onAddBtnClick($event)">
+													<i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Add
+												</button>
+
+											</div>
+										</div>
+
+										<div class="table-responsive mt-4">
+											<table class="table primary-table">
+												<thead class="table-dark">
+													<tr>
+														<th></th>
+														<th>Cnt Fr Br</th>
+														<th>From Branch</th>
+														<th>Cnt To Br</th>
+														<th>To Branch</th>
+														<th>Unit</th>
+														<th>Description</th>
+														<th>Pkg.Type</th>
+														<th>FromKm</th>
+														<th>ToKm</th>
+														<th>Freight</th>
+														<th>Express</th>
+														<th>Hamali</th>
+														<th>Door Delivery</th>
+														<th>Consignee</th>
+														<th>Vehicle Type</th>
+														<!-- <th>Charges Type</th> -->
+													</tr>
+												</thead>
+												<tbody>
+													<tr
+														*ngFor="let oPreContractDetail of oDataEntity.preContractDetails; let i = index">
+														<ng-container>
+															<td>
+																<ng-container>
+																	<a href="javascript:void(0);" (click)="onClickSelectGCD(i)">
+																		<i class="mdi mdi-plus action-icon-table" aria-hidden="true"></i>
+																	</a>
+
+																</ng-container>
+															</td>
+															<td>{{oPreContractDetail.CntFrmBr2Branch.Text}}</td>
+															<td>{{oPreContractDetail.FrmBr2Branch.Text}}</td>
+															<td>{{oPreContractDetail.CntToBr2Branch.Text}}</td>
+															<td>{{oPreContractDetail.ToBr2Branch.Text}}</td>
+															<td>{{oPreContractDetail.Units2AppElm.Text}}</td>
+															<td>{{oPreContractDetail.Items2AppElm.Text}}</td>
+															<td>{{oPreContractDetail.PkgType2AppAlm.Text}}</td>
+															<td>{{oPreContractDetail.FromKM}}</td>
+															<td>{{oPreContractDetail.ToKM}}</td>
+															<td>{{oPreContractDetail.FreightRate}}</td>
+															<td>{{oPreContractDetail.ExpressCharges}}</td>
+															<td>{{oPreContractDetail.HamaliRate}}</td>
+															<td>{{oPreContractDetail.doordeliveryrate}}</td>
+															<td>{{oPreContractDetail.Cone2BusCust.Text}}</td>
+															<td>{{oPreContractDetail.VehiType2AppElm.Text}}</td>
+															<td>
+																<ng-container>
+																	<a href="javascript:void(0);"
+																		(click)="onClickRemovedGcNo($event,oPreContractDetail.RowId)">
+																		<i class="mdi mdi-close-circle text-danger action-icon-table"
+																			aria-hidden="true"></i>
+																	</a>
+																</ng-container>
+															</td>
+														</ng-container>
+													</tr>
+												</tbody>
+											</table>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<footer class="footer">
+				<div class="d-sm-flex justify-content-center justify-content-sm-between">
+					<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+							target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+					<span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+						<div class="d-flex text-muted">
+							<a href="#" class="ps-4">About</a>
+							<a href="#" class="ps-4">Help</a>
+							<a href="#" class="ps-4">Support</a>
+						</div>
+					</span>
+				</div>
+			</footer>
+		</div>
+	</div>
+</div>
+ 
+
+<p style='white-space: pre-line; max-height: 100px; overflow-x: hidden; overflow-y: auto; display: none;'
+	class="output">{{sDebugInfo}}</p>

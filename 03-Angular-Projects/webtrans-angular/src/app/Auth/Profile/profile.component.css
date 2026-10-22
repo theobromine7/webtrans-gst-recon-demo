@@ -1,0 +1,20 @@
+.action-btn-icon-prepend {
+    transition: transform 0.3s ease-in-out;
+}
+
+.fa-lock {
+    color: red;
+}
+
+.fa-unlock-alt {
+    color: orange;
+}
+.password-change-section {
+    background-color: #e0f2ff; /* Light blue background */
+    padding: 20px; /* Add padding for better spacing */
+    border-radius: 8px; /* Optional: Rounded corners */
+}
+.password-heading{
+    background-color:rgb(91, 91, 237);
+}
+

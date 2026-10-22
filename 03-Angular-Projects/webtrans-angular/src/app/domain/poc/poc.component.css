@@ -1,0 +1,104 @@
+h3 {
+	font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+	font-size: 0.95rem;
+	margin-top: 7px;
+	margin-bottom: 7px;
+	text-align: center;
+	color: #003366;
+}
+
+k-header,k-dropdowngrid-popup {
+	background-color: #cccccc;
+	font-weight: bold;
+}
+
+.debug {
+	font-family: 'Courier New', Courier, monospace;
+	font-size: 17px;
+	font-weight: bold;
+	text-align: center;
+	color: #004080;
+	padding: 3px;
+}
+
+table, td, th {  
+ border: 1px solid #ddd;
+ text-align: left;
+}
+
+table {
+ border-collapse: collapse;
+ width: 99%;
+ margin: 7px;
+}
+
+th, td {
+ padding: 15px;
+}        
+
+label {
+ font-family: sans-serif;
+ font-size: 0.85rem;
+ margin-top: 7px;
+}
+
+select {
+ font-size: 0.85rem;
+ padding: 2px 5px;
+ width: 100%;
+ height: 35px;
+ margin-top: 7px;
+}
+
+.option {
+	padding: 2px 5px;
+}
+
+.button {
+	background-color: #092d51 !important;
+	border: none;
+	color: white;
+	width: 100%;
+	padding: 12px 12px;
+	text-align: center;
+	text-decoration: none;
+	display: inline-block;
+	font-size: 0.85rem;
+	font-weight: bold;
+	margin: 4px 2px;
+	cursor: pointer;
+}
+
+#divDataContainer {
+	margin: 7px;
+}
+
+#inputValue {
+	width: 100%;
+	height: 150px;
+	padding: 5px 5px;
+	box-sizing: border-box;
+	border: 2px solid #ccc;
+	border-radius: 4px;            
+	font-size: 13.5px;
+	resize: none;
+}
+
+.output {
+	margin-top: 7px;
+	padding: 5px 10px;
+	margin-bottom: 7px;
+	background-color: #ccffff;
+	border: 2px solid grey;
+	font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+	font-size: 13.5px;
+	overflow-x: hidden;
+	overflow-y: auto;
+	min-height: 250px;
+	max-height: 450px;
+	overflow-wrap: normal;
+}
+
+#ComboPoc {
+	font-size: 14px;
+}

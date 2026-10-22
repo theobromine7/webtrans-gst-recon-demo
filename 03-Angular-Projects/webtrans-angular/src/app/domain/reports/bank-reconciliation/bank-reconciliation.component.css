@@ -1,0 +1,8 @@
+.div-vendor-list {
+	height: 70px; 
+	padding: 5px; 
+	border: 1px solid lightgrey; 
+	max-height: 150px; 	
+	overflow-y: auto;
+	overflow-x: hidden;	
+}

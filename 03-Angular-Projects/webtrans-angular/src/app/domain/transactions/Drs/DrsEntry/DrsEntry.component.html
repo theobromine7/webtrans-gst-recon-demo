@@ -1,0 +1,485 @@
+<div class="container-fluid page-body-wrapper"
+	*ngIf="nPendingDrsCount >0 && nGbEntityRowId<=0 &&  lPageDataLoaded | async">
+	<h2 class="warning">Previous day {{nPendingDrsCount}} DRS are pending for settlement.
+		Please settle all pending DRS and try again!</h2>
+</div>
+
+<div class="container-fluid page-body-wrapper"
+	*ngIf="nPendingSettlementCount >0 && nGbEntityRowId<=0 &&  lPageDataLoaded | async">
+	<h2 class="warning">
+		{{nPendingSettlementCount}} Settlements are pending for Final & Close.
+		Please do Final & Close and try again!</h2>
+</div>
+<div class="container-fluid page-body-wrapper"
+	*ngIf="nUnparkedLhsCount >0 && nGbEntityRowId<=0 &&  lPageDataLoaded | async">
+	<h2 class="warning">Previous 10 day {{nUnparkedLhsCount}} LHS are pending for Unparked. Please Parked all LHS and try
+		again!</h2>
+</div>
+
+
+<div
+	*ngIf="((nPendingSettlementCount <=0 && nPendingDrsCount <=0  && nUnparkedLhsCount <=0) || nGbEntityRowId>0) && lPageDataLoaded | async">
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">Add or Edit DRS</div>
+					<!-- <nav aria-label="breadcrumb">
+						<ol class="breadcrumb">
+							<li class="breadcrumb-item active" aria-current="page"><a>DRS List</a></li>
+							<li class="breadcrumb-item active" aria-current="page">Add or Edit DRS</li>
+						</ol>
+					</nav> -->
+				</div>
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+					<!-- <button type="button" class="btn btn-outline-secondary btn-fw" (click)="onClickBackToDrsViewList($event)">Back to View List Page</button>
+									<button type="button" class="btn btn-outline-secondary btn-fw" >Print Gate Pass</button>
+									<button type="button" class="btn btn-outline-secondary btn-fw" (click)="onClickNewEntry($event,'-1')">Add New</button>
+									<button type="button" class="btn btn-outline-secondary btn-fw" data-bs-toggle="modal" data-bs-target="#CancelReason">Cancel</button>
+									<button type="button" class="btn btn-outline-secondary btn-fw" (click)="onPrintClick({})">Print</button>
+									<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="DrsEntrySave()" [disabled]="processLhsEnableDisableDataMatrix('DrsEntrySave')"><i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save</button>
+							 -->
+					<button type="bngutton" class="btn  btn-outline-primary btn-icon-text"
+						(click)="onClickBackToDrsViewList($event)">View List</button>
+
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="onClickNewEntry($event,'-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i> Add
+						New <span class="short-key wh">[Ctrl+x]</span></button>
+
+					<button type="button" class="btn btn-outline-secondary btn-fw" data-bs-toggle="modal"
+						data-bs-target="#CancelReason">Cancel</button>
+
+
+
+					<button type="button" class="btn btn-outline-secondary btn-fw" (click)="onPrintGatepassClick({})">Print
+						Gate Pass</button>
+					<button type="button" class="btn btn-outline-secondary btn-fw" (click)="onPrintDRSClick({})">Print
+						DRS</button>
+
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="DrsEntrySave()"
+						[disabled]="processLhsEnableDisableDataMatrix('DrsEntrySave') || IsSaveClicked"><i
+							class="mdi mdi-content-save action-btn-icon-prepend"></i> Save <span
+							class="short-key wh">[Ctrl+s]</span></button>
+
+				</div>
+			</div>
+		</div>
+
+		<!-- first row starts here -->
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body">
+						<p class="msg-panel" data-xtype={{sUxMsgMode}} #stickyMenu [class.sticky]="sticky">
+							<i aria-hidden="true"></i> {{sUxMsg}}
+						</p>
+
+						<div class="form-wrapper mt-3 mb-3">
+							<form #frmdrsHead id="frmdrsHead" (change)="onFormChangeEvent($event)">
+								<div class="container-fluid">
+									<div class="row light-highlight-box-container">
+										<div class="col-sm-2">
+											<div class="page-title mb-0">DRS Details</div>
+										</div>
+										<div class="col-sm-10">
+											<div class="d-flex flex-wrap light-highlight-box-container"
+												style="float: right; margin-right: -14px;">
+
+												<div class="d-flex read-only-image light-highlight-box">
+													<img src="assets/images/icons/doc.png" width="22px" alt="GDM-No-Icon" />
+													<strong>Doc No.:</strong>
+													<div>
+														<span class="">{{oDRSDataEntity.drsHead.DRSNo}}</span>
+													</div>
+												</div>
+												<div class="d-flex read-only-image light-highlight-box">
+													<img src="assets/images/icons/calendar.png" width="22px"
+														alt="Booking-Date-Icon" /> <strong>Booking Date:</strong>
+													<div>
+														<span class="">{{oDRSDataEntity.drsHead.EntryDate | date:'dd/MM/yyyy'}}</span>
+													</div>
+												</div>
+												<div class="d-flex read-only-image light-highlight-box">
+													<img src="assets/images/icons/doc.png" width="22px" alt="GDM-No-Icon" />
+													<strong>Consolidate Ewb No:</strong>
+													<div>
+														<span class="">{{oDRSDataEntity.drsHead.ConsolidateEwayBill}}</span>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-sm-9 DRSForm">
+											<div class="row">
+												<div class="col-sm-4">
+													<label #VehicleRtoNo for='VehicleRtoNo'
+														class="combo-dialog-label form-label">Vehicle No * </label>
+													<input tabindex='1' data-xcombo='SelectGdmVehicle' class="form-control inputs"
+														id='VehicleRtoNo' name='VehicleRtoNo' type='text'
+														[disabled]="processLhsEnableDisableDataMatrix('VehicleRtoNo')"
+														[(ngModel)]="oDRSDataEntity.drsHead.VehicleRtoNo.Text">
+
+													<label #VehicleCellNo for='VehicleCellNo'
+														class="combo-dialog-label form-label">Driver Mob No </label>
+													<input tabindex='4' class="form-control inputs" id='VehicleCellNo'
+														name='VehicleCellNo' type='text' (paste)="IntFilter($event)"
+														(keypress)="IntFilter($event)"
+														[(ngModel)]="oDRSDataEntity.drsHead.DriverNumber" maxlength="10">
+
+													<label #Remark for='Remark' class="combo-dialog-label form-label">Remark </label>
+													<input tabindex='7' class="form-control inputs" id='Remark' name='Remark'
+														type='text' [(ngModel)]="oDRSDataEntity.drsHead.Remark">
+												</div>
+												<div class="col-sm-4">
+													<label #VehicleVendor for='VehicleVendor'
+														class="combo-dialog-label form-label">Vendor * </label>
+													<input tabindex='2' data-xcombo='SelectCommonVehicleVendor'
+														class="form-control inputs" id='VehicleVendor' name='VehicleVendor'
+														type='text' [disabled]="processLhsEnableDisableDataMatrix('VehicleVendor')"
+														[(ngModel)]="oDRSDataEntity.drsHead.VehicleVendor.Text">
+
+													<label #Supervisor for='Supervisor'
+														class="combo-dialog-label form-label">Supervisor </label>
+													<input tabindex='5' data-xcombo='SelectCommonContactSupervisor'
+														class="form-control inputs" id='Supervisor' name='Supervisor' type='text'
+														[disabled]="processLhsEnableDisableDataMatrix('Supervisor')"
+														[(ngModel)]="oDRSDataEntity.drsHead.Supervisor.Text">
+
+													<label #FromLocation for='FromLocation'
+														class="combo-dialog-label form-label">From Location </label>
+													<input tabindex='8' data-xcombo='SelectFromLocation' class="form-control inputs"
+														id='FromLocation' name='FromLocation' type='text'
+														[disabled]="processLhsEnableDisableDataMatrix('FromLocation')"
+														[(ngModel)]="oDRSDataEntity.drsHead.FromLocation.Text">
+
+												</div>
+												<div class="col-sm-4">
+													<label #Driver for='Driver' class="combo-dialog-label form-label">Driver </label>
+													<input tabindex='3' class="form-control inputs" id='Driver' name='Driver'
+														type='text' [(ngModel)]="oDRSDataEntity.drsHead.DriverName">
+
+													<label #Loader for='Loader' class="combo-dialog-label form-label">Loader </label>
+													<input tabindex='6' data-xcombo='SelectCommonContactLoader'
+														class="form-control inputs" id='Loader' name='Loader' type='text'
+														[disabled]="processLhsEnableDisableDataMatrix('Loader')"
+														[(ngModel)]="oDRSDataEntity.drsHead.Loader.Text">
+
+													<label #ToLocation for='ToLocation' class="combo-dialog-label form-label">To
+														Location </label>
+													<input tabindex='9' data-xcombo='SelectToLocation' class="form-control inputs"
+														id='ToLocation' name='ToLocation' type='text'
+														[disabled]="processLhsEnableDisableDataMatrix('ToLocation')"
+														[(ngModel)]="oDRSDataEntity.drsHead.ToLocation.Text">
+
+												</div>
+											</div>
+
+											<div class="row">
+												<div class="page-title mb-0 mt-2" style="margin-top: 20px;">LR Details</div>
+												<div class="col-sm-3" [hidden]="ISEDIT">
+													<label #LrNo for='LrNo' class="combo-dialog-label form-label">LR ID </label>
+													<input tabindex='11' data-xcombo='SelectGcListAvailableforDRS'
+														class="form-control inputs" id='LrNo' name='LrNo' type='text'
+														[disabled]="processLhsEnableDisableDataMatrix('DrsEntrySave')">
+												</div>
+												<div class="col-sm-3" [hidden]="!ISEDIT">
+													<label #LrNod for='LrNod' class="combo-dialog-label form-label">LR ID </label>
+													<input disabled tabindex='11' class="form-control inputs" id='LrNod' name='LrNod'
+														type='text' [(ngModel)]="oLRD">
+												</div>
+												<div class="col-sm-3" [hidden]="true">
+													<label #LrRowID for='LrRowID' class="combo-dialog-label form-label">LR Row ID
+													</label>
+													<input disabled tabindex='11' class="form-control inputs" id='LrRowID'
+														name='LrRowID' type='text' [(ngModel)]="oLRwID">
+												</div>
+												<div class="col-sm-3">
+													<label #Receiver for='Receiver' class="combo-dialog-label form-label">Receiver
+													</label>
+													<input tabindex='12' class="form-control inputs" id='Receiver' name='Receiver'
+														type='text' [(ngModel)]="oReceiver">
+												</div>
+												<div class="col-sm-2" *ngFor="let item of oDRSDataEntity.chargesDetails">
+													<label for="DY{{item.RowId}}"
+														class="combo-dialog-label form-label">{{item.title}}</label>
+													<input tabindex='13' class="form-control inputs" id="DY{{item.RowId}}"
+														name="DY{{item.RowId}}" type='text' (keypress)="decimalFilter($event)"
+														(blur)="defaultFilters($event,item)" [min]="0" [(ngModel)]="item.chrg_value">
+												</div>
+												<div class="col-sm-2" [hidden]="ISEDIT">
+													<button tabindex='16' type="button"
+														class="btn btn-outline-primary btn-icon-text btn-fw addNewBtn"
+														(click)="addLrtoGrid($event)"
+														[disabled]="processLhsEnableDisableDataMatrix('DrsEntrySave') || oDRSDataEntity?.drsHead?.DRSStatus?.Text === 'SETTLED'"><i
+															class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Add LR <span
+															class="short-key blu">[Ctrl+A] </span> </button>
+												</div>
+
+												<div class="col-sm-2" [hidden]="!ISEDIT">
+													<button tabindex='16' type="button"
+														class="btn btn-outline-primary btn-icon-text btn-fw addNewBtn"
+														(click)="onClickEditClickGcNo()"><i
+															class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Update LR <span
+															class="short-key blu">[Ctrl+U] </span></button>
+												</div>
+												<div class="col-sm-2" [hidden]="!ISEDIT">
+													<button tabindex='16' type="button"
+														class="btn btn-outline-primary btn-icon-text btn-fw addNewBtn"
+														(click)="onClickEditCancelGcNo()"><i
+															class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Cancel</button>
+												</div>
+											</div>
+										</div>
+
+										<div class="col-lg-3 vertical-divider-ui verticle-divider-form-left summrydetails">
+											<div class="title-with-right-data extra-mb mt-0">
+												<div class="page-title mb-0" style="font-size: 18px;">Purchase Charges </div>
+											</div>
+
+											<div class="mt-1 row right-expense-container autoheight">
+
+
+												<div class="right-expense-section" *ngFor="let item of filterItemsOfType('1')">
+													<div>
+														{{item.title}}
+													</div>
+
+													<div class="FrightInput">
+														<input tabindex='8' class="form-control inputs" id="DY{{item.RowId}}"
+															name="DY{{item.RowId}}" type='number' (keypress)="decimalFilter($event)"
+															(blur)="defaultFilters($event,item)" [min]="0"
+															[(ngModel)]="item.chrg_value"
+															[disabled]="processLhsEnableDisableDataMatrix(item.chrg_code)">
+													</div>
+												</div>
+
+
+											</div>
+
+											<div class="row right-expense-footer pt-2 pb-2">
+
+												<div class="right-expense-section">
+													<div>
+														Total
+													</div>
+
+													<div>
+														<input tabindex='8' class="form-control inputs" id="DYTotal" name="DYTotal"
+															type='number' [(ngModel)]="oTotal" disabled>
+													</div>
+												</div>
+
+												<div class="right-expense-section" *ngFor="let item of filterItemsOfType('0')">
+													<div>
+														{{item.title}}
+													</div>
+
+													<div>
+														<input tabindex='8' class="form-control inputs" id="DY{{item.RowId}}"
+															name="DY{{item.RowId}}" (blur)="defaultFilters($event,item)"
+															(keypress)="decimalFilter($event)" [min]="0" type='number'
+															[disabled]="processLhsEnableDisableDataMatrix(item.chrg_code)"
+															[(ngModel)]="item.chrg_value">
+													</div>
+												</div>
+
+
+
+											</div>
+										</div>
+									</div>
+								</div>
+							</form>
+						</div>
+
+						<div class="custom-divider"></div>
+						<div class="title-with-right-data-dev">
+							<div class="page-title">
+								<!-- GC Details   -->
+							</div>
+							<div class="d-flex justify-content-between align-items-center mb-3">
+
+								<!-- Left side: Summary icons -->
+								<div class="d-flex flex-wrap">
+									<div class="d-flex align-items-center me-4">
+										<img src="assets/images/icons/rupee.png" width="18px" alt="amount-icon">
+										<strong>Total Amount:</strong>
+										<div class="ms-1">{{ getTotalAmount().toFixed(2) }}</div>
+									</div>
+
+									<div class="d-flex align-items-center me-4">
+										<img src="assets/images/icons/box.png" width="18px" alt="qty-icon">
+										<strong>LR Qty:</strong>
+										<div class="ms-1">{{ getTotalQuantity() }}</div>
+									</div>
+
+									<div class="d-flex align-items-center me-4">
+										<img src="assets/images/icons/box.png" width="18px" alt="weight-icon">
+										<strong>Total Weight:</strong>
+										<div class="ms-1">{{ getTotalWeight().toFixed(2) }}</div>
+									</div>
+								</div>
+
+
+								<!-- Right side: Select LR button -->
+								<button tabindex="16" type="button"
+									class="btn btn-outline-primary btn-icon-text btn-fw addNewBtn"
+									#btnSelectGcListAvailableForDRS id="btnSelectGcListAvailableForDRS"
+									data-xcombo="SelectGcListforDRSModal"
+									[disabled]="processLhsEnableDisableDataMatrix('DrsEntrySave') || oDRSDataEntity?.drsHead?.DRSStatus?.Text === 'SETTLED'">
+									<i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Select LR
+								</button>
+							</div>
+
+						</div>
+						<div class="table-responsive mt-4">
+							<table class="table primary-table DRSLREntries">
+								<thead class="table-dark">
+									<tr>
+										<th></th>
+										<th>Edit</th>
+										<th>LR No</th>
+										<th>Date</th>
+										<th>Consignor</th>
+										<th>Consignee</th>
+										<th>Pay Type</th>
+										<th>From Branch</th>
+										<th>To Branch</th>
+										<th>Quantity</th>
+										<th>Actual Weight</th>
+										<th>Charged Weight</th>
+										<th>Booking Charges</th>
+										<th>Delivery Charges</th>
+										<th>Total Amount</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr *ngFor="let oDrsDetail of oDRSDataEntity.drsDetails">
+										<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oDrsDetail)">
+											<td>
+												<ng-container>
+													<a><i (click)="onClickRemovedGcNo($event)"
+															[hidden]="processLhsEnableDisableDataMatrix('DrsEntrySave') || oDRSDataEntity?.drsHead?.DRSStatus?.Text === 'SETTLED'"
+															id="{{oDrsDetail.DocumentID}}-{{oDrsDetail.RowId}}"
+															class="mdi mdi-close-circle text-danger action-icon-table"
+															aria-hidden="true"></i></a>
+												</ng-container>
+											</td>
+											<td>
+												<ng-container>
+													<a><i (click)="onClickEditGcNo(oDrsDetail)"
+															[hidden]="processLhsEnableDisableDataMatrix('DrsEntrySave') || oDRSDataEntity?.drsHead?.DRSStatus?.Text === 'SETTLED'"
+															id="{{oDrsDetail.DocumentID}}-{{oDrsDetail.RowId}}"
+															class="mdi mdi-pencil-box text-danger action-icon-table"
+															aria-hidden="true"></i></a>
+												</ng-container>
+											</td>
+											<td>{{oDrsDetail.LrText}}</td>
+											<td>{{oDrsDetail.LrDate}}</td>
+											<td>{{oDrsDetail.LrConsignor}}</td>
+											<td>{{oDrsDetail.LrConsignee}}</td>
+											<td>{{oDrsDetail.LrPaymentType.Text}}</td>
+											<td>{{oDrsDetail.LrFromBranch}}</td>
+											<td>{{oDrsDetail.LrToBranch}}</td>
+											<td>{{oDrsDetail.LrQuantity}}</td>
+											<td>{{oDrsDetail.LrActualWeight}}</td>
+											<td>{{oDrsDetail.LrChargedWeight}}</td>
+											<td>{{oDrsDetail.BookingAmount}}</td>
+											<td>{{oDrsDetail.AdditionalCharges}}</td>
+											<td>{{oDrsDetail.CSAmount}}</td>
+										</ng-container>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+
+						<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+							<!-- <button type="button" class="btn btn-outline-secondary btn-fw" (click)="onClickBackToDrsViewList($event)">Back to View List Page</button>
+												<button type="button" class="btn btn-outline-secondary btn-fw" >Print Gate Pass</button>
+												<button type="button" class="btn btn-outline-secondary btn-fw" (click)="onClickNewEntry($event,'-1')">Add New</button>
+												<button type="button" class="btn btn-outline-secondary btn-fw" data-bs-toggle="modal" data-bs-target="#CancelReason">Cancel</button>
+												<button type="button" class="btn btn-outline-secondary btn-fw" (click)="onPrintClick({})">Print</button>
+												<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="DrsEntrySave()" [disabled]="processLhsEnableDisableDataMatrix('DrsEntrySave')" ><i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save</button>
+											 -->
+							<button type="button" class="btn  btn-outline-primary btn-icon-text"
+								(click)="onClickBackToDrsViewList($event)">Close Page</button>
+							<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="onClickNewEntry($event,'-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i> Add
+								New <span class="short-key wh">[Ctrl+x]</span></button>
+
+							<button type="button" class="btn btn-outline-secondary btn-fw" data-bs-toggle="modal"
+								data-bs-target="#CancelReason">Cancel</button>
+							<button type="button" class="btn btn-outline-secondary btn-fw"
+								(click)="onPrintGatepassClick({})">Print Gate Pass</button>
+							<button type="button" class="btn btn-outline-secondary btn-fw" (click)="onPrintDRSClick({})">Print
+								DRS</button>
+							<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="DrsEntrySave()"
+								[disabled]="processLhsEnableDisableDataMatrix('DrsEntrySave')"><i
+									class="mdi mdi-content-save action-btn-icon-prepend"></i> Save <span
+									class="short-key wh">[Ctrl+s]</span></button>
+
+						</div>
+
+						<div class="modal" id="CancelReason">
+							<div class="modal-dialog modal-dialog-centered">
+								<div class="modal-content">
+									<!-- Modal Header -->
+									<div class="modal-header d-block">
+										<div>
+											<div>
+												<h4 class="modal-title">Confiramtion Title</h4>
+											</div>
+											<div class="modal-text-light mt-2">Are you sure you want to save this DRS ?</div>
+										</div>
+										<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+									</div>
+									<div class="modal-body">
+										<div class="form-group mb-0">
+											<div class="label-flex-section">
+												<div>
+													<label>Remarks <span class="star">*</span></label>
+												</div>
+											</div>
+											<textarea class="form-control custom-remark-area big-area" rows="3"></textarea>
+										</div>
+									</div>
+
+									<div class="modal-footer border-0 mb-0 pb-0">
+										<div class="d-flex justify-content-end flex-wrap btn-wrapper">
+											<button type="button" class="btn btn-outline-secondary btn-fw"
+												data-bs-dismiss="modal">Close</button>
+											<button type="button" class="btn btn-primary btn-icon-text btn-fw"><i
+													class="mdi mdi-close action-btn-icon-prepend"></i> Cancel DRS</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- content-wrapper ends -->
+	<!-- partial:partials/_footer.html -->
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+			<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+								<div class="d-flex text-muted">
+									<a href="#" class="ps-4">About</a>
+									<a href="#" class="ps-4">Help</a>
+									<a href="#" class="ps-4">Support</a>
+								</div>
+							</span> -->
+		</div>
+	</footer>
+	<!-- End partial footer -->
+</div>
+<!-- main-panel ends -->
+
+<p style='white-space: pre-line; max-height: 100px; overflow-x: hidden; overflow-y: auto; display: none;'
+	class="output">{{sDebugInfo}}</p>
+<!-- container-scroller -->

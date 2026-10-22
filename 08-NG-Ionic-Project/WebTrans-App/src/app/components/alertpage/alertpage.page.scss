@@ -1,0 +1,89 @@
+/* Styles for the alert header */
+.alert-header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px; /* Adjust for height and spacing */
+  border-radius: 0 0 75% 75%; /* Semi-circle shape */
+  background-color: #f8d7da; /* Add a background color */
+  width: 100%; /* Full width or adjust as needed */
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.alert-icon {
+  font-size: 50px;
+  margin: 0; /* Remove right margin to center it in the container */
+}
+
+.close-icon {
+  position: absolute; /* Position it relative to the alert-header */
+  top: 1px; /* Adjust as needed to place it in the corner */
+  right: 3px; /* Adjust as needed to place it in the corner */
+  font-size: 30px;
+  cursor: pointer;
+  
+}
+
+  .alert-text {
+    font-size: 24px;
+    font-weight: bold;
+    color: black;
+  }
+  
+ /* Table Styles */
+ion-grid {
+  margin: 0;
+  border-radius: 12px; /* Optional: rounded corners for the entire grid */
+  overflow: hidden; /* Ensures the rounded corners are respected */
+}
+
+ion-row {
+  margin-bottom: 15px;
+  display: flex;
+  justify-content: space-between;
+}
+
+ion-col {
+  font-size: 16px;
+  padding: 5px;
+}
+
+ion-col strong {
+  font-size: 18px;
+}
+
+ion-row:first-child {
+  background-color: #007bff; /* Set background color for the header row */
+  color: white; /* Set text color to white for header */
+  font-weight: bold; /* Bold the header text */
+  border-top-left-radius: 12px; /* Curved border for top left */
+  border-top-right-radius: 12px; /* Curved border for top right */
+}
+
+ion-row:not(:first-child) {
+  background-color: #f8f9fa; /* Set a background color for other rows */
+}
+
+ion-row:last-child {
+  border-bottom-left-radius: 12px; /* Curved border for bottom left */
+  border-bottom-right-radius: 12px; /* Curved border for bottom right */
+}
+
+  .button-container {
+    display: flex;
+    flex-direction: column; /* Stack items vertically */
+    justify-content: flex-start; /* Align the button at the top */
+    padding: 20px; /* Add padding if needed */
+    align-items: flex-end; /* Align the button to the right */
+  }
+  
+  ion-button {
+    font-size: 24px; /* Adjust the font size */
+    background-color: #007bff;
+  //  padding: 12px 20px; /* Increase padding for a larger button */
+    //width: auto; /* Optionally set width to auto for a flexible button size */
+    //height: 50px; /* Set a fixed height for the button */
+    
+    
+  }

@@ -1,0 +1,46 @@
+<ion-card class="full-width-card">
+  
+  <ion-card-content   class="content-container">
+   
+    
+  <div   style="display: flex; justify-content: space-between; align-items: center;">
+    <ion-card-title style="font-weight: bold;" >Schedular</ion-card-title>
+    <div style="display: flex; align-items: center;">
+      <ion-icon name="add-circle-outline" class="add-icon" (click)="oClickAddnew()"></ion-icon>
+    </div>
+  </div>  
+    <div class="search-bar">
+      <ion-input id="search-input" [(ngModel)]="searchText" (ionInput)="onSearchInput($event)" placeholder="Search" class="search-input">
+      </ion-input>
+      <ion-icon name="search-outline" class="search-icon" (click)="searchId()"></ion-icon>
+      <ion-icon *ngIf="searchText" name="close-circle-outline" class="clear-icon" (click)="clearSearch()"></ion-icon>
+      <!-- <ion-icon name="add-circle-outline" class="add-icon" routerLink="/domain/lead"></ion-icon> -->
+    </div>
+    <!-- Container with horizontal scrolling -->
+    <div class="table-container">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Organization</th>
+            <th>ScheduleDate</th>
+            <th>ScheduleTime</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of oData let i = index" (click)="onRowClick(item)">
+          
+            <td>{{ item.Organization_Text }}</td>
+            <td>{{ item.ScheduleDate|date:'dd-MM-yyyy' }}</td>
+            <td>{{ item.ScheduleTime }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div *ngIf="isLoading" class="spinner-overlay">
+      <img src="assets/icon/truck-loader.gif" class="loading-gif" alt="Loading">
+    </div>
+    <div *ngIf="!isLoading && oData?.length === 0" class="empty-screen-container">
+      <app-emptyscreen [model]="item"></app-emptyscreen>
+    </div>
+  </ion-card-content>
+</ion-card>

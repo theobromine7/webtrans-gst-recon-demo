@@ -1,0 +1,190 @@
+<div *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+    <div class="content-wrapper pb-0">
+        <div class="page-header flex-wrap mb-3">
+            <div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+                <div>
+                    <div class="page-title white mb-2"> Asset Transfer</div>
+                    <nav aria-label="breadcrumb">
+
+                    </nav>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-between btn-wrapper">
+                    <button type="button" class="btn  btn-outline-primary btn-icon-text"
+                        (click)="onClickBackToViewList($event)">
+                        View List </button>
+
+                    <button type="button" class="btn btn-primary btn-icon-text btn-fw"
+                        (click)="onClickGoToNewEntry($event, '-1')">
+                        <i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New
+                    </button>
+
+
+
+                    <button id="btnsave" type="button" class="btn btn-primary btn-icon-text btn-fw"
+                        (click)="SaveEntity($event)">
+                        <i class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-xl-12 stretch-card grid-margin">
+                <div class="card">
+                    <div class="card-body pt-0">
+                        <p class="msg-panel">
+                            <i aria-hidden="true"></i>{{sUxMsg}}
+                        </p>
+
+
+
+                        <div class="form-wrapper mt-3 mb-3">
+                            <div class="row mb-3">
+                                <div class="col-xl-13 col-lg-6 col-md-6">
+                                    <div class="form-group ">
+                                        <div class="label-flex-section">
+                                            <label id="lblExchangeNo" for='txtExchangeNo' #txtExchangeNo
+                                                class="form-label">Exchange No<span class="star">*</span></label>
+                                        </div>
+                                        <div>
+                                            <input maxlength='50' class="form-control inputs" id='txtExchangeNo'
+                                                disabled name='txtExchangeNo' type='text'
+                                                [(ngModel)]="oDataEntity.exchangeHead.ExchangeNo">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-xl-13 col-lg-6 col-md-6">
+                                    <div class="form-group ">
+                                        <div class="label-flex-section">
+                                            <label id="lblExchangeDate" for='txtExchangeDate' #txtExchangeDate
+                                                class="combo-dialog-label form-label">Date<span
+                                                    class="star">*</span></label>
+                                        </div>
+                                        <div>
+                                            <input class="form-control inputs" id='txtExchangeDate'
+                                                name='txtExchangeDate' type='date'
+                                                [(ngModel)]="oDataEntity.exchangeHead.CreatedDate">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xl-13 col-lg-6 col-md-6">
+                                    <div class="form-group" style="position: relative;">
+                                        <label for="ExchangeHead" id="lblItem" #ExchangeHead
+                                            class="combo-dialog-label form-label">Select Item <span
+                                                class="star">*</span></label>
+                                        <input class="form-control inputs" id="ExchangeHead" name="ExchangeHead"
+                                            type="text"
+                                            [(ngModel)]="oDataEntity.exchangeHead.ExchangeHeadToItemMaster.Text"
+                                            data-xcombo="SelectItemForAssetTransfer">
+                                    </div>
+                                </div>
+                                <div class="col-xl-13 col-lg-6 col-md-6">
+                                    <div class="form-group">
+                                        <label for="txtSerialNo" id="lblSerialNo" #txtSerialNo
+                                            class="combo-dialog-label form-label">Inventory Serial Number</label>
+                                        <input class="form-control inputs" id="txtSerialNo" name="txtSerialNo"
+                                            type="text" [(ngModel)]="oDataEntity.exchangeHead.InventorySerialNo"
+                                            disabled>
+                                    </div>
+                                </div>
+
+                                <div class="col-xl-13 col-lg-6 col-md-6">
+                                    <div class="form-group">
+                                        <label for="txtAssnTyp" id="lblAssnTyp" #txtAssnTyp
+                                            class="combo-dialog-label form-label">Inventory Assignee Type</label>
+                                        <input class="form-control inputs" id="txtAssnTyp" name="txtAssnTyp" type="text"
+                                            [(ngModel)]="oDataEntity.exchangeHead.InventoryAssigneeType.Text" disabled>
+                                    </div>
+                                </div>
+
+                                <div class="col-xl-13 col-lg-6 col-md-6">
+                                    <div class="form-group">
+                                        <label for="txtAssignee" id="lblAssignee" #txtAssignee
+                                            class="combo-dialog-label form-label">Inventory Assignee</label>
+                                        <input class="form-control inputs" id="txtAssignee" name="txtAssignee"
+                                            type="text" [(ngModel)]="oDataEntity.exchangeHead.InventoryAssignee.Text"
+                                            disabled>
+                                    </div>
+                                </div>
+                                <div class="col-xl-13 col-lg-6 col-md-6">
+                                    <div class="form-group">
+                                        <label for="NewAssTyp" id="lblNewAssTyp" #txtNewtAssTyp class="form-label">New
+                                            Assignee
+                                            Type<span class="star">*</span>
+                                        </label>
+                                        <select class="form-select form-control-sm inputs" id="NewAssTyp"
+                                            name="NewAssTyp" [(ngModel)]="oDataEntity.exchangeHead.AssigneeType.Code"
+                                            (ngModelChange)="onApplistDropchange('LIST_ITEM')">
+                                            <option *ngFor="let oOption of oAppDataLists.LIST_ITEM"
+                                                [value]="oOption.Code">
+                                                {{ oOption.Text }}
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-xl-13 col-lg-6 col-md-6">
+                                    <div class="form-group" style="position: relative;">
+                                        <label for="NewAss" id="lblNewAss" #NewAss
+                                            class="combo-dialog-label form-label">
+                                            New Assignee<span class="star">*</span></label>
+                                        <input class="form-control inputs" id="NewAss" name="NewAss" type="text"
+                                            [(ngModel)]="oDataEntity.exchangeHead.AssignTo.Text"
+                                            data-xcombo="SelectApplistForAssetTransfer">
+                                    </div>
+                                </div>
+
+                                <div class="col-xl-13 col-lg-6 col-md-6">
+                                    <div class="form-group">
+                                        <label for="txtRemarks" #txtRemarks id="lblRemarks"
+                                            class="combo-dialog-label form-label">Remarks</label>
+                                        <input class="form-control inputs" id="txtRemarks" name="txtRemarks" type="text"
+                                            [(ngModel)]="oDataEntity.exchangeHead.Remarks">
+                                    </div>
+                                </div>
+
+                                <div class="col-xl-13 col-lg-6 col-md-6">
+                                    <div class="form-group">
+                                        <label for="txtRunningKM" id="lblRunningKM"
+                                            class="combo-dialog-label form-label">Running KM</label>
+                                        <input class="form-control inputs" id="txtRunningKM" name="txtRunningKM"
+                                            type="number" [(ngModel)]="oDataEntity.exchangeHead.ToKm">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- <div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+        <button type="button" class="btn btn-outline-secondary btn-fw" (click)="onClickBackToViewList($event)"
+            id="viewlist">View List
+        </button>
+
+        <button #btnSaveExchange id="btnSaveExchange" type="button" class="btn btn-primary btn-icon-text btn-fw"
+            (click)="SaveEntity($event)"> <i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+        </button>
+
+    </div> -->
+
+
+    </div>
+    <footer class="footer">
+        <div class="d-sm-flex justify-content-center justify-content-sm-between">
+            <span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+                    target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights
+                Reserved.</span>
+            <!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+        <div class="d-flex text-muted">
+            <a href="#" class="ps-4">About</a>
+            <a href="#" class="ps-4">Help</a>
+            <a href="#" class="ps-4">Support</a>
+        </div>
+    </span> -->
+        </div>
+    </footer>
+</div>
+
+<!-- main-panel ends -->

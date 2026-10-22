@@ -1,0 +1,36 @@
+<!-- <ion-menu side="start" menuId="first" contentId="main-content"> -->
+  <ion-menu side="start" menuId="first" contentId="main-content" (ionDidClose)="handleMenuClose()">
+    <ion-header>
+      <ion-toolbar>
+        <div class="user-info">
+          <h2 class="greeting">Hi {{ username }}!</h2>
+          <p class="branch branch-info" title="Change branch">
+            <ion-icon name="business-outline"></ion-icon>
+            {{ LoginBranch?.Text }}
+          </p>
+        </div>
+        <ion-buttons slot="end">
+          <ion-button (click)="logout()">
+            <ion-icon name="power-outline" class="power-outline"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+  
+    <ion-content [fullscreen]="true">
+      <ion-list>
+        <!-- <ion-item  >
+          <ion-toggle  [(ngModel)]="paletteToggle" (ionChange)="toggleChange($event)" justify="space-between">
+            Dark Mode
+          </ion-toggle>
+        </ion-item> -->
+        <!-- <ion-item routerLink="/home">Alerts</ion-item> -->
+        <ion-item *ngIf="isVisibleToUser('CRM')" (click)="getScheduledAlert()">ALERTS</ion-item>
+      </ion-list>
+    </ion-content>
+  </ion-menu>
+  
+  <!-- Main content wrapper -->
+  <div id="main-content" tabindex="-1">
+    <ng-content></ng-content>
+  </div>

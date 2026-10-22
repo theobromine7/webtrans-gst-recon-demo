@@ -1,0 +1,148 @@
+<app-list-header title="Short GC List" [count]="oCnList?.length"
+  searchPlaceholder="Search GC ID, vehicle or party" [searchValue]="LrId" (search)="applySearch($event)"
+  [dateFrom]="fromdate" [dateTo]="todate" (dateRangeChange)="onDateRange($event)"
+  [tabs]="statusTabs" [activeTab]="selectedTab === 'Closed' ? 'closed' : 'open'" (tabChange)="onSegmentChange($event)">
+  <ion-button listActions appScan [scanFormats]="lrScanFormats" (scanned)="onQrScanned($event.value)" aria-label="Scan LR or DWB sticker">
+    <ion-icon slot="icon-only" name="qr-code-outline"></ion-icon>
+  </ion-button>
+  <ion-button listActions (click)="toggleViewMode()"
+    [attr.aria-label]="isCardView ? 'Switch to card view' : 'Switch to table view'">
+    <ion-icon slot="icon-only" [name]="isCardView ? 'albums-outline' : 'grid-outline'"></ion-icon>
+  </ion-button>
+</app-list-header>
+
+<ion-content class="has-list-fab" [scrollEvents]="true">
+
+  <ion-refresher slot="fixed" (ionRefresh)="refreshData($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="list-wrap" *ngIf="!isCardView">
+
+    <div class="entry-card" *ngFor="let oCn of oCnList" role="button" tabindex="0" (click)="onClickGoToGCEntry(oCn.RowId)" (keydown.enter)="$event.target === $event.currentTarget && onClickGoToGCEntry(oCn.RowId)">
+      <div class="entry-top">
+        <div>
+          <span class="entry-kicker">GC No.</span>
+          <h3>{{ oCn['CN ID'] }}</h3>
+        </div>
+        <span class="pill orange" *ngIf="oCn.Status">{{ oCn.Status }}</span>
+      </div>
+
+      <div class="route">
+        <div class="route-point">
+          <span class="dot from"></span>
+          <div>
+            <small>Consignor</small>
+            <strong>{{ oCn.Consignor || '—' }}</strong>
+            <span class="addr" *ngIf="getFromDisplay(oCn)">{{ getFromDisplay(oCn) }}</span>
+          </div>
+        </div>
+        <div class="route-line"></div>
+        <div class="route-point">
+          <span class="dot to"></span>
+          <div>
+            <small>Consignee</small>
+            <strong>{{ oCn.Consignee || '—' }}</strong>
+            <span class="addr" *ngIf="getToDisplay(oCn)">{{ getToDisplay(oCn) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="entry-foot">
+        <span>{{ formatDisplayDate(oCn['Date']) }}</span>
+        <app-list-sticker-button label="DWB Print" ariaLabel="Print DWB stickers" (pressed)="onClickPrintGC(oCn.RowId)"></app-list-sticker-button>
+        <span class="icon-action" *ngIf="oCn.Action && oCn.url" (click)="openRowLink($event, oCn.url)">
+          <ion-icon name="cloud-download-outline"></ion-icon> {{ oCn.Action }}
+        </span>
+      </div>
+    </div>
+
+    <app-list-empty *ngIf="!oCnList?.length" icon="cube-outline" title="No short GC records found"></app-list-empty>
+  </div>
+
+  <div class="table-container" *ngIf="isCardView">
+    <div class="scrollable-table">
+      <table class="table">
+        <thead>
+          <tr>
+            <th style="width:120px;">Action</th>
+            <th>CN ID</th>
+            <th>Manual CN ID</th>
+            <th>Indent ID</th>
+            <th>Vehicle No</th>
+            <th>Date</th>
+            <th>Expected Collection Date</th>
+            <th>Location</th>
+            <th>Business Unit</th>
+            <th>Consignor</th>
+            <th>Consignee</th>
+            <th>Transporter</th>
+            <th>Status Source</th>
+            <th>Status Date Time</th>
+
+            <th>Created by User</th>
+            <th>Modified By</th>
+            <th>Updated Date</th>
+            <th>Billing Status</th>
+            <th>Status</th>
+            <th>Actual Collection Date</th>
+            <th>Action</th>
+            <th>Show POD</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let oCn of oCnList " style="background-color: #fff;">
+            <td style="width:120px;">
+              <span (click)="onClickGoToGCEntry( oCn.RowId)"><i class="mdi mdi-pencil text-primary action-icon-table "
+                  title="View / Edit" aria-hidden="true"></i>
+              </span>
+              <span (click)="onClickPrintGC(oCn.RowId)"><i class="mdi mdi-printer text-primary action-icon-table"
+                  title="DWB Print" aria-hidden="true"></i>
+              </span>
+              <!-- |
+               <a style="display: inline-block; vertical-align: middle;"
+                 [href]="oCn.url">{{oCn.Action}}
+               </a> -->
+            </td>
+            <td><a [href]="'/domain/CNEntry?EntityRowId=' + oCn.RowId">{{oCn['CN ID']}}</a></td>
+            <td><a [href]="'App/rfq-entry?EntityRowId=' + oCn.Rfq_Code">{{oCn['Manual CN ID']}}</a>
+            </td>
+            <td>{{oCn['Indent Id']}}</td>
+            <td>{{oCn.VehicleNo}}</td>
+            <td>{{formatDisplayDate(oCn['Date'])}}</td>
+            <td>{{formatDisplayDate(oCn.ExpectedCollectionDate)}} </td>
+            <td>{{formatDisplayDate(oCn['Location'])}}</td>
+            <td>{{oCn.BusinessUnit}}</td>
+            <td>{{oCn.Consignor}}</td>
+            <td>{{oCn.Consignee}}</td>
+            <td>{{oCn.Transporter}}</td>
+            <td>{{oCn['Status Source']}}</td>
+            <td>{{formatDisplayDate(oCn['Status Date Time'])}}</td>
+            <td>{{oCn['Created by User']}}</td>
+            <td>{{oCn['Modified By']}}</td>
+            <td>{{formatDisplayDate(oCn['Updated Date'])}}</td>
+            <td>{{oCn['Billing Status']}}</td>
+            <td>{{oCn['Status']}}</td>
+            <td>{{formatDisplayDate(oCn['Actual Collection Date'])}}</td>
+            <td>{{oCn['Action']}}</td>
+            <td>{{oCn['Show POD']}}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- <ion-title class="no-data-message">
+        {{nNoOfIndentEntriedLoaded}}
+       </ion-title> -->
+    </div>
+    <label class="entries-label">Number
+      of entries fetched: &nbsp; &nbsp; {{nNoOfIndentEntriedLoaded}}</label>
+    <!-- <ion-title class="no-data-message">
+        {{nNoOfIndentEntriedLoaded}}
+       </ion-title> -->
+
+  </div>
+
+
+
+  <app-list-create-fab slot="fixed" route="/domain/short-gcentry" label="New Short GC"></app-list-create-fab>
+</ion-content>

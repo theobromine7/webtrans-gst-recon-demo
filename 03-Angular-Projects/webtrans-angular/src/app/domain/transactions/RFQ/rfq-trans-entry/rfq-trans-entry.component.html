@@ -1,0 +1,257 @@
+<div class="container-scroller header-background-image-section">
+	<div class="main-panel" *ngIf="lPageDataLoaded | async">
+
+		<div class="content-wrapper pb-0">
+			<div class="page-header flex-wrap mb-3">
+				<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+					<div>
+						<div class="page-title white mb-2">RFQ Trans Entry</div>
+					</div>
+
+					<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+
+						<button id="Save" type="button" class="btn btn-primary btn-icon-text btn-fw"
+							[disabled]="processcnEnableDisableData('Save')" (click)="SaveEntity($event)"><i
+								class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+
+						<button id="Saveandsubmit" type="button" class="btn btn-success btn-icon-text"
+							[disabled]="processcnEnableDisableData('Saveandsubmit')" (click)="SaveAndSubmitEntity($event)">
+							<i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save & Submit
+						</button>
+					</div>
+				</div>
+			</div>
+			<!-- first row starts here -->
+			<div *ngIf="IsDisable()">
+				<!-- You have already submitted the quote, RFQ is expired...! -->
+			</div>
+			<div class="row">
+				<div class="col-xl-12 stretch-card grid-margin">
+					<div class="card">
+						<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+							<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode === 'error',
+                                    'warning-message-data': sUxMsgMode === 'warning', 
+                                    'info-message-data ': sUxMsgMode === 'info'}" data-xtype={{sUxMsgMode}}>
+
+								<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode === 'error',
+                                                      'fa-exclamation-circle': sUxMsgMode === 'warning',
+                                                      'fa-info-circle': sUxMsgMode === 'info'}"
+									aria-hidden="true"></i>{{ sUxMsg }}
+							</div>
+						</div>
+						<div class="card-body pt-0">
+							<div class="row consignment-form-ui">
+
+								<div class="title-with-right-data justify-content-start mb-3 mt-0 w-100">
+									<div
+										class="d-flex flex-wrap light-highlight-box-container light-highlight-box-container-consignment"
+										style="gap:2px;">
+
+										<!-- First Row -->
+										<div class="row w-100">
+											<!-- Indent No. & Transport Mode -->
+											<div class="col-md-3 mb-2">
+												<div class="d-flex read-only-image light-highlight-box">
+													<strong>Indent No.:</strong>
+													<div>
+														<span>{{oDataEntity.rfqTrans?.Indent.Text}}</span>
+													</div>
+												</div>
+											</div>
+
+											<div class="col-md-3 mb-2">
+												<div class="d-flex read-only-image light-highlight-box">
+													<strong>Transport Mode:</strong>
+													<div>
+														<span>{{oDataEntity.rfqTrans?.TransportMode}}</span>
+													</div>
+												</div>
+											</div>
+
+											<!-- Origin City & Destination City -->
+											<div class="col-md-3 mb-2">
+												<div class="d-flex read-only-image light-highlight-box">
+													<strong>Origin City:</strong>
+													<div>
+														<span>{{oDataEntity.rfqTrans?.OrigCity }}</span>
+													</div>
+												</div>
+											</div>
+											<!-- <div class="col-md-3 mb-2">
+										<div class="d-flex read-only-image light-highlight-box">
+											<strong>Origin City:</strong>
+											<div>
+												<span>{{oDataEntity.rfqTrans?.OrigCity }}</span>
+											</div>
+										</div>
+									</div> -->
+
+
+											<div class="col-md-3 mb-2">
+												<div class="d-flex read-only-image light-highlight-box">
+													<strong>Destination City:</strong>
+													<div>
+														<span>{{oDataEntity.rfqTrans?.DestCity }}</span>
+													</div>
+												</div>
+											</div>
+										</div>
+
+										<!-- Third Row -->
+										<div class="row w-100">
+											<!-- Vehicle Type & Cargo Dimension -->
+											<div class="col-md-3 mb-3">
+												<div class="d-flex read-only-image light-highlight-box">
+													<strong>Vehicle Type:</strong>
+													<div>
+														<span>{{oDataEntity.rfqTrans?.VehicleType.Text }}</span>
+													</div>
+												</div>
+											</div>
+
+											<div class="col-md-3 mb-3">
+												<div class="d-flex read-only-image light-highlight-box">
+													<strong>Cargo Dimension:</strong>
+													<div>
+														<span>{{oDataEntity.rfqTrans?.CargoDiamention}}</span>
+													</div>
+												</div>
+											</div>
+
+											<!-- Cargo Weight & LR Total Qty -->
+											<div class="col-md-3 mb-3">
+												<div class="d-flex read-only-image light-highlight-box">
+													<strong>Cargo Weight:</strong>
+													<div>
+														<span>{{oDataEntity.rfqTrans?.CargoWeight}}</span>
+													</div>
+												</div>
+											</div>
+
+											<div class="col-md-3 mb-3">
+												<div class="d-flex read-only-image light-highlight-box">
+													<strong>LrTotalQty :</strong>
+													<div>
+														<span>{{oDataEntity.rfqTrans?.LrTotalQty }}</span>
+													</div>
+												</div>
+											</div>
+										</div>
+
+										<!-- Fifth Row -->
+										<div class="row w-100">
+											<!-- Origin Name & Destination Name -->
+											<div class="col-md-6 mb-3">
+												<div class="d-flex read-only-image light-highlight-box">
+													<strong>Origin Details Name:</strong>
+													<div>
+														<span>{{oDataEntity.rfqTrans?.Consignee}}</span>
+													</div>
+												</div>
+											</div>
+
+											<div class="col-md-6 mb-3">
+												<div class="d-flex read-only-image light-highlight-box">
+													<strong>Destination Details Name:</strong>
+													<div>
+														<span>{{oDataEntity.rfqTrans?.Consignor}}</span>
+													</div>
+												</div>
+											</div>
+										</div>
+
+										<!-- Sixth Row -->
+										<div class="row w-100">
+											<!-- Origin Address & Destination Address -->
+											<div class="col-md-6 mb-3">
+												<div class="d-flex read-only-image light-highlight-box">
+													<strong>Origin Details Address:</strong>
+													<div>
+														<span>{{oDataEntity.rfqTrans?.ConAdd }}</span>
+													</div>
+												</div>
+											</div>
+
+											<div class="col-md-6 mb-3">
+												<div class="d-flex read-only-image light-highlight-box">
+													<strong>Destination Details Address:</strong>
+													<div>
+														<span>{{oDataEntity.rfqTrans?.CorAdd }}</span>
+													</div>
+												</div>
+											</div>
+
+										</div>
+
+										<!-- Seventh Row -->
+										<div class="row w-100">
+											<!-- Expected Collection Date -->
+											<div class="col-md-12 mb-3">
+												<div class="d-flex read-only-image light-highlight-box">
+													<strong>Expected Collection Date :</strong>
+													<div>
+														<span>{{formatDisplayDate(oDataEntity.rfqTrans?.ExpectedCollectionDate)}}</span>
+													</div>
+												</div>
+											</div>
+										</div>
+										<div class="row w-100">
+											<div class="col-md-4 mb-3">
+												<div class="d-flex read-only-image light-highlight-box align-items-center">
+													<strong class="me-2">Remark:</strong>
+													<div class="flex-grow-1">
+														<input type="text" class="form-control"
+															[(ngModel)]="oDataEntity.rfqEntry[0].TransRemark"
+															placeholder="Enter remark here" />
+													</div>
+												</div>
+											</div>
+										</div>
+
+									</div>
+								</div>
+
+								<div class="custom-divider pt-0"></div>
+
+								<div class="title-with-right-data mb-3">
+									<div class="page-title">Commercial Details</div>
+								</div>
+
+								<!-- <div class="table-responsive fixTableHead fix-table-full-screen"> -->
+
+								<div class="table-responsive fix-table-full-screen">
+									<table class="table ">
+										<thead class="table-dark fixTableHead">
+											<tr>
+												<th>Chrgead</th>
+												<th>Amount</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr *ngFor="let row of oDataEntity.rfqCharges; let i = index">
+												<td>{{row.Chrgead.Text}}</td>
+												<td>
+													<input style="text-align: right;" class="form-group form-control-sm"
+														[(ngModel)]="row.amount" id="amount" name="amount"
+														(change)="onFormChangeEvent($event, i)" type="number">
+
+												</td>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+
+								<!-- </div> -->
+
+
+
+
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>		

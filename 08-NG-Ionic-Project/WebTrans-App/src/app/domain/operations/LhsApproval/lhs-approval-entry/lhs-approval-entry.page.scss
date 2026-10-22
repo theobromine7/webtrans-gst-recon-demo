@@ -1,0 +1,65 @@
+.loading { min-height: 65vh; display: grid; place-items: center; }
+
+/* global.scss owns the shell: .cn-entry-container is 520px and .form-section renders as a
+   500px card. Do not widen the container here - the global cap on .form-section wins on
+   specificity, so the card would stay 500px while siblings overhang it. Siblings of the card
+   are pinned to the same width below instead. */
+.form-section:not(.form-section--entry-header) { display: grid; gap: 13px; }
+.form-group { width: 100%; }
+
+.cn-summary,
+.requester-note { width: 100%; max-width: 500px; margin-inline: auto; }
+
+/* The container's flex gap does not apply here (global.scss resets it), so these notes carry their
+   own spacing - otherwise they sit flush against each other and against the details card below. */
+.requester-note { display: block; margin-bottom: 12px; padding: 9px 12px; border-radius: var(--app-radius-sm); background: var(--app-muted-bg); font-size: 12px; line-height: 1.4; }
+
+.section-title { display: flex; align-items: center; gap: 7px; margin-top: 7px; color: var(--app-text); font-size: 14px; font-weight: 750; }
+.section-title ion-icon { color: var(--ion-color-primary); font-size: 18px; }
+
+.account-toggle { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--app-border); border-radius: var(--app-radius-sm); background: var(--app-surface); }
+.account-toggle span { display: grid; gap: 2px; font-size: 13px; }
+.account-toggle small { color: var(--ion-color-medium); }
+
+/* Fields the LR fills in: shown, never typed. */
+.readonly-grid { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--app-border); border-radius: var(--app-radius-sm); background: var(--app-muted-bg); overflow: hidden; }
+.readonly-cell { padding: 10px 12px; border-right: 1px solid var(--app-border); min-width: 0; }
+.readonly-cell:last-child { border-right: 0; }
+.readonly-label { display: block; color: var(--ion-color-medium); font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.readonly-value { display: block; margin-top: 4px; font-size: 13px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.charges-panel { border: 1px solid var(--app-border); border-radius: var(--app-radius); background: var(--app-surface); overflow: hidden; }
+.charges-title { justify-content: space-between; padding: 8px 12px; margin: 0; border-bottom: 1px solid var(--app-border); }
+.charges-title > span { display: flex; align-items: center; gap: 7px; }
+.secondary-action { margin: 0; min-height: 38px; text-transform: none; font-weight: 650; --border-radius: var(--app-radius-sm); --box-shadow: none; }
+
+.charge-row { display: grid; grid-template-columns: minmax(110px, 1.4fr) .8fr .9fr; gap: 8px; align-items: center; min-height: 46px; padding: 6px 12px; border-bottom: 1px solid var(--app-border); font-size: 13px; }
+.charge-row.no-contract { grid-template-columns: minmax(110px, 1.6fr) 1fr; }
+.charge-head { min-height: 34px; background: var(--app-muted-bg); color: var(--ion-color-medium); font-size: 10px; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; }
+.charge-head span { text-align: center; }
+.charge-head span:first-child { text-align: left; }
+.money { text-align: center; font-variant-numeric: tabular-nums; }
+.amount-input { --padding-start: 9px; --padding-end: 9px; min-height: 36px; border: 1px solid var(--app-border); border-radius: 9px; text-align: right; }
+.over-contract { background: rgba(var(--ion-color-warning-rgb), .1); }
+
+/* Separates freight (rated off the LR) from the advance heads the contract rates. */
+.charge-divider { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--app-muted-bg); border-bottom: 1px solid var(--app-border); }
+.charge-divider span { color: var(--ion-color-primary); font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+.charge-divider::after { content: ''; flex: 1 1 auto; height: 1px; background: var(--app-border); }
+
+.totals { display: flex; justify-content: flex-end; gap: 20px; padding: 13px; background: var(--app-muted-bg); font-size: 12px; }
+.totals strong { margin-left: 5px; font-size: 14px; }
+
+.balance-strip { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border: 1px solid var(--ion-color-primary); border-radius: var(--app-radius); background: rgba(var(--ion-color-primary-rgb), .07); font-size: 13px; font-weight: 700; }
+.balance-strip strong { font-size: 19px; font-variant-numeric: tabular-nums; }
+
+ion-note { display: block; padding: 10px 13px; line-height: 1.4; }
+
+@media (max-width: 480px) {
+  .charge-row { grid-template-columns: 1.2fr .75fr .9fr; padding-inline: 8px; }
+  .charge-row.no-contract { grid-template-columns: 1.4fr 1fr; }
+  .readonly-grid { grid-template-columns: 1fr; }
+  .readonly-cell { border-right: 0; border-bottom: 1px solid var(--app-border); }
+  .readonly-cell:last-child { border-bottom: 0; }
+  .advance-main { grid-template-columns: 1fr .8fr auto; }
+}

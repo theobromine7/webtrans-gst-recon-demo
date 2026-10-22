@@ -1,0 +1,192 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/domain/DeliveryList"></ion-back-button>
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Delivery Entry</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="refreshData($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="cn-entry-container" *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+    <div class="form-section form-section--entry-header">
+    <app-entry-header-card
+      [statusLabel]="oDetailEmptyRecord?.PODStatus?.Text || 'Open'" [statusColorKey]="statusColor(oDetailEmptyRecord?.PODStatus?.Text || 'Open')"
+      dateLabel="Entry Date" [dateValue]="oDataEntity.PodEntryHead.DsDate"
+      [dateEditable]="true" (dateChange)="oDataEntity.PodEntryHead.DsDate = $event"
+      numberLabel="POD ID" [numberValue]="oDataEntity.PodEntryHead.DsId">
+    </app-entry-header-card>
+  </div>
+
+    <div class="form-section form-section--details delivery-main-card">
+      <div class="form-group lr-lookup-row">
+        <app-lookup-field label="LR No" [required]="true"
+          [value]="oDetailEmptyRecord.PODlrTolrHead.Text"
+          [currentCode]="oDetailEmptyRecord.PODlrTolrHead.Code"
+          [search]="searchDeliveryLr" [clearable]="true"
+          (selected)="selectSuggestion($event, 'PODlrTolrHead')"
+          (cleared)="clearField('PODlrTolrHead')">
+        </app-lookup-field>
+        <button type="button" class="field-row__action" (click)="addDetail()" aria-label="Add LR" [disabled]="deliveryBusy || !deliveryEditable"><ion-icon name="add-circle-outline"></ion-icon></button>
+        <button type="button" class="field-row__action" appScan [scanFormats]="lrScanFormats" [scanDisabled]="deliveryBusy || !deliveryEditable" (busyChange)="scannerBusy = $event"
+          (scanned)="onLrQrScanned($event.value)" aria-label="Scan LR QR">
+          <ion-icon name="qr-code-outline"></ion-icon>
+        </button>
+      </div>
+
+      <div class="date-row">
+        <div class="form-group date-field">
+          <button type="button" id="arrivalDateTrigger" class="app-date-field">
+            <span>Arrival Date</span><strong>{{ oDetailEmptyRecord.ArrivalDate | appDate }}</strong>
+          </button>
+          <ion-modal trigger="arrivalDateTrigger" [keepContentsMounted]="true">
+            <ng-template>
+              <ion-datetime id="ArrivalDate" presentation="date" [(ngModel)]="oDetailEmptyRecord.ArrivalDate"
+                [min]="LRCreationDateValidation || undefined"
+                [formatOptions]="{ date: { day: '2-digit', month: '2-digit', year: 'numeric' } }">
+              </ion-datetime>
+            </ng-template>
+          </ion-modal>
+        </div>
+        <div class="form-group date-field">
+          <button type="button" id="deliveryDateTrigger" class="app-date-field">
+            <span>Delivery Date</span><strong>{{ oDetailEmptyRecord.DelDate | appDate }}</strong>
+          </button>
+          <ion-modal trigger="deliveryDateTrigger" [keepContentsMounted]="true">
+            <ng-template>
+              <ion-datetime id="DelDate" presentation="date" [(ngModel)]="oDetailEmptyRecord.DelDate"
+                [min]="oDetailEmptyRecord.ArrivalDate || undefined"
+                [formatOptions]="{ date: { day: '2-digit', month: '2-digit', year: 'numeric' } }">
+              </ion-datetime>
+            </ng-template>
+          </ion-modal>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <app-lookup-field label="Status" [required]="true" [value]="oDetailEmptyRecord.PODStatus.Text"
+          [currentCode]="oDetailEmptyRecord.PODStatus.Code" [options]="getFilteredDeviceTypes()"
+          (selected)="onFixedLookupPicked($event, 'status')">
+        </app-lookup-field>
+      </div>
+      <div class="form-group">
+        <ion-input class="app-input" label="Remark" labelPlacement="floating" fill="outline"
+          id="Remarks" name="Remarks" type="text" [(ngModel)]="oDetailEmptyRecord.Remarks">
+        </ion-input>
+      </div>
+
+      <div class="form-group acknowledgement-group">
+        <label class="acknowledgement-toggle" for="acknowled">
+          <span>Is Acknowledged<small *ngIf="!oDetailEmptyRecord.IsAcknoldged">Acknowledgement date is not applicable.</small></span>
+          <input class="form-check-input" type="checkbox" id="acknowled" name="acknowled"
+            [(ngModel)]="oDetailEmptyRecord.IsAcknoldged" (change)="onAcknowledgedChange()" />
+        </label>
+        <button type="button" id="acknowledgedDateTrigger" class="app-date-field acknowledgement-date"
+          *ngIf="oDetailEmptyRecord.IsAcknoldged">
+          <span>Acknowledged On</span><strong>{{ oDetailEmptyRecord.AcknoldgedDate | appDate }}</strong>
+        </button>
+        <ion-modal trigger="acknowledgedDateTrigger" [keepContentsMounted]="true">
+          <ng-template>
+            <ion-datetime id="AcknoldgedDate" presentation="date" [(ngModel)]="oDetailEmptyRecord.AcknoldgedDate"
+              [min]="oDetailEmptyRecord.DelDate || undefined"
+              [formatOptions]="{ date: { day: '2-digit', month: '2-digit', year: 'numeric' } }">
+            </ion-datetime>
+          </ng-template>
+        </ion-modal>
+      </div>
+
+      <div class="form-group">
+        <app-lookup-field label="Reason" [value]="oDetailEmptyRecord.Reason.Text"
+          [currentCode]="oDetailEmptyRecord.Reason.Code" [search]="searchReason" [clearable]="true"
+          (selected)="selectSuggestion($event, 'Reason')" (cleared)="clearField('Reason')">
+        </app-lookup-field>
+      </div>
+    </div>
+
+    <section class="form-section section-card payment-card">
+      <div class="section-card__heading"><h2>Payment details</h2><p>Receipt and transaction information</p></div>
+      <div class="form-group">
+        <app-lookup-field label="Payment Mode" [value]="oDetailEmptyRecord.PayType.Text"
+          [currentCode]="oDetailEmptyRecord.PayType.Code" [options]="oAppDataLists.BILL_RECEIPT_TYPES"
+          (selected)="onFixedLookupPicked($event, 'payment')">
+        </app-lookup-field>
+      </div>
+      <div class="form-group">
+        <ion-input class="app-input" label="Cheque/Transaction No" labelPlacement="floating" fill="outline"
+          id="TransactionNo" name="TransactionNo" type="text" [(ngModel)]="oDetailEmptyRecord.TransactionNo"
+          [disabled]="!hasPaymentMode() || processPaymentModeEnableDisableDataMatrix('TransactionNo')">
+        </ion-input>
+      </div>
+      <div class="form-group">
+        <button type="button" id="chequeDateTrigger" class="app-date-field"
+          [disabled]="!hasPaymentMode() || processPaymentModeEnableDisableDataMatrix('ChequeDate')">
+          <span>Cheque/Transaction Date</span>
+          <strong *ngIf="isUsableBusinessDate(oDetailEmptyRecord.ChequeDate); else chequeDatePlaceholder">
+            {{ oDetailEmptyRecord.ChequeDate | appDate }}
+          </strong>
+          <ng-template #chequeDatePlaceholder><em>DD/MM/YYYY</em></ng-template>
+        </button>
+        <ion-modal trigger="chequeDateTrigger" [keepContentsMounted]="true">
+          <ng-template>
+            <ion-datetime id="ChequeDate" presentation="date" [(ngModel)]="oDetailEmptyRecord.ChequeDate"
+              [disabled]="processPaymentModeEnableDisableDataMatrix('ChequeDate')"
+              [formatOptions]="{ date: { day: '2-digit', month: '2-digit', year: 'numeric' } }">
+            </ion-datetime>
+          </ng-template>
+        </ion-modal>
+        <small class="field-helper">Date format: DD/MM/YYYY</small>
+      </div>
+      <div class="form-group">
+        <app-lookup-field label="Bank" [value]="oDetailEmptyRecord.BankName.Text"
+          [currentCode]="oDetailEmptyRecord.BankName.Code" [search]="searchBank" [clearable]="true"
+          [disabled]="!hasPaymentMode() || processPaymentModeEnableDisableDataMatrix('BankName')"
+          (selected)="selectSuggestion($event, 'BankName')" (cleared)="clearField('BankName')">
+        </app-lookup-field>
+      </div>
+    </section>
+
+    <section class="items-section attachment-section">
+      <label class="upload-icon-box">
+        <ion-icon name="cloud-upload-outline"></ion-icon>
+        <span>{{ isEditingDetail ? 'Update Attachment' : 'Add Attachment' }}</span>
+        <input type="file" multiple accept=".pdf,image/*" (change)="onRowFileSelected($event, oDetailEmptyRecord)" hidden>
+      </label>
+    </section>
+
+    <section class="items-section" [class.items-section--empty]="!oDataEntity.PodEntryDetail?.length">
+      <div class="delivery-view-toolbar"><button type="button" class="outlineaction-btn" (click)="isCardView = !isCardView">{{ isCardView ? "Table view" : "Card view" }}</button></div><div class="items-head">
+        <div><h2>LR details</h2><p>{{ oDataEntity.PodEntryDetail?.length || 0 }} item(s)</p></div>
+      </div>
+
+      <div *ngIf="isCardView"><ng-container *ngFor="let detail of oDataEntity.PodEntryDetail; let i=index">
+        <div class="item-card" *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(detail)">
+          <div class="item-card__top">
+            <div class="item-card__title"><strong>{{ detail.PODlrTolrHead.Text || 'LR' }}</strong></div>
+            <div class="item-card__actions">
+              <button type="button" class="icon-btn" (click)="openEditRecord(detail.RowId || i)" aria-label="Edit LR"><ion-icon name="create-outline"></ion-icon></button>
+              <button type="button" class="icon-btn" (click)="showPOD(detail)" aria-label="Show POD"><ion-icon name="eye-outline"></ion-icon></button>
+              <button type="button" class="icon-btn danger" [disabled]="processEnableDisableDataMatrix('delete')"
+                (click)="deletedetailrecord(i)" aria-label="Delete LR"><ion-icon name="trash-outline"></ion-icon></button>
+            </div>
+          </div>
+          <dl class="item-card__grid">
+            <div><dt>Status</dt><dd>{{ detail.PODStatus.Text || '—' }}</dd></div>
+            <div><dt>Reason</dt><dd>{{ detail.Reason.Text || '—' }}</dd></div>
+          </dl>
+        </div>
+      </ng-container></div>
+<div *ngIf="!isCardView" class="unified-scan-table"><table><thead><tr><th>CN</th><th>Status</th><th>Reason</th><th>Total QTY</th><th>Actions</th></tr></thead><tbody><ng-container *ngFor="let detail of oDataEntity.PodEntryDetail; let i=index"><tr *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(detail)"><td>{{detail.PODlrTolrHead.Text}}</td><td>{{detail.PODStatus.Text}}</td><td>{{detail.Reason.Text}}</td><td>{{detail.LrQuantity || '—'}}</td><td><button type="button" (click)="openEditRecord(detail.RowId || i)">Edit</button><button type="button" (click)="showPOD(detail)">POD</button><button type="button" [disabled]="processEnableDisableDataMatrix('delete')" (click)="deletedetailrecord(i)">Delete</button></td></tr></ng-container></tbody></table></div>
+
+      <div class="app-empty" *ngIf="!oDataEntity.PodEntryDetail?.length">
+        <h3>No LRs yet</h3><p>Add at least one LR before saving.</p>
+      </div>
+    </section>
+  </div>
+</ion-content>
+
+<app-entry-action-bar [showCancel]="false" [saveDisabled]="deliveryBusy || !deliveryEditable" (save)="onSubmitForm(null)"></app-entry-action-bar>

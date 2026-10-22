@@ -1,0 +1,104 @@
+:host ::ng-deep .cn-details-row .col-lg-15 {
+	flex: 0 0 calc(100% / 6) !important;
+	-webkit-flex: 0 0 calc(100% / 6) !important;
+	-ms-flex: 0 0 calc(100% / 6) !important;
+	max-width: calc(100% / 10) !important;
+	width: calc(100% / 6) !important;
+	flex-grow: 0 !important;
+	flex-shrink: 0 !important;
+	padding-left: 6px;
+	padding-right: 6px;
+	box-sizing: border-box;
+	min-width: 0;
+ }
+ .custom-square-btn {
+	position: relative;
+	width: 30px;
+	height: 24px;
+	background-color: #3ba2c8; /* blue gradient like your sample */
+	border: none;
+	border-radius: 8px; /* rounded corners */
+	color: white;
+	font-size: 22px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition: background 0.2s ease-in-out, transform 0.1s ease-in-out;
+	margin-left: 6px;
+ }
+ .custom-square-btn:hover {
+	background-color: #2d91b7; /* slightly darker on hover */
+ }
+ /* Tooltip */
+.custom-square-btn::after {
+	content: "Additional Fields";
+	position: absolute;
+	top: 50%;
+	left: 70%;
+	margin-left: 6px;
+	transform: translateY(-30%);
+	background-color: #333;
+	color: #fff;
+	padding: 6px 10px;
+	font-size: 12px;
+	border-radius: 4px;
+	white-space: nowrap;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.2s ease, transform 0.2s ease;
+ }
+ 
+ /* Show tooltip on hover OR click (focus) */
+ .custom-square-btn:hover::after,
+ .custom-square-btn:focus::after {
+	opacity: 1;
+	transform: translateY(-50%) translateX(4px);
+ }
+ 
+ /* Optional: remove default focus outline */
+ .custom-square-btn:focus {
+	outline: none;
+ }
+
+ /* Main row */
+ .lr-options-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;   /* ✅ allow wrapping inside column */
+}
+
+.lr-option {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	flex-shrink: 0;
+	white-space: nowrap;   /* keeps label & checkbox together */
+}
+
+.lr-option .form-check-input {
+	width: 16px;
+	height: 15px;
+	margin-top: 0;
+	cursor: pointer;
+}
+
+ 
+ /* Responsive safety (ONLY if screen is very small) */
+ @media (max-width: 576px) {
+	.lr-options-row {
+	  flex-wrap: wrap;       /* graceful wrap on very small screens */
+	}
+ }
+ 
+ /* :host ::ng-deep .charge-details-section .right-expense-section {
+	height: 600px; 
+ } */
+
+ .no-border {
+	border: none !important;
+	box-shadow: none !important;
+ }
+ 

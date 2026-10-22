@@ -1,0 +1,564 @@
+<!-- <ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>lead</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">lead</ion-title>
+    </ion-toolbar>
+  </ion-header>
+</ion-content> -->
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Lead</ion-title>
+    <div class="user-info" slot="end">
+      <span>Hi {{ Username }}!</span>
+      <div class="branch-info">
+        <ion-icon name="business-outline"></ion-icon>
+        <span>{{ LoginBranch?.Text }}</span>
+      </div>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+
+
+<ion-content [fullscreen]="true" class="content-container">
+  <div id="container" class="form-container" *ngIf="lPageDataLoaded|async;">
+    <div class="input-container">
+      <form #docketFormRef="ngForm" (ngSubmit)="onSubmit(docketFormRef.form.value)">
+        <!-- Lead Entry Fields -->
+
+        <div class="info-row">
+
+          <ion-item class="custom-item half-width">
+            <ion-input type="text" [disabled]="!isEnabled"  [(ngModel)]="oLeadDataEntity.leadMaster.LeadNumber"
+              name="LeadNumber" placeholder="**********" readonly="true" label="Lead ID:" labelPlacement="floating"  required>
+            </ion-input>
+          </ion-item>
+
+
+          <ion-item class="custom-item half-width date-picker-item">
+            <ion-label class="date-label" position="floating">Date:</ion-label>
+            <ion-datetime-button [disabled]="!isEnabled" datetime="leaddatetime"></ion-datetime-button>
+            <ion-modal [keepContentsMounted]="true">
+              <ng-template>
+                <ion-datetime id="leaddatetime" label="Lead Date:" labelPlacement="floating"
+                  [(ngModel)]="oLeadDataEntity.leadMaster.LeadDate" name="LeadDate" presentation="date"
+                  [value]="oLeadDataEntity.leadMaster.LeadDate" (ionChange)="onDateChange($event,'LeadDate')"
+                  [formatOptions]="{
+                      date: {
+                        month: 'numeric',
+                        year: 'numeric',
+                        day: '2-digit'
+                      }
+                    }">
+                </ion-datetime>
+              </ng-template>
+            </ion-modal>
+            <!-- <ion-icon slot="end" name="calendar-outline" class="date-icon"></ion-icon> -->
+          </ion-item>
+        </div>
+        <div class="info-row">
+          <ion-item class="custom-item">
+            <ion-select
+              [(ngModel)]="oLeadDataEntity.leadMaster.Source"
+              name="Source"
+              placeholder="Select Source"
+              label="Source:"
+              interface="popover"
+              labelPlacement="floating">
+              <ion-select-option *ngFor="let item of oAppDataLists.LEAD_SOURCE" 
+              [value]="item.Code">
+                {{ item.Text }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+        </div>
+        <div class="info-row">
+          <ion-item class="custom-item">
+            <ion-input type="text" [disabled]="!isEnabled" [(ngModel)]="oLeadDataEntity.leadMaster.Organization_Text" name="Organization_Text"
+              placeholder="Enter Organization" label="Organization:"
+              labelPlacement="floating" (ionInput)="onInputChange($event, 'GetOrganizationMaster', 'Organization')">
+            </ion-input>
+            <ion-button slot="end" fill="outline" (click)="openOrganizationModal()">+</ion-button>
+          </ion-item>
+        </div>
+        <ion-list *ngIf="filteredOrganizations.length > 0" class="suggestion-list">
+          <ion-item *ngFor="let suggestion of filteredOrganizations" (click)="selectSuggestion(suggestion, 'Organization')">
+            {{ suggestion.Text }}
+          </ion-item>
+        </ion-list>
+        <!-- <div class="info-row">
+          <ion-item class="custom-item">
+            <ion-input type="text" [(ngModel)]="oLeadDataEntity.leadMaster.Salesperson_Text" name="Salesperson_Text"
+               placeholder="Select Customer" label="Customer:" labelPlacement="floating" (ionInput)="onInputChange($event, 'GetSalesPerson', 'SalesPerson')"
+              >
+            </ion-input>
+          </ion-item>
+        </div>
+        <ion-list *ngIf="filteredSalesPersons.length > 0" class="suggestion-list">
+          <ion-item *ngFor="let suggestion of filteredSalesPersons" (click)="selectSuggestion(suggestion, 'SalesPerson')">
+            {{ suggestion.Text }}
+          </ion-item>
+        </ion-list> -->
+        <div class="info-row">
+          <ion-item class="custom-item">
+            <ion-input type="text" [disabled]="!isEnabled" [(ngModel)]="oLeadDataEntity.leadMaster.City" name="City"
+               placeholder="Enter City" label="City:" labelPlacement="floating"
+              >
+            </ion-input>
+          </ion-item>
+        </div>
+        <div class="info-row">
+          <ion-item class="custom-item">
+            <ion-input type="text" [disabled]="!isEnabled" [(ngModel)]="oLeadDataEntity.leadMaster.ContactAddress" name="ContactAddress"
+               placeholder="Enter City Address" label="City Address:"
+              labelPlacement="floating" >
+            </ion-input>
+          </ion-item>
+        </div>
+        <div class="info-row">
+          <ion-item class="custom-item">
+            <ion-select
+              [(ngModel)]="oLeadDataEntity.leadMaster.Status"
+              name="Status"
+              placeholder="Select Status"
+              label="Status:"  
+              interface="popover"
+              labelPlacement="floating">
+              <ion-select-option *ngFor="let item of oAppDataLists.LEAD_OPS_STATUS" 
+              [value]="item.Code">
+                {{ item.Text }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+          
+        </div>
+        <!-- <div class="info-row">
+          <ion-item class="custom-item">
+            <ion-input type="text" [(ngModel)]="oLeadDataEntity.leadMaster.Company" name="Company"
+              placeholder="Enter Company"  label="Company:" labelPlacement="floating" >
+            </ion-input>
+          </ion-item>
+        </div> -->
+        <div class="info-row">
+          <ion-item class="custom-item">
+            <ion-select
+              [(ngModel)]="oLeadDataEntity.leadMaster.TypeOfCompany"
+              name="Service"
+              placeholder="Select Company Type"
+              label="Type of Company:"
+              interface="popover"
+              labelPlacement="floating">
+              <ion-select-option *ngFor="let item of oAppDataLists.TYPE_OF_COMPANY" 
+              [value]="item.Code">
+                {{ item.Text }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+        </div>
+        
+        <div class="info-row">
+
+          <ion-item class="custom-item half-width date-picker-item">
+            <ion-label class="date-label" position="floating">Follow Up Date:</ion-label>
+            <ion-datetime-button  datetime="followupdatetime"></ion-datetime-button>
+            <ion-modal [keepContentsMounted]="true">
+              <ng-template>
+                <ion-datetime id="followupdatetime" label="Follow Up Date:" labelPlacement="floating"
+                  [(ngModel)]="oLeadDataEntity.leadMaster.ExpectedClosureDate" name="ExpectedClosureDate" presentation="date"
+                  [value]="oLeadDataEntity.leadMaster.ExpectedClosureDate" (ionChange)="onDateChange($event,'ExpectedClosureDate')"
+                  [formatOptions]="{
+                      date: {
+                        month: 'numeric',
+                        year: 'numeric',
+                        day: '2-digit'
+                      }
+                    }">
+                </ion-datetime>
+              </ng-template>
+            </ion-modal>
+          </ion-item>
+        </div>
+
+        <div class="info-row">
+          <ion-item class="custom-item">
+            <ion-input type="text" [(ngModel)]="oLeadDataEntity.leadMaster.DropOrLostReason" name="DropOrLostReason"
+              placeholder="Enter Notes" rows="4" class="custom-input fixed-height" label="Notes:"
+              labelPlacement="floating" >
+            </ion-input>
+          </ion-item>
+        </div>
+        <div class="info-row">
+          <ion-item class="custom-item">
+            <ion-select
+            [(ngModel)]="selectedBusinessVerticals"
+              name="BusinessVertical"
+              placeholder="Select Business Vertical"
+              label="Business Vertical:"
+              interface="popover"
+              labelPlacement="floating" multiple="true" (ionChange)="updateBusinessVerticals($event)">
+              <ion-select-option *ngFor="let item of oAppDataLists.LEAD_BUSSINESS_VERTICLE" 
+              [value]="item.Code">
+                {{ item.Text }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+        </div>
+       <!-- Submit Button -->
+       <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; margin-bottom: 10px;">
+          <ion-button class="custom-btn" type="submit">Save</ion-button>
+          <ion-button fill="outline" color="tertiary" style="background-color: #f0f0f0ae; flex: 1 0 30%; " (click)="onAddProspectClick()">
+            <ion-icon name="add-circle-outline" style="margin-right: 5px;"></ion-icon>Prospect
+          </ion-button>
+       </div>
+     
+        <!-- Organization modal-popup -->
+            
+        <!-- Overlay for Modal -->
+        <div id="overlay" *ngIf="isOrganizationModalVisible" class="modal-overlay" (click)="closeOrganizationModal()"></div>
+        
+        <!-- Modal Form -->
+        <div id="Organizationcontainer" class="form-container modal-popup" *ngIf="isOrganizationModalVisible">
+           <div class="input-container">
+        <form #organizationFormRef="ngForm" (ngSubmit)="onOrganizationSubmit(organizationFormRef.form)">
+            <!-- Organization Name -->
+            <ion-item class="custom-item">
+                <ion-input type="text"  name="Name" id="Name" [(ngModel)]="oLeadOrgnizationEntity.Name"
+                    placeholder="Enter Organization Name" label="Organization Name:"
+                    labelPlacement="floating" required>
+                </ion-input>
+            </ion-item>
+           
+          
+          <ion-item class="custom-item">
+            <ion-select
+              [(ngModel)]="oLeadOrgnizationEntity?.Type.Code"
+              name="Type"
+              placeholder="Select Organization Type"
+              label="Type of Organization:"
+              interface="popover"
+              labelPlacement="floating">
+              <ion-select-option *ngFor="let item of oAppDataLists.TYPE_OF_COMPANY" 
+              [value]="item.Code">
+                {{ item.Text }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+          <div class="info-row">
+            <ion-item class="custom-item">
+              <ion-input type="text"  [(ngModel)]="oLeadOrgnizationEntity.Division" name="Division"
+                 placeholder="Enter Division" label="Division:" labelPlacement="floating">
+              </ion-input>
+            </ion-item>
+          </div>
+          <div class="info-row">
+            <ion-item class="custom-item">
+              <ion-input type="text"  [(ngModel)]="oLeadOrgnizationEntity.Location" name="Location"
+                 placeholder="Enter Location" label="Location:" labelPlacement="floating">
+              </ion-input>
+            </ion-item>
+          </div>
+          <div class="info-row">
+            <ion-item class="custom-item">
+              <ion-input type="text"  [(ngModel)]="oLeadOrgnizationEntity.City" name="City"
+                 placeholder="Enter City" label="City:" labelPlacement="floating">
+              </ion-input>
+            </ion-item>
+          </div>
+          <div class="info-row">
+            <ion-item class="custom-item">
+              <ion-input type="text"  [(ngModel)]="oLeadOrgnizationEntity.CityAddress" name="CityAddress"
+                 placeholder="Enter City Address" label="City Address:"
+                labelPlacement="floating" >
+              </ion-input>
+            </ion-item>
+          </div>
+
+            <!-- Submit and Cancel Buttons -->
+            <ion-row>
+                <ion-col size="6">
+                    <ion-button expand="block" type="submit">Save</ion-button>
+                </ion-col>
+                <ion-col size="6">
+                    <ion-button expand="block" fill="outline" (click)="closeOrganizationModal()">Cancel</ion-button>
+                </ion-col>
+            </ion-row>
+        </form>
+           </div>
+        </div>
+
+
+        <div id="overlay" *ngIf="isModalVisible" class="modal-overlay" (click)="closeModal()"></div>
+
+        <div id="Ativitycontainer" class="form-container modal-popup" *ngIf="isModalVisible">
+          <div class="input-container">
+            <form #activityFormRef="ngForm" (ngSubmit)="onActivitySubmit(activityFormRef.form.value)">
+              <!-- Lead Entry Fields -->
+              <div class="info-row">
+                <ion-item class="custom-item half-width">
+                  <ion-input type="text"  [(ngModel)]="oLeadActivityEntity.ActivityNumber"
+                    name="ActivityNumber" [disabled]="!isEnabled"  label="Activity No:" labelPlacement="floating"
+                     required [readonly]='isActivityEdit' placeholder="**********" readonly="true">
+                  </ion-input>
+                </ion-item>
+                <ion-item class="custom-item half-width date-picker-item">
+                  <ion-label class="date-label" position="floating">Visit Date:</ion-label>
+                  <ion-datetime-button datetime="visitdatetime"></ion-datetime-button>
+                  <ion-modal [keepContentsMounted]="true">
+                    <ng-template>
+                      <ion-datetime
+                        id="visitdatetime"
+                        presentation="date"
+                        name="VisitDate"
+                        [(ngModel)]="oLeadActivityEntity.VisitDate"
+                        (ionChange)="onVisitDateChange($event)"
+                        [formatOptions]="{
+                          date: {
+                            month: 'numeric',
+                            year: 'numeric',
+                            day: '2-digit'
+                          }
+                        }"
+                        [value]="oLeadActivityEntity.VisitDate">
+                      </ion-datetime>
+                    </ng-template>
+                  </ion-modal>
+                </ion-item>
+              </div>
+      
+              <!-- <div class="info-row">
+                <ion-item class="custom-item">
+                  <ion-input type="text" [(ngModel)]="oLeadActivityEntity.Organization_Text" name="Organization_Text"
+                    placeholder="Enter Organization" label="Organization:"
+                    labelPlacement="floating" (ionInput)="onInputChange($event, 'GetOrganizationMaster', 'ActivityOrganization')">
+                  </ion-input>
+                </ion-item>
+              </div>
+              <ion-list *ngIf="filteredActivityOrganizations.length > 0" class="suggestion-list">
+                <ion-item *ngFor="let suggestion of filteredActivityOrganizations" (click)="selectSuggestion(suggestion, 'ActivityOrganization')">
+                  {{ suggestion.Text }}
+                </ion-item>
+              </ion-list> -->
+
+              <div class="info-row">
+              <ion-item class="custom-item half-width">
+                <ion-input type="numeric" [(ngModel)]="oLeadActivityEntity.ContactMobileNumber"
+                  name="ContactMobileNumber" placeholder="Enter Mobile NO" label="Mobile No:" labelPlacement="floating" 
+                  maxlength="10"
+                  pattern="[0-9]*" 
+                  (keypress)="validateNumber($event)" required></ion-input>          
+              </ion-item>
+              </div>
+              
+              <div class="info-row">
+                
+                  <ion-item class="custom-item">
+                    <ion-select
+                      [(ngModel)]="oLeadActivityEntity.VisitPurpose"
+                      name="VisitPurpose"
+                      placeholder="Select VisitPurpose"
+                      label="Nature Of Visit:"
+                      interface="popover"
+                      labelPlacement="floating">
+                      <ion-select-option *ngFor="let item of oAppDataLists.LEAD_VISIT_TYPE" 
+                      [value]="item.Code">
+                        {{ item.Text }}
+                      </ion-select-option>
+                    </ion-select>
+                  </ion-item>
+                
+              </div>
+              <div class="info-row">
+                <ion-item class="custom-item">
+                  <ion-input type="text" [(ngModel)]="oLeadActivityEntity.ContactPersonName" name="ContactPersonName"
+                    placeholder="Enter Contact Person Name" label="Contact Person Name:"
+                    labelPlacement="floating" >
+                  </ion-input>
+                </ion-item>
+              </div>
+      
+              <div class="info-row">
+                <ion-item class="custom-item">
+                  <ion-input type="text" [(ngModel)]="oLeadActivityEntity.ContactDesignation" name="ContactDesignation"
+                     placeholder="Enter Designation" label="Designation:" labelPlacement="floating"
+                   >
+                  </ion-input>
+                </ion-item>
+              </div>
+              <div class="info-row">
+                <ion-item class="custom-item">
+                  <ion-input type="email" [(ngModel)]="oLeadActivityEntity.ContactEmail" 
+                   name="ContactEmail" placeholder="Enter Email ID" label="Email ID:" 
+                        labelPlacement="floating" required 
+                    pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"
+                    #emailInput="ngModel">
+                  </ion-input>              
+
+                </ion-item>
+              </div>
+              <div *ngIf="emailInput.invalid && emailInput.touched" class="error">
+                Please enter a valid email address.
+              </div>
+              <div class="info-row">
+                <ion-item class="custom-item">
+                  <ion-input type="text" [(ngModel)]="oLeadActivityEntity.VisitExpenses" name="VisitExpenses"
+                     placeholder="Enter Expences" label="Expences:" labelPlacement="floating"
+                    >
+                  </ion-input>
+                </ion-item>
+              </div>
+              <div class="info-row">
+                <ion-item class="custom-item">
+                  <ion-input type="text" [(ngModel)]="oLeadActivityEntity.VisitDetails" name="VisitDetails"
+                    placeholder="Enter Visit Details" label="Visit Details:"
+                    labelPlacement="floating" >
+                  </ion-input>
+                </ion-item>
+              </div>
+              <!-- <div class="info-row">
+                <ion-item class="custom-item">
+                  <ion-input type="text" [(ngModel)]="oLeadActivityEntity.Salesperson_Text" name="Salesperson_Text"
+                     placeholder="Enter Sales Person" label="Sales Person:"
+                    labelPlacement="floating"  (ionInput)="onInputChange($event, 'GetSalesPerson', 'ActivitySalesPerson')">
+                  </ion-input>
+                </ion-item>
+              </div>
+              <ion-list *ngIf="filteredActivitySalesPersons.length > 0" class="suggestion-list">
+                <ion-item *ngFor="let suggestion of filteredActivitySalesPersons" (click)="selectSuggestion(suggestion, 'ActivitySalesPerson')">
+                  {{ suggestion.Text }}
+                </ion-item>
+              </ion-list> -->
+              <!-- Submit Button -->
+              <ion-row style="margin-top: 5px;">
+                <!-- First Button and Label -->
+                <ion-col size="8" >
+                  <ion-button expand="block" class="custom-btn" id="activity-save-button" type="submit">
+                    Done
+                  </ion-button>
+                </ion-col>
+                <ion-col size="4" >
+                  <ion-button expand="block" class="custom-btn" id="activity-cancel-button" (click)="onCancel()">
+                    Cancel
+                  </ion-button>
+                </ion-col>
+             </ion-row>
+            </form>
+          </div>
+        </div>
+
+      </form>
+    </div>
+    <div class="input-container">
+        <!-- <ion-segment  [(ngModel)]="selectedTab">
+          <ion-segment-button value="Activity" >
+            <ion-label>Activity</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="Attachment">
+            <ion-label >Attachment</ion-label>
+          </ion-segment-button>
+        </ion-segment> -->
+
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; margin-bottom: 10px;">
+          <ion-button 
+            fill="outline" 
+            color="tertiary" 
+            style="background-color: #f0f0f0ae; flex: 1 0 30%;" 
+            [ngClass]="{'active-tab': selectedTab === 'Activity'}" 
+            (click)="selectedTab = 'Activity'">
+            Activity
+          </ion-button>
+          <ion-button 
+            fill="outline" 
+            color="tertiary" 
+            style="background-color: #f0f0f0ae; flex: 1 0 30%;" 
+            [ngClass]="{'active-tab': selectedTab === 'Attachment'}" 
+            (click)="selectedTab = 'Attachment'">
+            Attachment
+          </ion-button>
+        </div>
+        
+        <div *ngIf="selectedTab === 'Attachment'" >
+              <div class="table-container">
+                <div class="fixed-header">
+                   <span>Doc upload</span>
+                   <input type="file" accept=".pdf, .doc, .docx, .jpg, .png" 
+                   id="fileInput" style="display: none;" multiple (change)="onFilesSelected($event)" />
+                   <ion-button *ngIf="oLeadDataEntity.leadMaster.LeadNumber" fill="clear" style="color: white; padding: 0;" (click)="triggerFileUpload()">
+                     <ion-icon name="cloud-upload-outline" style="font-size: 20px;"></ion-icon>
+                   </ion-button>
+                 </div>
+          
+                 
+                  <div class="scrollable-table">
+                   <table class="table">
+                      
+                     <thead>
+                       <tr>
+                         <th>Name</th>
+                         <th>Action</th>
+                       </tr>
+                     </thead>
+                     
+                     <tbody>
+                       <tr style="background-color: #f0f0f0ae;" *ngFor="let file of attachedFiles; let i = index">
+                         <td style="padding: 5px; " (click)="displayFileContent(file)">{{ file.name }}</td>
+                         <td style="padding: 5px; text-align: center; width: 20px; ">
+                           <ion-button fill="clear" color="danger" style="padding: 0;" (click)="deleteFile(i, file)" >
+                             <ion-icon name="trash-outline"></ion-icon>
+                           </ion-button>
+                         </td>
+                       </tr>
+                     </tbody>
+                   </table>
+                  </div>
+              </div>
+            </div>
+          
+       
+        <div *ngIf="selectedTab === 'Activity'">
+            <div class="table-container" >
+             
+              <div class="fixed-header">
+                <span>Customer Activity Data</span>
+                <ion-button fill="clear"  style="color: white; padding: 0;" (click)="openModal()">
+                  <ion-icon name="add-circle-outline" style="font-size: 20px;"></ion-icon>
+                </ion-button>
+              </div>
+             
+              <div class="scrollable-table">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Activity</th>
+                      <th>Subject</th>
+                      <th>Person Name</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr  style="background-color: #f0f0f0ae;" *ngFor="let item of oLeadDataEntity.activityDetails" (click)="onEditRecord(item)">
+                      <td>{{ item.RowId }}</td>
+                      <td>{{ item.ActivityNumber }}</td>
+                      <td>{{ item.VisitPurpose }}</td>
+                      <td>{{ item.ContactPersonName }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+                
+                <ion-title *ngIf="oLeadDataEntity?.activityDetails?.length === 0" class="no-data-message">
+                  No Activity Records Available..
+                </ion-title>
+              </div>
+            </div>
+          </div>
+    </div>
+  </div>
+</ion-content>

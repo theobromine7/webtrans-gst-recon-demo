@@ -1,0 +1,271 @@
+UI and SQL change record — 1 October 2026
+
+GDM layout correction:
+The GDM form previously followed the closing ion-content tag, and its flex container arranged the scan summaries beside the header form. The entire form now sits inside ion-content. Header controls and docket details are separate cards, stacked vertically. Details retain their source data, API calls, validations and table/card switch. The two scan-summary cards and draft-status card are inside the detail section, directly above the table or card view. DRS has the same detail-level placement. Partial-first sorting, aggregate counts, quantities, dates and save rules remain in the existing scan controller.
+
+CN visual consistency:
+GDM and DRS share operation-entry.scss. It uses the existing CN design tokens (--app-surface, --app-field-bg, --app-border, --app-radius, --app-shadow, text and accent colors), responsive vertical layout, input geometry, suggestion lists, table/card colors and light/dark behavior. Existing dropdown/combo callbacks, selected-value bindings and eligibility filters are retained. Camera/Handy buttons and summary/draft cards have icons. Existing Ionic date/select modals retain the app's global modal styling. No new form/API dependency was introduced.
+
+GDM actions:
+Print now calls the existing GDM print helper and is disabled until a GDM number exists. The former Cancel button referenced a nonexistent Bootstrap CancelCN modal; it now explicitly navigates Back to list, preserving scan drafts. It does not change or cancel a database business status.
+
+CN Sticker Print:
+- CN Entry has a visible Sticker Print action in its toolbar, separate from the existing CN Copy report action.
+- CN List has Sticker Print on every card and every table row. The action uses the pre-existing onClickPrintCN route with openPrint=true.
+- The entry page loads the selected CN and opens its existing sticker preview. Clicking the entry toolbar action opens that same preview directly.
+- Opening the preview neither connects the printer nor prints anything. The user sees QR package labels first, then presses Connect, then Print All (formerly labelled Bulk Print), Print Range, or a single Print button.
+- Actual print actions retain existing connected/busy guards. Printing and the package QR payload/layout are unchanged.
+- The list card wrapper accommodates a real nested Sticker Print button. Its click stops propagation, and keyboard Enter targeting the print button does not trigger the parent edit action.
+
+SQL changes required for scanning (no additional SQL for this UI correction):
+Head tables:
+  dbo.tbl_gdm_head: Scanned_Total_QTY INT NOT NULL DEFAULT(0)
+  dbo.TBL_TEMPOSHEET_HEAD: Scanned_Total_QTY INT NOT NULL DEFAULT(0)
+Detail tables:
+  dbo.tbl_gdm_details: Scanned_QTY INT NOT NULL DEFAULT(0)
+  dbo.TBL_TEMPOSHEET_DET: Scanned_QTY INT NOT NULL DEFAULT(0)
+
+Run 01-scanned-quantities.sql manually in the intended SQL Server database after backup. It checks actual table names, adds only missing columns and reports existing definitions. It was not executed against a live database. Its core ALTER statements are:
+  ALTER TABLE dbo.tbl_gdm_head ADD Scanned_Total_QTY INT NOT NULL CONSTRAINT DF_gdm_head_Scanned_Total_QTY DEFAULT(0);
+  ALTER TABLE dbo.tbl_gdm_details ADD Scanned_QTY INT NOT NULL CONSTRAINT DF_gdm_details_Scanned_QTY DEFAULT(0);
+  ALTER TABLE dbo.TBL_TEMPOSHEET_HEAD ADD Scanned_Total_QTY INT NOT NULL CONSTRAINT DF_ts_head_Scanned_Total_QTY DEFAULT(0);
+  ALTER TABLE dbo.TBL_TEMPOSHEET_DET ADD Scanned_QTY INT NOT NULL CONSTRAINT DF_ts_det_Scanned_QTY DEFAULT(0);
+Use the guarded script rather than repeatedly running these bare statements.
+
+Merge the supplied C# model properties and save converter, then integrate the projection/head-total fragments in 02-procedure-integration.sql into the existing authorized procedures. GDM physical detail rows are item-level: allocate each CN aggregate only once across items and reload it as a grouped SUM. Never multiply the CN count across every item. DRS saves its one detail aggregate directly. Heads sum active, non-deleted detail counts. Partial QTY remains calculated; package identities/timestamps remain local. Backend handler/procedure source was not supplied, so procedure integration fragments are not complete replacement procedures. No date columns or permission/status rules were added.
+
+Validation:
+- Angular development build passed (scan-build-ui.log).
+- Final Angular template compilation (ngc --noEmit) passed after the last UI fixes.
+- All 17 package scanning scenarios passed.
+- Browser verified the corrected GDM content tree: header form inside main, detail-region summary immediately before the table.
+- Browser verified a CN List Sticker Print action opening the selected CN Entry preview with Box 1/3, 2/3 and 3/3 while Printer Not Connected; Print All/range/single actions remained disabled.
+- Native printer pairing/connection and physical printing remain device checks. No CN was saved and no printer was connected or used during UI verification.
+- The local app remains at http://127.0.0.1:4200 with live reload.
+
+Files changed in this UI follow-up (full paths):
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\GDM\gdmentry\gdmentry.page.html
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\GDM\gdmentry\gdmentry.page.scss
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\GDM\gdmentry\gdmentry.page.ts
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\DRS\drsentry\drsentry.page.html
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\DRS\drsentry\drsentry.page.scss
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\DRS\drsentry\drsentry.page.ts
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\framework\scannerServices\package-scan-panel.component.ts
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\theme\operation-entry.scss
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\CN\cnentry\cnentry.page.html
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\CN\cnlist\cnlist.page.html
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\CN\cnlist\cnlist.page.scss
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\server-deployment\UI-SQL-CHANGES.txt
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\server-deployment\DELIVERY.txt
+
+Full original scanning implementation file list and APK steps:
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\server-deployment\DELIVERY.txt
+
+Manual server deployment files:
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\server-deployment\01-scanned-quantities.sql
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\server-deployment\02-procedure-integration.sql
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\server-deployment\GdmDataModel.cs
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\server-deployment\DRSDataModel.cs
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\server-deployment\PackageScanSaveMapping.cs
+
+
+FOLLOW-UP: CN modal combos and button format (2026-10-01)
+GDM and DRS now import the same LookupFieldComponent used by CN Entry.
+Tap a combo to open the searchable lookup sheet; selecting retains existing
+Code/Text mapping, vehicle dependent fields, and Add Docket/Add LR callbacks.
+GDM: To Branch, Vehicle No/Vendor/Type, Loader, Supervisor, LHS No to Link,
+Vehicle Nature, Add Docket. Vehicle Type/Nature remain disabled as before.
+DRS: Vehicle No/Vendor, From Location, To Location, Add LR, retaining existing
+enable/disable matrix. Server search parameters remain module-specific and
+exclude existing detail identities. Missing/malformed/error responses display
+an error in the sheet. Three-character search threshold matches CN.
+Buttons: CN-style footer Back to list + Save, toolbar View List (GDM Print),
+and matching icon Camera Scan/Handy Scan actions beside detail selection.
+No new SQL changes. Original guarded ALTER TABLE script remains applicable.
+Changed files in this follow-up (workspace root below):
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App
+  src\app\domain\operations\GDM\gdmentry\gdmentry.page.html
+  src\app\domain\operations\GDM\gdmentry\gdmentry.page.ts
+  src\app\domain\operations\DRS\drsentry\drsentry.page.html
+  src\app\domain\operations\DRS\drsentry\drsentry.page.ts
+  src\theme\operation-entry.scss
+  scripts\verify-operation-lookups.cjs
+  server-deployment\UI-SQL-CHANGES.txt
+Verification: Angular template compilation and local dev build pass;
+17 scan regression scenarios and 10 new lookup/filter/selection/footer checks
+pass. Browser checks recorded below. No production save or printer action.
+Browser verification: GDM rendered correctly with toolbar/footer and detail
+summary; tapping To Branch opened the CN lookup sheet and searching 'mum'
+returned MUMBAI. Cancel dismissed without changing selection. DRS rendered
+matching controls/footer; tapping From Location opened the search sheet.
+Browser automation connection timed out while reading the DRS search result,
+so live DRS result selection remains unconfirmed. Automated selection checks
+cover Code/Text mapping and vehicle vendor propagation for both modules.
+No server Save was invoked. Local server runs at http://127.0.0.1:4200.
+
+FOLLOW-UP: list layout, default cards and scanner fixes (2026-10-01)
+GDM/DRS lists share CN card/search/toolbar styling, with a top-right card/table
+switch and bottom New button. Entry detail views default to cards; the switch
+at the section top right opens the table. Both scan summaries stay side by side
+at mobile widths. Existing edit routes, server list/search and DRS tabs retained.
+Handheld dialog focuses barcode input (Material previously focused Close).
+Enter/Tab, completed-input idle submission and Process QR/barcode use the same
+counting code. AIM QR/Code128 prefixes ]Q3 / ]C1 are removed before parsing.
+Requires a QR-capable scanner in Bluetooth/USB keyboard (HID) mode.
+Camera validation/duplicate/lookup errors open an accessible overlay dialog;
+scanning pauses until OK/Continue. Handheld errors use the same card/button
+format with focus on OK. Package information and draft confirmations use themed
+Material modals. Existing Ionic date and backend validation modals are retained.
+GDM manual and scanner now share lookupSearch('LrForGdm'), including exclusions
+and branch/type/reporting filters. Type reference mapping is populated from
+GDM_TYPE. Removed the additional scan-only missing-map rejection. Exact eligible
+CN match and sticker total still required. DRS still scans only loaded details;
+unloaded CN must first be added through its authorized Add LR modal.
+Vehicle Close/Cancel now dismisses Material host before attempting Ionic host;
+GDM vehicle dialog also permits Escape/backdrop dismissal.
+Android voice prepares asynchronously before speaking, resolves all concurrent
+prepare callers, uses English with installed-locale fallback and media stream.
+Missing TTS voice is rejected and surfaced instead of silently ignored; web
+speech fallback is attempted. Media volume/installed voice required on device.
+No new SQL/model columns in this follow-up.
+Validation: 17 scan regression scenarios (including AIM/no-suffix input),
+11 lookup checks including manual/scan parity, camera modal pause/resume harness,
+Angular compilation, native Java compile. Browser verified default GDM cards,
+Vehicle Cancel and handheld invalid scan modal. Further browser checks timed
+out at the browser connection. Physical Bluetooth, camera and voice checks
+remain device tests; no production Save was invoked.
+Changed paths for this follow-up:
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\android\app\src\main\java\com\rafai\WebTransV2\ScanVoicePlugin.java
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\scripts\verify-operation-lookups.cjs
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\scripts\verify-package-scanning.cjs
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\server-deployment\DELIVERY.txt
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\server-deployment\UI-SQL-CHANGES.txt
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\Masters\vehicle\vehicle.page.ts
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\DRS\drsentry\drsentry.page.html
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\DRS\drsentry\drsentry.page.ts
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\DRS\drslist\drslist.page.html
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\DRS\drslist\drslist.page.scss
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\DRS\drslist\drslist.page.ts
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\GDM\gdmentry\gdmentry.page.html
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\GDM\gdmentry\gdmentry.page.ts
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\GDM\gdmviewlist\gdmviewlist.page.html
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\GDM\gdmviewlist\gdmviewlist.page.scss
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\GDM\gdmviewlist\gdmviewlist.page.ts
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\framework\scannerServices\handheld-scanner.component.ts
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\framework\scannerServices\package-scan-controller.ts
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\framework\scannerServices\package-scan-panel.component.ts
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\framework\scannerServices\package-scan.ts
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\framework\scannerServices\scan-feedback.service.ts
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\framework\scannerServices\scanner.service.ts
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\global.scss
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\theme\operation-entry.scss
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\theme\operation-list.scss
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\scripts\verify-camera-feedback.cjs
+
+Updated APK after UI/scanner fixes (2026-10-01)
+Path: C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\android\app\build\outputs\apk\debug\app-debug.apk
+Bytes: 90072121
+SHA256: 2097E6F8D4DCD3318E5367F3020C1FB58D3ED0BE59E1D1EBBDECCAC269432152
+Production Angular build and Gradle assembleDebug passed. APK signature verified.
+Replaces previous debug APK; install this build for latest UI/native voice changes. Device testing remains pending.
+Follow-up recorded 5 October 2026:
+See server-deployment/SCAN-FIXES-2026-10-05.txt for partial-save recovery, Settlement/LAR scanning, dark-theme changes, deployment requirements and all changed paths.
+New SQL: server-deployment/03-settlement-lar-scanned-quantities.sql.
+New model deployment copies: server-deployment/SettlementDataModel.cs and server-deployment/LARDataModel.cs. Original parent-folder models were not modified.
+24 scanner scenarios, 11 lookup checks and camera modal/feedback checks passed. Type checking and local Angular compilation passed. Production build initially required network access for configured Google Fonts; final build result is recorded in SCAN-FIXES-2026-10-05.txt.
+Real backend persistence and Android camera/handheld/audio are not validated by mocked code tests. Browser attachment failed during visual review, so every dark-mode screen has not been visually verified.
+
+2026-10-05 — Unified scanning UI and Delivery/POD
+Use ONLY ALL-PACKAGE-SCANNING.sql for the combined SQL deployment and ALL-PACKAGE-SCANNING-MODEL-CHANGES.txt for manual server model/read/save integration; older per-module files are superseded for this deployment. No parent/server model originals changed.
+Angular: five entry TS/HTML files under src/app/domain/operations/{GDM/gdmentry,DRS/drsentry,Settlement/settlemententry,LAR/larentrypage,DeliveryEntry/deliveryentry}. Shared UI: src/framework/scannerServices/package-scan-panel.component.ts and package-quantity.component.ts. Modal: src/app/shared/operation-dialog.service.ts and operation-dialog.scss, src/framework/dialogs/combo-dialog.service.ts, src/global.scss. Scan logic: package-scan.ts, package-scan-controller.ts, delivery-package-rows.ts.
+All five entry pages start in card view, use one card/table toggle above details, two side-by-side summary cards, and scanned/partial quantities embedded in their existing detail cards/table cells. LAR shows CN aggregate scan quantities across physical item rows, preserving item received/damage/short inputs in both views. Delivery package scans count loaded CNs, preserve status/payment/date fields and retain the saved record for remaining scans. Delivery requires authoritative LrQuantity in API detail/lookup reads; missing quantity blocks scanning.
+Shared professional modal handles validations, errors, confirmations, API save results and package lists. Existing handler/cancel semantics are preserved; failed callbacks remain visible. Native-camera/HID validation overlays retain camera visibility and pause/resume behavior with matching visual styling.
+Verification: 27 scan/save/history/modal scenarios, 11 lookup/footer checks and camera feedback regression passed. Production build result recorded separately in unified-scan-build.log. No live server persistence, physical scanner/printer/voice or rendered mobile/dark-mode verification claimed.
+Final production build: PASS. Unified five-page card/table/summary/modal wiring and consolidated ten-table SQL coverage: PASS. SQL was prepared for manual deployment and was not executed against a server.
+
+2026-10-05 database verification: Missing LRs 27–30 are caused by the inclusive-midnight end-date filter in lgt_sp_lr_getSearchBrowseResult; the consolidated SQL includes a full ALTER with an exclusive next-day bound. Existing branch, party, user-role and status filters remain. It also includes a GDM read-projection ALTER. LR 26's Link to GDM status comes from the existing post-save association workflow, not package scanning. Its header=3/physical-detail=0 was verified directly; API edit-save integration remains required. Only read-only database queries were executed. No Angular workaround changes LR status or extends the browse range into the next day.
+
+2026-10-06: LOCAL API RUN AND GDM PERSISTENCE FIX
+API host project: C:\Users\admin\Desktop\Migration App\04-DevProjects\04-DevProjects\LogisticsUI\LogisticsUI.csproj
+API URL: http://127.0.0.1:5634
+Angular URL: http://localhost:8100
+Angular dispatcher: http://localhost:8100/local-api/api/UiFlowDispatcher/Main
+proxy.conf.json strips /local-api before forwarding to port 5634. /IONIC remains the registration lookup.
+Development localhost browser sessions use the local API after registration. Production builds and native apps continue using their registered service URL. Registration is not overwritten.
+Set localApiBaseUrl to an empty string in src/environments/environment.ts to resume using the registered API. Restart ng serve after proxy changes.
+
+Applied API source files:
+C:\Users\admin\Desktop\Migration App\04-DevProjects\04-DevProjects\LogisticsCoreApi\DataServices\Transactions\Gdm\GdmDataAccess.cs
+C:\Users\admin\Desktop\Migration App\04-DevProjects\04-DevProjects\LogisticsCoreApi\DataServices\Transactions\Gdm\PackageScanSaveMapping.cs
+Original data-access backup: GdmDataAccess.cs.before-package-scan-fix in the same folder.
+Reviewable data-access copy: server-deployment/local-api/GdmDataAccess.cs
+Reviewable mapping copy: server-deployment/PackageScanSaveMapping.cs
+
+Root causes and corrections:
+1. New saves returned getGdmEntityGraph(-1), a blank Create entry. Both save-response branches now return the actual saved entity.
+2. populateGdmDetailPocoList replaced the posted item graph with only added/deleted records. The save now merges retained physical rows from SQL and allocates each CN's ScannedQty across physical item capacities, marking existing items Update and preserving Create/Delete.
+3. Head ScannedTotalQty is calculated from active CN rows before generating head SQL.
+4. Read hydration fetches physical item Scanned_QTY and header Scanned_Total_QTY from SQL and calculates the screen projection from the physical rows. It never infers detail counts from the header.
+5. Empty LhsNoToLink.Code produced @nLhsHeadRowId = , in generated post-save SQL. It now uses a validated positive integer or -1.
+6. Angular Check saved record now uses the saved DocRowId for older drafts whose API response contained a blank entry.
+
+The supplied GDM model already has the correct ScannedQty and ScannedTotalQty column attributes. No extra model properties or SQL schema changes were required for this local fix. The consolidated SQL file remains the manual deployment script for missing columns and earlier stored-procedure changes; it was not deployed by this run.
+The hosted API was not updated. Deploy the rebuilt LogisticsCoreApi assembly and restart the hosted application to apply the server fix there.
+
+Validation:
+- API compiled and is running on port 5634; Angular compiled and is running on port 8100.
+- Proxy root request reached the local ASP.NET host.
+- Dispatcher read of GDM 500017069 through Angular proxy returned real physical row 500182340, header scanned 3 and item/screen scanned 0. Existing historical counts were not guessed or corrected.
+- 30 Angular package-scanning scenarios passed, including blank new-save response recovery without a duplicate insert.
+- 17 backend mapping assertions passed: partial/full counts, Create/Update states, multi-item allocation and invalid quantities.
+- Actual ORM SQL persisted matching header/detail counts for new 1/3, edit 1/3 and edit 3/3 inside transactions that were rolled back. The original GDM remained unchanged. SQL sequence IDs used for test inserts may have been consumed; no test record was retained and no business post-save procedure ran.
+- Angular application TypeScript check passed. Authenticated scanning/save through the browser is pending a signed-in session; the visible browser contains an empty entry and no original draft.
+
+Run commands:
+dotnet run --project "C:\Users\admin\Desktop\Migration App\04-DevProjects\04-DevProjects\LogisticsUI\LogisticsUI.csproj" --no-launch-profile --urls http://127.0.0.1:5634
+npm run start -- --host localhost --port 8100
+Backend checks (optional --database runs rollback-only database checks):
+dotnet run --project server-deployment/local-api/GdmScanChecks/GdmScanChecks.csproj -p:BuildProjectReferences=false -- --database
+Drafts are scoped by API URL, account, branch, user and record. Hosted-API drafts remain stored under their original scope when switching to the local API; do not discard them.
+
+Additional validation limit: tsc --noEmit -p tsconfig.spec.json reports existing CRM/Customercrm references to LocalStorageService.getStorage, which the service does not implement. Those pages were not changed. The Angular dev build/application type check and GDM-specific tests pass; the full spec type check does not pass.
+
+
+2026-10-06: API FIX WITHDRAWN AT USER REQUEST
+The user requires Angular-only work; only data-model changes are allowed on the API side.
+Restored GdmDataAccess.cs from its verified original backup and removed the added PackageScanSaveMapping.cs from the supplied API project. No data-model file was modified. The staged API patch and backend test harness have been removed from the Angular workspace. The preceding local API fix and test results describe a withdrawn implementation; they are not currently deployed.
+Angular proxy configuration and draft-recovery changes remain. The hosted API and SQL procedures were not altered.
+The original API converter replaces gdmDetail using populateGdmDetailPocoList without transferring screen ScannedQty, and returns a blank entity for new-entry saves. The current models already map both scan columns. Angular can submit and preserve counts but cannot ensure detail persistence if the server discards them. Do not suppress the confirmation warning or report local draft quantities as database-saved counts.
+
+2026-10-06: ANGULAR-ONLY GDM SAVE VERIFICATION AND PACKAGE HISTORY RECOVERY
+No API source, data-model or database change was made in this update.
+New GDM: when the API returns a positive DocRowId with a blank entry, Angular retains the scoped draft and automatically reloads that saved ID through the existing read endpoint. It never retries an insert. Matching saved CN identities, capacities, header totals and detail counts clear the warning and retain package history. Missing/different persisted detail counts remain explicitly unverified, with local scans attached to the actual saved record.
+Edit GDM: if saved counts are positive and this device lacks complete package identities, scanning opens a professional Restore package history modal. Enter exactly the number of packages already saved, from stickers or a scan record, such as 2 or 1,3. The modal validates range, sticker total, duplicates and required count and preserves any identities already known on the device. It never assumes that the first N stickers were scanned. Cancelling changes no quantity. Confirming restores only device identities; the pending scan then uses normal duplicate/count rules.
+The reconciliation modal uses the shared operation modal theme, supports dark mode, stays visible over native camera scanning, and pauses new camera frames while open.
+Actual physical item counts, when returned, must agree with the header/projection before a save is labelled confirmed.
+The user's supplied row 500017072 shows Scanned_Total_QTY=1 and Scanned_QTY=0 on physical detail 500182343. Those values are a real persistence mismatch, not a successful detail save. Angular cannot write or claim the missing database count through a model attribute alone; the supplied GDM model already maps ScannedQty to Scanned_QTY.
+Changed Angular files:
+src/framework/scannerServices/package-scan-controller.ts
+src/framework/scannerServices/package-scan.ts
+src/framework/scannerServices/package-history-dialog.component.ts (new)
+src/framework/scannerServices/scanner.service.ts
+src/global.scss
+Tests: scripts/verify-package-scanning.cjs (37 scenarios); scripts/verify-camera-feedback.cjs (history/validation camera pause, resume, feedback and duplicate frames); application TypeScript check. Browser/hardware save was not simulated and database quantities were not changed.
+
+2026-10-06 — Authorized GDM API persistence fix applied
+The earlier API withdrawal is superseded by the user's explicit approval to change the save/read implementation.
+Changed API source: LogisticsCoreApi/DataServices/Transactions/Gdm/GdmDataAccess.cs.
+Changed Angular source: src/app/domain/operations/GDM/gdmentry/gdmentry.page.ts (scan prerequisite message).
+No data model, table, or stored procedure change was made for this fix.
+Full changed paths, behavior, validation cases, test results, and read-only database limitations:
+server-deployment/gdm-fix/CHANGE-AND-TEST-REPORT.txt.
+Review/deployment source copy: server-deployment/gdm-fix/GdmDataAccess.cs.
+Local API rebuilt and started on port 5634. Hosted API deployment remains pending.
+
+2026-10-06 — GDM API changes withdrawn at user request; Angular scanning/UI updated
+Restored GdmDataAccess.cs from its original backup, rebuilt and restarted the original API.
+Removed the earlier patched GDM deployment source and generator.
+Current change/test report: server-deployment/ANGULAR-SCANNING-UI-CHANGES.txt.
+API-success save popups, eligible scan-to-add, LR-only QR support, Settlement modal dropdowns/cards,
+consistent scan controls, Save-only footers and adjacent icon Add actions now use Angular changes.
+No new SQL, data-model, or API change is required by this UI update.

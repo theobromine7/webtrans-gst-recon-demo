@@ -1,0 +1,476 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/domain/LarList"></ion-back-button>
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>LAR Entry</ion-title>
+    <ion-buttons slot="end">
+      <app-print-menu-button [options]="printOptions"></app-print-menu-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="refreshData($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+<div class="cn-entry-container" *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+  <div class="form-section form-section--entry-header">
+    <app-entry-header-card
+      [statusLabel]="ISVarFinal ? 'Final' : (ISLAROK ? 'Not OK' : 'Open')" [statusColorKey]="statusColor(ISVarFinal ? 'Final' : (ISLAROK ? 'Not OK' : 'Open'))"
+      dateLabel="LAR Date" [dateValue]="oLARDataEntity.larhead.CreateDate" datePresentation="date"
+      [dateEditable]="true" (dateChange)="oLARDataEntity.larhead.CreateDate = $event"
+      numberLabel="LAR No" [numberValue]="oLARDataEntity.larhead.LARNo">
+    </app-entry-header-card>
+  </div>
+  <div class="form-section">
+
+
+
+    <!-- <div class="form-group input-with-clear">
+      <label id="Loader" #Loader for='Loader' class="combo-dialog-label form-label">Unloader<span
+          class="star">*</span></label>
+      <div class="input-wrapper">
+        <input data-xcombo='SelectCommonContactLoader' class="form-control inputs" id='Loader' name='Loader'
+        type='text'
+          [(ngModel)]="oLARDataEntity.larhead.Unloader.Text" (input)="onInputChange($event, 'Loader')">
+        <button *ngIf="oLARDataEntity.larhead.Unloader.Text" type="button" class="clear-btn"
+          (click)="clearField('Loader')">
+          <ion-icon name="close-circle"></ion-icon>
+        </button>
+      </div>
+      <ul *ngIf="filteredLoader.length" class="suggestion-list">
+        <li *ngFor="let item of filteredLoader" (click)="selectSuggestion(item, 'Loader')">
+          {{ item.Text }}
+        </li>
+      </ul>
+    </div> -->
+
+    <!-- <div class="form-group input-with-clear">
+      <label id="GDMNo" #GDMNo for='GDMNo' class="combo-dialog-label form-label">GDM NO<span
+          class="star">*</span></label>
+      <div class="input-wrapper">
+        <input data-xcombo='SelectGDMForLAR' class="form-control inputs" id='GDMNo' name='GDMNo' type='text'
+          [(ngModel)]="oLARDataEntity.larhead.Lar_gdm2gdm.Text" (input)="onInputChange($event, 'GDMNo')">
+        <button *ngIf="oLARDataEntity.larhead.Lar_gdm2gdm.Text" type="button" class="clear-btn"
+          (click)="clearField('GDMNo')">
+          <ion-icon name="close-circle"></ion-icon>
+        </button>
+      </div>
+      <ul *ngIf="filteredGDMNo.length" class="suggestion-list">
+        <li *ngFor="let item of filteredGDMNo" (click)="selectSuggestion(item, 'GDMNo')">
+          {{ item.Text }}
+        </li>
+      </ul>
+    </div> -->
+<div class="form-group">
+  <app-lookup-field
+    label="GDM No"
+    [required]="true"
+    [value]="oLARDataEntity.larhead.Lar_gdm2gdm.Text"
+    [currentCode]="oLARDataEntity.larhead.Lar_gdm2gdm.Code"
+    [search]="searchGdm"
+    [disabled]="ISVarFinal"
+    [clearable]="true"
+    (selected)="selectSuggestion($event, 'GDMNo')"
+    (cleared)="clearField('GDMNo')">
+  </app-lookup-field>
+</div>
+<!-- Unloading Start Date -->
+<!-- <div class="form-group">
+  <div class="label-flex-section">
+    <label>Unloading Start Date</label>
+  </div>
+  <div class="transaction-date-wrapper">
+    <div class="input-wrapper">
+      <div class="form-control inputs ion-datetime-wrapper">
+        <div class="form-control inputs ion-datetime-wrapper">
+          <ion-datetime-button datetime="unloadStartDateTime"></ion-datetime-button>
+        </div>
+      </div>
+    </div>
+    <ion-modal [keepContentsMounted]="true">
+      <ng-template>
+        <ion-datetime id="unloadStartDateTime" presentation="date"
+          [(ngModel)]="oLARDataEntity.larhead.UnloadDate" [formatOptions]="{
+            date: { month: '2-digit', day: '2-digit', year: 'numeric' }
+          }">
+        </ion-datetime>
+      </ng-template>
+    </ion-modal>
+  </div>
+</div> -->
+
+
+<!-- Unloading Complete Date -->
+<!-- <div class="form-group">
+  <div class="label-flex-section">
+    <label>Unloading Complete Date</label>
+  </div>
+  <div class="transaction-date-wrapper">
+    <div class="input-wrapper">
+      <div class="form-control inputs ion-datetime-wrapper">
+        <div class="form-control inputs ion-datetime-wrapper">
+          <ion-datetime-button datetime="unloadCompleteDateTime"></ion-datetime-button>
+        </div>
+      </div>
+    </div>
+    <ion-modal [keepContentsMounted]="true">
+      <ng-template>
+        <ion-datetime id="unloadCompleteDateTime" presentation="date"
+          [(ngModel)]="oLARDataEntity.larhead.UnloadingComplete" [formatOptions]="{
+            date: { month: '2-digit', day: '2-digit', year: 'numeric' }
+          }">
+        </ion-datetime>
+      </ng-template>
+    </ion-modal>
+  </div>
+</div> -->
+<div class="date-row">
+  <div class="form-group date-field">
+    <button type="button" id="unloadStartTrigger" class="app-date-field" [disabled]="ISVarFinal">
+      <span>Unloading Start Date</span><strong>{{ oLARDataEntity.larhead.UnloadDate | appDate }}</strong>
+    </button>
+    <ion-modal trigger="unloadStartTrigger" [keepContentsMounted]="true">
+      <ng-template>
+        <ion-datetime id="unloadStartDateTime" presentation="date" [(ngModel)]="oLARDataEntity.larhead.UnloadDate" [disabled]="ISVarFinal"
+          [formatOptions]="{ date: { day: '2-digit', month: '2-digit', year: 'numeric' } }">
+        </ion-datetime>
+      </ng-template>
+    </ion-modal>
+  </div>
+  <div class="form-group date-field">
+    <button type="button" id="unloadCompleteTrigger" class="app-date-field" [disabled]="ISVarFinal">
+      <span>Unloading Complete Date</span><strong>{{ oLARDataEntity.larhead.UnloadingComplete | appDate }}</strong>
+    </button>
+    <ion-modal trigger="unloadCompleteTrigger" [keepContentsMounted]="true">
+      <ng-template>
+        <ion-datetime id="unloadCompleteDateTime" presentation="date" [(ngModel)]="oLARDataEntity.larhead.UnloadingComplete" [disabled]="ISVarFinal"
+          [formatOptions]="{ date: { day: '2-digit', month: '2-digit', year: 'numeric' } }">
+        </ion-datetime>
+      </ng-template>
+    </ion-modal>
+  </div>
+</div>
+
+    <!-- LAR Status Section -->
+    <!-- LAR Status Section -->
+    <div class="lar-checkbox-section">
+
+      <div class="lar-checkbox-row">
+        <input type="checkbox" id="ISLAROK" [checked]="ISLAROK" [disabled]="processLarEnableDisableDataMatrix('Save')"
+          (change)="LAROKChange($event)" />
+
+        <label for="ISLAROK">
+          LAR Not Ok
+        </label>
+      </div>
+
+      <div class="lar-checkbox-row">
+        <input type="checkbox" id="FinalandPrint" [checked]="ISVarFinal"
+          [disabled]="processLarEnableDisableDataMatrix('Save')" (change)="LARFinalChange($event)" />
+
+        <label for="FinalandPrint">
+          Final and Print
+        </label>
+      </div>
+
+    </div>
+
+
+
+
+    <div id="overlay" *ngIf="isModalVisible || isCancelModalVisible" class="modal-overlay"
+      (click)="isCancelModalVisible ? closeCancelModal() : closeModal()"></div>
+    <div id="cancelModal" class="form-container modal-popup" *ngIf="isCancelModalVisible">
+      <div class="input-container">
+        <form #activityFormRef="ngForm">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h4 class="modal-title">Cancel LAR </h4>
+                <button type="button" id="closebtn" class="btn-close" data-bs-dismiss="modal"
+                  (click)="closeCancelModal()" aria-label="Close cancel dialog">
+                  <span class="material-symbols-outlined"></span>
+                </button>
+              </div>
+              <div class="modal-body pt-0">
+
+
+                <div class="row mb-3">
+                  <div class="form-group mb-0">
+                    <div class="label-flex-section">
+                      <label #CancelationRemarks for='Remarks'>Cancelation Remarks</label>
+                    </div>
+                    <textarea class="form-control custom-remark-area" rows="3" style="width: 100%;"
+                      id='CancelationRemarks' name='CancelationRemarks'
+                      [(ngModel)]="oLARDataEntity.larhead.Cancel_Remark"></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <ion-row style="margin-top: 5px;">
+                <!-- Close button on the left -->
+                <ion-col size="4">
+                  <ion-button type="button" id="btnclose" color="medium" data-bs-dismiss="modal"
+                    (click)="closeCancelModal()" fill="outline">
+                    Close
+                  </ion-button>
+                </ion-col>
+
+                <!-- Cancel Indent button on the right with red color and more width -->
+                <ion-col size="8">
+                  <ion-button type="button" id="btncancel" color="danger" expand="block"
+                    (click)="Cancellar('Cancellar')">
+                    Cancel LAR
+                  </ion-button>
+                </ion-col>
+              </ion-row>
+
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div id="Ativitycontainer" class="form-container modal-popup" *ngIf="isModalVisible">
+      <div class="input-container">
+        <form #activityFormRef="ngForm">
+          <!-- Lead Entry Fields -->
+          <div class="form-group">
+            <div class="label-flex-section">
+              <div>
+                <label id="ewaybillno">Eway Bill No</label>
+              </div>
+              <div class="flex-btn-setion">
+                <i class="fa fa-plus" style="cursor: pointer" title="Add New"></i>
+              </div>
+            </div>
+            <input type="text" id="EwayBillNo" name="EwayBillNo" class="form-control form-control-sm"
+              [(ngModel)]="oLARDetailEmptyRecord.EwayBillNo" />
+          </div>
+          <div class="form-group input-with-clear">
+            <label id="ItemType" #ItemType for='ItemType' class="combo-dialog-label form-label">Items Type<span
+                class="star">*</span></label>
+            <div class="input-wrapper">
+              <input data-xcombo='selectItem' class="form-control inputs" id='ItemType' name='ItemType' type='text'
+                [(ngModel)]="oLARDetailEmptyRecord.ItemType.Text" (input)="onInputChange($event, 'ItemType')">
+              <button *ngIf="oLARDetailEmptyRecord.ItemType.Text" type="button" class="clear-btn"
+                (click)="clearField('ItemType')">
+                <ion-icon name="close-circle"></ion-icon>
+              </button>
+            </div>
+            <ul *ngIf="filteredItemType.length" class="suggestion-list">
+              <li *ngFor="let item of filteredItemType" (click)="selectSuggestion(item, 'ItemType')">
+                {{ item.Text }}
+              </li>
+            </ul>
+          </div>
+          <div class="form-group">
+            <div class="label-flex-section">
+              <div>
+                <label id="itemdescription">Item Description</label>
+              </div>
+            </div>
+            <input type="text" id="ItemDescription" name="ItemDescription" class="form-control form-control-sm"
+              [(ngModel)]="oLARDetailEmptyRecord.ItemDescription" />
+          </div>
+          <div class="form-group">
+            <div class="label-flex-section d-flex justify-content-between align-items-center">
+              <div>
+                <label id="packingtype" class="form-label">
+                  Packing Type<span class="star">*</span>
+                </label>
+              </div>
+              <div class="flex-btn-setion form-check form-check-inline m-0 mb-1 gap-1">
+              </div>
+            </div>
+
+            <ion-select label="Please select" label-placement="floating" fill="outline" id='PackingType'
+              name='PackingType' class="form-select   inputs " [(ngModel)]="oLARDetailEmptyRecord.PackingType.Code">
+              <ion-select-option *ngFor="let oOption of oAppDataLists.PACKAGING_TYPES" [value]="oOption.Code">
+                {{oOption.Text}}</ion-select-option>
+
+            </ion-select>
+          </div>
+          <div class="form-row qty-weight-row">
+            <div class="form-group col-6 pr-1">
+              <label for="ItemQty" class="mb-1">Item Qty</label>
+              <input type="number" id="ItemQty" name="ItemQty" class="form-control form-control-sm"
+                [(ngModel)]="oLARDetailEmptyRecord.ItemQty" />
+            </div>
+
+            <div class="form-group col-6 pl-1">
+              <label for="ItemActualWeight" class="mb-1">Weight</label>
+              <input type="number" id="ItemActualWeight" name="ItemActualWeight" class="form-control form-control-sm"
+                [(ngModel)]="oLARDetailEmptyRecord.ItemActualWeight" />
+            </div>
+          </div>
+          <div class="form-row qty-weight-row">
+            <div class="form-group col-6 pr-1">
+              <label for="ItemChargedWeight" class="mb-1">Charged Weight</label>
+              <input type="number" id="ItemChargedWeight" name="ItemChargedWeight" class="form-control form-control-sm"
+                [(ngModel)]="oLARDetailEmptyRecord.ItemChargedWeight" />
+            </div>
+            <div class="form-group col-6 pl-1">
+              <label for="UnitsType" class="mb-1">
+                Units<span class="star">*</span>
+              </label>
+
+              <ion-select id="UnitsType" name="UnitsType" fill="outline" interface="popover"
+                [(ngModel)]="oLARDetailEmptyRecord.GeneralUnits.Code">
+
+                <ion-select-option *ngFor="let oOption of oAppDataLists.GEN_UNITS" [value]="oOption.Code">
+                  {{oOption.Text}}
+                </ion-select-option>
+
+              </ion-select>
+            </div>
+
+          </div>
+          <div class="form-row qty-weight-row">
+            <div class="form-group">
+              <label for="InvoiceNo" class="mb-1">Invoice No</label>
+              <input type="text" id="InvoiceNo" name="InvoiceNo" class="form-control form-control-sm"
+                [(ngModel)]="oLARDetailEmptyRecord.InvoiceNo" />
+            </div>
+
+            <div class="form-group">
+              <label for="InvoiceAmount" class="mb-1">Invoice Value</label>
+              <input type="number" id="InvoiceAmount" name="InvoiceAmount" class="form-control form-control-sm"
+                [(ngModel)]="oLARDetailEmptyRecord.InvoiceAmount" />
+            </div>
+          </div>
+
+          <label>Eway Exp Date</label>
+          <div class="form-control inputs ion-datetime-wrapper">
+            <ion-datetime-button datetime="EwayBillValidupto"></ion-datetime-button>
+          </div>
+
+          <ion-modal [keepContentsMounted]="true">
+            <ng-template>
+              <ion-datetime presentation="date" [(ngModel)]="oLARDetailEmptyRecord.EwayBillValidupto"
+                id="EwayBillValidupto" name="EwayBillValidupto" [formatOptions]="{
+                    date: {
+                      month: '2-digit',
+                      day: '2-digit',
+                      year: 'numeric'
+                    },
+                    time: {
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    }
+                  }">
+              </ion-datetime>
+            </ng-template>
+          </ion-modal>
+
+          <div class="form-group">
+            <label id="actualcbm">Actual CBM</label>
+            <input type="number" class="form-control form-control-sm" id="ActualCBM" name="ActualCBM"
+              [(ngModel)]="oLARDetailEmptyRecord.ActualCBM" />
+          </div>
+          <ion-row style="margin-top: 5px;">
+            <!-- First Button and Label -->
+            <ion-col size="8">
+              <ion-button class="btn btn-primary btn-icon-text btn-fw" id="add">
+                Add Details
+              </ion-button>
+            </ion-col>
+            <ion-col size="4">
+              <ion-button type="button" id="btncancel" class="btn btn-outline-secondary btn-fw" data-bs-dismiss="modal"
+                (click)="ClearList()">
+                Cancel
+              </ion-button>
+            </ion-col>
+          </ion-row>
+        </form>
+      </div>
+    </div>
+
+
+    <app-package-scan-panel [scan]="scan" [(cardView)]="isCardView"></app-package-scan-panel>
+<section class="lar-details-section">
+      <div class="lar-details-section__head">
+        <div>
+          <strong>LAR details</strong>
+          <small>{{ oRafaiOrmWrapper.getNonDeletedDataRecords(oLARDataEntity.lardetails).length }} item(s)</small>
+        </div>
+      </div>
+
+      <div *ngIf="isCardView"><div class="lar-detail-card" *ngFor="let olardetails of oLARDataEntity.lardetails; let i = index">
+        <ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(olardetails)">
+          <div class="lar-detail-card__top">
+            <div>
+              <span class="lar-detail-card__kicker">LR No</span>
+              <strong>{{ olardetails.LRNO || 'Not available' }}</strong>
+              <small>Invoice {{ olardetails.InvoiceNo || '—' }}</small>
+            </div>
+            <span class="lar-detail-card__status">{{ olardetails.lar_item_status2app_elm.Text || 'Open' }}</span>
+          </div>
+
+          <div class="lar-detail-card__meta">
+            <div><span>Item</span><strong>{{ olardetails.Item.Text || '—' }}</strong></div>
+            <div><span>Packaging</span><strong>{{ olardetails.PackageType.Text || '—' }}</strong></div>
+            <div><span>Dispatch qty</span><strong>{{ olardetails.qty_disp || 0 }}</strong></div>
+            <div *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">
+              <span>Consignee</span><strong>{{ olardetails.LrConsinee || '—' }}</strong>
+            </div>
+            <div *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">
+              <span>Route</span><strong>{{ olardetails.LrConsinee_Route || '—' }}</strong>
+            </div>
+          </div>
+
+          <div class="lar-detail-card__fields">
+            <label class="detail-field">
+              <span>Received Qty</span>
+              <input type="number" inputmode="decimal" [(ngModel)]="olardetails.good_qty_rec"
+                [name]="'ReceivedQty' + i" (change)="ValChange(olardetails)">
+            </label>
+            <label class="detail-field">
+              <span>Damage Qty</span>
+              <input type="number" inputmode="decimal" [(ngModel)]="olardetails.bad_qty_rec"
+                [name]="'DamageQty' + i" (change)="DamageChange(olardetails)">
+            </label>
+            <label class="detail-field">
+              <span>Short Qty</span>
+              <input type="number" disabled [(ngModel)]="olardetails.ShortQuantity" [name]="'ShortQty' + i">
+            </label>
+            <label class="detail-field detail-field--wide">
+              <span>Delivery Type</span>
+              <select [(ngModel)]="olardetails.lar_details_del_type2app_elm.Code" [name]="'DeliveryType' + i">
+                <option *ngFor="let oOption of filterDelOfType()" [value]="oOption.Code">{{ oOption.Text }}</option>
+              </select>
+            </label>
+            <label class="detail-field detail-field--wide">
+              <span>Remark</span>
+              <input type="text" [(ngModel)]="olardetails.Remark" [name]="'Remark' + i">
+            </label>
+          </div>
+
+          <small class="cn-scan-scope">Package quantities for this item</small>
+          <app-package-quantity [scan]="scan" [row]="olardetails" [itemScope]="true"></app-package-quantity>
+          <div class="lar-detail-card__actions" [hidden]="processLarEnableDisableDataMatrix('LARImage')">
+            <button type="button" (click)="callGetPODUploadImageData(olardetails)" data-bs-toggle="modal"
+              data-bs-target="#LARPodUpload"><ion-icon name="cloud-upload-outline"></ion-icon>POD</button>
+            <button type="button" (click)="callGetUploadImageData(olardetails)" data-bs-toggle="modal"
+              data-bs-target="#LARimageUpload"><ion-icon name="image-outline"></ion-icon>Image</button>
+          </div>
+        </ng-container>
+      </div>
+
+      </div>
+      <div *ngIf="!isCardView" class="unified-scan-table"><table><thead><tr><th>CN / Item</th><th>Dispatch</th><th>Received</th><th>Damage</th><th>Short</th><th>Delivery type</th><th>Remark</th><th>Scanned QTY</th><th>Partial QTY</th><th>Attachments</th></tr></thead><tbody><ng-container *ngFor="let row of oLARDataEntity.lardetails; let i=index"><tr *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(row)"><td>{{row.LRNO}}<small>{{row.Item.Text}}</small></td><td>{{row.qty_disp}}</td><td><input type="number" [(ngModel)]="row.good_qty_rec" (change)="ValChange(row)"></td><td><input type="number" [(ngModel)]="row.bad_qty_rec" (change)="DamageChange(row)"></td><td>{{row.ShortQuantity}}</td><td><select [(ngModel)]="row.lar_details_del_type2app_elm.Code"><option *ngFor="let option of filterDelOfType()" [value]="option.Code">{{option.Text}}</option></select></td><td><input [(ngModel)]="row.Remark"></td><td colspan="2"><app-package-quantity [scan]="scan" [row]="row" [itemScope]="true" [compact]="true"></app-package-quantity></td><td [hidden]="processLarEnableDisableDataMatrix('LARImage')"><button type="button" (click)="callGetPODUploadImageData(row)" data-bs-toggle="modal" data-bs-target="#LARPodUpload">POD</button><button type="button" (click)="callGetUploadImageData(row)" data-bs-toggle="modal" data-bs-target="#LARimageUpload">Image</button></td></tr></ng-container></tbody></table><small>Scanned and partial quantities are CN totals across its items.</small></div>
+      <div class="lar-details-empty"
+        *ngIf="oRafaiOrmWrapper.getNonDeletedDataRecords(oLARDataEntity.lardetails).length === 0">
+        <strong>No LAR details yet</strong>
+        <span>Select a GDM to load its LR details.</span>
+      </div>
+    </section>
+    <!-- </form> -->
+  </div>
+</div>
+</ion-content>
+
+<app-entry-action-bar [showCancel]="false" [inert]="isModalVisible || isCancelModalVisible"
+  [saveDisabled]="processLarEnableDisableDataMatrix('Save')"
+  (cancel)="cancelopenModal()" (save)="LAREntrySave(null)"></app-entry-action-bar>

@@ -1,0 +1,432 @@
+ion-button {
+    --padding-start: 6px;
+    --padding-end: 6px;
+    margin: 0;
+}
+
+.add-icon {
+    font-size: 24px;
+    /* Adjust size */
+    color: #ff5722;
+    /* Orange color */
+    padding: 5px;
+}
+
+.date-input {
+    flex: 1;
+    margin-right: 10px;
+    border: none;
+    outline: none;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.clear-icon {
+    font-size: 24px;
+    color: #ff5722;
+    padding: 5px;
+}
+
+.card-container {
+    display: flex;
+    flex-direction: column;
+}
+
+.status-card {
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.status-badge {
+    padding: 5px 15px;
+    border-radius: 12px;
+    font-weight: bold;
+    color: white;
+}
+
+.completed {
+    background-color: green;
+    color: white;
+    font-weight: bold;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+.status-text {
+    color: blue;
+    font-weight: bold;
+  }
+  
+.action-buttons {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  
+  /* Pencil box */
+  .text-primary{
+    color: #007bff;            /* Blue icon */
+  }
+  .icon-box {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 52px;
+    height: 32px;
+    border: 2px solid #007bff; /* Blue border */
+    border-radius: 6px;        /* Rounded box */
+    color: #007bff;            /* Blue icon */
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  
+  .icon-box:hover {
+    background-color: #007bff;
+    color: white;              /* Icon turns white on hover */
+  }
+.pending {
+    background-color: orange;
+    color: white;
+    font-weight: bold;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+.small-title {
+    font-size: 1rem; /* adjust as needed */
+    font-weight: 500;  /* optional */
+  }
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+  }
+  
+.info-row ion-icon {
+    font-size: 20px;
+}
+
+.origin-icon {
+    font-size: 20px;
+    color: #4caf50;
+    margin-right: 8px;
+}
+
+.destination-icon {
+    font-size: 20px;
+    color: #2196f3;
+    margin-left: 8px;
+}
+
+.consignor-icon {
+    font-size: 20px;
+    color: #4caf50;
+    margin-right: 8px;
+}
+
+.consignee-icon {
+    font-size: 20px;
+    color: #2196f3;
+    margin-left: 8px;
+}
+
+.info-row ion-icon[name="cube-outline"] {
+    color: #619992;
+}
+
+.info-row ion-icon[name="pie-chart-outline"] {
+    color: #905f99;
+}
+
+.info-row ion-icon[name="document-text-outline"] {
+    color: #911414;
+}
+.entries-label {
+    background-color: #e6f7ff;
+    width: 100%;
+    padding: 8px;
+    margin-top: 15px;   /* 👈 margin gap from table */
+    display: block;
+    font-size: 13px;
+    color: #8c8c8c;
+  }
+  
+.table-container {
+   // border: 1px solid #9582fd;
+    border-radius: 10px;
+    margin-top: 5px;
+}
+
+.scrollable-table {
+    max-height: 65vh;
+    overflow-y: auto;
+}
+/* cnlist.page.scss or global.scss */
+.export-btn {
+    width: 40px;                 /* control width */
+    height: 40px;                 /* control height */
+    --background: transparent;    /* remove bg */
+    --box-shadow: none;           /* remove shadow */
+    --padding-start: 0px;         /* reduce left padding */
+    --padding-end: 0px;           /* reduce right padding */
+    --padding-top: 0px;           /* optional: reduce top padding */
+    --padding-bottom: 0px;        /* optional: reduce bottom padding */
+  }
+  
+
+.table {
+    width: 100%;
+    margin-top: 5px;
+    border-collapse: collapse;
+}
+
+.table th,
+.table td {
+    padding: 12px 15px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.table th {
+    background-color: #2a91ffb6;
+    font-weight: bold;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.table td {
+    border-bottom: 1px solid #ddd;
+}
+
+.table tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.big-toggle {
+    transform: scale(1.3);
+    --handle-width: 20px;
+    --handle-height: 20px;
+    --width: 60px;
+    --height: 34px;
+}
+
+
+  .toolbar-row {
+    display: flex;
+    justify-content: space-between; /* left + right separation */
+    align-items: center;
+    padding: 8px;
+  }
+  
+  .left-side {
+    display: flex;
+    align-items: center;
+  }
+  
+  .right-side {
+    display: flex;
+    align-items: center;
+    gap: 12px; /* spacing between toggle and button */
+  }
+  .user-info {
+    /* small spacing between username and branch */
+margin-right: 12px; /* space from right edge of toolbar */
+}
+.sticky-buttons {
+    position: sticky;
+    top: 56px;
+    z-index: 90;
+    background: #fff;
+    border-bottom: 1px solid #ccc;
+  }
+
+//   .sticky-buttons {
+//     position: sticky;
+//     top: 56px; /* height of ion-header toolbar; adjust if header taller */
+//     z-index: 90; /* less than header if needed */
+//     background: #fff;
+//     border-bottom: 1px solid #ccc;
+//   }
+  
+.sticky-buttons1 {
+    position: sticky;
+    top: 0;
+    background: #fff;
+    padding: 10px;
+    z-index: 100;
+    border-bottom: 1px solid #ccc;
+    //box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+.search-row {
+    display: flex;
+    align-items: center;
+  }
+  .search-box input {
+    width: 100%;
+    padding: 0 40px 0 15px; /* top/right/bottom/left */
+    border-radius: 25px;
+    height: 40px;
+    box-sizing: border-box;
+  }
+  
+  .search-box {
+    position: relative;
+    width: 350px; /* Adjust width as needed */
+    padding: 10px;
+  }
+  
+ /* Force search input to always look light */
+.search-box input {
+    background-color: #ffffff !important; /* White background */
+    color: #000000 !important;           /* Black text */
+    border: 1px solid #000000;              /* Light border */
+    border-radius: 15px;
+    height: 40px;
+    padding: 0 15px;
+  }
+  
+  /* placeholder text color */
+  .search-box input::placeholder {
+    color: #888 !important;
+    opacity: 1;
+  }
+  
+  .search-btn {
+    position: absolute;
+    right: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #007bff; /* Blue icon color */
+    font-size: 16px;
+    cursor: pointer;
+    padding: 0;
+  }
+  .action-btn {
+  background: #3880ff;
+  color: white;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.action-btn:hover {
+  opacity: 0.9;
+}
+/* =========================
+   TABS DESIGN
+========================= */
+
+.tab-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.tab-btn {
+  background: #e3f2fd;
+  color: #1565c0;
+  border: 1px solid #90caf9;
+  border-radius: 8px;
+  padding: 8px 45px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.tab-btn:hover {
+  background: #bbdefb;
+}
+
+.active-tab {
+  background: #1565c0;
+  color: #ffffff;
+  border-color: #1565c0;
+  box-shadow: 0 2px 6px rgba(21, 101, 192, 0.3);
+}
+
+.msg-panel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 12px;
+  margin: 10px 16px;
+
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.msg-panel.error {
+  background: #ffe5e5;
+  color: #d32f2f;
+  border: 1px solid #ffb3b3;
+}
+
+.msg-panel.info {
+  background: #e8f4ff;
+  color: #1976d2;
+  border: 1px solid #b6dcff;
+}
+.parkBadge {
+  display: inline-block;
+  background-color: orange;
+  color: black;
+  font-weight: 600;
+  padding: 4px 10px;
+  margin: 2px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.parkBadge:hover {
+  opacity: 0.85;
+}
+
+.badgeOrange {
+  background-color: orange;
+  color: black;
+}
+
+.badgeGreen {
+  background-color: orange;
+  color: black;
+}
+::ng-deep .parkBadge {
+  display: inline-block;
+  background-color: orange;
+  color: black;
+  font-weight: 590;
+  padding: 2px 8px;
+  margin: 2px;
+  border-radius: 4px;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+::ng-deep .parkBadge:hover {
+  opacity: 0.0;
+}
+
+::ng-deep .badgeOrange {
+  background-color: orange;
+  color: black;
+}
+
+::ng-deep .badgeGreen {
+  background-color: orange;
+  color: black;
+}

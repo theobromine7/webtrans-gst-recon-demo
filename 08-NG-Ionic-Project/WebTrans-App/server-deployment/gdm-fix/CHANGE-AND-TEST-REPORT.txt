@@ -1,0 +1,76 @@
+WITHDRAWN: The user requested removal of this API patch on 6 October 2026. Original API source and binaries have been restored. The deployment source copy/generator have been removed. This report is historical; see ../ANGULAR-SCANNING-UI-CHANGES.txt for current changes.
+
+GDM scanned quantity fix — 6 October 2026
+
+Production source changed:
+C:\Users\admin\Desktop\Migration App\04-DevProjects\04-DevProjects\LogisticsCoreApi\DataServices\Transactions\Gdm\GdmDataAccess.cs
+
+Angular source changed in this request:
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\GDM\gdmentry\gdmentry.page.ts
+
+API behavior:
+- Validate unique positive CN identities, whole package quantities, and scanned counts within capacity.
+- Calculate header scanned total from active CN screen rows before generating header SQL.
+- Keep the original header sequence allocation before converting newly added physical details.
+- Reload existing physical details from the database rather than trusting posted row IDs.
+- Merge retained rows with the existing added/deleted-row converter output.
+- Map grouped CN scanned counts across item rows in a stable LR-detail order.
+- Preserve Create and Delete actions; mark existing participating details Update.
+- Reject missing/unmatched physical details and changed package capacities before executing save SQL.
+- Return the actual saved graph for both new-entry response branches.
+- Read header count, physical item counts/identities, and grouped CN counts independently of missing stored-procedure projections.
+- Propagate graph-read failures rather than silently returning incomplete data.
+- Normalize missing/nonpositive LHS linkage to -1 to avoid an empty SQL argument.
+
+Angular behavior:
+- Before looking up an unknown CN, explicitly require GDM type and destination branch.
+- Use the existing scan-validation modal to explain missing prerequisites.
+- Existing professional save/validation/error/confirmation modal implementation is retained.
+
+No data-model, table, or stored-procedure changes are required for this fix.
+Existing Scanned_Total_QTY and Scanned_QTY columns and DTO mappings were verified.
+No database inserts, updates, deletes, ALTER statements, or rollback write tests were executed.
+The hosted API has not been deployed by this task. Publish the rebuilt API to use this fix on the hosted service.
+The local rebuilt API was started on http://127.0.0.1:5634; Angular's existing /local-api proxy targets that port.
+
+Verification:
+- API build: passed, zero errors; existing framework/package/assembly warnings remain.
+- Backend executable tests against the compiled API: 25 passed.
+  New and edit counts 0/3, 1/3, 2/3, 3/3; multi-item allocation;
+  mixed new/existing CNs; repeated mapping; deletion preservation;
+  negative/over-capacity scans; fractional/negative/NaN/infinite quantities;
+  invalid/duplicate CNs; missing/mismatched/unmatched physical details;
+  missing graph; actual ORM update SQL includes Scanned_QTY.
+- Read-only database/API mapping checks: passed.
+  GDM 500017072 detail 500182343 read with quantity 3, scanned 0.
+  An in-memory edit generated update SQL for that actual detail with scanned count 1.
+  SQL was inspected, not executed.
+  Full saved graph returns actual header count, physical detail IDs/counts, and grouped CN count.
+- Angular package scanning tests: 37 passed.
+  Parsing; duplicate/count limits; concurrent frames; offline/draft recovery;
+  failed/unconfirmed saves; saved identity history; blank new-save responses;
+  header-only saves not falsely confirmed; physical-count consistency;
+  exact package-history reconciliation and cancellation; dialog failure/cancel behavior.
+- Camera feedback tests: passed (validation/history modal pause/resume, success feedback, repeated frames).
+- Angular application TypeScript check: passed.
+- Browser checks: edit entry opens; invalid handheld barcode shows Scan validation;
+  quantity stays unchanged; incomplete new entry shows professional required-field modal.
+  New-entry scan without destination shows the explicit GDM-type/destination requirement
+  inside Scan validation; no CN is added and counts remain zero.
+
+Limits:
+Database access was restricted to read-only. Actual new-record INSERT, edit UPDATE,
+post-save business procedures, and save/reopen persistence were not executed end to end.
+Mobile camera hardware, Bluetooth devices, and spoken feedback were not physically tested.
+Aggregate counts are persisted; exact package sticker identities remain device history.
+If that history is missing, the existing reconciliation dialog requires known package IDs
+before accepting additional packages, because counts alone cannot identify duplicates.
+
+Review/deployment copy: GdmDataAccess.cs in this directory, identical to the changed API source.
+Tests: tests/Program.cs and tests/GdmScanTests.csproj.
+Commands:
+  dotnet run --project server-deployment/gdm-fix/tests/GdmScanTests.csproj
+  node scripts/verify-package-scanning.cjs
+  node scripts/verify-camera-feedback.cjs
+  npx tsc --noEmit -p tsconfig.app.json
+

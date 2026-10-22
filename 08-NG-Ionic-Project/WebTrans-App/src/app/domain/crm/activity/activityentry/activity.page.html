@@ -1,0 +1,219 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Activity</ion-title>
+    <div class="user-info" slot="end">
+      <span>Hi {{ Username }}!</span>
+      <div class="branch-info">
+        <ion-icon name="business-outline"></ion-icon>
+        <span>{{ LoginBranch?.Text }}</span>
+      </div>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+
+<ion-content [fullscreen]="true" class="content-container">
+  <div id="container" class="form-container" *ngIf="lPageDataLoaded|async;">
+
+      <form #activityForm="ngForm" (ngSubmit)="onActivitySubmit(activityForm.form.value)">
+      
+          <!-- <ion-item class="custom-item">
+            <ion-input type="text"  [(ngModel)]="oActivityDataEntity.ActivityNumber"
+              name="ActivityNumber" placeholder="*********" label="Activity No:" labelPlacement="floating" [readonly]="true">
+            </ion-input>
+
+            <ion-label class="date-label" position="floating">Entry Date :</ion-label>
+            <ion-datetime-button  datetime="visitdate"></ion-datetime-button>
+            <ion-modal [keepContentsMounted]="true">
+              <ng-template>
+                <ion-datetime
+                  id="visitdate"
+                  presentation="date"
+                  name="VisitDate"
+                  [readonly]="true"
+                  [(ngModel)]="oActivityDataEntity.CreationDate"
+                  [formatOptions]="{
+                    date: {
+                      month: 'numeric',
+                      year: 'numeric',
+                      day: '2-digit'
+                    }
+                  }"  [value]="oActivityDataEntity.CreationDate">
+                </ion-datetime>
+              </ng-template>
+            </ion-modal>
+              
+            </ion-item> -->
+            <div class="info-row">
+              <ion-item class="custom-item flex-item" >
+                <ion-input
+                  type="text"
+                  [(ngModel)]="oActivityDataEntity.ActivityNumber"
+                  name="ActivityNumber"
+                  placeholder="*********"
+                  label="Activity No:"
+                  labelPlacement="floating"
+                  [readonly]="true">
+                </ion-input>
+              </ion-item>
+      
+              <ion-item class="custom-item flex-item" >
+                <ion-label class="date-label" position="floating">Entry Date :</ion-label>
+                <ion-datetime-button  datetime="visitdate"></ion-datetime-button>
+                <ion-modal [keepContentsMounted]="true">
+                  <ng-template>
+                    <ion-datetime
+                      id="visitdate"
+                      presentation="date"
+                      name="VisitDate"
+                      [readonly]="true"
+                      [(ngModel)]="oActivityDataEntity.CreationDate"
+                      [formatOptions]="{
+                        
+                        date: {
+                          month: 'numeric',
+                          year: 'numeric',
+                          day: '2-digit'
+                        }
+                      }"  [value]="oActivityDataEntity.CreationDate">
+                    </ion-datetime>
+                  </ng-template>
+                </ion-modal>
+              </ion-item>
+            </div>
+         
+            
+          <ion-item class="custom-item">
+            <ion-input type="text" [(ngModel)]="oActivityDataEntity.Organization_Text" name="Organization_Text"
+              placeholder="Enter Organization" label="Organization:" required 
+              labelPlacement="floating" (ionInput)="onInputChange($event, 'GetOrganizationMaster', 'Organization')">
+            </ion-input>
+          </ion-item>
+
+          <ion-list *ngIf="filteredOrganizations.length > 0" class="suggestion-list">
+          <ion-item *ngFor="let suggestion of filteredOrganizations" (click)="selectSuggestion(suggestion, 'Organization')" >
+            {{ suggestion.Text }}
+          </ion-item>
+        </ion-list>
+
+<!--        
+          <ion-item class="custom-item">
+            <ion-input type="text" [(ngModel)]="oActivityDataEntity.Salesperson_Code" name="Salesperson_Code"
+               placeholder="Enter Sales Person" label="Sales Person:" required
+                labelPlacement="floating"  (ionInput)="onInputChange($event, 'GetSalesPerson', 'SalesPerson')">
+            </ion-input>
+          </ion-item>
+      
+        <ion-list *ngIf="filteredSalesPersons.length > 0" class="suggestion-list">
+          <ion-item *ngFor="let suggestion of filteredSalesPersons" (click)="selectSuggestion(suggestion, 'SalesPerson')">
+            {{ suggestion.Text }}
+          </ion-item>
+        </ion-list> -->
+
+       
+          <ion-item class="custom-item half-width">
+            <ion-input type="text" [(ngModel)]="oActivityDataEntity.ContactMobileNumber"
+              name="ContactMobileNumber" placeholder="Enter Mobile NO" label="Mobile No:" labelPlacement="floating" 
+              maxlength="10" minlength="10"
+              pattern="[0-9]*"  #MobileNumberInput="ngModel"
+              (keypress)="validateNumber($event)" required></ion-input>          
+          </ion-item>
+          <div class="info-row"  *ngIf="MobileNumberInput.invalid && MobileNumberInput.touched">
+            <div class="alert-remark-item" >
+          <ion-text  color="danger" >MobileNumber must be exactly 10 digits.</ion-text>
+            </div>
+          </div>
+
+          <ion-item class="custom-item">
+            <ion-select
+              [(ngModel)]="oActivityDataEntity.VisitPurpose"
+              name="VisitPurpose"
+              placeholder="Select VisitPurpose"
+              label="Nature Of Visit:"
+              interface="popover"
+              labelPlacement="floating">
+              <ion-select-option *ngFor="let item of oAppDataLists.LEAD_VISIT_TYPE" [value]="item.Code">
+                {{ item.Text }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <ion-item class="custom-item">
+          <ion-label class="date-label" position="floating">Visit Date :</ion-label>
+          <ion-datetime-button  datetime="visitdatetime"></ion-datetime-button>
+          <ion-modal [keepContentsMounted]="true">
+            <ng-template>
+              <ion-datetime
+                id="visitdatetime"
+                presentation="date"
+                name="VisitDate"
+                [(ngModel)]="oActivityDataEntity.VisitDate"
+                (ionChange)="onVisitDateChange($event)"
+                [formatOptions]="{
+                  date: {
+                    month: 'numeric',
+                    year: 'numeric',
+                    day: '2-digit'
+                  },
+                    
+                }"  [value]="oActivityDataEntity.VisitDate">
+              </ion-datetime>
+            </ng-template>
+          </ion-modal>
+        </ion-item>
+
+          <ion-item class="custom-item">
+            <ion-input type="text" [(ngModel)]="oActivityDataEntity.ContactPersonName" name="ContactPersonName"
+              placeholder="Enter Contact Person Name" label="Contact Person Name:" required
+              labelPlacement="floating" >
+            </ion-input>
+            
+          </ion-item>
+
+          <ion-item class="custom-item">
+            <ion-input type="text" [(ngModel)]="oActivityDataEntity.ContactDesignation" name="ContactDesignation"
+             placeholder="Enter Designation" label="Designation:" labelPlacement="floating" >
+            </ion-input>
+          </ion-item>
+
+          <ion-item class="custom-item">
+            <ion-input type="email" [(ngModel)]="oActivityDataEntity.ContactEmail" 
+             name="ContactEmail" placeholder="Enter Email ID" label="Email ID:" 
+                  labelPlacement="floating" required 
+              pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"
+              #emailInput="ngModel">
+            </ion-input>              
+          </ion-item>
+
+         <div  *ngIf="emailInput.invalid && emailInput.dirty" >
+          <div class="alert-remark-item custom-item" >
+            <ion-text  color="danger" >Please enter a valid email address. (eg. example&#64;gmail.com).</ion-text>
+          </div>
+         </div>
+    
+     
+          <ion-item class="custom-item">
+            <ion-input type="number" inputmode="numeric" [(ngModel)]="oActivityDataEntity.VisitExpenses" name="VisitExpenses"
+            required placeholder="Enter Amount 0.0" label="Expenses:" labelPlacement="floating">
+            </ion-input>
+          </ion-item>
+       
+          <ion-item class="custom-item">
+            <ion-input type="text" [(ngModel)]="oActivityDataEntity.VisitDetails" name="VisitDetails"
+              placeholder="Enter Visit Details" label="Visit Details:" required
+              labelPlacement="floating" >
+            </ion-input>
+          </ion-item>
+        
+        
+        <!-- Submit Button -->
+        <ion-button expand="block" class="custom-btn" id="activity-save-button" type="submit">
+          Save
+        </ion-button>
+      </form>
+
+    </div>
+</ion-content>

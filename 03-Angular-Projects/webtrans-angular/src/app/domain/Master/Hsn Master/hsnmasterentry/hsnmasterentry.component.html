@@ -1,0 +1,154 @@
+<div *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">Hsn Master Entry</div>
+					<nav aria-label="breadcrumb"></nav>
+				</div>
+
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+					<button type="button" class="btn  btn-outline-primary btn-icon-text"
+						(click)="onClickBackToViewList($event)">
+						View List
+					</button>
+
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="onClickGoToNewEntry($event, '-1')">
+						<i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New
+					</button>
+
+
+
+					<button id="btnsave" type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="SaveEntity($event)">
+						<i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body pt-0">
+						<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+							<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode === 'error',
+															'warning-message-data': sUxMsgMode === 'warning', 
+															'info-message-data ': sUxMsgMode === 'info'}" data-xtype={{sUxMsgMode}}>
+
+								<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode === 'error',
+																					'fa-exclamation-circle': sUxMsgMode === 'warning',
+																					'fa-info-circle': sUxMsgMode === 'info'}" aria-hidden="true"></i>{{ sUxMsg }}
+							</div>
+						</div>
+						<div class="title-with-right-data title-with-right-data-read-only-icon extra-mb mt-0">
+							<div class="page-title mb-0">Hsn Master Entry</div>
+							<div class="d-flex flex-wrap justify-content-between btn-wrapper"></div>
+						</div>
+
+						<div class="custom-divider pt-0 pb-0" style="height: 3px;">&nbsp;</div>
+
+						<div class="form-wrapper mt-3 mb-3">
+							<div class="row mb-3">
+
+								<div class="col-xl-3 col-lg-3 col-md-6">
+									<div class="form-group">
+										<label for="hsnno">Hsn No <span class="star">*</span></label>
+										<input type="text" class="form-control form-control-sm" id="hsnno" name="hsnno"
+											[(ngModel)]="oDataEntity.hsnmaster.HsnNo">
+									</div>
+								</div>
+
+								<div class="col-xl-3 col-lg-3 col-md-6">
+									<div class="form-group">
+										<label for="hsndate">Hsn Date</label>
+										<input type="date" class="form-control form-control-sm" id="hsndate" name="hsndate"
+											[(ngModel)]="oDataEntity.hsnmaster.CreateDate">
+									</div>
+								</div>
+
+								<div class="col-xl-3 col-lg-4 col-md-6">
+									<div class="form-group">
+										<label for="remark">Remarks</label>
+										<input type="text" class="form-control form-control-sm" id="remark" name="remark"
+											[(ngModel)]="oDataEntity.hsnmaster.Remarks">
+									</div>
+								</div>
+
+								<div class="col-xl-2 col-lg-2 col-md-6 d-flex align-items-center mt-4"
+									style="margin-top: 29px;">
+									<div class="form-check m-0">
+										<input class="form-check-input" type="checkbox" id="active"
+											[(ngModel)]="oDataEntity.hsnmaster.IsActive">
+										<label class="form-check-label m-0" for="active">Is Active</label>
+									</div>
+								</div>
+
+								<div class="col-xl-3 col-lg-3 col-md-6">
+									<div class="form-group">
+										<label for="cgst">CGST</label>
+										<input type="text" class="form-control form-control-sm" id="cgst" name="cgst"
+											[(ngModel)]="oDataEntity.hsnmaster.CGST">
+									</div>
+								</div>
+
+								<div class="col-xl-3 col-lg-3 col-md-6">
+									<div class="form-group">
+										<label for="sgst">SGST</label>
+										<input type="text" class="form-control form-control-sm" id="sgst" name="sgst"
+											[(ngModel)]="oDataEntity.hsnmaster.SGST">
+									</div>
+								</div>
+
+								<div class="col-xl-3 col-lg-3 col-md-6">
+									<div class="form-group">
+										<label for="igst">IGST</label>
+										<input type="text" class="form-control form-control-sm" id="igst" name="igst"
+											[(ngModel)]="oDataEntity.hsnmaster.IGST">
+									</div>
+								</div>
+
+								<div class="col-xl-3 col-lg-3 col-md-6">
+									<div class="form-group">
+										<label for="ugst">UGST</label>
+										<input type="text" class="form-control form-control-sm" id="ugst" name="ugst"
+											[(ngModel)]="oDataEntity.hsnmaster.UGST">
+									</div>
+								</div>
+
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+
+			<!-- <div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+				<button type="button" class="btn btn-outline-secondary btn-fw" (click)="onClickBackToViewList($event)"
+					id="viewlist">
+					View List
+				</button>
+
+				<button #btnSaveExchange id="btnSaveExchange" type="button" class="btn btn-primary btn-icon-text btn-fw"
+					(click)="SaveEntity($event)">
+					<i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+				</button>
+			</div> -->
+		</div>
+	</div>
+
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+			<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+						<div class="d-flex text-muted">
+							<a href="#" class="ps-4">About</a>
+							<a href="#" class="ps-4">Help</a>
+							<a href="#" class="ps-4">Support</a>
+						</div>
+					</span> -->
+		</div>
+	</footer>
+</div>

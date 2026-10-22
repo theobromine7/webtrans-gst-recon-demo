@@ -1,0 +1,73 @@
+#SettlementsummaryModal .modal-dialog {
+	max-width: 60%;
+}
+
+#SettlementsummaryModal table td, #SettlementsummaryModal table th {
+	border: none;
+}
+
+#SettlementsummaryModal table tr {
+	border-style: hidden;
+}
+
+#SettlementsummaryModal .table thead th, #SettlementsummaryModal .summary-total {
+	font-weight: 500 !important;
+}
+
+.SettlementForm .combo-dialog-label.form-label {
+	margin: 10px 0px 5px 0px ;
+}
+
+.TempshtNo[hidden], .Partwse[hidden]  {
+	display: block !important;
+}
+
+.TempshtNo, .Partwse {
+	position: relative;
+}
+
+.TempshtNo, .Partwse, .GCwse{
+	font-size: 14px !important;
+	font-weight: 600 !important;
+}
+
+
+.SettlementForm [type="radio"] {
+	vertical-align: sub;
+	margin-left: 5px;
+}
+
+.SettleLREntries tbody tr td {
+	padding: 0.4rem 1.3rem 0.4rem 1.3rem !important;
+}
+
+.SettleLREntries tbody tr td:first-child {
+	text-align: center;
+}
+
+.sticky{
+	position: fixed;
+	top: 0;
+	overflow: hidden;
+	z-index: 10;
+	width: 90%;
+ }
+
+ .tblsummry tbody, .tblsummry tfoot, .tblsummry tr, .tblsummry td {
+	padding: 0px 5px !important;
+	font-weight: 600;
+	text-align: center;
+}
+
+.dvFinalClose {
+	padding-top: 36px;
+}
+
+.dvFinalClose input {
+	vertical-align: middle;
+}
+
+.dvFinalClose [for="finalclose"] {
+	margin-top: 0px !important;
+	margin-left: 8px !important;
+}

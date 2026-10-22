@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.33627.172
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PocForRafaiWFOrm", "PocForRafaiWFOrm.csproj", "{EC1812F8-877A-4CE6-98BC-AB158B8BE5DE}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{EC1812F8-877A-4CE6-98BC-AB158B8BE5DE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EC1812F8-877A-4CE6-98BC-AB158B8BE5DE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EC1812F8-877A-4CE6-98BC-AB158B8BE5DE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EC1812F8-877A-4CE6-98BC-AB158B8BE5DE}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {B83936E6-E740-4DA9-8C67-A0704160D5A5}
+	EndGlobalSection
+EndGlobal

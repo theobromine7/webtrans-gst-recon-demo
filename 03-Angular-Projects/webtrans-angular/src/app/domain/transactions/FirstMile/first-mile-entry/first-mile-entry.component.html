@@ -1,0 +1,469 @@
+<div *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">FirstMile</div>
+
+				</div>
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+					<button type="bngutton" class="btn  btn-outline-primary btn-icon-text"
+						(click)="onClickBackToViewList($event)">
+						View List </button>
+
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="onClickNewEntry($event,'-1')">
+						<i class="mdi mdi-plus action-btn-icon-prepend"></i> Add
+						New</button>
+
+					<!-- <button type="button" class="btn btn-outline-secondary btn-fw" data-bs-toggle="modal"
+						data-bs-target="#CancelReason">Cancel</button>
+ -->
+
+					<!-- <button type="button" class="btn btn-outline-secondary btn-fw" (click)="onPrintGatepassClick({})">Print
+						Gate Pass</button> -->
+					<button type="button" class="btn  btn-outline-primary btn-icon-text" (click)="onPrintClick({})">Print
+					</button>
+
+					<button type="button" class="btn btn-success btn-icon-text btn-fw" (click)="FirstMileEntrySave()"
+						[disabled]="processLhsEnableDisableDataMatrix('FirstMileEntrySave') || IsSaveClicked"><i
+							class="mdi mdi-content-save action-btn-icon-prepend"></i>Save </button>
+
+				</div>
+			</div>
+		</div>
+
+		<!-- first row starts here -->
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body">
+						<p class="msg-panel" data-xtype={{sUxMsgMode}} #stickyMenu [class.sticky]="sticky">
+							<i aria-hidden="true"></i> {{sUxMsg}}
+						</p>
+
+						<div class="form-wrapper mt-3 mb-3">
+							<form #frmdrsHead id="frmdrsHead" (change)="onFormChangeEvent($event)">
+								<div class="container-fluid">
+									<div class="row light-highlight-box-container">
+										<!-- <div class="col-sm-2">
+											<div class="page-title mb-0">FirstMile Details</div>
+										</div> -->
+										<div class="col-sm-10">
+											<div class="d-flex flex-wrap light-highlight-box-container"
+												style="float: right; margin-right: -14px;">
+
+												<div class="d-flex read-only-image light-highlight-box">
+													<img src="assets/images/icons/doc.png" width="22px" alt="GDM-No-Icon" />
+													<strong>Doc No.:</strong>
+													<div>
+														<span class="">{{oDataEntity.firstmileHead?.FirstmileNo}}</span>
+													</div>
+												</div>
+												<div class="d-flex read-only-image light-highlight-box">
+													<img src="assets/images/icons/calendar.png" width="22px"
+														alt="Booking-Date-Icon" /> <strong>Booking
+														Date:</strong>
+													<div>
+														<span class="">{{oDataEntity?.firstmileHead?.EntryDate |
+															date:'dd/MM/yyyy'}}</span>
+													</div>
+												</div>
+												<div class="d-flex read-only-image light-highlight-box">
+													<img src="assets/images/icons/doc.png" width="22px" alt="GDM-No-Icon" />
+													<strong>Consolidate Ewb
+														No:</strong>
+													<div>
+														<span class="">{{oDataEntity?.firstmileHead?.ConsolidateEwayBill}}</span>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-sm-9 DRSForm">
+											<div class="row">
+												<div class="col-sm-4">
+													<label #VehicleRtoNo for='VehicleRtoNo'
+														class="combo-dialog-label form-label">Vehicle No<span class="star">*</span>
+													</label>
+													<input tabindex='1' data-xcombo='SelectFmileVehicle' class="form-control inputs"
+														id='VehicleRtoNo' name='VehicleRtoNo' type='text'
+														[disabled]="processLhsEnableDisableDataMatrix('VehicleRtoNo')"
+														[(ngModel)]="oDataEntity?.firstmileHead?.VehicleRtoNo.Text">
+
+													<label #VehicleCellNo for='VehicleCellNo'
+														class="combo-dialog-label form-label">Driver Mob No
+													</label>
+													<input tabindex='2' class="form-control inputs" id='VehicleCellNo'
+														name='VehicleCellNo' type='text' (paste)="IntFilter($event)"
+														(keypress)="IntFilter($event)"
+														[(ngModel)]="oDataEntity.firstmileHead.DriverNumber" maxlength="10">
+
+													<label #Remark for='Remark' class="combo-dialog-label form-label">Remark </label>
+													<input tabindex='3' class="form-control inputs" id='Remark' name='Remark'
+														type='text' [(ngModel)]="oDataEntity.firstmileHead.Remark">
+												</div>
+												<div class="col-sm-4">
+													<label #VehicleVendor for='VehicleVendor'
+														class="combo-dialog-label form-label">Vendor <span
+															class="star">*</span></label>
+													<input tabindex='4' data-xcombo='SelectVehicleVendorForFirstmile'
+														class="form-control inputs" id='VehicleVendor' name='VehicleVendor'
+														type='text' [disabled]="processLhsEnableDisableDataMatrix('VehicleVendor')"
+														[(ngModel)]="oDataEntity.firstmileHead.VehicleVendor.Text">
+
+													<label #Supervisor for='Supervisor'
+														class="combo-dialog-label form-label">Supervisor
+													</label>
+													<input tabindex='5' data-xcombo='SelectCommonContactSupervisor'
+														class="form-control inputs" id='Supervisor' name='Supervisor' type='text'
+														[disabled]="processLhsEnableDisableDataMatrix('Supervisor')"
+														[(ngModel)]="oDataEntity.firstmileHead.Supervisor.Text">
+
+													<!-- <label #area for='area'
+																class="combo-dialog-label form-label">From area
+															</label>
+															<input tabindex='5'
+																data-xcombo='SelectCommonContactSupervisor'
+																class="form-control inputs" id='area' name='area'
+																type='text'
+																[(ngModel)]="oDataEntity.firstmileHead.Supervisor.Text"> -->
+
+													<label #FromLocation for='FromLocation'
+														class="combo-dialog-label form-label">From Location<span class="star">*</span>
+													</label>
+													<input data-xcombo='SelectFromLocation' class="form-control inputs"
+														id='FromLocation' name='FromLocation' type='text'
+														[(ngModel)]="oDataEntity.firstmileHead.FromLocation.Text">
+
+												</div>
+												<div class="col-sm-4">
+													<label #Driver for='Driver' class="combo-dialog-label form-label">Driver </label>
+													<input tabindex='6' class="form-control inputs" id='Driver' name='Driver'
+														type='text' [(ngModel)]="oDataEntity.firstmileHead.drivername">
+
+													<label #Loader for='Loader' class="combo-dialog-label form-label">Loader </label>
+													<input tabindex='7' data-xcombo='SelectCommonContactLoader'
+														class="form-control inputs" id='Loader' type='text'
+														[disabled]="processLhsEnableDisableDataMatrix('Loader')" name='Loader'
+														[(ngModel)]="oDataEntity.firstmileHead.Loader.Text">
+
+													<div style="margin-top: 40px;">
+														<input class="form-check-input" type="checkbox" id="isFinal" name="isFinal"
+															[(ngModel)]="oDataEntity.firstmileHead.IsFinal"
+															[disabled]="isFinalDisabled" (change)="onCheckboxChange($event)">
+														<label class="form-check-label" for="isFinal">
+															<strong>Is Arrived</strong>
+														</label>
+													</div>
+												</div>
+
+											</div>
+
+											<div class="row">
+												<div class="page-title mb-0 mt-2" style="margin-top: 20px;">LR
+													Details</div>
+												<div class="col-sm-3" [hidden]="ISEDIT">
+													<label #LrNo for='LrNo' class="combo-dialog-label form-label">LR ID<span
+															class="star">*</span> </label>
+													<input tabindex='8' data-xcombo='SelectGcListAvailableforFirstmile'
+														class="form-control inputs" id='LrNo' name='LrNo' type='text'
+														[disabled]="processLhsEnableDisableDataMatrix('FirstMileEntrySave')">
+												</div>
+												<div class="col-sm-3" [hidden]="!ISEDIT">
+													<label #LrNod for='LrNod' class="combo-dialog-label form-label">LR ID </label>
+													<input disabled tabindex='9' class="form-control inputs" id='LrNod' name='LrNod'
+														type='text' [(ngModel)]="oLRD">
+												</div>
+												<div class="col-sm-3" [hidden]="true">
+													<label #LrRowID for='LrRowID' class="combo-dialog-label form-label">LR Row ID
+													</label>
+													<input disabled tabindex='10' class="form-control inputs" id='LrRowID'
+														name='LrRowID' type='text' [(ngModel)]="oLRwID">
+												</div>
+												<div class="col-sm-3">
+													<label #Receiver for='Receiver' class="combo-dialog-label form-label">Receiver
+													</label>
+													<input tabindex='11' class="form-control inputs" id='Receiver' name='Receiver'
+														type='text' [(ngModel)]="oReceiver">
+												</div>
+												<!-- <div class="col-sm-2" *ngFor="let item of oDataEntity.chargesDetails">
+																	<label  for="DY{{item.RowId}}" class="combo-dialog-label form-label">{{item.title}}</label>
+																	<input tabindex='13' class="form-control inputs" id="DY{{item.RowId}}" name="DY{{item.RowId}}" type='number'  (keypress)="decimalFilter($event)" (blur)="defaultFilters($event,item)" [min]="0" 
+																	[(ngModel)]="item.chrg_value">
+																</div>															
+																-->
+
+												<div class="col-sm-2" [hidden]="ISEDIT" style="margin-top: 30px;">
+													<button tabindex='12' type="button" class="btn btn-primary btn-icon-text btn-fw"
+														(click)="addLrtoGrid($event)" [disabled]="isFinalDisabled"><i
+															class="mdi mdi-plus action-btn-icon-prepend"></i>
+														Add LR
+													</button>
+												</div>
+
+
+												<div class="col-sm-2" [hidden]="!ISEDIT" style="margin-top: 30px;">
+													<button tabindex='13' type="button" class="btn btn-primary btn-icon-text btn-fw"
+														(click)="onClickEditClickGcNo()"><i
+															class="mdi mdi-plus action-btn-icon-prepend"></i>
+														Update LR </button>
+												</div>
+
+
+												<div class="col-sm-2" [hidden]="!ISEDIT" style="margin-top: 30px;">
+													<button tabindex='14' type="button" class="btn btn-primary btn-icon-text btn-fw"
+														(click)="onClickEditCancelGcNo()"><i
+															class="mdi mdi-plus action-btn-icon-prepend"></i>
+														Cancel</button>
+
+												</div>
+											</div>
+										</div>
+
+										<div class="col-lg-3 vertical-divider-ui verticle-divider-form-left summrydetails">
+											<div class="title-with-right-data extra-mb mt-0">
+												<div class="page-title mb-0" style="font-size: 18px;">Purchase
+													Charges </div>
+											</div>
+
+											<div class="mt-1 row right-expense-container autoheight">
+
+
+												<div class="right-expense-section" *ngFor="let item of filterItemsOfType('1')">
+													<div>
+														{{item.title}}
+													</div>
+
+													<div class="FrightInput">
+														<input tabindex='15' class="form-control inputs" id="DY{{item.RowId}}"
+															name="DY{{item.RowId}}" type='number' (keypress)="decimalFilter($event)"
+															(blur)="defaultFilters($event,item)" [min]="0"
+															[(ngModel)]="item.chrg_value"
+															[disabled]="processLhsEnableDisableDataMatrix(item.chrg_code)"
+															(ngModelChange)="onChargeValueChanged(item)">
+													</div>
+
+													<!-- <input tabindex='15' class="form-control inputs" id="DY{{item.RowId}}"
+														name="DY{{item.RowId}}" type='number' (keypress)="decimalFilter($event)"
+														(blur)="defaultFilters($event,item)" [min]="0" [(ngModel)]="item.chrg_value"
+														[disabled]="processLhsEnableDisableDataMatrix(item.chrg_code) || !oDataEntity.firstMile?.LRBillingStatus || oDataEntity.firstMile?.LRBillingStatus?.toLowerCase() == 'initiated'"
+														(ngModelChange)="onChargeValueChanged(item)"> -->
+												</div>
+
+
+											</div>
+
+											<div class="row right-expense-footer pt-2 pb-2">
+
+												<div class="right-expense-section">
+													<div>
+														Total
+													</div>
+
+													<div>
+														<input tabindex='16' class="form-control inputs" id="DYTotal" name="DYTotal"
+															type='number' [(ngModel)]="oTotal" disabled>
+													</div>
+												</div>
+
+												<div class="right-expense-section" *ngFor="let item of filterItemsOfType('0')">
+													<div>
+														{{item.title}}
+													</div>
+
+													<div>
+														<input tabindex='17' class="form-control inputs" id="DY{{item.RowId}}"
+															name="DY{{item.RowId}}" (blur)="defaultFilters($event,item)"
+															(keypress)="decimalFilter($event)" [min]="0" type='number'
+															[disabled]="processLhsEnableDisableDataMatrix(item.chrg_code)"
+															[(ngModel)]="item.chrg_value" (ngModelChange)="onChargeValueChanged(item)">
+
+														<!-- <input tabindex='17' class="form-control inputs" id="DY{{item.RowId}}"
+															name="DY{{item.RowId}}" (blur)="defaultFilters($event,item)"
+															(keypress)="decimalFilter($event)" [min]="0" type='number'
+															[(ngModel)]="item.chrg_value" [disabled]="processLhsEnableDisableDataMatrix(item.chrg_code)|| !oDataEntity.firstMile?.LRBillingStatus		|| oDataEntity.firstMile?.LRBillingStatus?.toLowerCase() == 'initiated'"
+															(ngModelChange)="onChargeValueChanged(item)"> -->
+													</div>
+												</div>
+
+
+
+											</div>
+										</div>
+									</div>
+								</div>
+							</form>
+						</div>
+
+						<div class="custom-divider"></div>
+						<div class="title-with-right-data-dev">
+							<div class="page-title">
+								<!-- GC Details   -->
+							</div>
+							<div class="d-flex justify-content-between align-items-center mb-3">
+
+								<!-- Left side: Summary icons -->
+								<div class="d-flex flex-wrap">
+									<div class="d-flex align-items-center me-4">
+										<img src="assets/images/icons/rupee.png" width="18px" alt="amount-icon">
+										<strong>Total Amount:</strong>
+										<div class="ms-1">{{ getTotalAmount().toFixed(2) }}</div>
+									</div>
+
+									<div class="d-flex align-items-center me-4">
+										<img src="assets/images/icons/box.png" width="18px" alt="qty-icon">
+										<strong>LR Qty:</strong>
+										<div class="ms-1">{{ getTotalQuantity() }}</div>
+									</div>
+
+									<div class="d-flex align-items-center me-4">
+										<img src="assets/images/icons/box.png" width="18px" alt="weight-icon">
+										<strong>Total Weight:</strong>
+										<div class="ms-1">{{ getTotalWeight().toFixed(2) }}</div>
+									</div>
+								</div>
+
+
+								<!-- Right side: Select LR button -->
+								<button tabindex="18" type="button"
+									class="btn btn-outline-primary btn-icon-text btn-fw addNewBtn"
+									#btnSelectGcListAvailableforFirstmile id="btnSelectGcListAvailableforFirstmile"
+									data-xcombo="SelectGcListforFirstMileModal">
+									<i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Select LR
+								</button>
+							</div>
+
+						</div>
+						<div class="table-responsive mt-4">
+							<table class="table primary-table DRSLREntries">
+								<thead class="table-dark">
+									<tr>
+										<th></th>
+										<th>Edit</th>
+										<th>LR No</th>
+										<th>Date</th>
+										<th>Consignor</th>
+										<th>Consignee</th>
+										<th>Pay Type</th>
+										<th>From Branch</th>
+										<th>To Branch</th>
+										<th>Quantity</th>
+										<th>Actual Weight</th>
+										<th>Charged Weight</th>
+										<th>Booking Charges</th>
+										<th>Delivery Charges</th>
+										<th>Total Amount</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr *ngFor="let oDetail of oDataEntity.firstmileDetails">
+										<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oDetail)">
+											<td>
+												<ng-container>
+													<a><i (click)="onClickRemovedGcNo($event)"
+															[hidden]="processLhsEnableDisableDataMatrix('FirstMileEntrySave')"
+															id="{{oDetail.DocumentID}}-{{oDetail.RowId}}"
+															class="mdi mdi-close-circle text-danger action-icon-table"
+															aria-hidden="true"></i></a>
+												</ng-container>
+											</td>
+											<td>
+												<ng-container>
+													<a><i (click)="onClickEditGcNo(oDetail)"
+															[hidden]="processLhsEnableDisableDataMatrix('FirstMileEntrySave')"
+															id="{{oDetail.DocumentID}}-{{oDetail.RowId}}"
+															class="mdi mdi-pencil-box text-danger action-icon-table"
+															aria-hidden="true"></i></a>
+												</ng-container>
+											</td>
+											<td>{{oDetail.LrText}}</td>
+											<td>{{oDetail.LrDate}}</td>
+											<td>{{oDetail.LrConsignor}}</td>
+											<td>{{oDetail.LrConsignee}}</td>
+											<td>{{oDetail.LrPaymentType.Text}}</td>
+											<td>{{oDetail.LrFromBranch}}</td>
+											<td>{{oDetail.LrToBranch}}</td>
+											<td>{{oDetail.LrQuantity}}</td>
+											<td>{{oDetail.LrActualWeight}}</td>
+											<td>{{oDetail.LrChargedWeight}}</td>
+											<td>{{oDetail.BookingAmount}}</td>
+											<td>{{oDetail.AdditionalCharges}}</td>
+											<td>{{oDetail.CSAmount}}</td>
+										</ng-container>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+
+						<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+
+							<button type="button" class="btn  btn-outline-primary btn-icon-text"
+								(click)="onClickBackToViewList($event)"> Close Page</button>
+
+							<button type="button" class="btn btn-success btn-icon-text btn-fw" (click)="FirstMileEntrySave()"
+								[disabled]="processLhsEnableDisableDataMatrix('FirstMileEntrySave')"><i
+									class="mdi mdi-content-save action-btn-icon-prepend"></i> Save </button>
+
+						</div>
+
+						<div class="modal" id="CancelReason">
+							<div class="modal-dialog modal-dialog-centered">
+								<div class="modal-content">
+									<!-- Modal Header -->
+									<div class="modal-header d-block">
+										<div>
+											<div>
+												<h4 class="modal-title">Confiramtion Title</h4>
+											</div>
+											<div class="modal-text-light mt-2">Are you sure you want to Cancel
+												this FirstMile ?</div>
+										</div>
+										<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+									</div>
+									<div class="modal-body">
+										<div class="form-group mb-0">
+											<div class="label-flex-section">
+												<div>
+													<label>Remarks <span class="star">*</span></label>
+												</div>
+											</div>
+											<textarea class="form-control custom-remark-area big-area" rows="3"></textarea>
+										</div>
+									</div>
+
+									<div class="modal-footer border-0 mb-0 pb-0">
+										<div class="d-flex justify-content-end flex-wrap btn-wrapper">
+											<button type="button" class="btn btn-outline-secondary btn-fw"
+												data-bs-dismiss="modal">Close</button>
+											<button type="button" class="btn btn-primary btn-icon-text btn-fw"><i
+													class="mdi mdi-close action-btn-icon-prepend"></i> Cancel
+												FirstMile</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- content-wrapper ends -->
+	<!-- partial:partials/_footer.html -->
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+
+		</div>
+	</footer>
+	<!-- End partial footer -->
+</div>
+<!-- main-panel ends -->
+
+<p style='white-space: pre-line; max-height: 100px; overflow-x: hidden; overflow-y: auto; display: none;'
+	class="output">{{sDebugInfo}}</p>
+<!-- container-scroller -->

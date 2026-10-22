@@ -1,0 +1,56 @@
+<div>
+  <button class="btn  btn-outline-primary btn-icon-text" (click)="downloadPDF()">Download PDF</button>
+</div>
+<div class="container" id="report-content">
+
+  <div class="header">
+    <div class="left-box">
+      <div class="logo">
+        <img src="assets/images/bgfcLogo.png" alt="BGFC Logo">
+      </div>
+      <p class="branch-name" style="color:#26246D ;">{{ oData[0].BranchName }}</p>
+      <p>BOMBAY GOODS FREIGHT CARRIERS</p>
+    </div>
+
+
+
+    <div class="right-box">
+      <div class="custom-address">
+        <p>{{oData[0].BranchName}}</p>
+        <p><strong>Contact:</strong> {{oData[0].Contact}}</p>
+        <p><strong>GST NO:</strong> {{oData[0].GstNumber}}</p>
+        <p><strong>LOADING MEMO</strong></p>
+        <p><strong>{{oData[0].LoadingMemo}}</strong></p>
+      </div>
+    </div>
+  </div>
+  <hr />
+
+
+  <div class="transport-wrapper">
+    <div class="transport-info">
+      <p><strong>From Location:</strong><br>
+        {{oData[0].FromLocation}}
+      </p>
+
+      <p><strong>To Location:</strong><br>
+        {{oData[0].ToLocation}}
+      </p>
+
+      <p><strong>Vehicle Type:</strong> {{oData[0].VehicleType}}</p>
+      <p><strong>Vehicle Num:</strong> {{oData[0].VehicelNo}}</p>
+      <p><strong>LR Num:</strong> {{oData[0].LrNumber}}</p>
+      <p><strong>Transporter ID:</strong>{{oData[0].TransporterId}}</p>
+      <p><strong>Customer Name:</strong> {{oData[0].CustomerName}}</p>
+      <p><strong>Driver name and Number:</strong> {{oData[0].DriverName}} {{oData[0].DriverNumber}}</p>
+    </div>
+    <div class="transport-date"> Date: {{ formatDisplayDate(oData[0].CreatedDate) }}</div>
+     
+  </div>
+
+  <!-- <div class="download-btn-wrapper">
+      <button onclick="downloadPDF()">Download PDF</button>
+    </div> -->
+
+
+</div>

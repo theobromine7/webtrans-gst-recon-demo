@@ -1,0 +1,40 @@
+
+
+<ion-content  >
+  <ion-refresher slot="fixed" (ionRefresh)="refreshData($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+ 
+<ion-segment [scrollable]="true" [(ngModel)]="selectedTab">
+  <ion-segment-button value="lead">
+    <ion-label>Lead</ion-label>
+  </ion-segment-button>
+  <ion-segment-button value="prospect">
+    <ion-label>Prospect</ion-label>
+  </ion-segment-button>
+  <ion-segment-button value="activity">
+    <ion-label>Activity</ion-label>
+  </ion-segment-button>
+  <ion-segment-button value="schedular">
+    <ion-label>Schedular</ion-label>
+  </ion-segment-button>
+</ion-segment>
+
+
+<div *ngIf="selectedTab === 'lead'">
+ <app-leadlist></app-leadlist>
+</div>
+
+<div *ngIf="selectedTab === 'prospect'">
+ <app-prospectlist></app-prospectlist>
+</div>
+
+<div *ngIf="selectedTab === 'activity'">
+  <app-activitylist></app-activitylist>
+</div>
+
+<div *ngIf="selectedTab === 'schedular'">
+<app-schedulartlist></app-schedulartlist>
+</div>
+
+</ion-content>

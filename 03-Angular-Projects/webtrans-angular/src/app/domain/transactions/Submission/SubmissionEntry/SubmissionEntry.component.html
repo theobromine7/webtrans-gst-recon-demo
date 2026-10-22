@@ -1,0 +1,382 @@
+<div class="content-wrapper pb-0" *ngIf="lPageDataLoaded | async">
+	<div class="page-header flex-wrap mb-3">
+		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+			<div>
+				<div class="page-title white mb-2">Bill Submission</div>
+				<!-- <nav aria-label="breadcrumb">
+							<ol class="breadcrumb">
+								<li class="breadcrumb-item active" aria-current="page"><a>Submission List</a></li>
+								<li class="breadcrumb-item active" aria-current="page">Add or Edit Submission </li>
+							</ol>
+						</nav> -->
+			</div>
+			<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+				<button type="button" class="btn  btn-outline-primary btn-icon-text"
+					(click)="onClickBackToSubmissionViewList($event)">ViewList </button>
+				<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+					(click)="onClickGoToNewEntry($event,'-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i>
+					Add New</button>
+				<!-- <button type="button" class="btn btn-outline-secondary btn-fw" data-bs-toggle="modal"
+							data-bs-target="#CancelReason"
+							[disabled]="processSubmissionEnableDisableDataMatrix('SubmissionSave')">Cancel</button>
+						<button type="button" class="btn btn-outline-secondary btn-fw"
+							(click)="onPrintClick({})">Print</button> -->
+				<button #Save id="Save" type="button" class="btn btn-primary btn-icon-text btn-fw"
+					(click)="onClickSave($event)" [disabled]="processSubmissionEnableDisableDataMatrix('SubmissionSave')"><i
+						class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+			</div>
+		</div>
+	</div>
+
+	<!-- first row starts here -->
+	<div class="row">
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+				<div class="card-body">
+					<p class="msg-panel" data-xtype={{sUxMsgMode}} #stickyMenu [class.sticky]="sticky">
+						<i aria-hidden="true"></i> {{sUxMsg}}
+					</p>
+					<div class="form-wrapper mt-3 mb-3">
+						<form #frmGdmHead id="frmGdmHead" (change)="onFormChangeEvent($event)">
+							<div class="container-fluid">
+								<div class="row light-highlight-box-container">
+									<div class="col-sm-6">
+										<div class="page-title mb-0">Submission</div>
+									</div>
+
+									<div class="col-sm-6">
+										<div class="d-flex flex-wrap light-highlight-box-container"
+											style="float: right; margin-right: -44px;">
+											<div class="d-flex read-only-image light-highlight-box"
+												style="float: left; margin-left: -44px;">
+												<img src="assets/images/icons/doc.png" alt="GDM-No-Icon" />
+												<strong>Submission ID:</strong>
+												<div>
+													<span class="">{{oSubmissionDataEntity.billsubmissionHead.SubmissionID}}</span>
+												</div>
+											</div>
+											<div class="d-flex read-only-image light-highlight-box">
+												<img src="assets/images/icons/calendar.png" width="22px" alt="Booking-Date-Icon" />
+												<strong>Submission Date:</strong>
+												<div>
+													<span class="">{{oSubmissionDataEntity.billsubmissionHead.SubmissionDate
+														| date:'dd/MM/yyyy'}}</span>
+												</div>
+											</div>
+											<div class="d-flex read-only-image light-highlight-box">
+												<strong>Status:</strong>
+												<div>
+													<span class="">{{oSubmissionDataEntity.billsubmissionHead.Status.Text}}</span>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+
+								<div class="row">
+									<div class="col-sm-9 submissionEntryForm">
+
+										<div class="row">
+											<div class="col-sm-3">
+												<input type="radio" name="invoiceType" value="party"
+													[(ngModel)]="selectedInvoiceType" (change)="onInvoiceTypeChange('party')">
+
+												<label><strong>PARTY</strong></label>
+											</div>
+
+											<div class="col-sm-3">
+												<input type="radio" name="invoiceType" value="bulk"
+													[(ngModel)]="selectedInvoiceType" (change)="onInvoiceTypeChange('bulk')">
+
+												<label><strong>BULK</strong></label>
+											</div>
+										</div>
+										<div class="row">
+											<div class="col-sm-3">
+												<div class="PartyCS">
+													<label #PartyName for="PartyName"
+														class="combo-dialog-label form-label">Party</label>
+													<input tabindex="2" data-xcombo="SelectSubmissionPartyList"
+														class="form-control inputs" id="PartyName" name="PartyName" type="text"
+														[(ngModel)]="oSubmissionDataEntity.billsubmissionHead.Party.Text"
+														[disabled]="selectedInvoiceType === 'bulk' || processSubmissionEnableDisableDataMatrix('PartyName')">
+												</div>
+												<!-- <label #Remark for="Remark"
+																class="combo-dialog-label form-label">Remark</label>
+															<input tabindex="6" class="form-control inputs" id="Remark" name="Remark"
+																type="text"
+																[(ngModel)]="oSubmissionDataEntity.billsubmissionHead.Remark"
+																[disabled]="processSubmissionEnableDisableDataMatrix('SubmissionSave')"> -->
+
+												<input tabindex="16" type="checkbox" class="form-check-input m-auto"
+													id="Acknowledgement" (change)="IsAcknowledge($event)"
+													[checked]="(oSubmissionDataEntity.billsubmissionHead.IsAcknowledgement==1)? true:false"
+													[disabled]="processSubmissionEnableDisableDataMatrix('SubmissionSave')"
+													name="Acknowledgement" style="vertical-align: middle;">
+												<label for="Acknowledgement"
+													class="combo-dialog-label form-label form-check-label mb-auto"
+													style="margin-left: 5px;margin-top: 10px;">Acknowledgement</label>
+											</div>
+											<div class="col-sm-3">
+												<label #Sender for="Sender" class="combo-dialog-label form-label">Sender</label>
+												<input tabindex="3" data-xcombo="SelectSubmissionSenderList"
+													class="form-control inputs" id="Sender" name="Sender" type="text"
+													[(ngModel)]="oSubmissionDataEntity.billsubmissionHead.Sender.Text"
+													[disabled]="processSubmissionEnableDisableDataMatrix('SubmissionSave')">
+											</div>
+
+											<div class="col-sm-3">
+												<label #SentVia for="SentVia" class="combo-dialog-label form-label">SentVia</label>
+												<input tabindex="3" data-xcombo="SelectSubmissionSentViaList"
+													class="form-control inputs" id="SentVia" name="SentVia" type="text"
+													[(ngModel)]="oSubmissionDataEntity.billsubmissionHead.SentVia.Text"
+													[disabled]="processSubmissionEnableDisableDataMatrix('SubmissionSave')">
+											</div>
+
+											<div class="col-sm-3" [hidden]="processSubmissionEnableDisableDataMatrix('AwbNo')">
+												<label #awbNo for="awbNo" class="combo-dialog-label form-label">Awb
+													No</label>
+												<input tabindex="5" type="text" class="form-control inputs" id="awbNo" name="awbNo"
+													[(ngModel)]="oSubmissionDataEntity.billsubmissionHead.AwbNo"
+													[disabled]="processSubmissionEnableDisableDataMatrix('SubmissionSave')">
+											</div>
+											<div class="col-sm-3">
+												<label #Remark for="Remark" class="combo-dialog-label form-label">Remark</label>
+												<input tabindex="6" class="form-control inputs" id="Remark" name="Remark"
+													type="text" [(ngModel)]="oSubmissionDataEntity.billsubmissionHead.Remark"
+													[disabled]="processSubmissionEnableDisableDataMatrix('SubmissionSave')">
+											</div>
+
+
+											<div class="flex"
+												[hidden]="processSubmissionEnableDisableDataMatrix('AcknowledgementData')">
+												<div class="col-sm-3">
+													<label for="AcknowledgementDate" class="subMargin">Acknowledgement
+														Date</label>
+													<input tabindex="7" class="form-control inputs" type="date"
+														id="AcknowledgementDate" name="AcknowledgementDate"
+														[(ngModel)]="oSubmissionDataEntity.billsubmissionHead.AcknowledgementDate"
+														[disabled]="processSubmissionEnableDisableDataMatrix('SubmissionSave')">
+												</div>
+												<!-- <div class="col-sm-3">
+													<label for="receiverName" class="subMargin">Receiver Name</label>
+													<input tabindex="7" class="form-control inputs" type="text" id="receiverName"
+														name="receiverName"
+														[(ngModel)]="oSubmissionDataEntity.billsubmissionHead.ReceiverName"
+														[disabled]="processSubmissionEnableDisableDataMatrix('SubmissionSave')">
+												</div>
+												<div class="col-sm-3">
+													<label #receiverMobNo for='receiverMobNo'
+														class="combo-dialog-label form-label">Receiver Mob No </label>
+													<input tabindex='4' class="form-control inputs" id='receiverMobNo'
+														name='receiverMobNo' type='text' (paste)="IntFilter($event)"
+														(keypress)="IntFilter($event)"
+														[(ngModel)]="oSubmissionDataEntity.billsubmissionHead.ReceiverNo"
+														maxlength="10"
+														[disabled]="processSubmissionEnableDisableDataMatrix('SubmissionSave')">
+												</div> -->
+											</div>
+											<div class="mt-3">
+												<input tabindex='14' type="checkbox" class="form-check-input m-auto" id="finalclose"
+													(change)="finalChange($event)" [checked]="ISVarFinal"
+													style="vertical-align: middle;"
+													[disabled]="processSubmissionEnableDisableDataMatrix('SubmissionSave')">
+												<label #Final&Close for='Final&Close'
+													class="combo-dialog-label form-label form-check-label mb-auto" for="finalclose"
+													style="margin-left: 5px;margin-top: 0px;">Final&Close
+												</label>
+											</div>
+
+
+
+											<!-- <div class="input-group mt-4">
+												<span class="input-group-btn">
+													<input #ImageAttach type='file' class="form-control"
+														accept=".jpg,.pdf,.jpeg,.png,.xlsx,.xls,.doc,.docx,.txt,.csv,.gif"
+														(change)="onSelectImage($event)" multiple
+														[disabled]="processSubmissionEnableDisableDataMatrix('SubmissionSave')">
+													<button type="button" class="btn btn-primary btn-fw uploadimg" #btnUploadImage
+														id='btnUploadImage' (click)="UploadSubImage()"
+														[disabled]="processSubmissionEnableDisableDataMatrix('SubmissionSave')">Attachment</button>
+												</span>
+
+												<div class="table-responsive fix-table-full-screen mt-4 tblimgaction">
+													<table class="table primary-table LREntries">
+														<thead class="table-dark">
+															<tr>
+																<th>File Name</th>
+																<th> Action </th>
+															</tr>
+														</thead>
+														<tbody>
+															<tr *ngFor="let oSubmissionImgDetail of Submissonshortslides">
+																<td>
+																	<a (click)="openImagePDF(oSubmissionImgDetail.image,oSubmissionImgDetail.description)"
+																		href="javascript:void(0);">
+																		{{oSubmissionImgDetail.description}} </a>
+
+																</td>
+																<td>
+																	<ng-container>
+
+																		<a><i class="mdi mdi-trash-can action-icon-table deleteaction"
+																				[hidden]="processSubmissionEnableDisableDataMatrix('SubmissionSave')"
+																				(click)="DeleteUploadImageData(oSubmissionImgDetail.description)"
+																				aria-hidden="true"></i></a>
+																		<a (click)="downloadFile(oSubmissionImgDetail.image,oSubmissionImgDetail.description)"
+																			href="javascript:void(0);"><i
+																				class="mdi mdi-download action-icon-table downloadaction"
+																				aria-hidden="true"></i></a>
+
+																	</ng-container>
+																</td>
+															</tr>
+														</tbody>
+													</table>
+												</div>
+											</div> -->
+
+											<div class="row">
+												<div class="col-sm-3">
+													<label #InvoiceNo for='InvoiceNo' class="combo-dialog-label form-label">Invoice
+														No</label>
+													<input tabindex='8' data-xcombo='SelectInvoiceAvailableforSubmission'
+														class="form-control inputs" id='InvoiceNo' name='InvoiceNo' type='text'
+														[disabled]="processSubmissionEnableDisableDataMatrix('SubmissionSave')">
+												</div>
+
+												<div class="col-sm-2 SubAddNew"
+													[disabled]="processSubmissionEnableDisableDataMatrix('SubmissionSave')">
+													<button tabindex='16' type="button"
+														class="btn btn-outline-primary btn-icon-text btn-fw mt-4"
+														(click)="addLrtoGrid($event)"><i
+															class="mdi mdi-plus outlineaction-btn-icon-prepend"
+															[disabled]="processSubmissionEnableDisableDataMatrix('SubmissionSave')"></i>
+														Add </button>
+												</div>
+												<!-- <div class="col-sm-2 SubAddInvoice">
+																<button tabindex='16' type="button" class="btn btn-outline-primary btn-icon-text btn-fw mt-4" #btnSelectGcListAvailableForSubmission id='btnSelectGcListAvailableForSubmission' data-xcombo='SelectInvoiceAvailableforSubmissionModal'><i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Add Invoice</button>
+															</div> -->
+											</div>
+										</div>
+
+									</div>
+								</div>
+							</div>
+						</form>
+					</div>
+					<div class="custom-divider"></div>
+					<div class="table-responsive mt-4">
+						<table class="table primary-table LREntries">
+							<thead class="table-dark">
+								<tr>
+									<th></th>
+									<th>Invoice No</th>
+									<th>Date</th>
+									<th>Invoice Amount</th>
+									<th>Remarks</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr *ngFor="let oSubmissionDetail of oSubmissionDataEntity.billsubmissionRemark">
+									<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oSubmissionDetail)">
+										<td>
+											<ng-container>
+												<a><i (click)="onClickRemovedGcNo($event)"
+														[hidden]="processSubmissionEnableDisableDataMatrix('SubmissionSave')"
+														id="{{oSubmissionDetail.InvoiceNo.Code}}-{{oSubmissionDetail.RowId}}"
+														class="mdi mdi-close-circle text-danger action-icon-table"
+														aria-hidden="true"></i></a>
+											</ng-container>
+										</td>
+										<td>{{oSubmissionDetail.InvoiceNo.Text}}</td>
+										<td>{{oSubmissionDetail.InvoiceDate | date:'dd/MM/yyyy'}}</td>
+										<td>{{oSubmissionDetail.InvoiceAmount}}</td>
+										<td><input tabindex='1' class="form-control inputs" id='InvRemark' name='InvRemark'
+												type='text' style="width: 100px;" [(ngModel)]="oSubmissionDetail.Remark"
+												[disabled]="processSubmissionEnableDisableDataMatrix('SubmissionSave')" />
+										</td>
+									</ng-container>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+					<!-- | date:'dd/MM/yyyy' -->
+
+					<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+						<button type="button" class="btn  btn-outline-primary btn-icon-text"
+							(click)="onClickBackToSubmissionViewList($event)">Close Page</button>
+						<button type="button" class="btn btn-outline-secondary btn-fw" data-bs-toggle="modal"
+							data-bs-target="#CancelReason"
+							[disabled]="processSubmissionEnableDisableDataMatrix('SubmissionSave')">Cancel</button>
+
+						<button #SaveA id="SaveA" type="button" class="btn btn-primary btn-icon-text btn-fw"
+							(click)="onClickSave($event)"
+							[disabled]="processSubmissionEnableDisableDataMatrix('SubmissionSave')"><i
+								class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+					</div>
+
+					<div class="modal" id="CancelReason">
+						<div class="modal-dialog modal-dialog-centered">
+							<div class="modal-content">
+								<!-- Modal Header -->
+								<div class="modal-header d-block">
+									<div>
+										<div>
+											<h4 class="modal-title">Confirmation Title</h4>
+										</div>
+										<div class="modal-text-light mt-2">Are you sure you want to cancel this
+											Submission Entry?</div>
+									</div>
+									<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+								</div>
+								<div class="modal-body">
+									<div class="form-group mb-0">
+										<div class="label-flex-section">
+											<div>
+												<label>Remarks <span class="star">*</span></label>
+											</div>
+										</div>
+										<textarea class="form-control custom-remark-area big-area" rows="3"></textarea>
+									</div>
+								</div>
+
+								<div class="modal-footer border-0 mb-0 pb-0">
+									<div class="d-flex justify-content-end flex-wrap btn-wrapper">
+										<button type="button" class="btn btn-outline-secondary btn-fw"
+											data-bs-dismiss="modal">Close</button>
+
+										<button type="button" class="btn btn-primary btn-icon-text btn-fw"><i
+												class="mdi mdi-close action-btn-icon-prepend"></i> Cancel Submission Entry
+										</button>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+			<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+						<div class="d-flex text-muted">
+							<a href="#" class="ps-4">About</a>
+							<a href="#" class="ps-4">Help</a>
+							<a href="#" class="ps-4">Support</a>
+						</div>
+					</span> -->
+		</div>
+	</footer>
+</div>
+<!-- content-wrapper ends -->
+<!-- partial:partials/_footer.html -->
+
+<!-- End partial footer -->
+
+<p style='white-space: pre-line; max-height: 100px; overflow-x: hidden; overflow-y: auto; display: none;'
+	class="output">{{sDebugInfo}}</p>
+<!-- container-scroller -->

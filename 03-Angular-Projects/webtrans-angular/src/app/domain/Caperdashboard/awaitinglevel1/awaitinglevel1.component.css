@@ -1,0 +1,265 @@
+/* Top Bar Styles */
+.topbar {
+	width: 100%;
+	background: #fff;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+	padding: 15px 20px;
+}
+
+  
+.card-number {
+	font-size: 2rem;
+	font-weight: bold;
+}
+.card .card-body {
+	padding: 10px 8px;
+}
+.stretch-card > .card {
+	width: 100%;
+	min-width: 100%;
+	border-radius: 0px !important;
+}
+/* Fullscreen Card Styles */
+.fullscreen-card {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	z-index: 850;
+	background: #fff;
+	color: #000;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	padding: 20px;
+}
+
+.close-btn {
+	position: absolute;
+	top: 10px;
+	right: 20px;
+	color: #000;
+	cursor: pointer;
+	font-size: 2rem;
+	z-index: 1100;
+}
+
+/* Icon Button Styles */
+.topbar .icon-btn,
+.topbar .card-actions i,
+.topbar .table-actions i {
+	cursor: pointer;
+	margin-left: 10px;
+	font-size: 1.5rem;
+}
+
+/* Card Body Styles */
+.card-body {
+	position: relative;
+	width: 100%;
+}
+.form-group {
+	margin-bottom: 0.0rem;
+}
+.card-actions {
+	margin-top: 10px;
+}
+
+.table-actions {
+	margin-top: -8px;
+}
+
+/* Icon Colors */
+.email-icon {
+	color: #007bff; /* Blue for email */
+}
+
+.whatsapp-icon {
+	color: #25d366; /* Green for WhatsApp */
+}
+
+.export-icon {
+	color: #ff9800; /* Orange for export */
+}
+
+.text-white {
+	color: white !important;
+}
+
+/* Three Dot Button Styles */
+.three-dot-btn {
+	background: transparent; /* Make background transparent */
+	border: none; /* Remove border */
+	padding: 0; /* Remove padding */
+	display: flex; /* Flexbox for centering */
+	flex-direction: column; /* Align dots vertically */
+	align-items: center; /* Center horizontally */
+	justify-content: center; /* Center vertically */
+	cursor: pointer; /* Show pointer on hover */
+	
+}
+
+.dot {
+	display: block; /* Display dots as block elements */
+	width: 5px; /* Dot width */
+	height: 5px; /* Dot height */
+	background-color: black; /* Black color for dots */
+	border-radius: 100%; /* Make dots round */
+	margin: 2px 0; /* Space between dots */
+}
+
+.action-buttons {
+	display: none; /* Hidden initially */
+	flex-direction: column; /* Stack buttons vertically */
+	position: absolute; /* Position relative to .btn-wrapper */
+	top: 100%; /* Position below the three-dot button */
+	left: -40px; /* Move 10px to the left */
+	background-color: #fff; /* Optional: Dropdown background */
+	box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Optional: Shadow */
+	border-radius: 4px; /* Optional: Rounded corners */
+	z-index: 1000; /* Ensure it appears above other elements */
+	padding: 0.5rem; /* Optional: Inner padding */
+	width: auto; /* Set width to fit buttons */
+}
+
+.action-buttons.show {
+	display: flex; /* Show dropdown when .show class is added */
+}
+.btn-wrapper {
+	position: relative; /* Necessary for absolute positioning of the dropdown */
+}
+.btn-only-icon {
+	margin-left: 5px; /* Add space between buttons */
+}
+
+.btnb {
+	font-size: var(--body-text);
+	line-height: normal;
+	font-weight: normal;
+	height: 38px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+/* Aging and Summary Section Styles */
+.aging-summary-wrapper {
+	display: flex;
+	align-items: center;
+}
+
+.aging-summary-section {
+	/* display: flex;              */
+	align-items: end;      /* Center items vertically */
+	cursor: pointer;          /* Change cursor to pointer on hover */
+	padding: 0;               /* Remove all padding */
+	margin: 0;                /* Remove all margin */
+}
+
+.divider {
+	padding: 0;               /* Remove padding around the divider */
+	margin: 0;                /* Remove margin around the divider */
+	font-size: 1.2em;         /* Divider size */
+	color: #333;              /* Color of the divider */
+}
+
+/* Optional: If using .mb-0 class from Bootstrap, ensure it has no margin */
+.mb-0 {
+	margin-bottom: 0;         /* Ensure no bottom margin */
+}
+.aging-summary-section h6,
+.summary-section h6 {
+	margin: 0; /* Remove default margin from headings */
+	font-weight: bold; /* Bold headings */
+}
+
+.aging-summary-section.active {
+	font-weight: bold; /* Make the active section bold */
+	text-decoration: underline; /* Optional: underline for active */
+}
+
+/* Badge Styles */
+.badge {
+	margin-left: 5px;
+	padding: 5px 10px;
+	font-size: 14px;
+	border-radius: 12px;
+	color: white;
+}
+
+.badge.bg-primary {
+	background-color: #007bff; /* Blue */
+}
+
+.badge.bg-secondary {
+	background-color: #6c757d; /* Gray */
+}
+
+.badge.bg-success {
+	background-color: #28a745; /* Green */
+}
+
+.badge.bg-danger {
+	background-color: #dc3545; /* Red */
+}
+
+/* Additional Layout Adjustments */
+
+
+/* Responsive Styles */
+@media (max-width: 768px) {
+	.aging-summary-section {
+		 flex-direction: column; /* Stack sections vertically on small screens */
+		 gap: 10px; /* Reduce gap between sections for better fit */
+		 align-items: flex-start; /* Align items to the start for a neater layout */
+	}
+
+	.badge {
+		 margin-left: 0; /* Remove margin to prevent spacing issues when stacked */
+	}
+
+	.aging-section,
+	.summary-section {
+		 margin-bottom: 5px; /* Space between sections when wrapped */
+	}
+
+	.title-with-right-data .aging-summary-section {
+		 margin-bottom: 10px; /* Space between sections and buttons on small screens */
+	}
+
+	.btn-wrapper {
+		 flex-direction: column; /* Stack buttons vertically on small screens */
+		 align-items: flex-start;
+		 margin-top: 10px; /* Space between button group and previous content */
+	}
+
+	/* Ensure that the parent container handles overflow */
+	.title-with-right-data {
+		 overflow: auto; /* Allow scrolling if needed */
+		 white-space: nowrap; /* Prevent items from wrapping in a single line */
+	}
+}
+
+
+/* Wrapper for table to set height and overflow */
+.table-wrapper {
+	max-height: 150px;
+	overflow-y: auto;
+}
+
+/* Ensure only the tbody is scrollable, not the thead */
+.scrollable-tbody {
+
+	max-height: 250px; /* Height of the scrollable section */
+
+}
+
+thead th {
+	position: sticky;
+	top: 0;
+	
+	
+	z-index: 1;
+}

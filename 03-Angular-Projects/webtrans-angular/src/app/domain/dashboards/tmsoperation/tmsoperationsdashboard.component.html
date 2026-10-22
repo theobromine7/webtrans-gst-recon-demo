@@ -1,0 +1,455 @@
+<div class="container-scroller header-background-image-section" *ngIf="lPageDataLoaded | async">
+	<div class="container-fluid page-body-wrapper">
+		<div class="main-panel">
+			<div class="content-wrapper pb-0" style="border: 0px solid red !important;">
+
+				<div class="page-header flex-wrap mb-3">
+					<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+						<div>
+							<div class="page-title white mb-2">TMS Operational Dashboard</div>
+						</div>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-xl-12 stretch-card grid-margin">
+						<div class="card">
+
+							<!--  Actual Contents -->
+							<div class="card-body">
+								<div #drilldownDialog class="drilldown-container"></div>
+								<div class="portlets-container">
+									<div class="item1column" data-xportlet-id="tms_base_statistics">
+										<div class="title3">{{oDashboardTitles['tms_base_statistics']}}
+											<a (click)="processHighLevelDrilldownClick($event, 'tms_base_statistics')"
+												title="Open Report" class="portlet-actions open-report">&#11044;</a>
+											<a (click)="onRefreshPortletData($event,'tms_base_statistics')" title="Refresh Data"
+												class="portlet-actions refresh-data">&#11044;</a>
+										</div>
+										<table class="table-base-stats">
+											<tr>
+												<td
+													*ngFor="let oBaseStatistics of oDashboardPortletData['tms_base_statistics']; let nDataRowIndex = index">
+													<div class="count-text-1"
+														(click)="processLowLevelDrilldownClick($event, 'tms_base_statistics',nDataRowIndex, oBaseStatistics.value, null)">
+														{{oBaseStatistics.title}}<br>{{oBaseStatistics.value}}
+													</div>
+												</td>
+											</tr>
+										</table>
+									</div>
+									<div class="item" data-xportlet-id="tms_shipment_trend">
+										<div class="title2">{{oDashboardTitles['tms_shipment_trend']}}
+											<a (click)="processHighLevelDrilldownClick($event, 'tms_shipment_trend')"
+												title="Open Report" class="portlet-actions open-report">&#11044;</a>
+											<a (click)="onRefreshPortletData($event,'tms_shipment_trend')" title="Refresh Data"
+												class="portlet-actions refresh-data">&#11044;</a>
+										</div>
+										<div class="chart-container">
+											<canvas class="graph-canvas" id="ShipmentTrendChart">
+												{{ oShipmentTrendChart }}
+											</canvas>
+										</div>
+									</div>
+									<div class="item" data-xportlet-id="tms_godown_stock">
+										<div class="title1">{{oDashboardTitles['tms_godown_stock']}}
+											<a (click)="processHighLevelDrilldownClick($event, 'tms_godown_stock')"
+												title="Open Report" class="portlet-actions open-report">&#11044;</a>
+											<a (click)="onRefreshPortletData($event,'tms_godown_stock')" title="Refresh Data"
+												class="portlet-actions refresh-data">&#11044;</a>
+										</div>
+										<div class="chart-container">
+											<canvas class="graph-canvas" id="GodownStockChart">
+												{{ oGodownStockChart }}
+											</canvas>
+										</div>
+									</div>
+									<div class="item" data-xportlet-id="tms_branch_target">
+										<div class="title1">{{oDashboardTitles['tms_branch_target']}}
+											<a (click)="processHighLevelDrilldownClick($event, 'tms_branch_target')"
+												title="Open Report" class="portlet-actions open-report">&#11044;</a>
+											<a (click)="onRefreshPortletData($event,'tms_branch_target')" title="Refresh Data"
+												class="portlet-actions refresh-data">&#11044;</a>
+										</div>
+										<div class="chart-container">
+											<canvas class="graph-canvas" id="BranchTargetChart">
+												{{ oBranchTargetChart }}
+											</canvas>
+										</div>
+									</div>
+
+									<div class="item" data-xportlet-id="tms_parked_vehicles">
+										<div class="title2">{{oDashboardTitles['tms_parked_vehicles']}}
+											<a (click)="processHighLevelDrilldownClick($event, 'tms_parked_vehicles')"
+												title="Open Report" class="portlet-actions open-report">&#11044;</a>
+											<a (click)="onRefreshPortletData($event,'tms_parked_vehicles')" title="Refresh Data"
+												class="portlet-actions refresh-data">&#11044;</a>
+										</div>
+										<div class="count-text-3">
+											<ng-container
+												*ngFor="let oParkedVehicle of oDashboardPortletData['tms_parked_vehicles']; let nDataRowIndex = index">
+												<div style="cursor: pointer;"
+													(click)="processLowLevelDrilldownClick($event, 'tms_parked_vehicles',nDataRowIndex, oParkedVehicle.vehicle_rto_no, null)">
+													{{oParkedVehicle.vehicle_rto_no}}
+												</div>
+											</ng-container>
+										</div>
+									</div>
+									<div class="item" data-xportlet-id="tms_kpi_statistics">
+										<div class="title1">{{oDashboardTitles['tms_kpi_statistics']}}
+											<a (click)="processHighLevelDrilldownClick($event, 'tms_kpi_statistics')"
+												title="Open Report" class="portlet-actions open-report">&#11044;</a>
+											<a (click)="onRefreshPortletData($event,'tms_kpi_statistics')" title="Refresh Data"
+												class="portlet-actions refresh-data">&#11044;</a>
+										</div>
+										<div class="chart-container">
+											<canvas class="graph-canvas" id="oKPIChart">
+												{{ oKPIChart }}
+											</canvas>
+										</div>
+									</div>
+									<div class="item1column" data-xportlet-id="tms_operational_alerts">
+										<div class="title3">{{oDashboardTitles['tms_operational_alerts']}}
+											<a (click)="processHighLevelDrilldownClick($event, 'tms_operational_alerts')"
+												title="Open Report" class="portlet-actions open-report">&#11044;</a>
+											<a (click)="onRefreshPortletData($event,'tms_operational_alerts')" title="Refresh Data"
+												class="portlet-actions refresh-data">&#11044;</a>
+										</div>
+										<ng-container
+											*ngFor="let oOpsAlert of oDashboardPortletData['tms_operational_alerts']; let nDataRowIndex = index">
+											<div class="count-text-4">
+												{{oOpsAlert.title}}
+											</div>
+										</ng-container>
+									</div>
+									<div class="item1column" data-xportlet-id="tms_billing_statistics">
+
+										<div class="title3">
+											{{oDashboardTitles['tms_billing_statistics']}}
+
+											<a (click)="processHighLevelDrilldownClick($event, 'tms_billing_statistics')"
+												title="Open Report" class="portlet-actions open-report">&#11044;</a>
+
+											<a (click)="onRefreshPortletData($event,'tms_billing_statistics')" title="Refresh Data"
+												class="portlet-actions refresh-data">&#11044;</a>
+										</div>
+										<div class="element-container">
+											<div class="element-summary-box">
+
+												<div class="element-header">
+													Revenue
+												</div>
+
+												<div class="element-item"
+													*ngFor="let item of oDashboardPortletData['tms_billing_statistics']">
+
+													<div class="element-title">
+														{{item.title}}
+													</div>
+
+													<div class="element-value" [title]="item.value">
+														{{item.value }}
+													</div>
+
+												</div>
+
+											</div>
+											<div class="element-summary-box">
+
+												<div class="element-header">
+													Today's Un-Billed
+												</div>
+
+												<div class="element-item"
+													*ngFor="let item of oDashboardPortletData['tms_billing_statistics1']">
+
+													<div class="element-title">
+														{{item.title}}
+													</div>
+
+													<div class="element-value" [title]="item.value">
+														{{item.value }}
+													</div>
+
+												</div>
+
+											</div>
+											<div class="element-summary-box">
+
+												<div class="element-header">
+													Un-Billed
+												</div>
+
+												<div class="element-item"
+													*ngFor="let item of oDashboardPortletData['tms_billing_statistics2']">
+
+													<div class="element-title">
+														{{item.title}}
+													</div>
+
+													<div class="element-value" [title]="item.value">
+														{{item.value }}
+													</div>
+
+												</div>
+
+											</div>
+											<div class="element-summary-box">
+
+												<div class="element-header">
+													Pendnig Bill Submission
+												</div>
+
+												<div class="element-item"
+													*ngFor="let item of oDashboardPortletData['tms_billing_statistics3']">
+
+													<div class="element-title">
+														{{item.title}}
+													</div>
+
+													<div class="element-value" [title]="item.value">
+														{{item.value }}
+													</div>
+
+												</div>
+
+											</div>
+											<div class="element-summary-box">
+
+												<div class="element-header">
+													Pending POD Upload
+												</div>
+
+												<div class="element-item"
+													*ngFor="let item of oDashboardPortletData['tms_billing_statistics4']">
+
+													<div class="element-title">
+														{{item.title}}
+													</div>
+
+													<div class="element-value" [title]="item.value">
+														{{item.value }}
+													</div>
+
+												</div>
+
+											</div>
+
+										</div>
+									</div>
+									<div class="item1column" data-xportlet-id="tms_recovery_statistics">
+
+										<div class="title3">
+											{{oDashboardTitles['tms_recovery_statistics']}}
+
+											<a (click)="processHighLevelDrilldownClick($event, 'tms_recovery_statistics')"
+												title="Open Report" class="portlet-actions open-report">&#11044;</a>
+
+											<a (click)="onRefreshPortletData($event,'tms_recovery_statistics')" title="Refresh Data"
+												class="portlet-actions refresh-data">&#11044;</a>
+										</div>
+										<div class="element-container">
+											<div class="element-summary-box">
+
+												<div class="element-header">
+													Total Outstanding
+												</div>
+
+												<div class="element-item"
+													*ngFor="let item of oDashboardPortletData['tms_recovery_statistics']">
+
+													<div class="element-title">
+														{{item.title}}
+													</div>
+
+													<div class="element-value" [title]="item.value">
+														{{item.value}}
+													</div>
+
+												</div>
+
+											</div>
+											<div class="element-summary-box">
+
+												<div class="element-header">
+													TBB Outstanding
+												</div>
+
+												<div class="element-item"
+													*ngFor="let item of oDashboardPortletData['tms_recovery_statistics1']">
+
+													<div class="element-title">
+														{{item.title}}
+													</div>
+
+													<div class="element-value" [title]="item.value">
+														{{item.value }}
+													</div>
+
+												</div>
+
+											</div>
+											<div class="element-summary-box">
+
+												<div class="element-header">
+													To-Pay Outstanding
+												</div>
+
+												<div class="element-item"
+													*ngFor="let item of oDashboardPortletData['tms_recovery_statistics2']">
+
+													<div class="element-title">
+														{{item.title}}
+													</div>
+
+													<div class="element-value" [title]="item.value">
+														{{item.value }}
+													</div>
+
+												</div>
+
+											</div>
+											<div class="element-summary-box">
+
+												<div class="element-header">
+													Paid Outstanding
+												</div>
+
+												<div class="element-item"
+													*ngFor="let item of oDashboardPortletData['tms_recovery_statistics3']">
+
+													<div class="element-title">
+														{{item.title}}
+													</div>
+
+													<div class="element-value" [title]="item.value">
+														{{item.value }}
+													</div>
+
+												</div>
+
+											</div>
+											<div class="element-summary-box">
+
+												<div class="element-header">
+													Top Over Due Customers
+												</div>
+
+												<div class="element-item"
+													*ngFor="let item of oDashboardPortletData['tms_recovery_statistics4']">
+
+													<div class="element-title">
+														{{item.title}}
+													</div>
+
+													<div class="element-value" [title]="item.value">
+														{{item.value }}
+													</div>
+
+												</div>
+
+											</div>
+
+										</div>
+									</div>
+								
+									<div class="item1column" data-xportlet-id="tms_payable_statistics">
+
+										<div class="title3">
+											{{oDashboardTitles['tms_payable_statistics']}}
+
+											<a (click)="processHighLevelDrilldownClick($event, 'tms_payable_statistics')"
+												title="Open Report" class="portlet-actions open-report">&#11044;</a>
+
+											<a (click)="onRefreshPortletData($event,'tms_payable_statistics')" title="Refresh Data"
+												class="portlet-actions refresh-data">&#11044;</a>
+										</div>
+										<div class="element-container">
+											<div class="element-summary-box">
+
+												<div class="element-header">
+													Total Payable
+												</div>
+
+												<div class="element-item"
+													*ngFor="let item of oDashboardPortletData['tms_payable_statistics']">
+
+													<div class="element-title">
+														{{item.title}}
+													</div>
+
+													<div class="element-value" [title]="item.value">
+														{{item.value }}
+													</div>
+
+												</div>
+
+											</div>
+											<div class="element-summary-box">
+
+												<div class="element-header">
+													Top Over Due Payements
+												</div>
+
+												<div class="element-item"
+													*ngFor="let item of oDashboardPortletData['tms_payable_statistics1']">
+
+													<div class="element-title">
+														{{item.title}}
+													</div>
+
+													<div class="element-value" [title]="item.value">
+														{{item.value }}
+													</div>
+
+												</div>
+
+											</div>
+											
+
+											</div>
+											
+
+										
+									</div>
+									<div class="item1column" data-xportlet-id="tms_costing_statistics">
+										<div class="title3">{{oDashboardTitles['tms_costing_statistics']}}
+											<a (click)="processHighLevelDrilldownClick($event, 'tms_costing_statistics')"
+												title="Open Report" class="portlet-actions open-report">&#11044;</a>
+											<a (click)="onRefreshPortletData($event,'tms_costing_statistics')" title="Refresh Data"
+												class="portlet-actions refresh-data">&#11044;</a>
+										</div>
+										<table class="table-base-stats">
+											<tr>
+												<td
+													*ngFor="let oBaseStatistics of oDashboardPortletData['tms_costing_statistics']; let nDataRowIndex = index">
+													<div class="count-text-1"
+														(click)="processLowLevelDrilldownClick($event, 'tms_costing_statistics',nDataRowIndex, oBaseStatistics.value, null)">
+														{{oBaseStatistics.title}}<br>{{oBaseStatistics.value}}
+													</div>
+												</td>
+											</tr>
+										</table>
+									</div>
+								</div>
+							</div>
+							<!--  Actual Contents -->
+						</div>
+					</div>
+				</div>
+			</div>
+			<footer class="footer">
+				<div class="d-sm-flex justify-content-center justify-content-sm-between">
+					<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+							target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+					<span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+						<div class="d-flex text-muted">
+							<a href="#" class="ps-4">About</a>
+							<a href="#" class="ps-4">Help</a>
+							<a href="#" class="ps-4">Support</a>
+						</div>
+					</span>
+				</div>
+			</footer>
+		</div>
+	</div>
+</div>

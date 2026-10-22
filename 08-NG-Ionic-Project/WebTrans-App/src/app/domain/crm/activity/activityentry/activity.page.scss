@@ -1,0 +1,94 @@
+/* General Styling */
+.form-container {
+  padding: 5px;
+  margin: 5px 2px;
+  text-align: center;
+  border-radius: 20px;
+  background-color: rgba(255, 255, 255, 0.631);
+}
+
+// header user info
+.user-info {
+  display: flex;
+  flex-direction: column; /* Arrange content in a vertical column */
+  align-items: flex-end; /* Align to the right */
+  font-size: 14px;
+  padding-right: 15px;
+  //color: #555; /* Adjust color as needed */
+}
+
+.branch-info {
+  display: flex;
+  align-items: center;
+  margin-top: 5px; /* Add space between username and branch */
+}
+
+.branch-info ion-icon {
+  font-size: 15px; /* Adjust icon size as needed */
+  margin-right: 3px; /* Space between the icon and the branch text */
+}
+
+.info-row {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: space-between;
+  //margin-bottom: -15px;
+}
+ 
+.custom-item {
+  margin: 5px 0;
+  padding: 0px; /* Optional: Adjust padding if needed */
+  --border-radius: 10px;
+  //width: 100%;
+}
+
+
+/* Ensure each item takes equal width */
+.flex-item {
+  flex: 1;
+}
+
+.custom-input {
+  --padding-start: 5px;
+  --padding-end: 5px;
+}
+
+/* Label and Date Styling */
+.date-label {
+  font-size: 17px;
+  margin-bottom: 0px;
+  position: relative;
+  top: -5px;
+}
+
+ion-datetime-button {
+  padding: 0px;
+  margin-bottom: 5px;
+}
+
+/* Suggestion List */
+.suggestion-list {
+  max-height: 200px;
+  width: 93%;
+  overflow-y: auto;
+  position: absolute;
+  z-index: 1000;
+}
+
+/* Error Message */
+.alert-remark-item {
+  border-radius: 10px;
+  width: 100%;
+  padding: 5px 2px;
+  font-size: 12px;
+  background-color: #ffffff8a;
+}
+
+/* Buttons */
+.custom-btn {
+  --background: linear-gradient(to right, #B006D0, #4E0894);
+  --border-radius: 10px;
+  height: 50px;
+  margin-top: 20px;
+}

@@ -1,0 +1,164 @@
+<div class="content-wrapper pb-0" style="padding: 1px 0.937rem !important;">
+	<div class="row">
+
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+				<div class="card-body ">
+					<div class="form-wrapper mt-4 mb-3">
+						<div class="row mb-3">
+							<div class="col-12">
+								<div class="top-summary-cards">
+									<div class="summary-card" *ngFor="let card of summaryCards"
+										(click)="onCardClicknew(card)">
+										<div class="card2 summary-soft-card" [ngClass]=" card.color">
+											<div class="card-body1">
+												<h5 class="card-title1 ">{{card.title}}
+													<i *ngIf="selectedSummaryCard === card.title"
+														class="fa fa-check-circle text-black ms-2">
+													</i>
+												</h5>
+												<p class="card-number1 ">{{card.number}}</p>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="row mb-3 dashboard-flex-container" style="margin-top: -5px;">
+
+
+
+							<div class="left-column">
+								<label class="last-refresh-label" *ngIf="lastRefresh">
+									Last Refresh On: {{ lastRefresh | date:' hh:mm:ss a' }}
+								</label>
+								<!-- Date Range -->
+								<div class="date-row">
+									<div class="form-group">
+										<label for="fromDate">From Date</label>
+										<input id="Fromdate" [(ngModel)]="FromDate" type="date" name="FromDate"
+											class="form-control">
+									</div>
+									<div class="form-group">
+										<label for="toDate">To Date</label>
+										<input id="ToDate" [(ngModel)]="ToDate" type="date" name="ToDate"
+											class="form-control">
+									</div>
+								</div>
+								<!-- Status Filter Cards -->
+								<!-- <div class="status-card-row">
+									<div class="status-card" [class.active]="selectedStatus === 'All'"
+										(click)="setStatus('All')">
+										<h4>All</h4>
+									</div>
+
+									<div class="status-card running" [class.active]="selectedStatus === 'Running'"
+										(click)="setStatus('Running')">
+										<h4>Running</h4>
+									</div>
+
+									<div class="status-card idle" [class.active]="selectedStatus === 'Idle'"
+										(click)="setStatus('Idle')">
+										<h4>Idle</h4>
+									</div>
+
+									<div class="status-card stopped" [class.active]="selectedStatus === 'Stopped'"
+										(click)="setStatus('Stopped')">
+										<h4>Stopped</h4>
+									</div>
+								</div> -->
+								<!-- Search -->
+								<div class="search-row">
+									<input type="text" class="form-control search-box"
+										placeholder="Search Vehicle / Trip No" [(ngModel)]="searchText" />
+									<button class="btn btn-primary" id="btnsearch"
+										(click)="onClickFilterData()">Search</button>
+								</div>
+
+								<!-- LHS LR Cards -->
+								<div class="lhs-cards">
+									<div class="lhs-card" [ngClass]="{ 'selected-card': selectedCard === card }"
+										(click)="getGPSData(card)" *ngFor="let card of olhsCards"
+										style="cursor: pointer;">
+										<div class="lhs-header">
+											<span class="lhs-lr">{{ card.Title }}</span>
+
+										</div>
+										<div class="lhs-meta">
+											<span class="lhs-vehicle" title="Vehicle">
+												{{ card.VehicleNo || '-' }}
+											</span>
+											<span class="lhs-driver" title="Driver">
+												{{ card.Driver_name || 'N/A' }}
+											</span>
+										</div>
+										<div class="lhs-footer">
+											<div class="lhs-date-status">
+												<span class="lhs-date"
+													[ngClass]="{ 'date-selected': selectedCard === card }">
+													{{ card.lhsInfo?.split('||')[0].trim() }}
+												</span>
+												<span class="lhs-status" [ngClass]="getStatusClass(card.status)">{{
+													card.status }}</span>
+												<button class="expand-btn" (click)="toggleExpand(card, $event)">
+													{{ card.expanded ? '−' : '+' }}
+												</button>
+											</div>
+
+
+										</div>
+
+										<!-- Expanded LR details -->
+										<div *ngIf="card.expanded" class="lr-details">
+											<!-- <div *ngFor="let lr of card.lrDetails" class="lr-detail-card">
+											  <div><strong>{{ lr.Title }}</strong> — {{ lr.LrInfo }} → {{ lr.to }}</div>
+											  <div class="lr-status">{{ lr.status }}</div>
+											</div> -->
+											<div *ngFor="let lr of card.lrDetails" class="lr-detail-card">
+
+												<div>
+													<strong>{{ lr.Title }}</strong>
+												</div>
+
+												<div class="lr-info">
+													<div [innerHTML]="getLrInfoLine1(lr.LrInfo)"></div>
+													<div [innerHTML]="getLrInfoLine2(lr.LrInfo)"></div>
+												</div>
+
+												<!-- <div class="lr-status">{{ lr.status }}</div> -->
+											</div>
+
+										</div>
+
+									</div>
+								</div>
+								
+
+							</div>
+
+
+							<div class="right-column">
+								
+
+								<div class="horizontal-container">
+
+									<!-- <iframe
+										src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d121058.93187209066!2d73.78056648605136!3d18.524761373730705!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bc2bf2e67461101%3A0x828d43bf9d9ee343!2sPune%2C%20Maharashtra!5e0!3m2!1sen!2sin!4v1697610390232!5m2!1sen!2sin"
+										width="100%" height="90%" style="border: 0;" allowfullscreen="" loading="lazy"
+										referrerpolicy="no-referrer-when-downgrade">
+									</iframe> -->
+									<div id="map" style="width: 100%; height: 590px; border-radius: 10px;"></div>
+
+								</div>
+								<div class="card-count-footer">
+									Total Records: {{ olhsCards?.length || 0 }}
+								</div>
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

@@ -1,0 +1,194 @@
+﻿<ion-header [translucent]="true" class="screen-only">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/domain/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>LR Print</ion-title>
+    <div class="user-info" slot="end" *ngIf="oLogisticSessionData">
+      <ion-icon name="business-outline"></ion-icon>
+      <span>{{ oLogisticSessionData.LoginBranch.Text }}</span>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding screen-only">
+  <div class="lrprint-page">
+    <div class="printer-panel">
+      <div class="printer-status">
+        <ion-icon name="bluetooth-outline"></ion-icon>
+        <div>
+          <strong>{{ tscPrinterService.isConnected ? ' Printer Connected' : ' Printer Not Connected' }}</strong>
+          <span>{{ tscPrinterService.connectedDeviceName || 'Connect printer before printing sticker' }}</span>
+        </div>
+      </div>
+
+      <div class="printer-actions">
+        <ion-button
+          [color]="tscPrinterService.isConnected ? 'success' : 'medium'"
+          [disabled]="isPrinterBusy"
+          (click)="connectPrinter()"
+          type="button">
+          <ion-icon name="bluetooth-outline" slot="start"></ion-icon>
+          {{ tscPrinterService.isConnected ? 'Reconnect' : 'Connect' }}
+        </ion-button>
+
+        <ion-button
+          fill="outline"
+          color="medium"
+          [disabled]="!tscPrinterService.isConnected || isPrinterBusy"
+          (click)="disconnectPrinter()"
+          type="button">
+          <ion-icon name="unlink-outline" slot="start"></ion-icon>
+          Disconnect
+        </ion-button>
+
+        <ion-button
+          fill="outline"
+          color="tertiary"
+          [disabled]="!tscPrinterService.isConnected || isPrinterBusy"
+          (click)="testPrint()"
+          type="button">
+          Test
+        </ion-button>
+      </div>
+    </div>
+
+    <form class="form-section" #lrForm="ngForm">
+      <div class="form-title">
+        <ion-icon name="barcode-outline"></ion-icon>
+        <span>Sticker Details</span>
+      </div>
+
+      <ion-grid fixed>
+        <ion-row>
+          <ion-col size="12" size-md="6">
+            <ion-item fill="outline" [class.invalid]="lrNo?.invalid && lrNo?.touched">
+              <ion-label position="floating">LR No</ion-label>
+              <ion-input
+                name="lrNo"
+                [(ngModel)]="stickerData.lrNo"
+                #lrNo="ngModel"
+                required>
+              </ion-input>
+            </ion-item>
+            <ion-note color="danger" *ngIf="lrNo?.invalid && lrNo?.touched">LR No is required.</ion-note>
+          </ion-col>
+
+          <ion-col size="12" size-md="6">
+            <ion-item fill="outline" [class.invalid]="origin?.invalid && origin?.touched">
+              <ion-label position="floating">Origin</ion-label>
+              <ion-input
+                name="origin"
+                [(ngModel)]="stickerData.origin"
+                #origin="ngModel"
+                required>
+              </ion-input>
+            </ion-item>
+            <ion-note color="danger" *ngIf="origin?.invalid && origin?.touched">Origin is required.</ion-note>
+          </ion-col>
+
+          <ion-col size="12" size-md="6">
+            <ion-item fill="outline" [class.invalid]="destination?.invalid && destination?.touched">
+              <ion-label position="floating">Destination</ion-label>
+              <ion-input
+                name="destination"
+                [(ngModel)]="stickerData.destination"
+                #destination="ngModel"
+                required>
+              </ion-input>
+            </ion-item>
+            <ion-note color="danger" *ngIf="destination?.invalid && destination?.touched">Destination is required.</ion-note>
+          </ion-col>
+
+          <ion-col size="6">
+            <ion-item fill="outline" [class.invalid]="noOfBox?.invalid && noOfBox?.touched">
+              <ion-label position="floating">No of Box</ion-label>
+              <ion-input
+                type="number"
+                name="noOfBox"
+                [(ngModel)]="stickerData.noOfBox"
+                #noOfBox="ngModel"
+                required
+                min="1">
+              </ion-input>
+            </ion-item>
+            <ion-note color="danger" *ngIf="noOfBox?.invalid && noOfBox?.touched">
+              Number of boxes is required and must be at least 1.
+            </ion-note>
+          </ion-col>
+
+          <!-- Date removed as per request -->
+        </ion-row>
+      </ion-grid>
+
+      <div class="action-row">
+        <ion-button fill="outline" color="medium" (click)="clearForm()" type="button">
+          <ion-icon name="refresh-outline" slot="start"></ion-icon>
+          Clear
+        </ion-button>
+        <ion-button color="secondary" fill="outline" [disabled]="lrForm.invalid" (click)="printBrowserPreview()" type="button">
+          Preview Print
+        </ion-button>
+        <ion-button color="primary" [disabled]="isPrinterBusy || lrForm.invalid" (click)="printSticker()" type="button">
+          <ion-icon name="print-outline" slot="start"></ion-icon>
+          Print Stickers
+        </ion-button>
+        <!-- top manual print removed; per-sticker manual buttons are shown beside each preview -->
+      </div>
+    </form>
+
+    <div class="preview-section">
+      <div class="preview-title">Preview</div>
+      <div class="preview-grid">
+        <ng-container *ngFor="let idx of previewCopies; let i = index">
+          <div class="preview-item">
+            <ng-container *ngTemplateOutlet="stickerTemplate; context: { index: idx, total: previewCopies.length }"></ng-container>
+            <div class="print-button-wrapper">
+              <ion-button size="small" color="primary" fill="solid" (click)="printStickerAt(idx)" [disabled]="isPrinterBusy || lrForm.invalid">
+                <ion-icon name="print-outline" slot="start"></ion-icon>
+                Print
+              </ion-button>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</ion-content>
+
+<div class="print-root">
+  <ng-container *ngFor="let idx of previewCopies; let i = index">
+    <ng-container *ngTemplateOutlet="stickerTemplate; context: { index: idx, total: previewCopies.length }"></ng-container>
+  </ng-container>
+</div>
+
+<ng-template #stickerTemplate let-index="index" let-total="total">
+  <section class="sticker">
+    <div class="sticker-cell logo-cell">
+      <img [src]="logoPath" alt="Rightway" class="sticker-logo">
+    </div>
+
+    <div class="sticker-cell lr-cell">
+      <div class="lr-title">LR No.</div>
+      <div class="lr-number">{{ stickerData.lrNo || '&nbsp;' }}</div>
+      <div class="barcode-box">
+        <div class="barcode-lines"></div>
+      </div>
+    </div>
+
+    <div class="sticker-cell origin-cell">
+      <div class="field-label">Origin</div>
+      <div class="field-value">{{ stickerData.origin || '&nbsp;' }}</div>
+    </div>
+
+    <div class="sticker-cell destination-cell">
+      <div class="field-label">Destination</div>
+      <div class="field-value">{{ stickerData.destination || '&nbsp;' }}</div>
+    </div>
+
+    <div class="sticker-cell box-cell">
+      <span class="field-label box-label">No Of Box:</span>
+      <span class="field-value box-value">{{ total ? (index + ' / ' + total) : (stickerData.noOfBox || '&nbsp;') }}</span>
+    </div>
+  </section>
+</ng-template>

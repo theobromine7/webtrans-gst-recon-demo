@@ -1,0 +1,427 @@
+.cn-entry-container {
+  display: flex;
+  background-color: #fff !important;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+  align-items: flex-start;
+  /* allow form to start from top */
+  overflow-y: auto;
+
+  /* enable vertical scroll if content exceeds */
+  .sticky-buttons {
+    position: sticky;
+    top: 56px;
+    /* height of ion-header toolbar; adjust if header taller */
+    z-index: 90;
+    /* less than header if needed */
+    background: #fff;
+    border-bottom: 1px solid #ccc;
+  }
+
+  /* Force the textarea to remain white in dark mode */
+  .ion-padding {
+    --padding-start: var(--ion-padding, 0px) !important;
+    --padding-end: var(--ion-padding, 0px) !important;
+    --padding-top: var(--ion-padding, 0px) !important;
+    --padding-bottom: var(--ion-padding, 0px) !important;
+  }
+
+
+  textarea.custom-remark-area {
+    background-color: #fff !important;
+    //color: #000 !important;
+    border: 1px solid #000 !important;
+    border-radius: 4px;
+    padding: 0.5rem;
+    font-size: 1rem;
+    width: 100%;
+    resize: vertical;
+    /* optional: allow vertical resize */
+  }
+
+  .form-section {
+    width: 100%;
+    max-width: 500px;
+    background-color: #fff;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+
+    .form-title {
+      text-align: center;
+      color: #0d6efd;
+      margin-bottom: 1.5rem;
+      font-size: 1.5rem;
+    }
+
+    .label-value-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      /* spacing between label and value */
+      padding: 6px 0;
+    }
+
+    .calendar-icon {
+      color: blue;
+    }
+
+    .icon {
+      font-size: 28px;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+
+      label {
+        display: block;
+        margin-bottom: 0.3rem;
+        font-weight: 500;
+      }
+
+      input,
+      select {
+        width: 100%;
+        padding: 0.5rem;
+        border: 1px solid #000;
+        border-radius: 4px;
+        font-size: 1rem;
+      }
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+
+      .btn {
+        flex: 1;
+        padding: 0.5rem;
+        font-size: 1rem;
+        border-radius: 4px;
+      }
+    }
+  }
+}
+
+/* Responsive */
+@media (max-width: 576px) {
+  .cn-entry-container {
+    padding: 1rem;
+
+    .form-section {
+      padding: 1rem;
+
+      .form-actions {
+        flex-direction: column;
+
+        .btn {
+          width: 100%;
+        }
+      }
+    }
+  }
+}
+
+/* In your component SCSS file */
+.custom-date-item {
+  width: 300px;
+  /* Increase width as needed */
+  --padding-start: 0.5rem;
+  /* Optional: adjust padding */
+  --padding-end: 0.5rem;
+}
+
+ion-datetime-button {
+  width: 100%;
+  /* Make the button fill the ion-item */
+}
+
+.label-flex-section {
+  display: flex;
+  justify-content: space-between;
+  /* pushes label left, checkbox right */
+  align-items: center;
+  /* vertically centers them */
+}
+
+.table-container {
+  border: 1px solid #9582fd;
+  border-radius: 10px;
+  margin-top: 5px;
+}
+
+.fixed-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #8c7edb;
+  border-radius: 10px;
+  color: #fff;
+  padding: 10px;
+  position: sticky;
+  /* Optional: Keeps the header in view even if the page scrolls */
+  top: 0;
+  z-index: 100;
+}
+
+.scrollable-table {
+  max-height: 400px;
+  /* Limit height for scrolling */
+  overflow-y: auto;
+  /* Enable vertical scrolling */
+}
+
+.table {
+  width: 100%;
+  margin-top: 5px;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 12px 15px;
+  /* Add padding for readability */
+  text-align: left;
+  white-space: nowrap;
+  /* Prevent text wrapping */
+}
+
+.table th {
+  background-color: #f4f4f4;
+  /* Header background color */
+  font-weight: bold;
+  position: sticky;
+  /* Make table headers sticky */
+  top: 0;
+  /* Stick headers to the top of the scrollable area */
+  z-index: 10;
+  /* Ensure headers stay above table rows */
+}
+
+.table td {
+  border-bottom: 1px solid #ddd;
+}
+
+.table tr:nth-child(even) {
+  background-color: #f9f9f9;
+  /* Alternate row colors */
+}
+
+.top-alert {
+  z-index: 99999 !important;
+  /* higher than any modal */
+}
+
+/* Force white background for this page only */
+:host {
+  --ion-background-color: transparent !important;
+  background: transparent !important;
+}
+
+ion-content {
+  --background: transparent !important;
+  background: transparent !important;
+}
+
+.modal-popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  z-index: 1 !important;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid var(--ion-color-medium, #ccc) !important;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  max-width: 90%;
+  width: 400px;
+  max-height: 80vh;
+  /* Restrict height */
+  overflow-y: auto;
+  /* Enable vertical scrolling */
+}
+
+.modal-popup::-webkit-scrollbar {
+  width: 8px;
+  /* Customize scrollbar width */
+}
+
+.modal-popup::-webkit-scrollbar-thumb {
+  background: #888;
+  /* Customize scrollbar color */
+  border-radius: 4px;
+}
+
+.modal-popup::-webkit-scrollbar-thumb:hover {
+  background: #555;
+  /* Darker on hover */
+}
+
+.active-tab {
+  background-color: #c2b2d2 !important;
+  font-weight: bold;
+}
+
+/* Example: change ion-select border inside modal */
+.modal-popup ion-select {
+  --border-width: 2px !important;
+  --border-color: var(--ion-color-step-300, var(--ion-background-color-step-300, #b3b3b3)) !important;
+  --highlight-height: 2px !important;
+}
+
+ion-select {
+  --border-width: 2px !important;
+  --border-color: var(--ion-color-step-300, var(--ion-background-color-step-300, #b3b3b3)) !important;
+  --highlight-height: 2px !important;
+}
+
+
+/* wrapper behaves like input */
+.ion-datetime-wrapper {
+  display: block;
+  border: 1px solid #ccc;
+  /* same as input */
+  border-radius: 4px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.sticky-buttons {
+  display: flex;
+  gap: 6px;
+
+  ion-button {
+    --padding-start: 1px;
+    /* smaller horizontal padding */
+    --padding-end: 1px;
+    --padding-top: 2px;
+    --padding-bottom: 2px;
+    --border-radius: 4px;
+
+    --min-width: 50px;
+    /* smaller minimum width */
+    --width: auto;
+    /* let it shrink to content */
+    --min-height: 28px;
+    /* controls height */
+    --height: 28px;
+    /* explicit button height */
+    font-size: 0.7rem;
+    /* smaller text */
+  }
+}
+
+
+.user-info {
+  /* small spacing between username and branch */
+  margin-right: 12px;
+  /* space from right edge of toolbar */
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+input.form-control,
+select.form-control,
+.input-wrapper input {
+  background-color: #fff !important;
+  color: #000 !important;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+}
+
+/* Force normal checkbox look in both light and dark */
+input[type="checkbox"],
+input[type="radio"] {
+  appearance: auto !important;
+  -webkit-appearance: auto !important;
+  background-color: #fff !important;
+  /* keep white box */
+  background-image: none !important;
+  /* remove Ionic dark SVG */
+  border: 1px solid #666 !important;
+  color: #000 !important;
+}
+
+.clear-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  color: #000 !important;
+  transform: translateY(-50%);
+  border: none;
+  background: #f1f1f1;
+  /* light gray box */
+  padding: 4px;
+  border-radius: 50%;
+  /* round button */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.clear-btn:hover {
+  background: #ddd;
+  /* darker on hover */
+}
+
+.clear-icon {
+  font-size: 26px;
+  color: #444;
+}
+
+.error-message-data {
+  background-color: #ffcccc !important;
+  /* Light Red */
+  color: #b30000;
+  padding: 10px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.warning-message-data {
+  background-color: #fff4cc !important;
+  /* Light Yellow */
+  color: #996600;
+  padding: 10px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.info-message-data {
+  background-color: #006600 !important;
+  /* Light Green */
+  color: #006600 !important;
+  ;
+  padding: 10px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.star {
+  color: red;
+}
+
+
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* pushes icon to right */
+  width: 100%;
+}
+
+
+ .add-icon {
+    cursor: pointer;
+    margin-left: 8px;
+    color: #06921b;
+    font-size: 18px;
+  }

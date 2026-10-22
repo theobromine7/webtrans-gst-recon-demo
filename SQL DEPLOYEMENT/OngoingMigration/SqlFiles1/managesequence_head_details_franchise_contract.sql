@@ -1,0 +1,2 @@
+exec rwf_sp_create_seq_for_table @sTableName='tbl_contract_head_franchise', @sSeqName='seq_franchise_contract_head';
+exec rwf_sp_create_seq_for_table @sTableName='tbl_contract_details_franchise', @sSeqName='seq_franchise_contract_detail';

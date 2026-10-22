@@ -1,0 +1,194 @@
+
+<div *ngIf="lPageDataLoaded | async">
+<div class="content-wrapper pb-0">
+
+	<div class="page-header flex-wrap mb-3">
+		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+			<div>
+				<div class="page-title white mb-2">Reason Master</div>
+			</div>
+
+			<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+				<button type="button" class="btn btn-outline-primary btn-icon-text" (click)="onClickGoToReasonList($event)">
+					View List
+				</button>
+
+				<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+					(click)="onClickGoToNewEntry($event,'-1')">
+					<i class="mdi mdi-plus action-btn-icon-prepend"></i>
+					Add New
+				</button>
+
+				<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="SaveEntity($event)">
+					<i class="mdi mdi-content-save action-btn-icon-prepend"></i>
+					SAVE
+				</button>
+			</div>
+		</div>
+	</div>
+
+	<div class="row">
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+				<div class="card-body">
+
+					<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server" style="margin-top: 20px;">
+						<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode === 'error',
+														'warning-message-data': sUxMsgMode === 'warning', 
+														'info-message-data ': sUxMsgMode === 'info'}" data-xtype={{sUxMsgMode}}>
+
+							<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode === 'error',
+																				'fa-exclamation-circle': sUxMsgMode === 'warning',
+																				'fa-info-circle': sUxMsgMode === 'info'}" aria-hidden="true"></i>{{ sUxMsg }}
+						</div>
+					</div>
+
+					<form #reasonForm="ngForm" novalidate>
+
+						<div class="row">
+
+							<div class="form-group col-md-4">
+								<label for="title">Title <span class="star">*</span></label>
+								<input [(ngModel)]="oDataEntity.reasonHead.Title" id="title" name="title" class="form-control"
+									placeholder="Enter Title" [disabled]="isEditMode">
+							</div>
+
+							<div class="form-group col-md-4">
+								<label for="description">Description</label>
+								<input [(ngModel)]="oDataEntity.reasonHead.Description" id="description" name="description"
+									class="form-control" placeholder="Enter Description">
+							</div>
+
+							<div class="form-group col-md-4">
+								<label class="d-block">&nbsp;</label>
+
+								<div class="d-flex align-items-center">
+									<div class="form-check m-0">
+										<input class="form-check-input" type="checkbox" id="headerIsActive" name="headerIsActive"
+											[(ngModel)]="oDataEntity.reasonHead.Status">
+
+										<label class="form-check-label ms-1 mb-0" for="headerIsActive">
+											IsActive
+										</label>
+									</div>
+								</div>
+							</div>
+
+						
+
+
+
+
+						</div>
+
+						<hr class="my-4">
+
+						<div class="page-title mb-3">Reason Details</div>
+
+						<div class="row align-items-end">
+
+							<!-- Reason -->
+							<div class="form-group col-md-4">
+								<label for="reason">Reason <span class="star">*</span></label>
+								<input [(ngModel)]="DetailEmptyRecord.Reason" id="reason" name="reason" class="form-control"
+									placeholder="Enter Reason">
+							</div>
+
+					
+							<div class="form-group col-md-4">           
+								<label class="d-block">&nbsp;</label>
+
+								<div class="d-flex align-items-center gap-3">
+
+
+									<div class="form-check m-0">
+										<input class="form-check-input" type="checkbox" id="detailIsActive" name="detailIsActive"
+											[(ngModel)]="DetailEmptyRecord.Status">
+
+										<label class="form-check-label ms-1" for="detailIsActive">
+											IsActive
+										</label>
+									</div>
+
+									<!-- Add Button -->
+									<button *ngIf="!isDetailEditMode" type="button" class="btn btn-primary btn-sm px-4"
+										(click)="onAddDetail(-1)" style="margin-left: 20px;">
+										Add
+									</button>
+
+									<!-- Edit Mode Buttons -->
+									<div *ngIf="isDetailEditMode" class="d-flex gap-2">
+										<button type="button" class="btn btn-success btn-sm px-3"
+											(click)="onUpdateDetails()">
+											Update
+										</button>
+
+										<button type="button" class="btn btn-secondary btn-sm px-3"
+											(click)="onCancelDetailEdit()">
+											Cancel
+										</button>
+									</div>
+								</div>
+							</div>
+						</div>
+					</form>
+
+					<div class="table-responsive fix-table-full-screen mt-3">
+						<table class="table">
+							<thead class="table-dark fixTableHead">
+								<tr>
+									<th style="width: 100px;">Actions</th>
+									<th>Reason</th>
+									<th>Status</th>
+								</tr>
+							</thead>
+
+							<tbody>
+								<tr *ngFor="let reasonDetails of oDataEntity.reasonDetails; let i = index">
+
+									<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(reasonDetails)">
+
+										<!-- Actions -->
+										<td>
+											<a (click)="onEditDetail(reasonDetails.RowId)" class="me-2">
+												<i class="mdi mdi-pencil text-primary action-icon-table" title="Edit"></i>
+											</a>
+
+											<a>
+												<i (click)="onRemoveDetail(i)"
+													class="mdi mdi-close-circle text-danger action-icon-table" title="Remove"></i>
+											</a>
+										</td>
+
+										<!-- Reason -->
+										<td>{{ reasonDetails.Reason }}</td>
+
+										<!-- Status -->
+										<td>
+											{{ reasonDetails.Status ? 'Active' : 'In Active' }}
+										</td>
+
+									</ng-container>
+
+								</tr>
+							</tbody>
+
+						</table>
+					</div>
+
+				</div>
+			</div>
+		</div>
+	</div>
+
+</div>
+
+<footer class="footer mt-auto py-3 bg-light">
+	<div class="container-fluid d-sm-flex justify-content-between">
+		<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">
+			© 2023 <a href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.
+		</span>
+	</div>
+</footer>
+
+</div>

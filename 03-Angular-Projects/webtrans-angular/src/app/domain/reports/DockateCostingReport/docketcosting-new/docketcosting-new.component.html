@@ -1,0 +1,106 @@
+<div class="content-wrapper pb-0" *ngIf="lPageDataLoaded | async">
+	<div class="page-header flex-wrap mb-3 vendor-report-header">
+		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+			<div>
+				<div class="page-title white mb-2">Vendor Costing Report</div>
+				<div class="report-subtitle">Trip wise vendor costing with docket and revenue summary</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="row">
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+				<div class="card-body">
+					<div class="report-toolbar">
+						<div>
+							<div class="toolbar-title">Report Filters</div>
+							<div class="toolbar-period">Period: {{ reportPeriodLabel }}</div>
+						</div>
+						<div class="toolbar-actions">
+							<button type="button" id="btnsearch"
+								class="btn btn-outline-secondary btn-only-icon filter-btn active"
+								title="Search" (click)="getVendorCostingReportData()">
+								<i class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+							</button>
+							<button type="button" id="btnclear"
+								class="btn btn-outline-secondary btn-only-icon"
+								title="Reset filters" (click)="clearFilters()">
+								<i class="fa fa-refresh secondaryoutline-btn-icon-prepend mx-0"></i>
+							</button>
+							<button type="button" id="btnexport" class="btn btn-outline-secondary btn-only-icon"
+								title="Export" (click)="handleExportList()">
+								<i class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i>
+							</button>
+						</div>
+					</div>
+
+					<div class="form-wrapper report-filter-panel">
+						<div class="row mb-3 vendor-filter-row" style="flex-wrap: wrap;">
+							<div class="col-xl-2 col-lg-6 col-md-6">
+								<label id="fromdate">From Date</label>
+								<div class="position-relative">
+									<input id="Fromdate" [(ngModel)]="FromDate" type="date" name="FromDate" class="form-control" />
+								</div>
+							</div>
+
+							<div class="col-xl-2 col-lg-6 col-md-6">
+								<label id="todate">To Date</label>
+								<div class="position-relative">
+									<input id="ToDate" [(ngModel)]="ToDate" type="date" name="ToDate" class="form-control" />
+								</div>
+							</div>
+
+							<div class="col-xl-3 col-lg-6 col-md-6">
+								<label #Vendor for="Vendor" class="combo-dialog-label form-label">Vendor</label>
+								<input data-xcombo="SelectCommonVehicleVendor" class="form-control inputs"
+									id="Vendor" name="Vendor" type="text" [(ngModel)]="VVendor.Text" />
+							</div>
+						</div>
+					</div>
+
+					<div class="summary-section">
+						<div class="summary-item count-summary vendor-count-summary">
+							<div class="summary-label">Vendor Count</div>
+							<div class="summary-value">{{ summary.vendorCount }}</div>
+						</div>
+
+						<div class="summary-item count-summary trip-count-summary">
+							<div class="summary-label">Trip Count</div>
+							<div class="summary-value">{{ summary.tripCount }}</div>
+						</div>
+
+						<div class="summary-item count-summary docket-count-summary">
+							<div class="summary-label">Docket Count</div>
+							<div class="summary-value">{{ summary.docketCount }}</div>
+						</div>
+
+						<div class="summary-item amount-summary vendor-cost-summary">
+							<div class="summary-label">Total Vendor Cost</div>
+							<div class="summary-value">{{ summary.totalVendorCost.toFixed(2) }}</div>
+						</div>
+
+						<div class="summary-item amount-summary revenue-summary">
+							<div class="summary-label">Total Revenue Amount</div>
+							<div class="summary-value">{{ summary.totalRevenueAmount.toFixed(2) }}</div>
+						</div>
+
+						<div class="summary-item amount-summary profit-summary">
+							<div class="summary-label">Profit Margin</div>
+							<div class="summary-value" [style.color]="summary.profitPercent < 0 ? '#c62828' : (summary.profitPercent > 0 ? '#157347' : '#ffffff')">
+								{{ summary.profitMargin.toFixed(2) }} ({{ summary.profitPercent.toFixed(2) }}%)
+							</div>
+						</div>
+					</div>
+
+					<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom vendor-costing-grid"
+						[rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef" [pagination]="true"
+						[paginationPageSize]="35" [enableRangeSelection]="true" [enableCellTextSelection]="true"
+						[clipboard]="true" [suppressClipboardPaste]="true" [suppressCopyRowsToClipboard]="false"
+						[animateRows]="true" [tooltipShowDelay]="0" [rowClassRules]="rowClassRules">
+					</ag-grid-angular>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

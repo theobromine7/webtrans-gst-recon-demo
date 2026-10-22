@@ -1,0 +1,193 @@
+<div *ngIf="lPageDataLoaded | async">
+	<div class="content-wrapper pb-0">
+
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">Transhipment Route Entry</div>
+				</div>
+
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+					<button type="button" class="btn btn-outline-primary btn-icon-text"
+						(click)="onClickBackToViewList($event)">
+						View List
+					</button>
+
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="onClickGoToNewEntry($event, '-1')">
+						<i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New
+					</button>
+
+					<button id="btnsave" type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="SaveEntity($event)">
+						<i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+					</button>
+
+				</div>
+			</div>
+		</div>
+
+		<!-- MAIN VALIDATION MESSAGE -->
+
+		<div id="dvMessage" class="general-error-message-section mt-1 mb-3" *ngIf="sUxMsg">
+			<div class="col-12" [ngClass]="{
+						 'error-message-data': sUxMsgMode === 'error',
+						 'warning-message-data': sUxMsgMode === 'warning',
+						 'info-message-data': sUxMsgMode === 'info'
+					 }">
+				<i class="fa" [ngClass]="{
+							 'fa-times-circle': sUxMsgMode === 'error',
+							 'fa-exclamation-circle': sUxMsgMode === 'warning',
+							 'fa-info-circle': sUxMsgMode === 'info'
+						 }"></i>
+				{{ sUxMsg }}
+			</div>
+		</div>
+
+		<!-- HEADER FORM -->
+
+		<div class="form-wrapper mt-3 mb-3">
+			<div class="row gx-4 gy-3">
+
+				<div class="col-xl-3 col-md-4">
+					<label for="GdmFromBranch" #GdmFromBranch class="combo-dialog-label form-label">
+						Gdm From Branch<span class="star">*</span>
+					</label>
+
+					<input class="form-control inputs" id="GdmFromBranch" name="GdmFromBranch" type="text"
+						[(ngModel)]="oDataEntity.head.GdmFromBranch.Text"
+						data-xcombo="Select_TranshipmentRoute_GdmFromBranch">
+				</div>
+
+				<div class="col-xl-3 col-md-4">
+
+					<label for="GdmToBranch" #GdmToBranch class="combo-dialog-label form-label">
+						Gdm To Branch<span class="star">*</span>
+					</label>
+
+					<input class="form-control inputs" id="GdmToBranch" name="GdmToBranch" type="text"
+						[(ngModel)]="oDataEntity.head.GdmToBranch.Text" data-xcombo="Select_TranshipmentRoute_GdmToBranch">
+
+				</div>
+
+			</div>
+		</div>
+
+
+		<div class="custom-divider"></div>
+
+		<div class="page-title mb-3 mt-4">Details :</div>
+
+
+		<!-- DETAIL VALIDATION MESSAGE -->
+
+		<div *ngIf="sUxMsgDetail" class="mb-3">
+			<div class="col-12" [ngClass]="{
+				'error-message-data': sUxMsgModeDetail === 'error',
+				'warning-message-data': sUxMsgModeDetail === 'warning',
+				'info-message-data': sUxMsgModeDetail === 'info'
+			}">
+
+				<i class="fa" [ngClass]="{
+					'fa-times-circle': sUxMsgModeDetail === 'error',
+					'fa-exclamation-circle': sUxMsgModeDetail === 'warning',
+					'fa-info-circle': sUxMsgModeDetail === 'info'
+				}"></i>
+
+				{{ sUxMsgDetail }}
+
+			</div>
+		</div>
+
+
+		<!-- DETAIL ENTRY -->
+
+		<div class="row align-items-end gx-4 gy-3 mb-4">
+
+			<div class="col-xl-3 col-md-4">
+
+				<label for="ToAllowedStationBranchId" #ToAllowedStationBranchId class="combo-dialog-label form-label">
+
+					To Allowed Station Branch<span class="star">*</span>
+
+				</label>
+
+				<input class="form-control inputs" id="ToAllowedStationBranchId" name="ToAllowedStationBranchId" type="text"
+					[(ngModel)]="oDetailEmptyRecord?.ToAllowedStationBranchId.Text"
+					data-xcombo="Select_ToAllowedStationBranchId">
+
+			</div>
+
+			<div class="col-xl-2 col-md-3 d-flex align-items-end">
+
+				<!-- <button type="button" class="btn btn-info btn-lg px-4"
+					(click)="isEditModeDetails ? onUpdateDetails() : onAddDetails()">
+
+					{{ isEditModeDetails ? 'Update' : 'Add' }}
+
+				</button> -->
+
+				<button type="button" class="btn btn-secondary btn-lg ms-2 px-3" *ngIf="isEditModeDetails"
+					(click)="resetEntryForm()">
+
+					Cancel
+
+				</button>
+
+			</div>
+
+		</div>
+
+
+		<!-- DETAILS TABLE -->
+
+		<div class="table-responsive mt-4">
+			<table class="table">
+
+				<thead class="table-dark">
+					<tr>
+						<th>Actions</th>
+						<th>Allowed Station Branch</th>
+					</tr>
+				</thead>
+
+				<tbody>
+
+					<tr *ngFor="let item of oDataEntity.details; let i = index" [hidden]="item?.DataState?.DBAction === 3">
+
+						<td>
+
+							<i class="mdi mdi-delete text-muted" style="cursor:pointer; font-size:18px" title="Delete"
+								(click)="removeItem(i)">
+							</i>
+
+						</td>
+
+						<td>{{ item.ToAllowedStationBranchId?.Text }}</td>
+
+					</tr>
+
+				</tbody>
+
+			</table>
+		</div>
+
+	</div>
+
+
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">
+
+				Copyright © 2023
+				<a href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a>
+				All Rights Reserved.
+
+			</span>
+
+		</div>
+	</footer>
+
+</div>

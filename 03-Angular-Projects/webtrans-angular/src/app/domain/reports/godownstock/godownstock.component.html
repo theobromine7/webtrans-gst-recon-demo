@@ -1,0 +1,150 @@
+<div>
+	<div class="content-wrapper pb-0" *ngIf="lPageDataLoaded | async">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">{{oReportConfigMetaData.Title}}</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body">
+						<div class="d-flex flex-wrap align-items-end justify-content-end gap-2 main-btn-wrapper" style="border: 1px solid lightgrey; margin: auto; padding: 3px; margin-bottom: 0px;">
+
+							<!-- Pay Type + Report Mode -->
+							<div class="form-group mb-0 parm-form-flex-extn" style="width: 14%;">
+								<div class="form-group mb-0" style="width: 98%; padding: 3px;">
+									<label for="PayType" class="form-label">Pay Types &nbsp;(Hold Ctrl to select)</label>
+									<select id='PayType' name='PayType' class="form-select inputs" [(ngModel)]="aSelectedPayTypes" multiple>
+										<option *ngFor="let oOption of oAppDataLists.LR_PAYMENT_TYPES" [value]="oOption.RefText">
+											{{oOption.Text}}
+										</option>
+									</select>
+								</div>
+								<br>
+								<div>
+									<label style="width: 100%;">Report Mode</label>
+									<label style="margin-right: 8px;">
+										<input type="radio" name="ReportMode" value="detail" [(ngModel)]="sReportMode" (change)="onChangeReportMode($event)"> Detail
+									</label>
+									<label>
+										<input type="radio" name="ReportMode" value="summary" [(ngModel)]="sReportMode" (change)="onChangeReportMode($event)"> Summary
+									</label>
+								</div>
+							</div>
+
+							<!-- FROM branches -->
+							<div class="form-group mb-0 parm-form-flex-extn branch-col" style="width: 24%;">
+								<label for="iconFromCntrBranches" class="form-label label-branches">
+									<i #iconFromCntrBranches id="iconFromCntrBranches" data-xcombo='SelectControllingBranches' class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+									Select current controlling branches
+								</label>
+								<div class="div-branch-list">
+									<ng-container *ngFor="let oBranchData of aSelectedFromControllingBranches">
+										<label class="label-as-branch-item">
+											<i class="fa-solid fa-circle-xmark rwf-delete-icon"
+											   id="{{oBranchData.Code}}" title="Delete" (click)="removeClickedBranch(oBranchData.Code,'FromCntr')"></i>
+											{{oBranchData.Text}}
+										</label>
+									</ng-container>
+								</div>
+
+								<label for="iconFromSiteBranches" class="form-label label-branches" style="margin-top: 8px;">
+									<i #iconFromSiteBranches id="iconFromSiteBranches" data-xcombo='SelectSiteBranchesForControllingBranches' class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+									Select current branches
+								</label>
+								<div class="div-branch-list">
+									<ng-container *ngFor="let oBranchData of aSelectedFromSiteBranches">
+										<label class="label-as-branch-item">
+											<i class="fa-solid fa-circle-xmark rwf-delete-icon"
+											   id="{{oBranchData.Code}}" title="Delete" (click)="removeClickedBranch(oBranchData.Code,'FromSite')"></i>
+											{{oBranchData.Text}}
+										</label>
+									</ng-container>
+								</div>
+							</div>
+
+							<!-- TO branches -->
+							<div class="form-group mb-0 parm-form-flex-extn branch-col" style="width: 24%;">
+								<label for="iconToCntrBranches" class="form-label label-branches">
+									<i #iconToCntrBranches id="iconToCntrBranches" data-xcombo='SelectControllingBranches1' class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+									Select to controlling branches
+								</label>
+								<div class="div-branch-list">
+									<ng-container *ngFor="let oBranchData of aSelectedToControllingBranches">
+										<label class="label-as-branch-item">
+											<i class="fa-solid fa-circle-xmark rwf-delete-icon"
+											   id="{{oBranchData.Code}}" title="Delete" (click)="removeClickedBranch(oBranchData.Code,'ToCntr')"></i>
+											{{oBranchData.Text}}
+										</label>
+									</ng-container>
+								</div>
+
+								<label for="iconToSiteBranches" class="form-label label-branches" style="margin-top: 8px;">
+									<i #iconToSiteBranches id="iconToSiteBranches" data-xcombo='SelectSiteBranchesForControllingBranches1'
+									 class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+									Select to site branches
+								</label>
+								<div class="div-branch-list">
+									<ng-container *ngFor="let oBranchData of aSelectedToSiteBranches">
+										<label class="label-as-branch-item">
+											<i class="fa-solid fa-circle-xmark rwf-delete-icon"
+											   id="{{oBranchData.Code}}" title="Delete" (click)="removeClickedBranch(oBranchData.Code,'ToSite')"></i>
+											{{oBranchData.Text}}
+										</label>
+									</ng-container>
+								</div>
+							</div>
+
+							<!-- ROUTE (now its own column, same width and structure as the others) -->
+							<div class="form-group mb-0 parm-form-flex-extn branch-col" style="width: 24%;">
+								<label for="iconRoute" class="form-label label-branches">
+									<i #iconRoute id="iconRoute" data-xcombo='Selectrouteforgodownstock' 
+									class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+									Select Route
+								</label>
+								<div class="div-branch-list">
+									<ng-container *ngFor="let oRouteData of aSelectedRoutes">
+										<label class="label-as-branch-item">
+											<i class="fa-solid fa-circle-xmark rwf-delete-icon"
+											   id="{{oRouteData.Code}}" title="Delete" (click)="removeClickedBranch(oRouteData.Code,'Route')"></i>
+											{{oRouteData.Text}}
+										</label>
+									</ng-container>
+								</div>
+							</div>
+
+							<!-- Buttons -->
+							<div class="form-group mb-0 parm-form-flex-extn" style="width: 10%;">
+								<button type="button" class="btn btn-outline-secondary btn-only-icon filter-btn active mx-2" (click)="onClickRunReport(1)">
+									<i class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+								</button>
+								<button type="button" class="btn btn-outline-secondary btn-only-icon" title="Export" (click)="onClickRunReport(2)">
+									<i class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i>
+								</button>
+								{{sDebugInfo}}
+							</div>
+						</div>
+						<br>
+						<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom"
+							style="width: 100%; height: 380px; font-size: 9px; font-family: Verdana, Geneva, Tahoma, sans-serif;" [rowData]="aReportDataResult" [columnDefs]="aColumnDefs"
+							[pagination]="true" [paginationPageSize]="200"
+							[enableRangeSelection]="true" [enableCellTextSelection]="true" [clipboard]="true"
+							[suppressClipboardPaste]="true" [suppressCopyRowsToClipboard]="false" [animateRows]="true"
+							[defaultColDef]="oDefaultColDef">
+						</ag-grid-angular>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+		</div>
+	</footer>
+</div>

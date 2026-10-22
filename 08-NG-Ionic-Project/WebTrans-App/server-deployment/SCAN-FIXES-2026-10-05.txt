@@ -1,0 +1,50 @@
+Package scanning follow-up — 5 October 2026
+
+GDM partial save and continuation
+The client previously left a successful record save in the unconfirmed state when detail counts in the response did not match the header. That disabled both scan controls. It also retained create-state detail rows on the new-entry route.
+The controller now adopts the returned saved graph/row IDs, reapplies the device scan quantities and package journal, marks those returned rows for update, and retains a visible persistence warning. Duplicate packages remain rejected. Further packages can be scanned on this saved record. A genuinely missing/ambiguous save response remains blocked to avoid duplicate insertion.
+For older unconfirmed drafts with a positive saved header ID, Resume reloads the actual saved record and reconciles matching CNs/quantities; mismatching details or greater server counts remain blocked. Device data is kept. Confirmed partial saves restore package identities from local history on the same device.
+
+Existing gdmDetail item rows are also mapped from gdmScreenDetail scan counts before submitting a save. Counts are distributed by LrDetailsRowId/item capacity, changed rows are marked for update, and deleted rows are preserved. Inconsistent item totals produce a validation modal. New CNs without physical rows still require the API converter to create and map them.
+
+Actual backend defect requiring deployment
+The supplied workspace contains frontend code and data models, not the backend save handlers or stored procedure definitions. Header persistence alone does not prove GDM item persistence. Integrate PackageScanSaveMapping.MapGdm AFTER converting gdmScreenDetail to physical GdmDetail item rows and BEFORE saving the ORM graph, in the SAME database transaction. Preserve create/read/update/delete states correctly; mark changed physical item rows for update. Save tbl_gdm_details.Scanned_QTY and recompute tbl_gdm_head.Scanned_Total_QTY from active saved items. The reload/read procedure must SUM(item.Scanned_QTY) per CN into GdmScreenDetail.ScannedQty. Return the reread persisted entity after commit, not the submitted graph. Partial counts (e.g. 1/3) are valid; no equality-to-total validation is permitted.
+SQL 01 and procedure integration 02 already describe GDM/DRS columns/projections. No SQL was executed against a database. The current API cannot be patched from model files alone. Existing header-only records require their device journals to recover missing detail counts; aggregate header totals alone cannot identify which packages/CNs were scanned.
+
+Settlement and LAR
+Both entry pages use the shared camera and handheld scanner, voice feedback, duplicate checks, package dialogs, local drafts, and two summary cards. Only CNs already loaded through existing eligible Add/GDM selection are accepted. Settlement uses LRId and LrQuantity; scanning does not change receipts, payment amounts or delivery status.
+LAR uses LRNO with qty_disp per physical item. The scan view groups items by CN, sums dispatched quantities, and allocates global CN package numbers to item capacity ranges in stable GDM item-ID order. It persists each item's count. Received good/bad/short quantities, POD, status and dates are unchanged. GDM loading now excludes duplicate GDM item IDs instead of dropping every additional item belonging to the same CN. Cross-device continuation still requires durable package identity storage; aggregate SQL quantities do not contain package identities.
+Deploy 03-settlement-lar-scanned-quantities.sql and the copied SettlementDataModel.cs/LARDataModel.cs. Wire their existing save graph paths to MapSettlement/MapLar (after permissions/eligibility validation, active rows only) and ensure read queries project both scan properties. Models and helper are deployment sources; C# compilation requires the backend solution and was not verified here.
+
+Dark theme
+Global dark rules now cover legacy Bootstrap detail table backgrounds/text/striping, item cards, disabled fields, textboxes, selects and scan controls with app theme variables. Camera/native-device views must also be checked on an Android device.
+
+Changed files (under C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App)
+src/framework/scannerServices/package-scan-controller.ts
+src/framework/scannerServices/package-scan.ts
+src/framework/scannerServices/package-scan-panel.component.ts
+src/framework/scannerServices/lar-package-rows.ts
+src/framework/scannerServices/gdm-package-mapping.ts
+src/app/domain/operations/GDM/gdmentry/gdmentry.page.ts
+src/app/domain/operations/DRS/drsentry/drsentry.page.ts
+src/app/domain/operations/Settlement/settlemententry/settlemententry.page.ts
+src/app/domain/operations/Settlement/settlemententry/settlemententry.page.html
+src/app/domain/operations/LAR/larentrypage/larentrypage.page.ts
+src/app/domain/operations/LAR/larentrypage/larentrypage.page.html
+src/global.scss
+src/theme/operation-entry.scss
+scripts/verify-package-scanning.cjs
+scripts/verify-operation-lookups.cjs
+scripts/verify-camera-feedback.cjs
+server-deployment/03-settlement-lar-scanned-quantities.sql
+server-deployment/SettlementDataModel.cs
+server-deployment/LARDataModel.cs
+server-deployment/PackageScanSaveMapping.cs
+server-deployment/SCAN-FIXES-2026-10-05.txt
+
+Validation
+24 package scenarios passed, including 1/3 save with header-only response, saved row IDs/state, continuation to 3/3, duplicate rejection, confirmed partial reload, Settlement fields, and multi-item LAR package allocation. Additional validation results are recorded below when completed. No real server save, camera, handheld hardware, or audible native voice was performed by these code-level tests.
+Final validation:
+Production npm run build completed successfully (exit 0) with existing optional-chain/CommonJS/CSS-selector warnings. Final source includes the GDM physical-item mapping and persistent recovery warning. Local ng serve compiled successfully and remains on http://127.0.0.1:4200.
+24 package scenarios passed; 11 operation lookup checks passed; camera validation pause/resume and feedback check passed. Type checking passed. These are mocked/local code checks, not evidence of real SQL persistence, audible Android voice, camera/handheld hardware, or visual verification of every screen.
+The previously generated APK has not been rebuilt in this follow-up; the fixes are in the source project and production web output.

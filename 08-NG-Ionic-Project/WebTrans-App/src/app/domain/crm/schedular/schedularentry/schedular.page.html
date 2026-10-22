@@ -1,0 +1,85 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/"></ion-back-button>
+    </ion-buttons>
+    <ion-title>schedular</ion-title>
+    <div class="user-info" slot="end">
+      <span>Hi {{ Username }}!</span>
+      <div class="branch-info">
+        <ion-icon name="business-outline"></ion-icon>
+        <span>{{ LoginBranch?.Text }}</span>
+      </div>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <form #SchedulerFormRef="ngForm" (ngSubmit)="onSubmit(SchedulerFormRef.form.value)">
+  <div id="container" class="form-container">
+    <ion-card>
+      <ion-card-content>
+        <div class="info-row">
+          <ion-item class="custom-item">
+            <ion-input type="text" [(ngModel)]="oSchedularDataEntity.Organization_Text" name="Organization_Text"
+              placeholder="Enter Organization" label="Organization:"
+              labelPlacement="floating" (ionInput)="onInputChange($event, 'GetOrganizationMaster', 'Organization')">
+            </ion-input>
+          </ion-item>
+        </div>
+        <ion-list *ngIf="filteredOrganizations.length > 0" class="suggestion-list">
+          <ion-item *ngFor="let suggestion of filteredOrganizations" (click)="selectSuggestion(suggestion, 'Organization')">
+            {{ suggestion.Text }}
+          </ion-item>
+        </ion-list>
+       
+        
+        <div class="info-row">
+      
+          <ion-item class="custom-item half-width date-picker-item">
+            <ion-label class="date-label" position="floating">Schedule Date & Time:</ion-label>
+            <ion-datetime-button  datetime="scheduledatetime"></ion-datetime-button>
+            <ion-modal [keepContentsMounted]="true">
+              <ng-template>
+                <ion-datetime
+                  id="scheduledatetime"
+                  presentation="date-time"
+                  name="ScheduleDate"
+                  [(ngModel)]="oSchedularDataEntity.ScheduleDate"
+                  (ionChange)="onScheduleDateChange($event)"
+                  [preferWheel]="true" 
+                  [formatOptions]="{
+                    date: {
+                      month: 'numeric',
+                      year: 'numeric',
+                      day: '2-digit'
+                    },
+                    time: {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                      hour12: false
+                    }
+                  }"  [value]="oSchedularDataEntity.ScheduleDate">
+                </ion-datetime>
+              </ng-template>
+            </ion-modal>
+          </ion-item>
+        </div>
+        
+        <div class="info-row">
+          <ion-item class="custom-item">
+            <ion-input type="text" [(ngModel)]="oSchedularDataEntity.Remarks" name="Remarks"
+              placeholder="Enter Remark" label="Remark:"
+              labelPlacement="floating" >
+            </ion-input>
+          </ion-item>
+        </div>
+        
+        <ion-button expand="block" class="custom-btn" id="Schedular-save-button" type="submit">
+          Save
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  </div>
+  </form>
+</ion-content>

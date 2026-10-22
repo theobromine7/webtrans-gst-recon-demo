@@ -1,0 +1,8 @@
+.CashInvcViewList tbody tr td {
+	padding: 0.4rem 1.3rem 0.4rem 1.3rem !important;
+}
+
+.CashInvcViewList tbody tr td:first-child span {
+		justify-content: center;
+		display: flex;
+}

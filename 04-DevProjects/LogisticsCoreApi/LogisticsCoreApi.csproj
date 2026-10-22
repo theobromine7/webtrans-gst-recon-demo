@@ -1,0 +1,66 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+    <NoWarn>1701;1702;8602;</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+    <NoWarn>1701;1702;8602;</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Folder Include="DataServices\Transactions\Lr\" />
+    <Folder Include="DataModel\DotNetCoreOrm\Masters\" />
+    <Folder Include="DataModel\DotNetCoreOrm\Transactions\" />
+    <Folder Include="DataModel\RafaiWFOrm\Transactions\Lr\" />	  
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.2" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+	<FrameworkReference Include="Microsoft.AspNetCore.App" />
+	<PackageReference Include="EntityFramework" Version="6.4.4" />
+	<PackageReference Include="RestSharp" Version="113.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\EWAYBILLUTILITYProjects\EwayBillUtility.Core\EwayBillUtility.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="CsvHelper">
+      <HintPath>..\..\04-DevProjects-DLLs\CsvHelper.dll</HintPath>
+    </Reference>
+    <Reference Include="ExtendedApiLogger">
+      <HintPath>..\..\04-DevProjects-DLLs\ExtendedApiLogger.dll</HintPath>
+    </Reference>
+    <Reference Include="RafaiWFCore">
+      <HintPath>..\..\..\..\..\Tejas\WebtransMigration\04-DevProjects-DLLs\RafaiWFCore.dll</HintPath>
+    </Reference>
+    <Reference Include="RafaiWFOrm">
+      <HintPath>..\..\..\..\..\Tejas\WebtransMigration\04-DevProjects-DLLs\RafaiWFOrm.dll</HintPath>
+    </Reference>
+    <Reference Include="SSIM_TRACKING_API_INTEGRATION">
+      <HintPath>..\..\..\..\..\Tejas\SIM_TRACKING_API_INTEGRATION\SIM_TRACKING_API_INTEGRATION\bin\Debug\net6.0\SSIM_TRACKING_API_INTEGRATION.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Net.Http.WebRequest">
+      <HintPath>..\..\04-DevProjects-DLLs\System.Net.Http.WebRequest.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Http">
+      <HintPath>..\..\04-DevProjects-DLLs\System.Web.Http.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Http.Tracing">
+      <HintPath>..\..\04-DevProjects-DLLs\System.Web.Http.Tracing.dll</HintPath>
+    </Reference>
+    <Reference Include="UPI_API_INTEGRATION">
+      <HintPath>..\..\..\..\..\Tejas\WebtransMigration\04-DevProjects-DLLs\UPI_API_INTEGRATION.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>

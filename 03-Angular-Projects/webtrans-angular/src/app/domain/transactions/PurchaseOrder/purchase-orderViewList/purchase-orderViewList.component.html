@@ -1,0 +1,121 @@
+	<!-- partial:partials/_horizontal-navbar.html -->
+
+	<!-- partial -->
+
+	
+			<div class="content-wrapper pb-0">
+				<div class="page-header flex-wrap mb-3">
+					<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+						<div>
+							<div class="page-title white mb-2">Purchase Order List</div>
+							<nav aria-label="breadcrumb">
+								<!-- <ol class="breadcrumb">
+									<li class="breadcrumb-item active">Dashboard</li>
+									<li class="breadcrumb-item active" aria-current="page">Purchase List</li>
+								</ol> -->
+							</nav>
+						</div>
+
+						<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+							<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+								<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+									(click)="GoToPurchaseEntry('-1')">
+									<i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New</button>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- first row starts here -->
+				<div class="row">
+					<div class="col-xl-12 stretch-card grid-margin">
+						<div class="card">
+							<div class="card-body">
+								<div class="title-with-right-data mt-0">
+									<div class="d-flex flex-wrap justify-content-between">
+										<ul class="nav nav-tabs custom-tab" id="ManifestoTab">
+											<li class="nav-item">
+												<a class="nav-link {{lIsShowOpenGrnList ? 'active' : ''}}"
+													id="OpenGrnViewList" data-bs-toggle="tab" (click)="onClickTab($event)"><i
+														class="mdi mdi-eye"></i> Open PO</a>
+											</li>
+											<li class="nav-item">
+												<a class="nav-link {{!lIsShowOpenGrnList ? 'active' : ''}}" data-bs-toggle="tab"
+													id="ClosedGrnViewList" (click)="onClickTab($event)"><i
+														class="mdi mdi-eye-off"></i> Closed PO</a>
+											</li>
+										</ul>
+									</div>
+								 <div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+									<div class="d-flex flex-wrap">
+																			
+										<div class="form-group me-3" style="width: 138px;">
+											<label id="fromdate">From Date</label>
+											<div class="position-relative">
+												<input id="Fromdate" [(ngModel)]="Fromdate" type="date" class="form-control" />
+											</div>
+										</div>
+										<div class="form-group me-3" style="width: 138px;">
+											<label id="todate">To Date</label>
+											<div class="position-relative">
+												<input id="Todate" [(ngModel)]="Todate" type="date" class="form-control" />
+											</div>
+										</div>
+										<div class="form-group me-3 custom-search-input popup">
+											<label></label>
+											<span class="fa fa-search search-icon"></span>
+
+											<input (input)="onSearchInputChange()" [(ngModel)]="recSearchText"
+											(keyup.enter)="onSearchEntries($event)" type="text"
+											class="form-control search-lg" placeholder="Search po" />
+										</div>	
+										<div class="d-flex align-items-center">
+											<button type="button"
+												class="btn btn-outline-secondary btn-only-icon filter-btn active mx-2" id=btnsearch (click)="onSearchClick()">
+												<i class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+											</button>
+											<button type="button" class="btn btn-outline-secondary btn-only-icon" title="Export"
+												id="btnexport" (click)="handleExportList()">
+												<i
+													class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i></button>
+										</div>
+									</div>
+								 </div>
+
+									
+								</div>
+
+								<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom"
+										style="width: 100%; height: 380px;" [rowData]="rowData" [columnDefs]="columnDefs"
+										[defaultColDef]="defaultColDef" [pagination]="true" [paginationPageSize]="35"
+										[enableRangeSelection]="true" [enableCellTextSelection]="true" [clipboard]="true"
+										[suppressClipboardPaste]="true" [suppressCopyRowsToClipboard]="false"
+										[animateRows]="true">
+									</ag-grid-angular>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<!-- content-wrapper ends -->
+			<!-- partial:partials/_footer.html -->
+			<footer class="footer">
+				<div class="d-sm-flex justify-content-center justify-content-sm-between">
+					<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+							target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+					<span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+						<!-- <div class="d-flex text-muted">
+							<a href="#" class="ps-4">About</a>
+							<a href="#" class="ps-4">Help</a>
+							<a href="#" class="ps-4">Support</a>
+						</div> -->
+					</span>
+				</div>
+			</footer>
+			<!-- End partial footer -->
+
+		<!-- main-panel ends -->
+	<!-- page-body-wrapper ends -->
+
+	

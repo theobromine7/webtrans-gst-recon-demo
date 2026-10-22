@@ -1,0 +1,24 @@
+.divLhsTypeContainer label {
+	font-size: 16px !important;
+	align-content: last baseline;
+}
+
+.divLhsTypeContainer label, .divLhsTypeContainer input[type='radio'] {
+	margin-left: 5px;
+	margin-right: 5px;
+	top: 50%;
+}
+
+.divLhsTypeContainer input[type='radio'] {
+	width: 16px;
+	height: 16px;
+}
+
+.hideAllowedLhsTypeOptions {
+	display: none;
+}
+
+.showAllowedLhsTypeOptions {
+	display: block;
+}
+

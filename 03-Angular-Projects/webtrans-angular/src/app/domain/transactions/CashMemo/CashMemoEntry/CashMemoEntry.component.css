@@ -1,0 +1,163 @@
+.title-with-right-data.extra-mb {
+	margin-bottom: 0px;
+}
+.pamtSummry table {
+	width: 30%;
+}
+.pamtSummry {
+	width: 40%;
+}
+
+.CustName[hidden]  {
+	display: block !important;
+}
+
+
+.cashMemoForm .combo-dialog-label.form-label {
+	margin: 10px 0px 5px 0px ;
+}
+
+.flex-container > .pamtSummry, .flex-container > div {
+	max-height: inherit !important;
+	width: 30% !important;
+}
+
+.CustName {
+	position: relative;
+}
+
+.CustName .form-check-input {
+	position: absolute;
+	top: 10px;
+	left: 42%;
+}
+
+.paymtsummry tbody td {
+	padding: 0.3rem 0.5rem 0.3rem 0.5rem !important;
+	width: 40%;
+}
+
+.paymtsummry tbody td input {
+	text-align: right !important;
+
+}
+
+.paymtsummry .page-title {
+	font-weight: 400;
+}
+
+.paymtsummry th {
+	font-weight: 400;
+}
+
+.paymtsummry tbody tr:last-child th, .paymtsummry tbody tr:last-child td input#TotalRecvdAmt {
+	font-weight: 600;
+}
+
+.paymtsummry > form {
+	padding-top: 2rem!important;
+}
+
+#TaxableAmount, #CGST, #SGST, #IGST, #UGST, #TDS, #Deduction, #TotalRecvdAmt {
+	height: 33px !important;
+  min-height: 33px !important;
+  max-height: 33px !important;
+  float: right;
+  background-color: #fff;
+  
+}
+
+.LREntries tbody tr td {
+	padding: 0.4rem 1.3rem 0.4rem 1.3rem !important;
+}
+
+.LREntries tbody tr td:first-child {
+	text-align: center;
+}
+.sticky{
+	position: fixed;
+	top: 0;
+	overflow: hidden;
+	z-index: 10;
+	width: 90%;
+ }
+
+ .summrydetails .page-title {
+	font-weight: 500;
+}
+
+ /* .CustName .combo-dialog-label,#Bank_label,#LRNo_label 
+{
+pointer-events: none !important;
+} */
+
+.title-with-right-data.extra-mb {
+	margin-bottom: 15px;
+}
+.dvFinalClose {
+	display: inline;
+	float: left;
+}
+
+.dvFinalClose #finalclose {
+	vertical-align: middle;
+}
+.webcam-container {
+	display: flex;
+	gap: 10px; /* space between video and canvas */
+	margin-top: 10px;
+ }
+ 
+ video, canvas {
+	border: 1px solid #ccc;
+ }
+ .btn-wrapper {
+	flex-wrap: wrap;
+	gap: 8px;
+ }
+ 
+ .qr-img {
+	width: 60px;
+	height: 60px;
+	border: 2px solid #ddd;
+	border-radius: 8px;
+	padding: 4px;
+	background-color: #fff;
+ }
+ 
+ .btn-fw {
+	white-space: nowrap;
+ }
+ 
+ @media (max-width: 992px) {
+	.btn-wrapper {
+	  justify-content: flex-start;
+	}
+ 
+	/* .qr-img {
+		width: 100px;
+		height: 100px;
+		border-radius: 8px;
+		transition: all 0.3s ease;
+	} */
+	.qr-img,
+	.status-icon {
+	  width: 24px;
+	  height: 24px;
+	  object-fit: contain;
+	  margin-right: 6px;
+	}
+	
+ }
+ .webcam-container {
+	display: flex !important;
+	flex-direction: row !important;
+	flex-wrap: nowrap !important;
+	align-items: flex-start !important;
+	gap: 20px; /* spacing */
+}
+
+ 
+ 
+
+ 

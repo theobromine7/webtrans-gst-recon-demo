@@ -1,0 +1,29 @@
+
+<div class="container-scroller" *ngIf="(lSessionDataLoaded | async) && !isintegrated && !isAnonymousRoute">
+ 
+   <app-topbar (toggleSidebar)="toggleSidebar()"  ></app-topbar>
+   
+ 
+   <nav id="sidebar" [ngClass]="{'sidebar-Collapsed':  isSidebarCollapsed}" class="sidebar sidebar-offcanvas"
+   (mouseover)="isSidebarCollapsed = false" 	(mouseleave)="isSidebarCollapsed = true" 
+   (click)="$event.stopPropagation()" >
+   <app-sidebar (navigate)="onSidebarNavigate()"  [isSidebarCollapsed]="isSidebarCollapsed" ></app-sidebar>
+   </nav>
+ 
+   <div [ngClass]="{'container-fluid page-body-wrapper': !isSidebarCollapsed, 'content-expanded': isSidebarCollapsed}" 
+		id="main" class="full-page-wrapper" (click)="closeSidebar($event)">
+	   
+	   <div id="subMain" class="main-panel"  style="width: 100%;"  >
+			<!-- *ngIf="!loginType" -->
+		   <router-outlet ></router-outlet>
+      <!-- <app-custdashboard *ngIf="loginType"></app-custdashboard> -->
+
+	   </div>
+   </div>
+</div>
+
+
+<!-- Without layout (anonymous access without session) -->
+<ng-container *ngIf="isintegrated || isAnonymousRoute">
+   <router-outlet></router-outlet>
+ </ng-container>

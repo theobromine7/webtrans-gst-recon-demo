@@ -1,0 +1,67 @@
+////--------------------------------only for light mode css------------------------------------///////
+
+
+ion-menu {
+  --width: 250px;
+  --background: #fafafa;
+ 
+
+  ion-content {
+    --background: var(--ion-background-color, #ffffff); /* Applies background based on theme */
+    height: 100%; /* Ensures the content fills the available space */
+  }
+
+  ion-list {
+    height: 100%; /* Makes the list take the full height of the content */
+    --background: transparent; /* Makes sure the list inherits background */
+  }
+}
+.power-outline {
+  font-size: 25px;
+  margin-left: 5px;
+  padding: auto;
+ 
+}
+.user-info {
+  padding: 10px 15px;
+  text-align: left;
+}
+
+.greeting {
+  margin: 0;
+  font-size: 17px;
+  font-weight: bold;
+  //color: #334ec6; /* or your preferred color */
+}
+
+.branch {
+  margin: 0;
+  font-size: 14px;
+  //color: #777; /* Use a lighter color for the branch */
+  display: flex;
+  align-items: center;
+}
+
+.branch ion-icon {
+  margin-right: 5px; /* Add some space between the icon and the branch name */
+  font-size: 16px; /* Adjust the size of the icon if needed */
+}
+
+
+////--------------------------------only for dark mode css------------------------------------///////
+/* Dark mode styles */
+
+// .ion-palette-dark {
+//   ion-menu {
+//     --background: #1c1c1d; /* Menu background for dark mode */
+    
+//     ion-content {
+//       --background: #121212; /* Dark background for ion-content */
+//     }
+
+//     ion-list {
+//       --background: #1c1c1d; /* Dark background for the list */
+//     }
+//   }
+// }
+

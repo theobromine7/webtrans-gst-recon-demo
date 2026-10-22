@@ -1,0 +1,67 @@
+<div *ngIf="lPageDataLoaded | async">
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">{{oReportConfigMetaData.Title}}</div>
+				<div>
+  <label *ngFor="let mode of reportModes" style="margin-right: 8px;">
+    <input
+      type="radio"
+      name="ReportMode"
+      [value]="mode.value"
+      [(ngModel)]="sReportMode"
+      (change)="onChangeReportMode($event)">
+    {{ mode.name }}
+  </label>
+</div>
+				</div>
+
+				<div class="d-flex flex-wrap align-items-end justify-content-end gap-2 main-btn-wrapper">
+
+					<button type="button" class="btn btn-outline-secondary btn-only-icon" title="Export"
+						(click)="onClickRunReport(2)">
+						<i
+							class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i>
+					</button>
+
+				</div>
+			</div>
+
+		</div>
+
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body">
+
+						<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom"
+							style="width: 100%; height: 680px; font-size: 9px; font-family: Verdana, Geneva, Tahoma, sans-serif;"
+							[rowData]="aReportDataResult" [columnDefs]="aColumnDefs" [pagination]="true"
+							[paginationPageSize]="200" [enableRangeSelection]="true" [enableCellTextSelection]="true"
+							[clipboard]="true" [suppressClipboardPaste]="true" [suppressCopyRowsToClipboard]="false"
+							[animateRows]="true" [defaultColDef]="oDefaultColDef">
+						</ag-grid-angular>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+			<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+						<div class="d-flex text-muted">
+							<a href="#" class="ps-4">About</a>
+							<a href="#" class="ps-4">Help</a>
+							<a href="#" class="ps-4">Support</a>
+						</div>
+					</span> -->
+		</div>
+	</footer>
+</div>
+
+<p style='font-size: 11px; padding: 5px; white-space: pre-line; max-height: 100px; overflow-x: hidden; overflow-y: auto; display: none; border: 2px solid grey;'
+	class="output">{{sDebugInfo}}</p>

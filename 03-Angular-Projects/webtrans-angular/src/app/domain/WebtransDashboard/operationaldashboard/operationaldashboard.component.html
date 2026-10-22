@@ -1,0 +1,282 @@
+<div class="content-wrapper pb-0">
+	<div class="row">
+
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+				<div class="card-body ">
+					<div class="form-wrapper mt-4 mb-3">
+
+						<div class="row mb-3">
+							<div class="left-column">
+								<div class="row">
+									<div class="col-12">
+										<!-- <div class="top-summary-cards row g-2">
+
+											<div class="col-md-3 col-sm-6">
+												<div class="summary-card">
+													<div class="card2 summary-soft-card secondary">
+														<div class="card-body1">
+															<h5 class="card-title1">Shipments Booked today</h5>
+															<p class="card-number1">12</p>
+														</div>
+													</div>
+												</div>
+											</div>
+
+											<div class="col-md-3 col-sm-6">
+												<div class="summary-card">
+													<div class="card2 summary-soft-card warning">
+														<div class="card-body1">
+															<h5 class="card-title1">Pending Connected To Hub</h5>
+															<p class="card-number1">28</p>
+														</div>
+													</div>
+												</div>
+											</div>
+
+											<div class="col-md-3 col-sm-6">
+												<div class="summary-card">
+													<div class="card2 summary-soft-card success">
+														<div class="card-body1">
+															<h5 class="card-title1">Pending Last Mile</h5>
+															<p class="card-number1">6</p>
+														</div>
+													</div>
+												</div>
+											</div>
+
+											<div class="col-md-3 col-sm-6">
+												<div class="summary-card">
+													<div class="card2 summary-soft-card info">
+														<div class="card-body1">
+															<h5 class="card-title1">Out For Delivery</h5>
+															<p class="card-number1">19</p>
+														</div>
+													</div>
+												</div>
+											</div>
+
+											<div class="col-md-3 col-sm-6">
+												<div class="summary-card">
+													<div class="card2 summary-soft-card danger">
+														<div class="card-body1">
+															<h5 class="card-title1">Expected Arrival</h5>
+															<p class="card-number1">4</p>
+														</div>
+													</div>
+												</div>
+											</div>
+
+											<div class="col-md-3 col-sm-6">
+												<div class="summary-card">
+													<div class="card2 summary-soft-card primary">
+														<div class="card-body1">
+															<h5 class="card-title1">Delivered Today</h5>
+															<p class="card-number1">52</p>
+														</div>
+													</div>
+												</div>
+											</div>
+
+											<div class="col-md-3 col-sm-6">
+												<div class="summary-card">
+													<div class="card2 summary-soft-card dark">
+														<div class="card-body1">
+															<h5 class="card-title1">Pending POD</h5>
+															<p class="card-number1">3</p>
+														</div>
+													</div>
+												</div>
+											</div>
+
+										</div> -->
+
+										<div class="top-summary-cards row g-2">
+
+											<div class="col-md-3 col-sm-6" *ngFor="let card of summaryCards"
+												(click)="openOperationalGrid(card.title)">
+												<div class="summary-card">
+													<div class="card2 summary-soft-card {{card.color}}">
+														<div class="card-body1">
+															<a class="card-title1">{{card.title}}
+																<i *ngIf="selectedSummaryCard === card.title"
+																	class="fa fa-check-circle text-black ms-2">
+																</i>
+																 <!-- <a class="card-link"
+           (click)="openOperationalGrid(card.title)">
+           View Details
+        </a> -->
+		</a>
+															<p class="card-number1">{{card.number}}</p>
+														</div>
+													</div>
+												</div>
+											</div>
+
+										</div>
+									</div>
+								</div>
+
+								<div class="row dashboard-cards">
+
+
+									<div class="cardb">
+										<h3>Shipments Trend ({{totalShipmentcount}})</h3>
+										<div
+											style="height: 85%; display: flex; flex-direction: column; justify-content: flex-start;">
+											<!-- Bar Chart -->
+											<canvas id="barChart" style="flex: 1; width: 100%; height: 150px;"></canvas>
+										</div>
+									</div>
+									<div class="cardb" (click)="onClickGoToGodownStock()" style="cursor:pointer;">
+										<h3>Godown Stock ({{totalGodownStock}})</h3>
+										<div style="height: 85%; text-align:center; position:relative;">
+											<canvas id="pieChart1" style="max-width:100%;"></canvas>
+										</div>
+									</div>
+									<!-- <div class="cardb">
+										<h3>Godown Stock</h3>
+										<div
+											style="display: flex; justify-content: space-between; height: calc(100% - 40px); position: relative;">
+											<div style="height: 85% ;flex: 1; text-align: center; position: relative;">
+												<canvas id="pieChart1" style="max-width: 100%;"></canvas>
+												<p
+													style="position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); margin: 0;">
+													</p>
+											</div>
+											<div style="height: 85% ;flex: 1; text-align: center; position: relative;">
+												<canvas id="pieChart2" style="max-width: 100%;"></canvas>
+												<p
+													style="position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); margin: 0;">
+													</p>
+											</div>
+										</div>
+
+									</div> -->
+									<div class="cardb">
+										<h3>Branch Target</h3>
+										<p class="main-number"><strong>Month Target:</strong>762,868</p>
+
+										<p class="lytd"><strong>Achieved:</strong> 4,714</p>
+										<p class="vs-lytd"><strong>Remaining:</strong> 16183</p>
+									</div>
+
+									<div class="cardb parked-card">
+										<h3>Parked Vehicles</h3>
+
+										<!-- <div class="vehicle-list">
+
+											<span class="vehicle-chip" *ngFor="let vehicle of parkedVehicles">
+
+												{{vehicle.rto_no}}
+
+											</span>
+
+										</div> -->
+										<div class="vehicle-list">
+											<span class="vehicle-chip" *ngFor="let vehicle of parkedVehicles"
+												(click)="openVehicle(vehicle)">
+												{{vehicle.rto_no}}
+											</span>
+										</div>
+
+									</div>
+
+								</div>
+								<div class="modal fade" id="operationalModal"
+									[ngClass]="{'fullscreen-container': fullscreenTable}">
+									<div class="modal-dialog modal-xl">
+										<div class="modal-content">
+
+											<div class="modal-header">
+												<h5 class="card-title mb-0">Lr Data</h5>
+												<div class="d-flex justify-content-between align-items-center mb-2">
+
+
+													<div class="d-flex gap-1" style="margin-right: 20px;">
+
+														<!-- Export -->
+														<!-- <button type="button" (click)="handleExportTable()"
+															class="btn btn-outline-secondary btn-only-icon" title="Export">
+
+															<i class="mdi mdi-download"></i>
+
+														</button> -->
+
+														<!-- Expand -->
+														<button *ngIf="!fullscreenTable" (click)="showFullscreenTable()"
+															class="btn btn-outline-secondary btn-only-icon" title="Expand View">
+
+															<i class="mdi mdi-arrow-expand-all"></i>
+
+														</button>
+
+														<!-- Minimize -->
+														<button *ngIf="fullscreenTable" (click)="toggleFullscreenTable()"
+															class="btn btn-outline-secondary btn-only-icon" title="Close View">
+
+															<i class="mdi mdi-arrow-collapse-all"></i>
+
+														</button>
+														<button style="margin-top: 10px !important;"
+															class="btn btn-outline-secondary btn-only-icon btn-close"
+															data-bs-dismiss="modal"></button>
+
+													</div>
+
+												</div>
+
+											</div>
+
+											<div class="modal-body">
+
+												<!-- <ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom"
+													style="width:100%;height:400px" [rowData]="rowData" [columnDefs]="columnDefs"
+													[defaultColDef]="defaultColDef" [pagination]="true" [paginationPageSize]="35"
+													[animateRows]="true">
+
+												</ag-grid-angular> -->
+												<app-lrdashboardreport
+													[selectedStatuses]="selectedCardStatuses"></app-lrdashboardreport>
+
+											</div>
+
+										</div>
+									</div>
+								</div>
+								<div class="row">
+									<!-- 🔻 OPERATIONAL ALERTS FOOTER ROW -->
+									<div class="operational-alerts">
+										<div class="alerts-header">
+											<span class="alert-icon">⚠</span>
+											<span class="alert-title">Operational Alerts</span>
+										</div>
+
+										<div class="alerts-container">
+											<div class="alert-card">
+												Vehicle MH12AB1234 delayed at Satara Hub.
+											</div>
+
+											<div class="alert-card">
+												5 shipments pending POD upload.
+											</div>
+
+											<div class="alert-card">
+												Fuel cost exceeded daily limit.
+											</div>
+										</div>
+									</div>
+
+								</div>
+
+							</div>
+
+
+
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

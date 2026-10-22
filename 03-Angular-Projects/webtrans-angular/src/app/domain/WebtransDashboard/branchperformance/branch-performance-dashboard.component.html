@@ -1,0 +1,294 @@
+<main class="tableau-dashboard">
+  <section class="dashboard-frame">
+    <header class="dashboard-title">
+      <div class="title-copy">
+        <h1>Branch Performance Dashboard</h1>
+        <span>Note : Please Remove all Filter Before Using Dashboard to get Exact Result</span>
+      </div>
+
+      <div class="title-actions">
+        <label class="select-result">
+          <span>Select Here to Get Result</span>
+          <select [(ngModel)]="filters.selectedMetric" (ngModelChange)="applyFilters()">
+            <option *ngFor="let metric of metricOptions" [value]="metric.key">{{ metric.label }}</option>
+          </select>
+        </label>
+
+        <div class="download-panel">
+          <span>Download Panel</span>
+          <button type="button" (click)="exportCsv()">Download Excel</button>
+          <button type="button" (click)="printDashboard()">Download PDF</button>
+          <button type="button" (click)="exportCsv()">Download PowerPoint</button>
+        </div>
+      </div>
+    </header>
+
+    <p *ngIf="error" class="error">{{ error }}</p>
+    <div *ngIf="loading" class="loading">Loading Branch Performance Dashboard...</div>
+
+    <ng-container>
+      <aside class="filter-panel">
+        <div class="panel-title red">Filter Panel</div>
+        <div class="filter-actions">
+          <button type="button" class="filter-action refresh" (click)="loadRows()" title="Refresh Data">Refresh</button>
+          <button type="button" class="filter-action clear" (click)="resetFilters()" title="Remove all Filter">Clear</button>
+        </div>
+
+        <label class="filter-box date-filter">
+          <strong>Lr Date</strong>
+          <div class="date-grid">
+            <input type="date" [(ngModel)]="filters.fromDate" />
+            <input type="date" [(ngModel)]="filters.toDate" />
+          </div>
+        </label>
+
+        <div class="filter-box" *ngFor="let option of filterOptionGroups">
+          <div class="filter-label-row">
+            <strong>{{ option.label }}</strong>
+            <button type="button" *ngIf="getFilter(option.key).length" (click)="clearFilter(option.key)">Clear</button>
+          </div>
+          <ng-select
+            class="branch-filter-select"
+            [items]="option.values"
+            [multiple]="true"
+            [searchable]="true"
+            [closeOnSelect]="false"
+            [clearable]="false"
+            [hideSelected]="false"
+            placeholder="All"
+            [ngModel]="getFilter(option.key)"
+            (ngModelChange)="setFilter(option.key, $event)"
+          >
+            <ng-template ng-option-tmp let-item="item" let-item$="item$">
+              <label class="filter-option">
+                <input
+                  type="checkbox"
+                  [ngModel]="item$.selected"
+                  [ngModelOptions]="{ standalone: true }"
+                  tabindex="-1"
+                />
+                <span>{{ item }}</span>
+              </label>
+            </ng-template>
+            <ng-template ng-multi-label-tmp let-items="items">
+              <span class="ng-value-summary">{{ items.length }} selected</span>
+            </ng-template>
+          </ng-select>
+          <small>{{ getFilter(option.key).length ? getFilter(option.key).length + ' selected' : 'All' }}</small>
+        </div>
+      </aside>
+
+      <section class="dashboard-content">
+        <div class="kpi-row">
+          <article class="kpi-tile" *ngFor="let kpi of kpis" [ngClass]="kpi.tone">
+            <h2>{{ kpi.title }}</h2>
+            <strong>{{ formatValue(kpi.value, kpi.format) }}</strong>
+          </article>
+        </div>
+
+        <div *ngIf="loaded && !error && allRows.length === 0" class="empty-state">
+          No records returned for the selected Lr Date range.
+        </div>
+
+        <section class="target-panel">
+          <div class="target-scorecard">
+            <article class="target-hero">
+              <div class="target-hero-head">
+                <span>Achievement</span>
+                <strong [ngClass]="targetStatusClass()">{{ targetStatusLabel() }}</strong>
+              </div>
+              <div class="target-hero-main">
+                <strong>{{ formatPercent(targetSummary.targetAchievementRate) }}</strong>
+                <div class="target-pair">
+                  <span>Current {{ formatValue(targetSummary.currentMonthProgress, 'amount') }}</span>
+                  <span>Target {{ formatValue(targetSummary.targetAmount, 'amount') }}</span>
+                </div>
+              </div>
+              <div class="target-progress">
+                <div [style.width.%]="targetProgressWidth()"></div>
+              </div>
+            </article>
+
+            <div class="target-metrics">
+              <article>
+                <span>Shortfall</span>
+                <strong>{{ formatValue(targetSummary.shortfallToTarget, 'amount') }}</strong>
+              </article>
+              <article>
+                <span>Daily Required</span>
+                <strong>{{ formatValue(targetSummary.remainingTargetRate, 'amount') }}</strong>
+              </article>
+              <article>
+                <span>Previous Month</span>
+                <strong>{{ formatValue(targetSummary.previousMonthProgress, 'amount') }}</strong>
+              </article>
+              <article>
+                <span>Vs Previous Month</span>
+                <strong>{{ formatSignedPercent(targetVsPreviousPercent()) }}</strong>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <div class="chart-grid">
+          <article class="chart-panel">
+            <div class="chart-title-row">
+              <h2>From Controlling Branch With {{ selectedMetric().label }}</h2>
+              <label>
+                <span>Sort</span>
+                <select [(ngModel)]="chartSorts.fromControlingBranch" (ngModelChange)="applyFilters()">
+                  <option *ngFor="let option of chartSortOptions" [value]="option.key">{{ option.label }}</option>
+                </select>
+              </label>
+            </div>
+            <div class="bar-chart chart-scroll">
+              <div
+                class="bar-row"
+                *ngFor="let row of fromControlingBranchRows"
+                [class.selected]="isChartFilterSelected('fromControlingBranch', row.label)"
+                (click)="toggleChartFilter('fromControlingBranch', row.label)"
+              >
+                <span>{{ row.label }}</span>
+                <div class="bar-track">
+                  <div class="bar-fill" [style.width.%]="barWidth(row, fromControlingBranchRows)"></div>
+                  <strong>{{ formatValue(metricValue(row)) }}</strong>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="chart-panel">
+            <div class="chart-title-row">
+              <h2>From Branch With {{ selectedMetric().label }}</h2>
+              <label>
+                <span>Sort</span>
+                <select [(ngModel)]="chartSorts.fromBranch" (ngModelChange)="applyFilters()">
+                  <option *ngFor="let option of chartSortOptions" [value]="option.key">{{ option.label }}</option>
+                </select>
+              </label>
+            </div>
+            <div class="bar-chart compact chart-scroll">
+              <div
+                class="bar-row"
+                *ngFor="let row of fromBranchRows"
+                [class.selected]="isChartFilterSelected('fromBranch', row.label)"
+                (click)="toggleChartFilter('fromBranch', row.label)"
+              >
+                <span>{{ row.label }}</span>
+                <div class="bar-track">
+                  <div class="bar-fill teal" [style.width.%]="barWidth(row, fromBranchRows)"></div>
+                  <strong>{{ formatValue(metricValue(row)) }}</strong>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="chart-panel">
+            <div class="chart-title-row">
+              <h2>To Controlling Branch with {{ selectedMetric().label }}</h2>
+              <label>
+                <span>Sort</span>
+                <select [(ngModel)]="chartSorts.toControlingBranch" (ngModelChange)="applyFilters()">
+                  <option *ngFor="let option of chartSortOptions" [value]="option.key">{{ option.label }}</option>
+                </select>
+              </label>
+            </div>
+            <div class="bar-chart compact chart-scroll">
+              <div
+                class="bar-row"
+                *ngFor="let row of toControlingBranchRows"
+                [class.selected]="isChartFilterSelected('toControlingBranch', row.label)"
+                (click)="toggleChartFilter('toControlingBranch', row.label)"
+              >
+                <span>{{ row.label }}</span>
+                <div class="bar-track">
+                  <div class="bar-fill blue" [style.width.%]="barWidth(row, toControlingBranchRows)"></div>
+                  <strong>{{ formatValue(metricValue(row)) }}</strong>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="chart-panel">
+            <div class="chart-heading-with-control">
+              <h2>To Branch with {{ selectedMetric().label }}</h2>
+              <label>
+                <span>Sort</span>
+                <select [(ngModel)]="chartSorts.toBranch" (ngModelChange)="applyFilters()">
+                  <option *ngFor="let option of chartSortOptions" [value]="option.key">{{ option.label }}</option>
+                </select>
+              </label>
+              <label>
+                <span>For Consigner Consignee toBranch</span>
+                <select [(ngModel)]="filters.toBranchMode" (ngModelChange)="applyFilters()">
+                  <option value="toBranch">To Branch</option>
+                  <option value="consignor">Consignor</option>
+                  <option value="consignee">Consignee</option>
+                </select>
+              </label>
+            </div>
+            <div class="bar-chart chart-scroll">
+              <div
+                class="bar-row"
+                *ngFor="let row of toBranchRows"
+                [class.selected]="isChartFilterSelected(filters.toBranchMode, row.label)"
+                (click)="toggleChartFilter(filters.toBranchMode, row.label)"
+              >
+                <span>{{ row.label }}</span>
+                <div class="bar-track">
+                  <div class="bar-fill violet" [style.width.%]="barWidth(row, toBranchRows)"></div>
+                  <strong>{{ formatValue(metricValue(row)) }}</strong>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="chart-panel">
+            <div class="chart-title-row">
+              <h2>Pay Type by Amount</h2>
+              <label>
+                <span>Sort</span>
+                <select [(ngModel)]="chartSorts.payType" (ngModelChange)="applyFilters()">
+                  <option *ngFor="let option of chartSortOptions" [value]="option.key">{{ option.label }}</option>
+                </select>
+              </label>
+            </div>
+            <div class="pie-wrap chart-scroll">
+              <div class="pie" [style.background]="payTypeGradient()"></div>
+              <div class="pie-legend">
+                <div
+                  *ngFor="let row of payTypeRows"
+                  [class.selected]="isChartFilterSelected('payType', row.label)"
+                  (click)="toggleChartFilter('payType', row.label)"
+                >
+                  <span>{{ row.label }}</span>
+                  <strong>{{ formatValue(metricValue(row)) }}</strong>
+                  <small>{{ formatPercent(payTypeShare(row)) }}</small>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="chart-panel month-panel">
+            <div class="chart-title-row">
+              <h2>Month Wise Trends with {{ selectedMetric().label }}</h2>
+              <label>
+                <span>Sort</span>
+                <select [(ngModel)]="chartSorts.month" (ngModelChange)="applyFilters()">
+                  <option *ngFor="let option of monthSortOptions" [value]="option.key">{{ option.label }}</option>
+                </select>
+              </label>
+            </div>
+            <div class="month-chart chart-scroll">
+              <div class="month-bar" *ngFor="let row of monthRows">
+                <strong>{{ formatValue(metricValue(row)) }}</strong>
+                <div [style.height.%]="barWidth(row, monthRows)"></div>
+                <span>{{ row.label }}</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </ng-container>
+  </section>
+</main>

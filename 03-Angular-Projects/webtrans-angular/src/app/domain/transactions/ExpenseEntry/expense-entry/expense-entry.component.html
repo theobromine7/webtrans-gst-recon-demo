@@ -1,0 +1,217 @@
+<div *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+  <div class="content-wrapper pb-0">
+    <!-- Page Header -->
+    <div class="page-header flex-wrap mb-3" *ngIf="!isModal">
+      <div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+        <div>
+          <div class="page-title white mb-2">Trip Expense</div>
+        </div>
+        <div class="d-flex flex-wrap justify-content-between btn-wrapper">
+          <button type="button" class="btn  btn-outline-primary btn-icon-text" (click)="onClickBackToViewList($event)">
+            View List
+          </button>
+
+          <button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="GoToExpenseEntry('-1')">
+						<i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New</button>
+            
+
+          <button id="btnSaveExpense" type="button" class="btn btn-primary btn-icon-text btn-fw"
+            (click)="SaveEntity($event)">
+            <i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="row">
+      <div class="col-xl-12 stretch-card grid-margin">
+        <div class="card">
+          <div class="card-body pt-0">
+            <p class="msg-panel"><i aria-hidden="true"></i>{{sUxMsg}}</p>
+
+            <!-- <div class="title-with-right-data title-with-right-data-read-only-icon extra-mb mt-0">
+                  <div class="page-title mb-0">Trip Expense Entry</div>
+                </div> -->
+            <!-- Common Document Info Band -->
+            <div class="title-with-right-data title-with-right-data-read-only-icon extra-mb mt-0">
+              <div class="page-title mb-0">Trip Expense Entry</div>
+              <div class="d-flex flex-wrap light-highlight-box-container light-highlight-box-container-small">
+
+
+                <div class="d-flex read-only-image light-highlight-box">
+                  <div class="d-flex read-only-image light-highlight-box">
+                    <img src="assets/images/icons/doc.png" width="22px" alt="TripExpense-No-Icon" />
+                    <strong>TripExpense Number
+                      No:</strong>
+                    <div>
+                      <span class="">{{oDataEntity?.expenseHead?.TripExpenseNumber }}</span>
+                    </div>
+                  </div>
+                  <img src="assets/images/icons/calendar.png" width="22px" alt="Doc Date Icon" />
+                  <div class="read-only-field-title">
+                    <strong>Trip Expense Date:</strong>
+                    <span>&nbsp;{{oDataEntity?.expenseHead?.CreatedDate | date : 'dd/MM/yyyy'}}</span>
+                  </div>
+                </div>
+
+                <div class="d-flex read-only-image light-highlight-box">
+                  <img src="assets/images/icons/status-1.png" width="23px" alt="Status Icon" />
+                  <div class="read-only-field-title">
+                    <strong>Status:</strong>
+                    <span>&nbsp;{{oDataEntity?.expenseHead?.OpsStatus?.Text}}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="custom-divider pt-0 pb-0" style="height: 3px;">&nbsp;</div>
+
+            <!-- Expense Head Info -->
+
+
+            <!-- Expense Details -->
+            <div class="asset-details-section">
+              <div class="row mb-3">
+                <div class="col-xl-13 col-lg-6 col-md-6">
+                  <div class="form-group">
+                    <label #Vehicle for="Vehicle" id="veh" class="combo-dialog-label form-label">Vehicle <span
+                        class="star">*</span></label>
+
+                    <input tabindex='1' data-xcombo='SelectTripExpenseVehicle' class="form-control inputs" id='Vehicle'
+                      name='Vehicle' type='text' [(ngModel)]="oDataEntity.expenseHead.Vehicle.Text"
+                      [disabled]="isModal">
+                  </div>
+                </div>
+
+
+                <div class="col-xl-13 col-lg-6 col-md-6">
+                  <div class="form-group">
+                    <label #LhsHead for="LhsHead" class="combo-dialog-label form-label">Doc No<span
+                        class="star">*</span></label>
+                    <input tabindex='2' class="form-control inputs" data-xcombo="SelectLhsForTripExpense" id="LhsHead" name="LhsHead"
+                      type="text" [(ngModel)]="oDataEntity.expenseHead.LhsHead.Text">
+                  </div>
+                </div>
+                <div class="col-xl-13 col-lg-6 col-md-6">
+                  <div class="form-group">
+                    <label #TripHead for="TripHead" class="combo-dialog-label form-label">Trip <span
+                        class="star">*</span></label>
+                    <input tabindex='3' id="TripHead" data-xcombo="SelectTrip" class="form-control inputs"
+                      [(ngModel)]="oDataEntity.expenseHead.TripHead.Text" [disabled]="isModal" />
+
+                  </div>
+                </div>
+                <div class="col-xl-13 col-lg-6 col-md-6">
+                  <div class="form-group">
+                    <label #ChargeHead for="ChargeHead" class="combo-dialog-label form-label" id="chargehead">Charge
+                      Head<span class="star">*</span></label>
+                    <input tabindex='4' class="form-control inputs" data-xcombo="SelectChargehead" id="ChargeHead"
+                      name="ChargeHead" type="text" [(ngModel)]="oDataEntity.expenseHead.ChargeHead.Text">
+                  </div>
+                </div>
+                <div class="col-xl-13 col-lg-6 col-md-6">
+                  <div class="form-group">
+                    <label for="txtDescription" class="form-label">Description</label>
+                    <input tabindex='5' id="Description" name="Description" class="form-control inputs" type="text"
+                      [(ngModel)]="oDataEntity.expenseHead.Description">
+                  </div>
+                </div>
+
+
+
+              </div>
+
+              <div class="row filter-row mt-3">
+
+                <div class="col-xl-13 col-lg-6 col-md-6">
+                  <div class="form-group">
+                    <label for="txtAmount" class="form-label">Amount <span class="star">*</span></label>
+                    <input tabindex='6' class="form-control inputs rwf-align-number" id='Amount' name='Amount' min='0'
+                      type='number' [(ngModel)]="oDataEntity.expenseHead.Amount">
+
+                  </div>
+                </div>
+                <div class="col-xl-13 col-lg-6 col-md-6">
+                  <div class="form-group">
+                    <label for="ddlPaymentMode" class="form-label">Payment Mode <span class="star">*</span></label>
+                    <select tabindex='7' id="ddlPaymentMode" class="form-select form-control-sm inputs"
+                      (ngModelChange)="onApplistDropchange('PAYMENT_MODE')"
+                      [(ngModel)]="oDataEntity.expenseHead.PaymentMode.Code">
+                      <option *ngFor="let oOption of oAppDataLists.BILL_RECEIPT_TYPES" [value]="oOption.Code">
+                        {{ oOption.Text }}
+                      </option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="col-xl-13 col-lg-6 col-md-6" [hidden]="!isBankPaymentMode()">
+                  <div class="form-group">
+                    <label #BankName for="BankName" class="combo-dialog-label form-label">Bank Name<span
+                        class="star">*</span></label>
+                    <input tabindex='2' class="form-control inputs" data-xcombo="SelectCommonBankName" id="BankName" name="BankName"
+                      type="text" [(ngModel)]="oDataEntity.expenseHead.BankName.Text">
+                  </div>
+                </div>
+                <div class="col-xl-13 col-lg-6 col-md-6" [hidden]="!isBankPaymentMode()">
+                  <div class="form-group">
+                    <label for="txtTransactionId" class="form-label">Transaction Id/Cheque <span class="star">*</span></label>
+                    <input tabindex='8' id="TransactionId" class="form-control inputs" type="text"
+                      [(ngModel)]="oDataEntity.expenseHead.TransactionId">
+                  </div>
+                </div>
+                <div class="col-xl-13 col-lg-6 col-md-6" [hidden]="!isBankPaymentMode()">
+                  <div class="form-group">
+                    <label for="txtTransactionDate" class="form-label">Transaction Date <span class="star">*</span></label>
+                    <input tabindex='9' class="form-control inputs" id="TransactionDate"
+                      [(ngModel)]="oDataEntity.expenseHead.TransactionDate" name="TransactionDate" type="date">
+                  </div>
+                </div>
+                <div class="col-xl-13 col-lg-6 col-md-6">
+                  <div class="form-group">
+                    <label for="txtRemark" class="form-label">Remarks</label>
+                    <input tabindex='10' id="txtRemark" class="form-control inputs" type="text"
+                      [(ngModel)]="oDataEntity.expenseHead.Remark">
+                  </div>
+                </div>
+              </div>
+              <div class="d-flex flex-wrap mt-4 lhs-demand-band">
+
+                <!-- <div class="d-flex read-only-image me-4">
+                  <img src="assets/images/icons/status-1.png" width="22px" alt="Status Icon" /><strong>Approval
+                    Status:</strong>
+                  <div><span class="">{{oDataEntity.expenseHead.ApprovalStatus.Text}}</span></div>
+                </div> -->
+
+              </div>
+            </div>
+            <div class="modal-footer d-flex justify-content-end" *ngIf="isModal">
+              <button type="button" class="btn btn-light" (click)="close.emit()">
+                Cancel
+              </button>
+              <button id="btnSaveExpenseModal" type="button" class="btn btn-primary" (click)="SaveEntity($event)">
+                Save
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div> <!-- End Content -->
+
+    <!-- Footer Buttons -->
+    
+  </div>
+
+  <footer class="footer" *ngIf="!isModal">
+    <div class="d-sm-flex justify-content-center justify-content-sm-between">
+      <span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+          target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+      <!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+                    <div class="d-flex text-muted">
+                      <a href="#" class="ps-4">About</a>
+                      <a href="#" class="ps-4">Help</a>
+                      <a href="#" class="ps-4">Support</a>
+                    </div>
+                 </span> -->
+    </div>
+  </footer>
+</div>

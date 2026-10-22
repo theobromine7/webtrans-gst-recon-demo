@@ -1,0 +1,280 @@
+<div *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div class="d-flex justify-content-between align-items-center">
+					<div class="page-title white mb-0 text-nowrap">Add New Ledger</div>
+					<button *ngIf="isModal" type="button" class="btn btn-sm btn-light" (click)="dialogRef?.close()"
+						style="margin-left: 878px;">
+						✕
+					</button>
+				</div>
+				<div class="page-header flex-wrap mb-3">
+					<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+						<div class="d-flex flex-wrap justify-content-between btn-wrapper" *ngIf="!isModal">
+
+							<button type="button" class="btn  btn-outline-primary btn-icon-text"
+								(click)="onClickBackToLedgersViewList($event)">
+								View List </button>
+
+							<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="GoToLedgersEntry($event,'-1')">
+								<i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New</button>
+
+							<button id="btnsave" type="button" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="SaveLedgersEntity($event)">
+								<i class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body">
+						<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+							<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode_head === 'Error',
+														'warning-message-data': sUxMsgMode_head === 'Warning', 
+													  'info-message-data': sUxMsgMode_head === 'Info'}" data-xtype={{sUxMsgMode_head}}>
+								<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_head === 'Error',
+															'fa-exclamation-circle': sUxMsgMode_head === 'Warning',
+															'fa-info-circle': sUxMsgMode_head === 'Info'}" aria-hidden="true"></i>
+								{{ sUxMsgHead }}
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-4 col-lg-3">
+								<div class="form-group">
+									<label for="txtLedger" id="lblLedger" #txtLedger>Ledger<span class="star">*</span></label>
+									<input class="form-control inputs" id="txtLedger" name="txtLedger" type="text"
+										[(ngModel)]="oLedgersDataEntity.ledgersDataModel.Ledger">
+								</div>
+							</div>
+							<div class="col-md-4 col-lg-3" *ngIf="!isModal">
+								<div class="form-group">
+									<label for="txtShortName" id="lblShortName" #txtShortName>Short Name</label>
+									<input class="form-control inputs" id="txtShortName" name="txtShortName" type="text"
+										[(ngModel)]="oLedgersDataEntity.ledgersDataModel.ShortName">
+								</div>
+							</div>
+							<div class="form-group col-md-3">
+								<label id="lblLedgers2Maingroup" for="Ledgers2Maingroup" #Ledgers2Maingroup
+									class="combo-dialog-label form-label">Under Group<span class="star">*</span>
+								</label>
+								<input class="form-control inputs" id="Ledgers2Maingroup" name="Ledgers2Maingroup" type="text"
+									[(ngModel)]="oLedgersDataEntity.ledgersDataModel.Ledgers2Maingroup.Text"
+									data-xcombo="SelectMainGroupForLedgers">
+							</div>
+
+							<!-- <div class="form-group col-md-3">
+									<label id="lblOpBal" for="OpBal" #OpBal>Open Balance</label>
+
+									<div style="display: flex; gap: 10px; align-items: center;">
+
+										<input class="form-control inputs" id="OpBal" name="OpBal" type="text"
+											[(ngModel)]="oLedgersDataEntity.ledgersDataModel.OpenBalance">
+
+										<select class="form-select inputs"
+											style="width: 80px; padding-left: 5px; padding-right: 5px;"
+											[(ngModel)]="oLedgersDataEntity.ledgersDataModel.LedgersObjType2AppElm">
+											<option value="Cr">Cr.</option>
+											<option value="Dr">Dr.</option>
+										</select>
+
+									</div>
+								</div> -->
+
+							<div class="form-group col-md-3">
+								<label id="lblOpBal" for="OpBal" #OpBal>Open Balance</label>
+								<div style="display: flex; gap: 10px; align-items: center;">
+									<input class="form-control inputs" id="OpBal" name="OpBal" type="text"
+										[(ngModel)]="oLedgersDataEntity.ledgersDataModel.OpenBalance">
+									<select [(ngModel)]="oLedgersDataEntity.ledgersDataModel.LedgersObjType2AppElm.Code"
+										(ngModelChange)="onApplistDropchange($event)" class="form-select inputs" id="OPBalType"
+										name="OPBalType" style="width: 200px; padding-left: 5px; padding-right: 5px;">
+										<option *ngFor="let oOption of oAppDataLists.OPEN_BAL" [value]="oOption.Code">
+											{{ oOption.Text }}
+										</option>
+									</select>
+								</div>
+							</div>
+
+							<div class="col-md-4 col-lg-3" *ngIf="!isModal">
+								<div class="form-group">
+									<label for="txtEfDate" id="lblEfDate" #txtEfDate>Effective Date<span
+											class="star">*</span></label>
+									<input class="form-control inputs" id="txtEfDate" name="txtEfDate" type="datetime-local"
+										[(ngModel)]="oLedgersDataEntity.ledgersDataModel.EffectiveDate">
+								</div>
+							</div>
+
+							<!-- <div class="col-md-4 col-lg-3">
+								<div class="form-group d-flex align-items-center" style="height: 100%;">
+									<input type="checkbox" class="form-check-input" id="txtCostCenter" name="txtCostCenter"
+										style="margin-top: 0.4rem; margin-right: 8px;"
+										[(ngModel)]="oLedgersDataEntity.ledgersDataModel.CostCenterApplicable" />
+
+									<label class="form-check-label" for="txtCostCenter" #txtCostCenter style="margin: 0;"
+										id="lblCostCenter">
+										Cost Center Applicable
+									</label>
+								</div>
+							</div>
+							
+							<div class="form-group col-md-3">
+								<label id='lblCostCat' for='CostCategory' #CostCategory
+									class="combo-dialog-label form-label">Ledgers Cost Category
+									<span class="star">*</span></label>
+								<input id='CostCategory' name='CostCategory' class="form-control inputs" type='text'
+									data-xcombo='SelectCostCategoryforLedgers'
+									[(ngModel)]="oLedgersDataEntity.ledgers2CostCategory[0].CostCategory.Text">
+							</div> -->
+
+							<div class="col-md-4 col-lg-3" *ngIf="!isModal">
+								<div class="form-group">
+									<div class="label-flex-section">
+										<div>
+											<label id='lblCostCat' for='CostCategory' #CostCategory
+												class="combo-dialog-label form-label">Ledgers Cost Category
+											</label>
+										</div>
+
+										<div class="flex-btn-setion form-check form-check-inline m-0 mb-1 gap-1">
+
+											<input type="checkbox" class="form-check-input" id="txtCostCenter" name="txtCostCenter"
+												style="margin-top: 0.4rem; margin-right: 8px;"
+												[(ngModel)]="oLedgersDataEntity.ledgersDataModel.CostCenterApplicable" />
+
+											<label class="form-check-label" for="txtCostCenter" #txtCostCenter style="margin: 0;"
+												id="lblCostCenter">
+												Cost Center Applicable
+											</label>
+
+										</div>
+									</div>
+
+									<input id='CostCategory' name='CostCategory' class="form-control inputs" type='text'
+										data-xcombo='SelectCostCategoryforLedgers'
+										[disabled]="processEnableDisableDataMatrix('CostCategory')"
+										[(ngModel)]="oLedgersDataEntity.ledgers2CostCategory.CostCategory.Text">
+								</div>
+							</div>
+
+							<div class="form-group col-md-3" *ngIf="!isModal">
+								<label for="txtStatus" id="lblStatus" #txtStatus>Status<span class="star">*</span>
+								</label>
+
+								<select [(ngModel)]="oLedgersDataEntity.ledgersDataModel.Status.Code"
+									(ngModelChange)="onApplistDropchange($event)" class="form-select inputs" id="txtStatus"
+									name="txtStatus">
+									<option *ngFor="let oOption of oAppDataLists.OBJECT_STATUS" [value]="oOption.Code">
+										{{ oOption.Text }}
+									</option>
+								</select>
+							</div>
+
+
+							<div class="col-md-4 col-lg-3" *ngIf="!isModal">
+								<div class="form-group d-flex align-items-center" style="height: 100%;">
+									<input type="checkbox" class="form-check-input" id="txtchkBillwiseBal"
+										name="txtchkBillwiseBal" style="margin-top: 0.4rem; margin-right: 8px;"
+										[(ngModel)]="oLedgersDataEntity.ledgersDataModel.BillwiseBalance" />
+
+									<label class="form-check-label" id="lblBillwiseBal" for="txtchkBillwiseBal"
+										#txtchkBillwiseBal style="margin: 0;">
+										Billwise Balance
+									</label>
+								</div>
+							</div>
+
+							<!-- <div class="col-lg-3 col-sm-6 col-12">
+									<label id="lblDepartment" for="Department" #Department class="combo-dialog-label form-label">
+										Allocated Department
+										<span class="star">*</span>
+									</label>
+									<input class="form-control form-control-sm " name="Department" id="Department" type="text"
+										[(ngModel)]="oLedgersDataEntity.ledgersDepartment[0].Department.Text"
+										data-xcombo="SelectDepartmentforLedgers" />
+								</div> -->
+
+						</div>
+
+						<div class="title-with-right-data" *ngIf="!isModal">
+							<div class="d-flex flex-wrap">
+								<label id="lbldepartment" class="me-2 fw-bold"> Allocated Department <span
+										class="star">*</span></label>
+							</div>
+							<div class="d-flex flex-wrap justify-content-end btn-wrapper main-btn-wrapper">
+								<button type="button" class="btn btn-outline-primary btn-icon-text btn-fw" #btnDepartment
+									id='btnDepartment' data-xcombo='SelectDepartmentforLedgers'>
+									<i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Add Department
+								</button>
+							</div>
+						</div>
+
+						<div class="table-responsive mt-3" *ngIf="!isModal">
+							<table class="table primary-table">
+								<thead class="table-dark">
+									<tr>
+										<th>Action</th>
+										<th>Department Name</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr *ngFor="let udepartment of oLedgersDataEntity.ledgersDepartment; let i = index">
+										<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(udepartment)">
+											<td>
+												<a (click)="onRemoveDepartmentDetail(i)" id="{{udepartment.RowId.Code}}"
+													style="display: inline-block; vertical-align: middle;">
+													<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+														aria-hidden="true"></i>
+												</a>
+											</td>
+											<td>{{udepartment.Department.Text}}</td>
+										</ng-container>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						<!-- 4 Static Fields End-->
+
+
+						<div class="d-flex justify-content-end flex-wrap mt-3 btn-wrapper">
+							<ng-container *ngIf="!isModal">
+								<button type="button" class="btn btn-outline-primary btn-fw"
+									(click)="onClickBackToLedgersViewList($event)">Close Page</button>
+
+								<button type="button" class="btn btn-primary btn-fw" (click)="SaveLedgersEntity($event)">
+									Save
+								</button>
+							</ng-container>
+							<ng-container *ngIf="isModal">
+								<button type="button" class="btn btn-outline-secondary btn-fw"
+									(click)="dialogRef?.close()">Close</button>
+
+								<button type="button" class="btn btn-primary btn-fw" (click)="SaveLedgersEntity($event)">
+									Save
+								</button>
+							</ng-container>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<footer class="footer" *ngIf="!isModal">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+			<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+				<div class="d-flex text-muted">
+					<a href="#" class="ps-4">About</a>
+					<a href="#" class="ps-4">Help</a>
+					<a href="#" class="ps-4">Support</a>
+				</div>
+			</span> -->
+		</div>
+	</footer>
+</div>

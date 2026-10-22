@@ -1,0 +1,115 @@
+<div class="cn-wrapper">
+	<!-- DOWNLOAD BUTTON -->
+	<div class="cn-toolbar no-print">
+	  <button class="download-btn" (click)="downloadPDF()">
+		 <i class="fa fa-download"></i> Download PDF
+	  </button>
+	</div>
+	<div class="jobcard-container print-area">
+
+	  <div class="title">PART REQUISITION</div>
+ 
+	  <!-- HEADER TABLE -->
+	  <table>
+			<tr>
+				 <td><b>PR REF #</b></td>
+				 <td>{{oRequisitionHead?.req_no}}</td>
+				 <td><b>PR DATE</b></td>
+				 <td>{{ formatDisplayDateTime(oRequisitionHead?.requisition_date) }}</td>
+			</tr>
+			<tr>
+				 <td><b>JOB CARD</b></td>
+				 <td>{{oRequisitionHead?.JobCardNo}}</td>
+				 <td><b>VEHICLE OWNER</b></td>
+				 <td>{{oRequisitionHead?.Customer_Text}}</td>
+			</tr>
+			<tr>
+				 <td><b>TRUCK #</b></td>
+				 <td>{{oRequisitionHead?.VehicleNo_Text}}</td>
+				 <td><b>TRAILOR #</b></td>
+				 <td>{{oRequisitionHead?.TrailerNo_Text}}</td>
+			</tr>
+			<tr>
+				 <td><b>MAKE</b></td>
+				 <td>{{oRequisitionHead?.VehicleMake_Text}}</td>
+				 <td><b>MODEL</b></td>
+				 <td>{{oRequisitionHead?.VehicleModel_Text}}</td>
+			</tr>
+			<tr>
+				 <td><b>ENTRY DATE & TIME</b></td>
+				 <td>{{ formatDisplayDateTime(oRequisitionHead?.EntryDatetime) }}</td>
+				 <td><b>OUT DATE & TIME</b></td>
+				 <td>{{ formatDisplayDateTime(oRequisitionHead?.OutDatetime) }}</td>
+			</tr>
+			<tr>
+				 <td><b>RUNNING KMS</b></td>
+				 <td>{{oRequisitionHead?.Running_Kms}}</td>
+				 <td><b>NEXT SERVICE DUE</b></td>
+				 <td>{{oRequisitionHead?.NextServiceDue}}</td>
+			</tr>
+			<tr>
+				 <td><b>TECHNICIAN NAME</b></td>
+				 <td>{{oRequisitionHead?.AssignedTo_Text}}</td>
+				 <td></td>
+				 <td></td>
+			</tr>
+	  </table>
+ 
+	 
+	  <!-- PART DETAILS TABLE -->
+	  <table>
+			<thead>
+			<tr>
+				 <th>SL</th>
+				 <th>PART NO</th>
+				 <th>PART NAME</th>
+				 <th>QTY</th>
+				 <th>REMARK</th>
+				 <th>STOCK STATUS</th>
+				 <th>RATE</th>
+				 <th>AMOUNT</th>
+				 <th>BILLABLE</th>
+			</tr>
+			</thead>
+			<tbody>
+			<tr *ngFor="let part of oRequisitionDetail; let i = index">
+				 <td>{{i + 1}}</td>
+				 <td>{{part?.PartNo_Text}}</td>
+				 <td>{{part?.PartName_Text}}</td>
+				 <td>{{part?.Qty}}</td>
+				 <td>{{part?.Remark}}</td>
+				 <td>{{part?.ReqDetailStockStatus_Text}}</td>
+				 <td>{{part?.Rate}}</td>
+				 <td>{{part?.Amount}}</td>
+				 <td>{{part?.IsBillable ? 'Yes' : 'No'}}</td>
+			</tr>
+ 
+			<tr class="total-row">
+				 <td colspan="5"></td>
+				 <td><b>Total</b></td>
+				 <td>{{ getTotalRate() }}</td>
+				 <td>{{ getTotalPartsAmount() }}</td>
+				
+			</tr>
+			</tbody>
+	  </table>
+ 
+	  <div class="footer">
+
+		 <div class="footer-row">
+			<div class="footer-col">
+			  <b>REQ CREATED BY:</b> {{ oRequisitionHead?.CreatedByUser_Text}}
+			</div> 
+			
+			<div class="footer-col">
+			  <b>REQ APPROVED BY:</b>
+			  {{ oRequisitionHead?.ApprovedBy_Text }}
+			</div>
+	  
+		 </div>
+	  
+	  </div>
+		 
+ </div>
+ 
+</div>

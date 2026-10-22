@@ -1,0 +1,726 @@
+<div class="container-fluid page-body-wrapper"
+	*ngIf="nPendingDrsCount >0 && nGbEntityRowId<=0 &&  lPageDataLoaded | async">
+	<h2 class="warning">Previous day {{nPendingDrsCount}} DRS are pending for settlement.
+		{{nPendingSettlementCount}}
+		Please settle all pending DRS and try again!</h2>
+</div>
+
+<div class="container-fluid page-body-wrapper"
+	*ngIf="nPendingSettlementCount >0 && nGbEntityRowId<=0 &&  lPageDataLoaded | async">
+	<h2 class="warning">
+		Previous day {{nPendingSettlementCount}} Settlements are pending for Final & Close.
+		Please do Final & Close and try again!</h2>
+</div>
+<div class="container-fluid page-body-wrapper"
+	*ngIf="nUnparkedLhsCount >0 && nGbEntityRowId<=0 &&  lPageDataLoaded | async">
+	<h2 class="warning">Previous 10 day {{nUnparkedLhsCount}} LHS are pending for Unparked. Please Parked all LHS and try
+		again!</h2>
+</div>
+
+<div
+	*ngIf="((nPendingSettlementCount <=0 && nPendingDrsCount <=0 && nUnparkedLhsCount<=0) || nGbEntityRowId>0) && lPageDataLoaded | async">
+
+
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">Add or Edit Cash Memo</div>
+					<!-- <nav aria-label="breadcrumb">
+								<ol class="breadcrumb">
+									<li class="breadcrumb-item active" aria-current="page"><a>Cash Memo List</a></li>
+									<li class="breadcrumb-item active" aria-current="page">Add or Edit Cash Memo</li>
+								</ol>
+							</nav> -->
+				</div>
+				<div class="d-flex flex-wrap align-items-center gap-3 btn-wrapper">
+
+					<!-- QR Code + Generate Button *NgIf="oCashDataEntity.cashchallenHead.RowId > 0" -->
+
+
+					<!-- Other Buttons -->
+					<button type="button" class="btn  btn-outline-primary btn-icon-text"
+						(click)="onClickBackToCashViewList($event)">View List</button>
+
+					<button *ngIf="oLogisticSessionData.LoginUserAccessClass?.Text?.toUpperCase() === 'ADMIN'" type="button"
+						class="btn btn-outline-secondary btn-fw"
+						[disabled]="!(oCashDataEntity.cashchallenHead.ObjId === 1001 || oCashDataEntity.cashchallenHead.ObjId === 20)"
+						(click)="DeleteCs(1)">Cancel CS</button>
+
+						<button *ngIf="oLogisticSessionData.LoginUserAccessClass?.Text?.toUpperCase() === 'ADMIN'" type="button"
+						class="btn btn-outline-secondary btn-fw"
+						[disabled]="!(oCashDataEntity.cashchallenHead.ObjId === 1001 || oCashDataEntity.cashchallenHead.ObjId === 20)"
+						(click)="DeleteCs(2)">Cancel CS Deleivery</button>
+
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="onClickNewEntry($event,'-1')"> <i class="mdi mdi-plus action-btn-icon-prepend"></i> Add
+						New </button>
+
+
+
+					<button type="button" class="btn btn-outline-secondary btn-fw" (click)="onPrintClick('')">Print</button>
+
+					<div class="d-flex align-items-center gap-2">
+						<!-- QR Code (shown only when isQRVisible = true) -->
+
+
+						<!-- Toggle QR Button -->
+						<button type="button" class="btn btn-outline-secondary btn-fw" (click)="toggleQR()"
+							[disabled]="!(oCashDataEntity.cashchallenHead.RowId > 0 && oCashDataEntity.cashchallenHead.IsApplyPhonepayintergration==1 && (oCashDataEntity.cashchallenHead.ModeOfPayment?.Text?.toLowerCase() === 'upi credit'|| oCashDataEntity.cashchallenHead.ModeOfPayment?.Text?.toLowerCase() === 'upi'))">
+							{{ isQRVisible ? 'Hide QR' : 'Show QR' }}
+						</button>
+
+						<button type="button" class="btn btn-outline-secondary btn-fw" (click)="getPaymentStatus()"
+							[disabled]="!(oCashDataEntity.cashchallenHead.RowId > 0 &&  oCashDataEntity.cashchallenHead.IsApplyPhonepayintergration==1 && (oCashDataEntity.cashchallenHead.ModeOfPayment?.Text?.toLowerCase() === 'upi credit'|| oCashDataEntity.cashchallenHead.ModeOfPayment?.Text?.toLowerCase() === 'upi'))">
+							Check Payment Status
+						</button>
+					</div>
+
+					<button type="button" class="btn btn-outline-secondary btn-fw" (click)="CalculateGST('0')"
+						[disabled]="processCashEnableDisableDataMatrix('CashSave')">Calculate</button>
+
+					<button #Save id="Save" type="button" class="btn btn-success btn-icon-text btn-fw"
+						(click)="CalculateGST('1')"
+						[disabled]="processCashEnableDisableDataMatrix('CashSaveMain') || IsSaveClicked">
+						<i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+					</button>
+
+
+
+				</div>
+
+			</div>
+		</div>
+
+		<!-- first row starts here -->
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body">
+						<p class="msg-panel" data-xtype={{sUxMsgMode}} #stickyMenu [class.sticky]="sticky">
+							<i aria-hidden="true"></i> {{sUxMsg}}
+						</p>
+						<div class="form-wrapper mt-3 mb-3">
+							<form #frmGdmHead id="frmGdmHead" (change)="onFormChangeEvent($event)">
+								<div class="container-fluid">
+									<div class="row light-highlight-box-container">
+										<div class="col-sm-3">
+											<div class="page-title mb-0">Cash Memo Header</div>
+										</div>
+										<div class="col-sm-9">
+											<div class="d-flex flex-wrap light-highlight-box-container"
+												style="float: right; margin-right: -14px;">
+												<div class="d-flex inline-checkbox-div mr10">
+													<input tabindex='14' type="checkbox" class="form-check-input m-auto"
+														id="finalclose" (change)="finalChange($event)" [checked]="ISVarFinal"
+														[disabled]="processCashEnableDisableDataMatrix('finalclose') || shouldDisableFinalClose"
+														style="vertical-align: middle;">
+													<label #Final&Close for='Final&Close'
+														class="combo-dialog-label form-label form-check-label mb-auto"
+														for="finalclose" style="margin-left: 5px;margin-top: 0px;">Final &
+														Close </label>
+												</div>
+												<div class="d-flex inline-checkbox-div mr10">
+
+													<a>
+
+														<input type="checkbox" id="DirectPrint" [(ngModel)]="IsDirectPrint"
+															[ngModelOptions]="{standalone: true}" />
+														<label for="DirectPrint">Direct Print Cash Invoice</label>
+													</a>
+												</div>
+												<!-- <div class="d-flex read-only-image light-highlight-box">
+															<img src="assets/images/icons/doc.png" alt="GDM-No-Icon" />
+															<strong>Payment Status:</strong>
+															<div>
+																<span class="">{{'Pending'}}</span>
+															</div>
+														</div> -->
+												<div class="d-flex read-only-image light-highlight-box">
+													<img [src]="getPaymentStatusIcon(paymentStatus)" alt="Payment Status" width="24"
+														height="24" class="me-2" />
+
+													<strong>Payment Status:&nbsp;</strong>
+													<span>{{ paymentStatus | titlecase }}</span>
+												</div>
+
+												<div class="d-flex read-only-image light-highlight-box">
+													<img src="assets/images/icons/doc.png" alt="GDM-No-Icon" />
+													<strong>Invoice No.:</strong>
+													<div>
+														<span class="">{{oCashDataEntity.cashchallenHead.InvoiceNo}}</span>
+													</div>
+												</div>
+												<div class="d-flex read-only-image light-highlight-box">
+													<img src="assets/images/icons/calendar.png" width="22px"
+														alt="Booking-Date-Icon" />
+													<strong>Booking Date:</strong>
+													<div>
+														<span class="">{{oCashDataEntity.cashchallenHead.EntryDate |
+															date:'dd/MM/yyyy'}}</span>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-sm-9 cashMemoForm">
+											<div class="row">
+												<div class="col-sm-4">
+													<div class="CustName">
+														<label #CustomerName for='CustomerName'
+															class="combo-dialog-label form-label">Customer Name </label>
+														<input tabindex='1' type="checkbox" class="form-check-input"
+															(change)="fieldsChange($event)" id="PartyCheckBox"
+															[disabled]="processCashEnableDisableDataMatrix('PartyCheckBox')">
+														<input tabindex='2' data-xcombo='SelectCommonCustomer'
+															class="form-control inputs" id='CustomerName' name='CustomerName'
+															type='text' [(ngModel)]="oCashDataEntity.cashchallenHead.Customer.Text"
+															[disabled]="processCashEnableDisableDataMatrix('CustomerName')">
+													</div>
+
+													<label #CheqTransNo for='CheqTransNo'
+														class="combo-dialog-label form-label">Cheque/Transaction No </label>
+													<input tabindex='5' class="form-control inputs" id='CheqTransNo'
+														name='CheqTransNo' type='text'
+														[(ngModel)]="oCashDataEntity.cashchallenHead.TransactionID"
+														[disabled]="processCashEnableDisableDataMatrix('ChequeOrTransactionId')">
+													<label #Bank for='Bank' class="combo-dialog-label form-label">Bank </label>
+													<input tabindex='4' data-xcombo='SelectCommonBank' class="form-control inputs"
+														id='Bank' name='Bank' type='text'
+														[(ngModel)]="oCashDataEntity.cashchallenHead.Bank.Text"
+														[disabled]="processCashEnableDisableDataMatrix('Bank')">
+
+
+
+												</div>
+												<div class="col-sm-4">
+													<label #ModeofReceipt for='ModeofReceipt'
+														class="combo-dialog-label form-label">Mode of Receipt * </label>
+													<select tabindex='3' id='ModeofReceipt' name='ModeofReceipt'
+														class="form-select inputs"
+														[(ngModel)]="oCashDataEntity.cashchallenHead.ModeOfPayment.Code"
+														(ngModelChange)="onModeOfReceiptChange($event)"
+														[disabled]="processCashEnableDisableDataMatrix('ModeofReceipt')">
+														<option *ngFor="let oOption of oAppDataLists.BILL_RECEIPT_TYPES"
+															[value]="oOption.Code">
+															{{oOption.Text}}
+														</option>
+													</select>
+
+													<label #CheqTransDate for='CheqTransDate'
+														class="combo-dialog-label form-label">Cheque/Transaction Date </label>
+													<input tabindex='6' class="form-control inputs" id='CheqTransDate'
+														name='CheqTransDate' type='date'
+														[(ngModel)]="oCashDataEntity.cashchallenHead.TransactionDate"
+														[disabled]="processCashEnableDisableDataMatrix('ChequeOrTransactionDate')">
+													<label #Remark for='Remark' class="combo-dialog-label form-label">Remark
+													</label>
+													<input tabindex='7' class="form-control inputs" id='Remark' name='Remark'
+														type='text' [(ngModel)]="oCashDataEntity.cashchallenHead.Remarks">
+
+												</div>
+
+												<!-- QR ALWAYS visible when isQRVisible is true -->
+												<!-- <div class="col-auto" style="margin-top: 40px;" *ngIf="isQRVisible">
+															<img *ngIf="!isInvalidQR" [src]="finalQRImage" width="120" height="120"
+																class="qr-img border rounded shadow-sm" />
+
+															<div *ngIf="isInvalidQR" class="text-danger fw-bold">
+																❌ INVALID QR
+															</div>
+														</div>  below ok-->
+												<!-- <div class="col-sm-4">
+															<div class="row webcam-container"
+																style="margin-top: 8px; align-items: flex-start;">
+													<div class="col-auto" style="margin-top: 40px;" *ngIf="isQRVisible">
+
+																	<img *ngIf="!isInvalidQR"
+																		  [src]="finalQRImage"
+																		  width="120" height="120" class="qr-img border rounded shadow-sm" />
+															
+																		  <div *ngIf="isInvalidQR" class="text-danger fw-bold">
+																		❌ INVALID QR
+																	</div>
+
+																</div>
+
+
+																
+
+
+																<div class="col-auto mb-3" *ngIf="!capturedPhoto">
+																	<div class="d-flex justify-content-between align-items-center mb-2">
+																		<h5 class="mb-0">Live Photo:</h5>
+																		<div class="d-flex gap-2">
+																			<img src="assets/images/icons/video-call.png" width="20px"
+																				alt="video Photo" class="icon-btn"
+																				(click)="startCamera()" />
+																			<img src="assets/images/icons/capture.png" width="20px"
+																				alt="Take Photo" class="icon-btn"
+																				(click)="capturePhoto()" />
+																			<img src="assets/images/icons/bin.png" width="20px"
+																				alt="Delete Photo" class="icon-btn"
+																				(click)="deletePhoto()" />
+																		</div>
+																	</div>
+
+																	<video #video width="180" height="140" autoplay muted playsinline
+																		class="border"></video>
+																	<canvas #canvas width="180" height="140" class="border"
+																		style="display:none;"></canvas>
+
+																</div>
+
+																<div class="col-auto mb-3" *ngIf="capturedPhoto">
+																	<div class="d-flex justify-content-between align-items-center mb-2">
+																		<h5 class="mb-0">Captured Photo:</h5>
+																		<div class="d-flex gap-2">
+																			<img src="assets/images/icons/video-call.png" width="25px"
+																				alt="video Photo" class="icon-btn" (click)="startCamera()"
+																				title="Start Camera" />
+																			<img src="assets/images/icons/capture.png" width="25px"
+																				alt="Retake Photo" class="icon-btn"
+																				(click)="capturePhoto()" />
+																			<img src="assets/images/icons/bin.png" width="25px"
+																				alt="Delete Photo" class="icon-btn"
+																				(click)="deletePhoto()" />
+																		</div>
+																	</div>
+
+																	<img [src]="capturedPhoto" class="img-fluid border" width="320"
+																		height="240" />
+																</div>
+
+															
+															</div>
+														</div> -->
+												<div class="col-sm-4">
+													<div class="webcam-container" style="margin-top: 8px;">
+
+														<!-- QR -->
+														<div class="col-auto" style="margin-top: 40px;" *ngIf="isQRVisible">
+															<img *ngIf="!isInvalidQR" [src]="finalQRImage" width="120" height="120"
+																class="qr-img border rounded shadow-sm" />
+
+															<div *ngIf="isInvalidQR" class="text-danger fw-bold">
+																❌ INVALID QR
+															</div>
+														</div>
+
+														<!-- Camera -->
+														<div class="col-auto mb-3">
+															<div class="d-flex justify-content-between align-items-center mb-2">
+																<h5 class="mb-0">Live Photo:</h5>
+
+																<!-- <div class="d-flex gap-2">
+																	<img src="assets/images/icons/video-call.png" width="20"
+																		(click)="startCamera()" />
+																	<img src="assets/images/icons/capture.png" width="20"
+																		(click)="capturePhoto()" />
+																	<img src="assets/images/icons/bin.png" width="20"
+																		(click)="deletePhoto()" />
+																</div> -->
+																<div class="d-flex gap-2">
+																	<button src="assets/images/icons/video-call.png" width="20"
+																		(click)="startCamera()" ></button>
+																	<button src="assets/images/icons/capture.png" width="20"
+																		(click)="capturePhoto()" ></button>
+																	<button src="assets/images/icons/bin.png" width="20"
+																		(click)="deletePhoto()" ></button>
+																</div>
+															</div>
+
+															<video *ngIf="!capturedPhoto" #video width="180" height="140" autoplay
+																muted playsinline class="border"></video>
+															<canvas #canvas style="display:none;"></canvas>
+															<img *ngIf="capturedPhoto" [src]="capturedPhoto" width="180" height="140"
+																class="border rounded" />
+
+														</div>
+
+													</div>
+												</div>
+
+											</div>
+
+											<div class="row">
+												<div class="page-title mb-0" style="margin-top: 20px;">LR Details</div>
+
+												<div class="col-sm-3" [hidden]="!ISEDIT">
+													<label #LrNod for='LrNod' class="combo-dialog-label form-label">LR ID
+													</label>
+													<input disabled tabindex='8' class="form-control inputs" id='LrNod' name='LrNod'
+														type='text' [(ngModel)]="oLRD">
+												</div>
+												<div class="col-sm-3" [hidden]="ISEDIT">
+													<label #LRNo for='LRNo' class="combo-dialog-label form-label">LR ID
+													</label>
+													<input tabindex='8' data-xcombo='SelectGcListAvailableforCashInvoice'
+														class="form-control inputs" id='LRNo' name='LRNo' type='text'
+														[disabled]="processCashEnableDisableDataMatrix('CashSave')">
+												</div>
+												<div class="col-sm-3">
+													<label #Receiver for='Receiver' class="combo-dialog-label form-label">Receiver
+													</label>
+													<input tabindex='9' class="form-control inputs" id='Receiver' name='Receiver'
+														type='text' [(ngModel)]="oReceiver">
+												</div>
+
+												<div class="col-sm-2" *ngFor="let item of oCashDataEntity.chargesDetails">
+													<label for="DY{{item.RowId}}"
+														class="combo-dialog-label form-label">{{item.title}} </label>
+													<input tabindex='10' class="form-control inputs" id="DY{{item.RowId}}"
+														name="DY{{item.RowId}}" (blur)="defaultFilters($event,item)"
+														(keypress)="decimalFilter($event)" [min]="0" type='text'
+														[(ngModel)]="item.chrg_value">
+												</div>
+
+												<div class="col-sm-2">
+													<label #TDSAmt for='TDSAmt' class="combo-dialog-label form-label">TDS
+														Amount </label>
+													<input tabindex='11' class="form-control inputs" id='TDSAmt' name='TDSAmt'
+														type='text' (blur)="defaultFilter($event,'TDS')"
+														(keypress)="decimalFilter($event)" [min]="0" [(ngModel)]="oTDS">
+												</div>
+												<div class="col-sm-2">
+													<label #Deductions for='Deductions'
+														class="combo-dialog-label form-label">Deduction </label>
+													<input tabindex='12' class="form-control inputs" id='Deductions'
+														name='Deductions' type='text' (blur)="defaultFilter($event,'DED')"
+														(keypress)="decimalFilter($event)" [min]="0" [(ngModel)]="oDeduction"
+														[disabled]="!this.isApproveAccessdeduction">
+												</div>
+												<div class="col-sm-2" [hidden]="ISEDIT">
+													<button tabindex='16' type="button"
+														class="btn btn-outline-primary btn-icon-text btn-fw mt-4"
+														(click)="addLrtoGrid($event)"><i
+															class="mdi mdi-plus outlineaction-btn-icon-prepend"></i>
+														Add LR <span class="short-key blu">[Ctrl+A]</span>
+													</button>
+
+												</div>
+
+
+												<div class="col-sm-2" [hidden]="!ISEDIT">
+													<button tabindex='16' type="button"
+														class="btn btn-outline-primary btn-icon-text btn-fw mt-4"
+														(click)="onClickEditClickGcNo()"><i
+															class="mdi mdi-plus outlineaction-btn-icon-prepend"></i>
+														Update</button>
+												</div>
+												<div class="col-sm-2" [hidden]="!ISEDIT">
+													<button tabindex='16' type="button"
+														class="btn btn-outline-primary btn-icon-text btn-fw mt-4"
+														(click)="onClickEditCancelGcNo()"><i
+															class="mdi mdi-plus outlineaction-btn-icon-prepend"></i>
+														Cancel</button>
+												</div>
+
+
+											</div>
+										</div>
+
+										<div class="col-lg-3 vertical-divider-ui verticle-divider-form-left summrydetails">
+											<div class="title-with-right-data extra-mb mt-0">
+												<div class="page-title mb-0" style="font-size: 18px;">Charge Summary </div>
+											</div>
+											<div class="mt-1 row right-expense-container">
+												<div class="right-expense-section">
+													<div>
+														Taxable Amount
+													</div>
+
+													<div>
+														<input class="form-control inputs" id='TaxableAmount' name='TaxableAmount'
+															type='text' [(ngModel)]="oCashDataEntity.cashchallenHead.TotalAmount"
+															disabled>
+													</div>
+												</div>
+												<div class="right-expense-section">
+													<div>
+														CGST
+													</div>
+
+													<div>
+														<input class="form-control inputs" id='CGST' name='CGST' type='text'
+															[(ngModel)]="oCashDataEntity.cashchallenHead.CGST" disabled>
+													</div>
+												</div>
+												<div class="right-expense-section">
+													<div>
+														SGST
+													</div>
+
+													<div>
+														<input class="form-control inputs" id='SGST' name='SGST' type='text'
+															[(ngModel)]="oCashDataEntity.cashchallenHead.SGST" disabled>
+													</div>
+												</div>
+												<div class="right-expense-section">
+													<div>
+														IGST
+													</div>
+
+													<div>
+														<input class="form-control inputs" id='IGST' name='IGST' type='text'
+															[(ngModel)]="oCashDataEntity.cashchallenHead.IGST" disabled>
+													</div>
+												</div>
+												<div class="right-expense-section">
+													<div>
+														UGST
+													</div>
+
+													<div>
+														<input class="form-control inputs" id='UGST' name='UGST' type='text'
+															[(ngModel)]="oCashDataEntity.cashchallenHead.UGST" disabled>
+													</div>
+												</div>
+												<div class="right-expense-section">
+													<div>
+														TDS
+													</div>
+
+													<div>
+														<input class="form-control inputs" id='TDS' name='TDS' type='text'
+															[(ngModel)]="oCashDataEntity.cashchallenHead.TDS" disabled>
+													</div>
+												</div>
+												<div class="right-expense-section">
+													<div>
+														Deduction
+													</div>
+
+													<div>
+														<input class="form-control inputs" id='Deduction' name='Deduction' type='text'
+															[(ngModel)]="oCashDataEntity.cashchallenHead.Deduction" disabled>
+													</div>
+												</div>
+
+											</div>
+											<div class="row right-expense-footer pt-1 pb-1">
+												<div class="right-expense-section">
+													<div>
+														Total Received Amount
+													</div>
+
+													<div>
+														<input class="form-control inputs" id='TotalRecvdAmt' name='TotalRecvdAmt'
+															type='text'
+															[(ngModel)]="oCashDataEntity.cashchallenHead.Total_Received_Amount"
+															disabled>
+													</div>
+												</div>
+
+											</div>
+										</div>
+
+
+									</div>
+								</div>
+							</form>
+						</div>
+
+						<div class="custom-divider"></div>
+
+						<div class="title-with-right-data-dev">
+							<div class="page-title">
+								<!-- GC Details   -->
+
+							</div>
+							<div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+
+
+
+								<button tabindex='16' type="button" class="btn btn-outline-primary btn-icon-text btn-fw mt-4"
+									#btnSelectGcListAvailableForCash id='btnSelectGcListAvailableForCash'
+									data-xcombo='SelectGcListforCashInvoiceModal' [hidden]="ISEDIT"
+									[disabled]="processCashEnableDisableDataMatrix('CashSave')"><i
+										class="mdi mdi-plus outlineaction-btn-icon-prepend"
+										></i>
+									Select LR
+								</button>
+								<!-- <button type="button" class="btn btn-outline-primary btn-icon-text btn-fw" #btnSelectGcListAvailableForGdm id='btnSelectGcListAvailableForGdm' data-xcombo='SelectGcListAvailableForGdm'  -->
+								<!-- [disabled]="processCashEnableDisableDataMatrix('btnSelectGcListAvailableForGdm')"><i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Add New LR</button> -->
+							</div>
+						</div>
+						<div class="table-responsive mt-4">
+							<table class="table primary-table LREntries">
+								<thead class="table-dark">
+									<tr>
+										<th></th>
+										<th>Edit</th>
+										<th>LR No</th>
+										<th>Date</th>
+										<th>Consignor</th>
+										<th>Consignee</th>
+										<th>Pay Type</th>
+										<th>Booking Amount</th>
+										<th>Additional Charges</th>
+										<th>CS Amount</th>
+										<th>Received Amount</th>
+										<th>TDS Amount</th>
+										<th>Deduction</th>
+										<th>Receiver</th>
+										<th>Phone No</th>
+									</tr>
+								</thead>
+
+								<tbody>
+									<tr *ngFor="let oCashinvDetail of oCashDataEntity.cashchallendetails">
+										<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oCashinvDetail)">
+											<td>
+												<ng-container>
+													<a><i (click)="onClickRemovedGcNo($event)"
+															[hidden]="processCashEnableDisableDataMatrix('CashSave')"
+															id="{{oCashinvDetail.LrID}}-{{oCashinvDetail.RowId}}"
+															class="mdi mdi-close-circle text-danger action-icon-table"
+															aria-hidden="true"></i></a>
+												</ng-container>
+											</td>
+											<td>
+												<ng-container>
+													<!-- <a><i (click)="onClickEditGcNo(oCashinvDetail)"
+																	[hidden]="processCashEnableDisableDataMatrix('CashSave')"
+																	id="{{oCashinvDetail.LrID}}-{{oCashinvDetail.RowId}}"
+																	[ngClass]="{'disabled-link':processCashEnableDisableDataMatrix('{{oCashinvDetail.LrID}}-{{oCashinvDetail.RowId}}')}"
+																	class="mdi mdi-pencil-box text-danger action-icon-table"
+																	aria-hidden="true"></i></a> -->
+													<a>
+														<i (click)="onClickEditGcNo(oCashinvDetail)" [hidden]=" !isApproveAccessdeduction &&  !(
+																		(oCashDataEntity.cashchallenHead.ObjId == 1001 || 
+																		 oCashDataEntity.cashchallenHead.ObjId == 20 ||  
+																		  oLogisticSessionData.LoginUserAccessClass?.Text?.toUpperCase() === 'ADMIN'
+																		
+																	) 
+																		&& !processCashEnableDisableDataMatrix('CashSave')   
+																	)" id="{{oCashinvDetail.LrID}}-{{oCashinvDetail.RowId}}" [ngClass]="{
+																			 'disabled-link': oCashDataEntity.cashchallenHead.FRowId != -1 || 
+																									processCashEnableDisableDataMatrix(oCashinvDetail.LrID + '-' + oCashinvDetail.RowId)
+																		  }" class="mdi mdi-pencil-box text-danger action-icon-table" aria-hidden="true"></i>
+													</a>
+
+												</ng-container>
+											</td>
+											<td>{{oCashinvDetail.LrText}}</td>
+											<td>{{oCashinvDetail.LrDate | date:'dd-MM-yyyy'}}</td>
+											<td>{{oCashinvDetail.LrConsignor}}</td>
+											<td>{{oCashinvDetail.LrConsignee}}</td>
+											<td>{{oCashinvDetail.LrPaymentType.Text}}</td>
+											<td>{{oCashinvDetail.BookingAmount}}</td>
+											<td>{{oCashinvDetail.AdditionalCharges}}</td>
+											<td>{{oCashinvDetail.CSAmount}}</td>
+											<td>{{oCashinvDetail.RecievedAmount}}</td>
+											<td>{{oCashinvDetail.TDS}}</td>
+											<td>{{oCashinvDetail.Deduction}}</td>
+											<!-- <td>{{oCashinvDetail.Receiver}}</td> -->
+											<td>
+												<input type="text" class="form-control" style="min-width: 200px;"
+													[(ngModel)]="oCashinvDetail.Receiver"
+													[disabled]="processCashEnableDisableDataMatrix('CashSave')"
+													(keypress)="allowOnlyAlphabets($event)" />
+											</td>
+											<td>
+												<input type="text" class="form-control" style="min-width: 200px;"
+													[(ngModel)]="oCashinvDetail.PhoneNo"
+													[disabled]="processCashEnableDisableDataMatrix('CashSave')" maxlength="10"
+													(keypress)="allowOnlyNumbers($event)" />
+											</td>
+
+
+										</ng-container>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+
+						<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+							<button type="button" class="btn  btn-outline-primary btn-icon-text"
+								(click)="onClickBackToCashViewList($event)">Close Page</button>
+							<button type="button" class="btn btn-outline-secondary btn-fw" data-bs-toggle="modal"
+								data-bs-target="#CancelReason" hidden>Cancel</button>
+
+							<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="onClickNewEntry($event,'-1')"> <i class="mdi mdi-plus action-btn-icon-prepend"></i> Add
+								New </button>
+
+							<button type="button" class="btn btn-outline-secondary btn-fw"
+								(click)="onPrintClick('')">Print</button>
+							<button type="button" class="btn btn-outline-secondary btn-fw" (click)="CalculateGST('0')"
+								[disabled]="processCashEnableDisableDataMatrix('CashSave')">Calculate</button>
+							<button #SaveA id="SaveA" type="button" class="btn btn-success btn-icon-text btn-fw"
+								(click)="CalculateGST('1')" [disabled]="processCashEnableDisableDataMatrix('CashSaveMain')"><i
+									class="mdi mdi-content-save action-btn-icon-prepend"></i> Save </button>
+
+						</div>
+
+						<div class="modal" id="CancelReason">
+							<div class="modal-dialog modal-dialog-centered">
+								<div class="modal-content">
+									<!-- Modal Header -->
+									<div class="modal-header d-block">
+										<div>
+											<div>
+												<h4 class="modal-title">Confiramtion Title</h4>
+											</div>
+											<div class="modal-text-light mt-2">Are you sure you want to save this Cash Memo?
+											</div>
+										</div>
+										<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+									</div>
+									<div class="modal-body">
+										<div class="form-group mb-0">
+											<div class="label-flex-section">
+												<div>
+													<label>Remarks <span class="star">*</span></label>
+												</div>
+											</div>
+											<textarea class="form-control custom-remark-area big-area" rows="3" maxlength="50"
+												[(ngModel)]="oCancelNote"></textarea>
+										</div>
+									</div>
+
+									<div class="modal-footer border-0 mb-0 pb-0">
+										<div class="d-flex justify-content-end flex-wrap btn-wrapper">
+											<button type="button" class="btn btn-outline-secondary btn-fw"
+												data-bs-dismiss="modal">Close</button>
+
+											<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+												data-bs-dismiss="modal" (click)="CancelCashInvoice($event)"><i
+													class="mdi mdi-close action-btn-icon-prepend"></i> Cancel Cash Memo
+											</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- content-wrapper ends -->
+	<!-- partial:partials/_footer.html -->
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+			<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+						<div class="d-flex text-muted">
+							<a href="#" class="ps-4">About</a>
+							<a href="#" class="ps-4">Help</a>
+							<a href="#" class="ps-4">Support</a>
+						</div>
+					</span> -->
+		</div>
+	</footer>
+	<!-- End partial footer -->
+
+	<!-- main-panel ends -->
+
+	<!-- page-body-wrapper ends -->
+</div>
+<p style='white-space: pre-line; max-height: 100px; overflow-x: hidden; overflow-y: auto; display: none;'
+	class="output">{{sDebugInfo}}</p>
+<!-- container-scroller -->

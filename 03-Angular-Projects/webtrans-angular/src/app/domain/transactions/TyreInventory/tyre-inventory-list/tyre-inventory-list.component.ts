@@ -1,0 +1,205 @@
+import { Component, OnInit, Renderer2, AfterViewInit, ElementRef, ViewChild, ViewChildren, QueryList } from '@angular/core';
+import { Router } from '@angular/router';
+import { ActivatedRoute, ParamMap } from '@angular/router';
+import { RestApiService } from 'src/app/framework/core/restapi.service';
+import { RafaiOrmWrapper } from 'src/app/framework/core/rafaiormwrapper-service';
+import { ComboDialogService } from 'src/app/framework/dialogs/combo-dialog.service';
+import { ManageClientData } from 'src/app/framework/core/manageclientdata.service';
+import { LocalStorageService } from 'src/app/framework/core/localstorage.service';
+import { ObjectReference, LogisticSessionData, AppDropdownListElement } from 'src/app/framework/core/core-models';
+import { UtilityService } from 'src/app/framework/core/utility.service';
+import { ColDef, GridReadyEvent } from 'ag-grid-community';
+import { AgGridAngular } from 'ag-grid-angular';
+import { RafaiMimetypeHandlar } from 'src/app/framework/core/rafaiMimeTypeHandlar-service';
+
+let sGbComponentId = 'LGT_TOOLS';
+let oGbThis: any = null;
+
+@Component({
+  selector: 'app-tyre-inventory-list',
+  templateUrl: './tyre-inventory-list.component.html',
+  styleUrls: ['./tyre-inventory-list.component.css']
+})
+
+export class TyreInventoryListComponent implements OnInit {
+ 
+  @ViewChild('agGrid') agGrid!: AgGridAngular;
+  constructor(
+    private oActivatedRoute: ActivatedRoute,
+    private oRouter: Router,
+    public oRestApiService: RestApiService,
+    public oRafaiOrmWrapper: RafaiOrmWrapper,
+    private oComboDialogService: ComboDialogService,
+    private oRenderer: Renderer2,
+    private oManageClientData: ManageClientData,
+    private oLocalStorageService: LocalStorageService,
+    public oRafaiMimetypeHandlar: RafaiMimetypeHandlar
+
+  ) { }
+
+  Fromdate: any = '';
+  Todate: any = '';
+  sGbLegacySessionId: string = '';
+  lPageDataLoaded: Promise<boolean>;
+  sDebugInfo: string = '';
+  sGbEntityRowId: string = '-1';
+  sUmbrellaSearchText: string = '';
+  lIsProcessEnterKey: boolean = true;
+  nNoOfEntriesLoaded: number = 0;
+  oTyreList: any[] = [];
+  oAppVariables: any = {};
+  oAppDataLists: any = {};
+  recSearchText: string = '';
+  selectedTab: 'Open' | 'Closed' = 'Open'; // Default to "Open"
+  //agGrid
+  columnDefs: ColDef[] = [];
+  rowData: any[] = [];
+  defaultColDef: ColDef = {
+    floatingFilter: true,
+    resizable: true,
+    sortable: true,
+    filter: true,
+    minWidth: 300,
+  };
+
+  ngOnInit(): void {
+     oGbThis = this;
+
+     
+    const today = new Date();
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(today.getDate() - 7);
+
+    // Format as 'yyyy-MM-dd'
+    const formatDate = (date: Date): string => {
+      const year = date.getFullYear();
+      const month = (date.getMonth() + 1).toString().padStart(2, '0'); // months are 0-indexed
+      const day = date.getDate().toString().padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    };
+
+    oGbThis.Todate = formatDate(today);
+    oGbThis.Fromdate = formatDate(sevenDaysAgo);
+
+    oGbThis.oActivatedRoute.queryParams.subscribe(params => {
+      oGbThis.sGbLegacySessionId = params['LegacySessionId'];
+    });
+ 
+     oGbThis.getTyreListData();
+   }
+   
+   onTabChange(tab: string): void {
+    oGbThis.selectedTab = tab;
+    oGbThis.rowData= [];
+    oGbThis.getTyreListData();
+  }
+
+
+onClickGoToTyreEntry(sEntityRowId: any) {
+  let sRoutePath: string = "tyreInventoryentry";
+
+  oGbThis.oRouter.navigate([sRoutePath], { queryParams:
+    { LegacySessionId: oGbThis.sGbLegacySessionId, EntityRowId: sEntityRowId },
+    queryParamsHandling :null}
+  );
+}
+   onSearchInputChange() {
+   oGbThis.getTyreListData();
+
+  }
+  onSearchEntries(oEvent: any) {
+    oGbThis.lIsProcessEnterKey = false;
+    oGbThis.getTyreListData(false);
+  }
+  onSearchClick(): void {
+    console.log("Search button clicked. Filtering data...");
+    oGbThis.getTyreListData();
+  }
+
+getTyreListData(): void {
+ 
+  let sContext = 'executesp',  
+       oInputParms: any = {
+        FromDate: oGbThis.Fromdate,
+        ToDate: oGbThis.Todate,
+        "sUmbrellaSearchText": `%${oGbThis.recSearchText}%`,
+        "TabChoice": oGbThis.selectedTab,
+        
+       },
+       oDataInPackets: any = {
+         "ProcedureName": "lgt_sp_getViewListForTyreInventory",
+         "Parms": JSON.stringify(oInputParms),
+         "SendSessionData": "true"
+       };
+     console.log("oDataInPackets", oDataInPackets)
+     oGbThis.oRestApiService.getPostApiResponse(sGbComponentId, sContext, oDataInPackets, true, function (oApiResponse: any) {
+       const result = oApiResponse.oDataOutPackets.Result1 || [];
+       oGbThis.rowData = result;
+       console.log("result", result)
+       if (!result.length) return;
+       const excludeFields = ['row_id'];
+       const dynamicCols: ColDef[] = Object.keys(result[0])
+         .filter(key => !excludeFields.includes(key)).map((key) => {
+ 
+           const isDate = oGbThis.isDateColumn(key);
+           return {
+             headerName: oGbThis.formatHeaderName(key),
+             field: key,
+ 
+             valueFormatter: isDate
+               ? (params) => oGbThis.oRafaiOrmWrapper.formatDisplayDate(params.value)
+               : undefined,
+           };
+         });
+       oGbThis.columnDefs = [
+         {
+           headerName: 'Action',
+           field: 'edit',
+           width: 20,
+           minWidth: 20,
+           pinned: 'left',
+           cellRenderer: () => `
+                             <span style="cursor: pointer;">
+                               <i class="mdi mdi-pencil text-primary" title="View / Edit"></i>
+                             </span>`,
+           onCellClicked: (params) => oGbThis.onClickGoToTyreEntry(params.data?.row_id),
+           sortable: false,
+           filter: false,
+         },
+         ...dynamicCols,
+       ];
+ 
+       // Auto-size columns
+       setTimeout(() => {
+         const allCols = oGbThis.agGrid.columnApi.getAllColumns()?.map(col => col.getColId()) || [];
+         oGbThis.agGrid.columnApi.autoSizeColumns(allCols, false);
+       }, 200);
+ 
+       oGbThis.lPageDataLoaded = Promise.resolve(true);
+     });
+ 
+ 
+ 
+   }
+ formatHeaderName(key: string): string {
+     return key.replace(/([a-z])([A-Z])/g, '$1 $2');
+   }
+ 
+ isDateColumn(header: string): boolean {
+     return oGbThis.oRafaiOrmWrapper.isDateColumn(header);
+   }
+ formatDisplayDate(dDate: any): string {
+     return oGbThis.oRafaiOrmWrapper.formatDisplayDate(dDate)
+   }
+ handleExportTyreList(): void {
+     oGbThis.oRafaiMimetypeHandlar.exportToCSV(oGbThis.rowData, 'TyreList');
+   }
+ addDebugInfo(sDebugText: string) {      
+     oGbThis.sDebugInfo = oGbThis.sDebugInfo + "\n" + sDebugText;
+   }
+ 
+ }
+ 
+ 
+ 
+ 

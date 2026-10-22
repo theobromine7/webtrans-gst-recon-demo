@@ -1,0 +1,330 @@
+
+.title-with-right-data.extra-mb {
+	margin-bottom: 0px;
+}
+
+.pamtSummry table {
+	width: 30%;
+}
+.pamtSummry {
+	width: 40%;
+}
+.PartyName[hidden]  {
+	display: block !important;
+}
+
+
+.creditInvoiceForm .combo-dialog-label.form-label {
+	margin: 10px 0px 5px 0px ;
+}
+
+.flex-container > .pamtSummry, .flex-container > div {
+	max-height: inherit !important;
+	width: 30% !important;
+}
+
+.PartyName {
+	position: relative;
+}
+
+.PartyName .form-check-input {
+	position: absolute;
+	top: 10px;
+	left: 20%;
+}
+
+#TaxableAmount, #CGST, #SGST, #IGST, #UGST, #TDS,#RoundUp, #Deduction, #TotalRecvdAmt {
+  height: 33px !important;
+  min-height: 33px !important;
+  max-height: 33px !important;
+  float: right;
+  background-color: #fff;
+
+}
+.LREntries tbody tr td {
+	padding: 0.4rem 1.3rem 0.4rem 1.3rem !important;
+}
+
+.LREntries tbody tr td:first-child {
+	text-align: center;
+}
+
+
+.sticky{
+	position: fixed;
+	top: 0;
+	overflow: hidden;
+	z-index: 10;
+	width: 90%;
+ }
+
+ .summrydetails .page-title {
+	font-weight: 500;
+}
+
+.title-with-right-data.extra-mb {
+	margin-bottom: 15px;
+}
+
+.dvFinalClose {
+	display: inline;
+	float: left;
+}
+
+.dvFinalClose #finalclose {
+	vertical-align: middle;
+}
+
+.CrdInvCancel, .CrdInvEdit, .CrdInvAddLr, .CrdInvAddNew {
+	width: auto;
+	padding-top: 0.6rem;
+	margin-left: 1rem;
+}
+.col-sm-13 {
+	flex: 0 0 auto;
+	width: 12.5%;
+}
+
+
+.form-check {
+  margin-bottom: 8px;
+}
+/* .form-check-label {
+  white-space: nowrap;
+}
+
+.form-check {
+  display: flex;
+  align-items: center;
+} */
+ /* .form-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;              
+  padding-left: 0 !important;  
+}
+
+.form-check-input {
+  position: static !important;  
+  margin: 0;                 
+}
+
+.form-check-label {
+  margin: 0;
+  white-space: nowrap;        
+} */
+.custom-charge-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.custom-charge-checkbox label {
+  white-space: nowrap;   /* 🔥 prevents vertical breaking */
+}
+
+.custom-checkbox {
+  margin: 0;
+}
+/* 
+.charges-popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+.popup-content {
+  background: #fff;
+  padding: 20px;
+  border-radius: 8px;
+  width: 400px;
+} */
+ /* BACKDROP */
+.charges-popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+/* POPUP CARD */
+.popup-content {
+  background: #ffffff;
+  width: 450px;
+  max-height: 80vh;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  animation: popupFade 0.25s ease-in-out;
+}
+
+/* HEADER */
+.popup-header {
+  background: linear-gradient(135deg, #0d6efd, #4dabf7);
+  color: #fff;
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.popup-header h5 {
+  margin: 0;
+  font-size: 16px;
+}
+
+/* CLOSE BUTTON */
+.close-btn {
+  border: none;
+  background: transparent;
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+/* BODY */
+.popup-body {
+  padding: 15px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+/* TABLE */
+.custom-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed; /* 🔥 IMPORTANT FIX */
+}
+
+.custom-table th,
+.custom-table td {
+  padding: 8px;
+  border: 1px solid #e0e0e0;
+}
+
+/* FIX COLUMN WIDTH */
+.custom-table th:first-child,
+.custom-table td:first-child {
+  width: 60%;
+}
+
+.custom-table th:last-child,
+.custom-table td:last-child {
+  width: 40%;
+  text-align: right;
+}
+
+/* PREVENT OVERFLOW */
+.custom-table td {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* FOOTER */
+.popup-footer {
+  padding: 10px 15px;
+  text-align: right;
+  border-top: 1px solid #eee;
+}
+
+/* BUTTON */
+.btn-close-popup {
+  background: #6c757d;
+  color: #fff;
+  padding: 5px 14px;
+  border-radius: 6px;
+  border: none;
+}
+.no-border {
+	border: none !important;
+	box-shadow: none !important;
+	outline: none !important;
+}
+
+.credit-attachment-pane {
+	padding: 10px 0 20px;
+}
+
+.credit-attachment-card {
+	border: 1px solid #d8e4f3;
+	border-radius: 8px;
+	background: #fff;
+	padding: 18px;
+	box-shadow: 0 4px 14px rgba(20, 54, 95, 0.08);
+}
+
+.credit-attachment-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 12px 14px;
+	border-radius: 8px;
+	background: #f4f8fd;
+	border: 1px solid #dce9f8;
+}
+
+.attachment-count {
+	min-width: 58px;
+	height: 38px;
+	border-radius: 7px;
+	background: #e8f2ff;
+	color: #0d6efd;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	font-weight: 700;
+}
+
+.attachment-upload-btn {
+	min-width: 120px;
+}
+
+.selected-file-box {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	max-width: 100%;
+	padding: 8px 12px;
+	border: 1px solid #dbe6f4;
+	border-radius: 6px;
+	background: #f8fbff;
+	color: #223044;
+}
+
+.selected-file-box span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.credit-attachment-table td {
+	vertical-align: middle;
+}
+/* ANIMATION */
+@keyframes popupFade {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}

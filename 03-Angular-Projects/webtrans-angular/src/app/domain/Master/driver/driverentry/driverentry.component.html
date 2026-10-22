@@ -1,0 +1,451 @@
+<div class="container-scroller header-background-image-section">
+	<div class="container-fluid page-body-wrapper">
+		<div class="main-panel" *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+			<div class="content-wrapper pb-0">
+
+				<!-- Page Header -->
+				<div class="page-header flex-wrap mb-3">
+					<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+						<div>
+							<div class="page-title white mb-2">Employee Master</div>
+						</div>
+
+						<!-- Top Action Buttons -->
+
+						<div class="d-flex flex-wrap justify-content-between align-items-center btn-wrapper mt-4">
+							<button type="submit" class="btn btn-primary btn-icon-text btn-fw" (click)="saveDriver($event)">
+								<i class="mdi mdi-content-save action-btn-icon-prepend"></i>Save
+							</button>
+							<button type="button" class="btn btn-outline-secondary btn-fw"
+								(click)="onClickBackToDriverViewList($event)">Back to View List</button>
+							<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="onClickGoToNewEntry('-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i>
+								Add New</button>
+						</div>
+					</div>
+				</div>
+
+				<!-- Driver Form -->
+				<div class="row">
+					<div class="col-xl-12 stretch-card grid-margin">
+						<div class="card">
+							<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+								<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode_head === 'Error',
+																'warning-message-data': sUxMsgMode_head === 'Warning', 
+															  'info-message-data': sUxMsgMode_head === 'Info'}" data-xtype={{sUxMsgMode_head}}>
+									<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_head === 'Error',
+																	'fa-exclamation-circle': sUxMsgMode_head === 'Warning',
+																	'fa-info-circle': sUxMsgMode_head === 'Info'}" aria-hidden="true"></i>
+									{{ sUxMsgHead }}
+								</div>
+							</div>
+							<!-- Tabs -->
+							<div class="lhs-top-flex-container mt-3">
+								<div class="lhs-top-left">
+									<ul class="nav nav-tabs custom-tab tab-border-bottom">
+										<li class="nav-item"
+											*ngFor="let tab of ['basic','group','contact','employment','bank','reference','Document']">
+											<a class="nav-link" [class.active]="selectedTab === tab" (click)="toggleTab(tab)">
+												{{ tab === 'basic' ? 'Basic' :
+												tab === 'group' ? 'Group' :
+												tab === 'contact' ? 'Contact' :
+												tab === 'employment' ? 'Employment' :
+												tab === 'bank' ? 'Bank' :
+												tab === 'reference' ? 'Reference' :
+												'Document' }}
+											</a>
+										</li>
+									</ul>
+								</div>
+							</div>
+
+							<div class="card-body">
+								<!-- Tab Content -->
+								<div class="tab-content mt-4">
+
+									<!-- Basic Information -->
+									<div class="tab-pane fade show" [class.active]="selectedTab === 'basic'">
+										<div class="row">
+											<div class="form-group col-md-3">
+												<label for="Designation">Designation<span class="text-danger">*</span></label>
+												<select id="Designation" name="Designation" class="form-select form-control-sm inputs"
+													[(ngModel)]="oDataEntity.driverMasterModel.Type.Code"
+													(ngModelChange)="onApplistDropchange('EMPLOYEE_TYPE')">
+													<option *ngFor="let oOption of oAppDataLists.EMPLOYEE_TYPE" [value]="oOption.Code">
+														{{ oOption.Text }}
+													</option>
+												</select>
+											</div>
+											<div class="form-group col-md-3">
+												<label for="Name">Name<span class="text-danger">*</span></label>
+												<input id="Name" class="form-control inputs"
+													[(ngModel)]="oDataEntity.driverMasterModel.Name" type="text" required>
+											</div>
+											<div class="form-group col-md-3">
+												<label for="DriverStatus">Status <span class="text-danger">*</span></label>
+												<select id="DriverStatus" name="DriverStatus"
+													class="form-select form-control-sm inputs"
+													[(ngModel)]="oDataEntity.driverMasterModel.Status.Code" required>
+													<option *ngFor="let oOption of oAppDataLists.DRIVER_STATUS"
+														[value]="oOption.Code">
+														{{ oOption.Text }}
+													</option>
+												</select>
+											</div>
+											<div class="form-group col-md-3">
+												<label for="BloodGroup">Blood Group</label>
+												<input id="BloodGroup" class="form-control inputs"
+													[(ngModel)]="oDataEntity.driverMasterModel.BloodGroup" type="text">
+											</div>
+											<div class="form-group col-md-3">
+												<label for="EmplNo">Employee No<span class="text-danger">*</span></label>
+												<input id="EmplNo" class="form-control inputs"
+													[(ngModel)]="oDataEntity.driverMasterModel.EmplNo" type="text" required>
+											</div>
+											<div class="form-group col-md-3">
+												<label for="SalaryType">Salary Type <span class="text-danger">*</span></label>
+												<select id="SalaryType" name="SalaryType" class="form-select form-control-sm inputs"
+													[(ngModel)]="oDataEntity.driverMasterModel.SalaryType.Code" required>
+													<option *ngFor="let oOption of oAppDataLists.SALARY_TYPE" [value]="oOption.Code">
+														{{ oOption.Text }}
+													</option>
+												</select>
+											</div>
+											
+											<div class="form-group col-md-3">
+												<label for="Mobile">Mobile<span class="text-danger">*</span></label>
+												<input id="Mobile" name="Mobile" class="form-control inputs"
+													[(ngModel)]="oDataEntity.driverMasterModel.Mobile" type="text" required
+													pattern="^[0-9]{10}$" #mobile="ngModel" required>
+												<div *ngIf="mobile.invalid && mobile.touched" class="text-danger">
+													<div *ngIf="mobile.errors?.['required']">Mobile number is required.</div>
+													<div *ngIf="mobile.errors?.['pattern']">Please enter a valid 10-digit mobile
+														number.</div>
+												</div>
+											</div>
+											<div class="form-group col-md-3">
+												<label for="PanNo">Pan No</label>
+												<input id="PanNo" class="form-control inputs"
+													[(ngModel)]="oDataEntity.driverMasterModel.PanNo" type="text">
+											</div>
+											<div class="form-group col-md-3">
+												<label for="AadhaarNo">Aadhaar No</label>
+												<input id="AadhaarNo" class="form-control inputs"
+													[(ngModel)]="oDataEntity.driverMasterModel.AadhaarNo" type="text">
+											</div>
+											<div class="form-group col-md-3">
+												<label for="BadgeNo">Badge No</label>
+												<input id="BadgeNo" class="form-control inputs"
+													[(ngModel)]="oDataEntity.driverMasterModel.BadgeNo" type="text">
+											</div>
+											<div class="form-group col-md-3">
+												<label for="DlNo">DL No<span class="text-danger">*</span></label>
+												<input id="DlNo" class="form-control inputs"
+													[(ngModel)]="oDataEntity.driverMasterModel.DlNo" type="text" required>
+											</div>
+											<div class="form-group col-md-3">
+												<label for="LicenseClass">License Class<span class="text-danger">*</span></label>
+												<input id="LicenseClass" class="form-control inputs"
+													[(ngModel)]="oDataEntity.driverMasterModel.LicenseClass" type="text" required>
+											</div>
+										</div>
+										<div class="row">
+											<div class="form-group col-md-3">
+												<label for="LicenseState" #LicenseState
+													class="combo-dialog-label form-label">License State<span
+														class="text-danger">*</span></label>
+												<input type="text" id="LicenseState" name="LicenseState" class="form-control inputs"
+													placeholder="Select License State" data-xcombo="SelectLicenseStateForDriver"
+													[(ngModel)]="oDataEntity.driverMasterModel.LicenseState.Text" required>
+											</div>
+											<div class="form-group col-md-3">
+												<label for="DlRemarks">DL Remarks</label>
+												<input id="DlRemarks" class="form-control inputs"
+													[(ngModel)]="oDataEntity.driverMasterModel.DlRemarks" type="text">
+											</div>
+										</div>
+									</div>
+
+									<!-- Group -->
+									<div class="tab-pane fade show" [class.active]="selectedTab === 'group'">
+										<div class="row">
+											<div class="form-group col-md-3">
+												<label for="Group">Group Name</label>
+												<input id="Group" class="form-control inputs"
+													[(ngModel)]="oDataEntity.driverMasterModel.Group" type="text">
+											</div>
+											<div class="form-group col-md-3">
+												<label for="CurrentTrip">Current Trip</label>
+												<input id="CurrentTrip" class="form-control inputs"
+													[(ngModel)]="oDataEntity.driverMasterModel.CurrentTrip" type="number">
+											</div>
+										</div>
+									</div>
+
+									<!-- Contact -->
+									<div class="tab-pane fade show" [class.active]="selectedTab === 'contact'">
+										<div class="row">
+											<div class="form-group col-md-3">
+												<label for="Email">Email <span class="text-danger">*</span></label>
+												<input id="Email" name="Email" class="form-control inputs"
+													[(ngModel)]="oDataEntity.driverMasterModel.Email" type="email" #email="ngModel"
+													[pattern]="oDataEntity.driverMasterModel.Email ? '^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,4}$' : null">
+												<div *ngIf="email.invalid && email.touched" class="text-danger">
+													Please enter a valid email
+												</div>
+											</div>
+											<div class="form-group col-md-3">
+												<label for="HomePhone">Home Phone</label>
+												<input id="HomePhone" name="HomePhone" class="form-control inputs"
+													[(ngModel)]="oDataEntity.driverMasterModel.HomePhone" type="text"
+													#homePhone="ngModel"
+													[pattern]="oDataEntity.driverMasterModel.HomePhone ? '^[0-9]{10}$' : null">
+												<div *ngIf="homePhone.invalid && homePhone.touched" class="text-danger">
+													Please enter a valid 10-digit phone number
+												</div>
+											</div>
+											<div class="form-group col-md-3">
+												<label for="DriverArea" #DriverArea
+													class="combo-dialog-label form-label">Area/PinCode</label>
+												<input type="text" id="DriverArea" name="DriverArea" class="form-control inputs"
+													placeholder="Select Area" data-xcombo="SelectAreaForEmployee"
+													[(ngModel)]="oDataEntity.driverMasterModel.AreaPincode.Text">
+											</div>
+											<div class="form-group col-md-3">
+												<label for="Address">Address <span
+														*ngIf="oDataEntity.driverMasterModel.AreaPincode?.Text"
+														class="text-danger">*</span></label>
+												<input id="Address" name="Address" class="form-control inputs"
+													[(ngModel)]="oDataEntity.driverMasterModel.Address" type="text"
+													#address="ngModel">
+											</div>
+										</div>
+										<div class="row mt-2">
+											<div class="form-group col-md-3">
+												<label for="City" #City class="combo-dialog-label form-label">City</label>
+												<input type="text" id="City" name="City" class="form-control inputs"
+													data-xcombo="SelectCityForDriver"
+													[(ngModel)]="oDataEntity.driverMasterModel.City.Text">
+											</div>
+											<div class="form-group col-md-3">
+												<label for="State" #State class="combo-dialog-label form-label">State</label>
+												<input type="text" id="State" name="State" class="form-control inputs"
+													placeholder="Select State" data-xcombo="SelectStateForDriver"
+													[(ngModel)]="oDataEntity.driverMasterModel.State.Text">
+											</div>
+											<div class="form-group col-md-3">
+												<label for="Country" #Country class="combo-dialog-label form-label">Country</label>
+												<input type="text" id="Country" name="Country" class="form-control inputs"
+													placeholder="Select Country" data-xcombo="SelectCountryForEmployee"
+													[(ngModel)]="oDataEntity.driverMasterModel.Country.Text">
+											</div>
+										</div>
+									</div>
+
+									<!-- Employment -->
+									<div class="tab-pane fade show" [class.active]="selectedTab === 'employment'">
+										<div class="row">
+											<div class="form-group col-md-3">
+												<label for="JoiningDate">Joining Date</label>
+												<input id="JoiningDate" class="form-control inputs"
+													[(ngModel)]="oDataEntity.driverMasterModel.JoiningDate" type="date">
+											</div>
+											<div class="form-group col-md-3">
+												<label for="LeaveDate">Leave Date</label>
+												<input id="LeaveDate" class="form-control inputs"
+													[(ngModel)]="oDataEntity.driverMasterModel.LeaveDate" type="date">
+											</div>
+											<div class="form-group col-md-3">
+												<label for="Salary">Salary</label>
+												<input id="Salary" class="form-control inputs"
+													[(ngModel)]="oDataEntity.driverMasterModel.Salary" type="number">
+											</div>
+										</div>
+									</div>
+
+									<!-- Bank -->
+									<div class="tab-pane fade show" [class.active]="selectedTab === 'bank'">
+										<div class="row">
+											<div class="form-group col-md-3">
+												<label for="BankName">Bank Name</label>
+												<input id="BankName" class="form-control inputs"
+													[(ngModel)]="oDataEntity.driverMasterModel.BankName" type="text">
+											</div>
+											<div class="form-group col-md-3">
+												<label for="BankAccountNumber">Account Number</label>
+												<input id="BankAccountNumber" class="form-control inputs"
+													[(ngModel)]="oDataEntity.driverMasterModel.BankAccountNumber" type="text">
+											</div>
+											<div class="form-group col-md-3">
+												<label for="BankIfscNumber">IFSC</label>
+												<input id="BankIfscNumber" class="form-control inputs"
+													[(ngModel)]="oDataEntity.driverMasterModel.BankIfscNumber" type="text">
+											</div>
+											<div class="form-group col-md-3">
+												<label for="InsuranceNumber">Insurance Number</label>
+												<input id="InsuranceNumber" class="form-control inputs"
+													[(ngModel)]="oDataEntity.driverMasterModel.InsuranceNumber" type="text">
+											</div>
+										</div>
+									</div>
+
+									<!-- Reference -->
+									<div class="tab-pane fade show" [class.active]="selectedTab === 'reference'">
+										<div class="row">
+											<div class="form-group col-md-3">
+												<label for="RefName">Reference Name</label>
+												<input id="RefName" class="form-control inputs"
+													[(ngModel)]="oDataEntity.driverMasterModel.RefName" type="text">
+											</div>
+											<div class="form-group col-md-3">
+												<label for="RefPhoneNumber">Reference Phone</label>
+												<input id="RefPhoneNumber" class="form-control inputs"
+													[(ngModel)]="oDataEntity.driverMasterModel.RefPhoneNumber" type="text">
+											</div>
+										</div>
+									</div>
+
+									<!-- Document -->
+									<div class="tab-pane fade show" [class.active]="selectedTab === 'Document'">
+										<div class="form-wrapper mt-4 mb-3">
+											<h5 class="mb-3">Upload Documents</h5>
+
+											<div class="row">
+												<div class="col-xl-2 col-lg-6 col-md-6">
+													<div class="form-group">
+														<div>
+															<div>
+																<label id="DocType2AppList" #DocType2AppList for='DocType2AppList'
+																	class="form-label">Document Type
+																</label>
+															</div>
+														</div>
+														<select tabindex='1' id='DocType2AppList' name='DocType2AppList'
+															class="form-select form-select w-100 inputs"
+															[(ngModel)]="DetailEmptyRecord.DocType2AppList.Code"
+															(change)="onDocTypeChange($event)">
+															<option *ngFor="let oOption of oAppDataLists.DRIVER_DOCTYPE"
+																[value]="oOption.Code">
+																{{oOption.Text}}
+															</option>
+														</select>
+													</div>
+												</div>
+
+												<div class="col-xl-2 col-lg-6 col-md-6">
+													<label>Upload Document</label>
+													<input type="file" class="form-control" #fileInput
+														(change)="onFileSelected($event)" />
+												</div>
+
+												<div class="col-xl-2 col-lg-6 col-md-6">
+													<div class="form-group">
+														<div>
+															<label id="validFrom">Valid From</label>
+														</div>
+														<input type="datetime-local" class="form-control form-control-sm"
+															name="ValidFrom" id="ValidFrom" [(ngModel)]="DetailEmptyRecord.ValidFrom"
+															class="form-control w-100" />
+													</div>
+												</div>
+
+												<div class="col-xl-2 col-lg-6 col-md-6">
+													<div class="form-group">
+														<div>
+															<label id="validUpto">Valid Upto</label>
+														</div>
+
+														<input type="datetime-local" class="form-control form-control-sm"
+															name="ValidUpto" id="ValidUpto" [(ngModel)]="DetailEmptyRecord.ValidUpto"
+															class="form-control w-100" />
+													</div>
+												</div>
+
+												<div class="col-xl-2 col-lg-6 col-md-6">
+													<div class="form-group">
+														<div>
+															<label id="RenueAmt">Renew Amount</label>
+														</div>
+														<div>
+															<input type="number" class="form-control form-control-sm" name="RenueAmt"
+																id="RenueAmt" [(ngModel)]="DetailEmptyRecord.RenueAmt"
+																class="form-control w-100" />
+														</div>
+													</div>
+												</div>
+
+												<div class="col-xl-2 col-lg-6 col-md-6">
+													<button class="btn btn-primary mt-3" (click)="uploadDocument()">Upload</button>
+												</div>
+											</div>
+										</div>
+
+										<div class="mt-4">
+											<h6>Uploaded Documents</h6>
+											<div class="table-responsive fix-table-full-screen">
+												<table class="table">
+													<thead class="table-dark fixTableHead">
+														<tr>
+															<th>Actions</th>
+															<th>Document Type</th>
+															<th>Document Path</th>
+															<th>Valid From</th>
+															<th>Valid Upto</th>
+															<th>Renew Amount</th>
+														</tr>
+													</thead>
+													<tbody>
+														<tr *ngFor="let driDetail of oDataEntity.driverDocuments; let i = index"
+															[class.table-active]="i === editingIndex">
+															<ng-container
+																*ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(driDetail)">
+																<td>
+																	<a (click)="onEditDriverDocument(i, driDetail)"
+																		class="action-icon-table action-btn-table"
+																		style="display: inline-block; margin-right: 10px; vertical-align: middle;">
+																		<i class="mdi mdi-pencil text-primary" style="cursor: pointer;"
+																			title="Edit" aria-hidden="true"></i>
+																	</a>
+																	<a><i (click)="onRemoveDriverDocument(i)"
+																			class="mdi mdi-close-circle text-danger action-icon-table"
+																			title="Remove"></i></a>
+																</td>
+																<td>{{ driDetail.DocType2AppList.Text }}</td>
+																<!-- <td>{{ vehDetail.DocPath}}</td> -->
+																<td>
+																	<a (click)="openDocument(driDetail.DocPath, driDetail.FileName)">
+																		{{ driDetail.FileName }}
+																	</a>
+																</td>
+																<td>{{ driDetail.ValidFrom | date:'dd-MM-yyyy HH:mm' }}</td>
+																<td>{{ driDetail.ValidUpto | date:'dd-MM-yyyy HH:mm' }}</td>
+																<td>{{ driDetail.RenueAmt }}</td>
+															</ng-container>
+														</tr>
+
+														<!-- Document data rows go here -->
+													</tbody>
+												</table>
+											</div>
+										</div>
+									</div>
+
+								</div> <!-- End tab-content -->
+							</div> <!-- End card-body -->
+						</div>
+					</div>
+				</div>
+
+				<!-- Buttons -->
+				<div>
+					<button type="button" class="btn btn-secondary me-2" (click)="goPrevTab()"
+						[disabled]="isFirstTab()">Previous</button>
+					<button *ngIf="!isLastTab()" type="button" class="btn btn-primary me-2"
+						(click)="goNextTab()">Next</button>
+					<!-- <button *ngIf="isLastTab()" type="button" class="btn btn-success" (click)="saveDriver()">Save</button> -->
+				</div>
+
+			</div>
+		</div>
+	</div>
+</div>

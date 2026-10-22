@@ -1,0 +1,130 @@
+<ion-content [fullscreen]="true" class="auth-content">
+  <div class="auth-hero">
+    <div class="hero-orb orb-a"></div>
+    <div class="hero-orb orb-b"></div>
+    <div class="logo-wrap"><app-client-logo></app-client-logo></div>
+    <h1>WebTrans</h1>
+    <p>{{ isLoggedIn ? 'Choose where you are working today' : 'Sign in to continue' }}</p>
+  </div>
+
+  <div class="auth-sheet">
+    <div class="sheet-card" *ngIf="!isLoggedIn">
+      <div class="step-chip">Step 1 of 2</div>
+      <h2>Welcome back</h2>
+      <p class="muted">Use your WebTrans user id and password.</p>
+
+      <form class="form" (ngSubmit)="login()">
+        <ion-input
+          class="app-input"
+          label="User Id"
+          labelPlacement="floating"
+          placeholder="Enter user id"
+          name="UserName"
+          autocomplete="username"
+          autocapitalize="off"
+          [(ngModel)]="username">
+          <ion-icon slot="start" name="person-outline" aria-hidden="true"></ion-icon>
+        </ion-input>
+
+        <ion-input
+          class="app-input"
+          type="password"
+          label="Password"
+          labelPlacement="floating"
+          placeholder="Enter password"
+          name="Password"
+          autocomplete="current-password"
+          [(ngModel)]="password">
+          <ion-icon slot="start" name="lock-closed-outline" aria-hidden="true"></ion-icon>
+          <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+        </ion-input>
+
+        <div class="remember">
+          <span>Save password</span>
+          <ion-toggle name="savePassword" [(ngModel)]="savePassword" aria-label="Save password"></ion-toggle>
+        </div>
+
+        <div class="form-error" *ngIf="sUxMsgHead" [class.info]="sUxMsgMode_head === 'Info'"
+          [class.warn]="sUxMsgMode_head === 'Warning'">
+          {{ sUxMsgHead }}
+        </div>
+
+        <ion-button type="submit" expand="block" class="btn-primary">
+          Sign in <ion-icon slot="end" name="arrow-forward"></ion-icon>
+        </ion-button>
+      </form>
+    </div>
+
+    <div class="sheet-card" *ngIf="isLoggedIn">
+      <div class="context-summary">
+        <div class="avatar">{{ initials }}</div>
+        <div>
+          <strong>{{ username }}</strong>
+          <span>Signed in</span>
+        </div>
+        <button class="link-btn" type="button" (click)="backToLogin()">Switch</button>
+      </div>
+
+      <div class="step-chip">Step 2 of 2</div>
+      <h2>Select your workspace</h2>
+      <p class="muted">Entries are created against this company, branch and financial year.</p>
+
+      <div class="form">
+        <app-lookup-field
+          label="Company"
+          [required]="true"
+          [value]="selectedCompanyText"
+          [options]="CompanyList"
+          [currentCode]="selectedCompany"
+          (selected)="onCompanyPicked($event)">
+        </app-lookup-field>
+
+        <app-lookup-field
+          label="Department"
+          [required]="true"
+          [value]="selectedDepartmentText"
+          [options]="DepartmentList"
+          [currentCode]="selectedDepartment"
+          (selected)="onDepartmentPicked($event)">
+        </app-lookup-field>
+
+        <app-lookup-field
+          label="Branch"
+          [required]="true"
+          [value]="selectedBranchText"
+          [options]="branchList"
+          [currentCode]="selectedBranch"
+          (selected)="onBranchPicked($event)">
+        </app-lookup-field>
+
+        <app-lookup-field
+          label="Financial year"
+          [required]="true"
+          [value]="selectedFinancialYearText"
+          [options]="FinancialYearList"
+          [currentCode]="selectedFinancialYear"
+          (selected)="onFinancialYearPicked($event)">
+        </app-lookup-field>
+
+        <div class="form-error" *ngIf="sUxMsgHead" [class.info]="sUxMsgMode_head === 'Info'"
+          [class.warn]="sUxMsgMode_head === 'Warning'">
+          {{ sUxMsgHead }}
+        </div>
+
+        <ion-button expand="block" class="btn-primary" (click)="onSubmitDetails()">
+          Continue <ion-icon slot="end" name="arrow-forward"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+
+    <p class="foot" *ngIf="!isLoggedIn && config.clientName()">
+      {{ config.clientName() }} · <a routerLink="/auth/register">Change registration</a>
+    </p>
+    <p class="foot">
+      <ng-container *ngIf="!isLoggedIn">
+        Don't have an account? <a routerLink="/signup">Sign Up</a> ·
+      </ng-container>
+      v {{ version }}
+    </p>
+  </div>
+</ion-content>

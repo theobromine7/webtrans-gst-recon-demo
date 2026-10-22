@@ -1,0 +1,152 @@
+
+/* .left-column {
+	display: flex;
+	flex-direction: column;
+	gap: 20px; 
+	width: 45%; 
+} */
+.row.wrap-cards {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 20px;
+	justify-content: flex-start;
+ }
+
+ .card.menu-card {
+	flex: 1 1 calc(16.66% - 20px); /* 4 cards per row */
+	max-width: calc(16.66% - 20px);
+	padding: 20px;
+	cursor: pointer;
+	box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+	transition: 0.3s;
+ }
+.cardb {
+	background-color: #f7f9fa;
+	border-radius: 8px;
+	padding: 15px;
+	box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+	flex: 1 1 48%; /* Allow card to grow and shrink, starting width at 45% */
+	height: 280px; /* Set the desired height */
+	min-width: 240px; /* Set a larger minimum width */
+	max-width: 340px; /* Optional: Set a maximum width if needed */
+	/* display: flex; */
+	/* flex-direction: column; */
+	text-align: center;
+}
+.canvas {
+	max-width: 100%;
+	max-height: 100%;
+	object-fit: contain;
+}
+/* .right-column {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	width: 40%; 
+} */
+.horizontal-container {
+	display: flex;
+	gap: 20px;
+	width: 130%; /* Set the width of the container */
+	height: 530px; /* Set desired height of the container */
+	margin-left: 10px;
+}
+.horizontal-card {
+	background-color: #f7f9fa;
+	border-radius: 8px;
+	padding: 15px;
+	box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+	flex: 1; /* Make the horizontal cards take up equal width */
+	height: 112%; /* Ensure cards take the full height of the container */
+	width: 50%;
+	max-width: 400px; /* Set a max width for the card */
+	 /* Allow scrolling if content is too large */
+}
+.horizontal-cardb {
+	background-color: #f7f9fa;
+	border-radius: 8px;
+	padding: 0; /* Remove padding to make map fully fit */
+	box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+	height: 112%; /* Ensure the card takes full height */
+	/* display: flex;
+	flex-direction: column; */
+}
+.map-container {
+	width: 100%;
+	height: 90%;
+	display: flex;
+}
+iframe {
+	flex: 1;
+	width: 100%;
+	height: 100%;
+	border: 0;
+}
+
+h3 {
+	margin: 0 0 10px 0;
+}
+table {
+	width: 100%;
+	border-collapse: collapse;
+}
+th, td {
+	border: 1px solid #ddd;
+	padding: 8px;
+	text-align: left;
+}
+th {
+	background-color: #f1f1f1;
+}
+.main-number {
+	font-size: 32px; /* Larger font for the main number */
+	font-weight: bold; /* Bold font */
+	margin: 0; /* Remove margin */
+}
+.sub-title {
+	font-size: 16px; /* Smaller font for subtitle */
+	margin: 5px 0; /* Margin above and below */
+	color: #555; /* Slightly darker color */
+}
+.lytd, .vs-lytd {
+	font-size: 14px; /* Smaller font for LYTD information */
+	margin: 3px 0; /* Margin above and below */
+}
+h3 {
+	text-align: center; /* Center the title */
+	margin-bottom: 15px; /* Space below the title */
+}
+table {
+	width: 100%; /* Full width */
+	border-collapse: collapse; /* Collapse borders */
+}
+th, td {
+	padding: 10px; /* Padding for table cells */
+	text-align: left; /* Left-align text */
+	border-bottom: 1px solid #ddd; /* Bottom border for rows */
+}
+th {
+	background-color: #007bff; /* Header background color */
+	color: white; /* Header text color */
+}
+tr:hover {
+	background-color: #f1f1f1; /* Highlight row on hover */
+}
+
+.dashboard-grid {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 20px;
+	justify-content: flex-start;
+	width: 100%;
+ }
+
+ @media (max-width: 576px) {
+	.card.menu-card {
+	  flex: 1 1 100%; /* 1 card per row */
+	  max-width: 100%;
+	}
+ }
+
+
+

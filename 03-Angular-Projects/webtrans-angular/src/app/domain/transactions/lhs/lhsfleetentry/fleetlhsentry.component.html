@@ -1,0 +1,596 @@
+<div *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+    <div class="content-wrapper pb-0">
+        <div class="page-header flex-wrap mb-3">
+            <div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+                <div>
+                    <div class="page-title white mb-2">Add New LHS</div>
+                    <!-- <nav aria-label="breadcrumb">
+                           <ol class="breadcrumb">
+                               <li class="breadcrumb-item active">LHS List</li>
+                               <li class="breadcrumb-item active" aria-current="page">Add New LHS</li>
+                           </ol>
+                       </nav> -->
+                </div>
+                <div class="d-flex flex-wrap justify-content-between btn-wrapper">
+                    <button type="button" class="btn  btn-outline-primary btn-icon-text"
+                        (click)="onClickBackToLhsFleetViewList($event)">View List</button>
+                    <button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="onClickGoToEntry('-1')">
+                        <i class="mdi mdi-plus action-btn-icon-prepend"></i>
+                        Add New</button>
+
+
+
+                    <button type="button" class="btn btn-outline-secondary btn-fw">Cancel LHS</button>
+                    <button type="button" class="btn btn-outline-secondary btn-fw">Print</button>
+                    <button type="button" class="btn btn-primary btn-icon-text btn-fw"
+                        (click)="fleetLhsEntryInvokeSaveApi($event)">
+                        <i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-xl-12 stretch-card grid-margin">
+                <div class="card">
+                    <div class="card-body">
+                        <p class="msg-panel"><i aria-hidden="true"></i> {{sUxMsg}}</p>
+                        <!-- Common Document Info Band -->
+                        <div class="title-with-right-data title-with-right-data-read-only-icon extra-mb mt-0">
+                            <div class="page-title mb-0">Lorry Details</div>
+                            <div
+                                class="d-flex flex-wrap light-highlight-box-container light-highlight-box-container-small">
+                                <div class="d-flex inline-checkbox-div mr10">
+                                    <a>
+                                        <input type="checkbox" id="DirectPrintNewLhs" />
+                                        <label for="DirectPrintNewGdm">Direct Print LHS</label>
+                                    </a>
+                                </div>
+                                <div class="d-flex read-only-image light-highlight-box">
+                                    <img src="assets/images/icons/doc.png" width="22px" alt="Doc No Icon" />
+                                    <div class="read-only-field-title">
+                                        <strong>LHS No:</strong>
+                                        <span> {{oFleetLhsDataEntity.lhsFleetHead.LhsNo}}&nbsp;</span>
+                                    </div>
+                                </div>
+                                <div class="d-flex read-only-image light-highlight-box">
+                                    <img src="assets/images/icons/calendar.png" width="22px" alt="Doc Date Icon" />
+                                    <div class="read-only-field-title">
+                                        <strong>LHS Date:</strong>
+                                        <span>{{oFleetLhsDataEntity.lhsFleetHead.CreatedDate |
+                                            date:'dd/MM/yyyy'}}&nbsp;</span>
+                                    </div>
+                                </div>
+                                <div class="d-flex read-only-image light-highlight-box">
+                                    <img src="assets/images/icons/contract-id.png" width="22.5px"
+                                        alt="Contract ID Icon" />
+                                    <div class="read-only-field-title">
+                                        <strong>Cotranct Id:</strong>
+                                        <span>{{oFleetLhsDataEntity.lhsFleetHead.AppliedContract.Text}}&nbsp;</span>
+                                    </div>
+                                </div>
+                                <div class="d-flex read-only-image light-highlight-box">
+                                    <img src="assets/images/icons/status-1.png" width="23px" alt="Status Icon" />
+                                    <div class="read-only-field-title">
+                                        <strong>Status:</strong>
+                                        <span>{{oFleetLhsDataEntity.lhsFleetHead.Status.Text}}&nbsp;</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Common Document Info Band -->
+                        <div class="custom-divider pt-0 pb-0" style="height: 3px;">&nbsp;</div>
+
+                        <div class="lhs-top-flex-container"> <!--lhs-top-flex-container begins-->
+                            <div class="lhs-top-left">
+
+                                <div class="title-with-right-data mb-0 mt-0">
+                                    <div class="d-flex flex-wrap justify-content-between">
+                                        <ul class="nav nav-tabs custom-tab tab-border-bottom">
+                                            <li class="nav-item">
+                                                <a id='MainEntry'
+                                                    class="nav-link {{sActiveDataTab === 'MainEntry' ? 'active' : ' add-pointer' }}"
+                                                    data-bs-toggle="tab" (click)="onDataTabClick($event)">Main
+                                                    Entry</a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a id='DieselEntry'
+                                                    class="nav-link {{sActiveDataTab === 'DieselEntry' ? 'active' : ' add-pointer' }}"
+                                                    data-bs-toggle="tab" (click)="onDataTabClick($event)">Diesel
+                                                    Entry</a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a id='AdvanceEntry'
+                                                    class="nav-link {{sActiveDataTab === 'AdvanceEntry' ? 'active' : ' add-pointer' }}"
+                                                    data-bs-toggle="tab" (click)="onDataTabClick($event)">Advances</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="tab-content">
+                                    <div class="tab-pane fade {{sActiveDataTab === 'MainEntry' ? 'show active' : '' }}"
+                                        id="MainEntry" data-x-formid="id:lhsFleetHead">
+                                        <div class="lhs-mainentry-flex-container" style="margin-top: 3px;">
+                                            <div>
+                                                <label #BillingParty for='BillingParty'
+                                                    class="combo-dialog-label form-label">Customer</label>
+                                                <input tabindex='1' data-xcombo='SelectFleetBillingParty'
+                                                    class="form-control inputs" id='BillingParty' name='BillingParty'
+                                                    type='text'
+                                                    [(ngModel)]="oFleetLhsDataEntity.lhsFleetHead.BillingParty.Text">
+
+                                                <label #Consignee for='Consignee' class="form-label">Consignee</label>
+                                                <input tabindex='0' class="form-control inputs" id='Consignee'
+                                                    name='Consignee' type='text'
+                                                    [(ngModel)]="oFleetLhsDataEntity.lhsFleetHead.ConsigneeName">
+
+                                                <label #PayType for='PayType' class="form-label">Pay Type</label>
+                                                <select tabindex='0' id='PayType' name='PayType'
+                                                    class="form-select inputs"
+                                                    [(ngModel)]="oFleetLhsDataEntity.lhsFleetHead.PayType.Code">
+                                                    <option *ngFor="let oOption of oAppDataLists.LR_PAYMENT_TYPES"
+                                                        [value]="oOption.Code">
+                                                        {{oOption.Text}}
+                                                    </option>
+                                                </select>
+
+                                                <label #VehicleVendor for='VehicleVendor'
+                                                    class="combo-dialog-label form-label">Vehicle Vendor</label>
+                                                <input tabindex='0' data-xcombo='SelectCommonVehicleVendor'
+                                                    lass="form-control inputs" id='VehicleVendor' name='VehicleVendor'
+                                                    type='text'
+                                                    [(ngModel)]="oFleetLhsDataEntity.lhsFleetHead.VehicleVendor.Text">
+
+                                                <label #SupervisorName for='SupervisorName'
+                                                    class="form-label">Supervisor Name</label>
+                                                <input tabindex='0' class="form-control inputs" id='SupervisorName'
+                                                    name='SupervisorName' type='text'
+                                                    [(ngModel)]="oFleetLhsDataEntity.lhsFleetHead.SupervisorName">
+
+                                                <label #EwayBillNo for='EwayBillNo' class="form-label">E-Way Bill
+                                                    No</label>
+                                                <input tabindex='0' class="form-control inputs" id='EwayBillNo'
+                                                    name='EwayBillNo' type='text'
+                                                    [(ngModel)]="oFleetLhsDataEntity.lhsFleetHead.EwayBillNo">
+
+                                                <label #Remarks for='Remarks' class="form-label">Remarks</label>
+                                                <input tabindex='0' class="form-control inputs" id='Remarks'
+                                                    name='Remarks' type='text'
+                                                    [(ngModel)]="oFleetLhsDataEntity.lhsFleetHead.Remarks">
+                                            </div>
+                                            <div>
+                                                <label #CustomerContactName for='CustomerContactName'
+                                                    class="form-label">Customer Contact Name</label>
+                                                <input tabindex='0' class="form-control inputs" id='CustomerContactName'
+                                                    name='CustomerContactName' type='text'
+                                                    [(ngModel)]="oFleetLhsDataEntity.lhsFleetHead.CustomerContactName">
+
+                                                <label #FromArea for='FromArea'
+                                                    class="combo-dialog-label form-label">From Area</label>
+                                                <input tabindex='0' data-xcombo='SelectFleetFromArea'
+                                                    class="form-control inputs" id='FromArea' name='FromArea'
+                                                    type='text'
+                                                    [(ngModel)]="oFleetLhsDataEntity.lhsFleetHead.FromArea.Text">
+
+                                                <label #VehicleRtoNo for='VehicleRtoNo'
+                                                    class="combo-dialog-label form-label">Vehicle No</label>
+                                                <input tabindex='10' data-xcombo='SelectLhsVehicleWithVendorTds'
+                                                    class="form-control inputs" id='VehicleRtoNo' name='VehicleRtoNo'
+                                                    type='text'
+                                                    [(ngModel)]="oFleetLhsDataEntity.lhsFleetHead.VehicleRtoNo.Text">
+
+                                                <label #VendorContactName for='VendorContactName'
+                                                    class="form-label">Vendor Contact Name</label>
+                                                <input tabindex='0' class="form-control inputs" id='VendorContactName'
+                                                    name='VendorContactName' type='text'
+                                                    [(ngModel)]="oFleetLhsDataEntity.lhsFleetHead.VendorContactName">
+
+                                                <label #ItemDescription for='ItemDescription' class="form-label">Item
+                                                    Description</label>
+                                                <input tabindex='0' class="form-control inputs" id='ItemDescription'
+                                                    name='ItemDescription' type='text'
+                                                    [(ngModel)]="oFleetLhsDataEntity.lhsFleetHead.ItemDescription">
+
+                                                <label #Quantity for='Quantity' class="form-label">Quantity</label>
+                                                <input tabindex='0' class="form-control inputs" id='Quantity'
+                                                    name='Quantity' type='text'
+                                                    [(ngModel)]="oFleetLhsDataEntity.lhsFleetHead.Quantity">
+
+                                                <label #InvoiceAmount for='InvoiceAmount' class="form-label">Invoice
+                                                    Amount</label>
+                                                <input tabindex='0' class="form-control inputs" id='InvoiceAmount'
+                                                    name='InvoiceAmount' type='text'
+                                                    [(ngModel)]="oFleetLhsDataEntity.lhsFleetHead.InvoiceAmount">
+                                            </div>
+                                            <div>
+                                                <label #CustomerContactPhone for='CustomerContactPhone'
+                                                    class="form-label">Customer Contact No</label>
+                                                <input tabindex='0' class="form-control inputs"
+                                                    id='CustomerContactPhone' name='CustomerContactPhone' type='text'
+                                                    [(ngModel)]="oFleetLhsDataEntity.lhsFleetHead.CustomerContactPhone">
+
+                                                <label #ToArea for='ToArea' class="combo-dialog-label form-label">To
+                                                    Area</label>
+                                                <input tabindex='0' data-xcombo='SelectFleetToArea'
+                                                    class="form-control inputs" id='ToArea' name='ToArea' type='text'
+                                                    [(ngModel)]="oFleetLhsDataEntity.lhsFleetHead.ToArea.Text">
+
+                                                <label #VehicleType for='VehicleType'
+                                                    class="combo-dialog-label form-label">Vehicle Type</label>
+                                                <input tabindex='0' data-xcombo='SelectCommonVehicleType'
+                                                    class="form-control inputs" id='VehicleType' name='VehicleType'
+                                                    type='text'
+                                                    [(ngModel)]="oFleetLhsDataEntity.lhsFleetHead.VehicleType.Text">
+
+                                                <label #VendorContactPhone for='VendorContactPhone'
+                                                    class="form-label">Vendor Contact No</label>
+                                                <input tabindex='0' class="form-control inputs" id='VendorContactPhone'
+                                                    name='VendorContactPhone' type='text'
+                                                    [(ngModel)]="oFleetLhsDataEntity.lhsFleetHead.VendorContactPhone">
+
+                                                <label #InvoiceNo for='InvoiceNo' class="form-label">Invoice
+                                                    No</label>
+                                                <input tabindex='0' class="form-control inputs" id='InvoiceNo'
+                                                    name='InvoiceNo' type='text'
+                                                    [(ngModel)]="oFleetLhsDataEntity.lhsFleetHead.InvoiceNo">
+
+                                                <label #LhsWeight for='LhsWeight' class="form-label">Weight</label>
+                                                <input tabindex='0' class="form-control inputs" id='LhsWeight'
+                                                    name='LhsWeight' type='text'
+                                                    [(ngModel)]="oFleetLhsDataEntity.lhsFleetHead.LhsWeight">
+
+                                                <label #ReferenceNo for='ReferenceNo' class="form-label">Reference
+                                                    No</label>
+                                                <input tabindex='0' class="form-control inputs" id='InvoiceNo'
+                                                    name='ReferenceNo' type='text'
+                                                    [(ngModel)]="oFleetLhsDataEntity.lhsFleetHead.ReferenceNo">
+                                            </div>
+                                            <div>
+                                                <label #Consignor for='Consignor' class="form-label">Consignor</label>
+                                                <input tabindex='0' class="form-control inputs" id='Consignor'
+                                                    name='Consignor' type='text'
+                                                    [(ngModel)]="oFleetLhsDataEntity.lhsFleetHead.ConsignorName">
+
+                                                <label #ToAreaCityDistance for='ToAreaCityDistance'
+                                                    class="combo-dialog-label form-label">To City and
+                                                    Distance</label>
+                                                <input tabindex='0' class="form-control inputs" id='ToAreaCityDistance'
+                                                    name='ToAreaCityDistance' type='text'
+                                                    [(ngModel)]="oFleetLhsDataEntity.lhsFleetHead.ToAreaCityDistance"
+                                                    disabled>
+
+                                                <label #VehicleNature for='VehicleNature' class="form-label">Vehicle
+                                                    Nature</label>
+                                                <select tabindex='0' id='VehicleNature' name='VehicleNature'
+                                                    class="form-select inputs"
+                                                    [(ngModel)]="oFleetLhsDataEntity.lhsFleetHead.VehicleNature.Code">
+                                                    <option *ngFor="let oOption of oAppDataLists.VEHICLE_OWNER_TYPE"
+                                                        [value]="oOption.Code">
+                                                        {{oOption.Text}}
+                                                    </option>
+                                                </select>
+
+                                                <label #DriverName for='DriverName'
+                                                    class="combo-dialog-label form-label">Driver Name</label>
+                                                <input tabindex='0' class="form-control inputs" id='DriverName'
+                                                    name='DriverName' type='text'
+                                                    [(ngModel)]="oFleetLhsDataEntity.lhsFleetHead.DriverName">
+
+                                                <label #InvoiceDate for='InvoiceDate'
+                                                    class="combo-dialog-label form-label">Invoice Date</label>
+                                                <input tabindex='0' class="form-control inputs" id='InvoiceDate'
+                                                    name='InvoiceDate' type='text' maxlength='10'
+                                                    placeholder="{{oFleetLhsDataEntity.lhsFleetHead.InvoiceDate.EntryFormat}}"
+                                                    [(ngModel)]="oFleetLhsDataEntity.lhsFleetHead.InvoiceDate.EntryValue">
+
+                                                <label #MeterReading for='MeterReading' class="form-label">Meter
+                                                    Reading</label>
+                                                <input tabindex='0' class="form-control inputs" id='MeterReading'
+                                                    name='MeterReading' type='text'
+                                                    [(ngModel)]="oFleetLhsDataEntity.lhsFleetHead.MeterReading">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="tab-pane fade {{sActiveDataTab === 'DieselEntry' ? 'show active' : '' }}"
+                                        id="DieselEntry" data-x-formid="id:fleetDieselEntries">
+                                        <div class='lhs-mainentry-flex-container {{sExtendedDieselDivClass}}'
+                                            style='margin-top: 3px;' id="fleetLhsDiesel">
+                                            <div>
+                                                <label #VehicleRtoNo for='VehicleRtoNo' class="form-label">Vehicle
+                                                    No</label>
+                                                <input tabindex='0' data-xcombo='SelectLhsVehicleWithVendorTds'
+                                                    class="form-control inputs rwf-align-number" id='VehicleRtoNo'
+                                                    name='VehicleRtoNo' min='0' type='text'
+                                                    [(ngModel)]="oDieselActiveFormData.VehicleRtoNo.Text" disabled>
+
+                                                <label #Amount for='Amount' class="form-label">Amount</label>
+                                                <input tabindex='0' class="form-control inputs rwf-align-number"
+                                                    id='Amount' name='Amount' min='0' type='number'
+                                                    [ngValue]="oDieselActiveFormData.Amount | number: '1.2-2'"
+                                                    [(ngModel)]="oDieselActiveFormData.Amount">
+                                            </div>
+                                            <div>
+                                                <label #PayDate for='PayDate' class="form-label">Date of Pay</label>
+                                                <input tabindex='0' class="form-control inputs" id='PayDate'
+                                                    name='PayDate' type='text' maxlength='10'
+                                                    placeholder="{{oDieselActiveFormData.PayDate.EntryFormat}}"
+                                                    [(ngModel)]="oDieselActiveFormData.PayDate.EntryValue">
+
+                                                <label #DriverName for='DriverName' class="form-label">Driver
+                                                    Name</label>
+                                                <input tabindex='0' class="form-control inputs" id='DriverName'
+                                                    name='DriverName' type='text'
+                                                    [(ngModel)]="oDieselActiveFormData.DriverName">
+                                            </div>
+                                            <div>
+                                                <label #Quantity for='Quantity' class="form-label">Quantity</label>
+                                                <input tabindex='0' class="form-control inputs" id='Quantity'
+                                                    name='Quantity' type='number'
+                                                    [(ngModel)]="oDieselActiveFormData.Quantity">
+
+                                                <label #Remarks for='Remarks' class="form-label">Remarks</label>
+                                                <input tabindex='0' class="form-control inputs" id='Remarks'
+                                                    name='Remarks' type='text'
+                                                    [(ngModel)]="oDieselActiveFormData.Remarks">
+                                            </div>
+                                        </div>
+                                        <!--Diesel grid-->
+                                        <div style="min-height: 50px; padding-left: 15px; padding-top: 5px;">
+                                            <button type="button" class="btn btn-outline-primary btn-icon-text"
+                                                (click)="onDieselNewClick($event)">
+                                                <i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> New
+                                            </button>
+                                        </div>
+                                        <div class="table-responsive mt-4" style="margin-top: 5px !important;">
+                                            <table class="table primary-table">
+                                                <thead class="table-dark">
+                                                    <tr>
+                                                        <th></th>
+                                                        <th>No</th>
+                                                        <th>Vehicle No</th>
+                                                        <th>Date of Pay</th>
+                                                        <th>Quantity</th>
+                                                        <th>Amount</th>
+                                                        <th>Driver Name</th>
+                                                        <th>Remarks</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr *ngFor="let oDieselEntry of oFleetLhsDataEntity.fleetDieselEntries"
+                                                        (click)="onDieselRowClick(oDieselEntry.DieselIndexNo)">
+                                                        <td width="3%">
+                                                            <span
+                                                                *ngIf="oDieselEntry.DieselIndexNo == nLhsDieselActiveRecord; then thenBlock else elseBlock"></span>
+                                                            <ng-template #thenBlock><i
+                                                                    class="mdi mdi-pencil text-primary action-icon-table"
+                                                                    aria-hidden="true"></i></ng-template>
+                                                            <ng-template #elseBlock><i class="mdi mdi-pencil"
+                                                                    style="cursor: pointer;" title="Edit"
+                                                                    aria-hidden="true"></i></ng-template>
+                                                        </td>
+                                                        <td>{{oDieselEntry.DieselIndexNo+1}}</td>
+                                                        <td>{{oDieselEntry.VehicleRtoNo.Code}}</td>
+                                                        <td>{{oDieselEntry.PayDate.EntryValue}}</td>
+                                                        <td>{{oDieselEntry.Quantity}}</td>
+                                                        <td>{{oDieselEntry.Amount}}</td>
+                                                        <td>{{oDieselEntry.DriverName}}</td>
+                                                        <td>{{oDieselEntry.Remarks}}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <!--Diesel grid-->
+
+                                    </div>
+                                    <div class="tab-pane fade {{sActiveDataTab === 'AdvanceEntry' ? 'show active' : '' }}"
+                                        id="FleetAdvance" data-x-formid="id:lhsAdvances">
+                                        <div class='lhs-mainentry-flex-container {{sExtendedAdvanceDivClass}}'
+                                            style='margin-top: 3px;' id="fleetLhsAdvance">
+                                            <div>
+                                                <label #Amount for='Amount'
+                                                    class="combo-dialog-label form-label">Amount</label>
+                                                <input tabindex='0' class="form-control inputs rwf-align-number"
+                                                    id='Amount' name='Amount' min='0' type='number'
+                                                    [ngValue]="oAdvanceActiveFormData.Amount | number: '1.2-2'"
+                                                    [(ngModel)]="oAdvanceActiveFormData.Amount">
+
+                                                <label #BankName for='BankName'
+                                                    class="combo-dialog-label form-label">Bank Name</label>
+                                                <input tabindex='0' data-xcombo='SelectCommonBankName'
+                                                    class="form-control inputs" id='BankName' name='BankName'
+                                                    type='text' [(ngModel)]="oAdvanceActiveFormData.BankName.Text">
+                                            </div>
+                                            <div>
+                                                <label #PayMode for='PayMode' class="form-label">Mode of Pay</label>
+                                                <select tabindex='26' id='PayMode' name='PayMode' class="form-select"
+                                                    [(ngModel)]="oAdvanceActiveFormData.PayMode.Code">
+                                                    <option *ngFor="let oOption of oAppDataLists.BILL_RECEIPT_TYPES"
+                                                        [value]="oOption.Code">
+                                                        {{oOption.Text}}
+                                                    </option>
+                                                </select>
+
+                                                <label #ChequeOrTransactionId for='ChequeOrTransactionId'
+                                                    class="combo-dialog-label form-label">Cheque / Transaction
+                                                    Ref</label>
+                                                <input tabindex='30' class="form-control inputs"
+                                                    id='ChequeOrTransactionId' name='ChequeOrTransactionId' type='text'
+                                                    [(ngModel)]="oAdvanceActiveFormData.ChequeOrTransactionId">
+                                            </div>
+                                            <div>
+                                                <label #PayDate for='PayDate' class="form-label">Date of
+                                                    Pay{{oAdvanceActiveFormData.PayDate.EntryValue}}</label>
+                                                <input tabindex='27' class="form-control inputs" id='PayDate'
+                                                    name='PayDate' type='text' maxlength='10'
+                                                    placeholder="{{oAdvanceActiveFormData.PayDate.EntryFormat}}"
+                                                    [(ngModel)]="oAdvanceActiveFormData.PayDate.EntryValue">
+
+                                                <label #ChequeOrTransactionDate for='ChequeOrTransactionDate'
+                                                    class="combo-dialog-label form-label">Cheque / Transaction
+                                                    Date</label>
+                                                <input tabindex='31' class="form-control inputs"
+                                                    id='ChequeOrTransactionDate' name='ChequeOrTransactionDate'
+                                                    type='text' maxlength="10"
+                                                    placeholder="{{oAdvanceActiveFormData.ChequeOrTransactionDate.EntryFormat}}"
+                                                    [(ngModel)]="oAdvanceActiveFormData.ChequeOrTransactionDate.EntryValue">
+                                            </div>
+                                            <div>
+                                                <label #PayableAtBranch for='PayableAtBranch'
+                                                    class="combo-dialog-label form-label">Payable At Branch</label>
+                                                <input tabindex='28' data-xcombo='SelectGenericNonLoginBranch'
+                                                    class="form-control inputs" id='PayableAtBranch'
+                                                    name='PayableAtBranch' type='text'
+                                                    [(ngModel)]="oAdvanceActiveFormData.PayableAtBranch.Text">
+
+                                                <label #Remark for='Remark' class="form-label">Remark</label>
+                                                <input tabindex='32' class="form-control" id='Remark' name='Remark'
+                                                    type='text' [(ngModel)]="oAdvanceActiveFormData.Remark">
+                                            </div>
+                                        </div>
+                                        <!--advance grid-->
+                                        <div style="min-height: 50px; padding-left: 15px; padding-top: 5px;">
+                                            <button type="button" class="btn btn-outline-primary btn-icon-text"
+                                                (click)="onAdvanceNewClick($event)">
+                                                <i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> New
+                                            </button>
+                                        </div>
+                                        <div class="table-responsive mt-4" style="margin-top: 5px !important;">
+                                            <table class="table primary-table">
+                                                <thead class="table-dark">
+                                                    <tr>
+                                                        <th></th>
+                                                        <th>No</th>
+                                                        <th>Amount</th>
+                                                        <th>Mode of Pay</th>
+                                                        <th>Pay Date</th>
+                                                        <th>Payable At Branch</th>
+                                                        <th>Cheque / Transaction Ref</th>
+                                                        <th>Remarks</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr *ngFor="let oLhsAdvance of oFleetLhsDataEntity.lhsAdvances"
+                                                        (click)="onAdvanceRowClick(oLhsAdvance.AdvanceIndexNo)">
+                                                        <td width="3%">
+                                                            <span
+                                                                *ngIf="oLhsAdvance.AdvanceIndexNo == nLhsAdvanceActiveRecord; then thenBlock else elseBlock"></span>
+                                                            <ng-template #thenBlock><i
+                                                                    class="mdi mdi-pencil text-primary action-icon-table"
+                                                                    aria-hidden="true"></i></ng-template>
+                                                            <ng-template #elseBlock><i class="mdi mdi-pencil"
+                                                                    style="cursor: pointer;" title="Edit"
+                                                                    aria-hidden="true"></i></ng-template>
+                                                        </td>
+                                                        <td>{{oLhsAdvance.AdvanceIndexNo+1}}</td>
+                                                        <td>{{oLhsAdvance.Amount | number: '1.2-2'}}</td>
+                                                        <td>{{oLhsAdvance.PayMode.Text}}</td>
+                                                        <td>{{oLhsAdvance.PayDate.EntryValue}}</td>
+                                                        <td>{{oLhsAdvance.PayableAtBranch.Text}}</td>
+                                                        <td>{{oLhsAdvance.ChequeOrTransactionId}}</td>
+                                                        <td>{{oLhsAdvance.Remark}}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <!--advance grid-->
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="lhs-top-right">
+
+                                <div class="title-with-right-data mb-0 mt-0">
+                                    <div class="d-flex flex-wrap justify-content-between">
+                                        <ul class="nav nav-tabs custom-tab tab-border-bottom">
+                                            <li class="nav-item">
+                                                <a id='PurchaseCharges'
+                                                    class="nav-link {{sActiveChargeTab === 'PurchaseCharges' ? 'active' : ' add-pointer' }}"
+                                                    data-bs-toggle="tab" (click)="onChargesTabClick($event)">Purchase
+                                                    Charges</a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a id='SalesCharges'
+                                                    class="nav-link {{sActiveChargeTab === 'SalesCharges' ? 'active' : ' add-pointer' }}"
+                                                    data-bs-toggle="tab" (click)="onChargesTabClick($event)">Sales
+                                                    Charges</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <div class="tab-content">
+                                    <div class="tab-pane fade {{sActiveChargeTab === 'PurchaseCharges' ? 'show active' : '' }}"
+                                        id="PurchaseCharges" data-x-formid="id:lhsCharges">
+                                        <div class="rwf-charge-grid-container" style="max-height: 400px;"
+                                            id="lhsCharges">
+                                            <div class="rwf-charge-grid-row"
+                                                *ngFor="let oFleetLhsCharge of oFleetLhsDataEntity.lhsCharges">
+                                                <ng-container
+                                                    *ngIf="(aSkipLhsChargesInDisplay.indexOf(oFleetLhsCharge.ChargeCode) < 0)">
+                                                    <span
+                                                        class="rwf-charge-head">{{oFleetLhsCharge.ChargeHead.Text}}</span>
+                                                    <span class='rwf-charge-value'>
+                                                        <input class="form-control rwf-align-number" tabindex='20'
+                                                            id="{{oFleetLhsCharge.ChargeIndexNo}}-{{oFleetLhsCharge.ChargeCode}}"
+                                                            min='0' type='number' [(ngModel)]="oFleetLhsCharge.Amount">
+                                                    </span>
+                                                </ng-container>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="tab-pane fade {{sActiveChargeTab === 'SalesCharges' ? 'show active' : '' }}"
+                                        id="SalesCharges" data-x-formid="id:lrCharges">
+
+                                        <div class="rwf-charge-grid-container" style="max-height: 400px;"
+                                            id="lrCharges">
+                                            <div class="rwf-charge-grid-row"
+                                                *ngFor="let oFleetLrCharge of oFleetLhsDataEntity.lrCharges">
+                                                <span class="rwf-charge-head">{{oFleetLrCharge.ChargeHead.Text}}</span>
+                                                <span class='rwf-charge-value'>
+                                                    <input class="form-control rwf-align-number" tabindex='20'
+                                                        id="{{oFleetLrCharge.ChargeIndexNo}}-{{oFleetLrCharge.ChargeCode}}"
+                                                        min='0' type='number' [(ngModel)]="oFleetLrCharge.Amount">
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div> <!--lhs-top-flex-container ends-->
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper"
+                style="margin-top: 0px !important; margin-bottom: 12px !important;">
+                <button type="button" class="btn  btn-outline-primary btn-icon-text"
+                (click)="onClickBackToLhsFleetViewList($event)">Close Page</button>
+                <button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="onClickGoToEntry('-1')">
+                    <i class="mdi mdi-plus action-btn-icon-prepend"></i>
+                    Add New</button>
+                <button type="button" class="btn btn-outline-secondary btn-fw">Cancel LHS</button>
+                <button type="button" class="btn btn-outline-secondary btn-fw">Print</button>
+                <button #btnSaveLhsEntry id="btnSaveLhsEntry" type="button"
+                    class="btn btn-primary btn-icon-text btn-fw"><i class="mdi mdi-content-save action-btn-icon-prepend"
+                        (click)="fleetLhsEntryInvokeSaveApi($event)"></i> Save</button>
+            </div>
+        </div>
+        <!-- content-wrapper ends -->
+        <!-- partial:partials/_footer.html -->
+        <footer class="footer">
+            <div class="d-sm-flex justify-content-center justify-content-sm-between">
+                <span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+                        target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+                <!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+                    <div class="d-flex text-muted">
+                        <a href="#" class="ps-4">About</a>
+                        <a href="#" class="ps-4">Help</a>
+                        <a href="#" class="ps-4">Support</a>
+                    </div>
+                </span> -->
+            </div>
+        </footer>
+        <!-- End partial footer -->
+    </div>
+    <!-- main-panel ends -->
+</div>

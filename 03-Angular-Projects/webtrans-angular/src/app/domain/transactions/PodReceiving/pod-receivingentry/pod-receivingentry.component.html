@@ -1,0 +1,194 @@
+<div *ngIf="lPageDataLoaded | async">
+	<div class="content-wrapper pb-0 flex-grow-1">
+
+		<!-- Page Header -->
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">POD Receiving Entry</div>
+					<!-- <nav aria-label="breadcrumb">
+								<ol class="breadcrumb">
+									<li class="breadcrumb-item active">Dashboard</li>
+									<li class="breadcrumb-item active" aria-current="page">POD RECEIVING</li>
+								</ol>
+							</nav> -->
+				</div>
+
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+					<button type="button" class="btn  btn-outline-primary btn-icon-text"
+						(click)="onClickBackToPodReceivingList($event)">
+						View List
+					</button>
+					<button type="submit" class="btn btn-primary btn-fw" (click)="onSubmitForm($event)"
+						[disabled]="isSaveDisabled">
+						<i class="mdi mdi-content-save action-btn-icon-prepend"></i> SAVE
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- POD Info Section -->
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body">
+
+
+						<!-- POD Details -->
+						<div class="row mb-3">
+							<div class="form-group col-md-3">
+								<label>POD Number</label>
+								<input type="text" class="form-control" [value]="oDataEntity.PodForwardedHead.PodFwdNumber"
+									readonly />
+							</div>
+							<div class="form-group col-md-3">
+								<label>From Branch</label>
+								<input type="text" class="form-control"
+									[value]="oDataEntity.PodForwardedHead.PodFromBranch.Text" readonly />
+							</div>
+							<div class="form-group col-md-3">
+								<label>To Branch</label>
+								<input type="text" class="form-control" [value]="oDataEntity.PodForwardedHead.PodToBranch.Text"
+									readonly />
+							</div>
+						</div>
+
+						<!-- Receiving Section -->
+						<div class="row mb-3">
+							<div class="form-group col-md-3">
+								<label for="Receiver" #Receiver class="combo-dialog-label form-label">Receiver</label>
+								<input type="text" id="Receiver" class="form-control inputs" data-xcombo="SelectReceiver"
+									[(ngModel)]="oDataEntity.PodForwardedHead.ReceiverContact.Text" name="Receiver"
+									placeholder="Select Receiver">
+							</div>
+
+							<div class="col-xl-3 col-lg-6 col-md-6">
+								<div class="form-group">
+									<div class="label-flex-section">
+										<div>
+											<label id="lblTransMode" for="TransMode" #Status>Mode</label>
+										</div>
+									</div>
+									<select class="form-select  form-control-sm inputs" id='TransMode' name='TransMode'
+										[(ngModel)]="oDataEntity.PodForwardedHead.TransportMode.Code"
+										(ngModelChange)="onApplistDropchange('DOCUMENT_SENT')" [disabled]="true">
+										<option *ngFor="let oOption of oAppDataLists.DOCUMENT_SENT" [value]="oOption.Code">
+											{{oOption.Text}}
+										</option>
+									</select>
+								</div>
+							</div>
+
+							<div class="col-xl-3 col-lg-6 col-md-6">
+								<div class="form-group">
+									<div class="label-flex-section">
+										<div>
+											<label id="FlightNo" for="FlightNo">Flight No /Bus No /Vehicle No</label>
+										</div>
+									</div>
+									<input type="text" name="FlightNo" id="FlightNo" class="form-control form-control-sm"
+										[(ngModel)]="oDataEntity.PodForwardedHead.FlightNo" readonly/>
+								</div>
+							</div>
+
+
+							<div class="form-group col-md-3 form-check" style="margin-top: 30px;">
+								<input class="form-check-input" type="checkbox" id="isFinal"
+									[(ngModel)]="oDataEntity.PodForwardedHead.IsFinal" (change)="onCheckboxChange($event)"
+									[disabled]="isFinalDisabled">
+								<label class="form-check-label" for="isFinal">
+									<strong>Is Final</strong>
+								</label>
+							</div>
+
+						</div>
+
+
+
+
+						<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom" style="width:100%; height:380px;"
+							[rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef"
+							[rowSelection]="'multiple'" [pagination]="true" [paginationPageSize]="20"
+							(gridReady)="onGridReady($event)" (selectionChanged)="onSelectionChanged()">
+						</ag-grid-angular>
+
+						<!-- POD LR Details Table -->
+						<!-- <div class="table-responsive mt-4">
+							<table class="table primary-table">
+
+								<thead class="table-dark">
+									<tr>
+										<th>LR Number</th>
+
+										<th>From Branch</th>
+										<th>To Branch</th>
+										<th>Remarks</th>
+
+									</tr>
+								</thead>
+								<tbody>
+									<ng-container *ngFor="let detail of oDataEntity.PodForwardedDetails; let i = index">
+
+
+
+										<tr>
+											<td>
+												{{detail.PodToLrHead.Text}}
+
+											</td>
+
+											<td>
+												{{oDataEntity.PodForwardedHead.PodFromBranch.Text}}
+
+											</td>
+											<td>
+												{{oDataEntity.PodForwardedHead.PodToBranch.Text}}
+
+											</td>
+											<td>
+												{{detail.Remarks}}
+
+											</td>
+
+										</tr>
+									</ng-container>
+								</tbody>
+							</table>
+						</div> -->
+
+
+
+
+						<!-- Save / Cancel Buttons -->
+
+
+
+
+
+						<!-- Pod Forwarding Form -->
+
+
+
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</div>
+
+	<!-- Sticky Footer -->
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">
+				Copyright © 2025 <a href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.
+			</span>
+			<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+			<div class="d-flex text-muted">
+				<a href="#" class="ps-4">About</a>
+				<a href="#" class="ps-4">Help</a>
+				<a href="#" class="ps-4">Support</a>
+			</div>
+		</span> -->
+		</div>
+	</footer>
+</div>

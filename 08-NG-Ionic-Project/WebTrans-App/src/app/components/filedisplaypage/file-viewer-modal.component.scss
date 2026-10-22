@@ -1,0 +1,88 @@
+/* Ensure the header is aligned correctly */
+.alert-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 15px;
+  position: relative;
+  width: 100%;
+}
+
+.file-name {
+  font-size: 14px;
+  font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 80%;
+  margin-left: -10px;
+}
+
+.close-icon {
+  font-size: 30px;
+  cursor: pointer;
+}
+
+/* Make the image container responsive */
+.image-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  max-width: 100%;
+  height: 50vh; /* 50% of the screen height */
+  overflow: hidden;
+}
+
+.responsive-img {
+  max-width: 100%; /* Ensure image scales to the container width */
+  max-height: 100%; /* Ensure image scales to the container height */
+  object-fit: contain; /* Keep aspect ratio and contain the image */
+  transition: transform 5.3s ease; /* Smooth zoom-in/out */
+  cursor: zoom-in; /* Default cursor for zoom-in */
+}
+
+.responsive-img:active {
+  transform: scale(1.5); /* Zoom in on click */
+  cursor: zoom-out; /* Change cursor for zoom-out */
+}
+
+/* Make sure the button container is positioned at the bottom and always visible */
+.button-container {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  right: 0;
+  padding: 10px;
+  display: flex;
+  justify-content: space-evenly;
+  z-index: 10;
+  background-color: white; /* Ensure background for buttons */
+  border-radius: 8px;
+}
+
+/* Custom button styling */
+.custom-btn {
+  --background: linear-gradient(to right, #b006d0, #8d1cff);
+  --border-radius: 10px;
+  height: 40px;
+  flex: 1 0 30%;
+}
+
+/* Center the message text */
+p {
+  text-align: center; /* Horizontally center the text */
+  font-size: 16px;     /* You can adjust the font size as needed */
+  color: #666;         /* Optional: Set the text color */
+  padding: 20px;
+  margin: 0;           /* Ensure no margins affect centering */
+  display: flex;
+  justify-content: center; /* Horizontally center the content */
+  align-items: center;     /* Vertically center the content */
+  height: 50vh;            /* Ensure it takes up space equivalent to image height */
+}
+
+/* Ensuring the content doesn't overflow */
+ion-grid, ion-row {
+  height: calc(100% - 70px); /* Ensure room for the header and button container */
+  overflow-y: auto;
+}

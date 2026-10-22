@@ -1,0 +1,219 @@
+<div *ngIf="lPageDataLoaded | async">
+	<div class="content-wrapper pb-0">
+
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">Mathadi Contract Entry</div>
+				</div>
+
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+					<button type="button" class="btn btn-outline-primary btn-icon-text"
+						(click)="onClickBackToViewList($event)">
+						View List
+					</button>
+
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="onClickGoToNewEntry($event, '-1')">
+						<i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New
+					</button>
+
+					<button id="btnsave" type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="SaveEntity($event)">
+						<i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+					</button>
+
+				</div>
+			</div>
+		</div>
+
+		<!-- MAIN VALIDATION MESSAGE -->
+
+		<div id="dvMessage" class="general-error-message-section mt-1 mb-3" *ngIf="sUxMsg">
+			<div class="col-12" [ngClass]="{
+						 'error-message-data': sUxMsgMode === 'error',
+						 'warning-message-data': sUxMsgMode === 'warning',
+						 'info-message-data': sUxMsgMode === 'info'
+					 }">
+				<i class="fa" [ngClass]="{
+							 'fa-times-circle': sUxMsgMode === 'error',
+							 'fa-exclamation-circle': sUxMsgMode === 'warning',
+							 'fa-info-circle': sUxMsgMode === 'info'
+						 }"></i>
+				{{ sUxMsg }}
+			</div>
+		</div>
+
+		<!-- HEADER FORM -->
+
+		<div class="form-wrapper mt-3 mb-3">
+			<div class="row gx-4 gy-3">
+
+				<div class="col-xl-3 col-md-4">
+					<label for="Branch" #Branch class="combo-dialog-label form-label">
+						Branch<span class="star">*</span>
+					</label>
+
+					<input class="form-control inputs" id="Branch" name="Branch" type="text"
+						[(ngModel)]="oDataEntity.mathadiContractHead.Branch.Text" data-xcombo="Select_Branch_MathadiContract">
+				</div>
+
+				<div class="col-xl-3 col-md-6">
+					<label>Date </label>
+					<input type="date" class="form-control form-control-sm"
+						[(ngModel)]="oDataEntity.mathadiContractHead.CreatedDate" [disabled]="isEditMode">
+				</div>
+			</div>
+		</div>
+
+
+		<div class="custom-divider"></div>
+
+		<div class="page-title mb-3 mt-4">Details :</div>
+
+
+		<div *ngIf="sUxMsgDetail" class="mb-3">
+			<div class="col-12" [ngClass]="{
+				'error-message-data': sUxMsgModeDetail === 'error',
+				'warning-message-data': sUxMsgModeDetail === 'warning',
+				'info-message-data': sUxMsgModeDetail === 'info'
+			}">
+
+				<i class="fa" [ngClass]="{
+					'fa-times-circle': sUxMsgModeDetail === 'error',
+					'fa-exclamation-circle': sUxMsgModeDetail === 'warning',
+					'fa-info-circle': sUxMsgModeDetail === 'info'
+				}"></i>
+
+				{{ sUxMsgDetail }}
+
+			</div>
+		</div>
+
+
+
+
+		<div class="row align-items-end gx-4 gy-3 mb-4">
+
+			<div class="col-xl-3 col-md-4">
+				<label for="ChargeHead" #ChargeHead class="combo-dialog-label form-label">
+					Charge Head<span class="star">*</span>
+				</label>
+
+				<input class="form-control inputs" id="ChargeHead" name="ChargeHead" type="text"
+					[(ngModel)]="oDetailEmptyRecord?.ChargeHead.Text" data-xcombo="Select_ChargeHead_MathadiContract">
+			</div>
+
+			<div class="col-xl-3 col-md-6">
+				<label>Unit <span class="star">*</span></label>
+				<select class="form-select form-control-sm" [(ngModel)]="oDetailEmptyRecord?.Unit.Code"
+					(ngModelChange)="onApplistDropchange('GEN_UNITS')">
+					<option *ngFor="let o of oAppDataLists.GEN_UNITS" [value]="o.Code">
+						{{ o.Text }}
+					</option>
+				</select>
+			</div>
+
+			<div class="col-xl-2 col-md-4">
+				<label for="Amount" class="form-label">Amount</label>
+
+				<input type="number" class="form-control form-control-sm" id="Amount" name="Amount"
+					[(ngModel)]="oDetailEmptyRecord.Amount">
+			</div>
+
+			<!-- <div class="col-xl-2 col-md-4">
+				<label for="UnloadAmount" class="form-label">Un-load Amount</label>
+
+				<input type="number" class="form-control form-control-sm" id="UnloadAmount" name="UnloadAmount"
+					[(ngModel)]="oDetailEmptyRecord.UnLoadAmount">
+			</div> -->
+
+			<!-- BUTTON -->
+			<div class="col-xl-2 col-md-3 d-flex align-items-end">
+
+				<button type="button" class="btn btn-info btn-sm add-btn"
+					(click)="isEditModeDetails ? onUpdateDetails() : onAddDetails()">
+					{{ isEditModeDetails ? 'Update' : 'Add' }}
+				</button>
+
+				<button type="button" class="btn btn-secondary btn-sm ms-2 cancel-btn" *ngIf="isEditModeDetails"
+					(click)="resetEntryForm()">
+
+					Cancel
+
+				</button>
+
+			</div>
+
+		</div>
+
+
+		<!-- DETAILS TABLE -->
+
+		<div class="table-responsive mt-4">
+			<table class="table">
+
+				<thead class="table-dark">
+					<tr>
+						<th>Actions</th>
+						<th>Charge Head</th>
+						<th>Unit</th>
+						<th>Amount</th>					
+					</tr>
+				</thead>
+
+				<tbody>
+
+					<tr *ngFor="let item of oDataEntity.mathadiContractDetails; let i = index"
+						[hidden]="item?.DataState?.DBAction === 3">
+
+						<td>
+
+							<a (click)="item?.DataState?.DBAction !== 3 && editItem(i)"
+								class="action-icon-table action-btn-table"
+								style="display:inline-block; margin-right:10px; vertical-align:middle;">
+
+								<i class="mdi mdi-pencil text-primary" title="View / Edit" aria-hidden="true">
+								</i>
+
+							</a>
+
+							<a style="display:inline-block; vertical-align:middle;" (click)="removeItem(i)">
+
+								<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+									title="Delete" aria-hidden="true">
+								</i>
+
+							</a>
+
+						</td>
+
+						<td>{{ item.ChargeHead?.Text }}</td>
+						<td>{{ item.Unit?.Text }}</td>
+						<td>{{ item.Amount }}</td>
+					</tr>
+
+				</tbody>
+
+			</table>
+		</div>
+
+	</div>
+
+
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">
+
+				Copyright © 2023
+				<a href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a>
+				All Rights Reserved.
+
+			</span>
+
+		</div>
+	</footer>
+
+</div>

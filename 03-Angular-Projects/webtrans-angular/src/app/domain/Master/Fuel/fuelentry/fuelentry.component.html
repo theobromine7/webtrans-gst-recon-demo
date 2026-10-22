@@ -1,0 +1,371 @@
+<div *ngIf="!isModal" class="container-scroller header-background-image-section">
+	<!-- Page Header -->
+	<div *ngIf="lPageDataLoaded | async">
+		<div class="content-wrapper pb-0">
+			<div class="page-header flex-wrap mb-3">
+				<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+					<div>
+						<div class="page-title white mb-2">Add New Fuel Entry</div>
+
+						<!-- <nav aria-label="breadcrumb">
+								<ol class="breadcrumb">
+									<li class="breadcrumb-item active">Dashboard</li>
+									<li class="breadcrumb-item active" aria-current="page">ADD NEW </li>
+								</ol>
+							</nav> -->
+					</div>
+					<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+					</div>
+					<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+
+						<button id="btnviewlist" type="button" class="btn  btn-outline-primary btn-icon-text"
+							(click)="onClickGoToList($event)">View List</button>
+						<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+							(click)="onClickGoToNewEntry($event,'-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i>
+							Add New</button>
+
+
+						<!-- <button type="button" class="btn btn-outline-secondary btn-fw">CANCEL </button> 
+						<button type="button" class="btn btn-outline-secondary btn-fw">PRINT</button>-->
+						<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+							(click)="onSubmitRouteForm($event)">
+							<i class="mdi mdi-content-save action-btn-icon-prepend"></i> SAVE
+						</button>
+					</div>
+
+				</div>
+			</div>
+			<div class="row">
+				<div class="col-xl-12 stretch-card grid-margin">
+					<div class="card">
+						<p class="msg-panel">
+							<i class="fa fa-times-circle" aria-hidden="true"></i> {{sUxMsg}}
+							<!-- <i aria-hidden="true"></i>	{{sUxMsg}}  -->
+						</p>
+						<div class="card-body">
+							<!-- Route Header Info -->
+							<form #routeForm="ngForm" (ngSubmit)="onSubmitRouteForm($event)" novalidate>
+								<div class="row">
+									<!-- <div class="form-group col-md-3">
+					<label for="routeName">Route Name</label>
+					<input [(ngModel)]="oDataEntity.fuelDataModel.FuelId" id="routeName"
+						name="routeName" class="form-control" placeholder="Enter route name" 
+						>
+				</div> -->
+
+									<div class="form-group col-md-3">
+										<label #Vehicle for='Vehicle' class="combo-dialog-label form-label">Vehicle<span
+												class="star">*</span></label>
+										<input tabindex='3' data-xcombo='SelectVehicleFuel' class="form-control inputs"
+											id='Vehicle' name='Vehicle' type='text'
+											[(ngModel)]="oDataEntity.fuelDataModel.Vehicle.Text">
+									</div>
+
+									<div class="form-group col-md-3">
+										<label #Vendor for='Vendor' class="combo-dialog-label form-label"> Fuel Vendor<span
+												class="star">*</span></label>
+										<input tabindex='3' data-xcombo='SelectCommonVehicleVendor' class="form-control inputs"
+											id='Vendor' name='Vendor' type='text'
+											[(ngModel)]="oDataEntity.fuelDataModel.Vendor.Text">
+									</div>
+
+									<div class="form-group col-md-3">
+										<label for="FuelDate">Fuel Date<span class="star">*</span></label>
+										<input [(ngModel)]="oDataEntity.fuelDataModel.FuelDate" id="FuelDate" name="FuelDate"
+											class="form-control" type='datetime-local'>
+									</div>
+									<div class="form-group col-md-3">
+										<label for="FuelType">Fuel Type<span class="star">*</span></label>
+
+										<select tabindex='1' id='FuelType' name='FuelType'
+											class="form-select form-select w-100 inputs"
+											[(ngModel)]="oDataEntity.fuelDataModel.FuelType.Code"
+											(ngModelChange)="onFuelTypeChange()">
+											<option *ngFor="let oOption of oAppDataLists.VEHICLE_FUEL_TYPE" [value]="oOption.Code">
+												{{oOption.Text}}
+											</option>
+										</select>
+									</div>
+
+
+									<div class="form-group col-md-3">
+										<label for="OldOdoMeter">Odometer Opening<span class="star">*</span></label>
+										<input [(ngModel)]="oDataEntity.fuelDataModel.OdoMeterOpening" id="OldOdoMeter"
+											name="OldOdoMeter" class="form-control" type="number">
+									</div>
+
+									<div class="form-group col-md-3">
+										<label for="OdoMeter"> Odometer Closing<span class="star">*</span></label>
+										<input [(ngModel)]="oDataEntity.fuelDataModel.OdoMeterClosing" id="OdoMeter"
+											name="OdoMeter" class="form-control" type="number">
+									</div>
+									<div class="form-group col-md-3">
+										<label for="Liter"> Liter<span class="star">*</span></label>
+										<input [(ngModel)]="oDataEntity.fuelDataModel.Liter" id="Liter" name="Liter"
+											class="form-control" type="number" (ngModelChange)="calculateTotal()">
+									</div>
+									<div class="form-group col-md-3">
+										<label for="Rate"> Price/Lit<span class="star">*</span></label>
+										<input [(ngModel)]="oDataEntity.fuelDataModel.Rate" id="Rate" name="Rate"
+											class="form-control" type="number" (ngModelChange)="calculateTotal()">
+									</div>
+									<div class="form-group col-md-3">
+										<label for="TotalAmount"> Total Amount<span class="star">*</span></label>
+										<input [(ngModel)]="oDataEntity.fuelDataModel.TotalAmount" id="TotalAmount"
+											name="TotalAmount" class="form-control" type="number" disabled>
+									</div>
+									<div class="form-group col-md-3">
+										<label for="PaymentMethod">Payment Type<span class="star">*</span></label>
+
+										<select tabindex='1' id='NATURE' name='Nature'
+											class="form-select inputs"
+											[(ngModel)]="oDataEntity.fuelDataModel.PaymentMethod.Code"
+											(ngModelChange)="onPaymentMethodChange()">
+											<option *ngFor="let oOption of oAppDataLists.BILL_RECEIPT_TYPES"
+												[value]="oOption.Code">
+												{{oOption.Text}}
+											</option>
+										</select>
+									</div>
+
+									<div class="form-group col-md-3"
+									*ngIf="isBankPaymentMode()">
+										<label for="Ledger" id="lblCategory" #Ledger class="combo-dialog-label form-label">Ledger <span
+												class="star">*</span></label>
+										<input class="form-control inputs" id="Ledger" name="Ledger" type="text"
+											[(ngModel)]="oDataEntity.fuelDataModel.BankLedger.Text"
+											data-xcombo="SelectLedgerForFuel">
+									</div>
+									<div class="form-group col-md-3"
+									*ngIf="isBankPaymentMode()">
+										<label for="TransNo">Transaction Number</label>
+										<input [(ngModel)]="oDataEntity.fuelDataModel.CashTransactionNo" id="TransNo" name="TransNo"
+											class="form-control" type='text'>
+									</div>
+									<div class="form-group col-md-3" *ngIf="isBankPaymentMode()">
+										<label for="TransDate">Transaction Date<span class="star">*</span></label>
+										<input [(ngModel)]="oDataEntity.fuelDataModel.TransactionDate" id="TransDate" name="TransDate"
+											class="form-control" type='datetime-local'>
+									</div>
+
+									<div class="form-group col-md-3">
+										<label #Driver for='Driver' class="combo-dialog-label form-label"> Driver Name</label>
+										<input tabindex='3' [attr.data-xcombo]="isFuelEditMode() ? null : 'selectDriverForFuel'" class="form-control inputs"
+											id='Driver' name='Driver' type='text'
+											[disabled]="isFuelEditMode()" [(ngModel)]="oDataEntity.fuelDataModel.Driver.Text">
+									</div>
+
+									<div class="form-group col-md-3">
+										<label #DocType for='DocType' class="form-label">Document Type</label>
+										<select id='DocType' name='DocType' class="form-select"
+											[disabled]="isFuelEditMode()" [(ngModel)]="oDataEntity.fuelDataModel.DocType.Code" (ngModelChange)="onDocTypeChange()">
+											<option *ngFor="let oOption of oAppDataLists.DOCUMENT_TYPE" [value]="oOption.Code">
+												{{oOption.Text}}
+											</option>
+										</select>
+			
+									</div>
+									<div class="form-group col-md-3">
+										<label for="DocumentNumber" #DocumentNumber class="combo-dialog-label form-label">
+											Document Number
+										</label>
+										<input type="text" id="DocumentNumber" name="DocumentNumber" class="form-control inputs"
+											placeholder="Select Document Number" [attr.data-xcombo]="isFuelEditMode() ? null : 'SelectDocumentTypeForFuel'"
+											[disabled]="isFuelEditMode()" [(ngModel)]="oDataEntity.fuelDataModel.DocNo.Text" required>
+									</div>
+			
+
+								</div>
+
+								<hr class="my-4">
+
+								<!-- Route Details Form -->
+
+							</form>
+
+							<!-- Route Details Table -->
+
+
+						</div> <!-- card-body -->
+					</div> <!-- card -->
+				</div> <!-- col -->
+			</div> <!-- row -->
+		</div>
+		<!-- Fixed Footer Outside of Main Content -->
+		<footer class="footer mt-auto py-3 bg-light">
+			<div class="container-fluid d-sm-flex justify-content-between">
+				<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">
+					© 2023 <a href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.
+				</span>
+				<!-- <span class="d-block mt-1 mt-sm-0">
+					<a href="#" class="text-muted ps-4">About</a>
+					<a href="#" class="text-muted ps-4">Help</a>
+					<a href="#" class="text-muted ps-4">Support</a>
+				</span> -->
+			</div>
+		</footer>
+	</div>
+
+</div>
+<div *ngIf="isModal && oDataEntity?.fuelDataModel" class="row">
+	<div class="col-xl-12 stretch-card grid-margin">
+		<div class="card">
+			<p class="msg-panel">
+				<i class="fa fa-times-circle" aria-hidden="true"></i> {{sUxMsg}}
+				<!-- <i aria-hidden="true"></i>	{{sUxMsg}}  -->
+			</p>
+			<div class="card-body">
+				<!-- Route Header Info -->
+				<form #routeForm="ngForm" (ngSubmit)="onSubmitRouteForm($event)" novalidate>
+					<div class="row">
+						<!-- <div class="form-group col-md-3">
+					<label for="routeName">Route Name</label>
+					<input [(ngModel)]="oDataEntity.fuelDataModel.FuelId" id="routeName"
+						name="routeName" class="form-control" placeholder="Enter route name" 
+						>
+				</div> -->
+
+						<div class="form-group col-md-3">
+							<label #Vehicle for='Vehicle'
+								[class.combo-dialog-label]="!isModal" class="form-label">Vehicle<span
+									class="star">*</span></label>
+							<input tabindex='3' [attr.data-xcombo]="isModal ? null : 'SelectVehicleFuel'"
+								class="form-control inputs" id='Vehicle' name='Vehicle' type='text'
+								[disabled]="isModal" [(ngModel)]="oDataEntity.fuelDataModel.Vehicle.Text">
+						</div>
+
+						<div class="form-group col-md-3">
+							<label #Vendor for='Vendor' class="combo-dialog-label form-label"> Fuel Vendor<span
+									class="star">*</span></label>
+							<input tabindex='3' data-xcombo='SelectCommonVehicleVendor' class="form-control inputs" id='Vendor'
+								name='Vendor' type='text' [(ngModel)]="oDataEntity.fuelDataModel.Vendor.Text">
+						</div>
+
+						<div class="form-group col-md-3">
+							<label for="FuelDate">Fuel Date<span class="star">*</span></label>
+							<input [(ngModel)]="oDataEntity.fuelDataModel.FuelDate" id="FuelDate" name="FuelDate"
+								class="form-control" type='datetime-local'>
+						</div>
+						<div class="form-group col-md-3">
+							<label for="FuelType">Fuel Type<span class="star">*</span></label>
+
+							<select tabindex='1' id='FuelType' name='FuelType' class="form-select form-select w-100 inputs"
+								[(ngModel)]="oDataEntity.fuelDataModel.FuelType.Code"
+								(ngModelChange)="onFuelTypeChange()">
+								<option *ngFor="let oOption of oAppDataLists.VEHICLE_FUEL_TYPE" [value]="oOption.Code">
+									{{oOption.Text}}
+								</option>
+							</select>
+						</div>
+
+
+						<div class="form-group col-md-3">
+							<label for="OldOdoMeter">Odometer Opening<span class="star">*</span></label>
+							<input [(ngModel)]="oDataEntity.fuelDataModel.OdoMeterOpening" id="OldOdoMeter" name="OldOdoMeter"
+								class="form-control" type="number">
+						</div>
+
+						<div class="form-group col-md-3">
+							<label for="OdoMeter"> Odometer Closing<span class="star">*</span></label>
+							<input [(ngModel)]="oDataEntity.fuelDataModel.OdoMeterClosing" id="OdoMeter" name="OdoMeter"
+								class="form-control" type="number">
+						</div>
+						<div class="form-group col-md-3">
+							<label for="Liter"> Liter<span class="star">*</span></label>
+							<input [(ngModel)]="oDataEntity.fuelDataModel.Liter" id="Liter" name="Liter" class="form-control"
+								type="number" (ngModelChange)="calculateTotal()">
+						</div>
+						<div class="form-group col-md-3">
+							<label for="Rate"> Price/Lit<span class="star">*</span></label>
+							<input [(ngModel)]="oDataEntity.fuelDataModel.Rate" id="Rate" name="Rate" class="form-control"
+								type="number" (ngModelChange)="calculateTotal()">
+						</div>
+						<div class="form-group col-md-3">
+							<label for="TotalAmount"> Total Amount<span class="star">*</span></label>
+							<input [(ngModel)]="oDataEntity.fuelDataModel.TotalAmount" id="TotalAmount" name="TotalAmount"
+								class="form-control" type="number" disabled>
+						</div>
+						<div class="form-group col-md-3">
+							<label for="PaymentMethod">Payment Type<span class="star">*</span></label>
+
+							<select tabindex='1' id='NATURE' name='Nature' class="form-select form-select w-100 inputs"
+								[(ngModel)]="oDataEntity.fuelDataModel.PaymentMethod.Code"
+								(ngModelChange)="onPaymentMethodChange()">
+								<option *ngFor="let oOption of oAppDataLists.BILL_RECEIPT_TYPES" [value]="oOption.Code">
+									{{oOption.Text}}
+								</option>
+							</select>
+						</div>
+
+						<div class="form-group col-md-3"
+							*ngIf="isBankPaymentMode()">
+							<label for="Ledger" #Ledger class="combo-dialog-label form-label">Ledger <span
+									class="star">*</span></label>
+							<input class="form-control inputs" id="Ledger" name="Ledger" type="text"
+								[(ngModel)]="oDataEntity.fuelDataModel.BankLedger.Text"
+								data-xcombo="SelectLedgerForFuel">
+						</div>
+
+						<div class="form-group col-md-3"
+							*ngIf="isBankPaymentMode()">
+							<label for="TransNo">Transaction Number</label>
+							<input [(ngModel)]="oDataEntity.fuelDataModel.CashTransactionNo" id="TransNo" name="TransNo"
+								class="form-control" type='text'>
+						</div>
+
+						<div class="form-group col-md-3" *ngIf="isBankPaymentMode()">
+							<label for="TransDate">Transaction Date<span class="star">*</span></label>
+							<input [(ngModel)]="oDataEntity.fuelDataModel.TransactionDate" id="TransDate" name="TransDate"
+								class="form-control" type='datetime-local'>
+						</div>
+
+						<div class="form-group col-md-3">
+							<label #Driver for='Driver' class="combo-dialog-label form-label"> Driver Name</label>
+							<input tabindex='3' [attr.data-xcombo]="isFuelEditMode() ? null : 'selectDriverForFuel'" class="form-control inputs" id='Driver'
+								name='Driver' type='text' [disabled]="isFuelEditMode()" [(ngModel)]="oDataEntity.fuelDataModel.Driver.Text">
+						</div>
+
+						<div class="form-group col-md-3">
+							<label #DocType for='DocType' class="form-label">Document Type</label>
+							<select id='DocType' name='DocType' class="form-select"
+								[disabled]="isFuelEditMode()" [(ngModel)]="oDataEntity.fuelDataModel.DocType.Code" (ngModelChange)="onDocTypeChange()">
+								<option *ngFor="let oOption of oAppDataLists.DOCUMENT_TYPE" [value]="oOption.Code">
+									{{oOption.Text}}
+								</option>
+							</select>
+						</div>
+
+						<div class="form-group col-md-3">
+							<label for="DocumentNumber" #DocumentNumber class="combo-dialog-label form-label">
+								Document Number
+							</label>
+							<input type="text" id="DocumentNumber" name="DocumentNumber" class="form-control inputs"
+								placeholder="Select Document Number" [attr.data-xcombo]="isFuelEditMode() ? null : 'SelectDocumentTypeForFuel'"
+								[disabled]="isFuelEditMode()" [(ngModel)]="oDataEntity.fuelDataModel.DocNo.Text">
+						</div>
+
+					</div>
+
+					<hr class="my-4">
+					<div class="mt-4 d-flex justify-content-end gap-2">
+						<!-- <button type="button" class="btn btn-light" (click)="onClickBackTaxDetailViewList($event)">
+								Cancel
+							</button> -->
+						<button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+							Save
+						</button>
+					</div>
+
+					<!-- Route Details Form -->
+
+				</form>
+
+				<!-- Route Details Table -->
+
+
+			</div> <!-- card-body -->
+		</div> <!-- card -->
+	</div> <!-- col -->
+</div> <!-- row -->

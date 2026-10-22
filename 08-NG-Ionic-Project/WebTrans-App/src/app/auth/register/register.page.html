@@ -1,0 +1,52 @@
+<ion-content [fullscreen]="true" class="auth-content">
+  <div class="auth-hero">
+    <div class="hero-orb orb-a"></div>
+    <div class="hero-orb orb-b"></div>
+    <div class="logo-wrap"><app-client-logo></app-client-logo></div>
+    <h1>{{ config.isRegistered() ? 'Change registration' : 'Register' }}</h1>
+    <p>Enter the registration code you received</p>
+  </div>
+
+  <div class="auth-sheet">
+    <div class="sheet-card">
+      <div class="current-client" *ngIf="config.isRegistered()">
+        <div>
+          <strong>{{ config.clientName() || config.clientCode() }}</strong>
+          <span>Currently registered. A different code signs you out of this client.</span>
+        </div>
+      </div>
+
+      <form class="form" (ngSubmit)="register()">
+        <ion-input
+          class="app-input"
+          label="Registration code"
+          labelPlacement="floating"
+          placeholder="Enter registration code"
+          name="RegistrationCode"
+          autocomplete="off"
+          autocapitalize="characters"
+          [clearInput]="true"
+          [disabled]="loading()"
+          [(ngModel)]="code"
+          (ionInput)="error.set('')"
+          (ionFocus)="inputFocused.set(true)"
+          (ionBlur)="inputFocused.set(false)">
+          <ion-icon slot="start" name="key-outline" aria-hidden="true"></ion-icon>
+        </ion-input>
+
+        <div class="form-error" role="alert" *ngIf="error()">{{ error() }}</div>
+
+        <ion-button type="submit" expand="block" class="btn-primary" [disabled]="loading()">
+          <ion-spinner *ngIf="loading(); else label" name="crescent"></ion-spinner>
+          <ng-template #label>Register <ion-icon slot="end" name="arrow-forward"></ion-icon></ng-template>
+        </ion-button>
+        <ion-button type="button" fill="clear" expand="block" class="cancel" *ngIf="config.isRegistered()" [disabled]="loading()" (click)="cancel()">Cancel</ion-button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="powered-by" *ngIf="!keyboardOpen() && !inputFocused()">
+    <span>Powered by</span>
+    <span class="chip"><img [src]="poweredByLogo" alt="RAFAi" /></span>
+  </footer>
+</ion-content>

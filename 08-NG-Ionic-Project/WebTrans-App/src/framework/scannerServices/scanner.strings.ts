@@ -1,0 +1,35 @@
+/**
+ * Every user-facing string of the shared scanner flow (preparing sheet,
+ * permission prompts, errors). Kept in one place so wording stays consistent
+ * across screens; the app has no i18n layer, so this is the constants pattern.
+ */
+export const SCANNER_STRINGS = {
+  preparingTitle: 'Preparing scanner…',
+  preparingBody: 'A one-time download is needed to use the scanner. It continues even if you close this.',
+  pausedTitle: 'Download paused',
+  pausedBody: 'Waiting for a network connection to finish the scanner download.',
+  installFailedTitle: 'Scanner could not be set up',
+  installOffline: 'You are offline. Connect to the internet and try again.',
+  installTimeout: 'The scanner download is taking too long. Check your connection and try again.',
+  installNoPlayServices: 'This device needs Google Play services to use the scanner. Update Google Play services, then try again.',
+  installStorage: 'Not enough storage to download the scanner. Free some space and try again.',
+  installCancelled: 'The scanner download was cancelled.',
+  installError: 'The scanner download failed. Try again.',
+  permissionTitle: 'Camera access',
+  permissionExplain: 'The camera is used only while you scan package stickers.',
+  permissionDeniedTitle: 'Camera access denied',
+  permissionDenied: 'Scanning needs the camera. Tap Try again and allow camera access.',
+  permissionBlockedTitle: 'Camera access is turned off',
+  permissionBlocked: 'Camera access is blocked for this app. Open settings, allow Camera, then come back and scan again.',
+  unsupportedTitle: 'Scanner not available',
+  unsupportedWeb: 'Scanning works in the installed mobile app.',
+  unsupportedDevice: 'This device cannot scan barcodes (no usable camera).',
+  scanFailedTitle: 'Scanner error',
+  scanFailed: 'Could not open the scanner. Try again.',
+  retry: 'Try again',
+  cancel: 'Cancel',
+  close: 'Close',
+  continue: 'Continue',
+  openSettings: 'Open settings',
+  manualEntry: 'Enter manually',
+} as const;

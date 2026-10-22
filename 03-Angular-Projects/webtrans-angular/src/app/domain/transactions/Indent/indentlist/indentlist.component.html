@@ -1,0 +1,228 @@
+<!-- <div class="container-scroller header-background-image-section"> -->
+<!-- partial:partials/_horizontal-navbar.html -->
+
+<!-- partial -->
+<!-- <div class="container-fluid page-body-wrapper"> -->
+
+<!-- <div class="main-panel"> -->
+<!-- class="content-wrapper pb-0"  -->
+<div *ngIf="lPageDataLoaded | async">
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">Indent List</div>
+					<!-- <nav aria-label="breadcrumb"> -->
+					<!-- <ol class="breadcrumb"> -->
+					<!-- <li class="breadcrumb-item"><a href="#">Dashboard</a></li> -->
+					<!-- <li class="breadcrumb-item active" aria-current="page">Indent List</li> -->
+					<!-- </ol> -->
+					<!-- </nav> -->
+				</div>
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+					<button type="button" id="btnaddnew" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="onClickGoToIndentEntry('-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i>
+						Add New</button>
+
+				</div>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body">
+						<div class="title-with-right-data mt-0">
+							<div
+								class="d-flex flex-wrap align-items-center justify-content-between flex-nowrap w-100 overflow-auto">
+								<ul class="nav nav-tabs custom-tab d-flex flex-nowrap"
+									style="margin-right: 10px; white-space: nowrap;">
+									<li class="nav-item">
+										<a [class.active]="selectedTab === 'Open'" (click)="onTabChange('Open')"
+											class="nav-link active" data-bs-toggle="tab">
+											<i class="mdi mdi-eye"></i> Open
+										</a>
+									</li>
+									<li class="nav-item">
+										<a [class.active]="selectedTab === 'Closed'" (click)="onTabChange('Closed')"
+											class="nav-link" data-bs-toggle="tab">
+											<i class="mdi mdi-eye-off"></i> Closed
+										</a>
+									</li>
+								</ul>
+
+
+
+								<div class="d-flex align-items-center flex-nowrap filter-container" style="margin-bottom:2px ;">
+									<div class="form-group me-3" style="width: 138px;margin-bottom: 0px;">
+										<label id="loadid">Load Id</label>
+										<div class="position-relative">
+											<input [(ngModel)]="LoadId" type="text" name="TenderLoadRowId" placeholder="Load Id"
+												class="form-control" id="TenderLoadRowId">
+											<!-- (ngModelChange)="getIndentListData()" -->
+										</div>
+									</div>
+									<div class="form-group me-3" style="width: 138px;margin-bottom: 0px;">
+										<label id="indentid">Indent Id</label>
+										<div class="position-relative">
+											<input [(ngModel)]="LrId" type="text" name="LrId" placeholder="Indent Id"
+												class="form-control" id="LrId">
+											<!-- (ngModelChange)="getIndentListData()" -->
+										</div>
+									</div>
+									<div class="form-group me-3" style="width: 138px;margin-bottom: 0px;">
+										<label id="createddate">Created Date (>=)</label>
+										<div class="position-relative">
+											<input [(ngModel)]="CreatedDate" type="date" name="CreatedDate" class="form-control"
+												id="CreatedDate">
+										</div>
+									</div>
+									<div class="form-group me-3" style="width: 138px;margin-bottom: 0px;">
+										<label id="consignor" #Consignor for='Consignor'
+											class="combo-dialog-label form-label">Consignor</label>
+										<input data-xcombo='selectparty_consignor' class="form-control inputs" id='Consignor'
+											name='Consignor' type='text' [(ngModel)]="P_Consignor.Text">
+									</div>
+									<div class="form-group me-3" style="width: 138px;margin-bottom: 0px;">
+										<label id="consignee" #Consignee for='Consignee'
+											class="combo-dialog-label form-label">Consignee</label>
+										<input data-xcombo='selectparty_consignee' class="form-control inputs" id='Consignee'
+											name='Consignee' type='text' [(ngModel)]="P_Consignee.Text">
+									</div>
+									<div class="form-group me-3" style="width: 138px;margin-bottom: 0px;">
+										<label id="status" class="form-label">Status</label>
+										<select id='OperationalStatus' name='OperationalStatus'
+											class="form-select form-control-sm inputs " [(ngModel)]="MovementType.Code">
+											<option *ngFor="let oOption of oAppDataLists.LR_OPS_STATUS" [value]="oOption.Code">
+												{{oOption.Text}}</option>
+										</select>
+									</div>
+								</div>
+								<!-- Right Side: Buttons -->
+								<div class="d-flex">
+									<!-- <a >
+									<button type="button" class="btn btn-outline-secondary btn-only-icon" title="Expand View">
+										<i
+											class="mdi mdi-arrow-expand-all secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"></i>
+									</button>
+								</a> 
+								<button type="button" class="btn btn-outline-secondary btn-only-icon filter-btn active">
+										<i class="fa fa-sliders mx-0 secondaryoutline-btn-icon-prepend" aria-hidden="true"></i></button>-->
+									<button type="button" id="btnsearch"
+										class="btn btn-outline-secondary btn-only-icon filter-btn active mx-2"
+										(click)="getIndentListData()">
+										<i class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+									</button>
+									<button type="button" id="btnexport" class="btn btn-outline-secondary btn-only-icon mx-2"
+										title="Export" (click)="handleExportIndentList()">
+										<i
+											class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i>
+									</button>
+								</div>
+
+							</div>
+						</div>
+						<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom" style="width: 100%; height: 380px;"
+							[rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef" [pagination]="true"
+							[paginationPageSize]="35" [enableRangeSelection]="true" [enableCellTextSelection]="true"
+							[clipboard]="true" [suppressClipboardPaste]="true" [suppressCopyRowsToClipboard]="false"
+							[animateRows]="true">
+						</ag-grid-angular>
+						<!-- <div class="table-responsive  fix-table-full-screen">
+						<table class="table">
+							<thead class="table-dark fixTableHead">
+								<tr>
+									<th>Action</th>
+									<th>Indent ID</th>
+									<th>RFQ ID</th>
+									<th>Load ID</th>
+									<th>Shipment No.</th>
+									<th>Indent Receive Date</th>
+									<th>Create Date</th>
+									<th>Expected Collection Date</th>
+									<th>Status</th>
+
+									<th>Customer Location</th>
+									<th>Business Unit</th>
+									<th>Consignor</th>
+									<th>Consignee</th>
+									<th>Tarrif Type</th>
+
+									<th>LR No.</th>
+									<th>LHS/LAR</th>
+									<th>Actual Arrival Date at Origin</th>
+									<th>Actual Arrival Date at Destination</th>
+									<th>Unloading Date &amp; Time</th>
+								</tr>
+							</thead>
+
+							<tbody>
+								<tr *ngFor="let oIndent of oIndentList ">
+									<td>
+										<span (click)="onClickGoToIndentEntry($event, oIndent.RowId)"><i
+												class="mdi mdi-pencil text-primary action-icon-table "
+												title="View / Edit" aria-hidden="true"></i>
+										</span>
+										|
+										<a style="display: inline-block; vertical-align: middle;"
+											[href]="oIndent.url">{{oIndent.Action}}
+										</a>
+									</td>
+									<td><a [href]="'App/indent?EntityRowId=' + oIndent.RowId">{{oIndent.LrId}}</a></td>
+									<td><a [href]="'App/rfq-entry?EntityRowId=' + oIndent.Rfq_Code">{{oIndent.Rfq_Text}}</a>
+									</td>
+									<td>{{oIndent.LoadId}}</td>
+									<td>{{oIndent.ShipmentNo}}</td>
+
+									<td>{{formatDisplayDate(oIndent.CreatedDate)}}</td>
+									<td>{{formatDisplayDate(oIndent.EntryDate)}} </td>
+
+
+									<td>{{formatDisplayDate(oIndent.ExpectedCollectionDate)}}</td>
+									<td>{{oIndent.LrOpsStatus}}</td>
+									
+									<td>{{oIndent.Location}}</td>
+									<td>{{oIndent.BusinessUnit}}</td>
+									<td>{{oIndent.Consignor}}</td>
+									<td>{{oIndent.Consignee}}</td>
+									<td>{{oIndent.TarrifType}}</td>
+									<td>{{oIndent.LrNo}}</td>
+									<td>{{oIndent.lhslarno}}</td>
+									<td>{{formatDisplayDate(oIndent.ArrivalDateAtOrigin)}}</td>
+									<td>{{formatDisplayDate(oIndent.ArrivalDateAtDestination)}}</td>
+									<td>{{formatDisplayDate(oIndent.UnloadingDate)}}</td>
+								</tr>
+							</tbody>
+						</table>
+					</div> -->
+						<!-- <label
+						style="background-color: #e6f7ff;  width: 100%; padding: 7px;  font-size: 13px; color: #8c8c8c;">Number
+						of entries fetched: &nbsp; &nbsp; {{nNoOfIndentEntriedLoaded}}</label> -->
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+			<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+					  <div class="d-flex text-muted">
+							<a href="#" class="ps-4">About</a>
+							<a href="#" class="ps-4">Help</a>
+							<a href="#" class="ps-4">Support</a>
+					  </div>
+				 </span> -->
+		</div>
+	</footer>
+</div>
+
+<!-- </div> -->
+<!-- main-panel ends -->
+<!-- </div> -->
+<!-- page-body-wrapper ends -->
+
+<!-- <p style='white-space: pre-line; max-height: 100px; overflow-x: hidden; overflow-y: auto; display: none;'
+		class="output">{{sDebugInfo}}</p> -->
+<!-- </div> -->

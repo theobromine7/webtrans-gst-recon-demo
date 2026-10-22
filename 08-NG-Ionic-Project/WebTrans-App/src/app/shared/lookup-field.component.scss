@@ -1,0 +1,76 @@
+:host { display: block; }
+
+.lookup-field {
+  position: relative;
+  width: 100%;
+  height: var(--field-h, 50px);
+  padding: 0 36px 0 12px;
+  border-radius: var(--app-radius-sm);
+  border: 1px solid var(--app-border);
+  background: var(--app-field-bg);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  font: inherit;
+  color: var(--ion-text-color);
+  outline: 0;
+  box-shadow: none;
+  transition: border-color .15s ease-out, background-color .15s ease-out, opacity .15s ease-out;
+  cursor: pointer;
+
+  &:focus-visible {
+    border-color: var(--ion-color-primary);
+    border-width: 2px;
+    box-shadow: none;
+    outline: none;
+  }
+  &:active:not(.disabled) { background: rgba(var(--ion-color-primary-rgb), .06); }
+  &.invalid { border-color: var(--ion-color-danger); }
+  &.disabled { opacity: .62; cursor: default; background: var(--app-muted-bg); }
+}
+
+.lf-label {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 17px;
+  color: var(--ion-color-medium);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  transform-origin: left top;
+  /* same floating-label geometry as .app-input in global.scss */
+  transform: var(--field-label-rest);
+  transition: transform .15s ease-out, color .15s ease-out;
+  b { color: var(--ion-color-danger); margin-left: 2px; }
+}
+.has-value .lf-label { transform: var(--field-label-float); font-weight: 600; letter-spacing: .02em; }
+.lookup-field:focus-visible .lf-label { color: var(--ion-color-primary); }
+.lookup-field.disabled:focus-visible { border-width: 1px; border-color: var(--app-border); }
+
+.lf-value {
+  display: block;
+  font-size: 14.5px;
+  line-height: 18px;
+  height: 18px;
+  color: var(--ion-color-medium);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;           /* empty field: the centred label is the placeholder */
+  transition: opacity .15s ease;
+}
+.has-value .lf-value { opacity: 1; color: var(--ion-text-color); font-weight: 500; }
+
+.lf-chevron, .lf-clear {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px;
+  color: var(--ion-color-medium);
+}
+.lf-clear { font-size: 20px; padding: 4px; right: 8px; }

@@ -1,0 +1,18 @@
+
+-- tbl_user table Changes : 
+
+ALTER TABLE TBL_USER ADD First_Name VARCHAR(50);
+ALTER TABLE TBL_USER ADD Last_Name VARCHAR(50);
+ALTER TABLE TBL_USER ADD Email VARCHAR(50);
+ALTER TABLE TBL_USER ADD Mobile VARCHAR(50);
+
+ALTER TABLE TBL_USER ADD createdBy INT;
+ALTER TABLE TBL_USER ADD updatedBy INT;
+ALTER TABLE TBL_USER ADD createdIp VARCHAR(20);
+ALTER TABLE TBL_USER ADD updatedIp VARCHAR(20);
+
+EXEC sp_rename 'TBL_USER.createdate', 'createdDate', 'COLUMN';
+EXEC sp_rename 'TBL_USER.updatedate', 'updatedDate', 'COLUMN';
+
+
+

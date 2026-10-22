@@ -1,0 +1,37 @@
+Delivery entry fixes - 12 October 2026
+Project: C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App
+
+Changed application files:
+src\app\domain\operations\DeliveryEntry\deliveryentry\deliveryentry.page.ts
+src\app\domain\operations\DeliveryEntry\deliveryentry\deliveryentry.page.html
+
+Removed PackageScanController from Delivery completely. Delivery no longer restores
+old scan drafts, validates package counts, writes scan journals, or requires a
+package save confirmation. Existing device drafts were not deleted.
+
+QR scan still accepts the CN sticker format LR-package/total and plain LR codes.
+It looks up an eligible LR and inserts a clean POD detail directly. It accepts the
+scan result while the shared scanner is still emitting its busy state. Subsequent
+stickers for the same LR show the duplicate modal instead of counting packages.
+The save action waits only for the actual camera/lookup/save operation and page load.
+
+Saves serialize the normal POD entity graph to the existing saveEntityGraph API.
+Positive responses show the normal success popup. Failed responses retain the
+entered data and release the save lock. New-entry success clears rows, selected
+LRs, files and form state and loads a fresh blank entry. Edit success uses the
+returned graph or reloads it; scan fields/identities are not prerequisites.
+
+Corrected department header assignment so department text no longer overwrites Code.
+Added load response guards and route subscription cleanup. New-entry navigation and
+cached Ionic view entry clear the previous form instead of restoring package drafts.
+Removed the obsolete unused duplicate QR handler.
+
+Tests:
+scripts\verify-delivery-entry.cjs executes actual page methods against mocked APIs.
+Covers printed stickers, scanner busy timing, stale package state, duplicate/invalid
+codes, ordinary new save, double submission, API failure, edit save and new clearing.
+scripts\verify-scan-lookups.cjs updated for Delivery without package persistence.
+Hosted API and registration settings remain unchanged. No API source/model/SQL changes.
+No hosted save transaction or physical APK camera test was performed.
+Computer Use ended because it could not verify the current browser URL; live UI
+verification through that tool was unavailable.

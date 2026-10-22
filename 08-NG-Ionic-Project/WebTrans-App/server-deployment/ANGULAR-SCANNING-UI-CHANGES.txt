@@ -1,0 +1,102 @@
+Angular scanning and UI changes — 6 October 2026
+
+Local Angular URL: http://localhost:8100/
+The existing Angular dev server was reused and verified with the Settlement page.
+Hosted API routing: local API override is now disabled/commented in environment.ts
+and ClientConfigService.apiUrl. Business requests use the saved client registration's
+hosted serviceUrl, including when Angular runs at localhost:8100.
+proxy.conf.json already contains only the hosted /IONIC registration proxy;
+there is no active /local-api proxy. Production configuration remains unchanged.
+
+GDM API rollback:
+C:\Users\admin\Desktop\Migration App\04-DevProjects\04-DevProjects\LogisticsCoreApi\DataServices\Transactions\Gdm\GdmDataAccess.cs
+Restored byte-for-byte from GdmDataAccess.cs.before-package-scan-fix, rebuilt and restarted locally.
+The earlier GDM patch deployment copy and generator were removed.
+The earlier gdm-fix report/tests describe a withdrawn change; do not use them as current deployment instructions.
+No new API, data-model, table, or stored-procedure change was made.
+
+Save behavior on GDM, DRS, Settlement, LAR and Delivery:
+- A successful API response now permits the page's normal Save/Update success popup.
+- Missing scan fields in a successful response do not create the false unconfirmed-save warning.
+- Device package history is kept under the saved document identity.
+- A blank Create graph starts a fresh new-entry draft without replaying the saved draft.
+- Explicit API failures and missing/timeout responses still retain drafts.
+- This is API acknowledgement, not an independent database verification of each save.
+
+Scanning:
+- LR-only QR: look up an eligible LR and add it without inventing a package count.
+- Package QR: add an eligible LR if missing and count the identified package once.
+- Later scans update that LR; duplicates and incorrect sticker totals are rejected.
+- DRS uses the existing eligible LR combo lookup.
+- Settlement uses the selected DRS's challan data, or its existing GC-wise eligible lookup.
+- LAR uses the selected GDM's physical item rows and keeps multi-item CN grouping.
+- Delivery uses its existing eligible POD LR lookup and default status.
+- LAR still requires a GDM and DRS-based Settlement still requires a DRS; no LR needs to be added manually first.
+- Failed or invalid lookups do not add rows or change quantities.
+- Saved package history reconciliation is available on every module when package IDs are missing on the device.
+- Newly scanned rows always use Create state and clean package history.
+- Delivery and LAR use stable empty templates rather than copying the detail being edited.
+
+UI:
+- Same aligned Camera/Handy buttons and icon-only reload action across the five pages.
+- Summary remains two cards above details; card/table toggle remains at top right.
+- Bottom View List / Back to List buttons removed from those entry pages; header navigation retained.
+- GDM Add Vehicle is a plus icon to the right of Vehicle No.
+- Delivery Add LR is an icon beside the LR lookup; its QR button uses the common scanner flow.
+- Settlement defaults to cards with theme-aware surfaces, borders, text and inputs.
+- Settlement Party, Bank, DRS and LR fields use the shared modal lookup.
+- Settlement detail status/payment/bank/reason selections use the shared modal dropdown in cards and tables.
+- Shared fixed dropdowns resolve the current option text by Code.
+- Corrected Settlement lookup requests to send only each procedure's expected custom parameters.
+
+Changed Angular source paths (workspace root:
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App):
+src/framework/scannerServices/package-scan-controller.ts
+src/framework/scannerServices/package-scan-panel.component.ts
+src/framework/scannerServices/scan-lookup.ts
+src/app/shared/lookup-field.component.ts
+src/app/domain/operations/GDM/gdmentry/gdmentry.page.ts
+src/app/domain/operations/GDM/gdmentry/gdmentry.page.html
+src/app/domain/operations/DRS/drsentry/drsentry.page.ts
+src/app/domain/operations/DRS/drsentry/drsentry.page.html
+src/app/domain/operations/Settlement/settlemententry/settlemententry.page.ts
+src/app/domain/operations/Settlement/settlemententry/settlemententry.page.html
+src/app/domain/operations/Settlement/settlemententry/settlemententry.page.scss
+src/app/domain/operations/LAR/larentrypage/larentrypage.page.ts
+src/app/domain/operations/LAR/larentrypage/larentrypage.page.html
+src/app/domain/operations/DeliveryEntry/deliveryentry/deliveryentry.page.ts
+src/app/domain/operations/DeliveryEntry/deliveryentry/deliveryentry.page.html
+src/app/domain/operations/DeliveryEntry/deliveryentry/deliveryentry.page.scss
+src/global.scss
+
+Verification:
+- Angular development build passed (pre-existing optional-chain/CommonJS warnings).
+- Angular template/type compilation passed.
+- Package scan regression suite: 45 scenarios passed.
+- Lookup contract tests passed for Settlement field-specific parameters, Delivery authoritative quantity/status/clean template,
+  LAR GDM prerequisite and clean physical item creation, and Settlement DRS prerequisite.
+- Camera modal pause/resume, feedback and repeated-frame tests passed.
+- Restored API build passed with zero errors.
+- Browser confirmed Settlement's modal lookup, default card toggle, two summary cards and Save-only footer.
+- Browser detected the DRS search parameter mismatch; the request was corrected against read-only procedure metadata and contract-tested.
+- The browser became unavailable before that corrected search could be rechecked live.
+- No database save/update or physical mobile camera/Bluetooth/voice test was performed.
+
+Run tests:
+node scripts/verify-package-scanning.cjs
+node scripts/verify-scan-lookups.cjs
+node scripts/verify-camera-feedback.cjs
+npx ngc -p tsconfig.app.json --noEmit
+
+Start Angular if needed:
+npx ng serve --host localhost --port 8100 --proxy-config proxy.conf.json
+
+Final checks:
+Local Angular GET http://localhost:8100/ returned HTTP 200.
+Settlement status selection via the modal preserves its return/payment reset behavior.
+Default bank/reason selections handle string as well as numeric -1 codes.
+API rollback hashes match the original backup; the original API is running locally on port 5634.
+
+Temporary local GDM check: API GdmDataAccess.cs now has the small scan-count transfer block immediately after populateGdmDetailPocoList. Backup: GdmDataAccess.cs.before-local-quick-check. API build passed (0 errors). API port 5634; Angular port 8110 (8100/8101 occupied). environment.ts localApiBaseUrl=/local-api/; ClientConfigService development override enabled; proxy.conf.json routes /local-api to port 5634. Restore hosted routing by setting localApiBaseUrl to empty. No stored procedure changes and no database writes submitted by Codex. Read-back Scanned_QTY still depends on lgt_sp_getGdmEntityGraph returning the LR-wise saved sum.
+
+Local quick check withdrawn at user request: original API source restored. Angular uses saved hosted registration serviceUrl; localApiBaseUrl empty and local proxy removed. Registration endpoint unchanged.

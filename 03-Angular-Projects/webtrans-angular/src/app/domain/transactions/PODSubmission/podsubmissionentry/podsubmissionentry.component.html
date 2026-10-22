@@ -1,0 +1,236 @@
+<div *ngIf="lPageDataLoaded | async">
+	<div class="content-wrapper pb-0 flex-grow-1">
+
+		<!-- Page Header -->
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">POD Submission</div>
+					<!-- <nav aria-label="breadcrumb">
+					  <ol class="breadcrumb">
+						 <li class="breadcrumb-item active">Dashboard</li>
+						 <li class="breadcrumb-item active" aria-current="page">ADD NEW POD SUBMISSION</li>
+					  </ol>
+					</nav> -->
+				</div>
+
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+					<button type="button" class="btn  btn-outline-primary btn-icon-text"
+						(click)="onClickBackToPodSubmissionList($event)">
+						View List
+					</button>
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="onClickGoToNewEntry($event,'-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i>
+						Add New</button>
+					<!-- <button type="button" class="btn btn-outline-secondary btn-fw">CANCEL</button>
+					<button type="button" class="btn btn-outline-secondary btn-fw">PRINT</button> -->
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="onSubmitForm($event)"
+					[disabled]="isSaveDisabled">
+						<i class="mdi mdi-content-save action-btn-icon-prepend"></i> SAVE
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- Form Card -->
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body">
+
+						<p class="msg-panel">
+							<i class="fa fa-times-circle" aria-hidden="true"></i> {{sUxMsg}}
+						</p>
+
+						<div class="row">
+
+							<!-- POD Number -->
+							<div class="form-group col-md-4">
+								<label>POD Number</label>
+								<input type="text" class="form-control"
+									[(ngModel)]="oDataEntity.PodSubmissionHead.PodSubmissionNo" name="PodSubmissionNumber"
+									readonly>
+							</div>
+
+							<!-- Submission Date -->
+							<div class="form-group col-md-4">
+								<label>Submission Date</label>
+								<input type="date" class="form-control"
+									[(ngModel)]="oDataEntity.PodSubmissionHead.PodSubmissionDate" name="SubmissionDate">
+							</div>
+
+
+							<!-- <div class="form-group col-md-4">
+								<label>Remark</label>
+								<textarea class="form-control" [(ngModel)]="oDataEntity.PodSubmissionHead.Remarks"
+									name="Remarks" placeholder="Enter remark"></textarea>
+							</div> -->
+
+							<!-- POD From Branch -->
+
+
+
+
+							<div class="form-group col-md-4">
+								<label for="Sender" #Sender class="combo-dialog-label form-label">Sender</label>
+								<input type="text" id="Sender" class="form-control inputs" data-xcombo="SelectSender"
+									[(ngModel)]="oDataEntity.PodSubmissionHead.SubmittedSender.Text" name="Sender"
+									placeholder="Select sender">
+							</div>
+
+							<div class="form-group col-md-4">
+								<label for="Receiver" #Receiver class="combo-dialog-label form-label">Receiver</label>
+								<input type="text" id="Receiver" class="form-control inputs" data-xcombo="SelectReceiver"
+									[(ngModel)]="oDataEntity.PodSubmissionHead.SubmittedReceiver.Text" name="Receiver"
+									placeholder="Select Receiver">
+							</div>
+
+							<!-- Sender -->
+
+
+							<!-- Receiver -->
+
+
+							<!-- Remark -->
+
+						</div>
+						<!-- <div class="form-group col-md-4 form-check">
+							<input class="form-check-input" type="checkbox" id="physicallySubmission"								
+								 [(ngModel)]="oDataEntity.PodSubmissionHead.IsSubmitted"
+								 (change)="onCheckboxChange($event)"
+								 [disabled]="isSubmissionDisabled">
+							<label class="form-check-label" for="physicallySubmission">
+								<strong>Physical Submission</strong>
+							</label>
+						</div> -->
+
+						<div class="form-group col-md-4 form-check">
+							<input class="form-check-input" type="checkbox" id="physicallySubmission"
+								[(ngModel)]="oDataEntity.PodSubmissionHead.IsSubmitted" [disabled]="isSubmissionDisabled">
+							<label class="form-check-label" for="physicallySubmission">
+								<strong>Physical Submission</strong>
+							</label>
+						</div>
+
+
+
+
+						<div class="custom-divider pt-0 pb-0"></div>
+
+						<br>
+
+						<!-- Main POD Forwarding Fields -->
+						<div class="row filter-row mt-0">
+
+
+							<div class="form-group col-md-3">
+								<label for="LrNo" #LrNo class="combo-dialog-label form-label">
+									LrNo<span class="text-danger">*</span>
+								</label>
+								<input type="text" id="LrNo" name="LrNo" class="form-control inputs" placeholder="Select LrNo"
+									data-xcombo="SelectLRNoPodSub" [(ngModel)]="podsubmissiondetailemptyrecord.PodToLrHead.Text"
+									required>
+							</div>
+							<div class="form-group col-md-2">
+								<label>Remarks</label>
+								<textarea class="form-control" [(ngModel)]="podsubmissiondetailemptyrecord.Remarks"
+									name="Remarks" placeholder="Enter remark"></textarea>
+							</div>
+
+							<div class="form-group  col-md-3 d-flex align-items-end">
+								<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+									<label></label>
+									<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="addDetail()">
+										Add LR Detail
+									</button>
+								</div>
+							</div>
+
+
+
+						</div>
+
+						<!-- Child Entries Table for LR Details -->
+						<div class="table-responsive mt-4">
+							<table class="table primary-table">
+
+								<thead class="table-dark">
+									<tr>
+										<th>Actions</th>
+										<th>LR Number</th>
+										<th>Remarks</th>
+
+									</tr>
+								</thead>
+								<tbody>
+									<ng-container *ngFor="let detail of oDataEntity.PodSubmissionDetails; let i = index">
+										<tr *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(detail)">
+											<td style="width:100px;">
+												<a (click)="editDetail(detail,i)" class="action-icon-table action-btn-table"
+													style="display: inline-block; margin-right: 10px; vertical-align: middle;">
+													<i class="mdi mdi-pencil text-primary" title="View / Edit"
+														aria-hidden="true"></i>
+												</a>
+
+												<!-- <a style="display: inline-block; vertical-align: middle;" id="delete"
+													(click)="removeDetail(i)">
+													<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+														aria-hidden="true"></i>
+												</a> -->
+
+												<a style="display: inline-block; vertical-align: middle;" id="delete"
+													[ngClass]="{'disabled-link': processEnableDisableDataMatrix('delete')}"
+													(click)="!processEnableDisableDataMatrix('delete') && deletedetailrecord(i)">
+													<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+														aria-hidden="true"></i>
+												</a>
+											</td>
+											<td>
+												{{detail.PodToLrHead.Text}}
+
+											</td>
+
+											<td>
+												{{detail.Remarks}}
+
+											</td>
+
+										</tr>
+									</ng-container>
+								</tbody>
+							</table>
+						</div>
+						<!-- Pod Forwarding Form -->
+
+					</div>
+				</div>
+			</div>
+
+			<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+				<button type="button" class="btn  btn-outline-primary btn-icon-text"
+					(click)="onClickBackToPodSubmissionList($event)" id="viewlist">View List</button>
+
+				<button #btnSaveLhsEntry id="btnSavePODsubEntry" type="button" class="btn btn-primary btn-icon-text btn-fw"
+					(click)="onSubmitForm($event)"
+					[disabled]="isSaveDisabled">
+					<i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+				</button>
+			</div>
+
+		</div>
+	</div>
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">
+				Copyright © 2025 <a href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.
+			</span>
+			<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+				<div class="d-flex text-muted">
+					<a href="#" class="ps-4">About</a>
+					<a href="#" class="ps-4">Help</a>
+					<a href="#" class="ps-4">Support</a>
+				</div>
+			</span> -->
+		</div>
+	</footer>
+</div>

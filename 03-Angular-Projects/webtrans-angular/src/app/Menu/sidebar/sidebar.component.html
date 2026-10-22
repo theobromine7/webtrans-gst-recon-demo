@@ -1,0 +1,43 @@
+<ul class="nav" [ngClass]="{'nav-Collapsed': isSidebarCollapsed}">
+	<li class="nav-item pt-3 search-left-sidebar-input">
+		<div class="form-group " *ngIf="isSidebarCollapsed">
+			<span class="fa fa-search search-icon " ></span>
+		</div>
+		<div class="form-group custom-search-input" *ngIf="!isSidebarCollapsed">
+			<span class="fa fa-search search-icon"></span>
+			<input  type="text" class="form-control" placeholder="Search Menu"  [(ngModel)]="searchText" (input)="filterMenu()" (keydown.delete)="clearSearch()" />
+			<button type="button" class="btn clear-search-btn" *ngIf="searchText" (click)="clearSearch()" aria-label="Clear search">
+				<span class="fa fa-times"></span>
+			</button>
+		</div>
+	</li>
+
+	<div class="nav-item-scroll-section">
+		<ul class="nav" [ngClass]="{'nav-Collapsed': isSidebarCollapsed}">
+			<div *ngFor="let menu of filteredMenuItems">
+				<li class="nav-item heading" [ngClass]="{'active-menu': isMenuSelected(menu)}">
+					<a class="nav-link" data-bs-toggle="collapse" (click)="toggleMenu(menu.id)" 
+					 [attr.href]="'#' + menu.id" aria-expanded="false" [title]="menu.label">
+						<i>
+							<img [src]="menu.icon" (error)="onIconError($event)" class="dashboard-icon-color" alt="icon" />
+							<img [src]="menu.iconLight" (error)="onIconError($event, menu.icon)" class="dashboard-icon-light" alt="icon" />
+						</i>
+						<span *ngIf="!isSidebarCollapsed" class="menu-title">{{ menu.label }}</span>
+						<span *ngIf="!isSidebarCollapsed" class="menu-count">{{ menu.children?.length || 0 }}</span>
+						<i class="menu-arrow" *ngIf="!isSidebarCollapsed"></i>
+					</a>
+
+					<div *ngIf="!isSidebarCollapsed" class="collapse" [ngClass]="{'show': activeMenuId === menu.id}" [id]="menu.id">
+						<ul class="nav flex-column sub-menu">
+							<li *ngFor="let child of menu.children" (click)="onNavigate()" class="nav-item">
+								<a (click)="Navigate(child.route)" [ngClass]="{'active': isChildSelected(child)}" class="nav-link">{{ child.label }}</a>
+							</li>
+						</ul>
+					</div>
+				</li>
+				<div class="divider-sidebar" *ngIf="!isSidebarCollapsed"></div>
+			</div>
+		</ul>
+	</div>
+</ul>  
+ 

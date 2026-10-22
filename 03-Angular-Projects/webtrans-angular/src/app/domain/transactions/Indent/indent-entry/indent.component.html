@@ -1,0 +1,1401 @@
+<div class="content-wrapper pb-0" *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+	<div class="page-header flex-wrap mb-3">
+		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+			<div>
+				<div class="page-title white mb-2">Indent Entry</div>
+			</div>
+
+			<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+				<!-- <a routerLink="/indentlist" routerLinkActive="active">
+					<button class="btn btn-outline-primary btn-icon-text btn-fw" type="button">View list</button>
+				</a> -->
+				<button class="btn  btn-outline-primary btn-icon-text" type="button"
+					(click)="onClickGoToIndentList($event)">View List</button>
+
+
+				<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+					(click)="onClickGoToIndentEntry($event,'-1')">
+					<i class="mdi mdi-plus action-btn-icon-prepend"></i>Add New</button>
+				<button type="button" class="btn btn-warning btn-icon-text btn-fw" data-bs-toggle="modal"
+					data-bs-target="#CancelIndent" [disabled]="processIndentEnableDisableDataMatrix('CancelIndent')"
+					(click)="onOpencancleModel()">
+					<i class="mdi mdi-file-document-box-remove action-btn-icon-prepend"></i>Cancel </button>
+				<button id="rfq" [routerLink]="['/rfq-entry']" [queryParams]="{
+					RowId: (!oDataEntity.indentHead.Rfq?.Code || oDataEntity.indentHead.Rfq?.Code === '-1')
+							? oDataEntity.indentHead.RowId
+							: null,
+					EntityRowId: (oDataEntity.indentHead.Rfq?.Code && oDataEntity.indentHead.Rfq?.Code !== '-1')
+								 ? oDataEntity.indentHead.Rfq.Code
+								 : null
+				  }" routerLinkActive="active" type="button" class="btn btn-secondary btn-icon-text btn-fw"
+					[disabled]="processIndentEnableDisableDataMatrix('rfq')">RFQ Entry</button>
+				<button id="save" type="button" class="btn btn-success btn-icon-text btn-fw"
+					[disabled]="processIndentEnableDisableDataMatrix('save')" (click)="onSubmitIndentForm('save')">
+					<i class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+			</div>
+		</div>
+	</div>
+	<!-- first row starts here -->
+	<div class="row">
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+
+				<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+					<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode_head === 'Error',
+										'warning-message-data': sUxMsgMode_head === 'Warning', 
+									  'info-message-data': sUxMsgMode_head === 'Info'}" data-xtype={{sUxMsgMode_head}}>
+						<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_head === 'Error',
+											'fa-exclamation-circle': sUxMsgMode_head === 'Warning',
+											'fa-info-circle': sUxMsgMode_head === 'Info'}" aria-hidden="true"></i>
+						{{ sUxMsgHead }}
+					</div>
+				</div>
+				<!-- <p class="msg-panel">
+					<i aria-hidden="true"></i>{{sUxMsg}}
+				</p> -->
+				<div class="card-body pt-0">
+					<div class="title-with-right-data mb-0 mt-0">
+						<div class="d-flex flex-wrap justify-content-between">
+							<ul class="nav nav-tabs custom-tab tab-border-bottom" id="AddNewLHSTab">
+								<li class="nav-item">
+									<a href="#MainEntry" class="nav-link active" data-bs-toggle="tab">Main Entry</a>
+								</li>
+
+								<li class="nav-item">
+									<a href="#Optional" class="nav-link" data-bs-toggle="tab">Optional</a>
+								</li>
+							</ul>
+						</div>
+						<div>
+							<div class="row">
+								<div class="col text-end">
+									<!-- Button Group -->
+									<div class="d-inline-flex align-items-center">
+
+
+										<!-- Accept Button (Visible only when status is 'Indent Initiated' and in edit mode) -->
+										<button *ngIf="isshowaccept" type="button"
+											class="btn btn-primary btn-icon-text btn-fw me-2"
+											(click)="onSubmitIndentForm('Accept')">
+											<i class="mdi mdi-content-save action-btn-icon-prepend"></i>
+											Accept
+										</button>
+
+										<!-- Reject Button (Visible only when status is 'Indent Initiated' and in edit mode) -->
+										<button *ngIf="isReject" type="button" (click)="onSubmitIndentForm('Reject')"
+											class="btn btn-outline-secondary btn-fw">
+											Reject
+										</button>
+									</div>
+								</div>
+							</div>
+						</div>
+
+
+
+					</div>
+
+					<div class="tab-content">
+						<div class="tab-pane fade show active" id="MainEntry">
+							<div class="row consignment-form-ui">
+								<div
+									class="col-lg-9 vertical-divider-ui vertical-divider-right-section verticle-divider-form-right">
+									<div class="title-with-right-data justify-content-start mb-3 mt-0 w-100">
+										<div
+											class="d-flex flex-wrap light-highlight-box-container light-highlight-box-container-indent-entry">
+											<div class="d-flex read-only-image light-highlight-box">
+												<img src="assets/images/icons/calendar.png" width="22px" alt="GDM-No-Icon" />
+												<strong>Indent Date:</strong>
+												<div>
+													<span>{{formatDisplayDate(oDataEntity.indentHead.CreationDate)}}</span>
+												</div>
+											</div>
+											<div class="d-flex read-only-image light-highlight-box">
+												<img src="assets/images/icons/doc.png" width="22px" alt="GDM-No-Icon">
+												<strong>Indent ID:</strong>
+												<div>
+													<span class="">{{oDataEntity.indentHead.LrId}}</span>
+												</div>
+											</div>
+											<div class="d-flex read-only-image light-highlight-box">
+												<img src="assets/images/icons/doc.png" width="22px" alt="GDM-No-Icon">
+												<strong>CN No:</strong>
+												<div>
+													<span class="">{{oDataEntity.indentHead.GcId}}</span>
+												</div>
+											</div>
+											<div class="d-flex read-only-image light-highlight-box">
+												<img src="assets/images/icons/status-1.png" width="23px" alt="Status-Icon">
+												<strong>Status:</strong>
+												<div>
+													{{oDataEntity.indentHead.OperationalStatus.Text}}
+												</div>
+											</div>
+										</div>
+									</div>
+
+									<div class="form-wrapper mt-3 mb-3">
+
+										<div class="row mb-3">
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group ">
+													<div class="label-flex-section">
+														<div>
+															<label #CreationDate for='CreationDate'>Indent Receive Date<span
+																	class="star">*</span></label>
+														</div>
+													</div>
+													<input type="datetime-local" class="form-control inputs" id='CreationDate'
+														name='CreationDate'
+														[disabled]="processIndentEnableDisableDataMatrix('CreationDate')"
+														(ngModelChange)="ondatechangeValidation('CreationDate')"
+														[(ngModel)]="oDataEntity.indentHead.CreationDate">
+													<i
+														class=" icon-input-box input-user icon-input-box-right input-right-icon-container"></i>
+												</div>
+											</div>
+
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<div class="label-flex-section">
+														<label>Payable By<span class="star">*</span></label>
+													</div>
+
+													<select id='PayableBy' name='PayableBy'
+														class="form-select form-control-sm inputs "
+														[(ngModel)]="oDataEntity.indentHead.PayableBy.Code"
+														[disabled]="processcnEnableDisableDataMatrix('PayableBy')"
+														(ngModelChange)="onApplistDropchange('GC_PAYABLE_BY_PAY')">
+														<option *ngFor="let oOption of oAppDataLists.GC_PAYABLE_BY"
+															[value]="oOption.Code">
+															{{oOption.Text}}
+														</option>
+													</select>
+												</div>
+											</div>
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<div class="label-flex-section">
+														<label>Collection Type<span class="star">*</span></label>
+													</div>
+
+													<select id='CollectionType' name='CollectionType'
+														class="form-select form-control-sm inputs "
+														[(ngModel)]="oDataEntity.indentHead.CollectionType.Code"
+														[disabled]="processcnEnableDisableDataMatrix('CollectionType')"
+														(ngModelChange)="onApplistDropchange('COLLECTION_TYPE')">
+														<option *ngFor="let oOption of oAppDataLists.COLLECTION_TYPE"
+															[value]="oOption.Code">
+															{{oOption.Text}}
+														</option>
+													</select>
+												</div>
+											</div>
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<div class="label-flex-section">
+														<div>
+															<label class="form-label">Delivery Type<span class="star">*</span></label>
+														</div>
+													</div>
+													<select id='DeliveryType' name='DeliveryType'
+														class="form-select  form-control-sm inputs"
+														[disabled]="processIndentEnableDisableDataMatrix('DeliveryType')"
+														[(ngModel)]="oDataEntity.indentHead.DeliveryType.Code"
+														(ngModelChange)="onApplistDropchange('DELIVERY_TYPE')">
+														<option *ngFor="let oOption of oAppDataLists.DELIVERY_TYPE"
+															[value]="oOption.Code">
+															{{oOption.Text}}
+														</option>
+													</select>
+												</div>
+											</div>
+
+
+
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label #Consignor for='Consignor'
+														class="combo-dialog-label form-label">Consignor<span
+															class="star">*</span></label>
+													<input data-xcombo='selectparty_consignor'
+														[disabled]="processIndentEnableDisableDataMatrix('Consignor')"
+														class="form-control inputs" id='Consignor' name='Consignor' type='text'
+														[(ngModel)]="oDataEntity.indentHead.Consignor.Text">
+												</div>
+
+											</div>
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label>Consignor Mobile No</label>
+													<input type="text" id="ConsignorMobileNo" name="ConsignorMobileNo"
+														class="form-control form-control-sm"
+														[disabled]="processcnEnableDisableDataMatrix('ConsignorMobileNo')"
+														[(ngModel)]="oDataEntity.indentHead.ConsignorMobile" />
+												</div>
+											</div>
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label>Consignor GST No</label>
+													<input type="text" id="ConsignorGSTNo" name="ConsignorGSTNo"
+														class="form-control form-control-sm"
+														[disabled]="processcnEnableDisableDataMatrix('ConsignorGSTNo')"
+														[(ngModel)]="oDataEntity.indentHead.ConsignorGstNo" />
+												</div>
+											</div>
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group ">
+													<label for="FromLoc" #FromLoc class="combo-dialog-label form-label">
+														From Location
+														<span class="star">*</span>
+													</label>
+													<input class="form-control form-control-sm " name="FromLoc" id="FromLoc"
+														data-xcombo="SelectFromLocation"
+														[(ngModel)]="oDataEntity.indentHead.CollectionArea.Text" />
+												</div>
+											</div>
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label #Consignee for='Consignee'
+														class="combo-dialog-label form-label">Consignee<span
+															class="star">*</span></label>
+													<input data-xcombo='selectparty_consignee'
+														[disabled]="processIndentEnableDisableDataMatrix('Consignee')"
+														class="form-control inputs" id='Consignee' name='Consignee' type='text'
+														[(ngModel)]="oDataEntity.indentHead.Consignee.Text">
+												</div>
+											</div>
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label>Consignee Mobile No</label>
+													<input type="text" id="ConsigneeMobileNo" name="ConsigneeMobileNo"
+														class="form-control form-control-sm"
+														[disabled]="processcnEnableDisableDataMatrix('ConsigneeMobileNo')"
+														[(ngModel)]="oDataEntity.indentHead.ConsigneeMobile" />
+												</div>
+											</div>
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label>Consignee GST No</label>
+													<input type="text" id="ConsigneeGSTNo" name="ConsigneeGSTNo"
+														class="form-control form-control-sm"
+														[disabled]="processcnEnableDisableDataMatrix('ConsigneeGSTNo')"
+														[(ngModel)]="oDataEntity.indentHead.ConsigneeGstNo" />
+												</div>
+											</div>
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group ">
+													<label for="ToLoc" #ToLoc class="combo-dialog-label form-label">
+														To Location
+														<span class="star">*</span>
+													</label>
+													<input class="form-control form-control-sm " name="ToLoc" id="ToLoc"
+														data-xcombo="SelectToLocation"
+														[(ngModel)]="oDataEntity.indentHead.DeliveryArea.Text" />
+												</div>
+											</div>
+
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label #ToBranch for='ToBranch'
+														class="combo-dialog-label form-label">To
+														Branch<span class="star">*</span></label>
+													<input data-xcombo='SelectToBranchForIndent'
+														[disabled]="processIndentEnableDisableDataMatrix('ToBranch')"
+														class="form-control inputs" id='ToBranch' name='ToBranch' 
+														[(ngModel)]="oDataEntity.indentHead.ToBranch.Text">
+												</div>
+											</div>
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<div class="label-flex-section">
+														<div>
+															<label class="form-label">Service Type<span class="star">*</span></label>
+														</div>
+													</div>
+													<select id='LrType' name='LrType' class="form-select  form-control-sm inputs"
+														[disabled]="processIndentEnableDisableDataMatrix('LrType')"
+														[(ngModel)]="oDataEntity.indentHead.LrType.Code"
+														(ngModelChange)="onApplistDropchange('LR_TYPES')">
+														<option *ngFor="let oOption of oAppDataLists.LR_TYPES" [value]="oOption.Code">
+															{{oOption.Text}}
+														</option>
+													</select>
+												</div>
+											</div>
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label>Franchise Ref No</label>
+													<input type="text" id="FranchiseRefNo" name="FranchiseRefNo"
+														class="form-control form-control-sm"
+														[disabled]="processcnEnableDisableDataMatrix('FranchiseRefNo')"
+														[(ngModel)]="oDataEntity.indentHead.FranchiseRefNo" />
+												</div>
+											</div>
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label #Bparty for='Bparty' class="combo-dialog-label form-label">Billing
+														Party<span class="star">*</span></label>
+													<input data-xcombo='select_Billing_party' class="form-control inputs" id='Bparty'
+														type='text' [(ngModel)]="oDataEntity.indentHead.BillingParty.Text"
+														[disabled]="processIndentEnableDisableDataMatrix('Bparty')">
+												</div>
+											</div>
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label>Billing Party GST No</label>
+													<input type="text" id="BillingPartyGSTNo" name="BillingPartyGSTNo"
+														class="form-control form-control-sm"
+														[disabled]="processcnEnableDisableDataMatrix('BillingPartyGSTNo')"
+														[(ngModel)]="oDataEntity.indentHead.BillingPartyGstNo" />
+												</div>
+											</div>
+
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label>Eway Bill No</label>
+													<input type="text" id="EwayBillNo" name="EwayBillNo"
+														class="form-control form-control-sm"
+														[disabled]="processcnEnableDisableDataMatrix('HEwayBillNo')"
+														[(ngModel)]="oDataEntity.indentHead.EwayBillNo" />
+												</div>
+											</div>
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label #VehicleType for='VehicleType'
+														class="combo-dialog-label form-label">Vehicle Type</label>
+													<input data-xcombo='SelectVehicleType' class="form-control inputs"
+														id='VehicleType' name='VehicleType' type='text'
+														[disabled]="processIndentEnableDisableDataMatrix('VehicleType')"
+														[(ngModel)]="oDataEntity.indentHead.VehicleType.Text">
+												</div>
+											</div>
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label #VehicleNo for='VehicleNo' class="combo-dialog-label form-label">Vehicle
+														No</label>
+													<input data-xcombo='SelectVehicleRtoNumberForIndent' class="form-control inputs"
+														id='VehicleNo' name='VehicleNo' type='text'
+														[disabled]="processIndentEnableDisableDataMatrix('VehicleNo')"
+														[(ngModel)]="oDataEntity.indentHead.VehicleNo.Text">
+												</div>
+											</div>
+											<!-- <div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<div class="label-flex-section">
+														<label>CC Type<span class="star">*</span></label>
+													</div>
+
+													<select id='CCType' name='CCType' class="form-select form-control-sm inputs "
+														[(ngModel)]="oDataEntity.indentHead.CCType.Code"
+														[disabled]="processcnEnableDisableDataMatrix('CCType')"
+														(ngModelChange)="onApplistDropchange('GC_PAYABLE_BY')">
+														<option *ngFor="let oOption of oAppDataLists.GC_PAYABLE_BY"
+															[value]="oOption.Code">
+															{{oOption.Text}}
+														</option>
+													</select>
+												</div>
+											</div> -->
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label>Applied Quotation No</label>
+													<input type="text" id="AppliedQuotationNo" name="AppliedQuotationNo"
+														class="form-control form-control-sm"
+														[(ngModel)]="oDataEntity.indentHead.ContractId"
+														[disabled]="processcnEnableDisableDataMatrix('AppliedQuotationNo')" />
+												</div>
+											</div>
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<div class="label-flex-section">
+														<div>
+															<label #TransportMode for='TransportMode'
+																class="combo-dialog-label form-label">Transport
+																Mode<span class="star">*</span></label>
+														</div>
+													</div>
+													<select id='TransportMode' name='TransportMode'
+														class="form-select form-control-sm inputs"
+														[(ngModel)]="oDataEntity.indentHead.TransportMode.Code"
+														[disabled]="processIndentEnableDisableDataMatrix('TransportMode')"
+														(ngModelChange)="onApplistDropchange('TRANSPORT_MODE')">
+														<option *ngFor="let oOption of oAppDataLists.TRANSPORT_MODE"
+															[value]="oOption.Code">
+															{{oOption.Text}}
+														</option>
+													</select>
+												</div>
+											</div>
+											<!-- <div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label>Branch Distance</label>
+													<input type="text" id="BranchDistance" name="BranchDistance"
+														class="form-control form-control-sm"
+														[disabled]="processcnEnableDisableDataMatrix('BranchDistance')"
+														[(ngModel)]="oDataEntity.indentHead.Distance" />
+												</div>
+											</div> -->
+											<!-- <div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group d-flex align-items-end gap-2 invoice-input-group">
+													<div class="flex-grow-1">
+														<label>Invoice Value</label>
+														<input type="number" id="InvoiceValue" name="InvoiceValue"
+															class="form-control form-control-sm"
+															[disabled]="processcnEnableDisableDataMatrix('InvoiceValue')"
+															[(ngModel)]="oDataEntity.indentHead.InvoiceValue" />
+													</div>
+												</div>
+											</div> -->
+											<!-- <div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<div class="label-flex-section">
+														<label>Service Tax Payable By<span class="star">*</span></label>
+													</div>
+
+													<select id='ServiceTaxPayableBy' name='ServiceTaxPayableBy'
+														class="form-select form-control-sm inputs"
+														[(ngModel)]="oDataEntity.indentHead.ServiceTaxPayableBy.Code"
+														[disabled]="processcnEnableDisableDataMatrix('ServiceTaxPayableBy')"
+														(ngModelChange)="onApplistDropchange('TAX_PAYING_PARTY')">
+														<option *ngFor="let oOption of oAppDataLists.TAX_PAYING_PARTY"
+															[value]="oOption.Code">
+															{{oOption.Text}}
+														</option>
+													</select>
+												</div>
+											</div> -->
+											<!-- <div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+														<label>Total Quantity</label>
+														<input type="number" id="TotalQuantity" name="TotalQuantity"
+															class="form-control form-control-sm"
+															[disabled]="processcnEnableDisableDataMatrix('TotalQuantity')"
+															[(ngModel)]="oDataEntity.indentHead.TotalQty" />
+												</div>
+											</div>
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+														<label>Total Weight</label>
+														<input type="number" id="TotalWeight" name="TotalWeight"
+															class="form-control form-control-sm"
+															[disabled]="processcnEnableDisableDataMatrix('TotalWeight')"
+															[(ngModel)]="oDataEntity.indentHead.TotalWeight" />
+												</div>
+											</div> -->
+											<!-- <div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label #BStation for='BStation' class="combo-dialog-label form-label">Billing
+														Station<span class="star">*</span></label>
+													<input data-xcombo='select_Billing_station'
+														[disabled]="processIndentEnableDisableDataMatrix('BStation')"
+														class="form-control inputs" id='BStation' name='BStation' type='text'
+														[(ngModel)]="oDataEntity.indentHead.BillingStationBranch.Text">
+												</div>
+											</div> -->
+											<!-- <div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label #PODStation for='PODStation' class="combo-dialog-label form-label">POD
+														Station<span class="star">*</span></label>
+													<input data-xcombo='select_POD_station'
+														[disabled]="processIndentEnableDisableDataMatrix('PODStation')"
+														class="form-control inputs" id='PODStation' name='PODStation' type='text'
+														[(ngModel)]="oDataEntity.indentHead.pod_station.Text">
+												</div>
+											</div> -->
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<div class="label-flex-section">
+														<div>
+															<label #VTarrifType for='TarrifType' class="form-label">Tarrif Type<span
+																	class="star">*</span></label>
+														</div>
+														<div class="flex-btn-setion form-check form-check-inline m-0 mb-1 gap-1">
+															<input class="form-check-input" type="checkbox" id="IsExpress"
+																[disabled]="processIndentEnableDisableDataMatrix('IsExpress')"
+																[(ngModel)]="oDataEntity.indentHead.IsExpress">
+															<label class=" m-0" for="IsExpress">Is Express</label>
+														</div>
+													</div>
+													<select id='TarrifType' name='TarrifType'
+														class="form-select  form-control-sm inputs"
+														[disabled]="processIndentEnableDisableDataMatrix('TarrifType')"
+														[(ngModel)]="oDataEntity.indentHead.TarrifType.Code"
+														(ngModelChange)="onApplistDropchange('TARRIF_TYPE')">
+														<option *ngFor="let oOption of oAppDataLists.TARRIF_TYPE"
+															[value]="oOption.Code">
+															{{oOption.Text}}
+														</option>
+													</select>
+												</div>
+											</div>
+											<!-- <div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label>Inner Quantity</label>
+													<input type="text" id="InnerQuantity" name="InnerQuantity"
+														class="form-control form-control-sm"
+														[disabled]="processcnEnableDisableDataMatrix('InnerQuantity')"
+														[(ngModel)]="oDataEntity.indentHead.InnerQty" />
+												</div>
+											</div> -->
+											<!-- <div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<div class="label-flex-section">
+														<div>
+															<label #VPaymentType for='PaymentType' class="form-label">Billing
+																Type<span class="star">*</span></label>
+														</div>
+													</div>
+													<select id='PaymentType' name='PaymentType'
+													class="form-select  form-control-sm inputs"
+													[(ngModel)]="oDataEntity.indentHead.PaymentType.Code"
+													[disabled]="processIndentEnableDisableDataMatrix('PaymentType')"
+													(ngModelChange)="onApplistDropchange('LR_PAYMENT_TYPES')">
+													<option *ngFor="let oOption of oAppDataLists.LR_PAYMENT_TYPES"
+														[value]="oOption.Code">
+														{{oOption.Text}}
+													</option>
+												</select>
+												</div>
+											</div> -->
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label>Driver Name<span class="star">*</span></label>
+													<input [(ngModel)]="oDataEntity.indentHead.DriverName"
+														[disabled]="processcnEnableDisableDataMatrix('DriverName')" type="text"
+														name="DriverName" placeholder="Enter Driver Name" id="DriverName"
+														class="form-control">
+													<i
+														class=" icon-input-box input-user icon-input-box-right input-right-icon-container"></i>
+												</div>
+											</div>
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label>Driver Number<span class="star">*</span></label>
+													<input [(ngModel)]="oDataEntity.indentHead.DriverCellNo"
+														[disabled]="processcnEnableDisableDataMatrix('DriverCellNo')" type="number"
+														name="DriverCellNo" placeholder="Enter Driver Number" id="DriverCellNo"
+														class="form-control">
+													<i
+														class=" icon-input-box input-user icon-input-box-right input-right-icon-container"></i>
+												</div>
+											</div>
+
+
+
+
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group ">
+													<div class="label-flex-section">
+														<div>
+															<label>Expected Collection
+																Date<span class="star">*</span></label>
+														</div>
+													</div>
+													<input type="datetime-local" class="form-control inputs"
+														[disabled]="processIndentEnableDisableDataMatrix('ExpectedCollectionDate')"
+														id="ExpectedCollectionDate" name="ExpectedCollectionDate"
+														[(ngModel)]="oDataEntity.indentHead.ExpectedCollectionDate"
+														(ngModelChange)="ondatechangeValidation('ExpectedCollectionDate')" />
+													<i
+														class=" icon-input-box input-user icon-input-box-right input-right-icon-container"></i>
+												</div>
+											</div>
+
+
+											<!-- <div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group ">
+													<div class="label-flex-section">
+														<div>
+															<label>Expected Collection
+																Date<span class="star">*</span></label>
+														</div>
+													</div>
+													<input type="datetime-local" class="form-control inputs"
+														[disabled]="processIndentEnableDisableDataMatrix('ExpectedCollectionDate')"
+														id="ExpectedCollectionDate" name="ExpectedCollectionDate"
+														[(ngModel)]="oDataEntity.indentHead.ExpectedCollectionDate"
+														(ngModelChange)="ondatechangeValidation('ExpectedCollectionDate')" />
+													<i
+														class=" icon-input-box input-user icon-input-box-right input-right-icon-container"></i>
+												</div>
+											</div> -->
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<div class="label-flex-section">
+														<div>
+															<label #ReportingDate for="ReportingDate">Expected
+																Delivery Date</label>
+														</div>
+														<div class="flex-btn-setion form-check form-check-inline m-0 mb-1 gap-1">
+															<input class="form-check-input" type="checkbox"
+																id="IsUserInputExpectedDeliveryDate"
+																[disabled]="processIndentEnableDisableDataMatrix('IsUserInputExpectedDeliveryDate')"
+																[(ngModel)]="oDataEntity.indentHead.IsUserInputExpectedDeliveryDate">
+															<label class="m-0" for="IsUserInputExpectedDeliveryDate">Is
+																User Input</label>
+														</div>
+													</div>
+													<input type="datetime-local" class="form-control inputs" id="ReportingDate"
+														name="ReportingDate"
+														[disabled]="processIndentEnableDisableDataMatrix('ReportingDate')"
+														[(ngModel)]="oDataEntity.indentHead.ReportingDate"
+														[disabled]="!oDataEntity.indentHead.IsUserInputExpectedDeliveryDate"
+														(ngModelChange)="ondatechangeValidation('ReportingDate')">
+													<i
+														class=" icon-input-box input-user icon-input-box-right input-right-icon-container"></i>
+												</div>
+											</div>
+
+											<!-- <div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<div class="label-flex-section">
+														<div class="flex-btn-setion form-check form-check-inline m-0 mb-1 gap-1">
+															<input class="form-check-input" type="checkbox" id="IsExpress"
+																[disabled]="processIndentEnableDisableDataMatrix('IsMultiPuckup_Delivery')"
+																[(ngModel)]="oDataEntity.indentHead.MultipointPickupDelivery">
+															<label class=" m-0" for="IsExpress">is Multipoint pickup/
+																Delivery</label>
+
+														</div>
+														<div>
+															<label #VTarrifType for='TarrifType'
+																class="form-label">is Multipoint pickup/ Delivery</label>
+														</div>
+
+													</div>
+													<textarea class="form-control custom-remark-area" rows="3" id='MultiAddrs'
+														name='MultiAddrs'
+														[disabled]="processIndentEnableDisableDataMatrix('MultiAddrs')"
+														[(ngModel)]="oDataEntity.indentHead.MultiAddress"></textarea>
+												</div>
+											</div> -->
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<div class="label-flex-section">
+														<label #Remarks for='Remarks'>Special Remarks</label>
+													</div>
+													<textarea class="form-control custom-remark-area" rows="3" id='Remarks'
+														name='Remarks' [disabled]="processIndentEnableDisableDataMatrix('Remarks')"
+														[(ngModel)]="oDataEntity.indentHead.Remarks"></textarea>
+
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="col-lg-3 vertical-divider-ui verticle-divider-form-left">
+									<div class="title-with-right-data extra-mb mt-0">
+										<div class="page-title mb-0">Charge Details</div>
+
+										<button type="button" class="btn btn-outline-secondary btn-only-icon" title="Expand View"
+											data-bs-toggle="offcanvas" data-bs-target="#offcanvasRightExpense"
+											aria-controls="offcanvasRight">
+											<i
+												class="mdi mdi-arrow-expand-all secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"></i>
+										</button>
+									</div>
+									<div class="mt-1 row right-expense-container" style="height:400px;">
+										<div class="right-expense-section"
+											[disabled]="processcnEnableDisableDataMatrix('charges')"
+											*ngFor="let olrCharge of oDataEntity.lrCharges">
+											<ng-container>
+												<span>{{olrCharge.ChargeHead.Text}}</span>
+												<span>
+													<input class="form-control form-control-sm"
+														(ngModelChange)="onChangeCharges(olrCharge)"
+														id="{{olrCharge.ChargeIndexNo}}-{{olrCharge.ChargeCode}}" min='0'
+														type='number' [(ngModel)]="olrCharge.Amount" (input)="calculateTotalAmount()">
+												</span>
+												<!-- [disabled]="isChargeInputDisabled(oLhsCharge)" -->
+											</ng-container>
+										</div>
+									</div>
+									<div class="row right-expense-footer pt-1 pb-1">
+										<div class="right-expense-section">
+											<div>
+												Total Amount
+											</div>
+
+											<span>
+												<input class="total-amount" type='number'
+													[(ngModel)]="oDataEntity.indentHead.GrandTotal" disabled>
+											</span>
+										</div>
+									</div>
+									<div class="offcanvas offcanvas-end right-drawer-expense p-0" tabindex="-1"
+										id="offcanvasRightExpense" aria-labelledby="offcanvasRightLabel">
+										<div class="offcanvas-header">
+											<div class="page-title mb-0">Charge Details</div>
+											<button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas"
+												aria-label="Close"><span class="material-symbols-outlined"></span></button>
+										</div>
+										<div class="offcanvas-body mt-0 pt-1">
+											<div class="mt-0 row right-expense-container">
+												<div class="right-expense-section"
+													[disabled]="processcnEnableDisableDataMatrix('charges')"
+													*ngFor="let olrCharge of oDataEntity.lrCharges">
+													<ng-container>
+														<span>{{olrCharge.ChargeHead.Text}}</span>
+
+														<span>
+															<input class="form-control form-control-sm"
+																id="{{olrCharge.ChargeIndexNo}}-{{olrCharge.ChargeCode}}" min='0'
+																type='number' [(ngModel)]="olrCharge.Amount"
+																(input)="calculateTotalAmount()">
+														</span>
+
+													</ng-container>
+												</div>
+											</div>
+											<div class="row right-expense-footer pt-1 pb-1">
+												<div class="right-expense-section">
+													<div>
+														Total Amount
+
+													</div>
+
+													<div>
+														<input class="total-amount" type='number' [value]="totalChargesAmount"
+															disabled>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+
+
+
+								<div class="custom-divider"></div>
+								<div class="title-with-right-data mb-2">
+									<div class="d-flex flex-wrap">
+										<div class="d-flex read-only-image me-4">
+											<img src="assets/images/icons/weighing-machine.png" width="18px" alt="weight-icon">
+											<strong>Total Weight:</strong>
+											<div>
+												<span class="">{{oDataEntity.indentHead.TotalWeight}}</span>
+											</div>
+										</div>
+										<div class="d-flex read-only-image me-4">
+											<img src="assets/images/icons/box.png" width="18px" alt="quantity-icon">
+											<strong>Total Quantity:</strong>
+											<div>
+												<span class="">{{oDataEntity.indentHead.TotalQty}}</span>
+											</div>
+										</div>
+										<div class="d-flex read-only-image me-4">
+											<img src="assets/images/icons/box.png" width="18px" alt="quantity-icon">
+											<strong>Invoice Amount:</strong>
+											<div>
+												<span class="">{{oDataEntity.indentHead.InvoiceValue}}</span>
+											</div>
+										</div>
+										<!-- <div class="d-flex read-only-image me-4">
+											<img src="assets/images/icons/cbm-icon-1.png" width="20px" alt="cbm-icon">
+											<strong>Total Planned CBM:</strong>
+											<div>
+												<span class="">{{oDataEntity.indentHead.TotalPlannedCBM}}</span>
+											</div>
+										</div> -->
+
+
+
+
+										<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage"
+											runat="server">
+											<div class="col-12" style="overflow-x: auto; overflow-y: auto; " [ngClass]="{'error-message-data ': sUxMsgMode_detail === 'Error',
+												'warning-message-data': sUxMsgMode_detail === 'Warning', 
+												'info-message-data ': sUxMsgMode_detail === 'Info'}" data-xtype={{sUxMsgMode_detail}}>
+												<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_detail === 'Error',
+																  'fa-exclamation-circle': sUxMsgMode_detail === 'Warning',
+																  'fa-info-circle': sUxMsgMode_detail === 'Info'}" aria-hidden="true"></i>{{ sUxMsgDetail }}
+											</div>
+										</div>
+
+
+									</div>
+
+									<!-- <div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+										<button type="button" id="additmdetail"
+											class="btn btn-outline-primary btn-icon-text btn-fw"
+											[disabled]="processIndentEnableDisableDataMatrix('additmdetail')"
+											data-bs-toggle="modal" data-bs-target="#AddNewItem" (click)="ClearList()">
+											<i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Add
+											Item Details
+										</button>
+									</div> -->
+
+
+
+								</div>
+
+								<!-- <div class="modal" id="AddNewItem" tabindex="-1" aria-labelledby="AddNewitem"
+									aria-hidden="true">
+									<div class="modal-dialog  modal-dialog-centered" style="max-width: 1340px;">
+										<div class="modal-content">
+											<div class="modal-header">
+												<h4>Item Details</h4>
+												<button type="button" class="btn-close" data-bs-dismiss="modal"
+													(click)="ClearList()">
+													<span class="material-symbols-outlined"></span>
+												</button>
+
+											</div>
+											<div class="modal-body pt-0">
+												<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage"
+													runat="server">
+													<div class="col-12" style="overflow-x: auto; overflow-y: auto; " [ngClass]="{'error-message-data ': sUxMsgMode_detail === 'Error',
+															'warning-message-data': sUxMsgMode_detail === 'Warning', 
+															'info-message-data ': sUxMsgMode_detail === 'Info'}" data-xtype={{sUxMsgMode_detail}}>
+														<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_detail === 'Error',
+																			  'fa-exclamation-circle': sUxMsgMode_detail === 'Warning',
+																			  'fa-info-circle': sUxMsgMode_detail === 'Info'}" aria-hidden="true"></i>{{ sUxMsgDetail }}
+													</div>
+												</div>
+											</div>
+											<div class="modal-footer mb-0 mt-3 pt-4 pb-0">
+												<div class="d-flex justify-content-end flex-wrap btn-wrapper">
+													<button type="button" class="btn btn-outline-secondary btn-fw"
+														data-bs-dismiss="modal" (click)="ClearList()">Cancel</button>
+
+												</div>
+											</div>
+										</div>
+									</div>
+								</div> -->
+
+
+								<div class="row filter-row mt-0 g-1 cn-details-row" style="margin-top: 5px;">
+									<div class="col-lg-15">
+										<div class="form-group">
+											<label #Part for='Part' class="combo-dialog-label form-label">Part
+												No</label>
+											<input data-xcombo='SelectSupplierParts' class="form-control inputs" id='Part'
+												name='Part' type='text' [disabled]="processIndentEnableDisableDataMatrix('PartNo')"
+												[(ngModel)]="oIndentDetailEmptyRecord.Part.Text">
+
+										</div>
+
+									</div>
+									<div class="col-lg-15">
+										<div class="form-group">
+											<label #ItemDescription for='ItemDescription'>Part
+												Dsc<span class="star">*</span></label>
+											<input type="text" class="form-control form-control-sm" id="ItemDescription"
+												name="ItemDescription"
+												[disabled]="processIndentEnableDisableDataMatrix('ItemDescription')"
+												[(ngModel)]="oIndentDetailEmptyRecord.ItemDescription">
+										</div>
+									</div>
+									<div class="col-lg-15">
+										<div class="form-group">
+											<label #Pieces for='Pieces'>Part Qty<span class="star">*</span></label>
+											<input type="number" [disabled]="processIndentEnableDisableDataMatrix('Pieces')"
+												class="form-control form-control-sm" id="Pieces" name="Pieces" required
+												[(ngModel)]="oIndentDetailEmptyRecord.Pieces">
+										</div>
+									</div>
+
+									<div class="col-lg-15">
+										<div class="form-group">
+											<label PackingType for='PackingType' class="form-label">Packaging Type<span
+													class="star">*</span></label>
+
+											<select id='PackingType' name='PackingType' class="form-select  form-control-sm inputs"
+												[(ngModel)]="oIndentDetailEmptyRecord.PackingType.Code"
+												[disabled]="processIndentEnableDisableDataMatrix('PackingType')"
+												(ngModelChange)="onApplistDropchange('PACKAGING_TYPES')">
+												<option *ngFor="let oOption of oAppDataLists.PACKAGING_TYPES"
+													[value]="oOption.Code">
+													{{oOption.Text}}
+												</option>
+											</select>
+										</div>
+									</div>
+
+									<div class="col-lg-15">
+										<div class="form-group">
+											<label #ItemQty for='ItemQty'>Package Qty<span class="star">*</span></label>
+											<input type="number" [disabled]="processIndentEnableDisableDataMatrix('ItemQty')"
+												class="form-control form-control-sm" id="ItemQty" name="ItemQty" required
+												[(ngModel)]="oIndentDetailEmptyRecord.ItemQty">
+										</div>
+									</div>
+									<div class="col-lg-15">
+										<div class="form-group">
+											<label #ItemActualWeight for='ItemActualWeight'>Weight<span
+													class="star">*</span></label>
+											<input type="number"
+												[disabled]="processIndentEnableDisableDataMatrix('ItemActualWeight')"
+												class="form-control form-control-sm" id="ItemActualWeight" name="ItemActualWeight"
+												required [(ngModel)]="oIndentDetailEmptyRecord.ItemActualWeight">
+										</div>
+									</div>
+									<!-- <div class="col-lg-15">
+										<div class="form-group">
+											<label>Charged Weight<span class="star">*</span></label>
+											<input type="number"
+												[disabled]="processIndentEnableDisableDataMatrix('ItemChargedWeight')"
+												class="form-control form-control-sm" id="ItemChargedWeight" name="ItemChargedWeight"
+												required [(ngModel)]="oIndentDetailEmptyRecord.ItemChargedWeight">
+										</div>
+									</div> -->
+									<div class="col-lg-15">
+										<div class="form-group">
+											<label #InvoiceNumber for='InvoiceNumber'>Invoice
+												No<span class="star">*</span></label>
+											<input type="text" class="form-control form-control-sm" id="InvoiceNumber"
+												name="InvoiceNumber"
+												[disabled]="processIndentEnableDisableDataMatrix('InvoiceNumber')"
+												[(ngModel)]="oIndentDetailEmptyRecord.InvoiceNo">
+										</div>
+									</div>
+
+									<div class="col-lg-15">
+										<div class="form-group">
+											<label #InvoiceValue for='InvoiceValue'>Invoice
+												Value<span class="star">*</span></label>
+											<input type="number" [disabled]="processIndentEnableDisableDataMatrix('InvoiceValue')"
+												class="form-control form-control-sm" id="InvoiceValue" name="InvoiceValue"
+												[(ngModel)]="oIndentDetailEmptyRecord.InvoiceAmount">
+										</div>
+									</div>
+									<div class="col-lg-15">
+
+										<div>
+											<div class="label-flex-section">
+												<div>
+													<label #invoicedate for="invoicedate">Invoice
+														Date</label>
+												</div>
+											</div>
+											<input type="date" class="form-control inputs" id="invoicedate" name="invoicedate"
+												[disabled]="processIndentEnableDisableDataMatrix('invoicedate')"
+												[(ngModel)]="oIndentDetailEmptyRecord.invoicedate">
+											<i
+												class=" icon-input-box input-user icon-input-box-right input-right-icon-container"></i>
+
+										</div>
+									</div>
+									<!-- <div class="col-lg-15">
+										<div class="form-group">
+											<label #PoNo for='PoNo'>PO No</label>
+											<input type="text" class="form-control form-control-sm" id="PoNo" name="PoNo" required
+												[disabled]="processIndentEnableDisableDataMatrix('PoNo')"
+												[(ngModel)]="oIndentDetailEmptyRecord.PoNo">
+										</div>
+									</div> -->
+
+
+									<div class="col-lg-15">
+										<div class="form-group">
+											<label #ItemLength for='ItemLength'>Length</label>
+											<input type="number" [disabled]="processIndentEnableDisableDataMatrix('ItemLength')"
+												class="form-control form-control-sm" id="ItemLength" name="ItemLength"
+												[(ngModel)]="oIndentDetailEmptyRecord.ItemLength">
+										</div>
+									</div>
+
+									<div class="col-lg-15">
+										<div class="form-group">
+											<label #ItemHeight for='ItemHeight'>Height</label>
+											<input type="number" [disabled]="processIndentEnableDisableDataMatrix('ItemHeight')"
+												class="form-control form-control-sm" id="ItemHeight" name="ItemHeight"
+												[(ngModel)]="oIndentDetailEmptyRecord.ItemHeight">
+										</div>
+									</div>
+
+									<div class="col-lg-15">
+										<div class="form-group">
+											<label #ItemWidth for='ItemHeight'>Width</label>
+											<input type="number" [disabled]="processIndentEnableDisableDataMatrix('ItemWidth')"
+												class="form-control form-control-sm" id="ItemWidth" name="ItemWidth"
+												[(ngModel)]="oIndentDetailEmptyRecord.ItemWidth">
+										</div>
+									</div>
+									<!-- <div class="col-lg-15">
+										<div class="form-group">
+											<label #EwayBillNo for='EwayBillNo'>Eway Bill
+												No</label>
+											<input type="number" [disabled]="processIndentEnableDisableDataMatrix('EwayBillNo')"
+												class="form-control form-control-sm" id="EwayBillNo" name="EwayBillNo"
+												[(ngModel)]="oIndentDetailEmptyRecord.EwayBillNo">
+										</div>
+									</div>
+									<div class="col-lg-15">
+
+										<div>
+											<div class="label-flex-section">
+												<div>
+													<label #EwayBillDate for="EwayBillDate">Eway
+														Bill Date</label>
+												</div>
+											</div>
+											<input type="date" class="form-control inputs" id="EwayBillDate" name="EwayBillDate"
+												[disabled]="processIndentEnableDisableDataMatrix('EwayBillDate')"
+												[(ngModel)]="oIndentDetailEmptyRecord.EwayBillDate">
+											<i
+												class="form-group icon-input-box input-user icon-input-box-right input-right-icon-container"></i>
+										</div>
+									</div>
+
+
+									<div class="col-lg-15">
+										<div>
+											<div class="label-flex-section">
+												<div>
+													<label #EwayBillValidupto for="EwayBillValidupto">Eway Exp
+														Date</label>
+												</div>
+											</div>
+											<input type="date" class="form-control inputs" id="EwayBillValidupto"
+												name="EwayBillValidupto"
+												[disabled]="processIndentEnableDisableDataMatrix('EwayBillValidupto')"
+												[(ngModel)]="oIndentDetailEmptyRecord.EwayBillValidupto">
+											<i
+												class="form-group icon-input-box input-user icon-input-box-right input-right-icon-container"></i>
+										</div>
+									</div>
+
+
+									<div class="col-lg-15">
+										<div class="form-group">
+											<label #PlannedCBM for='PlannedCBM'>Planned
+												CBM</label>
+											<input type="number" [disabled]="processIndentEnableDisableDataMatrix('PlannedCBM')"
+												class="form-control form-control-sm" id="PlannedCBM" name="PlannedCBM"
+												[(ngModel)]="oIndentDetailEmptyRecord.PlannedCBM">
+										</div>
+									</div> -->
+									<div class="d-flex justify-content-end flex-wrap btn-wrapper">
+										<button type="button" class="btn btn-outline-secondary btn-fw" data-bs-dismiss="modal"
+											(click)="ClearList()">Cancel</button>
+										<button type="button" [disabled]="processIndentEnableDisableDataMatrix('adddetails')"
+											class="btn btn-primary btn-icon-text btn-fw" id="adddetails"
+											(click)="onClickAddItems()">
+											Add Details</button>
+									</div>
+
+								</div>
+
+								<!-- <div class="modal-footer mb-0 mt-3 pt-4 pb-0">
+									<div class="d-flex justify-content-end flex-wrap btn-wrapper">
+										<button type="button" class="btn btn-outline-secondary btn-fw" data-bs-dismiss="modal"
+											(click)="ClearList()">Cancel</button>
+										<button type="button" [disabled]="processIndentEnableDisableDataMatrix('adddetails')"
+											class="btn btn-primary btn-icon-text btn-fw" id="adddetails"
+											(click)="onClickAddItems()">
+											Add Details</button>
+									</div>
+								</div> -->
+
+
+								<div class="table-responsive mt-3">
+									<table class="table primary-table">
+										<thead class="table-dark">
+											<tr>
+												<th>Action</th>
+												<!-- <th>PO No</th> -->
+												<th>Part No</th>
+												<th>Description</th>
+												<th>Packing Type</th>
+												<th>Qty</th>
+												<th>Weight</th>
+												<!-- <th>Planned CBM</th> -->
+												<th>Length</th>
+												<th>Height</th>
+												<th>Width</th>
+												<th>Inv No</th>
+												<th>Inv Value</th>
+											</tr>
+										</thead>
+
+										<tbody>
+											<tr *ngFor="let oIndentDetailsList of oDataEntity.IndentDetails; let i = index">
+												<ng-container
+													*ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oIndentDetailsList)">
+													<td>
+														<a (click)="openEditRecord(oIndentDetailsList.RowId || i)"
+															class="action-icon-table action-btn-table"
+															style="display: inline-block; margin-right: 10px; vertical-align: middle;">
+															<i class="mdi mdi-pencil text-primary" title="View / Edit"
+																aria-hidden="true"></i>
+														</a>
+
+														<a style="display: inline-block; vertical-align: middle;" id="delete"
+															[ngClass]="{'disabled-link': processIndentEnableDisableDataMatrix('delete')}"
+															(click)="!processIndentEnableDisableDataMatrix('delete') && deletedetailrecord(i)">
+															<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+																aria-hidden="true"></i>
+														</a>
+
+													</td>
+
+													<!-- <td>{{oIndentDetailsList.PoNo}}</td> -->
+													<td>{{oIndentDetailsList.PartNo}}</td>
+													<td>{{oIndentDetailsList.ItemDescription}}</td>
+													<td>{{oIndentDetailsList.PackingType.Text}}</td>
+													<td>{{oIndentDetailsList.ItemQty}}</td>
+													<td>{{oIndentDetailsList.ItemActualWeight}}</td>
+													<!-- <td>{{oIndentDetailsList.PlannedCBM}}</td> -->
+													<td>{{oIndentDetailsList.ItemLength}}</td>
+													<td>{{oIndentDetailsList.ItemHeight}}</td>
+													<td>{{oIndentDetailsList.ItemWidth}}</td>
+													<td>{{oIndentDetailsList.InvoiceNo}}</td>
+													<td>{{oIndentDetailsList.InvoiceAmount}}</td>
+												</ng-container>
+											</tr>
+										</tbody>
+
+									</table>
+								</div>
+
+								<div class="modal" id="CancelIndent" tabindex="-1" aria-labelledby="CancelIndent"
+									aria-hidden="true">
+									<div class="modal-dialog modal-dialog-centered">
+										<div class="modal-content">
+											<div class="modal-header">
+												<h4 class="modal-title">Cancel Indent</h4>
+												<button type="button" class="btn-close" data-bs-dismiss="modal">
+													<span class="material-symbols-outlined"></span>
+												</button>
+											</div>
+											<div class="modal-body pt-0">
+												<!-- <div id="dvMessage" class="general-error-message-section mt-1 mb-3"
+														id="dvMessage" runat="server">
+														<div class="col-12" style="overflow-x: auto; overflow-y: auto; "
+															[ngClass]="{'error-message-data ': sUxMsgMode_Cancle === 'Error',
+																	'warning-message-data': sUxMsgMode_Cancle === 'Warning',
+																	'info-message-data ': sUxMsgMode_Cancle === 'Info'}" data-xtype={{sUxMsgMode_Cancle}}>
+															<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_Cancle === 'Error',
+																					  'fa-exclamation-circle': sUxMsgMode_Cancle === 'Warning',
+																					  'fa-info-circle': sUxMsgMode_Cancle === 'Info'}" aria-hidden="true"></i>{{ sUxMsg_Cancle }}
+														</div>
+													</div> -->
+												<div id="dvMessage" class="general-error-message-section mt-1 mb-3" runat="server">
+													<div class=" col-12 warning-message-data"
+														style="overflow-x: auto; overflow-y: auto; ">
+														<i class="fa fa-exclamation-circle" aria-hidden="true"></i>{{sUxMsg_Cancle}}
+														<!-- Are you sure you want to Cancel Indent Id: {{oDataEntity.indentHead.LrId}}?. -->
+													</div>
+												</div>
+												<!-- <div class="row mb-3">
+														<div class="form-group mb-0">
+															<div class="label-flex-section">
+																<label #Remarks for='Remarks'>Special Remarks</label>
+															</div>
+																<textarea class="form-control custom-remark-area" rows="3"
+																	id='Remarks' name='Remarks'
+																	[disabled]="processIndentEnableDisableDataMatrix('Remarks')"
+																	[(ngModel)]="oDataEntity.indentHead.Remarks"></textarea>
+														</div>
+													</div> -->
+											</div>
+											<div class="modal-footer mb-0 mt-3 pt-4 pb-0">
+												<button type="button" class="btn btn-outline-secondary"
+													data-bs-dismiss="modal">Close</button>
+												<button type="button" class="btn btn-danger" (click)="CancelIndent('CANCELINDENT')">
+													Cancel Indent
+												</button>
+											</div>
+										</div>
+									</div>
+								</div>
+
+								<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+									<a routerLink="/indentlist" routerLinkActive="active">
+										<button class="btn  btn-outline-primary btn-icon-text" type="button">Close
+											Page</button>
+									</a>
+									<button type="button" class="btn btn-warning btn-icon-text btn-fw" data-bs-toggle="modal"
+										data-bs-target="#CancelIndent"
+										[disabled]="processIndentEnableDisableDataMatrix('CancelIndent')"
+										(click)="onOpencancleModel()">
+										<i class="mdi mdi-file-document-box-remove action-btn-icon-prepend"></i>Cancel
+									</button>
+									<button id="rfq" routerLink="/rfq-entry" routerLinkActive="active" type="button"
+										class="btn btn-secondary btn-icon-text btn-fw"
+										[disabled]="processIndentEnableDisableDataMatrix('rfq')">RFQ Entry</button>
+									<button id="save" type="button" class="btn btn-success btn-icon-text btn-fw"
+										[disabled]="processIndentEnableDisableDataMatrix('save')"
+										(click)="onSubmitIndentForm('save')">
+										<i class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+								</div>
+
+							</div>
+
+						</div>
+						<div class="tab-pane fade" id="Optional">
+							<div class="row consignment-form-ui">
+								<div class="col-lg-12 vertical-divider-ui  verticle-divider-form-right">
+
+									<div class="extra-mb mt-0">
+
+
+										<div class="form-check form-check-inline">
+											<input class="form-check-input" type="checkbox" id="KPI4" name="KPI4"
+												value="On-time Pickup" [disabled]="processIndentEnableDisableDataMatrix('KPI4')"
+												[(ngModel)]="oDataEntity.indentHead.KPI4">
+											<label class="form-check-label" for="KPI4">On-time
+												Pickup</label>
+										</div>
+										<div class="form-check form-check-inline">
+											<input class="form-check-input" type="checkbox" id="KPI5" name="KPI5"
+												value="On-time Delivery" [disabled]="processIndentEnableDisableDataMatrix('KPI5')"
+												[(ngModel)]="oDataEntity.indentHead.KPI5">
+											<label class="form-check-label" for="KPI5">On-time
+												Delivery</label>
+										</div>
+										<div class="form-check form-check-inline">
+											<input class="form-check-input" type="checkbox" id="KPI19" name="KPI19"
+												value="Cargo Damage, Pilferages"
+												[disabled]="processIndentEnableDisableDataMatrix('KPI19')"
+												[(ngModel)]="oDataEntity.indentHead.KPI19">
+											<label class="form-check-label" for="KPI19">Cargo
+												Damage,
+												Pilferages</label>
+										</div>
+										<div class="form-check form-check-inline">
+											<input class="form-check-input" type="checkbox" id="KPI10" name="KPI10"
+												value="Loading TAT Met?" [disabled]="processIndentEnableDisableDataMatrix('KPI10')"
+												[(ngModel)]="oDataEntity.indentHead.KPI10">
+											<label class="form-check-label" for="KPI10">Loading TAT
+												Met?</label>
+										</div>
+										<div class="form-check form-check-inline">
+											<input class="form-check-input" type="checkbox" id="KPI11" name="KPI11"
+												value="Unloading TAT Met?"
+												[disabled]="processIndentEnableDisableDataMatrix('KPI11')"
+												[(ngModel)]="oDataEntity.indentHead.KPI11">
+											<label class="form-check-label" for="KPI11">Unloading TAT
+												Met?</label>
+										</div>
+										<div class="form-check form-check-inline">
+											<input class="form-check-input" type="checkbox" id="KPI13" name="KPI13"
+												value="POD Upload" [disabled]="processIndentEnableDisableDataMatrix('KPI13')"
+												[(ngModel)]="oDataEntity.indentHead.KPI13">
+											<label class="form-check-label" for="KPI13">POD Upload</label>
+										</div>
+									</div>
+									<div class="form-wrapper mt-4 mb-3">
+										<div class="row mb-3">
+											<div class="row">
+												<div class="col custom-col-divide">
+
+													<div class="form-group">
+														<div class="label-flex-section">
+															<div>
+																<label for="RevisedExpectedCollectionDate">Revised-Expected
+																	Collection Date</label>
+															</div>
+														</div>
+														<input type="datetime-local" class="form-control inputs"
+															id="RevisedExpectedCollectionDate"
+															[disabled]="processIndentEnableDisableDataMatrix('RevisedExpectedCollectionDate')"
+															(ngModelChange)="ondatechangeValidation('RevisedExpectedCollectionDate')"
+															name="RevisedExpectedCollectionDate"
+															[(ngModel)]="oDataEntity.indentHead.RevisedExpectedCollectionDate" />
+														<i
+															class=" icon-input-box input-user icon-input-box-right input-right-icon-container"></i>
+													</div>
+													<div class="form-group">
+														<label #FromBranch for='FromBranch' class="combo-dialog-label form-label">From
+															Branch</label>
+														<input data-xcombo='SelectBranchForIndent'
+															[disabled]="processIndentEnableDisableDataMatrix('FromBranch')"
+															class="form-control inputs" id='FromBranch' name='FromBranch' type='text'
+															[(ngModel)]="oDataEntity.indentHead.FromBranch.Text">
+													</div>
+
+													<div class="form-group">
+														<div class="label-flex-section">
+															<div>
+																<label #ConsignorBusinessUnit for='ConsignorBusinessUnit'>Consignor
+																	Business
+																	Unit </label>
+															</div>
+														</div>
+														<textarea class="form-control custom-remark-area" rows="3"
+															[disabled]="processIndentEnableDisableDataMatrix('ConsignorBusinessUnit')"
+															id='ConsignorBusinessUnit' name='ConsignorBusinessUnit'
+															[(ngModel)]="oDataEntity.indentHead.ConsignorBusinessUnit"
+															disabled="disabled"></textarea>
+													</div>
+												</div>
+												<div class="col custom-col-divide">
+													<div class="form-group ">
+														<div class="label-flex-section">
+															<div>
+																<label for="RevisedScheduleDate">Revised Expected
+																	Delivery Date</label>
+															</div>
+														</div>
+														<input type="datetime-local" class="form-control inputs"
+															[disabled]="processIndentEnableDisableDataMatrix('RevisedScheduleDate')"
+															id="RevisedScheduleDate" name="RevisedScheduleDate"
+															[(ngModel)]="oDataEntity.indentHead.RevisedScheduleDate" />
+														<i
+															class=" icon-input-box input-user icon-input-box-right input-right-icon-container"></i>
+													</div>
+													<div class="form-group">
+														<div class="label-flex-section">
+															<div>
+																<label #CollectionsAddress for='CollectionsAddress'>Consignor
+																	Address </label>
+															</div>
+														</div>
+														<textarea class="form-control custom-remark-area" rows="3"
+															[disabled]="processIndentEnableDisableDataMatrix('CollectionsAddress')"
+															id='CollectionsAddress' name='CollectionsAddress'
+															[(ngModel)]="oDataEntity.indentHead.CollectionAddress.Text"
+															disabled="disabled"></textarea>
+													</div>
+												</div>
+												<div class="col custom-col-divide">
+													<div class="form-group">
+														<div class="label-flex-section">
+															<div>
+																<label #DeliveryAddress for='DeliveryAddress'>Consignee
+																	Address
+																</label>
+															</div>
+														</div>
+														<textarea class="form-control custom-remark-area" rows="3"
+															[disabled]="processIndentEnableDisableDataMatrix('DeliveryAddress')"
+															id='DeliveryAddress' name='DeliveryAddress'
+															[(ngModel)]="oDataEntity.indentHead.DeliveryAddress.Text"
+															disabled="disabled"></textarea>
+													</div>
+													<div class="form-group">
+														<div class="label-flex-section">
+															<div>
+																<label #ConsigneeBusinessUnit for='ConsigneeBusinessUnit'>Consignee
+																	Business
+																	Unit </label>
+															</div>
+														</div>
+														<textarea class="form-control custom-remark-area" rows="3"
+															[disabled]="processIndentEnableDisableDataMatrix('ConsigneeBusinessUnit')"
+															id='ConsigneeBusinessUnit' name='ConsigneeBusinessUnit'
+															[(ngModel)]="oDataEntity.indentHead.ConsigneeBusinessUnit"
+															disabled="disabled"></textarea>
+													</div>
+												</div>
+											</div>
+										</div>
+
+									</div>
+								</div>
+
+
+							</div>
+						</div>
+					</div>
+
+				</div>
+			</div>
+		</div>
+
+	</div>
+</div>

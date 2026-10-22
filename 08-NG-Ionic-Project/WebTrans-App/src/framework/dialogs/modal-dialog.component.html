@@ -1,0 +1,46 @@
+<input #dialogId value="{{data.DlgData.id}}" style="display: none;">
+<span [style.display]="((lCrossIcon || (nSearchDataStage > -1)) ? 'block' : 'none')" #dialog_cross_close_icon
+    class='dialog_cross_close_icon'
+    (click)='closeDialog(dialogId.value,"CrossClose")'>
+    &#215;
+</span>
+<h2 [style.display]="(lTitle ? 'block' : 'none')" mat-dialog-title>{{data.DlgData.title}}</h2>
+<div [style.display]="(lWait ? 'block' : 'none')" mat-dialog-content #dialog_wait class='dialog_wait'>
+	 <div style='width: 15%; float: left;'>
+		<img src="assets/icon/truck-loader.gif" style="width: 35px; height: 35px;">
+	 </div>
+	 <div style='width: 80%; float: right;'>
+		{{data.DlgData.message}}
+	 </div>
+</div>
+<div [style.display]="lInfoConfirm===true ? 'block' : 'none'" mat-dialog-content #dialog_info_confirm class='dialog_info_confirm'>
+    {{data.DlgData.message}}
+</div>
+<div [style.display]="lCustom===true ? 'block' : 'none'" mat-dialog-content #dialog_custom_content class="dialog_custom_content">
+    {{data.DlgData.message}}
+    <br><br><br><br><br><br><br>
+    After many line breaks
+    <br><br><br><br><br><br><br>
+    After many line breaks
+    <br><br><br><br><br><br><br>
+    After many line breaks
+    <br><br><br><br><br><br><br>
+</div>
+<div [style.display]="(lSearchData===true ? 'block' : 'none')" mat-dialog-content #dialog_search_data_content class="dialog_search_data_content">
+    <!--Please wait while selection data getting loaded from server ...-->
+    <div style='border: 2px solid #dddddd; width: 97%; margin: 5px; padding: 15px;'>
+        <table
+            (mouseover)="hoverIn($event)" (mouseout)="hoverOut($event)"
+            id='tblSearchData' #tblSearchData datatable [dtOptions]="oDtOptions" [dtTrigger]="oDtTrigger"
+            class="table table-bordered table-striped">
+        </table>
+    </div>
+    <!--class="table table-striped table-bordered table-hover">-->
+</div>
+<div [style.display]="(lActionButtons ? 'block' : 'none')" mat-dialog-actions class='dialog_actions'>
+    <ng-container *ngFor="let sDlgAction of data.DlgData.dialogActions">
+        <input #buttonId value="{{sDlgAction}}" style="display: none;">
+        <button (click)='closeDialog(dialogId.value,buttonId.value)'>{{sDlgAction}}</button>
+    </ng-container>
+</div>
+ 

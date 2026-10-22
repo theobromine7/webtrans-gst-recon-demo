@@ -1,0 +1,155 @@
+<div class="full-page-wrapper login-page">
+    <div class="login-shell">
+        <section class="login-left-section">
+            <div class=""> 
+                <!-- login-brand-panel -->
+                <img [src]="logoPath" class="login-client-logo" alt="Client logo" />
+                <div class="login-brand-mark"></div>
+            </div>
+
+            <div class="login-copy-section">
+                <div class="login-title">Welcome Back</div>
+                <div class="login-tagline">Innovative Solutions</div>
+            </div>
+
+            <a href="http://www.rafaicomputers.com/" class="powered-by-section" target="_blank" rel="noopener noreferrer">
+                <span class="powered-by-text">Powered By</span>
+                <img class="powered-by-logo" src="assets/images/rafai-logo.jpg" alt="Rafai logo" />
+            </a>
+        </section>
+
+        <section class="login-right-section">
+            <div class="card login-card">
+                <div class="login-card-header">
+                    <div class="loader-section">
+                        <div class="loader-inner"></div>
+                    </div>
+
+                    <div class="login-card-subtitle">{{ isLoggedIn ? 'Select Session' : 'Welcome To' }}</div>
+                    <img class="login-logo-webtrans" src="assets/images/client-logo/logo_.png" alt="WebTrans logo" />
+                </div>
+
+                <div *ngIf="sUxMsgHead" id="dvMessage" class="general-error-message-section login-message">
+                    <div class="login-message-data" [ngClass]="{'error-message-data': sUxMsgMode_head === 'Error',
+                                      'warning-message-data': sUxMsgMode_head === 'Warning',
+                                      'info-message-data': sUxMsgMode_head === 'Info'}"
+                        [attr.data-xtype]="sUxMsgMode_head">
+                        <i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_head === 'Error',
+                                            'fa-exclamation-circle': sUxMsgMode_head === 'Warning',
+                                            'fa-info-circle': sUxMsgMode_head === 'Info'}"
+                            aria-hidden="true"></i>
+                        <span>{{ sUxMsgHead }}</span>
+                    </div>
+                </div>
+
+                <div class="card-body login-card-body">
+                    <div class="login-input-section" *ngIf="!isLoggedIn">
+                        <div class="form-group icon-input-box login-input input-user">
+                            <div class="label-flex-section">
+                                <label for="username">User Name</label>
+                            </div>
+                            <span class="mdi mdi-account input-icon-user input-icon"></span>
+                            <input id="username" type="text" [(ngModel)]="username"
+                                class="form-control light" [class.custom-error-message]="showError && !username"
+                                placeholder="Enter User Name"
+                                autocomplete="username" />
+                        </div>
+
+                        <div class="form-group icon-input-box login-input">
+                            <div class="label-flex-section">
+                                <label for="password">Password</label>
+                            </div>
+                            <span class="mdi mdi-lock input-icon"></span>
+                            <div class="position-relative">
+                                <input id="password" [type]="showPassword ? 'text' : 'password'" [(ngModel)]="password"
+                                    class="form-control light" placeholder="Enter Password"
+                                    autocomplete="current-password" />
+                                <button type="button" class="toggle-password" (click)="togglePassword()"
+                                    [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+                                    <i class="mdi" [ngClass]="showPassword ? 'mdi-eye-off' : 'mdi-eye'"></i>
+                                </button>
+                            </div>
+                            <div *ngIf="showError && loginError" class="login-error-text">
+                                {{ loginError }}
+                            </div>
+                        </div>
+
+                        <!-- <div class="login-support-row">
+                            <label class="remember-login">
+                                <input type="checkbox" />
+                                <span>Remember me</span>
+                            </label>
+                            <a href="javascript:void(0)">Forgot Password?</a>
+                        </div> -->
+
+                        <button type="button" (click)="login()"
+                            class="btn btn-primary btn-icon-text btn-fw w-100 login-button">
+                            <span class="mdi mdi-login"></span>
+                            <span>Login</span>
+                        </button>
+                    </div>
+
+                    <div *ngIf="isLoggedIn" class="login-details-section">
+                        <h5>Please Select Details</h5>
+
+                        <div class="form-group">
+                            <label for="company" class="form-label">Select Company<span class="text-danger">*</span></label>
+                            <select id="company" name="company" [(ngModel)]="selectedCompany" (ngModelChange)="onCompanyChange()" class="form-select inputs">
+                                <option [ngValue]="null">-- Select Company --</option>
+                                <option *ngFor="let Company of CompanyList" [ngValue]="Company.Code">{{Company.Text}}</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="department" class="form-label">Select Department<span class="text-danger">*</span></label>
+                            <select id="department" name="department" [(ngModel)]="selectedDepartment" [disabled]="filteredDepartmentList.length === 0" class="form-select inputs">
+                                <option [ngValue]="null">-- Select Department --</option>
+                                <option *ngFor="let Department of filteredDepartmentList" [ngValue]="Department.Code">{{Department.Text}}</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="branch" class="form-label">Select Branch<span class="text-danger">*</span></label>
+                            <select id="branch" name="branch" [(ngModel)]="selectedBranch" (ngModelChange)="onBranchChange()" class="form-select inputs">
+                                <option [ngValue]="null">-- Select Branch --</option>
+                                <option *ngFor="let b of branchList" [ngValue]="b.Code">{{ b.Text }}</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" *ngIf="loginGodownEnabled">
+                            <label for="godown" class="form-label">Select Godown<span class="text-danger">*</span></label>
+                            <select id="godown" name="godown" [(ngModel)]="selectedGodown"
+                                class="form-select inputs" required
+                                [disabled]="filteredGodownList.length === 0" aria-describedby="godown-help">
+                                <option [ngValue]="null">-- Select Godown --</option>
+                                <option *ngFor="let godown of filteredGodownList" [ngValue]="godown.Code">{{ godown.Text }}</option>
+                            </select>
+                            <small id="godown-help" class="d-block mt-1" role="status">
+                                <ng-container *ngIf="!godownDataAvailable">Godown selections could not be loaded. Please contact your administrator and sign in again.</ng-container>
+                                <ng-container *ngIf="godownDataAvailable && (!selectedBranch || selectedBranch === '-1')">Select a branch to view godowns.</ng-container>
+                                <!-- <ng-container *ngIf="godownDataAvailable && selectedBranch && selectedBranch !== '-1' && filteredGodownList.length === 0">No godown is mapped to this branch. Please contact your administrator before continuing.</ng-container> -->
+                            </small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="finyear" class="form-label">Select Financial Year<span class="text-danger">*</span></label>
+                            <select id="finyear" name="finyear" [(ngModel)]="selectedFinancialYear" class="form-select inputs">
+                                <option [ngValue]="null">-- Select Financial Year --</option>
+                                <option *ngFor="let FinancialYear of FinancialYearList" [ngValue]="FinancialYear.Code">{{FinancialYear.Text}}</option>
+                            </select>
+                        </div>
+
+                        <button type="button" class="btn btn-primary btn-icon-text btn-fw w-100 login-button"
+                            (click)="onSubmitDetails()" [disabled]="loginGodownEnabled && filteredGodownList.length === 0">
+                            <span class="mdi mdi-check"></span>
+                            <span>Submit</span>
+                        </button>
+                        <button type="button" class="btn btn-link w-100 mt-2" (click)="restartLogin()">
+                            Back to login
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>

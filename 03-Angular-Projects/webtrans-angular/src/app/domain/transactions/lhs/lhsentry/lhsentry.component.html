@@ -1,0 +1,809 @@
+<div *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+   <div class="content-wrapper pb-0">
+      <div class="page-header flex-wrap mb-3">
+         <div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+            <div>
+               <div class="page-title white mb-2">Add New LHS</div>
+               <!-- <nav aria-label="breadcrumb">
+                     <ol class="breadcrumb">
+                        <li class="breadcrumb-item active">LHS List</li>
+                        <li class="breadcrumb-item active" aria-current="page">Add New LHS</li>
+                     </ol>
+                  </nav> -->
+            </div>
+            <div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+
+               <button type="button" class="btn  btn-outline-primary btn-icon-text"
+                  (click)="onClickBackToLhsViewList($event)">View List</button>
+               <button type="button" class="btn btn-primary btn-icon-text btn-fw"
+                 (click)="onClickGoToNewEntry($event,'-1')">
+                  <i class="mdi mdi-plus action-btn-icon-prepend"></i>
+                  Add New
+               </button>
+               <button type="button" class="btn btn-outline-secondary btn-fw">Cancel LHS</button>
+               <button type="button" class="btn btn-outline-secondary btn-fw" (click)="lhsPrint('')"
+                  [disabled]="processLhsEnableDisableDataMatrix('btnPrint')">Print</button>
+               <button type="button" class="btn btn-outline-secondary btn-fw"
+                  (click)="onGenerateTrip(oLhsDataEntity.lhsHead)">
+                  Generate Trip
+               </button>
+               <button type="button" class="btn btn-success btn-icon-text btn-fw"
+                  (click)="lhsEntryInvokeSaveApi($event)"
+                  [disabled]="isChargeInputDisabled('oLhsDataEntity.lhsCharges')">
+                  <i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+               </button>
+            </div>
+         </div>
+      </div>
+      <div class="row">
+         <div class="col-xl-12 stretch-card grid-margin">
+            <div class="card">
+               <div class="card-body">
+                  <p class="msg-panel">
+                     <i aria-hidden="true"></i> {{sUxMsg}}
+                  </p>
+                  <!-- Common Document Info Band -->
+                  <div class="title-with-right-data title-with-right-data-read-only-icon extra-mb mt-0">
+                     <div class="page-title mb-0">Lorry Details</div>
+                     <div class="d-flex flex-wrap light-highlight-box-container light-highlight-box-container-small">
+                        <div class="d-flex inline-checkbox-div mr10">
+                           <a>
+                              <input type="checkbox" id="DirectPrintNewLhs" [(ngModel)]="lDirectPrintNewLhs"
+                                 [ngModelOptions]="{standalone: true}"
+                                 [disabled]="processLhsEnableDisableDataMatrix('DirectPrintNewLhs')" />
+                              <label for="DirectPrintNewGdm">Direct Print LHS</label>
+                           </a>
+                        </div>
+
+
+                        <div class="d-flex read-only-image light-highlight-box">
+                           <img src="assets/images/icons/doc.png" width="22px" alt="Doc No Icon" />
+                           <div class="read-only-field-title">
+                              <strong>LHS No:</strong>
+                              <span>&nbsp;{{oLhsDataEntity.lhsHead.LhsNo}}</span>
+                           </div>
+                        </div>
+                        <!-- <div class="d-flex read-only-image light-highlight-box">
+                           <img src="assets/images/icons/calendar.png" width="22px" alt="Doc Date Icon" />
+                           <div class="read-only-field-title">
+                              <strong>LHS Date:</strong>
+                              <span>&nbsp;{{oLhsDataEntity.lhsHead.CreatedDate | date : 'dd/MM/yyyy' }}</span>
+                               
+                           </div>
+                        </div> -->
+                          <div class="d-flex read-only-image light-highlight-box">
+                           <img src="assets/images/icons/calendar.png" width="22px" alt="Booking-Date-Icon" />
+                           <strong>LHS Date:</strong>
+                          
+                           <div>
+													<input type="datetime-local" class="form-control form-control-sm no-border"
+													[min]="oLhsDataEntity.lhsHead.CreatedDate"
+													[max]="oLhsDataEntity.lhsHead.CreatedDatee"	[(ngModel)]="oLhsDataEntity.lhsHead.CreatedDate" />
+												</div>
+                        </div>
+                        <div class="d-flex read-only-image light-highlight-box">
+                           <img src="assets/images/icons/contract-id.png" width="22.5px" alt="Contract ID Icon" />
+                           <div class="read-only-field-title">
+                              <strong>Cotranct Id:</strong>
+                              <span>&nbsp;{{oLhsDataEntity.lhsHead.AppliedContract.Text}}</span>
+                           </div>
+                        </div>
+                        <div class="d-flex read-only-image light-highlight-box">
+                           <img src="assets/images/icons/status-1.png" width="23px" alt="Status Icon" />
+                           <div class="read-only-field-title">
+                              <strong>Status:</strong>
+                              <span>&nbsp;{{oLhsDataEntity.lhsHead.Status.Text}}</span>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+                  <!-- Common Document Info Band -->
+                  <div class="custom-divider pt-0 pb-0" style="height: 3px;">&nbsp;</div>
+                  <div class="lhs-top-flex-container">
+                     <div class="lhs-top-left">
+                        <div class="title-with-right-data mb-0 mt-0">
+                           <div class="d-flex flex-wrap justify-content-between">
+                              <ul class="nav nav-tabs custom-tab tab-border-bottom">
+                                 <li class="nav-item">
+                                    <a id='MainEntry'
+                                       class="nav-link {{sActiveDataTab === 'MainEntry' ? 'active' : ' add-pointer' }}"
+                                       data-bs-toggle="tab" (click)="onDataTabClick($event)">Main Entry</a>
+                                 </li>
+                                 <li class="nav-item">
+                                    <a id='Advance'
+                                       class="nav-link {{sActiveDataTab === 'Advance' ? 'active' : ' add-pointer' }}"
+                                       data-bs-toggle="tab" (click)="onDataTabClick($event)">Advance</a>
+                                 </li>
+                                 <li class="nav-item">
+                                    <a id='Routes'
+                                       class="nav-link {{sActiveDataTab === 'Routes' ? 'active' : ' add-pointer' }}"
+                                       data-bs-toggle="tab" (click)="onDataTabClick($event)">Routes</a>
+                                 </li>
+                                   <li class="nav-item">
+                                    <a id='TripDetails'
+                                       class="nav-link {{sActiveDataTab === 'TripDetails' ? 'active' : ' add-pointer' }}"
+                                       data-bs-toggle="tab" (click)="onDataTabClick($event)">Tracking</a>
+                                 </li>
+                              </ul>
+                           </div>
+                        </div>
+                        <div class="tab-content">
+                           <div class="tab-pane fade {{sActiveDataTab === 'MainEntry' ? 'show active' : '' }}"
+                              id="MainEntry" data-x-formid="id:lhsHead">
+                              <div class="lhs-mainentry-flex-container" style="margin-top: 3px;">
+                                 <div>
+                                    <label #LhsType for='LhsType' class="form-label">Lhs Type</label>
+                                    <select tabindex='1' id='LhsType' name='LhsType' class="form-select inputs"
+                                       [disabled]="processLhsEnableDisableDataMatrix('LhsType')"
+                                       [(ngModel)]="oLhsDataEntity.lhsHead.LoadType.Code">
+                                       <option *ngFor="let oOption of oAppDataLists.GDM_TYPE" [value]="oOption.Code">
+                                          {{oOption.Text}}
+                                       </option>
+                                    </select>
+
+                                    <label #VehicleVendor for='VehicleVendor'
+                                       class="combo-dialog-label form-label">Vehicle Vendor</label>
+                                    <input tabindex='5' data-xcombo='SelectCommonVehicleVendor'
+                                       class="form-control inputs" id='VehicleVendor' name='VehicleVendor' type='text'
+                                       [(ngModel)]="oLhsDataEntity.lhsHead.VehicleVendor.Text">
+
+                                    <!-- <label #DriverName for='DriverName' class="form-label">Driver Name</label>
+                                       <input maxlength='50' tabindex='9' class="form-control inputs" id='DriverName' name='DriverName' type='text' [(ngModel)]="oLhsDataEntity.lhsHead.DriverName"> -->
+
+                                    <div class="position-relative" style="max-width: 100%;top:3px;margin-bottom: 3px">
+                                       <div class="d-flex align-items-center justify-content-between">
+                                          <label [hidden]="oLhsDataEntity.lhsHead.IsDriverMaster" for="DriverName"
+                                             class="combo-dialog-label form-label mb-0">Driver Name</label>
+
+                                          <label [hidden]="!oLhsDataEntity.lhsHead.IsDriverMaster" #DriverMaster
+                                             for="DriverMaster" class="combo-dialog-label form-label mb-0">Driver
+                                             Master</label>
+
+                                          <div class="form-check position-absolute"
+                                             style="top: 2px; right: 10px; margin: 0;">
+                                             <input class="form-check-input" type="checkbox" id="isDriverMaster"
+                                                style="cursor: pointer;bottom:2px; width: 14px; height: 14px;"
+                                                [(ngModel)]="oLhsDataEntity.lhsHead.IsDriverMaster">
+                                             <label class="form-check-label small ms-1" style="font-size: 11px;"
+                                                for="isDriverMaster">IsDriverMaster</label>
+                                          </div>
+                                       </div>
+
+                                       <!-- Driver Name textbox -->
+                                       <input [hidden]="oLhsDataEntity.lhsHead.IsDriverMaster" maxlength="200"
+                                          tabindex="13" class="form-control inputs" id="DriverName" name="DriverName"
+                                          type="text" [(ngModel)]="oLhsDataEntity.lhsHead.DriverName">
+
+                                       <!-- Driver Master combo -->
+                                       <div [hidden]="!oLhsDataEntity.lhsHead.IsDriverMaster">
+                                          <input tabindex="13" data-xcombo="SelectDriverMasterNameForLhs"
+                                             class="form-control inputs" id="DriverMaster" name="DriverMaster"
+                                             type="text" [(ngModel)]="oLhsDataEntity.lhsHead.DriverMaster.Text">
+                                       </div>
+                                    </div>
+
+                                    <label #BalancePayableAtBranch for='BalancePayableAtBranch'
+                                       class="combo-dialog-label form-label">Balance Payable At</label>
+                                    <input tabindex='13' data-xcombo='SelectGenericNonLoginBranch1'
+                                       class="form-control inputs" id='BalancePayableAtBranch'
+                                       name='BalancePayableAtBranch' type='text'
+                                       [(ngModel)]="oLhsDataEntity.lhsHead.BalancePayableAtBranch.Text">
+                                 </div>
+                                 <div>
+                                    <label #FinalBranch for='FinalBranch' class="combo-dialog-label form-label">Final
+                                       Branch</label>
+                                    <input tabindex='2' data-xcombo='SelectGdmToBranch' class="form-control inputs"
+                                       id='FinalBranch' name='FinalBranch' type='text'
+                                       [disabled]="processLhsEnableDisableDataMatrix('FinalBranch')"
+                                       [(ngModel)]="oLhsDataEntity.lhsHead.FinalBranch.Text">
+
+                                    <label #VehicleType for='VehicleType' class="combo-dialog-label form-label">Vehicle
+                                       Type</label>
+                                    <input tabindex='6' data-xcombo='SelectCommonVehicleType'
+                                       class="form-control inputs" id='VehicleType' name='VehicleType' type='text'
+                                       [(ngModel)]="oLhsDataEntity.lhsHead.VehicleType.Text" disabled>
+
+                                    <label #DriverCellNo for='DriverCellNo' class="combo-dialog-label form-label">Driver
+                                       Cell No</label>
+                                    <!-- <input maxlength='15' tabindex='10' class="form-control inputs" id='DriverCellNo'
+                                       name='DriverCellNo' type='number'
+                                       [(ngModel)]="oLhsDataEntity.lhsHead.DriverCellNo"> -->
+                                         <input type="text" id="DriverCellNo" name="DriverCellNo"
+                                       class="form-control inputs" maxlength="10" pattern="[0-9]{10}"
+                                       inputmode="numeric" [(ngModel)]="oLhsDataEntity.lhsHead.DriverCellNo"
+                                       (keypress)="allowOnlyNumbers($event)">
+
+                                    <label #LhsWeight for='LhsWeight' class="form-label">Weight</label>
+                                    <input tabindex='14' class="form-control inputs rwf-align-number" id='LhsWeight'
+                                       name='LhsWeight' min='0' type='number'
+                                       [(ngModel)]="oLhsDataEntity.lhsHead.LhsWeight" disabled>
+                                 </div>
+                                 <div>
+                                    <label #DestinationCity for='DestinationCity'
+                                       class="combo-dialog-label form-label">Destination City</label>
+                                    <input tabindex='3' data-xcombo='SelectGdmToCity' class="form-control inputs"
+                                       id='DestinationCity' name='DestinationCity' type='text'
+                                       [(ngModel)]="oLhsDataEntity.lhsHead.DestinationCity.Text"
+                                       [disabled]="processLhsEnableDisableDataMatrix('DestinationCity')">
+
+                                    <label #VehicleNature for='VehicleNature' class="form-label">Vehicle
+                                       Nature</label>
+                                    <select tabindex='7' id='VehicleNature' name='VehicleNature'
+                                       class="form-select inputs"
+                                       [(ngModel)]="oLhsDataEntity.lhsHead.VehicleNature.Code" disabled>
+                                       <option *ngFor="let oOption of oAppDataLists.VEHICLE_OWNER_TYPE"
+                                          [value]="oOption.Code">
+                                          {{oOption.Text}}
+                                       </option>
+                                    </select>
+
+                                    <label #Diesel for='Diesel' class="combo-dialog-label form-label">Diesel</label>
+                                    <input tabindex='11' class="form-control inputs rwf-align-number" id='Diesel'
+                                       name='Diesel' min='0' type='number' [(ngModel)]="oLhsDataEntity.lhsHead.Diesel">
+
+                                    <label #DemandAmount for='DemandAmount' class="form-label">Demand Amount</label>
+                                    <input tabindex='15' class="form-control inputs rwf-align-number" id='DemandAmount'
+                                       name='DemandAmount' min='0' type='number'
+                                       [(ngModel)]="oLhsDataEntity.lhsHead.DemandAmount"
+                                       [disabled]="processLhsEnableDisableDataMatrix('DemandAmount')">
+                                 </div>
+                                 <div>
+                                    <label #VehicleRtoNo for='VehicleRtoNo'
+                                       class="combo-dialog-label form-label">Vehicle No</label>
+                                    <input tabindex='4' data-xcombo='SelectLhsVehicleWithVendorTds'
+                                       class="form-control inputs" id='VehicleRtoNo' name='VehicleRtoNo' type='text'
+                                       [disabled]="isChargeInputDisabled('oLhsDataEntity.lhsCharges')"
+                                       [(ngModel)]="oLhsDataEntity.lhsHead.VehicleRtoNo.Text">
+
+                                    <label #VehicleCellNo for='VehicleCellNo'
+                                       class="combo-dialog-label form-label">Vehicle Cell No</label>
+                                    <!-- <input maxlength='15' tabindex='8' class="form-control inputs" id='VehicleCellNo'
+                                       name='VehicleCellNo' type='text'
+                                       [(ngModel)]="oLhsDataEntity.lhsHead.VehicleCellNo"> -->
+
+                                         <input type="text" id="VehicleCellNo" name="VehicleCellNo"
+                                       class="form-control inputs" maxlength="10" pattern="[0-9]{10}"
+                                       inputmode="numeric" [(ngModel)]="oLhsDataEntity.lhsHead.VehicleCellNo"
+                                       (keypress)="allowOnlyNumbers($event)">
+
+                                    <label #PetrolPumpVendor for='PetrolPumpVendor'
+                                       class="combo-dialog-label form-label">Petrol Pump Vendor</label>
+                                    <input tabindex='12' data-xcombo='SelectCommonOtherVendor' class="form-control"
+                                       id='PetrolPumpVendor' name='PetrolPumpVendor' type='text'
+                                       [(ngModel)]="oLhsDataEntity.lhsHead.PetrolPumpVendor.Text"
+                                       [disabled]="processLhsEnableDisableDataMatrix('PetrolPumpVendor')">
+
+                                    <label #Remark for='Remarks' class="form-label">Remarks</label>
+                                    <input maxlength='200' tabindex='16' class="form-control" id='Remarks'
+                                       name='Remarks' [(ngModel)]="oLhsDataEntity.lhsHead.Remarks">
+                                 </div>
+                              </div>
+                              <div class="d-flex flex-wrap mt-4 lhs-demand-band">
+                                 <div class="d-flex read-only-image me-4">
+                                    <img src="assets/images/icons/rupee.png" width="22px"
+                                       alt="dkt-count-icon" /><strong>Approved Demand Amount:</strong>
+                                    <div><span class="">{{oLhsDataEntity.lhsHead.ApprovedDemandAmount | number:
+                                          '1.2-2'}}</span></div>
+                                 </div>
+                                 <div class="d-flex read-only-image me-4">
+                                    <img src="assets/images/icons/status-1.png" width="22px"
+                                       alt="Status Icon" /><strong>Approval Status:</strong>
+                                    <div><span class="">{{oLhsDataEntity.lhsHead.DemandStatus.Text}}</span></div>
+                                 </div>
+                                 <div class="d-flex read-only-image me-4">
+                                    <img src="assets/images/icons/calendar.png" width="22px"
+                                       alt="Doc Date Icon" /><strong>Approved Date:</strong>
+                                    <div><span class="">{{oLhsDataEntity.lhsHead.DemandApprovedDate}}</span></div>
+                                 </div>
+                                 <div class="d-flex read-only-image me-4">
+                                    <img src="assets/images/icons/user.png" width="22px"
+                                       alt="dkt-count-icon" /><strong>Approved By:</strong>
+                                    <div><span class="">{{oLhsDataEntity.lhsHead.DemandApprovedBy.Text}}</span></div>
+                                 </div>
+                              </div>
+                           </div>
+                           <div class="tab-pane fade {{sActiveDataTab === 'Advance' ? 'show active' : '' }}"
+                              id="Advance" data-x-formid="id:lhsAdvances">
+                              <div class='lhs-mainentry-flex-container {{sExtendedAdvanceDivClass}}'
+                                 style='margin-top: 3px;' id="testAdvance">
+                                 <!--<ng-container *ngIf="(oLhsDataEntity.lhsAdvances.length > 0)">-->
+                                 <div>
+                                    <label #Amount for='Amount' class="combo-dialog-label form-label">Amount</label>
+                                    <input tabindex='25' class="form-control inputs rwf-align-number" id='Amount'
+                                       name='Amount' min='0' type='number'
+                                       [ngValue]="oAdvanceActiveFormData.Amount | number: '1.2-2'"
+                                       [(ngModel)]="oAdvanceActiveFormData.Amount">
+
+                                    <label #BankName for='BankName' class="combo-dialog-label form-label">Bank
+                                       Name</label>
+                                    <input tabindex='29' data-xcombo='SelectCommonBankName' class="form-control inputs"
+                                       id='BankName' name='BankName' type='text'
+                                       [disabled]="processLhsEnableDisableDataMatrix('BankName')"
+                                       [(ngModel)]="oAdvanceActiveFormData.BankName.Text">
+                                 </div>
+                                 <div>
+                                    <label #PayMode for='PayMode' class="combo-dialog-label form-label">Mode of
+                                       Pay</label>
+                                    <select tabindex='26' id='PayMode' name='PayMode' class="form-select"
+                                       [(ngModel)]="oAdvanceActiveFormData.PayMode.Code">
+                                       <option *ngFor="let oOption of oAppDataLists.BILL_RECEIPT_TYPES"
+                                          [value]="oOption.Code">
+                                          {{oOption.Text}}
+                                       </option>
+                                    </select>
+
+                                    <label #ChequeOrTransactionId for='ChequeOrTransactionId'
+                                       class="combo-dialog-label form-label">Cheque / Transaction Ref</label>
+                                    <input tabindex='30' class="form-control inputs" id='ChequeOrTransactionId'
+                                       name='ChequeOrTransactionId' type='text'
+                                       [disabled]="processLhsEnableDisableDataMatrix('ChequeOrTransactionId')"
+                                       [(ngModel)]="oAdvanceActiveFormData.ChequeOrTransactionId">
+                                 </div>
+                                 <div>
+                                    <label #PayDate for='PayDate' class="combo-dialog-label form-label">Date of
+                                       Pay</label>
+                                    <input tabindex='27' class="form-control inputs" id='PayDate' name='PayDate'
+                                       type='text' maxlength='10'
+                                       placeholder="{{oAdvanceActiveFormData.PayDate.EntryFormat}}"
+                                       [(ngModel)]="oAdvanceActiveFormData.PayDate.EntryValue">
+
+                                    <label #ChequeOrTransactionDate for='ChequeOrTransactionDate'
+                                       class="combo-dialog-label form-label">Cheque / Transaction Date</label>
+                                    <input tabindex='31' class="form-control inputs" id='ChequeOrTransactionDate'
+                                       name='ChequeOrTransactionDate' type='text' maxlength="10"
+                                       placeholder="{{oAdvanceActiveFormData.ChequeOrTransactionDate.EntryFormat}}"
+                                       [disabled]="processLhsEnableDisableDataMatrix('ChequeOrTransactionDate')"
+                                       [(ngModel)]="oAdvanceActiveFormData.ChequeOrTransactionDate.EntryValue">
+                                 </div>
+                                 <div>
+                                    <label #PayableAtBranch for='PayableAtBranch'
+                                       class="combo-dialog-label form-label">Payable At Branch</label>
+                                    <input tabindex='28' data-xcombo='SelectGenericNonLoginBranch'
+                                       class="form-control inputs" id='PayableAtBranch' name='PayableAtBranch'
+                                       type='text' [(ngModel)]="oAdvanceActiveFormData.PayableAtBranch.Text">
+
+                                    <label #Remark for='Remark' class="form-label">Remark</label>
+                                    <input tabindex='32' class="form-control" id='Remark' name='Remark' type='text'
+                                       [(ngModel)]="oAdvanceActiveFormData.Remark">
+                                 </div>
+                                 <!--</ng-container>-->
+                              </div>
+                              <div style="min-height: 50px; padding-left: 15px; padding-top: 5px;">
+                                 <button type="button" class="btn btn-outline-primary btn-icon-text"
+                                    (click)="onAdvanceNewClick($event)">
+                                    <i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> New
+                                 </button>
+                              </div>
+                              <div class="table-responsive mt-4" style="margin-top: 5px !important;">
+                                 <table class="table primary-table">
+                                    <thead class="table-dark">
+                                       <tr>
+                                          <th></th>
+                                          <th>No</th>
+                                          <th>Amount</th>
+                                          <th>Mode of Pay</th>
+                                          <th>Pay Date</th>
+                                          <th>Payable At Branch</th>
+                                          <th>Cheque / Transaction Ref</th>
+                                          <th>Remarks</th>
+                                       </tr>
+                                    </thead>
+                                    <tbody>
+                                       <tr *ngFor="let oLhsAdvance of oLhsDataEntity.lhsAdvances"
+                                          (click)="onAdvanceRowClick(oLhsAdvance.AdvanceIndexNo)">
+                                          <ng-container
+                                             *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oLhsAdvance)">
+                                             <!-- <td width="3%">
+                                                <span *ngIf="oLhsAdvance.AdvanceIndexNo == nLhsAdvanceActiveRecord; then thenBlock else elseBlock"></span>
+                                                <ng-template #thenBlock><i class="mdi mdi-pencil text-primary action-icon-table" aria-hidden="true"></i></ng-template>
+                                                <ng-template #elseBlock><i class="mdi mdi-pencil" style="cursor: pointer;" title="Edit" aria-hidden="true"></i></ng-template>
+                                             </td> -->
+                                             <td width="6%">
+                                                <span
+                                                   *ngIf="oLhsAdvance.AdvanceIndexNo == nLhsAdvanceActiveRecord; then thenBlock else elseBlock"></span>
+
+                                                <ng-template #thenBlock>
+
+                                                   <i class="mdi mdi-pencil text-primary action-icon-table"
+                                                      aria-hidden="true"></i>
+
+                                                   <a>
+                                                      <i (click)="onRemoveAdv(oLhsAdvance.AdvanceIndexNo)"
+                                                         class="mdi mdi-close-circle text-danger action-icon-table"
+                                                         title="Remove"></i>
+                                                   </a>
+                                                </ng-template>
+
+                                                <ng-template #elseBlock>
+
+                                                   <i class="mdi mdi-pencil" style="cursor: pointer;" title="Edit"
+                                                      aria-hidden="true"></i>
+
+                                                   <a>
+                                                      <i (click)="onRemoveAdv(oLhsAdvance.AdvanceIndexNo)"
+                                                         class="mdi mdi-close-circle text-danger action-icon-table"
+                                                         title="Remove"></i>
+                                                   </a>
+                                                </ng-template>
+                                             </td>
+
+                                             <td>{{oLhsAdvance.AdvanceIndexNo+1}}</td>
+                                             <td>{{oLhsAdvance.Amount | number: '1.2-2'}}</td>
+                                             <td>{{oLhsAdvance.PayMode.Text}}</td>
+                                             <td>{{oLhsAdvance.PayDate.EntryValue}}</td>
+                                             <td>{{oLhsAdvance.PayableAtBranch.Text}}</td>
+                                             <td>{{oLhsAdvance.ChequeOrTransactionId}}</td>
+                                             <td>{{oLhsAdvance.Remark}}</td>
+                                          </ng-container>
+                                       </tr>
+                                    </tbody>
+                                 </table>
+                              </div>
+                           </div>
+                           <div class="tab-pane fade {{sActiveDataTab === 'Routes' ? 'show active' : '' }}" id="Routes">
+                              <div class="lhs-route-form-container {{sLhsRouteFormContainerClass}}">
+                                 <label #TouchingBranch for='TouchingBranch' class="combo-dialog-label form-label"
+                                    style="width: 100%; margin-top: 7px;">
+                                    Select Touching Branch to Add
+                                 </label>
+                                 <input tabindex='0' data-xcombo='SelectGenericNonLoginBranch2'
+                                    class="form-control inputs" id='TouchingBranch' name='TouchingBranch' type='text'
+                                    [(ngModel)]="oTouchingBranch.Text"
+                                    [disabled]="processLhsEnableDisableDataMatrix('TouchingBranch')">
+                              </div>
+                              <div class="table-responsive mt-4" style="max-height: 190px;">
+                                 <table class="table primary-table">
+                                    <thead class="table-dark">
+                                       <tr>
+                                          <th style="width: 70px;"></th>
+                                          <th style="text-align: center;">Seq No</th>
+                                          <th>Touching Branch</th>
+                                          <th>Distance</th>
+                                          <th>TAT Hours</th>
+                                          <th>Expected Arrival</th>
+                                          <th>Journey Status</th>
+                                       </tr>
+                                    </thead>
+                                    <tbody>
+                                       <tr *ngFor="let oLhsRoute of oLhsDataEntity.lhsRoutes"
+                                          class="lhs-route-row"
+                                          [class.lhs-route-row-draggable]="canChangeManualRouteSequence(oLhsRoute)"
+                                          [attr.draggable]="canChangeManualRouteSequence(oLhsRoute)"
+                                          (dragstart)="onRouteDragStart($event, oLhsRoute)"
+                                          (dragover)="onRouteDragOver($event, oLhsRoute)"
+                                          (drop)="onRouteDrop($event, oLhsRoute)"
+                                          (dragend)="onRouteDragEnd()">
+                                          <ng-container
+                                             *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oLhsRoute)">
+                                             <td class="rwf-td-action-icons lhs-route-action-cell">
+                                                <i class="mdi mdi-drag-horizontal lhs-route-drag-icon"
+                                                   *ngIf="canChangeManualRouteSequence(oLhsRoute)"
+                                                   title="Drag to change sequence"></i>
+                                                <ng-container *ngIf="!oLhsDataEntity.lhsHead.IsDisableModify">
+                                                   <ng-container *ngIf="isRouteActive(oLhsRoute)">
+                                                      <i class="fa-solid fa-circle-xmark rwf-delete-icon"
+                                                         id="{{oLhsRoute.RouteSequenceNo}}-{{oLhsRoute.RowId}}"
+                                                         title="Delete" (click)="onRemoveTouchingBranch($event)">
+                                                      </i>
+                                                   </ng-container>
+                                                 </ng-container>
+                                             </td>
+                                             <td class="lhs-route-seq-cell">
+                                                <ng-container *ngIf="nRouteSeqEditRowId != oLhsRoute.RowId; else routeSeqEdit">
+                                                   <span class="lhs-route-seq-badge">{{oLhsRoute.RouteSequenceNo}}</span>
+                                                   <i class="mdi mdi-pencil lhs-route-seq-edit-icon"
+                                                      *ngIf="canChangeManualRouteSequence(oLhsRoute)"
+                                                      title="Edit sequence"
+                                                      (click)="onRouteSeqEditClick(oLhsRoute)"></i>
+                                                </ng-container>
+                                                <ng-template #routeSeqEdit>
+                                                   <input type="number"
+                                                      class="form-control form-control-sm lhs-route-seq-input"
+                                                      [value]="oLhsRoute.RouteSequenceNo"
+                                                      min="1"
+                                                      (change)="onRouteSeqChange(oLhsRoute, $event)"
+                                                      (blur)="onRouteSeqChange(oLhsRoute, $event)"
+                                                      (keyup.enter)="onRouteSeqChange(oLhsRoute, $event)"
+                                                      (keyup.escape)="onRouteSeqEditCancel()">
+                                                </ng-template>
+                                             </td>
+                                             <td>{{oLhsRoute.RouteViaBranch.Text}}</td>
+                                             <td>{{oLhsRoute.Distance}}</td>
+                                             <td>{{oLhsRoute.EtaHoursMins}}</td>
+                                             <td>{{oLhsRoute.Eta | date : 'dd/MM/yyyy h:mm a'}}</td>
+                                             <td>{{oLhsRoute.RouteStatus.Text}}</td>
+                                          </ng-container>
+                                       </tr>
+                                    </tbody>
+                                 </table>
+                              </div>
+
+                           </div>
+
+                           <div class="tab-pane fade {{sActiveDataTab === 'TripDetails' ? 'show active' : '' }}" id="TripDetails">
+                              <div class="lhs-route-form-container {{sLhsRouteFormContainerClass}}">
+                                 <label #TouchingBranch for='TouchingBranch' class="combo-dialog-label form-label"
+                                    style="width: 100%; margin-top: 7px;">
+                                    Select Touching Branch to Add
+                                 </label>
+                                 <input tabindex='0' data-xcombo='SelectGenericNonLoginBranch2'
+                                    class="form-control inputs" id='TouchingBranch' name='TouchingBranch' type='text'
+                                    [(ngModel)]="oTouchingBranch.Text"
+                                    [disabled]="processLhsEnableDisableDataMatrix('TouchingBranch')">
+                              </div>
+                             	<div class="row tab-ui-section-row tracking-section">
+								<div class="col-xxl-2 col-lg-3" style="margin-top: 10px;">
+									<div class="form-group">
+										<div class="label-flex-section">
+											<div>
+												<label id="fttripno">FT Trip No</label>
+											</div>
+										</div>
+										<input [(ngModel)]="oLhsDataEntity.lhsHead.TripId" id="TripId" name="TripId"
+											class="form-control" placeholder="Enter TripId"
+											[disabled]="!isTrackingFieldsEnabled()">
+									</div>
+
+									<div class="form-group">
+										<div class="label-flex-section">
+											<div>
+												<label id="fttripstatus">FT Trip Status</label>
+											</div>
+										</div>
+										<input id="Fttripstatus" type="text" class="form-control form-control-sm"
+											[disabled]="!isTrackingFieldsEnabled()">
+									</div>
+									<div class="form-group">
+										<div class="label-flex-section">
+											<div>
+												<label id="ftconsent">FT Consent Status</label>
+											</div>
+										</div>
+										<input type="text" id="Ftconsent" class="form-control form-control-sm"
+											[disabled]="!isTrackingFieldsEnabled()">
+									</div>
+
+									<!-- <div class="form-group ">
+										<div class="label-flex-section">
+											<label id="locationdatetime">Location Date Time </label>
+										</div>
+
+										<input id="locationdate" [(ngModel)]="oLhsDataEntity.lhsHead.LastLocationDate"
+											type="datetime-local" (input)="closeDatePicker($event)" class="form-control"
+											placeholder="Enter LastLocationDate"
+											[disabled]="!isTrackingFieldsEnabled()">
+										<i
+											class="icon-input-box input-user icon-input-box-right input-right-icon-container"></i>
+
+									</div> -->
+									<div class="form-group">
+										<div class="label-flex-section">
+											<div>
+												<label id="latitude">Latitude </label>
+											</div>
+										</div>
+										<input [(ngModel)]="oLhsDataEntity.lhsHead.Latitude" id="Latitude" name="Latitude"
+											class="form-control" placeholder="Enter Latitude"
+											[disabled]="!isTrackingFieldsEnabled()">
+									</div>
+									<div class="form-group">
+										<div class="label-flex-section">
+											<div>
+												<label id="longitude">Longitude </label>
+											</div>
+										</div>
+										<input [(ngModel)]="oLhsDataEntity.lhsHead.Longitude" id="Longitude"
+											name="Longitude" class="form-control" placeholder="Enter Longitude"
+											[disabled]="!isTrackingFieldsEnabled()">
+									</div>
+									<div class="form-group">
+										<div class="label-flex-section">
+											<div>
+												<label id="distanceleft">Distance Left </label>
+											</div>
+										</div>
+										<input [(ngModel)]="oLhsDataEntity.lhsHead.RemainingDistance"
+											id="RemainingDistance" name="RemainingDistance" class="form-control"
+											placeholder="Enter RemainingDistance"
+											[disabled]="!isTrackingFieldsEnabled()">
+									</div>
+									<div class="form-group">
+										<div class="label-flex-section">
+											<div>
+												<label id="eta">ETA </label>
+											</div>
+										</div>
+										<input [(ngModel)]="oLhsDataEntity.lhsHead.Latesteta" id="Latesteta"
+											name="Latesteta" class="form-control" placeholder="Enter Latesteta"
+											type="datetime-local" [disabled]="!isTrackingFieldsEnabled()">
+									</div>
+									<div class="form-group">
+										<div class="label-flex-section">
+											<div>
+												<label id="livelocation">Live Location </label>
+											</div>
+										</div>
+										<textarea id="location" class="form-control custom-location"></textarea>
+									</div>
+								</div>
+
+								<div class="col-xxl-10 col-lg-9">
+									<!-- <iframe
+										src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d121058.93187209066!2d73.78056648605136!3d18.524761373730705!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bc2bf2e67461101%3A0x828d43bf9d9ee343!2sPune%2C%20Maharashtra!5e0!3m2!1sen!2sin!4v1697610390232!5m2!1sen!2sin"
+										width="100%" height="100%" style="border: 0;" allowfullscreen="" loading="lazy"
+										referrerpolicy="no-referrer-when-downgrade"></iframe> -->
+									<div class="map-wrapper"
+										style="width:100%; height:100%; min-height:500px; border:0;">
+										<app-map [lat]="oLhsDataEntity.lhsHead.Latitude"
+											[lng]="oLhsDataEntity.lhsHead.Longitude">
+										</app-map>
+									</div>
+
+								</div>
+
+							</div>
+
+                           </div>
+                        </div>
+                     </div>
+                     <div class="lhs-top-right" data-x-formid="id:lhsCharges">
+                        <p style="margin: 7px; letter-spacing: 1px; font-size: 15px; font-weight: bold;">Expense
+                           Details</p>
+                        <div class="rwf-charge-grid-container" style="max-height: 100px;" id="lhsCharges"
+                           data-x-formid="id:lhsCharges">
+                           <div class="rwf-charge-grid-row" *ngFor="let oLhsCharge of oLhsDataEntity.lhsCharges">
+                              <ng-container *ngIf="(aSkipChargesInDisplay.indexOf(oLhsCharge.ChargeCode) < 0)">
+                                 <span class="rwf-charge-head">{{oLhsCharge.ChargeHead.Text}}</span>
+                                 <span class='rwf-charge-value'>
+                                    <input class="form-control rwf-align-number" tabindex='20'
+                                       id="{{oLhsCharge.ChargeIndexNo}}-{{oLhsCharge.ChargeCode}}" min='0' type='number'
+                                       [(ngModel)]="oLhsCharge.Amount" [disabled]="isChargeInputDisabled(oLhsCharge)">
+                                    <!-- [(ngModel)]="oLhsCharge.Amount" [disabled]="oLhsCharge.AppliedChargeScopeRowId < 0 ? false : true"  -->
+                                 </span>
+                              </ng-container>
+                           </div>
+                        </div>
+                        <hr>
+                        <div class="rwf-charge-grid-container">
+                           <div class="rwf-charge-grid-row">
+                              <span class="rwf-charge-head">TOTAL</span>
+                              <span class='rwf-charge-value'>
+                                 <input class="form-control rwf-align-number" type='number'
+                                    [(ngModel)]="oLhsDataEntity.lhsHead.TotalExpense" disabled>
+                              </span>
+                           </div>
+
+                           <div class="rwf-charge-grid-row">
+                              <span class="rwf-charge-head">Less ADVANCE</span>
+                              <span class='rwf-charge-value'>
+                                 <input class="form-control rwf-align-number" type='number'
+                                    [(ngModel)]="oLhsDataEntity.lhsHead.TotalAdvance" disabled>
+                              </span>
+                           </div>
+
+                           <div class="rwf-charge-grid-row">
+                              <span class="rwf-charge-head">Less TDS</span>
+                              <span class='rwf-charge-value'>
+                                 <input class="form-control rwf-align-number" type='number'
+                                    [(ngModel)]="oLhsDataEntity.lhsHead.TdsAmount" disabled>
+                              </span>
+                           </div>
+                           <hr>
+                           <div class="rwf-charge-grid-row">
+                              <span class="rwf-charge-head">BALANCE</span>
+                              <span class='rwf-charge-value'>
+                                 <input class="form-control rwf-align-number" type='number'
+                                    [(ngModel)]="oLhsDataEntity.lhsHead.BalanceAmount" disabled>
+                              </span>
+                           </div>
+                        </div>
+                     </div>
+                  </div> <!-- "lhs-top-flex-container ends -->
+                  <div class="custom-divider pt-0 pb-0"></div>
+                  <div class="title-with-right-data" style="margin-top:10px !important;">
+                     <div class="page-title">GDM Details</div>
+
+                     <div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+
+                        <button #btnApplyPurchaseContract id="btnApplyPurchaseContract" type="button"
+                           class="btn btn-outline-primary btn-icon-text btn-fw"
+                           [disabled]="processLhsEnableDisableDataMatrix('btnApplyPurchaseContract')"
+                           (click)="invokeApplyContractApiService()">
+                           <i class="fa-solid fa-truck" style="color: #0073e6;">&nbsp;&nbsp;</i> Apply Purchase
+                           Contract
+                        </button>
+                        <a>
+                           <button type="button" class="btn btn-outline-secondary btn-only-icon" title="Expand View">
+                              <i
+                                 class="mdi mdi-arrow-expand-all secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"></i>
+                           </button>
+                        </a>
+                        <button type="button" class="btn btn-outline-primary btn-icon-text btn-fw"><i
+                              class="mdi mdi-credit-card-scan outlineaction-btn-icon-prepend"></i> Scan &
+                           Add</button>
+                        <button #btnSelectGdmListAvailableForLhs id='btnSelectGdmListAvailableForLhs'
+                           data-xcombo='SelectGdmListAvailableForLhs' type="button"
+                           class="btn btn-outline-primary btn-icon-text btn-fw"
+                           [disabled]="processLhsEnableDisableDataMatrix('btnSelectGdmListAvailableForLhs')">
+                           <i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Add New
+                        </button>
+                     </div>
+                  </div>
+                  <div class="table-responsive mt-4">
+                     <table class="table primary-table">
+                        <thead class="table-dark">
+                           <tr>
+                              <th></th>
+                              <th>Gdm No</th>
+                              <th>From Branch</th>
+                              <th>To Branch</th>
+                              <th style="text-align: right;">Weight</th>
+                              <th style="text-align: right;">Quantity</th>
+                              <th>Expected Arrival</th>
+                              <th>Linked Date</th>
+                           </tr>
+                        </thead>
+                        <tbody>
+                           <tr *ngFor="let oLhsDetail of oLhsDataEntity.lhsDetails">
+                              <ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oLhsDetail)">
+                                 <td class="rwf-td-action-icons">
+                                    <ng-container *ngIf="oLhsDataEntity.lhsHead.Status.Text?.toLowerCase() === 'initiated'">
+                                       <a><i (click)="onClickRemovedGdmNo($event)"
+                                             id="{{oLhsDetail.LinkedGdmId.Text}}-{{oLhsDetail.RowId}}"
+                                             class="mdi mdi-close-circle text-danger action-icon-table"
+                                             aria-hidden="true"></i>
+                                       </a>
+                                    </ng-container>
+                                 </td>
+                                 <td>{{oLhsDetail.LinkedGdmId.Text}}</td>
+                                 <td>{{oLhsDetail.GdmFromBranch.Text}}</td>
+                                 <td>{{oLhsDetail.GdmToBranch.Text}}</td>
+                                 <td style="text-align: right;">{{oLhsDetail.GdmWeight | number: '1.2-2'}}</td>
+                                 <td style="text-align: right;">{{oLhsDetail.GdmQuantity | number: '1.2-2'}}</td>
+                                 <td>{{oLhsDetail.GdmEta | date : 'dd/MM/yyyy h:mm a'}}</td>
+                                 <td>{{oLhsDetail.LinkedDate | date : 'dd/MM/yyyy'}}</td>
+                              </ng-container>
+                           </tr>
+                        </tbody>
+                     </table>
+                  </div>
+               </div>
+            </div>
+         </div>
+         <div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+            <button type="button" class="btn  btn-outline-primary btn-icon-text"
+               (click)="onClickBackToLhsViewList($event)">Close Page</button>
+            <button type="button" class="btn btn-primary btn-icon-text btn-fw"(click)="onClickGoToNewEntry($event,'-1')">
+               <i class="mdi mdi-plus action-btn-icon-prepend"></i>
+               Add New
+            </button>
+            <button type="button" class="btn btn-outline-secondary btn-fw">Cancel LHS</button>
+            <button type="button" class="btn btn-outline-secondary btn-fw" (click)="lhsPrint('')"
+               [disabled]="processLhsEnableDisableDataMatrix('btnPrint')">Print</button>
+            <button #btnSaveLhsEntry id="btnSaveLhsEntry" type="button" class="btn btn-success btn-icon-text btn-fw"
+               (click)="lhsEntryInvokeSaveApi($event)" [disabled]="isChargeInputDisabled(oLhsDataEntity.lhsCharges)">
+               <i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+            </button>
+            <!--</div>-->
+         </div>
+      </div>
+      <!-- content-wrapper ends -->
+      <!-- partial:partials/_footer.html -->
+      <footer class="footer">
+         <div class="d-sm-flex justify-content-center justify-content-sm-between">
+            <span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+                  target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+            <!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+               <div class="d-flex text-muted">
+                  <a href="#" class="ps-4">About</a>
+                  <a href="#" class="ps-4">Help</a>
+                  <a href="#" class="ps-4">Support</a>
+               </div>
+            </span> -->
+         </div>
+      </footer>
+      <!-- End partial footer -->
+   </div>
+   <!-- main-panel ends -->
+</div>

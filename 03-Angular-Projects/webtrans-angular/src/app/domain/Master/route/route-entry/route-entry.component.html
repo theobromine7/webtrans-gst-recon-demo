@@ -1,0 +1,268 @@
+<div class="content-wrapper pb-0" *ngIf="lPageDataLoaded | async">
+	<div class="page-header flex-wrap mb-3">
+		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+			<div>
+				<div class="page-title white mb-2">Add New Route</div>
+
+				<!-- <nav aria-label="breadcrumb">
+								<ol class="breadcrumb">
+									<li class="breadcrumb-item active">Dashboard</li>
+									<li class="breadcrumb-item active" aria-current="page">ADD NEW ROUTE</li>
+								</ol>
+							</nav> -->
+			</div>
+			<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+			</div>
+			<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+				<!-- <button type="button" class="btn btn-outline-secondary btn-fw"
+								(click)="onClickGoToRouteList($event, '-1')">
+								<i class="mdi mdi-plus action-btn-icon-prepend"></i>BACK TO ROUTELIST
+							</button> -->
+
+				<button id="btnviewlist" type="button" class="btn  btn-outline-primary btn-icon-text"
+					(click)="onClickGoToRouteList($event)">View List</button>
+
+				<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+					(click)="onClickGoToNewEntry($event,'-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i>
+					Add New</button>
+
+
+				<button type="button" class="btn btn-outline-secondary btn-fw">CANCEL ROUTE</button>
+				<button type="button" class="btn btn-outline-secondary btn-fw">PRINT</button>
+				<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="onSubmitRouteForm($event)">
+					<i class="mdi mdi-content-save action-btn-icon-prepend"></i> SAVE
+				</button>
+			</div>
+
+		</div>
+	</div><!-- Form for adding a new route -->
+	<!-- Form for adding a new route -->
+	<div class="row">
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+				<div class="card-body">
+
+					<div style="margin-top: -10px;">
+						<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+							<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode === 'error',
+												'warning-message-data': sUxMsgMode === 'warning', 
+												'info-message-data ': sUxMsgMode === 'info'}" data-xtype={{sUxMsgMode}}>
+
+								<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode === 'error',
+																		'fa-exclamation-circle': sUxMsgMode === 'warning',
+																		'fa-info-circle': sUxMsgMode === 'info'}" aria-hidden="true"></i>{{ sUxMsg }}
+							</div>
+						</div>
+					</div>
+
+					<form #routeForm="ngForm" (ngSubmit)="onSubmitRouteForm($event)" novalidate>
+						<div class="row">
+							<div class="form-group col-md-3">
+								<label for="routeName">Route Name <span class="star">*</span></label>
+								<input [(ngModel)]="oDataEntity.routeMaster.RouteName" id="routeName" name="routeName"
+									class="form-control" placeholder="Enter route name">
+							</div>
+
+							<div class="form-group col-md-3">
+								<label #FromBranch for='FromBranch' class="combo-dialog-label form-label">From
+									Branch<span class="star">*</span></label>
+								<input tabindex='3' data-xcombo='SelectFromBranchForRoute' class="form-control inputs"
+									id='FromBranch' name='FromBranch' type='text'
+									[(ngModel)]="oDataEntity.routeMaster.FromBranch.Text">
+							</div>
+
+							<div class="form-group col-md-3">
+								<label #ToBranch for='ToBranch' class="combo-dialog-label form-label">To
+									Branch<span class="star">*</span></label>
+								<input tabindex='3' data-xcombo='SelectToBranchForRoute' class="form-control inputs"
+									id='ToBranch' name='ToBranch' type='text'
+									[(ngModel)]="oDataEntity.routeMaster.ToBranch.Text">
+
+							</div>
+
+							<div class="form-group col-md-3">
+								<label for="DistanceId">Distance<span class="star">*</span></label>
+								<input [(ngModel)]="oDataEntity.routeMaster.TotalDistance" id="DistanceId" min="0"
+									(keydown)="blockNegative($event)" name="DistanceId" type="number" class="form-control">
+							</div>
+
+							<div class="form-group col-md-3">
+								<label for="TatDays">TAT Days<span class="star">*</span></label>
+								<input [(ngModel)]="oDataEntity.routeMaster.TatDays" id="TatDays" name="TatDays" min="0"
+									(keydown)="blockNegative($event)" type="number" class="form-control">
+							</div>
+
+						</div>
+
+						<hr class="my-4">
+
+						<!-- Route Details Form -->
+						<div class="page-title mb-3">Route Details</div>
+						<div class="row align-items-end">
+							<div class="form-group col-md-3">
+								<label #VisitingBranchToSite for='VisitingBranchToSite'
+									class="combo-dialog-label form-label">Branch</label>
+								<input tabindex='3' data-xcombo='SelectVisitingBranchToSite' class="form-control inputs"
+									id='VisitingBranchToSite' name='VisitingBranchToSite' type='text'
+									[(ngModel)]="DetailEmptyRecord.VisitingBranchToSite.Text">
+
+							</div>
+							<div class="form-group col-md-3">
+								<label>Sequence ID</label>
+								<input class="form-control" type="number" min="0" (keydown)="blockNegative($event)"
+									[(ngModel)]="DetailEmptyRecord.SequenceId" name="SequenceId">
+							</div>
+
+							<div class="form-group col-md-3">
+								<label for="Distance">Distance</label>
+								<input class="form-control" id="Distance" name="Distance" type="number" min="0"
+									(keydown)="blockNegative($event)" [(ngModel)]="DetailEmptyRecord.Distance">
+							</div>
+
+							<div class="form-group col-md-2">
+								<button *ngIf="!isDetailEditMode" type="button" class="btn btn-primary px-4"
+									(click)="onAddRouteDetail($event)">
+									Add
+								</button>
+	
+								<div *ngIf="isDetailEditMode" class="d-flex flex-row gap-2">
+									<button type="button" class="btn btn-success btn-sm px-3" (click)="onUpdateRouteDetails()">
+										Update
+									</button>
+									<button type="button" class="btn btn-secondary btn-sm px-3" (click)="onCancelRouteDetailEdit()">
+										Cancel
+									</button>
+								</div>
+							</div>
+						</div>
+					</form>
+
+					<!-- Route Details Table -->
+					<div class="table-responsive fix-table-full-screen">
+						<table class="table ">
+							<thead class="table-dark fixTableHead">
+								<tr>
+									<th>Actions</th>
+									<th>Branch</th>
+									<th>Sequence</th>
+									<th>Distance</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr *ngFor="let routeDetail of oDataEntity.routeDetail; let i = index">
+									<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(routeDetail)">
+										<td>
+											<a (click)="onEditRouteDetail(routeDetail.RowId)" class="me-2">
+												<i class="mdi mdi-pencil text-primary action-icon-table" title="Edit"></i>
+											</a>
+											<a>
+												<i (click)="onRemoveRouteDetail(i)"
+													class="mdi mdi-close-circle text-danger action-icon-table" title="Remove"></i>
+											</a>
+										</td>
+										<td>{{ routeDetail.VisitingBranchToSite.Text }}</td>
+										<td>{{ routeDetail.SequenceId }}</td>
+										<td>{{ routeDetail.Distance }}</td>
+									</ng-container>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+
+					<hr class="my-4">
+
+					<!-- Route Details Form -->
+					<div class="page-title mb-3">Route Charges</div>
+
+					<div class="row align-items-end">
+						<div class="form-group col-md-3">
+							<label #ChargeHead for='ChargeHead' class="combo-dialog-label form-label">ChargeHead</label>
+							<input tabindex='3' data-xcombo='SelectChargesForRouteMaster' class="form-control inputs"
+								id='ChargeHead' name='ChargeHead' type='text'
+								[(ngModel)]="ChargeDetailEmptyRecord.RouteChargToChargHead.Text">
+
+						</div>
+
+						<div class="form-group col-md-3">
+							<label for="Amount1">One Way</label>
+							<input class="form-control" id="Amount1" name="Amount1" type="number" min="0"
+								(keydown)="blockNegative($event)" [(ngModel)]="ChargeDetailEmptyRecord.Amount1">
+						</div>
+
+						<div class="form-group col-md-3">
+							<label for="Amount2">Two Way</label>
+							<input class="form-control" id="Amount2" name="Amount2" type="number" min="0"
+								(keydown)="blockNegative($event)" [(ngModel)]="ChargeDetailEmptyRecord.Amount2">
+						</div>
+
+						<div class="form-group col-md-2">
+							<button *ngIf="!isChargeEditMode" type="button" class="btn btn-primary px-4"
+								(click)="onAddRouteCharges($event)">
+								Add
+							</button>
+
+							<div *ngIf="isChargeEditMode" class="d-flex flex-row gap-2">
+								<button type="button" class="btn btn-success btn-sm px-3" (click)="onUpdateRouteCharges()">
+									Update
+								</button>
+								<button type="button" class="btn btn-secondary btn-sm px-3" (click)="onCancelRouteChargeEdit()">
+									Cancel
+								</button>
+							</div>
+						</div>
+
+					</div>
+
+
+
+					<div class="table-responsive fix-table-full-screen">
+						<table class="table ">
+							<thead class="table-dark fixTableHead">
+								<tr>
+									<th>Actions</th>
+									<th>ChargeHead</th>
+									<th>One Way</th>
+									<th>Two Way</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr *ngFor="let chargeRecord of oDataEntity.routeCharges; let i = index">
+									<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(chargeRecord)">
+										<td>
+											<a (click)="onEditRouteCharges(chargeRecord.RowId)" class="me-2">
+												<i class="mdi mdi-pencil text-primary action-icon-table" title="Edit"></i>
+											</a>
+											<a>
+												<i (click)="onRemoveRouteCharges(i)"
+													class="mdi mdi-close-circle text-danger action-icon-table" title="Remove"></i>
+											</a>
+										</td>
+										<td>{{ chargeRecord.RouteChargToChargHead.Text }}</td>
+										<td>{{ chargeRecord.Amount1 }}</td>
+										<td>{{ chargeRecord.Amount2 }}</td>
+									</ng-container>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+
+				</div> <!-- card-body -->
+			</div> <!-- card -->
+		</div> <!-- col -->
+	</div> <!-- row -->
+
+	<!-- Fixed Footer Outside of Main Content -->
+	<footer class="footer mt-auto py-3 bg-light">
+		<div class="container-fluid d-sm-flex justify-content-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">
+				© 2023 <a href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.
+			</span>
+			<!-- <span class="d-block mt-1 mt-sm-0">
+							<a href="#" class="text-muted ps-4">About</a>
+							<a href="#" class="text-muted ps-4">Help</a>
+							<a href="#" class="text-muted ps-4">Support</a>
+						</span> -->
+		</div>
+	</footer>
+</div>

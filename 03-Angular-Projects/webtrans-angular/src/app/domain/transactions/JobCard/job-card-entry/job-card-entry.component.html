@@ -1,0 +1,1151 @@
+<div class="container-scroller header-background-image-section">
+	<div class="content-wrapper pb-0" *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">Job Card</div>
+				</div>
+
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+
+					<button class="btn  btn-outline-primary btn-icon-text" type="button"
+						(click)="onClickGoToJobCardList($event)">View List</button>
+
+
+
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="onClickGoToJobCard('-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i>
+						Add New</button>
+
+					<button type="button" id="Save" class="btn btn-success btn-icon-text btn-fw" (click)="completeJob()"
+						[class.disabled-icon]="isCompleted" [disabled]="iscompleteJob()"
+						*ngIf="oDataEntity?.JobCardHead?.RowId > 0">
+						<i class="mdi mdi-content-save action-btn-icon-prepend"></i>Complete Job Card</button>
+
+					<button type="button" id="Print" class="btn  btn-outline-primary btn-icon-text" title="Print"
+						(click)="openJobCardPrint(oDataEntity?.JobCardHead.RowId)"
+						*ngIf="oDataEntity?.JobCardHead?.RowId > 0">Print
+						<i
+							class="mdi mdi-printer secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn">
+						</i>
+					</button>
+					<button type="button" id="Save" class="btn btn-success btn-icon-text btn-fw"
+						(click)="onSubmitJobCardForm($event)"
+						[disabled]="isRequisitionClosed()||processcnEnableDisableDataMatrix('save')">
+						<i class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+
+				</div>
+			</div>
+
+
+		</div>
+		<!-- first row starts here -->
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin ">
+				<div class="card">
+					<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+						<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode_head === 'Error',
+										  'warning-message-data': sUxMsgMode_head === 'Warning', 
+										 'info-message-data': sUxMsgMode_head === 'Info'}" data-xtype={{sUxMsgMode_head}}>
+							<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_head === 'Error',
+											  'fa-exclamation-circle': sUxMsgMode_head === 'Warning',
+											  'fa-info-circle': sUxMsgMode_head === 'Info'}" aria-hidden="true"></i>
+							{{ sUxMsgHead }}
+						</div>
+					</div>
+					<div class="card-body " style="margin-top: -30px;">
+						<!-- <p class="msg-panel" *ngIf="sUxMsg || sUxMsgDetail">
+						  <i aria-hidden="true"></i>
+						  <span *ngIf="sUxMsg">{{ sUxMsg }}</span>
+						  <span *ngIf="sUxMsgDetail"> - {{ sUxMsgDetail }}</span>
+						</p> -->
+						<fieldset [disabled]="isRequisitionClosed()">
+
+							<div class="tab-pane fade show active" id="MainEntry">
+								<div class="row consignment-form-ui">
+									<div
+										class="col-lg-12 vertical-divider-ui vertical-divider-right-section verticle-divider-form-right">
+										<div class="title-with-right-data justify-content-start mb-3 mt-0 w-100">
+											<div
+												class="d-flex flex-wrap light-highlight-box-container light-highlight-box-container-consignment">
+												<div class="d-flex read-only-image light-highlight-box">
+													<img src="assets/images/icons/doc.png" width="22px"
+														alt="JobCard-No-Icon" />
+													<strong>JobCard No:</strong>
+													<div>
+														<span class="">{{oDataEntity?.JobCardHead.JobNumber}}</span>
+													</div>
+												</div>
+												<!-- <div class="d-flex read-only-image light-highlight-box">
+												<img src="assets/images/icons/doc.png" width="22px" alt="WorkOrder-No-Icon" />
+												<strong>WorkOrder
+													No:</strong>
+												<div>
+													<span class="">{{oDataEntity?.JobCardHead.WorkOrderId}}</span>
+												</div>
+											</div> -->
+												<div class="d-flex read-only-image light-highlight-box">
+													<img src="assets/images/icons/calendar.png" width="22px"
+														alt="GDM-No-Icon" />
+													<strong>JobCard Date:</strong>
+													<!-- <div>
+													  <span>{{formatDisplayDate(oDataEntity.lrHead.CreationDate)}}</span>
+												  </div> -->
+													<div>
+														<input type="datetime-local"
+															class="form-control form-control-sm no-border"
+															[min]="oDataEntity.JobCardHead.CreatedDate"
+															[max]="oDataEntity.JobCardHead.CreatedDate"
+															[(ngModel)]="oDataEntity.JobCardHead.CreatedDate" />
+													</div>
+												</div>
+
+
+												<div class="d-flex read-only-image light-highlight-box">
+													<img src="assets/images/icons/status-1.png" width="23px"
+														alt="Status-Icon" />
+													<strong>Status:</strong>
+													<div>
+														<span class="status-badge"
+															[ngClass]="getStatusClass(oDataEntity.JobCardHead?.OperationalStatus?.Text)">{{oDataEntity.JobCardHead?.OperationalStatus.Text}}</span>
+													</div>
+												</div>
+												<div class="d-flex read-only-image light-highlight-box">
+													<i class="fa fa-clock text-primary me-2"></i>
+													<strong>Created Date:</strong>
+													<div>
+														<span>{{ oDataEntity.JobCardHead?.CreatedDateDisplay || ((oDataEntity.JobCardHead?.CreatedDate) | date:'dd/MM/yyyy HH:mm') }}</span>
+													</div>
+												</div>
+												<div class="d-flex read-only-image light-highlight-box">
+													<i class="fa fa-user text-info me-2"></i>
+													<strong>Created By:</strong>
+													<div>
+														<span>{{oDataEntity.JobCardHead?.CreatedBy.Text}}</span>
+													</div>
+												</div>
+												<div class="d-flex read-only-image light-highlight-box">
+													<i class="fa fa-user-edit text-warning me-2"></i>
+													<strong>Modified By:</strong>
+													<div>
+														<span>{{oDataEntity.JobCardHead?.UpdatedBy.Text}}</span>
+													</div>
+												</div>
+												<div class="d-flex read-only-image light-highlight-box">
+													<i class="fa fa-clock text-primary me-2"></i>
+													<strong>Modified Date:</strong>
+													<div>
+														<span>{{ oDataEntity.JobCardHead?.UpdatedDateDisplay || ((oDataEntity.JobCardHead?.UpdatedDate) | date:'dd/MM/yyyy HH:mm') }}</span>
+													</div>
+												</div>
+
+
+											</div>
+										</div>
+
+
+										<div class="form-wrapper mt-3 mb-3">
+											<div class="row mb-3">
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<div class="label-flex-section">
+															<div>
+																<label #VehicleNoJob for='VehicleNoJob'
+																	class="combo-dialog-label form-label">Vehicle /Horse
+																	No<span class="star">*</span></label>
+															</div>
+
+														</div>
+														<input data-xcombo='SelectVehiclesForJobCard'
+															class="form-control inputs" id='VehicleNoJob'
+															name='VehicleNoJob' type='text'
+															[disabled]="processcnEnableDisableDataMatrix('SelectVehiclesForJobCard')"
+															[(ngModel)]="oDataEntity.JobCardHead.VehicleNo.Text">
+													</div>
+												</div>
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<div class="label-flex-section">
+															<div>
+																<label #TrailerNo for='TrailerNo'
+																	class="combo-dialog-label form-label">Trailer
+																	Number</label>
+															</div>
+
+														</div>
+														<input data-xcombo='SelectTrailerNo' class="form-control inputs"
+															id='TrailerNo' name='TrailerNo' type='text'
+															[disabled]="processcnEnableDisableDataMatrix('SelectTrailerNo')"
+															[(ngModel)]="oDataEntity.JobCardHead.TrailerNo.Text">
+
+													</div>
+												</div>
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<div class="label-flex-section">
+															<div>
+																<label for="VehicleModel" #VehicleModel
+																	class="combo-dialog-label form-label">Vehicle
+																	Model</label>
+															</div>
+
+														</div>
+														<input data-xcombo='SelectVehicleModel'
+															class="form-control inputs" id='VehicleModel'
+															name='VehicleModel' type='text'
+															[disabled]="processcnEnableDisableDataMatrix('VehicleModel')"
+															[(ngModel)]="oDataEntity.JobCardHead.VehicleModel.Text"
+															readonly>
+													</div>
+
+												</div>
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<div class="label-flex-section">
+															<div>
+																<label #VehicleType for='VehicleType'
+																	class="combo-dialog-label form-label">Vehicle
+																	Type</label>
+															</div>
+
+														</div>
+														<input data-xcombo='SelectVehicleTypeForLhs'
+															class="form-control inputs" id='VehicleType'
+															name='VehicleType' type='text'
+															[disabled]="processcnEnableDisableDataMatrix('VehicleType')"
+															[(ngModel)]="oDataEntity.JobCardHead.VehicleType.Text"
+															readonly>
+													</div>
+
+												</div>
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<div class="label-flex-section">
+															<div>
+																<label for="DriverName" #DriverName
+																	class="combo-dialog-label form-label">Driver Name
+																	<!-- <span
+																	class="star">*</span> -->
+																</label>
+															</div>
+
+														</div>
+														<input data-xcombo='SelectDriverNameForJobCard'
+															class="form-control inputs" id='DriverName'
+															name='DriverName' type='text'
+															[disabled]="processcnEnableDisableDataMatrix('DriverName')"
+															[(ngModel)]="oDataEntity.JobCardHead.DriverName.Text">
+													</div>
+
+												</div>
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<div class="label-flex-section">
+															<div>
+																<label for="Customer" #Customer
+																	class="combo-dialog-label form-label">Customer/VehicleOwner<span
+																		class="star">*</span></label>
+															</div>
+
+														</div>
+														<input data-xcombo='SelectCustomerName'
+															class="form-control inputs" id='Customer' name='Customer'
+															type='text'
+															[disabled]="processcnEnableDisableDataMatrix('Customer')"
+															[(ngModel)]="oDataEntity.JobCardHead.Customer.Text">
+													</div>
+
+												</div>
+
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<div class="label-flex-section">
+															<label>Vehicle Odometer<span class="star">*</span></label>
+														</div>
+
+														<input type="number" id="Odometer" name="Odometer"
+															class="form-control inputs"
+															[disabled]="processcnEnableDisableDataMatrix('Odometer')"
+															[(ngModel)]="oDataEntity.JobCardHead.Odometer" />
+													</div>
+												</div>
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<div class="label-flex-section">
+															<label>Next Service Due</label>
+														</div>
+
+														<input type="number" id="NextServiceDue" name="NextServiceDue"
+															class="form-control inputs"
+															[disabled]="processcnEnableDisableDataMatrix('NextServiceDue')"
+															[(ngModel)]="oDataEntity.JobCardHead.NextServiceDue" />
+													</div>
+												</div>
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group  ">
+														<div class="label-flex-section">
+															<label>NextService DateTime</label>
+														</div>
+
+														<input [(ngModel)]="oDataEntity.JobCardHead.NextServiceDateTime"
+															[disabled]="processcnEnableDisableDataMatrix('NextServiceDateTime')"
+															type="datetime-local" name="NextServiceDateTime"
+															id="NextServiceDateTime"
+															[min]="oDataEntity.JobCardHead.CreatedDate"
+															class="form-control ">
+														<i
+															class=" icon-input-box input-user icon-input-box-right input-right-icon-container"></i>
+													</div>
+												</div>
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group  ">
+														<div class="label-flex-section">
+															<label>Entry DateTime<span class="star">*</span></label>
+														</div>
+
+														<input [(ngModel)]="oDataEntity.JobCardHead.EntryDateTime"
+															[disabled]="processcnEnableDisableDataMatrix('EntryDateTime')"
+															type="datetime-local" name="EntryDateTime"
+															id="EntryDateTime"
+															[min]="oDataEntity.JobCardHead.CreatedDate"
+															[max]="oDataEntity.JobCardHead.CreatedDate"
+															class="form-control ">
+														<i
+															class=" icon-input-box input-user icon-input-box-right input-right-icon-container"></i>
+													</div>
+												</div>
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group  ">
+														<div class="label-flex-section">
+															<label>Estimated Date<span class="star">*</span></label>
+														</div>
+
+														<input [(ngModel)]="oDataEntity.JobCardHead.EstimatedDateTime"
+															[disabled]="processcnEnableDisableDataMatrix('EstimatedDateTime')"
+															type="datetime-local" name="EstimatedDateTime"
+															id="EstimatedDateTime"
+															[min]="oDataEntity.JobCardHead.CreatedDate"
+															class="form-control ">
+														<i
+															class=" icon-input-box input-user icon-input-box-right input-right-icon-container"></i>
+													</div>
+												</div>
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group  ">
+														<div class="label-flex-section">
+															<label>Out DateTime</label>
+														</div>
+
+														<input [(ngModel)]="oDataEntity.JobCardHead.OutDateTime"
+															[disabled]="processcnEnableDisableDataMatrix('OutDateTime')"
+															type="datetime-local" name="OutDateTime" id="OutDateTime"
+															[min]="oDataEntity.JobCardHead.CreatedDate"
+															class="form-control ">
+														<i
+															class=" icon-input-box input-user icon-input-box-right input-right-icon-container"></i>
+													</div>
+												</div>
+												<!-- <div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group">
+													<div class="label-flex-section">
+														<label>Service/Job Type</label>
+													</div>
+													<select id="ServiceJobTypes" name="ServiceJobTypes" class="form-select inputs"
+														[(ngModel)]="oDataEntity.JobCardHead.ServiceJobTypes.Code"
+														[disabled]="processcnEnableDisableDataMatrix('ServiceJobType')">
+
+														
+														<option *ngFor="let oOption of getServiceTypeOptions()"
+															[value]="oOption.Code">
+															{{ oOption.Text }}
+														</option>
+													</select>
+												</div>
+											</div> -->
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<div class="label-flex-section">
+															<div>
+																<label for="ServiceJobTypes" #ServiceJobTypes
+																	class="combo-dialog-label form-label">Service/Job
+																	Type</label>
+															</div>
+
+														</div>
+														<input class="form-control inputs " id="ServiceJobTypes"
+															name="ServiceJobTypes" data-xcombo="SelectServiceJobTypes"
+															[disabled]="processcnEnableDisableDataMatrix('ServiceJobTypes')"
+															[(ngModel)]="oDataEntity.JobCardHead.ServiceJobTypes.Text" />
+													</div>
+												</div>
+												<div class="col-xl-13 col-lg-6 col-md-6" style="margin-top: 5px;">
+													<div class="form-group  ">
+														<div class="label-flex-section">
+															<label for="AssignedTo" #AssignedTo
+																class="combo-dialog-label form-label">Assigned
+																Technician</label>
+														</div>
+
+														<input class="form-control inputs " name="AssignedTo"
+															id="AssignedTo" data-xcombo="SelectAssignedTechnician"
+															[disabled]="processcnEnableDisableDataMatrix('AssignedTo')"
+															[(ngModel)]="oDataEntity.JobCardHead.AssignedTo.Text" />
+													</div>
+												</div>
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<div class="label-flex-section">
+															<label>Special Remarks</label>
+														</div>
+
+														<textarea type="text" id="remarks" name="remarks"
+															class="form-control custom-remark-area"
+															[disabled]="processcnEnableDisableDataMatrix('remarks')"
+															[(ngModel)]="oDataEntity.JobCardHead.remarks"></textarea>
+													</div>
+												</div>
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group  ">
+														<div class="label-flex-section">
+															<label for="Currency" #Currency
+																class="combo-dialog-label form-label">Currency</label>
+														</div>
+
+														<input class="form-control inputs " name="Currency"
+															id="Currency" data-xcombo="SelectCurrency"
+															[disabled]="processcnEnableDisableDataMatrix('Currency')"
+															[(ngModel)]="oDataEntity.JobCardHead.Currency.Text" />
+													</div>
+												</div>
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<div class="label-flex-section">
+															<label for="Bay" class="form-label">Bay</label>
+														</div>
+														<select id='ParkSlotType' name='ParkSlotType'
+															class="form-select form-control-sm-2 inputs "
+															[(ngModel)]="oDataEntity.JobCardHead.ParkSlotType.Code"
+															[disabled]="processcnEnableDisableDataMatrix('ParkSlotType')"
+															(ngModelChange)="onApplistDropchange('ParkSlotType')">
+															<option
+																*ngFor="let oOption of oAppDataLists.VEHICLE_PARKING_BAY"
+																[value]="oOption.Code">
+																{{oOption.Text}}
+															</option>
+														</select>
+													</div>
+												</div>
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group" style="margin-top: 20px;">
+														<div class="form-check d-flex align-items-center">
+															<input type="checkbox" class="form-check-input me-1"
+																[(ngModel)]="oDataEntity.JobCardHead.IsWaitingForPart"
+																[disabled]="processcnEnableDisableDataMatrix('IsWaitingForPart')"
+																(change)="onWaitingForPartChange($event)"
+																id="IsWaitingForPart" />
+
+															<label class="form-check-label mb-0 fw-bold"
+																for="IsWaitingForPart">
+																Is Waiting For Part
+															</label>
+														</div>
+													</div>
+												</div>
+
+
+
+											</div>
+										</div>
+
+									</div>
+
+
+								</div>
+								<div class="custom-divider pt-0"></div>
+
+								<div class="title-with-right-data mb-2">
+									<div class="d-flex align-items-center flex-wrap">
+
+										<!-- Labour Charges -->
+										<div class="d-flex align-items-center me-4">
+											<img src="assets/images/icons/weighing-machine.png" width="18px"
+												class="me-1">
+											<strong class="me-1 fs-6">Labour Charges:</strong>
+											<span>{{oDataEntity.JobCardHead.LabourCharges | number:'1.2-2'}}</span>
+										</div>
+
+										<!-- Parts Charges -->
+										<div class="d-flex align-items-center me-4">
+											<img src="assets/images/icons/box.png" width="18px" class="me-1">
+											<strong class="me-1 fs-7">Parts Charges:</strong>
+											<span>{{oDataEntity.JobCardHead.PartsCharges | number:'1.2-2'}}</span>
+										</div>
+
+										<div class="d-flex align-items-center me-4">
+											<img src="assets/images/icons/box.png" width="18px" class="me-1">
+											<strong class="me-1 fs-7">SRO Charges:</strong>
+											<span>{{oDataEntity.JobCardHead.SROCharges | number:'1.2-2'}}</span>
+										</div>
+
+										<!-- Total Charges -->
+										<div class="d-flex align-items-center me-4">
+											<img src="assets/images/icons/cbm-icon-1.png" width="20px" class="me-1">
+											<strong class="me-1">Total Charges:</strong>
+											<span>{{oDataEntity.JobCardHead.TotalCharges | number:'1.2-2'}}</span>
+										</div>
+
+										<!-- Start Button / Start Time -->
+										<div class="d-flex align-items-center me-4">
+
+											<button *ngIf="!isClockEverStarted" type="button"
+												class="btn btn-sm btn-light-green" [disabled]="isClockEverStarted"
+												(click)="startClock()">
+												<i class="bi bi-clock me-1"></i>
+												Start Clock
+											</button>
+
+											<div *ngIf="isClockEverStarted" class="d-flex align-items-center">
+												<strong class="me-1">Start Time:</strong>
+												<span>
+													{{ oDataEntity?.JobCardHead?.StartDateTime | date:'dd-MM-yyyy hh:mm
+													a' }}
+												</span>
+											</div>
+
+										</div>
+
+										<!-- Clock Running Time -->
+										<div class="d-flex align-items-center me-4">
+											<img src="assets/images/icons/Clock.png" width="30px" class="me-1">
+											<span class="clock-time-badge">
+												{{ oDataEntity.JobCardHead.ClockTime }}
+											</span>
+										</div>
+
+										<!-- Pause / Resume -->
+										<div class="d-flex align-items-center me-4">
+
+											<button type="button" class="btn btn-sm" [disabled]="!isClockEverStarted"
+												[ngClass]="isPaused ? 'btn-success' : 'btn-warning'"
+												(click)="toggleclockPause()">
+
+												<i class="fa" [ngClass]="isPaused ? 'fa-play' : 'fa-pause'"></i>
+												{{ isPaused ? 'Resume' : 'Pause' }}
+											</button>
+
+											<div *ngIf="oDataEntity?.JobCardHead?.PauseTime && isPaused"
+												class="d-flex align-items-center ms-3">
+
+												<strong class="me-1">Pause:</strong>
+												<span>
+													{{ oDataEntity?.JobCardHead?.PauseTime | date:'dd-MM-yyyy hh:mm a'
+													}}
+												</span>
+
+											</div>
+
+										</div>
+										<!-- <div class="d-flex align-items-center me-4">
+										<img
+											 src="assets/images/icons/success.png"
+											 width="50px"
+											 alt="Complete"
+											 class="me-1 cursor-pointer"
+											 (click)="completeJob()"
+											 [class.disabled-icon]="isCompleted"
+										/>
+								  </div> -->
+										<!-- <div class="d-flex align-items-center me-4">
+										<img src="assets/images/icons/success.png" width="50px" alt="success-icon" class="me-1">
+										<button type="button"
+												  class="btn btn-sm btn-complete"
+												  (click)="completeJob()"
+												  [disabled]="isCompleted">
+										  <i class="bi bi-clock me-1"></i>
+										  {{ isCompleted ? 'Completed' : 'Complete' }}
+										</button>
+									 </div> -->
+									</div>
+
+								</div>
+
+								<div class="custom-divider pt-0"></div>
+								<div class="d-flex justify-content-between align-items-center mb-2">
+									<label class="fw-bold mb-0 fs-5">Task Details </label>
+
+									<!-- <button type="button" class="btn btn-outline-primary btn-icon-text" (click)="openTaskMaster()">
+									<i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i>
+									New Task
+								</button> -->
+									<div id="dvMessage" class="general-error-message-section mt-1 mb-3" runat="server">
+										<div class="col-12" style="overflow-x: auto; overflow-y: auto; " [ngClass]="{'error-message-data ': sUxMsgMode_detail === 'Error',
+												  'warning-message-data': sUxMsgMode_detail === 'Warning', 
+												  'info-message-data ': sUxMsgMode_detail === 'Info'}" data-xtype={{sUxMsgMode_detail}}>
+											<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_detail === 'Error',
+																		  'fa-exclamation-circle': sUxMsgMode_detail === 'Warning',
+																		  'fa-info-circle': sUxMsgMode_detail === 'Info'}" aria-hidden="true"></i>{{ sUxMsgDetail }}
+										</div>
+									</div>
+									<div></div>
+									<div></div>
+								</div>
+
+								<!-- <div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+								<div class="col-12" style="overflow-x: auto; overflow-y: auto; " [ngClass]="{'error-message-data ': sUxMsgMode_detail === 'Error',
+											  'warning-message-data': sUxMsgMode_detail === 'Warning', 
+											  'info-message-data ': sUxMsgMode_detail === 'Info'}" data-xtype={{sUxMsgMode_detail}}>
+									<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_detail === 'Error',
+																	  'fa-exclamation-circle': sUxMsgMode_detail === 'Warning',
+																	  'fa-info-circle': sUxMsgMode_detail === 'Info'}" aria-hidden="true"></i>{{ sUxMsgDetail }}
+								</div>
+							</div> -->
+
+								<div class="form-wrapper mt-1 mb-4">
+									<div class="row ">
+
+										<div class="col-xl-2 col-lg-6 col-md-6" style="margin-top: -7px;">
+											<div class="form-group mb-1">
+												<div class="label-flex-section">
+													<div>
+														<label for="ServiceJobType" #ServiceJobType
+															class="combo-dialog-label form-label">Service Type /
+															Complain<span class="star">*</span></label>
+													</div>
+
+												</div>
+												<input class="form-control inputs " name="ServiceJobType"
+													id="ServiceJobType" data-xcombo="SelectServiceJobType"
+													[disabled]="processcnEnableDisableDataMatrix('ServiceJobType')"
+													[(ngModel)]="oJobCardDetailsEmptyRecord?.ServiceJobType.Text" />
+											</div>
+										</div>
+
+										<div class="col-xl-2 col-lg-3 col-md-6" style="margin-top: 0px;">
+											<div class="form-group mb-1">
+												<div class="label-flex-section">
+													<label for="ServiceSubJobs" #ServiceSubJobs
+														class="combo-dialog-label form-label">Service Sub Jobs<span
+															class="star">*</span></label>
+												</div>
+												<div class="text-end"
+													style="margin-top: -23px; margin-bottom: 0; margin-left: 15px; margin-right: 5px;">
+													<i class="fa fa-times"
+														style="cursor: pointer; color: black; font-size: 1.0rem;"
+														title="Clear Job Sub Type"
+														(click)="clearmultiselect('ServiceSubJobs')"></i>
+												</div>
+												<select class="form-select inputs" (change)="ValidateType()"
+													[(ngModel)]="selectedServiceSubJobs[0]">
+													<option *ngFor="let cus of ServiceSubJobsList" [value]="cus.Code">
+														{{ cus.Text }}
+													</option>
+												</select>
+												<input class="form-control form-control-sm " name="ServiceSubJobs"
+													id="ServiceSubJobs"
+													style="height: 0; border: none; padding: 0; visibility: hidden;"
+													data-xcombo="selectedServiceSubJobs"
+													[disabled]="processcnEnableDisableDataMatrix('ServiceSubJobs')"
+													[(ngModel)]="oJobCardDetailsEmptyRecord.ServiceSubJobs" />
+											</div>
+										</div>
+
+										<!-- Hours -->
+										<div class="col-xl-2 col-lg-3 col-md-6">
+											<div class="form-group mb-1 ">
+												<div class="label-flex-section">
+													<label class="form-label">Hours</label>
+												</div>
+												<input type="number" class="form-control"
+													[(ngModel)]="oJobCardDetailsEmptyRecord.Hours"
+													[disabled]="processcnEnableDisableDataMatrix('Hours')" />
+											</div>
+										</div>
+
+										<!-- Labour Charge -->
+										<div class="col-xl-2 col-lg-3 col-md-6">
+											<div class="form-group  mb-1">
+												<div class="label-flex-section">
+													<label class="form-label">Labour Charge</label>
+												</div>
+												<input type="number" class="form-control"
+													[(ngModel)]="oJobCardDetailsEmptyRecord.LabourCharge"
+													[disabled]="processcnEnableDisableDataMatrix('LabourCharge')" />
+											</div>
+										</div>
+										<div class="col-xl-2 col-lg-3 col-md-6">
+											<div class="form-group  mb-1">
+												<div class="label-flex-section">
+													<label class="form-label">Mechanic </label>
+												</div>
+											</div>
+											<input type="text" class="form-control" style="margin-top: -5px;"
+												[(ngModel)]="oJobCardDetailsEmptyRecord.Mechanic " />
+										</div>
+										<div class="col-xl-2 col-lg-3 col-md-6">
+											<div class="form-group  mb-1">
+												<div class="label-flex-section">
+													<label class="form-label">Remarks</label>
+												</div>
+											</div>
+											<input type="text" class="form-control" style="margin-top: -5px;"
+												[(ngModel)]="oJobCardDetailsEmptyRecord.Remarks" />
+										</div>
+
+										<!-- Billable -->
+										<div class="col-xl-2 col-lg-3 col-md-6">
+											<div class="form-group mb-1">
+
+												<div class="form-check" style="margin-top: 17px;">
+													<input type="checkbox" class="form-check-input"
+														[(ngModel)]="oJobCardDetailsEmptyRecord.IsBillable"
+														[disabled]="processcnEnableDisableDataMatrix('IsBillable')" />
+													<!-- <label class="form-check-label">
+													{{ oJobCardDetailsEmptyRecord.IsBillable ? 'Yes' : 'No' }}
+												</label> -->
+													<label class="form-label">Billable</label>
+													<button type="button" class="btn btn-primary w-30"
+														style="margin-left: 17px; margin-top: -12px;"
+														(click)="onClickAddItems()">
+														<i class="bi bi-plus-circle me-1"></i>
+														{{ isEditMode ? 'Update' : 'Add' }}
+													</button>
+												</div>
+
+											</div>
+										</div>
+
+										<!-- Add / Update Button -->
+										<!-- <div class="col-xl-2 col-lg-3 col-md-6 ">
+										<div class="form-group  ">
+											<button type="button" class="btn btn-primary w-30" (click)="onClickAddItems()">
+												<i class="bi bi-plus-circle me-1"></i>
+												{{ isEditMode ? 'Update' : 'Add' }}
+											</button>
+										</div>
+
+									</div> -->
+
+									</div>
+
+									<div class="table-responsive mt-0 ">
+										<table class="table primary-table mb-0">
+											<thead class="table-dark">
+												<tr>
+
+													<th>Action</th>
+													<th>Service Type</th>
+													<th>Service SubJobType</th>
+													<th>Hours</th>
+													<th>Labour Charge</th>
+													<th>Mechanic </th>
+													<th>Remark</th>
+													<th>Billable</th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr
+													*ngFor="let  oDetailsList of oDataEntity.JobCardDetails; let i = index ">
+													<ng-container
+														*ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oDetailsList)">
+														<td>
+															<a [ngClass]="{'disabled-link': isRequisitionClosed()}"
+																(click)="!isRequisitionClosed() && openEditRecord(oDetailsList.RowId || i)"
+																class="action-icon-table action-btn-table"
+																style="display: inline-block; margin-right: 10px; vertical-align: middle;">
+																<i class="mdi mdi-pencil text-primary"
+																	title="View / Edit" aria-hidden="true"></i>
+															</a>
+															<a id="delete"
+																style="display: inline-block; vertical-align: middle;"
+																[ngClass]="{'disabled-link': isRequisitionClosed()||processcnEnableDisableDataMatrix('delete')}"
+																(click)="!processcnEnableDisableDataMatrix('delete') && deletedetailrecord(i)">
+																<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 text-danger"
+																	aria-hidden="true"></i>
+															</a>
+														</td>
+
+														<!-- <td>{{oDetailsList?.JobType?.Text}}</td> -->
+														<td>{{oDetailsList?.ServiceJobType?.Text}}</td>
+														<td>{{ getCommaSeparatedTexts(oDetailsList?.ServiceSubJobs)}}
+														</td>
+														<td>{{oDetailsList?.Hours}}</td>
+														<td>{{oDetailsList?.LabourCharge}}</td>
+														<td>{{oDetailsList?.Mechanic }}</td>
+														<td>{{oDetailsList?.Remarks}}</td>
+														<td>{{oDetailsList?.IsBillable}}</td>
+													</ng-container>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+								<div class="custom-divider pt-0"></div>
+								<!-- <div class="part-details-section d-flex align-items-center flex-wrap gap-3">
+									<label class="fw-bold mb-0 fs-5">Part Details </label>
+									<div id="dvMessage" class="general-error-message-section mt-1 mb-3" runat="server">
+										<div class="col-12" style="overflow-x: auto; overflow-y: auto; " [ngClass]="{'error-message-data ': sUxMsgMode_partdetail === 'Error',
+												  'warning-message-data': sUxMsgMode_partdetail === 'Warning', 
+												  'info-message-data ': sUxMsgMode_partdetail === 'Info'}" data-xtype={{sUxMsgMode_partdetail}}>
+											<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_partdetail === 'Error',
+																		  'fa-exclamation-circle': sUxMsgMode_partdetail === 'Warning',
+																		  'fa-info-circle': sUxMsgMode_partdetail === 'Info'}" aria-hidden="true"></i>{{ sUxMsgPartDetail }}
+										</div>
+									</div>
+								</div>
+								<div class="d-flex align-items-center read-only-image gap-2">
+										<img src="assets/images/icons/doc.png" width="22" alt="Doc No Icon">
+										<strong>Requisition No:</strong>
+										<span>{{ oDataEntity.Requisition.RequisitionNo }}</span>
+									</div>
+									<div class="d-flex align-items-center read-only-image  gap-2">
+										<img src="assets/images/icons/status-1.png" width="23" alt="Status Icon" />
+										<strong>Status:</strong>
+										<span>{{ oDataEntity.Requisition.ReqStatusId?.Text }}</span>
+									</div>
+								<div class="row align-items-end mb-2">
+									<div class="col-xl-2">
+										<label for="PartNo" #PartNo class="combo-dialog-label form-label">PartNo<span
+												class="star">*</span></label>
+										<input class="form-control inputs " name="PartNo" id="PartNo"
+											data-xcombo="SelectPartsForJobCard"
+											[disabled]="processcnEnableDisableDataMatrix('PartNo')"
+											[(ngModel)]="oRequisionDetailEmptyRecord?.PartNo.Text" />
+									</div>
+									<div class="col-xl-1">
+										<label class="form-label">Req Qty <span class="star">*</span></label>
+										<input type="number" class="form-control" (ngModelChange)="recalculateAmount()"
+											[(ngModel)]="oRequisionDetailEmptyRecord.Quantity" />
+									</div>
+									<div class="col-xl-2">
+										<label class="form-label">Remarks</label>
+										<input type="text" class="form-control"
+											[(ngModel)]="oRequisionDetailEmptyRecord.Remarks" />
+									</div>
+									<div class="col-xl-1">
+										<div class="form-check" style="margin-top: -10px;">
+											<input type="checkbox" class="form-check-input"
+												[(ngModel)]="oRequisionDetailEmptyRecord.IsBillable"
+												[disabled]="processcnEnableDisableDataMatrix('IsBillable')" />
+											<label class="form-label">IsBillable</label>
+										</div>
+									</div>
+									<div class="row col-xl-1">
+										<label class="form-label">Image</label>
+										<input #fileInput type="file" class="form-control" accept="image/*" multiple
+											(change)="onPartImageSelected($event)" />
+										<div class="mt-1 d-flex align-items-center justify-content-between"
+											*ngIf="selectedPartImageFiles?.length">
+											<small class="text-success">Uploaded!</small>
+											<i class="mdi mdi-delete text-danger" style="cursor:pointer"
+												title="Remove images" (click)="clearSelectedImages()"></i>
+										</div>
+									</div>
+									<div class="col-xl-1 text-end">
+										<button type="button" class="btn btn-primary mt-4"
+											(click)="onClickAddPartItems()" [disabled]="isRequisitionApproved()">
+											<i class="bi bi-plus-circle"></i>
+											{{ ispartEditMode ? 'Update' : 'Add' }}
+										</button>
+									</div>
+								</div>
+								<div class="table-responsive mt-4">
+									<table class="table primary-table">
+										<thead class="table-dark">
+											<tr>
+												<th>Action</th>
+												<th>Requisition No</th>
+												<th>Req Status</th>
+												<th>Billable</th>
+												<th>Part Number</th>
+												<th>Part Name</th>
+												<th>Req Qty</th>
+												<th>Remark</th>
+												<th>Status</th>
+												<th>Rate</th>
+												<th>Amount</th>
+												<th>Upload Image</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr
+												*ngFor="let  oDetailsList of oDataEntity.RequisitionDetails; let i = index ">
+												<ng-container
+													*ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oDetailsList)">
+													<td>
+														<a (click)="PartEditRecord(oDetailsList.RowId || i)"
+															class="action-icon-table action-btn-table"
+															[ngClass]="{'disabled-link': isActionDisabledByStatus(oDetailsList) ||isRequisitionApproved() }"
+															style="display: inline-block; margin-right: 10px; vertical-align: middle;">
+															<i class="mdi mdi-pencil text-primary" title="View / Edit"
+																aria-hidden="true"></i>
+														</a>
+														<a id="delete"
+															style="display: inline-block; vertical-align: middle;"
+															[ngClass]="{'disabled-link': isActionDisabledByStatus(oDetailsList)||isRequisitionApproved() || processcnEnableDisableDataMatrix('delete')}"
+															(click)="!processcnEnableDisableDataMatrix('delete') && deletepartdetailrecord(i)">
+															<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 text-danger"
+																aria-hidden="true"></i>
+														</a>
+													</td>
+													<td>
+														<a href="javascript:void(0)"
+															(click)="!isRequisitionApproved() && GoToRequisitionEntry(oDetailsList.RowId || '-1')"
+															[ngClass]="{'disabled-link': isRequisitionApproved()}"
+															[attr.aria-disabled]="isRequisitionApproved()"
+															style="cursor: pointer;">
+															{{ oDetailsList.ReqNo }}
+														</a>
+													</td>
+													<td>{{ oDetailsList.ReqStatusId?.Text }}</td>
+													<td>{{ oDetailsList.IsBillable ? 'Yes' : 'No' }}</td>
+													<td>{{ oDetailsList.PartNo?.Text }}</td>
+													<td>{{ oDetailsList.ItemDescription }}</td>
+													<td>{{ oDetailsList.Quantity }}</td>
+													<td>{{ oDetailsList.Remarks }}</td>
+													<td>{{ oDetailsList.ReqDetailStatus?.Text }}</td>
+													<td class="tbl-col-sm">
+														<input type="number" class="form-control form-control-sm"
+															[(ngModel)]="oDetailsList.Rate"
+															[disabled]="processcnEnableDisableDataMatrix('Rate')"
+															(ngModelChange)="onRateQtyChange(oDetailsList)"
+															[disabled]="true" />
+													</td>
+													<td class="tbl-col-sm">
+														<input type="number" class="form-control form-control-sm"
+															[(ngModel)]="oDetailsList.Amount" [disabled]="true" />
+													</td>
+													<td>
+														<ng-container
+															*ngIf="oDetailsList.ImagePaths?.length; else noImage">
+															<i *ngFor="let img of oDetailsList.ImagePaths; let j = index"
+																class="mdi mdi-image text-success me-2"
+																style="cursor:pointer" title="Image {{ j + 1 }}"
+																(click)="openImagePreview(img)"></i>
+														</ng-container>
+														<ng-template #noImage>—</ng-template>
+													</td>
+												</ng-container>
+											</tr>
+										</tbody>
+									</table>
+								</div> -->
+
+
+								<div class="d-flex justify-content-between align-items-center mb-3">
+									<label class="fw-bold mb-0 fs-5">Part Details</label>
+									<button type="button" class="btn btn-primary" (click)="openpartReqModal()"
+										[disabled]="!oDataEntity?.JobCardHead?.RowId || oDataEntity.JobCardHead.RowId <= 0">
+										Add Part Requisition
+									</button>
+								</div>
+
+								<!-- ===== Modal ===== -->
+								<!-- ===== Part Requisition Modal ===== -->
+								<div class="modal fade" id="AddPartRequisitionEntry" tabindex="-1"
+									[ngClass]="{'show d-block': showpartReqModal}" style="background: rgba(0,0,0,0.5);">
+									<div class="modal-dialog modal-xl modal-dialog-centered trip-child-entry-dialog">
+										<div class="modal-content">
+											<div class="modal-header">
+												<h5 class="modal-title">Part Requisition Entry</h5>
+												<button type="button" class="btn-close" aria-label="Close"
+													(click)="closepartReqModal()">
+												</button>
+											</div>
+											<div class="modal-body">
+												<!-- <app-part-requisition-entry *ngIf="showpartReqModal" [isModal]="true"
+													[entityRowId]="entityRowId" [jobNumber]="jobNumber"
+													[legacySessionId]="legacySessionId"
+													(close)="closepartReqModal(true)">
+												</app-part-requisition-entry> -->
+												<app-part-requisition-entry *ngIf="showpartReqModal" [isModal]="true"
+													[entityRowId]="entityRowId" [jobNumber]="jobNumber"
+													[jobCardRowId]="oDataEntity?.JobCardHead?.RowId"
+													[legacySessionId]="legacySessionId"
+													(close)="closepartReqModal(true)">
+												</app-part-requisition-entry>
+											</div>
+										</div>
+									</div>
+								</div>
+
+								<div class="table-responsive mt-4">
+									<table class="table primary-table">
+										<thead class="table-dark">
+											<tr>
+												<th>Requisition No</th>
+												<th>Req Status</th>
+												<th>Billable</th>
+												<th>Part Number</th>
+												<th>Part Name</th>
+												<th>Req Qty</th>
+												<th>Remark</th>
+												<th>Status</th>
+												<th>Rate</th>
+												<th>Amount</th>
+												<!-- <th>Upload Image</th> -->
+											</tr>
+										</thead>
+										<tbody>
+											<ng-container
+												*ngFor="let oDetailsList of oDataEntity.RequisitionCommonResults; let i = index">
+												<tr *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oDetailsList)">
+
+													<!-- Requisition No -->
+													<td>
+														<a href="javascript:void(0)"
+															(click)="!isRequisitionApproved() && GoToRequisitionEntry(oDetailsList.RowId || '-1')"
+															[ngClass]="{'disabled-link': isRequisitionApproved()}"
+															[attr.aria-disabled]="isRequisitionApproved()"
+															style="cursor: pointer;">
+															{{ oDetailsList.ReqNo }}
+														</a>
+													</td>
+													<td>
+														{{ oDetailsList.ReqStatusId?.Text }}
+													</td>
+													<td>
+														{{ oDetailsList.IsBillable ? 'Yes' : 'No' }}
+													</td>
+													<td>
+														{{ oDetailsList.PartNo?.Text }}
+													</td>
+													<td>
+														{{ oDetailsList.ItemDescription }}
+													</td>
+													<td>
+														{{ oDetailsList.Quantity }}
+													</td>
+													<td>
+														{{ oDetailsList.DetailRemarks }}
+													</td>
+													<td>
+														{{ oDetailsList.ReqDetailStatus?.Text }}
+													</td>
+													<td class="tbl-col-sm">
+														<input type="number" class="form-control form-control-sm"
+															[(ngModel)]="oDetailsList.Rate" [disabled]="true" />
+													</td>
+													<td class="tbl-col-sm">
+														<input type="number" class="form-control form-control-sm"
+															[(ngModel)]="oDetailsList.DetailAmount" [disabled]="true" />
+													</td>
+													<!-- <td>
+														<ng-container
+															*ngIf="oDetailsList.ImagePaths?.length; else noImage">
+															<i *ngFor="let img of oDetailsList.ImagePaths; let j = index"
+																class="mdi mdi-image text-success me-2"
+																style="cursor: pointer" [title]="'Image ' + (j + 1)"
+																(click)="openImagePreview(img)">
+															</i>
+														</ng-container>
+														<ng-template #noImage>
+															—
+														</ng-template>
+													</td> -->
+												</tr>
+											</ng-container>
+										</tbody>
+									</table>
+								</div>
+
+								<div class="d-flex justify-content-between align-items-center mb-3">
+									<label class="fw-bold mb-0 fs-5">Service Repair Order</label>
+									<button type="button" class="btn btn-primary" (click)="openAssetRepairModal()"
+										[disabled]="!oDataEntity?.JobCardHead?.RowId || oDataEntity.JobCardHead.RowId <= 0">
+										Add Asset Repair
+									</button>
+								</div>
+
+								<!-- ===== Modal ===== -->
+								<!-- ===== Asset Repair Modal ===== -->
+								<div class="modal fade" id="AddAssetRepairEntry" tabindex="-1"
+									[ngClass]="{'show d-block': showAssetRepairModal}"
+									style="background: rgba(0,0,0,0.5);">
+									<div class="modal-dialog modal-xl modal-dialog-centered trip-child-entry-dialog">
+										<div class="modal-content">
+											<div class="modal-header">
+												<h5 class="modal-title">Asset Repair Entry</h5>
+												<button type="button" class="btn-close" aria-label="Close"
+													(click)="closeAssetRepairModal()">
+												</button>
+											</div>
+											<div class="modal-body">
+												<!-- <app-asset-repair-entry *ngIf="showAssetRepairModal" [isModal]="true"
+													[entityRowId]="entityRowId" [jobNumber]="jobNumber"
+													[legacySessionId]="legacySessionId"
+													(close)="closeAssetRepairModal(true)">
+												</app-asset-repair-entry> -->
+												<app-asset-repair-entry *ngIf="showAssetRepairModal" [isModal]="true"
+													[entityRowId]="entityRowId" [jobNumber]="jobNumber"
+													[jobCardRowId]="oDataEntity?.JobCardHead?.RowId"
+													[legacySessionId]="legacySessionId"
+													(close)="closeAssetRepairModal(true)">
+												</app-asset-repair-entry>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="table-responsive mt-4">
+									<table class="table primary-table">
+										<thead class="table-dark">
+											<tr>
+												<th>Asset Repair</th>
+												<!-- <th>Repair Receive</th> -->
+												<th>Repair Part Number</th>
+												<th>Repair Description</th>
+												<th>Qty</th>
+												<th>Unit Price</th>
+												<th>Tax Amount</th>
+												<th>Discount</th>
+												<th>Total Amount</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr *ngFor="let sro of oDataEntity.ServiceRepairOrders; let i = index">
+												<ng-container
+													*ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(sro)">
+													<!-- <td>{{ sro.RepairIssueNo }}</td> -->
+													<td>
+														<a href="javascript:void(0)"
+															class="text-primary text-decoration-underline"
+															(click)="GoToAssetEntry(sro.RowId)">
+															{{ sro.RepairIssueNo }}
+														</a>
+													</td>
+													<!-- <td>{{ sro.Status?.Text }}</td> -->
+													<td>{{ sro.PartNo?.Text }}</td>
+													<td>{{ sro.ItemDescription }}</td>
+													<td>{{ sro.Quantity }}</td>
+													<td>{{ sro.UnitPrice || 0 }}</td>
+													<td>{{ sro.TaxableAmount || 0 }}</td>
+													<td>{{ sro.Discount || 0 }}</td>
+													<td>{{ sro.TotalAmount || 0 }}</td>
+												</ng-container>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+								<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+									<a routerLink="/App/jobcardlist" routerLinkActive="active">
+										<button class="btn  btn-outline-primary btn-icon-text" type="button">Close
+											Page</button>
+									</a>
+									<button type="button" id="Save" class="btn btn-success btn-icon-text btn-fw"
+										(click)="onSubmitJobCardForm($event)"
+										[disabled]="processcnEnableDisableDataMatrix('save')">
+										<i class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+								</div>
+							</div>
+						</fieldset>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

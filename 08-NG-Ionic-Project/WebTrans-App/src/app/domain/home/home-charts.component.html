@@ -1,0 +1,29 @@
+<div class="booking-canvas" *ngIf="kind === 'booking'" aria-label="Bookings by day">
+  <ngx-charts-area-chart [view]="view" [results]="bookingSeries" [scheme]="bookingScheme"
+    [animations]="animations" [legend]="false" [xAxis]="true" [yAxis]="true"
+    [showGridLines]="true" [yAxisTicks]="ticks" [yScaleMin]="0" [yScaleMax]="yMax"
+    [yAxisTickFormatting]="integerTick" [xAxisTicks]="xTicks"
+    [rotateXAxisTicks]="false" [trimXAxisTicks]="false" [wrapTicks]="false"
+    [roundDomains]="false" [curve]="bookingCurve" [autoScale]="false"
+    [gradient]="true" (select)="showBooking($event)">
+  </ngx-charts-area-chart>
+  <div class="booking-tooltip" *ngIf="tooltip" role="status" (click)="tooltip=''">{{ tooltip }}</div>
+</div>
+<div class="status-layout" *ngIf="kind === 'delivery'">
+  <div class="donut" [attr.aria-label]="'Delivery status, '+total+' records'">
+    <ngx-charts-pie-chart [view]="donutView" [results]="pieResults" [scheme]="pieScheme"
+      [customColors]="pieColors" [animations]="animations" [legend]="false" [labels]="false"
+      [doughnut]="true" [arcWidth]="0.24" [margins]="pieMargins" [gradient]="total>0"
+      [tooltipDisabled]="total===0" [activeEntries]="activeEntries"
+      (activate)="activate($event)" (deactivate)="clearActive()" (select)="select($event.name)">
+    </ngx-charts-pie-chart>
+    <div class="donut-total"><strong>{{ number(total) }}</strong><small>Total</small></div>
+  </div>
+  <div class="status-legend" aria-label="Delivery statuses">
+    <button type="button" *ngFor="let row of legend" class="status-row" [class.zero]="row.value===0" [class.highlight]="active===row.name"
+      [title]="row.name+': '+number(row.value)" [attr.aria-label]="row.name+': '+row.value+(total?' ('+row.percent+'%)':'')"
+      (mouseenter)="select(row.name)" (mouseleave)="clearActive()" (focus)="select(row.name)" (blur)="clearActive()" (click)="select(row.name)">
+      <i [style.background]="row.color"></i><span class="status-label">{{ row.name }}</span><b>{{ number(row.value) }}</b><small *ngIf="total">{{ row.percent }}%</small>
+    </button>
+  </div>
+</div>

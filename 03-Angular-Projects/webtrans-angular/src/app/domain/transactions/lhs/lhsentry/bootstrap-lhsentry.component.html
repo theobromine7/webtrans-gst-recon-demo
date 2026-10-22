@@ -1,0 +1,8 @@
+<div class="bootstrap" *ngIf="lPageDataLoaded | async">
+	<h1>LHS Initial Bootstrap/Starting Page</h1>
+
+	<p><label for="lhsbootstrap">View JSON output for API Context&nbsp;:&nbsp;{{sApiCallContext}}</label></p>
+	<textarea id="lhsbootstrap" disabled>{{sApiOutput}}</textarea>
+	<br>
+	<p class="debug">{{sDebugInfo}}</p>	
+</div>

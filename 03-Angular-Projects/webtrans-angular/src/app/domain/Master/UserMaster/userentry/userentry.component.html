@@ -1,0 +1,391 @@
+<div *ngIf="lPageDataLoaded | async">
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">User Entry</div>
+				</div>
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+					<a (click)="onClickGoToViewList()" routerLinkActive="active">
+						<button type="button" class="btn  btn-outline-primary btn-icon-text" id="btnviewlist">View
+							List</button>
+					</a>
+
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="onClickGoToUserEntry($event,'-1')" id="addnewbtn"><i
+							class="mdi mdi-plus action-btn-icon-prepend"></i>
+						Add New</button>
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="onSubmitUserForm($event)"
+						id="btnsave"><i class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+
+
+
+				</div>
+			</div>
+		</div>
+		<!-- first row starts here -->
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+						<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode_head === 'Error',
+								'warning-message-data': sUxMsgMode_head === 'Warning', 
+								'info-message-data ': sUxMsgMode_head === 'Info'}" data-xtype={{sUxMsgMode_head}}>
+							<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_head === 'Error',
+												  'fa-exclamation-circle': sUxMsgMode_head === 'Warning',
+												  'fa-info-circle': sUxMsgMode_head === 'Info'}" aria-hidden="true"></i>{{ sUxMsgHead }}
+						</div>
+					</div>
+					<div class="card-body pt-0">
+						<div class="row consignment-form-ui">
+							<div class="col-lg-12  vertical-divider-ui  verticle-divider-form-right">
+								<div class="title-with-right-data justify-content-start mb-3 mt-0 w-100"></div>
+								<div class="row g-2">
+									<div class="row mb-3">
+										<!-- <div class="col-lg-3 col-sm-6 col-12">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label #LoginId for="LoginId" id="loginid">Login ID<span
+																class="star">*</span></label>
+													</div>
+												</div>
+												<input type="text" name="LoginId" class="form-control form-control-sm" id="LoginId"
+													[(ngModel)]="oDataEntity.user.LoginId"
+													[disabled]="processEnableDisableDataMatrix('PartNo')" />
+											</div>
+										</div> -->
+
+										<div class="col-lg-3 col-sm-6 col-12">
+											<div class="form-group">
+
+												<div class="d-flex justify-content-between align-items-center">
+
+													<label for="LoginId" id="loginid">
+														Login ID <span class="star">*</span>
+													</label>
+
+													<div class="form-check form-check-inline m-0">
+														<input class="form-check-input" type="checkbox" id="IsActive"
+															[(ngModel)]="oDataEntity.user.IsActive">
+
+														<label class="form-check-label m-0" for="IsActive">
+															Is Active
+														</label>
+													</div>
+
+												</div>
+
+												<input type="text" name="LoginId" id="LoginId" class="form-control form-control-sm"
+													[(ngModel)]="oDataEntity.user.LoginId"
+													[disabled]="processEnableDisableDataMatrix('LoginId')" />
+
+											</div>
+										</div>
+
+										<div class="col-lg-3 col-sm-6 col-12">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label #Password for="Password" id="password">Password<span
+																class="star">*</span></label>
+													</div>
+												</div>
+												<input type="password" name="Password" class="form-control form-control-sm"
+													id="Password" [(ngModel)]="oDataEntity.user.Password" />
+											</div>
+										</div>
+										<div class="col-lg-3 col-sm-6 col-12">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label #Retypepassword for="Retypepassword" id="retypepassword">Re-Type
+															password<span class="star">*</span></label>
+													</div>
+
+												</div>
+												<input type="password" name="Retypepassword" class="form-control form-control-sm"
+													id="Retypepassword" [(ngModel)]="oDataEntity.user.Retypepassword" />
+											</div>
+
+										</div>
+										<!-- <div class="col-lg-3 col-sm-6 col-12">
+										<div class="form-group">
+											<div class="label-flex-section">
+												<div>
+													<label #UserToUserRole for="UserToUserRole" id="userrole">User Roles<span
+															class="star">*</span></label>
+												</div>
+											</div>
+											<select id='UserToUserRole' name='UserToUserRole'
+												class="form-select  form-control-sm inputs"
+												[(ngModel)]="oDataEntity.user.UserToUserRole.Code"
+												(ngModelChange)="onApplistDropchange('USER_ROLE')">
+												<option *ngFor="let oOption of oAppDataLists.USER_ROLE"
+													[value]="oOption.Code">
+													{{oOption.Text}}
+												</option>
+											</select>
+										</div>
+									</div> -->
+										<div class="col-lg-3 col-sm-6 col-12">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label #FirstName for="FirstName" id="firstname">First Name<span
+																class="star">*</span></label>
+													</div>
+												</div>
+												<input type="text" name="FirstName" class="form-control form-control-sm"
+													id="FirstName" [(ngModel)]="oDataEntity.user.FirstName" />
+											</div>
+										</div>
+
+										<div class="col-lg-3 col-sm-6 col-12">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label #LastName for="LastName" id="lastname">Last Name<span
+																class="star">*</span></label>
+													</div>
+
+												</div>
+
+												<input type="text" name="LastName" class="form-control form-control-sm"
+													id="LastName" [(ngModel)]="oDataEntity.user.LastName" />
+											</div>
+										</div>
+										<div class="col-lg-3 col-sm-6 col-12">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label #Email for="Email" id="email">Email Id<span
+																class="star">*</span></label>
+													</div>
+												</div>
+												<input type="email" name="Email" class="form-control form-control-sm" id="Email"
+													[(ngModel)]="oDataEntity.user.Email" />
+											</div>
+										</div>
+
+										<div class="col-lg-3 col-sm-6 col-12">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label #MobileNumber for="MobileNumber" id="mobilenumber">Mobile<span
+																class="star">*</span></label>
+													</div>
+
+												</div>
+												<input type="text" name="MobileNumber" class="form-control form-control-sm"
+													id="MobileNumber" [(ngModel)]="oDataEntity.user.MobileNumber" maxlength="10"
+													pattern="^[0-9]{10}$" (keypress)="validateMobileInput($event)"
+													(input)="limitMobileInput()" placeholder="Enter 10-digit mobile number" />
+											</div>
+										</div>
+
+										<div class="form-group col-md-3">
+											<label #Party for='Party' class="combo-dialog-label form-label">Party</label>
+											<input tabindex='3' data-xcombo='SelectPartyForUser' class="form-control inputs"
+												id='Party' name='Party' type='text' [(ngModel)]="oDataEntity.user.Party.Text">
+
+										</div>
+
+										<!-- <div class="col-xl-3 col-lg-4 col-md-4">
+											<div class="form-group ">
+												<div class="flex-btn-setion form-check form-check-inline m-0 mb-1 gap-1">
+													<input class="form-check-input" type="checkbox" id="IsActive"
+														[(ngModel)]="oDataEntity.user.IsActive"
+														[checked]="oDataEntity.IsActive === true">
+													<label class=" m-0" for="IsActive" id="isactive">Is Active</label>
+												</div>
+											</div>
+										</div> -->
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<div class="title-with-right-data">
+							<div class="d-flex flex-wrap"><label class="me-2 fw-bold" id="userrole">User Roles:</label></div>
+							<div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+								<button type="button" class="btn btn-outline-primary btn-icon-text btn-fw" #btnSelectforuserrole
+									id='btnSelectforuserrole' data-xcombo='SelectUserRoleForMaster'>
+									<i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Add User Roles
+								</button>
+							</div>
+						</div>
+
+						<div class="table-responsive mt-3">
+							<table class="table primary-table">
+								<thead class="table-dark">
+									<tr>
+										<th>Action</th>
+										<th>Roles</th>
+
+									</tr>
+								</thead>
+								<tbody>
+									<tr *ngFor="let userrole of oDataEntity.userRolemapping; let i = index">
+										<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(userrole)">
+											<td>
+												<a (click)="onRemoveUserRoleDetail(i)" id="{{userrole.RowId.Code}}"
+													style="display: inline-block; vertical-align: middle;">
+													<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+														aria-hidden="true"></i>
+												</a>
+											</td>
+											<td>{{userrole.UserRoleRowId.Text}}</td>
+
+										</ng-container>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+
+						<div class="title-with-right-data">
+							<div class="d-flex flex-wrap"><label class="me-2 fw-bold" id="location">Location:</label></div>
+							<div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+								<button type="button" class="btn btn-outline-primary btn-icon-text btn-fw" #btnSelectforlocation
+									id='btnSelectforlocation' data-xcombo='SelectLocationForUser'>
+									<i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Add Location
+								</button>
+							</div>
+						</div>
+
+						<div class="table-responsive mt-3">
+							<table class="table primary-table">
+								<thead class="table-dark">
+									<tr>
+										<th>Action</th>
+										<th>Location</th>
+										<th>CustomerName</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr *ngFor="let CUSTlocation of oDataEntity.location; let i = index">
+										<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(CUSTlocation)">
+											<td>
+												<a (click)="onRemoveLocationDetail(i)" id="{{CUSTlocation.RowId.Code}}"
+													style="display: inline-block; vertical-align: middle;">
+													<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+														aria-hidden="true"></i>
+												</a>
+											</td>
+											<td>{{CUSTlocation.UserLocation.Text}}</td>
+											<td>{{CUSTlocation.CustomerName}}</td>
+											<!-- <td>{{CUSTlocation.CustomerName.CustomerNameText}}</td> -->
+
+										</ng-container>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						<div class="title-with-right-data">
+							<div class="d-flex flex-wrap"><label class="me-2 fw-bold" id="branch">Branch:</label>
+							</div>
+							<div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+								<button type="button" class="btn btn-outline-primary btn-icon-text btn-fw" #btnaddbranch
+									id='btnaddbranch' data-xcombo='SelectBranchForUser'>
+									<i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Add Branch</button>
+
+							</div>
+						</div>
+
+						<div class="table-responsive mt-3">
+							<table class="table primary-table">
+								<thead class="table-dark">
+									<tr>
+										<th>Action</th>
+										<th>Branch</th>
+
+									</tr>
+								</thead>
+								<tbody>
+									<tr *ngFor="let ubranch of oDataEntity.branch; let i = index">
+										<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(ubranch)">
+											<td>
+												<a (click)="onRemoveBranchDetail(i)" id="{{ubranch.RowId.Code}}"
+													style="display: inline-block; vertical-align: middle;">
+													<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+														aria-hidden="true"></i>
+												</a>
+											</td>
+											<td>{{ubranch.UserBranch.Text}}</td>
+										</ng-container>
+									</tr>
+								</tbody>
+
+							</table>
+						</div>
+
+						<div class="title-with-right-data">
+							<div class="d-flex flex-wrap">
+								<label class="me-2 fw-bold" id="department">Department:</label>
+							</div>
+							<div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+								<button type="button" class="btn btn-outline-primary btn-icon-text btn-fw" #btnadddepartment
+									id='btnadddepartment' data-xcombo='SelectDepartmentForUser'>
+									<i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Add Department</button>
+
+							</div>
+						</div>
+						<div class="table-responsive mt-3">
+							<table class="table primary-table">
+								<thead class="table-dark">
+									<tr>
+										<th>Action</th>
+										<th>Department Name</th>
+
+									</tr>
+								</thead>
+								<tbody>
+									<tr *ngFor="let udepartment of oDataEntity.department; let i = index">
+										<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(udepartment)">
+											<td>
+												<a (click)="onRemoveDepartmentDetail(i)" id="{{udepartment.RowId.Code}}"
+													style="display: inline-block; vertical-align: middle;">
+													<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+														aria-hidden="true"></i>
+												</a>
+											</td>
+											<td>{{udepartment.UserDepartment.Text}}</td>
+										</ng-container>
+									</tr>
+								</tbody>
+
+							</table>
+						</div>
+
+
+						<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+
+							<a (click)="onClickGoToViewList()" routerLinkActive="active">
+								<button type="button" class="btn  btn-outline-primary btn-icon-text" id="btnviewlist">Close
+									Page</button>
+							</a>
+
+							<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="onSubmitUserForm($event)" id="btnsave"><i
+									class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+			<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+						<div class="d-flex text-muted">
+							<a href="#" class="ps-4">About</a>
+							<a href="#" class="ps-4">Help</a>
+							<a href="#" class="ps-4">Support</a>
+						</div>
+					</span> -->
+		</div>
+	</footer>
+</div>

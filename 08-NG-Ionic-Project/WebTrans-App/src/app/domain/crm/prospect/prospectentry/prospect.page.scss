@@ -1,0 +1,375 @@
+////--------------------------------only for light mode css------------------------------------/////// 
+// header user info
+.user-info {
+  display: flex;
+  flex-direction: column; /* Arrange content in a vertical column */
+  align-items: flex-end; /* Align to the right */
+  font-size: 14px;
+  padding-right: 15px;
+  //color: #555; /* Adjust color as needed */
+}
+.grand-total {
+  margin-top: 15px;
+  font-weight: bold;
+  font-size: 18px;
+  text-align: right;
+}
+.branch-info {
+  display: flex;
+  align-items: center;
+  margin-top: 5px; /* Add space between username and branch */
+}
+
+.branch-info ion-icon {
+  font-size: 15px; /* Adjust icon size as needed */
+  margin-right: 3px; /* Space between the icon and the branch text */
+} 
+
+/* Styling for the input fields */
+.manual-label {
+  color: black;
+  margin-bottom: 0px;
+  text-align: left;
+  display: block;
+  margin-left: 10px;
+}
+
+.manual-labela {
+  color: black;
+  margin-bottom: -10px;
+  text-align: left;
+  display: block;
+  margin-left: 10px;
+}
+.custom-modal {
+  --width: 150%; /* Set your desired width */
+  --height: auto; /* Adjust height if needed */
+  --max-width: 190%; /* Optional: Restrict max width for responsiveness */
+  --border-radius: 8px; /* Optional: Add rounded corners */
+}
+
+
+/* Label and Date Styling */
+.date-label {
+  font-size: 17px;
+  margin-bottom: 0px;
+  position: relative;
+  top: -5px;
+}
+
+ion-datetime-button {
+  padding: 0px;
+  margin-bottom: 5px;
+} 
+/* Equal width for both fields */
+.half-width {
+  flex: 1;
+  min-width: 0;
+}
+
+
+.info-row {
+  display: flex;
+  flex-wrap: nowrap;  
+  gap: 5px;  
+  align-items: center;  
+  justify-content: space-between;  
+  margin-bottom: -15px;  
+}
+
+
+.form-container {
+  padding: 5px;
+  margin: 5px 2px 2px 2px;
+  text-align: center;
+  box-shadow: none;
+  border-radius: 20px;
+  background-color: rgba(255, 255, 255, 0.631);
+}
+
+.input-container {
+  margin: 2px 4px 4px 4px;
+  text-align: center;
+  box-shadow: none;
+  border-radius: 20px;
+}
+
+.date-icon {
+  align-items: end;
+  font-size: 20px;
+  justify-content: end;
+}
+
+.custom-item {
+  margin: 10px 0;
+  --border-radius: 10px;
+  width: 100%;
+  --background: #f2f2f2;
+}
+
+.alert-remark-item {
+  --border-radius: 10px;
+  width: 100%;
+  font-size: 12px;
+  align-items: center;
+  background-color: #ffffff8a;
+}
+
+.custom-input {
+  --padding-start: 5px;
+  --padding-end: 5px;
+}
+
+.custom-input.fixed-height {
+  height: 70px; /* Adjust the height as needed */
+}
+
+.custom-btn {
+  --background: linear-gradient(to right, #B006D0, #4E0894); /* Gradient background */
+  --border-radius: 10px;
+  height: 50px;
+  margin-top: 20px;
+}
+
+.footer-text {
+  font-size: 14px;
+  color: #666;
+  margin-top: 15px;
+}
+
+ion-card {
+  box-shadow: none;
+  border-radius: 20px;
+  background-color: rgba(255, 255, 255, 0.538); /* Slight transparency for the background */
+  backdrop-filter: blur(8px); /* Glass effect */
+}
+
+ion-card-content {
+  padding-inline-start: 10px;
+  padding-inline-end: 10px;
+}
+
+ion-row {
+  padding-inline-start: 1px;
+  padding-inline-end: 1px;
+}
+
+.custom-icon {
+  align-items: center;
+  margin: 0px 10px 0px 0px;
+  font-size: 20px;
+  justify-content: center;
+}
+
+/* Table Container */
+.table-container {
+  width: 100%;
+  height: 100%;
+  overflow-x: auto; /* Add horizontal scroll for overflow */
+}
+
+/* Table */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto; /* Let columns adjust based on content */
+}
+
+/* Table Header and Cells */
+.table th,
+.table td {
+  padding: 8px 12px;
+  text-align: left;
+ // white-space: nowrap; /* Prevent wrapping in cells */
+  vertical-align: middle; /* Align content vertically in the middle */
+}
+
+/* Table Header */
+.table th {
+  background-color: #f4f4f4;
+  font-weight: bold;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+/* Table Cells */
+.table td {
+  border-bottom: 1px solid #ddd;
+}
+
+/* Input Fields */
+.input-field {
+  width: 140%; /* Make input take full width of the cell */
+  height: 30px; /* Set a fixed height to standardize input field size */
+  padding: 0 0px 0 0px; /* Add padding inside the input field - 20px on the left */
+  margin-left: 5px; /* Add margin to shift the input box slightly to the right */
+  border: none; /* Remove borders */
+  border-bottom: 1px solid #ddd; /* Add underline to highlight input */
+  background: white; /* White background for clarity */
+  font: inherit; /* Match table font */
+  outline: none; /* Remove focus outline */
+  text-align: left; /* Align text with table content */
+  box-sizing: border-box; /* Ensure padding and borders are part of the total width */
+  transition: border-color 0.2s ease-in-out; /* Smooth transition for focus */
+}
+
+
+
+
+/* Highlight underline on focus */
+.input-field:focus {
+  border-bottom: 1px solid #007bff; /* Change color to blue when focused */
+}
+
+
+.search-input {
+  flex: 1;
+  border: none;
+  outline: none;
+}
+.search-barb {
+  display: flex;
+  align-items: center;
+  margin: 5px 10px 5px 10px; /* Top, right, bottom, left */
+  background: #ffffff;
+  border-radius: 10px;
+  // box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  padding: 5px 10px;
+}
+
+.input-fieldf {
+  width: 100%; /* Increase width to show the data */
+  height: 30px; /* Fixed height */
+  padding: 0 8px; /* Padding for better spacing inside the input */
+  margin-left: -10px; /* Shift it a bit left to make space */
+  border: 1px solid #ccc; /* Light border around the input */
+  background-color: #fff; /* White background */
+  font-size: 14px; /* Font size for readability */
+  outline: none; /* No outline on focus */
+  box-sizing: border-box; /* Include padding and borders in the total width */
+  transition: border-color 0.3s ease; /* Smooth transition for border color on focus */
+  
+  appearance: none; /* Removes default dropdown arrow */
+  -webkit-appearance: none; /* For WebKit browsers like Chrome and Safari */
+  -moz-appearance: none; /* For Firefox */
+}
+
+.input-fieldf:focus {
+  border-color: #007bff; /* Blue border when focused */
+}
+
+.input-fieldb {
+  width: 160%; /* Increase width to show the data */
+  height: 30px; /* Fixed height */
+  padding: 0 8px; /* Padding for better spacing inside the input */
+  margin-left: -10px; /* Shift it a bit left to make space */
+  border: 1px solid #ccc; /* Light border around the input */
+  background-color: #fff; /* White background */
+  font-size: 14px; /* Font size for readability */
+  outline: none; /* No outline on focus */
+  box-sizing: border-box; /* Include padding and borders in the total width */
+  transition: border-color 0.3s ease; /* Smooth transition for border color on focus */
+  
+  appearance: none; /* Removes default dropdown arrow */
+  -webkit-appearance: none; /* For WebKit browsers like Chrome and Safari */
+  -moz-appearance: none; /* For Firefox */
+}
+
+.input-fieldb:focus {
+  border-color: #007bff; /* Blue border when focused */
+}
+
+
+.input-fieldc {
+  width: 120%; /* Increase width to show the data */
+  height: 30px; /* Fixed height */
+  padding: 0 8px; /* Padding for better spacing inside the input */
+  // margin-left: -10px; /* Shift it a bit left to make space */
+  border: 1px solid #ccc; /* Light border around the input */
+  background-color: #fff; /* White background */
+  font-size: 14px; /* Font size for readability */
+  outline: none; /* No outline on focus */
+  box-sizing: border-box; /* Include padding and borders in the total width */
+  transition: border-color 0.3s ease; /* Smooth transition for border color on focus */
+  
+  appearance: none; /* Removes default dropdown arrow */
+  -webkit-appearance: none; /* For WebKit browsers like Chrome and Safari */
+  -moz-appearance: none; /* For Firefox */
+}
+
+.input-fieldc:focus {
+  border-color: #007bff; /* Blue border when focused */
+}
+
+/* Suggestion List */
+.suggestion-list {
+  max-height: 200px;
+  width: 50%;
+  overflow-y: auto;
+  position: absolute;
+  z-index: 1000;
+}
+
+/* User Info and Branch Styling */
+.user-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 14px;
+  padding-right: 15px;
+}
+
+.branch-info {
+  display: flex;
+  align-items: center;
+  margin-top: 5px;
+}
+
+.branch-info ion-icon {
+  font-size: 15px;
+  margin-right: 3px;
+}
+
+/* Loading Spinner Overlay */
+.spinner-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  z-index: 1000;
+}
+
+.loading-gif {
+  width: 100px;
+  height: 100px;
+}
+
+.content-container ion-card,
+.content-container .empty-screen-container {
+  transition: filter 0.3s ease;
+}
+
+.is-loading .content-container {
+  filter: blur(5px);
+}
+
+.full-width-card {
+  width: 105%;
+  margin: 0; 
+  padding: 0; 
+  box-shadow: none; 
+  margin-top: 20px;
+  margin-left: -10px;
+}
+
+
+
+
+

@@ -1,0 +1,58 @@
+.parm-form-flex-extn .btn {
+	margin-right: 8px;
+}
+
+.parm-form-flex-extn .btn:last-child {
+	margin-right: 0;
+}
+
+.parm-form-flex-extn {
+	border: 0px solid blue;
+	padding: 3px;
+	height: 220px;
+	margin: 0px !important;
+}
+
+.label-branches {
+	display: inline-block;
+	width: 100%;
+}
+
+.span-select-all {
+	float: right !important;
+	margin-right: 7px;
+}
+
+.div-branch-list {
+	height: 33%;
+	padding: 5px;
+	border: 1px solid lightgrey;
+	max-height: 150px;
+	overflow-y: auto;
+}
+
+.label-as-branch-item {
+	width: 48%;
+	height: 25px;
+	padding: 3px;
+	margin: 3px;
+	background-color: #e6e6e6;
+	font-size: 11px;
+}
+
+/* LEVEL 1 → MAIN GROUP */
+.level-1-row {
+	background-color: #e3f2fd;
+	font-weight: 700;
+}
+
+/* LEVEL 2 → LEDGER */
+.level-2-row {
+	background-color: #f1f8e9;
+}
+
+/* LEVEL 3 → VOUCHER */
+.level-3-row {
+	background-color: #fff3e0;
+	color: #444;
+}

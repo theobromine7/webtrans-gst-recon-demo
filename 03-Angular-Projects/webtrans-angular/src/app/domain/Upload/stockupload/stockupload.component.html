@@ -1,0 +1,114 @@
+<div class="content-wrapper pb-0">
+	<div class="page-header flex-wrap mb-3">
+	  <div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+		 <div>
+			<div class="page-title white mb-2">Stock Upload</div>
+		 </div>
+	  </div>
+	</div>
+	<div class="row">
+	  <div class="col-xl-12 stretch-card grid-margin">
+		 <div class="card">
+			<div id="dvMessage" class="general-error-message-section mt-1 mb-3" *ngIf="sUxMsgHead" [ngClass]="{
+				  'error-message-data': sUxMsgMode_head === 'Error',
+				  'warning-message-data': sUxMsgMode_head === 'Warning',
+				  'info-message-data': sUxMsgMode_head === 'Info'
+				}" data-xtype="{{sUxMsgMode_head}}">
+			  <div class="col-12" style="overflow-x: auto; overflow-y: auto;">
+				 <i class="fa" [ngClass]="{
+						'fa-times-circle': sUxMsgMode_head === 'Error',
+						'fa-exclamation-circle': sUxMsgMode_head === 'Warning',
+						'fa-info-circle': sUxMsgMode_head === 'Info'
+					 }" aria-hidden="true"></i>
+				 {{ sUxMsgHead }}
+			  </div>
+			</div>
+			<div class="card-body pt-0">
+			  <ul #stockTabs class="nav nav-tabs mb-3" id="stockTabs" role="tablist">
+				 <li class="nav-item">
+					<a class="nav-link active" id="in-stock-tab" data-bs-toggle="tab" href="#in-stock-content" role="tab"
+						aria-controls="in-stock-content" aria-selected="true">In-Stock</a>
+				 </li>
+				 <li class="nav-item">
+					<a class="nav-link" id="out-stock-tab" data-bs-toggle="tab" href="#out-stock-content" role="tab"
+						aria-controls="out-stock-content" aria-selected="false">Out-Stock</a>
+				 </li>
+			  </ul>
+ 
+			  <div class="tab-content" id="stockTabsContent">
+				 <div class="tab-pane fade show active" id="in-stock-content" role="tabpanel" aria-labelledby="in-stock-tab">
+					<div class="d-flex align-items-center mb-3">
+					  <div class="form-group me-3" style="width: 238px;">
+						 <label for="daily-upload" id="upload">Upload File<span class="star">*</span></label>
+						 <div class="position-relative">
+							<input type="file" id="daily-upload" class="form-control" accept=".xlsx, .xls"
+									 (change)="onFileSelected($event)">
+						 </div>
+					  </div>
+					  <button class="btn btn-success me-4" (click)="onInStock($event)" id="in-stock">
+						 In-Stock
+					  </button>
+					  <button class="btn btn-info me-2" (click)="onDownloadTemplate('in-stock')">
+						 <i class="fa fa-download me-1"></i>Template Download
+					  </button>
+					</div>
+					<p><strong style="color: red;">Note:</strong> Add only Excel files (.xls, .xlsx)</p>
+				 </div>
+ 
+				 <div class="tab-pane fade" id="out-stock-content" role="tabpanel" aria-labelledby="out-stock-tab">
+					<div class="d-flex align-items-center mb-3">
+					  <div class="form-group me-3" style="width: 238px;">
+						 <label for="out-stock-upload" id="upload">Upload File<span class="star">*</span></label>
+						 <div class="position-relative">
+							<input type="file" id="out-stock-upload" class="form-control" accept=".xlsx, .xls"
+									 (change)="onFileSelected($event)">
+						 </div>
+					  </div>
+					  <button class="btn btn-danger me-4" (click)="onOutStock($event)" id="out-stock">
+						 Out-Stock
+					  </button>
+					  <button class="btn btn-info me-2" (click)="onDownloadTemplate('out-stock')">
+						 <i class="fa fa-download me-1"></i>Template Download
+					  </button>
+					</div>
+					<p><strong style="color: red;">Note:</strong> Add only Excel files (.xls, .xlsx)</p>
+				 </div>
+			  </div>
+ 
+			  <div class="table-responsive fix-table-full-screen">
+				 <table class="table">
+					<thead class="table-dark fixTableHead">
+					  <tr>
+						 <th *ngFor="let header of tableHeaders">{{ header }}</th>
+					  </tr>
+					</thead>
+					<tbody>
+					  <tr *ngFor="let row of oData">
+						 <td *ngFor="let header of tableHeaders">
+							{{ isDate(row[header]) ? formatDisplayDate(row[header]) : row[header] }}
+						 </td>
+					  </tr>
+					</tbody>
+				 </table>
+			  </div>
+			  <label style="background-color: #e6f7ff; width: 100%; padding: 7px; font-size: 13px; color: #8c8c8c;" id="entries">Number
+				 of entries fetched: &nbsp; &nbsp; {{nNoOfEntriesLoaded}}</label>
+			</div>
+		 </div>
+	  </div>
+	</div>
+	
+ </div>
+ <footer class="footer">
+	<div class="d-sm-flex justify-content-center justify-content-sm-between">
+		<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+				target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+		<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+					<div class="d-flex text-muted">
+						<a href="#" class="ps-4">About</a>
+						<a href="#" class="ps-4">Help</a>
+						<a href="#" class="ps-4">Support</a>
+					</div>
+				</span> -->
+	</div>
+</footer>

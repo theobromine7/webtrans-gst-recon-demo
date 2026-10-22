@@ -1,0 +1,231 @@
+<div *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+
+	<div class="content-wrapper pb-0">
+
+		<!-- PAGE HEADER -->
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+
+				<div>
+					<div class="page-title white mb-2">Component Master Entry</div>
+					<nav aria-label="breadcrumb"></nav>
+				</div>
+
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+					<button type="button" class="btn btn-outline-primary btn-icon-text"
+						(click)="onClickBackToViewList($event)">
+						View List
+					</button>
+
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="onClickGoToNewEntry($event, '-1')">
+
+						<i class="mdi mdi-plus action-btn-icon-prepend"></i>
+						Add New
+					</button>
+
+					<button id="btnsave" type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="SaveEntity($event)">
+
+						<i class="mdi mdi-content-save action-btn-icon-prepend"></i>
+						Save
+					</button>
+
+				</div>
+			</div>
+		</div>
+
+		<!-- MAIN CONTENT -->
+		<div class="row">
+
+			<div class="col-xl-12 stretch-card grid-margin">
+
+				<div class="card">
+
+					<div class="card-body pt-0">
+
+						<!-- MESSAGE PANEL -->
+						<div id="dvMessage" class="general-error-message-section mt-1 mb-3" runat="server">
+
+							<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{
+									'error-message-data': sUxMsgMode === 'error',
+									'warning-message-data': sUxMsgMode === 'warning',
+									'info-message-data': sUxMsgMode === 'info'
+								}" data-xtype="{{sUxMsgMode}}">
+
+								<i class="fa" [ngClass]="{
+										'fa-times-circle': sUxMsgMode === 'error',
+										'fa-exclamation-circle': sUxMsgMode === 'warning',
+										'fa-info-circle': sUxMsgMode === 'info'
+									}" aria-hidden="true">
+								</i>
+
+								{{ sUxMsg }}
+
+							</div>
+						</div>
+
+						<!-- DIVIDER -->
+						<div class="custom-divider pt-0 pb-0" style="height: 3px;">
+							&nbsp;
+						</div>
+
+						<!-- FORM -->
+						<div class="form-wrapper mt-3 mb-3">
+
+
+							<div class="row mb-4">
+
+								<!-- IS NAV MENU HEAD -->
+								<div class="col-xl-2 col-lg-3 col-md-6 d-flex align-items-center" style="gap:6px;">
+
+									<input class="form-check-input" type="checkbox" id="IsNavMenuHead" name="IsNavMenuHead"
+										[(ngModel)]="oDataEntity.componentmaster.IsNavManuHead"
+										(change)="onIsNavMenuHeadChange()">
+
+									<label class="form-check-label mb-0" for="IsNavMenuHead">
+
+										Is Nav Menu Head
+									</label>
+								</div>
+
+								<!-- IS ACTIVE -->
+								<div class="col-xl-2 col-lg-3 col-md-6 d-flex align-items-center" style="gap:6px;">
+
+									<input class="form-check-input" type="checkbox" id="IsActive" name="IsActive"
+										[(ngModel)]="oDataEntity.componentmaster.IsActive">
+
+									<label class="form-check-label mb-0" for="IsActive">
+
+										Is Active
+									</label>
+								</div>
+
+							</div>
+
+							<!-- FIELD ROW -->
+							<div class="row mb-3">
+
+								<!-- COMPONENT NAME -->
+								<div class="col-xl-3 col-lg-3 col-md-6">
+
+									<div class="form-group">
+
+										<label for="name">
+											Component Name
+											<span class="star">*</span>
+										</label>
+
+										<input type="text" class="form-control form-control-sm" id="name" name="name"
+											[(ngModel)]="oDataEntity.componentmaster.ComponentName">
+
+									</div>
+								</div>
+
+								<!-- DESCRIPTION -->
+								<div class="col-xl-3 col-lg-3 col-md-6">
+
+									<div class="form-group">
+
+										<label for="description">
+											Description
+											<span class="star">*</span>
+										</label>
+
+										<input type="text" class="form-control form-control-sm" id="description"
+											name="description" [(ngModel)]="oDataEntity.componentmaster.Description">
+
+									</div>
+								</div>
+
+								<div class="col-xl-3 col-lg-3 col-md-6">
+
+									<div class="form-group">
+
+										<label for="Position">
+											Position <span class="star">*</span>
+										</label>
+
+										<input type="number" class="form-control form-control-sm" id="Position" name="Position"
+											[(ngModel)]="oDataEntity.componentmaster.Position">
+
+									</div>
+
+								</div>
+
+								<!-- NAV MENU HEAD -->
+
+								<div class="col-xl-3 col-lg-6 col-md-6">
+
+									<div class="form-group">
+
+										<div class="label-flex-section">
+
+											<div>
+
+												<label id="tblNavManuHead" for="NavMenuHead" #NavMenuHead>
+
+													Nav Menu Head
+													<span class="star">*</span>
+
+												</label>
+
+											</div>
+
+										</div>
+
+										<select class="form-select form-control-sm inputs" id="NavMenuHead" name="NavMenuHead"
+											[(ngModel)]="oDataEntity.componentmaster.NavManuHead.Code"
+											(ngModelChange)="onApplistDropchange('SIDEBAR_MENU_NAME')"
+											[disabled]="oDataEntity.componentmaster.IsNavManuHead">
+
+											<option *ngFor="let oOption of oAppDataLists.SIDEBAR_MENU_NAME" [value]="oOption.Code">
+
+												{{ oOption.Text }}
+
+											</option>
+
+										</select>
+
+									</div>
+								</div>
+
+
+
+							</div>
+
+						</div>
+
+					</div>
+
+				</div>
+
+			</div>
+
+		</div>
+
+	</div>
+
+	<!-- FOOTER -->
+	<footer class="footer">
+
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">
+
+				Copyright © 2023
+
+				<a href="#" target="_blank">
+					RAFAi Technologies Pvt. Ltd.
+				</a>
+
+				All Rights Reserved.
+
+			</span>
+
+		</div>
+
+	</footer>
+
+</div>

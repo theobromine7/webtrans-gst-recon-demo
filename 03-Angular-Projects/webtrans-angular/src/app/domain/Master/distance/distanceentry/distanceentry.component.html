@@ -1,0 +1,203 @@
+<div *ngIf="lPageDataLoaded | async">
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">Add New Entry</div>
+					<!-- <nav aria-label="breadcrumb">
+								<ol class="breadcrumb">
+									<li class="breadcrumb-item active">Dashboard</li>
+									<li class="breadcrumb-item active" aria-current="page">Add New Entry</li>
+								</ol>
+							</nav> -->
+				</div>
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+					<button type="button" class="btn  btn-outline-primary btn-icon-text"
+						(click)="onClickBackToViewList($event)">
+						<i class="mdi mdi-back action-btn-icon-prepend"></i> ViewList
+					</button>
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="onClickGoToDistanceEntry($event, '-1')">
+						<i class="mdi mdi-plus action-btn-icon-prepend"></i>
+						Add New
+					</button>
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="DistanceEntrySave($event)">
+						<i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+					</button>
+
+
+
+				</div>
+			</div>
+		</div>
+
+		<!-- first row starts here -->
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body">
+						<p class="msg-panel" data-xtype={{sUxMsgMode}}>
+							<i aria-hidden="true"></i> {{sUxMsg}}
+						</p>
+
+
+						<div class="title-with-right-data mb-0 mt-0">
+							<div class="d-flex flex-wrap justify-content-between">
+
+								<div *ngIf="sflag === '0'" class="nav-label">
+									Branch To Branch
+								</div>
+
+								<div *ngIf="sflag === '1'" class="nav-label">
+									Branch To Area
+								</div>
+
+								<div *ngIf="sflag === '2'" class="nav-label">
+									Pincode To Pincode
+								</div>
+
+							</div>
+						</div>
+
+						<div class="tab-content">
+
+							<!-- Branch to Branch -->
+							<div class="tab-pane fade show active" id="BranchToBranch" *ngIf="sflag === '0'">
+								<div class="modal-body pt-0 align-left-container">
+									<div class="container mt-4">
+										<div class="form-group">
+											<div class="row">
+												<div class="form-group col-md-3">
+													<label #FromBranch for='FromBranch' class="combo-dialog-label form-label">From
+														Branch<span class="star">*</span></label>
+													<input data-xcombo='SelectFromBranchForRoute' class="form-control inputs"
+														id='FromBranch' name='FromBranch' type='text'
+														[(ngModel)]="oDataEntity.dBranchToBranch.FromBranch.Text">
+												</div>
+
+												<div class="form-group col-md-3">
+													<label #ToBranch for='ToBranch' class="combo-dialog-label form-label">To
+														Branch<span class="star">*</span></label>
+													<input data-xcombo='SelectToBranchForRoute' class="form-control inputs"
+														id='ToBranch' name='ToBranch' type='text'
+														[(ngModel)]="oDataEntity.dBranchToBranch.ToBranch.Text">
+												</div>
+
+												<div class="form-group col-md-3">
+													<label #Distance for='Distance'>Distance<span class="star">*</span></label>
+													<input class="form-control inputs rwf-align-number" id='Distance' name='Distance'
+														type='number' [(ngModel)]="oDataEntity.dBranchToBranch.Distance">
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<!-- Branch to Area -->
+							<div class="tab-pane fade show active" id="BranchToArea" *ngIf="sflag === '1'">
+								<div class="modal-body pt-0 align-left-container">
+									<div class="container mt-4">
+										<div class="form-group">
+											<div class="row">
+												<div class="form-group col-md-3">
+													<label #FromBranchArea for='FromBranchArea'
+														class="combo-dialog-label form-label">From Branch<span
+															class="star">*</span></label>
+													<input data-xcombo='SelectFromBranchForB2A' class="form-control inputs"
+														id='FromBranchArea' name='FromBranchArea' type='text'
+														[(ngModel)]="oDataEntity.dBranchToArea.FromBranch.Text">
+												</div>
+
+												<div class="form-group col-md-3">
+													<label #ToArea for='ToArea' class="combo-dialog-label form-label">To Area<span
+															class="star">*</span></label>
+													<input tabindex='3' data-xcombo='SelectToAreaForB2A' class="form-control inputs"
+														id='ToArea' name='ToArea' type='text'
+														[(ngModel)]="oDataEntity.dBranchToArea.ToArea.Text">
+												</div>
+
+												<div class="form-group col-md-3">
+													<label #Distance for='Distance'>Distance<span class="star">*</span></label>
+													<input class="form-control inputs rwf-align-number" id='Distance' name='Distance'
+														type='number' [(ngModel)]="oDataEntity.dBranchToArea.Distance">
+												</div>
+
+												<div class="form-group col-md-3">
+													<label #isOda for='isOda'>Is Oda<span class="star">*</span></label>
+													<select class="form-control inputs rwf-align-number" id='isOda' name='isOda'
+														[(ngModel)]="oDataEntity.dBranchToArea.IsOda">
+														<option value="false" selected>False</option>
+														<option value="true">True</option>
+													</select>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<!-- Pincode to Pincode -->
+							<div class="tab-pane fade show active" id="pincodeToPincode" *ngIf="sflag === '2'">
+								<div class="modal-body pt-0 align-left-container">
+									<div class="container mt-4">
+										<div class="form-group">
+											<div class="row">
+												<div class="form-group col-md-3">
+													<label #FromPincode for='FromPincode' class="combo-dialog-label form-label">From
+														Pincode<span class="star">*</span></label>
+													<input tabindex='3' data-xcombo='SelectFromPincodeP2P'
+														class="form-control inputs" id='FromPincode' name='FromPincode' type='number'
+														[(ngModel)]="oDataEntity.dPincodeToPincode.FromPincode.Text">
+												</div>
+
+												<div class="form-group col-md-3">
+													<label #ToPincode for='ToPincode' class="combo-dialog-label form-label">To
+														Pincode<span class="star">*</span></label>
+													<input tabindex='3' data-xcombo='SelectToPincodeP2P' class="form-control inputs"
+														id='ToPincode' name='ToPincode' type='number'
+														[(ngModel)]="oDataEntity.dPincodeToPincode.ToPincode.Text">
+												</div>
+
+												<div class="form-group col-md-3">
+													<label #Distance for='Distance'>Distance<span class="star">*</span></label>
+													<input class="form-control inputs rwf-align-number" id='Distance' name='Distance'
+														type='number' [(ngModel)]="oDataEntity.dPincodeToPincode.Distance">
+												</div>
+
+												<div class="form-group col-md-3">
+													<label #isOda for='isOda'>Is Oda<span class="star">*</span></label>
+													<select class="form-control inputs rwf-align-number" id='isOda' name='isOda'
+														[(ngModel)]="oDataEntity.dPincodeToPincode.IsOda">
+														<option value="false" selected>False</option>
+														<option value="true">True</option>
+													</select>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+
+						</div> <!-- tab-content -->
+					</div> <!-- card-body -->
+				</div> <!-- card -->
+			</div> <!-- col-xl-12 -->
+		</div> <!-- row -->
+	</div>
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">
+				Copyright © 2023 <a href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.
+			</span>
+			<span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+				<!-- <div class="d-flex text-muted">
+				<a href="#" class="ps-4">About</a>
+				<a href="#" class="ps-4">Help</a>
+				<a href="#" class="ps-4">Support</a>
+			</div> -->
+			</span>
+		</div>
+	</footer>
+</div> <!-- content-wrapper -->

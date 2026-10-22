@@ -1,0 +1,216 @@
+<div class="content-wrapper pb-0" *ngIf="lPageDataLoaded | async">
+	<div class="page-header flex-wrap mb-3">
+		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+			<div>
+				<div class="page-title white mb-2">Park Dispatch</div>
+				<!-- <nav aria-label="breadcrumb">
+								<ol class="breadcrumb">
+									<li class="breadcrumb-item"><a href="#">Dashboard</a></li>
+									<li class="breadcrumb-item active" aria-current="page">Park Dispatch</li>
+								</ol>
+							</nav> -->
+			</div>
+		</div>
+	</div>
+
+	<!-- first row starts here -->
+	<div class="row">
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+				<div class="card-body">
+					<p class="msg-panel" data-xtype={{sUxMsgMode}} #stickyMenu [class.sticky]="sticky">
+						<i aria-hidden="true"></i> {{sUxMsg}}
+					</p>
+					<div class="title-with-right-data mt-0">
+						<div class="d-flex flex-wrap justify-content-between ParkdisptchForm">
+							<div class="inwardradio">
+								<input tabindex='3' class="form-check-input" type="radio" name="flexRadioDefault"
+									id="InwardvehicleRadio" (click)="changediv('Inwardvehicle')" [value]="option1"
+									[checked]="option1">
+								<label #Inwardvehicle for='Inwardvehicle' class="combo-dialog-label form-label"
+									for="InwardvehicleRadio">Inward Vehicle </label>
+							</div>
+							<div class="parkedradio">
+								<input tabindex='3' class="form-check-input" type="radio" name="flexRadioDefault"
+									id="ParkedRadio" (click)="changediv('Parked')" [value]="option2">
+								<label #Parked for='Parked' class="combo-dialog-label form-label" for="ParkedRadio">Parked
+								</label>
+							</div>
+						</div>
+						<div class="d-flex flex-wrap align-items-end gap-2 mt-2">
+
+							<!-- Expand View Button -->
+							<a href="manifesto-expand.html">
+								<button type="button" class="btn btn-outline-secondary btn-only-icon" title="Expand View">
+									<i class="mdi mdi-arrow-expand-all mx-0"></i>
+								</button>
+							</a>
+
+							<!-- Export Button -->
+							<button type="button" class="btn btn-outline-secondary btn-only-icon" title="Export">
+								<i class="mdi mdi-download mx-0"></i>
+							</button>
+
+							<!-- Filter Button -->
+							<button type="button" class="btn btn-outline-secondary btn-only-icon filter-btn active"
+								title="Filter">
+								<i class="fa fa-sliders mx-0" aria-hidden="true"></i>
+							</button>
+
+							<!-- LHS Date Input -->
+							<div class="form-group mb-0 custom-search-input popup">
+								<label for="lhsDate" class="form-label mb-0 me-1">LHS Date</label>
+								<input [(ngModel)]="sLhsSearchDateDate" (change)="onParkedSearchEntries($event)" type="date"
+									id="lhsDate" class="form-control" />
+							</div>
+
+							<!-- Vehicle/LHS No Input -->
+							<div class="form-group mb-0 custom-search-input popup position-relative">
+
+								<span class="fa fa-search search-icon"></span>
+
+								<input [(ngModel)]="sUmbrellaSearchTextParked" (keyup.enter)="onParkedSearchEntries($event)"
+									type="text" class="form-control search-lg" placeholder="Search Vehicle or LHS No" />
+							</div>
+
+						</div>
+
+					</div>
+					<div class="tab-content" [hidden]="!option1">
+						<div class="tab-pane fade show active" id="openmanifesto">
+							<div class="table-responsive fixTableHead fix-table-full-screen mt-4">
+								<table class="table primary-table primary-table parkdis">
+									<thead class="table-dark">
+										<tr>
+											<th></th>
+											<th>Action</th>
+											<th>Vehicle</th>
+											<th>Status</th>
+											<th>Current Branch</th>
+											<th>Vehicle Type</th>
+											<th>Capacity</th>
+											<th>Current Load</th>
+											<th>GDM Weight</th>
+											<th>Space After Unloading</th>
+											<th>LHS No</th>
+											<th>LHS Date</th>
+											<th>Driver Name</th>
+											<th>Driver Mobile No</th>
+											<th>GDM No</th>
+											<th>From Branch</th>
+											<th>To Branch</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr *ngFor="let oCIL of oParkList">
+											<td></td>
+											<td><button type="button" class="btn btn-outline-primary btn-icon-text btn-fw"
+													(click)="onParkClick(oCIL)" [hidden]="IsShowPark(oCIL)">Park</button>
+											</td>
+											<td>{{oCIL.RTONo }}</td>
+											<td>{{oCIL.LHSStatus.Text }}</td>
+											<td>{{oCIL.CurrentBranch.Text }}</td>
+											<td>{{oCIL.VehicleType }}</td>
+											<td>{{oCIL.Capacity }}</td>
+											<td>{{oCIL.CurrentLoad }}</td>
+
+											<td>{{oCIL.UnloadSpace }}</td>
+											<td [innerHTML]="Calc(oCIL.UnloadSpace,oCIL.Capacity,oCIL.CurrentLoad)"></td>
+											<td>{{oCIL.lHSNo }}</td>
+											<td>{{oCIL.create_dt }}</td>
+											<td>{{oCIL.driver_name }}</td>
+											<td>{{oCIL.driver_contact }}</td>
+											<td class="dvbadge" style="line-height: 1.3">{{oCIL.InwardGDMText }}
+											</td>
+											<td>{{oCIL.FromBranch.Text }}</td>
+											<td>{{oCIL.ToBranch.Text }}</td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+							<label
+								style="background-color: #e6f7ff;  width: 100%; padding: 7px;  font-size: 13px; color: #8c8c8c;">Number
+								of Inward Vehicle Entries Fetched: &nbsp; &nbsp;
+								{{nNoOfSettlementEntriedLoaded}}</label>
+						</div>
+					</div>
+
+					<div class="tab-content" [hidden]="!option2">
+						<div class="tab-pane fade show active" id="openmanifesto">
+							<div class="table-responsive fixTableHead fix-table-full-screen mt-4">
+								<table class="table primary-table primary-table parkdis">
+									<thead class="table-dark">
+										<tr>
+											<th></th>
+											<th>Action</th>
+											<th>Vehicle</th>
+											<th>Status</th>
+											<th>Current Branch</th>
+											<th>Vehicle Type</th>
+											<th>Capacity</th>
+											<th>Current Load</th>
+											<th>GDM Weight</th>
+											<th>Space After Unloading</th>
+											<th>LHS No</th>
+											<th>LHS Date</th>
+											<th>Driver Name</th>
+											<th>Driver Mobile No</th>
+											<th>GDM No</th>
+											<th>From Branch</th>
+											<th>To Branch</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr *ngFor="let oCIL of oDispatchList">
+											<td></td>
+											<td><button type="button" class="btn btn-outline-primary btn-icon-text btn-fw"
+													(click)="onDispatchClick(oCIL)">Dispatch</button>
+											</td>
+											<td>{{oCIL.RTONo }}</td>
+											<td>{{oCIL.LHSStatus.Text }}</td>
+											<td>{{oCIL.CurrentBranch.Text }}</td>
+											<td>{{oCIL.VehicleType }}</td>
+											<td>{{oCIL.Capacity }}</td>
+											<td>{{oCIL.CurrentLoad }}</td>
+											<td>{{oCIL.UnloadSpace }}</td>
+											<td [innerHTML]="Calc(oCIL.UnloadSpace,oCIL.Capacity,oCIL.CurrentLoad)"></td>
+											<td>{{oCIL.lHSNo }}</td>
+											<td>{{oCIL.create_dt }}</td>
+											<td>{{oCIL.driver_name }}</td>
+											<td>{{oCIL.driver_contact }}</td>
+											<td class="dvbadge" [innerHTML]="oCIL.ParkGDMHtml"></td>
+											<td>{{oCIL.FromBranch.Text }}</td>
+											<td>{{oCIL.ToBranch.Text }}</td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+							<label
+								style="background-color: #e6f7ff;  width: 100%; padding: 7px;  font-size: 13px; color: #8c8c8c;">Number
+								of Parked Entries Fetched: &nbsp; &nbsp; {{nNoOfSettlementEntriedLoaded1}}</label>
+						</div>
+					</div>
+					<div class="mt-4">
+						<label>Note: Unloading Not Started And Unloading Completed</label>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<!-- content-wrapper ends -->
+<!-- partial:partials/_footer.html -->
+<footer class="footer">
+	<div class="d-sm-flex justify-content-center justify-content-sm-between">
+		<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+				target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+		<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+						<div class="d-flex text-muted">
+							<a href="#" class="ps-4">About</a>
+							<a href="#" class="ps-4">Help</a>
+							<a href="#" class="ps-4">Support</a>
+						</div>
+					</span> -->
+	</div>
+</footer>
+<!-- End partial footer -->

@@ -1,0 +1,8 @@
+{
+  "name": "RConnectMigration",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+  
+}

@@ -1,0 +1,509 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/domain/SettlementList"></ion-back-button>
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Settlement Entry</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="refreshData($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="cn-entry-container" *ngIf="lPageDataLoaded | async">
+    <div class="form-section form-section--entry-header">
+    <app-entry-header-card
+      [statusLabel]="oSettlementDataEntity.SettlementHead?.isFinal ? 'Final' : 'Open'" [statusColorKey]="statusColor(oSettlementDataEntity.SettlementHead?.isFinal ? 'Final' : 'Open')"
+      dateLabel="Settlement Date" [dateValue]="oSettlementDataEntity.SettlementHead?.CreateDate" datePresentation="date"
+      [dateEditable]="true" (dateChange)="oSettlementDataEntity.SettlementHead.CreateDate = $event"
+      numberLabel="Settlement No" [numberValue]="oSettlementDataEntity.SettlementHead?.SettlementNo">
+    </app-entry-header-card>
+  </div>
+  <div class="form-section">
+
+
+      <div class="form-group" style="display: none;">
+
+        <label class="d-block mb-2">
+          Settlement Type <span class="star">*</span>
+        </label>
+
+        <ion-radio-group [value]="oSelectedSettlementType" name="settlementType">
+
+          <ion-row class="ion-align-items-center">
+
+            <!-- DRS -->
+            <ion-col size="12" class="ion-text-center">
+              <ion-item lines="none" class="radio-item" style="--inner-padding-end:0">
+
+                <ion-radio slot="start" value="Temposheet">
+                </ion-radio>
+
+                <ion-label>DRS</ion-label>
+
+              </ion-item>
+            </ion-col>
+
+          </ion-row>
+
+        </ion-radio-group>
+
+      </div>
+      <!-- PARTY -->
+      <div class="form-group input-with-clear" *ngIf="oSelectedSettlementType === 'PartyWise'">
+        <app-lookup-field label="Party" [value]="oSettlementDataEntity.SettlementHead.Customer.Text" [currentCode]="oSettlementDataEntity.SettlementHead.Customer.Code" [search]="lookupSearch('Party')" [disabled]="processSettlementEnableDisableDataMatrix('PartyLoadCheck')" [clearable]="true" (selected)="selectSuggestion($event, 'Party')" (cleared)="clearField('Party')"></app-lookup-field>
+      </div>
+
+      <!-- MODE OF RECEIPT -->
+
+      <div class="form-group" *ngIf="oSelectedSettlementType !== 'Temposheet'">
+        <label>
+          Mode of Receipt *
+        </label>
+        <ion-select label="Select Mode" label-placement="floating" fill="outline"
+          [(ngModel)]="oSettlementDataEntity.SettlementHead.ModeOfPayment.Code"
+          (ngModelChange)="onModeOfReceiptChange($event)">
+          <ion-select-option *ngFor="let oOption of oAppDataLists.BILL_RECEIPT_TYPES" [value]="oOption.Code">
+            {{oOption.Text}}
+          </ion-select-option>
+        </ion-select>
+      </div>
+
+      <!-- BANK -->
+
+      <div class="form-group input-with-clear" *ngIf="oSelectedSettlementType !== 'Temposheet'">
+        <app-lookup-field label="Bank" [value]="oSettlementDataEntity.SettlementHead.Bank.Text" [currentCode]="oSettlementDataEntity.SettlementHead.Bank.Code" [search]="lookupSearch('Bank')" [disabled]="false" [clearable]="true" (selected)="selectSuggestion($event, 'Bank')" (cleared)="clearField('Bank')"></app-lookup-field>
+      </div>
+
+      <!-- TRANSACTION NO -->
+
+      <div class="form-group" *ngIf="oSelectedSettlementType !== 'Temposheet'">
+        <div class="label-flex-section">
+          <label>
+            Cheque / Transaction No
+          </label>
+        </div>
+        <input type="text" class="form-control form-control-sm"
+          [(ngModel)]="oSettlementDataEntity.SettlementHead.transaction_id" />
+      </div>
+
+      <!-- TRANSACTION DATE -->
+
+      <div class="form-group" *ngIf="oSelectedSettlementType !== 'Temposheet'">
+        <div class="label-flex-section">
+          <label>
+            Cheque / Transaction Date
+          </label>
+        </div>
+
+        <div class="transaction-date-wrapper">
+          <div class="form-control inputs ion-datetime-wrapper">
+            <ion-datetime-button datetime="transactionDateTime">
+            </ion-datetime-button>
+          </div>
+          <ion-modal [keepContentsMounted]="true">
+            <ng-template>
+              <ion-datetime id="transactionDateTime" presentation="date"
+                [(ngModel)]="oSettlementDataEntity.SettlementHead.transaction_date" [formatOptions]="{
+            date: {
+              month: '2-digit',
+              day: '2-digit',
+              year: 'numeric'
+            }
+          }">
+              </ion-datetime>
+            </ng-template>
+          </ion-modal>
+        </div>
+      </div>
+
+      <!-- REMARK -->
+
+      <div class="form-group">
+        <div class="label-flex-section">
+          <label>
+            Remark
+          </label>
+        </div>
+        <input type="text" class="form-control form-control-sm"
+          [(ngModel)]="oSettlementDataEntity.SettlementHead.Remarks" />
+      </div>
+
+      <!-- FINAL & CLOSE -->
+
+      <div class="form-group">
+        <ion-item lines="none">
+          <ion-checkbox [checked]="ISVarFinal" (ionChange)="fieldsChange($event)"
+            [disabled]="processSettlementEnableDisableDataMatrix('Save') || shouldDisableFinalClose">
+          </ion-checkbox>
+          <ion-label #Final&Close for='Final&Close'>
+            Final & Close
+          </ion-label>
+        </ion-item>
+      </div>
+
+      <div class="form-group input-with-clear" *ngIf="oSelectedSettlementType === 'GCWise'">
+        <app-lookup-field label="LR Id" [value]="settlementSearchModel.Text" [currentCode]="settlementSearchModel.Code" [search]="lookupSearch('LRId')" [disabled]="processSettlementEnableDisableDataMatrix('Save')" [clearable]="true" (selected)="selectSuggestion($event, 'LRId')" (cleared)="clearField('LRId')"></app-lookup-field>
+      </div>
+
+      <div class="form-group input-with-clear" *ngIf="oSelectedSettlementType === 'Temposheet'">
+        <app-lookup-field label="DRS ID" [value]="oSettlementDataEntity.SettlementHead.Temposheet.Text" [currentCode]="oSettlementDataEntity.SettlementHead.Temposheet.Code" [search]="lookupSearch('DRS')" [disabled]="processSettlementEnableDisableDataMatrix('TempoCheck')" [clearable]="true" (selected)="selectSuggestion($event, 'DRS')" (cleared)="clearField('DRS')"></app-lookup-field>
+      </div>
+
+      <app-package-scan-panel [scan]="scan" [(cardView)]="isCardView"></app-package-scan-panel>
+
+
+      <div *ngIf="!isCardView" class="scrollable-table">
+        <table class="table">
+          <thead>
+            <tr>
+              <th></th>
+              <th>LR No</th>
+              <th>CS No.</th>
+              <th>Consignee</th>
+              <th *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">Consignee Route</th>
+              <th>CS Amount</th>
+              <th>Received Amount</th>
+              <th>Payment Type</th>
+              <th>Delivery Type</th>
+              <th>OPS
+                Status</th>
+              <th>Return
+                Reason</th>
+              <th>Payment Status</th>
+              <th>Cheque No./Transaction Id</th>
+              <th>Cheque/Transaction Date</th>
+              <th>Bank Name</th>
+              <!-- <th>Quantity</th>
+												<th>Weight</th> -->
+              <th>Door Delivery</th>
+              <th>Hamali</th>
+              <!-- <th>CS Amount</th>
+												<th>Received Amount</th> -->
+              <th>TDS </th>
+              <th>Deduction</th>
+              <th *ngIf="oSelectedSettlementType === 'GCWise' || oSelectedSettlementType === 'PartyWise'">
+                Additional Charge</th>
+              <th>Deduction Reason</th>
+              <!-- <th [hidden]="processSettlementEnableDisableDataMatrix('ChallencntrlHide')">Return
+													Reason</th> -->
+              <th>Quantity</th>
+              <th>Scanned QTY</th><th>Partial QTY</th>
+              <th>Weight</th>
+              <th>Remark</th>
+            </tr>
+          </thead>
+          <tbody>
+
+            <tr *ngFor="let  oSettlementDetail of oSettlementDataEntity.SettlementDetail; let i = index "
+              [hidden]="oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oSettlementDetail)">
+              <ng-container>
+                <td>
+                  <ng-container>
+                    <a [hidden]="processSettlementEnableDisableDataMatrix('Save')"><i
+                        (click)="onClickRemovedGcNo($event)"
+                        [hidden]="processSettlementDynamicEnableDisableDataMatrix(oSettlementDetail)"
+                        id="{{oSettlementDetail.challen2challen_head}}-{{oSettlementDetail.RowId}}-{{oSettlementDetail.set_for2ts_head}}"
+                        class="mdi mdi-close-circle text-danger action-icon-table" aria-hidden="true"></i></a>
+                  </ng-container>
+                </td>
+                <td>{{oSettlementDetail.LRId}}</td>
+                <td>{{oSettlementDetail.InvoiceNo}}</td>
+                <td>{{oSettlementDetail.Consignee}}</td>
+                <td *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">
+                  {{oSettlementDetail.Consignee_Route}}
+                </td>
+                <td><input tabindex='1' class="form-control inputs" id='CSAmount' name='CSAmount' type='text' disabled
+                    style="width: 100px;" [(ngModel)]="oSettlementDetail.TotalAmount" /></td>
+                <td><input tabindex='1' class="form-control inputs" id='RecievedAmount' name='RecievedAmount' disabled
+                    type='text' [(ngModel)]="oSettlementDetail.Total_Received_Amount" /></td>
+                <td>{{oSettlementDetail.LrPayType}}</td>
+                <td>{{oSettlementDetail.LrDeliveryType}}</td>
+                <td>
+                  <app-lookup-field label="OPS Status" [value]="oSettlementDetail.ops_status2app_elm.Text" [currentCode]="oSettlementDetail.ops_status2app_elm.Code" [options]="oAppDataLists.SETTLEMENT_STATUS" [disabled]="false" (selected)="selectDetailOption(oSettlementDetail, 'ops_status2app_elm', $event)"></app-lookup-field>
+                </td>
+                <td>
+                  <app-lookup-field label="Return Reason" [value]="oSettlementDetail.ReturnReason.Text" [currentCode]="oSettlementDetail.ReturnReason.Code" [options]="oSettlementDataEntity.returnreasondata" [disabled]="false" (selected)="selectDetailOption(oSettlementDetail, 'ReturnReason', $event)"></app-lookup-field>
+                </td>
+
+
+                <td> <app-lookup-field label="Payment Status" [value]="oSettlementDetail.ModeOfPayment.Text" [currentCode]="oSettlementDetail.ModeOfPayment.Code" [options]="oAppDataLists.BILL_RECEIPT_TYPES" [disabled]="false" (selected)="selectDetailOption(oSettlementDetail, 'ModeOfPayment', $event)"></app-lookup-field></td>
+                <td><input tabindex='1' class="form-control inputs" id='TrasNo' name='TrasNo' type='text'
+                    [(ngModel)]="oSettlementDetail.transaction_id" />
+                </td>
+                <td>
+                  <ion-datetime-button [datetime]="'settlementTransDateTable' + i"></ion-datetime-button>
+                  <ion-modal [keepContentsMounted]="true">
+                    <ng-template>
+                      <ion-datetime [id]="'settlementTransDateTable' + i" presentation="date"
+                        [(ngModel)]="oSettlementDetail.transaction_date"
+                        [formatOptions]="{ date: { day: '2-digit', month: '2-digit', year: 'numeric' } }"></ion-datetime>
+                    </ng-template>
+                  </ion-modal>
+                </td>
+                <td><app-lookup-field label="Bank" [value]="oSettlementDetail.Bank.Text" [currentCode]="oSettlementDetail.Bank.Code" [options]="oDropdownBankList" [disabled]="false" (selected)="selectDetailOption(oSettlementDetail, 'Bank', $event)"></app-lookup-field></td>
+
+                <td><input tabindex='1' class="form-control inputs" id='DoorDeliveryAmount' name='DoorDeliveryAmount'
+                    type='text' style="width: 100px;" [(ngModel)]="oSettlementDetail.DoorDeliveryAmount"
+                    [disabled]="isHamaliAndDdrDisabled(oSettlementDetail, 'DDR')" />
+                </td>
+                <td><input tabindex='1' class="form-control inputs" id='HamaliAmount' name='HamaliAmount' type='text'
+                    style="width: 100px;" [(ngModel)]="oSettlementDetail.HamaliAmount"
+                    [disabled]="isHamaliAndDdrDisabled(oSettlementDetail, 'HML')" />
+                </td>
+
+                <td><input tabindex='1' class="form-control inputs" id='TDS' (change)="TDSChange(oSettlementDetail)"
+                    (keypress)="decimalFilter($event)" [min]="0" name='TDS' type='text' style="width: 100px;"
+                    [(ngModel)]="oSettlementDetail.TDS" />
+                </td>
+                <td><input tabindex='1' class="form-control inputs" id='Dedution'
+                    (change)="TDSChange(oSettlementDetail)" (keypress)="decimalFilter($event)" [min]="0" name='Dedution'
+                    type='text' style="width: 100px;" [(ngModel)]="oSettlementDetail.Deduction" />
+                </td>
+                <td *ngIf="oSelectedSettlementType === 'GCWise' || oSelectedSettlementType === 'PartyWise'">
+                  <input tabindex="1" class="form-control inputs" id="AdditionalCharge"
+                    (change)="TDSChange(oSettlementDetail)" name="AdditionalCharge" type="text" style="width: 100px;"
+                    [(ngModel)]="oSettlementDetail.AdditionalCharge" (keypress)="decimalFilter($event)" />
+                </td>
+
+                <td><app-lookup-field label="Deduction Reason" [value]="oSettlementDetail.DeductionReason.Text" [currentCode]="oSettlementDetail.DeductionReason.Code" [options]="oSettlementDataEntity.reasondata" [disabled]="false" (selected)="selectDetailOption(oSettlementDetail, 'DeductionReason', $event)"></app-lookup-field></td>
+                <!-- <td [hidden]="processSettlementEnableDisableDataMatrix('ChallencntrlHide')">
+														<app-lookup-field label="Return Reason" [value]="oSettlementDetail.ReturnReason.Text" [currentCode]="oSettlementDetail.ReturnReason.Code" [options]="oSettlementDataEntity.returnreasondata" [disabled]="processSettlementReturnDynamicEnableDisableDataMatrix(oSettlementDetail)" (selected)="selectDetailOption(oSettlementDetail, 'ReturnReason', $event)"></app-lookup-field></td> -->
+                <td>{{oSettlementDetail.LrQuantity}}</td><td colspan="2"><app-package-quantity [scan]="scan" [row]="oSettlementDetail" [compact]="true"></app-package-quantity></td>
+                <td>{{oSettlementDetail.LrTotalWeight}}</td>
+                <!-- <td>{{oSettlementDetail.LrRemark}}</td> -->
+                <td><input tabindex='1' class="form-control inputs" id='LrRemark' name='LrRemark' type='text'
+                    style="width: 100px;" [(ngModel)]="oSettlementDetail.LrRemark" />
+                </td>
+              </ng-container>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div *ngIf="isCardView" class="card-container">
+
+        <div class="drs-card settlement-detail-card" *ngFor="let oSettlementDetail of oSettlementDataEntity.SettlementDetail; let i = index">
+
+          <ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oSettlementDetail)">
+
+            <!-- CARD HEADER -->
+            <div class="card-header">
+
+              <div class="lr-number">
+                {{ oSettlementDetail.LRId }}
+              </div>
+
+              <div class="action-buttons">
+                <i (click)="onClickRemovedGcNo($event)" [hidden]="processSettlementEnableDisableDataMatrix('Save') ||
+                      processSettlementDynamicEnableDisableDataMatrix(oSettlementDetail)"
+                  id="{{oSettlementDetail.challen2challen_head}}-{{oSettlementDetail.RowId}}-{{oSettlementDetail.set_for2ts_head}}"
+                  class="mdi mdi-close-circle text-danger action-icon-table" aria-hidden="true">
+                </i>
+
+              </div>
+
+            </div>
+
+
+            <!-- CARD BODY -->
+            <div class="card-grid settlement-detail-grid">
+
+              <!-- CS NO -->
+              <div class="card-item">
+                <label>CS No.</label>
+                <span>
+                  {{ oSettlementDetail.InvoiceNo }}
+                </span>
+              </div>
+
+
+              <!-- CONSIGNEE -->
+              <div class="card-item">
+                <label>Consignee</label>
+                <span>
+                  {{ oSettlementDetail.Consignee }}
+                </span>
+              </div>
+
+
+              <!-- CONSIGNEE ROUTE -->
+              <div class="card-item" *ngIf="oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">
+                <label>Consignee Route</label>
+                <span>
+                  {{ oSettlementDetail.Consignee_Route }}
+                </span>
+              </div>
+
+
+              <!-- CS AMOUNT -->
+              <div class="card-item">
+                <label>CS Amount</label>
+                <span>
+                  ₹ {{ oSettlementDetail.TotalAmount }}
+                </span>
+              </div>
+
+
+              <!-- RECEIVED AMOUNT -->
+              <div class="card-item">
+                <label>Received Amount</label>
+                <span>
+                  ₹ {{ oSettlementDetail.Total_Received_Amount }}
+                </span>
+              </div>
+
+
+              <!-- PAYMENT TYPE -->
+              <div class="card-item">
+                <label>Payment Type</label>
+                <span>
+                  {{ oSettlementDetail.LrPayType }}
+                </span>
+              </div>
+
+
+              <!-- DELIVERY TYPE -->
+              <div class="card-item">
+                <label>Delivery Type</label>
+                <span>
+                  {{ oSettlementDetail.LrDeliveryType }}
+                </span>
+              </div>
+
+
+              <!-- OPS STATUS -->
+              <div class="card-item">
+                <app-lookup-field label="OPS Status" [value]="oSettlementDetail.ops_status2app_elm.Text" [currentCode]="oSettlementDetail.ops_status2app_elm.Code" [options]="oAppDataLists.SETTLEMENT_STATUS" [disabled]="processSettlementDynamicEnableDisableDataMatrix(oSettlementDetail)" (selected)="selectDetailOption(oSettlementDetail, 'ops_status2app_elm', $event)"></app-lookup-field>
+              </div>
+
+
+              <!-- RETURN REASON -->
+              <div class="card-item">
+                <app-lookup-field label="Return Reason" [value]="oSettlementDetail.ReturnReason.Text" [currentCode]="oSettlementDetail.ReturnReason.Code" [options]="oSettlementDataEntity.returnreasondata" [disabled]="false" (selected)="selectDetailOption(oSettlementDetail, 'ReturnReason', $event)"></app-lookup-field>
+              </div>
+
+
+              <!-- PAYMENT STATUS -->
+              <div class="card-item">
+                <app-lookup-field label="Payment Status" [value]="oSettlementDetail.ModeOfPayment.Text" [currentCode]="oSettlementDetail.ModeOfPayment.Code" [options]="oAppDataLists.BILL_RECEIPT_TYPES" [disabled]="false" (selected)="selectDetailOption(oSettlementDetail, 'ModeOfPayment', $event)"></app-lookup-field>
+              </div>
+
+
+              <!-- TRANSACTION ID -->
+              <div class="card-item">
+                <label>Cheque No./Transaction Id</label>
+                <input tabindex="1" class="form-control inputs" type="text"
+                  [(ngModel)]="oSettlementDetail.transaction_id" />
+              </div>
+
+
+              <!-- TRANSACTION DATE -->
+              <div class="card-item">
+                <label>Cheque/Transaction Date</label>
+                <ion-datetime-button [datetime]="'settlementTransDateCard' + i"></ion-datetime-button>
+                <ion-modal [keepContentsMounted]="true">
+                  <ng-template>
+                    <ion-datetime [id]="'settlementTransDateCard' + i" presentation="date"
+                      [(ngModel)]="oSettlementDetail.transaction_date"
+                      [formatOptions]="{ date: { day: '2-digit', month: '2-digit', year: 'numeric' } }"></ion-datetime>
+                  </ng-template>
+                </ion-modal>
+              </div>
+
+
+              <!-- BANK -->
+              <div class="card-item">
+                <app-lookup-field label="Bank" [value]="oSettlementDetail.Bank.Text" [currentCode]="oSettlementDetail.Bank.Code" [options]="oDropdownBankList" [disabled]="false" (selected)="selectDetailOption(oSettlementDetail, 'Bank', $event)"></app-lookup-field>
+              </div>
+
+
+              <!-- DOOR DELIVERY -->
+              <div class="card-item">
+                <label>Door Delivery</label>
+                <input tabindex="1" class="form-control inputs" type="text"
+                  [(ngModel)]="oSettlementDetail.DoorDeliveryAmount"
+                  [disabled]="isHamaliAndDdrDisabled(oSettlementDetail, 'DDR')" />
+              </div>
+
+
+              <!-- HAMALI -->
+              <div class="card-item">
+                <label>Hamali</label>
+                <input tabindex="1" class="form-control inputs" type="text" [(ngModel)]="oSettlementDetail.HamaliAmount"
+                  [disabled]="isHamaliAndDdrDisabled(oSettlementDetail, 'HML')" />
+              </div>
+
+
+              <!-- TDS -->
+              <div class="card-item">
+                <label>TDS</label>
+                <input tabindex="1" class="form-control inputs" type="text" [(ngModel)]="oSettlementDetail.TDS"
+                  (change)="TDSChange(oSettlementDetail)" (keypress)="decimalFilter($event)" [min]="0" />
+              </div>
+
+
+              <!-- DEDUCTION -->
+              <div class="card-item">
+                <label>Deduction</label>
+                <input tabindex="1" class="form-control inputs" type="text" [(ngModel)]="oSettlementDetail.Deduction"
+                  (change)="TDSChange(oSettlementDetail)" (keypress)="decimalFilter($event)" [min]="0" />
+              </div>
+
+
+              <!-- ADDITIONAL CHARGE -->
+              <div class="card-item" *ngIf="oSelectedSettlementType === 'GCWise' ||
+                 oSelectedSettlementType === 'PartyWise'">
+                <label>Additional Charge</label>
+                <input tabindex="1" class="form-control inputs" type="text"
+                  [(ngModel)]="oSettlementDetail.AdditionalCharge" (change)="TDSChange(oSettlementDetail)"
+                  (keypress)="decimalFilter($event)" />
+              </div>
+
+
+              <!-- DEDUCTION REASON -->
+              <div class="card-item">
+                <app-lookup-field label="Deduction Reason" [value]="oSettlementDetail.DeductionReason.Text" [currentCode]="oSettlementDetail.DeductionReason.Code" [options]="oSettlementDataEntity.reasondata" [disabled]="false" (selected)="selectDetailOption(oSettlementDetail, 'DeductionReason', $event)"></app-lookup-field>
+              </div>
+
+
+              <!-- QUANTITY -->
+              <div class="card-item">
+                <label>Quantity</label>
+                <span>
+                  {{ oSettlementDetail.LrQuantity }}
+                </span>
+              </div>
+
+
+              <!-- WEIGHT -->
+              <div class="card-item">
+                <label>Weight</label>
+                <span>
+                  {{ oSettlementDetail.LrTotalWeight }}
+                </span>
+              </div>
+
+
+              <!-- REMARK -->
+              <div class="card-item">
+                <label>Remark</label>
+                <input tabindex="1" class="form-control inputs" type="text" [(ngModel)]="oSettlementDetail.LrRemark" />
+              </div>
+            </div>
+            <app-package-quantity [scan]="scan" [row]="oSettlementDetail"></app-package-quantity>
+          </ng-container>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</ion-content>
+
+<app-entry-action-bar [showCancel]="false" cancelRoute="/domain/SettlementList" (save)="SettlementEntrySave(null)"></app-entry-action-bar>
+

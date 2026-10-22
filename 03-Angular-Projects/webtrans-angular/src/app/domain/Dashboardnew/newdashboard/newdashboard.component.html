@@ -1,0 +1,145 @@
+<div class="container-scroller header-background-image-section">
+	<!-- partial:partials/_horizontal-navbar.html -->
+
+	<!-- partial -->
+	<div class="container-fluid page-body-wrapper">
+
+		<div >
+			
+		
+				<div class="card">
+					<div class="card-body">
+						<div class="row">
+							<!-- <div class="col-md-4 mb-4" *ngFor="let card of cards"> -->
+							<div class="col-md-13 mb-1" >
+								<div class="card2 text-white bg-primary mb-3"
+									[ngClass]="{'fullscreen-card': card1 === fullscreenCard}">
+									<div class="card-body1">
+										<p class="card-number1 text-white">{{card1.number}}</p>
+										<h5 class="card-title1 text-white">
+											{{card1.title}}
+										</h5>
+									</div>
+								</div>
+							</div>
+							<div class="col-md-13 mb-1">
+								<div class="card2 text-white bg-black mb-3"
+									[ngClass]="{'fullscreen-card': card2 === fullscreenCard}">
+									<div class="card-body1">
+										<p class="card-number1 text-white">{{card2.number}}</p>
+										<h5 class="card-title1 text-white">
+											{{card2.title}}
+										</h5>
+									</div>
+								</div>
+							</div>
+							<div class="col-md-13 mb-1">
+								<div class="card2 text-white bg-danger mb-3"
+									[ngClass]="{'fullscreen-card': card3 === fullscreenCard}">
+									<div class="card-body1">
+										<p class="card-number1 text-white">{{card3.number}}</p>
+										<h5 class="card-title1 text-white">
+											{{card3.title}}
+										</h5>
+									</div>
+								</div>
+							</div>
+							<div class="col-md-13 mb-1">
+								<div class="card2 text-white bg-success mb-3"
+									[ngClass]="{'fullscreen-card': card4 === fullscreenCard}">
+									<div class="card-body1">
+										<p class="card-number1 text-white">{{card4.number}}</p>
+										<h5 class="card-title1 text-white">
+											{{card4.title}}
+										</h5>
+									</div>
+								</div>
+							</div>
+							<div class="col-md-13 mb-1">
+								<div class="card2 text-white bg-secondary mb-3"
+									[ngClass]="{'fullscreen-card': card5 === fullscreenCard}">
+									<div class="card-body1">
+										<p class="card-number1 text-white">{{card5.number}}</p>
+										<h5 class="card-title1 text-white">
+											{{card5.title}}
+										</h5>
+									</div>
+								</div>
+							</div>
+							<div class="col-md-13 mb-1">
+								<div class="card2 text-white bg-pink mb-3"
+									[ngClass]="{'fullscreen-card': card6 === fullscreenCard}">
+									<div class="card-body1">
+										<p class="card-number1 text-white">{{card6.number}}</p>
+										<h5 class="card-title1 text-white">
+											{{card6.title}}
+										</h5>
+									</div>
+								</div>
+							</div>
+							<div class="col-md-13 mb-1">
+								<div class="card2 text-white bg-warning mb-3"
+									[ngClass]="{'fullscreen-card': card7 === fullscreenCard}">
+									<div class="card-body1">
+										<p class="card-number1 text-white">{{card7.number}}</p>
+										<h5 class="card-title1 text-white">
+											{{card7.title}}
+										</h5>
+									</div>
+								</div>
+							</div>
+							<div class="col-md-13 mb-1">
+								<div class="card2 text-white bg-dark" [ngClass]="{'fullscreen-card': card8 === fullscreenCard}">
+									<div class="card-body1">
+										<p class="card-number1 text-white">{{card8.number}}</p>
+										<h5 class="card-title1 text-white">
+											{{card8.title}}
+										</h5>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<div class="row">
+							<div class="col-md-6 pb-n1-5">
+								<app-pendingpickup (gdmEntryCount)="updatePickupCount($event)"></app-pendingpickup>
+							</div>
+							<div class="col-md-6 pb-n1-5">
+								<app-pendingpickupcomplete
+									(gdmEntryCount)="updateCompleteCount($event)"></app-pendingpickupcomplete>
+							</div>
+							<div class="col-md-6 pb-n1-5">
+								<app-pendingforlr (gdmEntryCount)="updateLRCount($event)"></app-pendingforlr>
+							</div>
+							<div class="col-md-6 pb-n1-5">
+								<app-pendingformanifest (gdmEntryCount)="updateManifestCount($event)"></app-pendingformanifest>
+							</div>
+
+
+							<div class="col-md-6 pb-n1-5">
+								<app-pendingforarrival (gdmEntryCount)="updateArrivalCount($event)"></app-pendingforarrival>
+							</div>
+							<div class="col-md-6 pb-n1-5">
+								<app-pendingforlastmile (gdmEntryCount)="updateLastmileCount($event)"></app-pendingforlastmile>
+							</div>
+							<div class="col-md-6 pb-n1-5">
+								<app-pendingfordelivery (gdmEntryCount)="updateDeliveryCount($event)"></app-pendingfordelivery>
+							</div>
+							<div class="col-md-6 pb-n1-5">
+								<app-pendingforpod (gdmEntryCount)="updatePodCount($event)"></app-pendingforpod>
+							</div>
+
+
+						</div>
+
+
+
+					</div>
+				</div>
+			
+			
+		</div>
+		
+	</div>
+	
+</div>

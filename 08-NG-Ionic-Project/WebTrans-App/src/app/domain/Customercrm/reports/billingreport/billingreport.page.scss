@@ -1,0 +1,146 @@
+
+.headerfl{
+  position: fixed;
+  //top: 56px;
+  z-index: 10;
+  width: calc(100% - 4px);
+}
+.search-bar {
+  display: flex;
+  align-items: center;
+  margin: 2px 2px 2px 2px; /* Top, right, bottom, left */
+  padding: 5px 10px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  
+}
+
+.date-input {
+  flex: 1;
+  border: none;
+  outline: none;
+}
+.search-icon {
+  font-size: 24px; 
+  color: #4caf50;  
+  padding: 5px;
+}
+
+.export-icon {
+  font-size: 24px;  
+  color: #000000;  
+  padding: 5px;
+}
+
+.card-container {
+  display: flex;
+  flex-direction: column;
+  margin-top: 110px;
+  //gap: 15px;
+}
+.status-card {
+ // background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+.status-badge {
+  padding: 5px 15px;
+  border-radius: 12px;
+  font-weight: bold;
+  color: white;
+ }
+.pending {
+  background-color: #f0ad4e;
+}
+.completed {
+  background-color: #5cb85c;
+}
+.info-row {
+  display: flex;
+  align-items: center;
+  margin-top: 5px;
+  gap: 10px;
+}
+.info-row ion-icon {
+  font-size: 20px;  
+}
+.origin-icon {
+  font-size: 20px; 
+  color: #4caf50;  
+  margin-right: 8px;  
+}
+
+.destination-icon {
+  font-size: 20px;  
+  color: #2196f3;  
+  margin-left: 8px; 
+}
+
+ 
+
+.info-row ion-icon[name="cube-outline"] {
+  color: #619992;  
+}
+
+.info-row ion-icon[name="pie-chart-outline"] {
+  color: #905f99; 
+}
+
+.info-row ion-icon[name="document-text-outline"] {
+  color: #911414; 
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;  
+  align-items: flex-end; 
+  font-size: 14px;
+  padding-right: 15px;
+  //color: #555;  
+}
+
+.branch-info {
+  display: flex;
+  align-items: center;
+  margin-top: 5px;  
+}
+
+.branch-info ion-icon {
+  font-size: 15px;  
+  margin-right: 3px;  
+}
+
+
+.boxes-container {
+  display: flex;
+  gap: 5px; /* Adjust the gap between boxes as needed */
+  padding: 5px;
+  margin: 2px 2px 5px 2px; /* Top, right, bottom, left */
+  background-color: rgba(255, 255, 255, 0.791); /* Slightly transparent white background */
+  backdrop-filter: blur(40px); /* Apply blur effect */
+  border-radius: 10px; /* Optional: adds rounded corners */
+}
+
+ .box {
+   width: auto;
+   height: 50px;
+   display: flex;
+   justify-content: center;
+   align-items: center;
+   border-radius: 8px;
+   color: rgb(0, 0, 0);
+   text-align: center;
+   //font-weight: bold;
+   padding: 10px;
+  }
+ 
+ .box-content {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+  }
+  .label {
+    font-size: 12px; /* Adjust the size as needed */
+    font-weight: normal; /* Optional: Adjust font weight if required */
+  }

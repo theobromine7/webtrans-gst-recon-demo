@@ -1,0 +1,15 @@
+/* Header, status tabs, cards, table view, empty state and floating button come
+   from the shared list scaffold (app-list-header, global.scss). */
+
+/* Edit button in the table view. */
+.table-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(var(--ion-color-primary-rgb), .35);
+  border-radius: 9px;
+  color: var(--ion-color-primary);
+  background: transparent;
+}

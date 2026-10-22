@@ -1,0 +1,386 @@
+/* Ensure font-size is consistent in the table header and cells */
+table.primary-table th, table.primary-table td {
+	font-size: 12px !important; /* Adjusted font-size to a more readable size */
+}
+.col-md-11 {
+	flex: 0 0 auto;
+	width: 9.33333333%;
+}
+/* Style to remove the border-bottom from the table header */
+thead.table-dark {
+	border-bottom: none !important;
+}
+
+/* Output box styling */
+.output {
+	margin-top: 20px;
+	padding: 5px 10px;
+	margin-bottom: 7px;
+	background-color: #ffffcc;
+	border: 2px solid grey;
+	font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+	font-size: 13.5px;
+	overflow-x: hidden;
+	overflow-y: auto;
+	min-height: 150px;
+	max-height: 250px;
+	overflow-wrap: normal;
+	color: #170080;
+}
+
+/* Debug box styling */
+.debug {
+	background-color: #d9d9d9;
+	font-family: 'Courier New', Courier, monospace;
+	font-size: 15px;
+	font-weight: bold;
+	text-align: center;
+	color: #170080;
+	padding: 3px;
+	margin-bottom: 5px;
+}
+
+/* Pointer cursor for clickable elements */
+.addPointer {
+	cursor: pointer !important;
+}
+
+/* Style for the history search "checkbox" label */
+.history-checkbox {
+	display: inline-flex;
+	align-items: center;
+	cursor: pointer;
+	font-size: 18px;
+}
+
+.history-checkbox i {
+	margin-right: 8px;
+	transition: transform 0.2s ease-in-out;
+}
+
+/* Style for the hidden row with glossy background */
+.hidden-row {
+	padding: 10px;
+	background-color: #f2f2f2;
+	margin-top: 10px;
+	border: 1px solid #ccc;
+	border-radius: 8px; /* Rounded corners for a softer look */
+}
+
+/* Style for the cross button */
+.cross-button {
+	cursor: pointer;
+	color: red;
+	font-weight: bold;
+}
+
+/* Glossy background effect */
+.glossy-background {
+	position: relative;
+	background: linear-gradient(145deg, #ffffff, #e0e0e0); /* Subtle gradient for a shiny look */
+	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Soft shadow for depth */
+	border-radius: 8px; /* Rounded corners for modern appearance */
+	overflow: hidden;
+}
+
+/* Glossy shine overlay */
+.glossy-background:before {
+	content: '';
+	position: absolute;
+	top: -10%;
+	left: 0;
+	width: 100%;
+	height: 120%;
+	background: rgba(255, 255, 255, 0.3); /* Light translucent layer */
+	transform: rotate(-45deg); /* Angled shine effect */
+	pointer-events: none; /* Prevent overlay from interfering with interactions */
+}
+
+/* Style for table header with glow effect */
+.table-dark {
+	background-color: #343a40;
+	color: white;
+	box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.2); /* Subtle glow/shadow for depth */
+}
+
+/* Optional: Style for table rows */
+.table-bordered {
+	border-collapse: collapse;
+	width: 100%;
+}
+
+.table-bordered th,
+.table-bordered td {
+	border: 1px solid #ddd; /* Border for table cells */
+	padding: 8px;
+}
+
+.table-striped tbody tr:nth-of-type(odd) {
+	background-color: #f9f9f9; /* Slight striping effect for readability */
+}
+
+
+/* Popup overlay - covers the entire screen */
+.popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5); /* Semi-transparent background */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999; /* Ensure it's on top */
+  visibility: hidden; /* Initially hidden */
+  opacity: 0;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.popup-overlay.ng-trigger {
+  visibility: visible; 
+  opacity: 1;
+}
+
+/* Popup content box */
+.popup-content {
+  background-color: white;
+  padding: 20px;
+  border-radius: 8px;
+  width: 90%;
+  max-width: 600px; /* Limit max width */
+  overflow-y: auto;
+  max-height: 80vh; /* Max height of the popup */
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  position: relative;
+}
+
+/* Style for the cross button */
+.cross-button {
+  cursor: pointer;
+  color: red;
+  font-weight: bold;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .popup-content {
+    width: 95%; /* Adjust width on smaller screens */
+    max-height: 70vh; /* Limit height on smaller screens */
+  }
+  .popup-overlay {
+    padding: 10px;
+  }
+}
+
+/* Table styles */
+.table-responsive {
+  width: 100%;
+  margin-top: 15px;
+  overflow-x: auto;
+}
+
+.table-striped tbody tr:nth-of-type(odd) {
+  background-color: #f9f9f9; /* Stripe effect */
+}
+
+.table-dark th, .table-dark td {
+  padding: 10px;
+  text-align: left;
+}
+
+/* Ensure table content is visible and readable on smaller screens */
+.primary-table {
+  font-size: 12px;
+}
+ 
+
+/*popup*/
+.hidden-row1 {
+	overflow-y: scroll; /* Vertical scroll for the container */
+	max-height: 150px;   /* Limit the height */
+	width: 100%;         /* Make sure the container takes the full width */
+}
+
+.table-responsive1 {
+	overflow-x: auto; /* Allow horizontal scrolling only if needed */
+	width: 100%;      /* Ensure it takes the full width */
+}
+
+.table1 {
+	width: 100%;         /* Ensure the table takes the full width */
+	table-layout: auto;  /* Allow the table to adjust to content */
+	border-collapse: collapse; /* For better table borders */
+}
+
+th, td {
+	text-align: left;
+	padding: 8px;         /* Add some padding for readability */
+	word-wrap: break-word; /* Break long words to prevent overflow */
+}
+
+.sticky-header1 {
+	position: sticky;
+	top: 0;               /* Keep the header fixed on scroll */
+	z-index: 10;          /* Ensure header stays on top */
+	background-color: #f5e7223a; /* Set background for header */
+}
+
+.cross-button1 {
+	font-size: 16px;
+	color: red; /* Color for the close button */
+	cursor: pointer;
+}
+
+
+/* Popup background */
+.popup1 {
+	display: flex;
+	position: fixed;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	background-color: rgba(0, 0, 0, 0.6); /* Slightly darker background */
+	justify-content: center;
+	align-items: center;
+	z-index: 1000;
+	padding: 20px;
+	box-sizing: border-box;
+ }
+ 
+ /* Popup content box */
+ .popup-content1 {
+	background-color: white;
+	padding: 20px;
+	border-radius: 8px;
+	width: 80%;
+	max-width: 900px;
+	max-height: 80%;
+	overflow-y: auto;
+	box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+	box-sizing: border-box;
+ }
+ 
+ /* Cross button (close) */
+ .cross-button1 {
+	font-size: 24px;
+	color: #d9534f;
+	cursor: pointer; 
+	top: 10px;
+	right: 10px;
+ }
+ 
+ /* Party history details container */
+ .party-history-details {
+	display: flex;
+	gap: 15px; /* space between the items */
+	flex-wrap: wrap; /* allow wrapping if necessary */
+	justify-content: space-between;
+	width: 100%;
+ }
+ 
+ /* Styling for each history detail */
+ .party-create-date, .party-age, .last-doc-date {
+	font-size: 14px;
+	color: #333;
+ }
+ 
+ /* Table responsiveness */
+ .table-responsive1 {
+	max-height: 300px;
+	overflow-y: auto;
+	margin-top: 15px;
+ }
+ 
+ .table1 {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 14px;
+ }
+ 
+ .table1 th, .table1 td {
+	padding: 8px;
+	text-align: left;
+ }
+ 
+ .table1 th {
+	background-color: #343a40;
+	color: white;
+ }
+ 
+ .table1 td {
+	background-color: #f8f9fa;
+ }
+ 
+ .table1 tr:nth-child(even) td {
+	background-color: #f1f1f1;
+ }
+ 
+ /* Sticky header for tables */
+ .sticky-header1 {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	background-color: #343a40;
+ }
+ 
+ /* Mobile responsiveness */
+ @media screen and (max-width: 768px) {
+	.popup-content1 {
+	  width: 95%;
+	  padding: 10px;
+	}
+ 
+	.cross-button1 {
+	  font-size: 20px;
+	  top: 5px;
+	  right: 5px;
+	}
+ 
+	.table1 {
+	  font-size: 12px;
+	}
+ 
+	.table-responsive1 {
+	  max-height: 250px;
+	}
+ 
+	.table1 th, .table1 td {
+	  padding: 6px;
+	}
+ }
+ 
+ /* Extra small screen responsiveness */
+ @media screen and (max-width: 480px) {
+	.popup-content1 {
+	  width: 100%;
+	  padding: 8px;
+	}
+ 
+	.cross-button1 {
+	  font-size: 18px;
+	  top: 5px;
+	  right: 5px;
+	}
+ 
+	.table1 {
+	  font-size: 11px;
+	}
+ 
+	.table1 th, .table1 td {
+	  padding: 5px;
+	}
+ 
+	.table-responsive1 {
+	  max-height: 200px;
+	}
+ }
+ 
+ .highlight-checkbox {
+	font-weight: bold;
+	margin-left: 20px;
+ }

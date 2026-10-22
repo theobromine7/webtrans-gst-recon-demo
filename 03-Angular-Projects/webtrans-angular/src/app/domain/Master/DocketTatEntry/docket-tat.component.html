@@ -1,0 +1,197 @@
+<div *ngIf="lPageDataLoaded | async">
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">Add New Docket TAT</div>
+					<!-- <nav aria-label="breadcrumb">
+							<ol class="breadcrumb">
+								<li class="breadcrumb-item active">Dashboard</li>
+								<li class="breadcrumb-item active" aria-current="page">Add New Docket TAT</li>
+							</ol>
+						</nav> -->
+				</div>
+				<div class="page-header flex-wrap mb-3">
+					<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+						<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+							<button type="button" class="btn  btn-outline-primary btn-icon-text"
+								(click)="onClickBackToDocketViewList($event)">View List</button>
+
+							<button type="button" id="btnaddnew" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="onClickGoToDocketEntry('-1')">
+								<i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New</button>
+
+							<button type="submit" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="docketTATEntrySave($event)"><i
+									class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+							<!-- <button type="button" class="btn btn-outline-secondary btn-fw">Cancel Docket TAT</button> 
+					        <button type="button" class="btn btn-outline-secondary btn-fw">Print</button> -->
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!--Form Started -->
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body">
+
+						<!--Validation Message Variable Start-->
+						<!-- <p class="msg-panel" data-xtype={{sUxMsgMode}}>
+									<i aria-hidden="true"></i> {{sUxMsg}}
+								</p> -->
+						<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+							<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode_head === 'Error',
+														'warning-message-data': sUxMsgMode_head === 'Warning', 
+													  'info-message-data': sUxMsgMode_head === 'Info'}" data-xtype={{sUxMsgMode_head}}>
+								<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_head === 'Error',
+															'fa-exclamation-circle': sUxMsgMode_head === 'Warning',
+															'fa-info-circle': sUxMsgMode_head === 'Info'}" aria-hidden="true"></i>
+								{{ sUxMsgHead }}
+							</div>
+						</div>
+						<!--Validation Message Variable End-->
+
+						<!--Radio Button Based Code Starts-->
+						<div class="title-with-right-data mt-0">
+							<div class="d-flex flex-wrap justify-content-between">
+
+								<div class="form-check form-check-inline">
+									<input type="radio" class="form-check-input" id="BranchToBranch" name="routeType"
+										[(ngModel)]="selectedType" value="BranchToBranch"
+										[disabled]="isRadioDisabled('BranchToBranch')" (change)="onRadioSelect('BranchToBranch')">
+									<label class="form-check-label" for="BranchToBranch">Branch To Branch</label>
+								</div>
+
+
+								<div class="form-check form-check-inline">
+									<input type="radio" class="form-check-input" id="CityToCity" name="routeType"
+										[(ngModel)]="selectedType" value="CityToCity" (change)="onRadioSelect('CityToCity')"
+										[disabled]="isRadioDisabled('CityToCity')">
+									<label class="form-check-label" for="CityToCity">City To City</label>
+								</div>
+
+								<div class="form-check form-check-inline">
+									<input type="radio" class="form-check-input" id="kmTokm" name="routeType"
+										[(ngModel)]="selectedType" value="kmTokm" (change)="onRadioSelect('kmTokm')"
+										[disabled]="isRadioDisabled('kmTokm')">
+									<label class="form-check-label" for="kmTokm">Km To Km</label>
+								</div>
+
+							</div>
+						</div>
+						<!--Radio Button Based Code End-->
+
+						<div class="tab-content">
+							<div class="tab-pane fade show active" id="openmanifesto">
+
+								<div class="row align-items-end flex-wrap">
+
+									<!-- Branch To Branch Fields -->
+									<div class="form-group col-md-2" [hidden]="selectedType != 'BranchToBranch'">
+										<label for="FromBranch" #FromBranch class="combo-dialog-label form-label">From
+											Branch:<span class="star">*</span></label>
+										<input type="text" id="FromBranch" name="FromBranch" class="form-control inputs"
+											placeholder="Please Enter From Branch" data-xcombo="SelectFromBranchForRoute"
+											[(ngModel)]="oDocketDataEntity.FromBranch.Text">
+									</div>
+
+									<div class="form-group col-md-2" [hidden]="selectedType != 'BranchToBranch'">
+										<label for="ToBranch" #ToBranch class="combo-dialog-label form-label">To
+											Branch:<span class="star">*</span></label>
+										<input type="text" id="ToBranch" name="ToBranch" class="form-control inputs"
+											placeholder="Please Enter To Branch" data-xcombo="SelectToBranchForRoute"
+											[(ngModel)]="oDocketDataEntity.ToBranch.Text">
+									</div>
+
+									<!-- City To City Fields -->
+									<div class="form-group col-md-2" [hidden]="selectedType !== 'CityToCity'">
+										<label for="FromCity" #FromCity class="combo-dialog-label form-label">From
+											City:<span class="star">*</span></label>
+										<input type="text" id="FromCity" placeholder="Enter From City" name="FromCity"
+											class="form-control" data-xcombo="SelectFromCityForDocketTat"
+											[(ngModel)]="oDocketDataEntity.FromCity.Text">
+									</div>
+
+									<div class="form-group col-md-2" [hidden]="selectedType !== 'CityToCity'">
+										<label for="ToCity" #ToCity class="combo-dialog-label form-label">To City:<span
+												class="star">*</span></label>
+										<input type="text" id="ToCity" placeholder="Enter To City" name="ToCity"
+											class="form-control" data-xcombo="SelectToCityForDocketTat"
+											[(ngModel)]="oDocketDataEntity.ToCity.Text">
+									</div>
+
+									<!-- KM To KM Fields -->
+									<div class="form-group col-md-2" [hidden]="selectedType !== 'kmTokm'">
+										<label for="fromKM">From KM:<span class="star">*</span></label>
+										<input type="number" id="fromKM" placeholder="Enter From KM" name="FromKM"
+											class="form-control" [(ngModel)]="oDocketDataEntity.FromKM">
+									</div>
+
+									<div class="form-group col-md-2" [hidden]="selectedType !== 'kmTokm'">
+										<label for="toKM">To KM:<span class="star">*</span></label>
+										<input type="number" id="toKM" placeholder="Enter To KM" name="ToKM" class="form-control"
+											[(ngModel)]="oDocketDataEntity.ToKM">
+									</div>
+
+									<!-- Static Fields -->
+									<div class="form-group col-md-2">
+										<label for="customer" #Customer class="combo-dialog-label form-label">Customer:</label>
+										<input type="text" id="customer" placeholder="Enter Customer Name" name="customer"
+											class="form-control" data-xcombo="SelectFromCustomerForDocketTat"
+											[(ngModel)]="oDocketDataEntity.Customer.Text">
+									</div>
+
+									<div class="form-group col-md-2">
+										<label for="tatdays_Internal">TAT Days Internal:<span class="star">*</span></label>
+										<input type="number" id="tatdays_Internal" placeholder="Enter TAT Days Internal"
+											name="TATDaysInternal" class="form-control" min="0"
+											oninput="validity.valid||(value='');" [(ngModel)]="oDocketDataEntity.TatDaysInternal">
+									</div>
+
+									<div class="form-group col-md-2">
+										<label for="tatdays_customer">TAT Days Customer:<span class="star">*</span></label>
+										<input type="number" id="tatdays_customer" placeholder="Enter TAT Days Customer"
+											name="TATDaysCustomer" class="form-control" min="0"
+											oninput="validity.valid||(value='');" [(ngModel)]="oDocketDataEntity.TatDaysCustomer">
+									</div>
+
+									<div class="form-group col-md-2">
+										<label for="CutOffTime" #CutOffTime>CutOff Time:</label>
+										<input type="time" id="CutOffTime" placeholder="Enter CutOff Time" name="CutOffTime"
+											class="form-control" [(ngModel)]="oDocketDataEntity.CutOffTime">
+									</div>
+
+								</div>
+							</div>
+						</div>
+
+					</div>
+					<!-- Save Button  Code Start-->
+					<!-- <div class="d-flex justify-content-end flex-wrap mt-3 btn-wrapper">
+						<button type="submit" class="btn btn-primary btn-icon-text btn-fw"
+							(click)="docketTATEntrySave($event)"><i
+								class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+					</div> -->
+					<!-- Save Button Code End-->
+
+				</div>
+			</div>
+		</div>
+	</div>
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+			<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+					<div class="d-flex text-muted">
+						<a href="#" class="ps-4">About</a>
+						<a href="#" class="ps-4">Help</a>
+						<a href="#" class="ps-4">Support</a>
+					</div>
+				</span> -->
+		</div>
+	</footer>
+</div>

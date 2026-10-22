@@ -1,0 +1,59 @@
+<div class="card" [ngClass]="{'fullscreen-card': fullscreenTable}">
+	<div class="card-body" [ngClass]="{'fullscreen-card-body': fullscreenTable}">
+	  <h5 class="card-title">
+		 Outstanding Receivable
+		 
+		 <div class="table-actions float-end">
+			<i class="bi bi-envelope email-icon" (click)="handleEmailTable()"></i>
+			<i class="bi bi-whatsapp whatsapp-icon" (click)="handleWhatsAppTable()"></i>
+			<i class="bi bi-download export-icon" (click)="handleExportTable()"></i>
+			<i class="bi bi-arrows-fullscreen" (click)="showFullscreenTable()" *ngIf="!fullscreenTable" ></i>
+			<i class="bi bi-x" (click)="closeFullscreenTable()" *ngIf="fullscreenTable"></i>
+		 </div>
+	  </h5>
+	 
+	  <div class="tab-content">
+		<div class="tab-pane fade show active" id="openmanifesto">
+			 <div class="table-responsive fixTableHead fix-table-full-screen mt-4">
+				  <table class="table primary-table primary-table">
+						<thead class="table-dark">
+							 <tr>
+								  <th></th>
+								  <!-- <th>Stock Id</th> -->
+								  <th>Party</th>
+								  <th>Rec Branch</th>
+								  <th>Bill Count</th>
+				              <th>Bill Amount</th>
+				              <th>On-Account</th>
+				              <th>Balance</th>
+							 </tr>
+						</thead>
+						<tbody>
+						 <tr *ngFor="let oStock of oStockList">																	
+								  <td>
+										<span  (click)="onClickEdit($event, oStock.id)"><i class="mdi mdi-pencil text-primary action-icon-table action-btn-table" title="View / Edit" aria-hidden="true"></i>
+										</span>
+								  </td>
+								  <!-- <td>{{ oStock.id }}</td> -->
+								  <td>{{ oStock.Consignor }}</td>
+								  <td>{{ oStock.Consignee }}</td>
+								  <td>{{ oStock.From }}</td>
+								  <td>{{ oStock.To }}</td>
+								  <td>{{ oStock.Weight }}</td>
+								  <td>{{ oStock.Quantity }}</td>											 
+							 </tr>																	
+						</tbody>
+				  </table>														 
+			 </div>
+			 <label style="background-color: #e6f7ff;  width: 100%; padding: 7px;  font-size: 13px; color: #8c8c8c;">Record count:  &nbsp; &nbsp; {{nNoOfGdmEntriedLoaded}}</label>
+		</div>
+	  
+  </div>
+	</div>
+ </div>
+
+
+
+
+ 
+ 

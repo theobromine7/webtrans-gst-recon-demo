@@ -1,0 +1,247 @@
+<div class="content-wrapper pb-0">
+	<div class="page-header flex-wrap mb-3">
+		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+			<div>
+				<div class="page-title white mb-2">Credit Recovery</div>
+			</div>
+
+			<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+			
+			  <!-- <button type="button" id="Cancel" 
+			  *ngIf="oLogisticSessionData.LoginUserAccessClass?.Text == 'Admin'" class="btn btn-warning btn-icon-text btn-fw">
+				<i class="mdi mdi-file-document-box-remove action-btn-icon-prepend"></i>Cancel 
+				</button>-->
+				<button type="button" id="btnviewlist" class="btn  btn-outline-primary btn-icon-text"
+					(click)="onClickGoToList($event)">View list</button>
+				<button type="button" id="btnaddnew" class="btn btn-primary btn-icon-text btn-fw"
+					(click)="onClickGoToNewEntry('-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i>
+					Add New</button>
+<button type="button" class="btn btn-outline-secondary btn-fw" (click)="gdmPrint('')"
+					[disabled]="oDataEntity.creditRecoveryHead.RowId < 1">Print</button>
+				<button type="button" id="btnsave1" 
+					class="btn btn-primary btn-icon-text btn-fw" (click)="onSubmitForm($event)"  [disabled]="processGdmEnableDisableDataMatrix('btnsave1')"><i
+						class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+			</div>
+		</div>
+	</div>
+	<!-- first row starts here -->
+	<div class="row">
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+				<div class="card-body">
+					<!-- <p class="msg-panel" data-xtype={{sUxMsgMode}} #stickyMenu [class.sticky]="sticky">
+						<i aria-hidden="true"></i> {{sUxMsg}}
+					</p> -->
+					<p class="msg-panel">
+						<i aria-hidden="true"></i>	{{sUxMsg}}
+					</p>
+					<div class="row consignment-form-ui">
+						<div class="col-lg-12  vertical-divider-ui  verticle-divider-form-right">
+							<!-- <div class="title-with-right-data justify-content-start mb-3 mt-0 w-100">
+								<div
+									class="d-flex flex-wrap light-highlight-box-container light-highlight-box-container-consignment">
+									<div class="d-flex read-only-image light-highlight-box">
+										<img src="assets/images/icons/doc.png" width="22px" alt="GDM-No-Icon" />
+										<strong>Invoice No:</strong>
+										<div>
+											<span class="">{{oDataEntity.creditRecoveryHead.RecoveryId}}</span>
+										</div>
+									</div>
+									<div class="d-flex read-only-image light-highlight-box">
+										<img src="assets/images/icons/calendar.png" width="22px" alt="Doc Date Icon">
+
+										<div class="read-only-field-title">
+											<strong>Date:</strong>
+											<span class="">{{oDataEntity.creditRecoveryHead.CreateDate | date: 'dd-MM-yyyy
+												hh:mm a'}}</span>
+										</div>
+									</div>
+									
+
+
+								</div>
+							</div> -->
+
+							
+							<div class="row g-2">
+								<div class="row mb-3">
+									<div class="col-xl-13 col-lg-6 col-md-6">
+										<div class="form-group ">
+											<label id="assignPerson2Contact" #AssignPerson2Contact for='AssignPerson2Contact'
+												class="combo-dialog-label form-label">AssignTo<span
+													class="star">*</span></label>
+											<input data-xcombo='selectAssignToPerson' class="form-control inputs"
+												id='AssignPerson2Contact' name='AssignPerson2Contact' type='text'
+												 [(ngModel)]="oDataEntity.creditRecoveryHead.AssignPerson2Contact.Text">
+										</div>
+									</div>
+								
+									<div class="col-xl-13 col-lg-6 col-md-6">
+										<div class="form-group ">    
+											<div class="label-flex-section">
+												<div>
+													<label id="recoveryDate">Recovery Date</label>
+												</div>
+											</div>
+
+											<input id="RecoveryDate" type="datetime-local"
+											 [(ngModel)]="oDataEntity.creditRecoveryHead.RecoveryDate" name="RecoveryDate"
+												class="form-control form-control-sm" />
+										</div>
+									</div>
+									<div class="col-xl-13 col-lg-6 col-md-6">
+										<div class="form-group ">
+											<div class="label-flex-section">
+												<div>
+													<label id="remark">Remark</label>
+												</div>
+											</div>
+
+											<input id="Remark" type="text"
+											 [(ngModel)]="oDataEntity.creditRecoveryHead.Remarks" name="Remark"
+												class="form-control form-control-sm" />
+										</div>
+									</div>
+
+									<!-- <div class="col-xl-13 col-lg-6 col-md-6">
+										<div class="form-group ">
+											<div class="label-flex-section">
+												<label id="transporterdate">Transporter / Supplier Invoice Date</label>
+											</div>
+											<input id="Transporterdate"
+											 [(ngModel)]="oDataEntity.transInvoiceHead.OldInvoiceDate"
+												type="datetime-local" name="FMdate" class="form-control">
+
+
+
+										</div>
+									</div> -->
+									</div>
+						</div>
+
+					</div>
+
+
+				</div>
+
+				<div class="custom-divider pt-0"></div>
+
+				<div class="title-with-right-data">
+					
+
+                     <div class="page-title">Details</div>
+
+
+					<div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+						<button type="button" id="btnaddinvoice" class="btn btn-outline-primary btn-icon-text btn-fw"
+							
+							#btnselectchallenfordetail id='btnselectchallenfordetail'
+							data-xcombo='selectchallenfordetail' [disabled]="processGdmEnableDisableDataMatrix('btnselectchallenfordetail')">
+							<i class="mdi mdi-plus outlineaction-btn-icon-prepend" ></i> Add Challen</button>
+					</div>
+				</div>
+
+				<div class="table-responsive mt-3">
+
+					<table class="table primary-table">
+						<thead class="table-dark">
+							<tr>
+								<th>Action</th>
+								<th>LR NO</th>
+								<th>Challen NO</th>
+								
+								<th>Party</th>
+								<th>Challen Status</th>
+								<!-- <th>Payment Mode</th> -->
+
+								<th>Amount</th>
+								<!-- <th> Rec Amount</th>
+								<th> Discount</th>
+								<th> Balance</th> -->
+
+								<!-- <th>RTO NO</th>
+								<th>VEHICLE TYPE</th>
+								<th>Total Amount</th> -->
+								
+						</thead>
+						<tbody>
+							<tr *ngFor="let invoice of oDataEntity.creditRecoveryDetail; let i = index">
+								<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(invoice)">
+								
+									<td>
+										<a style="display: inline-block; vertical-align: middle;"
+											(click)="onRemoveCreditrecoveryDetail(i)">
+											<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+												aria-hidden="true"></i>
+										</a>
+									</td>
+									<td>{{ invoice.LrNo.Text }}</td>
+									<td>{{ invoice.Callen2ChallenHeadSale.Text }}</td>
+									
+									<td>{{ invoice.Customer}}</td>
+									<td>{{ invoice.ChallenStatus }}</td>
+									
+									<!-- <td> <select tabindex='1' id='PaymentMode' name='PaymentMode' class="form-select inputs"
+													style="width: 150px;" [(ngModel)]="invoice.PaymentMode.Code"
+													>
+													<option *ngFor="let oOption of oAppDataLists.BILL_RECEIPT_TYPES"
+														[value]="oOption.Code">
+														{{oOption.Text}}
+													</option>
+												</select>
+										</td> -->
+									<td>{{ invoice.ChallenAmount }}</td>
+										<!-- <td><input tabindex='1' class="form-control inputs" id='RecAmount'
+													name='RecAmount' type='number' style="width: 100px;"
+													[(ngModel)]="invoice.RecAmount"
+													(ngModelChange)="calculateBalance(invoice)"/>
+											</td>
+											<td><input tabindex='1' class="form-control inputs" id='RecAmount'
+													name='RecAmount' type='number' style="width: 100px;"
+													[(ngModel)]="invoice.Discount"
+													disabled/>
+											</td>
+									<td>{{ invoice.BalanceAmount }}</td> -->
+
+									<!-- <td>{{ invoice.VehicleNumber }}</td>
+									<td>{{ invoice.VehicleType }}</td>
+									<td>{{ invoice.TotalAmount }}</td> -->
+								</ng-container>
+							</tr>
+						</tbody>
+					</table>
+
+				</div>
+
+				<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+
+					<!-- <button type="button" id="btncancel" class="btn btn-outline-secondary btn-fw"
+						(click)="onClickGoToList($event,'-1')">Cancel</button> -->
+
+						<button type="button" id="btnviewlist" class="btn  btn-outline-primary btn-icon-text"
+					(click)="onClickGoToList($event)">Close Page</button>
+
+					<button type="button" id="btnsave" class="btn btn-primary btn-icon-text btn-fw"
+						 (click)="onSubmitForm($event)" [disabled]="processGdmEnableDisableDataMatrix('btnsave')"><i
+							class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+				</div>
+
+			</div>
+		</div>
+
+	</div>
+</div>
+</div>
+<footer class="footer">
+	<div class="d-sm-flex justify-content-center justify-content-sm-between">
+		<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+				target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+		<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+						<div class="d-flex text-muted">
+							<a href="#" class="ps-4">About</a>
+							<a href="#" class="ps-4">Help</a>
+							<a href="#" class="ps-4">Support</a>
+						</div>
+					</span> -->
+	</div>
+</footer>

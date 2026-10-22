@@ -1,0 +1,1142 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/domain/short-gclist"></ion-back-button>
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Short GC Entry</ion-title>
+    <ion-buttons slot="end">
+      <app-print-menu-button [options]="printOptions"></app-print-menu-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding short-gc-page">
+  <ion-refresher slot="fixed" (ionRefresh)="refreshData($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+<div class="cn-entry-container" *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+  <div class="form-section form-section--entry-header">
+
+    <app-entry-header-card
+      [statusLabel]="entryHeaderStatus" [statusColorKey]="entryHeaderStatusColor"
+      dateLabel="GC Date" [dateValue]="entryHeaderDate"
+      [dateEditable]="canEditCreationDate" [dateMax]="creationDateMax" (dateChange)="onCreationDateChange($event)"
+      numberLabel="GC No" [numberValue]="oDataEntity.lrHead.LrId"
+      manualLabel="Is Manual GC" [showManualToggle]="true" [isManual]="isManualCnSelected"
+      [canToggleManual]="!isEditMode" [numberEditable]="isManualCnSelected && !isEditMode"
+      numberPlaceholder="Auto-generated on save"
+      (manualChange)="onManualCnChange($event)" (numberChange)="onManualCnNumberChange($event)">
+    </app-entry-header-card>
+
+  </div>
+  <div class="form-section">
+
+    <div class="form-group input-with-clear">
+      <app-lookup-field label="To Branch" [required]="true"
+        [value]="oDataEntity.lrHead.ToBranch.Text"
+        [currentCode]="oDataEntity.lrHead.ToBranch.Code"
+        [disabled]="processcnEnableDisableDataMatrix('ToBranch')"
+        [search]="searchToBranch" [clearable]="true"
+        (selected)="selectSuggestion($event, 'ToBranch')"
+        (cleared)="clearField('ToBranch')">
+      </app-lookup-field>
+    </div>
+    <div class="form-group input-with-clear">
+      <label id="lblItemQty" #ItemQty for='ItemQty' class="combo-dialog-label form-label">Quantity<span
+          class="star">*</span></label>
+      <div class="input-wrapper">
+        <input class="form-control inputs" id='ItemQty' name='ItemQty' type='text'
+          [(ngModel)]="oLRDetailEmptyRecord.ItemQty" required inputmode="numeric" placeholder=" ">
+      </div>
+
+    </div>
+    <div class="form-group input-with-clear">
+      <label id="lblItemActualWeight" #ItemActualWeight for='ItemActualWeight' class="combo-dialog-label form-label">Weight<span class="star">*</span></label>
+      <div class="input-wrapper">
+        <input class="form-control inputs" id='ItemActualWeight' name='ItemActualWeight' type='text'
+          [(ngModel)]="oLRDetailEmptyRecord.ItemActualWeight" required inputmode="decimal" placeholder=" ">
+      </div>
+    </div>
+    <div class="form-group input-with-clear">
+      <label id="lblBeNo" #BeNo for='BeNo' class="combo-dialog-label form-label">Bale No<span
+          class="star">*</span></label>
+      <div class="input-wrapper">
+        <input class="form-control inputs" id='BeNo' name='BeNo' type='text' [(ngModel)]="oLRDetailEmptyRecord.BeNo" placeholder=" ">
+      </div>
+    </div>
+
+    <!-- <div class="form-group">
+      <label id="lblPrintType" #PrintType class="combo-dialog-label form-label">
+        Printer Type <span class="star">*</span>
+      </label>
+
+      <div style="display:flex; align-items:center; gap:20px;">
+        <label>
+          <input type="radio" name="PrintType" value="Portable">
+          Portable
+        </label>
+
+        <label>
+          <input type="radio" name="PrintType" value="Non-Portable">
+          Non-Portable
+        </label>
+      </div>
+    </div> -->
+
+    <!-- <div class="form-group input-with-clear">
+      <label id="lblBeNo" #BeNo for='BeNo' class="combo-dialog-label form-label">Select Bluetooth Device<span
+          class="star">*</span></label>
+      <div class="input-wrapper">
+        <input class="form-control inputs" id='BeNo' name='BeNo'>
+      </div>
+    </div> -->
+
+    <!-- Printer code
+    <div class="printer-panel">
+      <div class="printer-actions">
+        <ion-button [color]="tscPrinterService.isConnected ? 'success' : 'medium'" [disabled]="isPrinterBusy"
+          (click)="connectPrinter()" type="button">
+          <ion-icon name="bluetooth-outline" slot="start"></ion-icon>
+          {{ tscPrinterService.isConnected ? 'Reconnect' : 'Connect' }}
+        </ion-button>
+
+        <ion-button fill="outline" color="medium" [disabled]="!tscPrinterService.isConnected || isPrinterBusy"
+          (click)="disconnectPrinter()" type="button">
+          <ion-icon name="unlink-outline" slot="start"></ion-icon>
+          Disconnect
+        </ion-button>
+
+        <ion-button fill="outline" color="tertiary" [disabled]="!tscPrinterService.isConnected || isPrinterBusy"
+          (click)="testPrint()" type="button">
+          Test
+        </ion-button>
+      </div>
+    </div> -->
+
+    <!-- <div class="form-group">
+      <div class="form-group">
+        <label>GC Type<span class="star">*</span></label>
+        <ion-select label="Please select" label-placement="floating" fill="outline" id='LrType' name='LrType'
+          class="form-select form-control-sm inputs " [(ngModel)]="oDataEntity.lrHead.LrType.Code"
+          [disabled]="processcnEnableDisableDataMatrix('LrType')" (ngModelChange)="onApplistDropchange('LR_TYPES')">
+          <ion-select-option *ngFor="let oOption of oAppDataLists.LR_TYPES" [value]="oOption.Code">
+            {{oOption.Text}}</ion-select-option>
+        </ion-select>
+      </div>
+      <label>Payable By<span class="star">*</span></label>
+      <ion-select label="Please select" label-placement="floating" fill="outline" id='PayableBy' name='PayableBy'
+        class="form-select form-control-sm inputs " [(ngModel)]="oDataEntity.lrHead.PayableBy.Code"
+        [disabled]="processcnEnableDisableDataMatrix('PayableBy')"
+        (ngModelChange)="onApplistDropchange('GC_PAYABLE_BY')">
+        <ion-select-option *ngFor="let oOption of oAppDataLists.GC_PAYABLE_BY" [value]="oOption.Code">
+          {{oOption.Text}}</ion-select-option>
+      </ion-select>
+    </div> -->
+    <!-- <div class="form-group input-with-clear">
+      <label id="consignor" #Consignor for='Consignor' class="combo-dialog-label form-label">Consignor<span
+          class="star">*</span></label>
+      <div class="input-wrapper">
+        <input data-xcombo='selectparty_consignor' class="form-control inputs" id='Consignor' name='Consignor'
+          [disabled]="processcnEnableDisableDataMatrix('Consignor')" type='text'
+          [(ngModel)]="oDataEntity.lrHead.Consignor.Text" (input)="onInputChange($event, 'Consignor')">
+        <button *ngIf="oDataEntity.lrHead.Consignor.Text" type="button" class="clear-btn"
+          (click)="clearField('Consignor')">
+          <ion-icon name="close-circle"></ion-icon>
+        </button>
+      </div>
+      <ul *ngIf="filteredConsignors.length" class="suggestion-list">
+        <li *ngFor="let item of filteredConsignors" (click)="selectSuggestion(item, 'Consignor')">
+          {{ item.Text }}
+        </li>
+      </ul>
+    </div>
+    <div class="form-group input-with-clear">
+      <label id="FromLoc" #FromLoc for='FromLoc' class="combo-dialog-label form-label">From Location<span
+          class="star">*</span></label>
+      <div class="input-wrapper">
+        <input data-xcombo='SelectFromLocation' class="form-control inputs" id='FromLoc' name='FromLoc'
+          [disabled]="processcnEnableDisableDataMatrix('FromLoc')" type='text'
+          [(ngModel)]="oDataEntity.lrHead.CollectionArea.Text" (input)="onInputChange($event, 'FromLoc')">
+        <button *ngIf="oDataEntity.lrHead.CollectionArea.Text" type="button" class="clear-btn"
+          (click)="clearField('FromLoc')">
+          <ion-icon name="close-circle"></ion-icon>
+        </button>
+      </div>
+      <ul *ngIf="filteredFromLocation.length" class="suggestion-list">
+        <li *ngFor="let item of filteredFromLocation" (click)="selectSuggestion(item, 'FromLoc')">
+          {{ item.Text }}
+        </li>
+      </ul>
+    </div>
+    <div class="form-group input-with-clear">
+      <label id="consignee" #Consignee for='Consignee' class="combo-dialog-label form-label">Consignee<span
+          class="star">*</span></label>
+      <div class="input-wrapper">
+        <input data-xcombo='selectparty_consignee' class="form-control inputs" id='Consignee' name='Consignee'
+          [disabled]="processcnEnableDisableDataMatrix('Consignee')" type='text'
+          [(ngModel)]="oDataEntity.lrHead.Consignee.Text" (input)="onInputChange($event, 'Consignee')">
+        <button *ngIf="oDataEntity.lrHead.Consignee.Text" type="button" class="clear-btn"
+          (click)="clearField('Consignee')">
+          <ion-icon name="close-circle"></ion-icon>
+        </button>
+      </div>
+      <ul *ngIf="filteredConsignees.length" class="suggestion-list">
+        <li *ngFor="let item of filteredConsignees" (click)="selectSuggestion(item, 'Consignee')">
+          {{ item.Text }}
+        </li>
+      </ul>
+    </div> -->
+    <!-- <div class="form-group input-with-clear">
+      <label id="ToLoc" #ToLoc for='ToLoc' class="combo-dialog-label form-label">To Location<span
+          class="star">*</span></label>
+      <div class="input-wrapper">
+        <input data-xcombo='SelectToLocation' class="form-control inputs" id='ToLoc' name='ToLoc'
+          [disabled]="processcnEnableDisableDataMatrix('ToLoc')" type='text'
+          [(ngModel)]="oDataEntity.lrHead.DeliveryArea.Text" (input)="onInputChange($event, 'ToLoc')">
+        <button *ngIf="oDataEntity.lrHead.DeliveryArea.Text" type="button" class="clear-btn"
+          (click)="clearField('ToLoc')">
+          <ion-icon name="close-circle"></ion-icon>
+        </button>
+      </div>
+      <ul *ngIf="filteredToLocation.length" class="suggestion-list">
+        <li *ngFor="let item of filteredToLocation" (click)="selectSuggestion(item, 'ToLoc')">
+          {{ item.Text }}
+        </li>
+      </ul>
+    </div>
+    <div class="form-group">
+      <label>Billing Type<span class="star">*</span></label>
+      <ion-select label="Please select" label-placement="floating" fill="outline" id='PaymentType' name='PaymentType'
+        class="form-select form-control-sm inputs " [(ngModel)]="oDataEntity.lrHead.PaymentType.Code"
+        [disabled]="processcnEnableDisableDataMatrix('PaymentType')"
+        (ngModelChange)="onApplistDropchange('LR_PAYMENT_TYPES')">
+        <ion-select-option *ngFor="let oOption of oAppDataLists.LR_PAYMENT_TYPES" [value]="oOption.Code">
+          {{oOption.Text}}</ion-select-option>
+      </ion-select>
+    </div>
+    <div class="form-group">
+      <label>Delivery Type<span class="star">*</span></label>
+      <ion-select label="Please select" label-placement="floating" fill="outline" id='DeliveryType' name='DeliveryType'
+        class="form-select form-control-sm inputs " [(ngModel)]="oDataEntity.lrHead.DeliveryType.Code"
+        [disabled]="processcnEnableDisableDataMatrix('DeliveryType')"
+        (ngModelChange)="onApplistDropchange('DELIVERY_TYPE')">
+        <ion-select-option *ngFor="let oOption of oAppDataLists.DELIVERY_TYPE" [value]="oOption.Code">
+          {{oOption.Text}}</ion-select-option>
+      </ion-select>
+    </div> -->
+
+    <!-- <div class="form-group">
+      <label>Payment Mode<span class="star">*</span></label>
+      <ion-select label="Please select" label-placement="floating" fill="outline" id='PaymentMode' name='PaymentMode'
+        class="form-select form-control-sm inputs " [(ngModel)]="oDataEntity.lrHead.ModeOfPayment.Code"
+        [disabled]="processcnEnableDisableDataMatrix('PaymentMode')"
+        (ngModelChange)="onApplistDropchange('BILL_RECEIPT_TYPES')">
+        <ion-select-option *ngFor="let oOption of oAppDataLists.BILL_RECEIPT_TYPES" [value]="oOption.Code">
+          {{oOption.Text}}</ion-select-option>
+      </ion-select>
+    </div>
+    <div class="form-group input-with-clear">
+      <label id="customer" #Customer for='Customer' class="combo-dialog-label form-label">Customer<span
+          class="star">*</span></label>
+      <div class="input-wrapper">
+        <input data-xcombo="select_Billing_party" class="form-control inputs" id='Customer' name='Customer' type='text'
+          [disabled]="processcnEnableDisableDataMatrix('Customer')" [(ngModel)]="oDataEntity.lrHead.Customer.Text"
+          (input)="onInputChange($event, 'Customer')">
+        <button *ngIf="oDataEntity.lrHead.Customer.Text" type="button" class="clear-btn"
+          (click)="clearField('Customer')">
+          <ion-icon name="close-circle"></ion-icon>
+        </button>
+      </div>
+      <ul *ngIf="filteredCustomers.length" class="suggestion-list">
+        <li *ngFor="let item of filteredCustomers" (click)="selectSuggestion(item, 'Customer')">
+          {{ item.Text }}
+        </li>
+      </ul>
+    </div> -->
+    <!-- <div class="form-group">
+      <label>Collection Type<span class="star">*</span></label>
+      <ion-select label="Please select" label-placement="floating" fill="outline" id='CollectionType'
+        name='CollectionType' class="form-select form-control-sm inputs "
+        [(ngModel)]="oDataEntity.lrHead.CollectionType.Code"
+        [disabled]="processcnEnableDisableDataMatrix('CollectionType')"
+        (ngModelChange)="onApplistDropchange('COLLECTION_TYPE')">
+        <ion-select-option *ngFor="let oOption of oAppDataLists.COLLECTION_TYPE" [value]="oOption.Code">
+          {{oOption.Text}}</ion-select-option>
+      </ion-select>
+    </div>
+    <div class="form-group input-with-clear">
+      <label id="VehicleType" #VehicleType for='VehicleType' class="combo-dialog-label form-label">Vehicle Type<span
+          class="star">*</span></label>
+      <div class="input-wrapper">
+        <input data-xcombo='SelectVehicleTypeForLhs' class="form-control inputs" id='VehicleType' name='VehicleType'
+          type='text' [disabled]="processcnEnableDisableDataMatrix('VehicleType')"
+          [(ngModel)]="oDataEntity.lrHead.VehicleType.Text" (input)="onInputChange($event, 'VehicleType')">
+        <button *ngIf="oDataEntity.lrHead.VehicleType.Text" type="button" class="clear-btn"
+          (click)="clearField('VehicleType')">
+          <ion-icon name="close-circle"></ion-icon>
+        </button>
+      </div>
+      <ul *ngIf="filteredVehicleType.length" class="suggestion-list">
+        <li *ngFor="let item of filteredVehicleType" (click)="selectSuggestion(item, 'VehicleType')">
+          {{ item.Text }}
+        </li>
+      </ul>
+    </div>
+    <div class="form-group">
+      <label>CC Type<span class="star">*</span></label>
+      <ion-select label="Please select" label-placement="floating" fill="outline" id='CCType' name='CCType'
+        class="form-select form-control-sm inputs " [(ngModel)]="oDataEntity.lrHead.CCType.Code"
+        [disabled]="processcnEnableDisableDataMatrix('CCType')" (ngModelChange)="onApplistDropchange('CCType')">
+        <ion-select-option *ngFor="let oOption of oAppDataLists.GC_PAYABLE_BY" [value]="oOption.Code">
+          {{oOption.Text}}</ion-select-option>
+      </ion-select>
+    </div>
+    <div class="form-group">
+      <label>Transport Mode<span class="star">*</span></label>
+      <ion-select label="Please select" label-placement="floating" fill="outline" id='TransportMode'
+        name='TransportMode' class="form-select form-control-sm inputs "
+        [(ngModel)]="oDataEntity.lrHead.TransportMode.Code"
+        [disabled]="processcnEnableDisableDataMatrix('TransportMode')"
+        (ngModelChange)="onApplistDropchange('TRANSPORT_MODE')">
+        <ion-select-option *ngFor="let oOption of oAppDataLists.TRANSPORT_MODE" [value]="oOption.Code">
+          {{oOption.Text}}</ion-select-option>
+      </ion-select>
+    </div> -->
+    <!-- <div class="form-group input-with-clear">
+      <label id="custlocation" #CustLocation for='CustLocation' class="combo-dialog-label form-label">Location<span
+          class="star">*</span></label>
+      <div class="input-wrapper">
+        <input data-xcombo='SelectCustomerLocation' class="form-control inputs" id='CustLocation' name='CustLocation'
+          [disabled]="processcnEnableDisableDataMatrix('CustLocation')" type='text'
+          [(ngModel)]="oDataEntity.lrHead.Location.Text" (input)="onInputChange($event, 'Location')">
+        <button *ngIf="oDataEntity.lrHead.Location.Text" type="button" class="clear-btn"
+          (click)="clearField('Location')">
+          <ion-icon name="close-circle"></ion-icon>
+        </button>
+      </div>
+      <ul *ngIf="filteredLocations.length" class="suggestion-list">
+        <li *ngFor="let item of filteredLocations" (click)="selectSuggestion(item, 'Location')">
+          {{ item.Text }}
+        </li>
+      </ul>
+    </div>
+    <div class="form-group input-with-clear">
+      <label id="Businessunit" #BusinessUnit for='BusinessUnit' class="combo-dialog-label form-label">Customer Business
+        Units<span class="star">*</span></label>
+      <div class="input-wrapper">
+        <input data-xcombo='SelectCustomerBusinessUnit' class="form-control inputs" id='BusinessUnit'
+          name='BusinessUnit' type='text' [(ngModel)]="oDataEntity.lrHead.BusinessUnit.Text"
+          [disabled]="processcnEnableDisableDataMatrix('BusinessUnit')" (input)="onInputChange($event, 'BusinessUnit')">
+        <button *ngIf="oDataEntity.lrHead.BusinessUnit.Text" type="button" class="clear-btn"
+          (click)="clearField('BusinessUnit')">
+          <ion-icon name="close-circle"></ion-icon>
+        </button>
+      </div>
+      <ul *ngIf="filteredBusinessUnits.length" class="suggestion-list">
+        <li *ngFor="let item of filteredBusinessUnits" (click)="selectSuggestion(item, 'BusinessUnit')">
+          {{ item.Text }}
+        </li>
+      </ul>
+    </div>
+    <div class="form-group">
+      <label>Movement Type</label>
+      <ion-select label="Please select" label-placement="floating" fill="outline" id='MovementType' name='MovementType'
+        class="form-select form-control-sm inputs " [(ngModel)]="oDataEntity.lrHead.MovementType.Code"
+        [disabled]="processcnEnableDisableDataMatrix('MovementType')"
+        (ngModelChange)="onApplistDropchange('MOVEMENT_TYPE')">
+        <ion-select-option *ngFor="let oOption of oAppDataLists.MOVEMENT_TYPE" [value]="oOption.Code">
+          {{oOption.Text}}</ion-select-option>
+
+      </ion-select>
+    </div>
+    <div class="form-group">
+      <label id="servicetype">Service Type</label>
+      <ion-select label="Please select" label-placement="floating" fill="outline" id='LrType' name='LrType'
+        class="form-select form-control-sm inputs " [(ngModel)]="oDataEntity.lrHead.LrType.Code"
+        [disabled]="processcnEnableDisableDataMatrix('LrType')" (ngModelChange)="onApplistDropchange('LR_TYPES')">
+        <ion-select-option *ngFor="let oOption of oAppDataLists.LR_TYPES" [value]="oOption.Code">
+          {{oOption.Text}}</ion-select-option>
+
+      </ion-select>
+    </div>
+    <div class="form-group">
+      <div class="label-flex-section d-flex justify-content-between align-items-center">
+        <div>
+          <label id="tarriftype" class="form-label">
+            Tariff Type<span class="star">*</span>
+          </label>
+        </div>
+
+        <div class="flex-btn-setion form-check form-check-inline m-0 mb-1 gap-1">
+          <input class="form-check-input" id="IsExpress" type="checkbox"
+            [disabled]="processcnEnableDisableDataMatrix('IsExpress')" [(ngModel)]="oDataEntity?.lrHead.IsExpress" />
+          <label class="m-0" for="IsExpress">Is Express</label>
+        </div>
+      </div>
+
+      <ion-select label="Please select" label-placement="floating" fill="outline" id='TarrifType' name='TarrifType'
+        class="form-select form-control-sm inputs " [(ngModel)]="oDataEntity.lrHead.TarrifType.Code"
+        [disabled]="processcnEnableDisableDataMatrix('TarrifType')"
+        (ngModelChange)="onApplistDropchange('TARRIF_TYPE')">
+        <ion-select-option *ngFor="let oOption of oAppDataLists.TARRIF_TYPE" [value]="oOption.Code">
+          {{oOption.Text}}</ion-select-option>
+
+      </ion-select>
+    </div>
+    <div class="form-group">
+      <label id="transportmode">Transport Mode</label>
+      <ion-select label="Please select" label-placement="floating" fill="outline" id='TransportMode'
+        name='TransportMode' class="form-select form-control-sm inputs "
+        [disabled]="processcnEnableDisableDataMatrix('TransportMode')"
+        [(ngModel)]="oDataEntity.lrHead.TransportMode.Code" (ngModelChange)="onApplistDropchange('TRANSPORT_MODE')">
+        <ion-select-option *ngFor="let oOption of oAppDataLists.TRANSPORT_MODE" [value]="oOption.Code">
+          {{oOption.Text}}</ion-select-option>
+
+      </ion-select>
+    </div>
+    <div class="form-group">
+      <div class="label-flex-section d-flex justify-content-between align-items-center">
+        <div>
+          <label id="vehicletype" for="VehicleType" class="form-label">
+            Vehicle Type <span class="star">*</span>
+          </label>
+        </div>
+      </div>
+
+      <ion-select id="VehicleType" label="Please select" label-placement="floating" fill="outline"
+        class="form-select form-control-sm inputs " [(ngModel)]="oDataEntity.lrHead.VehicleType.Code"
+        [disabled]="processcnEnableDisableDataMatrix('VehicleType')"
+        (ngModelChange)="onApplistDropchange('VEHICLE_TYPES')">
+        <ion-select-option *ngFor="let oOption of oAppDataLists.VEHICLE_TYPES" [value]="oOption.Code">
+          {{ oOption.Text }}
+        </ion-select-option>
+      </ion-select>
+    </div> -->
+    <!-- <div class="form-group input-with-clear">
+      <div class="label-row">
+        <label id="vehiclno" #VehicleNo for='VehicleNo' class="combo-dialog-label form-label">Vehicle No</label>
+
+        <i class="fa fa-plus add-icon" style="cursor: pointer;" title="Add New" (click)="openVehicleDialog()"></i>
+
+      </div>
+      <div class="input-wrapper">
+        <input data-xcombo='SelectVehicleRtoNumberForLhs' class="form-control inputs" id='VehicleNo' name='VehicleNo'
+          [disabled]="processcnEnableDisableDataMatrix('VehicleNo')" type='text'
+          [(ngModel)]="oDataEntity.lrHead.VehicleNo.Text" (input)="onInputChange($event, 'VehicleNo')">
+        <button *ngIf="oDataEntity.lrHead.VehicleNo.Text" type="button" class="clear-btn"
+          (click)="clearField('VehicleNo')">
+          <ion-icon name="close-circle"></ion-icon>
+        </button>
+      </div>
+      <ul *ngIf="filteredVehicle.length" class="suggestion-list">
+        <li *ngFor="let item of filteredVehicle" (click)="selectSuggestion(item, 'VehicleNo')">
+          {{ item.Text }}
+        </li>
+      </ul>
+    </div>
+    <div class="form-group">
+      <label>Expected Collection Date</label>
+      <div class="form-control inputs ion-datetime-wrapper">
+        <ion-datetime-button datetime="expectedDateTime"></ion-datetime-button>
+      </div>
+
+      <ion-modal [keepContentsMounted]="true">
+        <ng-template>
+          <ion-datetime id="expectedDateTime" presentation="date-time"
+            [(ngModel)]="oDataEntity.lrHead.ExpectedCollectionDate"
+            [disabled]="processcnEnableDisableDataMatrix('ExpectedCollectionDate')"
+            (ngModelChange)="ondatechangeValidation('ExpectedCollectionDate')" [formatOptions]="{
+              date: {
+                month: '2-digit',
+                day: '2-digit',
+                year: 'numeric'
+              },
+              time: {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+              }
+            }">
+          </ion-datetime>
+        </ng-template>
+      </ion-modal>
+    </div>
+    <div class="form-group">
+      <label id="expedeliverydate">Expected Delivery Date</label>
+      <div class="form-control inputs ion-datetime-wrapper">
+        <ion-datetime-button datetime="ReportingDate"></ion-datetime-button>
+      </div>
+
+      <ion-modal [keepContentsMounted]="true">
+        <ng-template>
+          <ion-datetime presentation="date-time" [(ngModel)]="oDataEntity.lrHead.ReportingDate" disabled
+            name="ReportingDate" id="ReportingDate" [formatOptions]="{
+              date: {
+                month: '2-digit',
+                day: '2-digit',
+                year: 'numeric'
+              },
+              time: {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+              }
+            }">
+          </ion-datetime>
+        </ng-template>
+      </ion-modal>
+    </div> -->
+    <!-- <div class="form-actions">
+        <ion-button color="primary">
+          Submit
+        </ion-button>
+      </div> -->
+    <div id="overlay" *ngIf="isModalVisible" class="modal-overlay" (click)="closeModal()"></div>
+    <div id="cancelModal" class="form-container modal-popup" *ngIf="isCancelModalVisible">
+      <div class="input-container">
+        <form #activityFormRef="ngForm">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h4 class="modal-title">Cancel Consignment</h4>
+                <button type="button" id="closebtn" class="btn-close" data-bs-dismiss="modal">
+                  <span class="material-symbols-outlined"></span>
+                </button>
+              </div>
+              <div class="modal-body pt-0">
+
+                <!-- <div id="dvMessage" class="general-error-message-section mt-1 mb-3" runat="server">
+                  <div class=" col-12 warning-message-data" style="overflow-x: auto; overflow-y: auto; ">
+                    <i class="fa fa-exclamation-circle" aria-hidden="true"></i>{{sUxMsg_Cancle}}
+                  </div>
+                </div> -->
+                <div class="row mb-3">
+                  <div class="form-group mb-0">
+                    <div class="label-flex-section">
+                      <label #CancelationRemarks for='Remarks'>Cancelation Remarks</label>
+                    </div>
+                    <textarea class="form-control custom-remark-area" rows="3" style="width: 100%;"
+                      id='CancelationRemarks' name='CancelationRemarks'
+                      [(ngModel)]="oDataEntity.lrHead.Cancel_Remark"></textarea>
+                  </div>
+                </div>
+              </div>
+              <!-- <div class="modal-footer mb-0 mt-3 pt-4 pb-0">
+                <button type="button" id="closebtnmodal" class="btn btn-outline-secondary"
+                  data-bs-dismiss="modal">Close</button>
+                <button type="button" id="btncancelindent" class="btn btn-danger"
+                  (click)="CancelIndent('CANCELINDENT')">
+                  Cancel Indent
+                </button>
+              </div> -->
+              <ion-row style="margin-top: 5px;">
+                <!-- Close button on the left -->
+                <ion-col size="4">
+                  <ion-button type="button" id="btnclose" color="medium" data-bs-dismiss="modal"
+                    (click)="closeCancelModal()" fill="outline">
+                    Close
+                  </ion-button>
+                </ion-col>
+
+                <!-- Cancel Indent button on the right with red color and more width -->
+                <ion-col size="8">
+                  <ion-button type="button" id="btncancel" color="danger" expand="block" (click)="CancelCN('CANCELCN')">
+                    Cancel CN
+                  </ion-button>
+                </ion-col>
+              </ion-row>
+
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div id="Ativitycontainer" class="form-container modal-popup" *ngIf="isModalVisible">
+      <div class="input-container">
+        <form #activityFormRef="ngForm">
+          <!-- Lead Entry Fields -->
+          <div class="form-group">
+            <div class="label-flex-section">
+              <div>
+                <label id="ewaybillno">Eway Bill No</label>
+              </div>
+              <div class="flex-btn-setion">
+                <i class="fa fa-plus" style="cursor: pointer" title="Add New" (click)="getEwayBillData('detail')"></i>
+              </div>
+            </div>
+            <input type="text" id="EwayBillNo" name="EwayBillNo" class="form-control form-control-sm"
+              [disabled]="processcnEnableDisableDataMatrix('EwayBillNo')"
+              [(ngModel)]="oLRDetailEmptyRecord.EwayBillNo" />
+          </div>
+          <div class="form-group input-with-clear">
+            <label id="ItemType" #ItemType for='ItemType' class="combo-dialog-label form-label">Items Type<span
+                class="star">*</span></label>
+            <div class="input-wrapper">
+              <input data-xcombo='selectItem' class="form-control inputs" id='ItemType' name='ItemType' type='text'
+                [disabled]="processcnEnableDisableDataMatrix('ItemType')"
+                [(ngModel)]="oLRDetailEmptyRecord.ItemType.Text" (input)="onInputChange($event, 'ItemType')">
+              <button *ngIf="oLRDetailEmptyRecord.ItemType.Text" type="button" class="clear-btn"
+                (click)="clearField('ItemType')">
+                <ion-icon name="close-circle"></ion-icon>
+              </button>
+            </div>
+            <ul *ngIf="filteredItemType.length" class="suggestion-list">
+              <li *ngFor="let item of filteredItemType" (click)="selectSuggestion(item, 'ItemType')">
+                {{ item.Text }}
+              </li>
+            </ul>
+          </div>
+          <div class="form-group">
+            <div class="label-flex-section">
+              <div>
+                <label id="itemdescription">Item Description</label>
+              </div>
+            </div>
+            <input type="text" id="ItemDescription" name="ItemDescription" class="form-control form-control-sm"
+              [disabled]="processcnEnableDisableDataMatrix('ItemDescription')"
+              [(ngModel)]="oLRDetailEmptyRecord.ItemDescription" />
+          </div>
+          <div class="form-group">
+            <div class="label-flex-section d-flex justify-content-between align-items-center">
+              <div>
+                <label id="packingtype" class="form-label">
+                  Packing Type<span class="star">*</span>
+                </label>
+              </div>
+              <div class="flex-btn-setion form-check form-check-inline m-0 mb-1 gap-1">
+              </div>
+            </div>
+
+            <ion-select label="Please select" label-placement="floating" fill="outline" id='PackingType'
+              name='PackingType' class="form-select   inputs " [(ngModel)]="oLRDetailEmptyRecord.PackingType.Code"
+              [disabled]="processcnEnableDisableDataMatrix('PackingType')"
+              (ngModelChange)="onApplistDropchange('PACKAGING_TYPES')">
+              <ion-select-option *ngFor="let oOption of oAppDataLists.PACKAGING_TYPES" [value]="oOption.Code">
+                {{oOption.Text}}</ion-select-option>
+
+            </ion-select>
+          </div>
+          <div class="form-row qty-weight-row">
+            <div class="form-group col-6 pr-1">
+              <label for="ItemQty" class="mb-1">Item Qty</label>
+              <input type="number" id="ItemQty" name="ItemQty" class="form-control form-control-sm"
+                [disabled]="processcnEnableDisableDataMatrix('ItemQty')" [(ngModel)]="oLRDetailEmptyRecord.ItemQty" />
+            </div>
+
+            <div class="form-group col-6 pl-1">
+              <label for="ItemActualWeight" class="mb-1">Weight</label>
+              <input type="number" id="ItemActualWeight" name="ItemActualWeight" class="form-control form-control-sm"
+                [disabled]="processcnEnableDisableDataMatrix('ItemActualWeight')"
+                [(ngModel)]="oLRDetailEmptyRecord.ItemActualWeight" (ngModelChange)="onWeightChanged($event)" />
+            </div>
+          </div>
+          <div class="form-row qty-weight-row">
+            <div class="form-group col-6 pr-1">
+              <label for="ItemChargedWeight" class="mb-1">Charged Weight</label>
+              <input type="number" id="ItemChargedWeight" name="ItemChargedWeight" class="form-control form-control-sm"
+                [disabled]="processcnEnableDisableDataMatrix('ItemChargedWeight')"
+                [(ngModel)]="oLRDetailEmptyRecord.ItemChargedWeight" />
+            </div>
+            <div class="form-group col-6 pl-1">
+              <label for="UnitsType" class="mb-1">
+                Units<span class="star">*</span>
+              </label>
+
+              <ion-select id="UnitsType" name="UnitsType" fill="outline" interface="popover"
+                [(ngModel)]="oLRDetailEmptyRecord.GeneralUnits.Code"
+                [disabled]="processcnEnableDisableDataMatrix('UnitsType')"
+                (ngModelChange)="onApplistDropchange('GEN_UNITS')">
+
+                <ion-select-option *ngFor="let oOption of oAppDataLists.GEN_UNITS" [value]="oOption.Code">
+                  {{oOption.Text}}
+                </ion-select-option>
+
+              </ion-select>
+            </div>
+
+          </div>
+          <div class="form-row qty-weight-row">
+            <div class="form-group">
+              <label for="InvoiceNo" class="mb-1">Invoice No</label>
+              <input type="text" id="InvoiceNo" name="InvoiceNo" class="form-control form-control-sm"
+                [disabled]="processcnEnableDisableDataMatrix('InvoiceNo')"
+                [(ngModel)]="oLRDetailEmptyRecord.InvoiceNo" />
+            </div>
+
+            <div class="form-group">
+              <label for="InvoiceAmount" class="mb-1">Invoice Value</label>
+              <input type="number" id="InvoiceAmount" name="InvoiceAmount" class="form-control form-control-sm"
+                [disabled]="processcnEnableDisableDataMatrix('InvoiceAmount')"
+                [(ngModel)]="oLRDetailEmptyRecord.InvoiceAmount" />
+            </div>
+          </div>
+          <!-- <div class="form-group input-with-clear">
+            <label id="part" #Part for='Part' class="combo-dialog-label form-label">Part
+              No</label>
+            <div class="input-wrapper">
+              <input type="text" class="form-control form-control-sm" id="Part" name="Part"
+                [disabled]="processcnEnableDisableDataMatrix('PartNo')" [(ngModel)]="oLRDetailEmptyRecord.Part.Text"
+                (input)="onInputChange($event, 'ItemDescription')">
+              <button *ngIf="oLRDetailEmptyRecord.Part.Text" type="button" class="clear-btn"
+                (click)="clearField('ItemDescription')">
+                <ion-icon name="close-circle"></ion-icon>
+              </button>
+            </div>
+            <ul *ngIf="filteredItemDescriptions.length" class="suggestion-list">
+              <li *ngFor="let item of filteredItemDescriptions" (click)="selectSuggestion(item, 'ItemDescription')">
+                {{ item.Text }}
+              </li>
+            </ul>
+          </div> -->
+          <!-- <div class="form-group">
+            <label id="partdsc">Part Description<span class="star">*</span></label>
+            <input type="text" id="ItemDescription" name="ItemDescription" class="form-control form-control-sm"
+              [disabled]="processcnEnableDisableDataMatrix('ItemDescription')"
+              [(ngModel)]="oLRDetailEmptyRecord.ItemDescription" />
+          </div> -->
+          <!-- <div class="form-group">
+            <label id="partqty">Part Qty</label>
+            <input type="number" id="Pieces" name="Pieces" class="form-control form-control-sm"
+              [disabled]="processcnEnableDisableDataMatrix('Pieces')" [(ngModel)]="oLRDetailEmptyRecord.Pieces" />
+          </div>
+          <div class="form-group">
+            <label id="invoicedate">Invoice Date</label>
+            <div class="form-control inputs ion-datetime-wrapper">
+              <ion-datetime-button datetime="InvoiceDate"></ion-datetime-button>
+            </div>
+
+            <ion-modal [keepContentsMounted]="true">
+              <ng-template>
+                <ion-datetime presentation="date" [(ngModel)]="oLRDetailEmptyRecord.InvoiceDate"
+                  [disabled]="processcnEnableDisableDataMatrix('InvoiceDate')" id="InvoiceDate" name="invoicedate"
+                  [formatOptions]="{
+                    date: {
+                      month: '2-digit',
+                      day: '2-digit',
+                      year: 'numeric'
+                    },
+                    time: {
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    }
+                  }">
+                </ion-datetime>
+              </ng-template>
+            </ion-modal>
+          </div> -->
+          <!-- <div class="form-group">
+            <label id="pono">PO No</label>
+            <input type="text" id="PoNo" name="PoNo" class="form-control form-control-sm"
+              [disabled]="processcnEnableDisableDataMatrix('PoNo')" [(ngModel)]="oLRDetailEmptyRecord.PoNo" />
+          </div>
+          <div class="form-group">
+            <label id="length">Length</label>
+            <input type="number" id="ItemLength" name="ItemLength" class="form-control form-control-sm"
+              [disabled]="processcnEnableDisableDataMatrix('ItemLength')"
+              [(ngModel)]="oLRDetailEmptyRecord.ItemLength" />
+          </div>
+          <div class="form-group">
+            <label id="height">Height</label>
+            <input type="number" id="ItemHeight" name="ItemHeight" class="form-control form-control-sm"
+              [disabled]="processcnEnableDisableDataMatrix('ItemHeight')"
+              [(ngModel)]="oLRDetailEmptyRecord.ItemHeight" />
+          </div>
+          <div class="form-group">
+            <label id="width">Width</label>
+            <input type="number" id="ItemWidth" name="ItemWidth" class="form-control form-control-sm"
+              [disabled]="processcnEnableDisableDataMatrix('ItemWidth')" [(ngModel)]="oLRDetailEmptyRecord.ItemWidth" />
+          </div> -->
+          <!-- <div class="form-group">
+            <label id="ewaybilldate">Eway Bill Date</label>
+            <div class="form-control inputs ion-datetime-wrapper">
+              <ion-datetime-button datetime="EwayBillDate"></ion-datetime-button>
+            </div>
+
+            <ion-modal [keepContentsMounted]="true">
+              <ng-template>
+                <ion-datetime presentation="date" [(ngModel)]="oLRDetailEmptyRecord.EwayBillDate"
+                  [disabled]="processcnEnableDisableDataMatrix('EwayBillDate')" id="EwayBillDate" name="EwayBillDate"
+                  [formatOptions]="{
+                    date: {
+                      month: '2-digit',
+                      day: '2-digit',
+                      year: 'numeric'
+                    },
+                    time: {
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    }
+                  }">
+                </ion-datetime>
+              </ng-template>
+            </ion-modal>
+          </div> -->
+          <!-- <div class="form-group">
+            <label>Eway Exp Date</label>
+            <div class="form-control inputs ion-datetime-wrapper">
+              <ion-datetime-button datetime="EwayBillValidupto"></ion-datetime-button>
+            </div>
+
+            <ion-modal [keepContentsMounted]="true">
+              <ng-template>
+                <ion-datetime presentation="date" [(ngModel)]="oLRDetailEmptyRecord.EwayBillValidupto"
+                  [disabled]="processcnEnableDisableDataMatrix('EwayBillValidupto')" id="EwayBillValidupto"
+                  name="EwayBillValidupto" [formatOptions]="{
+                    date: {
+                      month: '2-digit',
+                      day: '2-digit',
+                      year: 'numeric'
+                    },
+                    time: {
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    }
+                  }">
+                </ion-datetime>
+              </ng-template>
+            </ion-modal>
+          </div>
+          <div class="form-group">
+            <label id="actualcbm">Actual CBM</label>
+            <input type="number" class="form-control form-control-sm" id="ActualCBM" name="ActualCBM"
+              [disabled]="processcnEnableDisableDataMatrix('ActualCBM')" [(ngModel)]="oLRDetailEmptyRecord.ActualCBM" />
+          </div> -->
+          <ion-row style="margin-top: 5px;">
+            <!-- First Button and Label -->
+            <ion-col size="8">
+              <ion-button class="btn btn-primary btn-icon-text btn-fw"
+                [disabled]="processcnEnableDisableDataMatrix('add')" id="add" (click)="onClickAddItems()">
+                Add Details
+              </ion-button>
+            </ion-col>
+            <ion-col size="4">
+              <ion-button type="button" id="btncancel" class="btn btn-outline-secondary btn-fw" data-bs-dismiss="modal"
+                (click)="ClearList()">
+                Cancel
+              </ion-button>
+            </ion-col>
+          </ion-row>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal-overlay" *ngIf="isChargesModalVisible" (click)="closeChargesModal()"></div>
+    <div id="Chargescontainer" class="form-container modal-popup" *ngIf="isChargesModalVisible">
+      <div class="sheet-head">
+        <div>
+          <h3>Charge details</h3>
+          <p>Freight and any other charges for this Short GC</p>
+        </div>
+        <button type="button" class="sheet-head__close" aria-label="Close" (click)="closeChargesModal()">
+          <ion-icon name="close-circle"></ion-icon>
+        </button>
+      </div>
+
+      <div class="input-container">
+        <div class="charge-list">
+          <div class="charge-row" *ngFor="let charge of oDataEntity.lrCharges; let i = index"
+            [class.has-amount]="charge.Amount > 0">
+            <span class="charge-row__name">{{ charge?.ChargeHead?.Text }}</span>
+            <ion-input class="app-input charge-row__amount" placeholder="Amount"
+              [attr.aria-label]="(charge?.ChargeHead?.Text || 'Charge') + ' amount'"
+              type="number" inputmode="decimal" [(ngModel)]="charge.Amount"
+              (ngModelChange)="onChangeCharges(charge)" (ionInput)="calculateTotalAmount()">
+            </ion-input>
+          </div>
+        </div>
+      </div>
+
+      <div class="charge-total charge-total--sheet">
+        <span>Grand total</span>
+        <strong>{{ oDataEntity.lrHead.GrandTotal || 0 }}</strong>
+      </div>
+
+      <div class="sheet-actions">
+        <ion-button class="sheet-actions__primary" expand="block" (click)="closeChargesModal()">
+          <ion-icon name="checkmark-circle-outline" slot="start"></ion-icon>Done
+        </ion-button>
+      </div>
+    </div>
+    <!-- <div class="table-container">
+
+      <div class="fixed-header">
+        <span>Add Item Details</span>
+        <ion-button fill="clear" style="color: white; padding: 0;" (click)="openModal()">
+          <ion-icon name="add-circle-outline" style="font-size: 20px;"></ion-icon>
+        </ion-button>
+      </div>
+
+      <div class="scrollable-table">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Action</th>
+              <th>Item Type</th>
+              <th>Item Description</th>
+              <th>Packing Type</th>
+              <th>Item Qty</th>
+              <th>Weight</th>
+              <th>Charged Weight</th>
+              <th>Gen Units</th>
+              <th>Invoice No</th>
+              <th>Invoice value</th>
+             
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let  oLRDetailsList of oDataEntity.lrDetails; let i = index "
+              style="background-color: #f0f0f0ae;">
+              <ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oLRDetailsList)">
+                <td>
+                  <a (click)="openEditRecord(oLRDetailsList.RowId || i)" class="action-icon-table action-btn-table"
+                    data-bs-toggle="modal" data-bs-target="#AddNewItem"
+                    style="display: inline-block; margin-right: 10px; vertical-align: middle;">
+                    <i class="mdi mdi-pencil text-primary" title="View / Edit" aria-hidden="true"></i>
+                  </a>
+                  <a id="delete" style="display: inline-block; vertical-align: middle;"
+                    [ngClass]="{'disabled-link': processcnEnableDisableDataMatrix('delete')}"
+                    (click)="!processcnEnableDisableDataMatrix('delete') && deletedetailrecord(i)">
+                    <i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+                      aria-hidden="true"></i>
+                  </a>
+                </td>
+                <td>{{oLRDetailsList.ItemType.Text}}</td>
+                <td>{{oLRDetailsList.ItemDescription}}</td>
+                <td>{{oLRDetailsList.PackingType.Text}}</td>
+                <td>{{oLRDetailsList.ItemQty}}</td>
+                <td>{{oLRDetailsList.ItemActualWeight}}</td>
+                <td>{{oLRDetailsList.ItemChargedWeight}}</td>
+                <td>{{oLRDetailsList.GeneralUnits.Text}}</td>
+                <td>{{oLRDetailsList.InvoiceNo}}</td>
+                <td>{{oLRDetailsList.InvoiceAmount}}</td>
+              
+              </ng-container>
+            </tr>
+
+          </tbody>
+        </table>
+
+    
+      </div>
+    </div> -->
+    <!-- </form> -->
+  </div>
+
+  <!-- LR charges: its own card after the fields card, as on CN Entry (it used to
+       sit inside the fields card and read as a card within a card). -->
+  <section class="short-gc-charge-card" [class.short-gc-charge-card--empty]="!chargeCount">
+    <div class="short-gc-charge-card__head">
+      <div>
+        <h2>LR charges</h2>
+        <p>{{ chargeCount }} charge(s) entered</p>
+      </div>
+      <ion-button size="small" (click)="openChargesModal()">
+        <ion-icon slot="start" name="cash-outline"></ion-icon>Charges
+      </ion-button>
+    </div>
+    <div class="short-gc-charge-card__total" *ngIf="oDataEntity.lrHead?.GrandTotal">
+      <span>Grand total</span>
+      <strong>{{ oDataEntity.lrHead.GrandTotal }}</strong>
+    </div>
+    <div class="short-gc-charge-card__empty" *ngIf="!chargeCount">
+      <h3>No charges yet</h3>
+      <p>Add freight and any other charges for this consignment.</p>
+    </div>
+  </section>
+  <!-- STICKER PRINT MODAL OVERLAY -->
+  <div class="modal-overlay" *ngIf="isStickerModalVisible" (click)="closeStickerModal()"></div>
+
+  <!-- STICKER PRINT MODAL -->
+  <div class="sticker-print-modal" *ngIf="isStickerModalVisible">
+
+    <div class="fixed-header">
+      <span>Sticker Print</span>
+      <ion-button fill="clear" style="color: white; padding: 0;" (click)="closeStickerModal()">
+        <ion-icon name="close-circle" style="font-size: 22px;"></ion-icon>
+      </ion-button>
+    </div>
+
+    <div class="sticker-modal-body">
+
+      <!-- Printer Panel -->
+      <div class="printer-panel-cn">
+        <div class="printer-status-cn">
+          <ion-icon name="bluetooth-outline" class="bt-icon"></ion-icon>
+          <div class="printer-status-text">
+            <strong>{{ tscPrinterService.isConnected ? 'Printer Connected' : 'Printer Not Connected' }}</strong>
+            <span>{{ tscPrinterService.connectedDeviceName || 'Connect printer before printing' }}</span>
+          </div>
+        </div>
+        <div class="printer-actions-cn">
+          <ion-button size="small" [color]="tscPrinterService.isConnected ? 'success' : 'medium'"
+            [disabled]="isPrinterBusy" (click)="connectPrinter()">
+            <ion-icon name="bluetooth-outline" slot="start"></ion-icon>
+            {{ tscPrinterService.isConnected ? 'Reconnect' : 'Connect' }}
+          </ion-button>
+          <ion-button size="small" fill="outline" color="medium"
+            [disabled]="!tscPrinterService.isConnected || isPrinterBusy" (click)="disconnectPrinter()">
+            <ion-icon name="unlink-outline" slot="start"></ion-icon>
+            Disconnect
+          </ion-button>
+          <ion-button size="small" fill="outline" color="tertiary"
+            [disabled]="!tscPrinterService.isConnected || isPrinterBusy" (click)="testPrintPrinter()">
+            Test
+          </ion-button>
+          <ion-button size="small" color="primary"
+            [disabled]="!tscPrinterService.isConnected || isPrinterBusy || stickerList.length === 0"
+            (click)="printAllStickers()">
+            <ion-icon name="print-outline" slot="start"></ion-icon>
+            Bulk Print
+          </ion-button>
+        </div>
+      </div>
+
+      <!-- Range Print -->
+      <div class="range-print-panel" *ngIf="stickerList.length > 0">
+        <span class="range-label">Print Range</span>
+        <input type="number" class="range-input" placeholder="From" min="1" [max]="totalStickerPackages"
+          [(ngModel)]="printRangeFrom" />
+        <span class="range-sep">to</span>
+        <input type="number" class="range-input" placeholder="To" min="1" [max]="totalStickerPackages"
+          [(ngModel)]="printRangeTo" />
+        <ion-button size="small" color="warning"
+          [disabled]="!tscPrinterService.isConnected || isPrinterBusy || !printRangeFrom || !printRangeTo"
+          (click)="printRangeStickers()">
+          <ion-icon name="print-outline" slot="start"></ion-icon>
+          Print Range
+        </ion-button>
+      </div>
+
+      <div class="copy-sections" *ngIf="stickerList.length > 0; else noStickers">
+        <section class="copy-section invoice-section">
+          <div class="copy-section-header">
+            <div><strong>Invoice Copy</strong><span>{{ invoiceCopyStickers.length }} sticker(s)</span></div>
+            <ion-button size="small" color="primary"
+              [disabled]="!tscPrinterService.isConnected || isPrinterBusy"
+              (click)="printCopyStickers('Invoice Copy')">Print Invoice Copies</ion-button>
+          </div>
+          <div class="sticker-list-cn">
+            <div class="sticker-item-cn" *ngFor="let sticker of invoiceCopyStickers">
+              <div class="sticker-card-cn">
+                <qrcode [qrdata]="sticker.qrText" [width]="120" [errorCorrectionLevel]="'M'"></qrcode>
+                <div class="sticker-qr-label-cn"><span>{{ sticker.lrNo }}</span><span class="box-badge-cn">Box {{ sticker.boxNo }} / {{ sticker.totalBoxes }}</span><strong>Invoice Copy</strong></div>
+              </div>
+              <ion-button size="small" color="primary" [disabled]="!tscPrinterService.isConnected || isPrinterBusy" (click)="printSingleStickerAt(sticker)">Print</ion-button>
+            </div>
+          </div>
+        </section>
+
+        <section class="copy-section lr-section">
+          <div class="copy-section-header">
+            <div><strong>LR Copy</strong><span>{{ lrCopyStickers.length }} sticker(s)</span></div>
+            <ion-button size="small" color="tertiary"
+              [disabled]="!tscPrinterService.isConnected || isPrinterBusy"
+              (click)="printCopyStickers('LR Copy')">Print LR Copies</ion-button>
+          </div>
+          <div class="sticker-list-cn">
+            <div class="sticker-item-cn" *ngFor="let sticker of lrCopyStickers">
+              <div class="sticker-card-cn">
+                <qrcode [qrdata]="sticker.qrText" [width]="120" [errorCorrectionLevel]="'M'"></qrcode>
+                <div class="sticker-qr-label-cn"><span>{{ sticker.lrNo }}</span><span class="box-badge-cn">Box {{ sticker.boxNo }} / {{ sticker.totalBoxes }}</span><strong>LR Copy</strong></div>
+              </div>
+              <ion-button size="small" color="tertiary" [disabled]="!tscPrinterService.isConnected || isPrinterBusy" (click)="printSingleStickerAt(sticker)">Print</ion-button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <ng-template #noStickers>
+        <div class="no-stickers-msg">No sticker data found. Please save the CN first.</div>
+      </ng-template>
+
+    </div>
+  </div>
+
+  <div class="modal-overlay" *ngIf="isDwbPreviewVisible" (click)="closeDwbPreview()"></div>
+  <div class="sticker-print-modal dwb-preview-modal" *ngIf="isDwbPreviewVisible">
+    <div class="fixed-header"><span>DWB Sticker Preview · {{ dwbStickerTemplateId }}</span><ion-button fill="clear" style="color: white" (click)="closeDwbPreview()"><ion-icon name="close-circle"></ion-icon></ion-button></div>
+    <div class="sticker-modal-body">
+      <div class="dwb-printer-settings">
+        <label>Roll orientation<select [(ngModel)]="dwbDirection" (ngModelChange)="rememberDwbSettings()" [disabled]="isPrinterBusy"><option [ngValue]="0">Normal</option><option [ngValue]="1">Reversed · 180°</option></select></label>
+        <label>Horizontal offset (mm)<input type="number" min="-5" max="5" step="0.5" [(ngModel)]="dwbOffsetXmm" (ngModelChange)="rememberDwbSettings()" [disabled]="isPrinterBusy"></label>
+        <label>Vertical offset (mm)<input type="number" min="-5" max="5" step="0.5" [(ngModel)]="dwbOffsetYmm" (ngModelChange)="rememberDwbSettings()" [disabled]="isPrinterBusy"></label>
+        <label>Label gap (mm)<input type="number" min="0" max="10" step="0.5" [(ngModel)]="dwbGapMm" (ngModelChange)="rememberDwbSettings()" [disabled]="isPrinterBusy"></label>
+      </div>
+      <p class="preview-note">Use fresh 70 × 65 mm labels and a 203 dpi TSPL-compatible Bluetooth LE printer. Select the roll orientation, then print one package label to check alignment before bulk printing. Calibrate the printer's gap sensor when changing rolls.</p>
+      <div class="printer-panel-cn">
+        <div class="printer-status-cn">
+          <ion-icon name="bluetooth-outline" class="bt-icon"></ion-icon>
+          <div class="printer-status-text">
+            <strong>{{ tscPrinterService.isConnected ? 'Printer Connected' : 'Printer Not Connected' }}</strong>
+            <span>{{ tscPrinterService.connectedDeviceName || 'Connect the TSC printer to continue' }}</span>
+          </div>
+        </div>
+        <div class="printer-actions-cn">
+          <ion-button size="small" [color]="tscPrinterService.isConnected ? 'success' : 'primary'" [disabled]="isPrinterBusy" (click)="connectPrinter()">
+            {{ tscPrinterService.isConnected ? 'Reconnect' : 'Connect Printer' }}
+          </ion-button>
+          <ion-button size="small" fill="outline" color="medium" [disabled]="!tscPrinterService.isConnected || isPrinterBusy" (click)="disconnectPrinter()">Disconnect</ion-button>
+        </div>
+      </div>
+      <div class="dwb-preview-row">
+        <div class="dwb-preview-col" *ngIf="includeDwbCoverStickers">
+          <h4>LR Copy (barcode = LR No only)</h4>
+          <div class="dwb-preview-sheet is-cover">
+            <div class="dwb-brand"><strong>CTS <span>EXPRESS</span></strong><small>LOGISTICS PVT LTD</small><small>www.ctsexpress.co.in</small><b>Customer Care: 9595444465</b></div>
+            <div class="dwb-number">
+              <b>DWB.NO.</b>
+              <strong>{{ oDataEntity?.lrHead?.LrId }}</strong>
+              <span class="dwb-copy-label">LR Copy</span>
+              <div class="barcode-preview" aria-label="LR Copy barcode"><span *ngFor="let bar of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28]"></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="dwb-preview-col" *ngIf="includeDwbCoverStickers">
+          <h4>Invoice Copy (barcode = LR No only)</h4>
+          <div class="dwb-preview-sheet is-cover">
+            <div class="dwb-brand"><strong>CTS <span>EXPRESS</span></strong><small>LOGISTICS PVT LTD</small><small>www.ctsexpress.co.in</small><b>Customer Care: 9595444465</b></div>
+            <div class="dwb-number">
+              <b>DWB.NO.</b>
+              <strong>{{ oDataEntity?.lrHead?.LrId }}</strong>
+              <span class="dwb-copy-label">Invoice Copy</span>
+              <div class="barcode-preview" aria-label="Invoice Copy barcode"><span *ngFor="let bar of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28]"></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="dwb-preview-col">
+          <h4>Package Sticker (1/{{ totalStickerPackages }} .. {{ totalStickerPackages }}/{{ totalStickerPackages }})</h4>
+          <div class="dwb-preview-sheet">
+            <div class="dwb-brand"><strong>CTS <span>EXPRESS</span></strong><small>LOGISTICS PVT LTD</small><small>www.ctsexpress.co.in</small><b>Customer Care: 9595444465</b></div>
+            <div class="dwb-number"><b>DWB.NO.</b><strong>{{ oDataEntity?.lrHead?.LrId }}</strong><div class="barcode-preview" aria-label="DWB package barcode"><span *ngFor="let bar of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28]"></span></div></div>
+            <div class="dwb-grid"><div><b>FROM</b><span>{{ dwbOriginText }}</span></div><div><b>TO</b><span>{{ dwbDestinationText }}</span></div><div><b>PKG NO</b><span>1/{{ totalStickerPackages }}</span></div><div><b>TOTAL</b><span>{{ totalStickerPackages }}</span></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="dwb-cover-list" *ngIf="totalStickerPackages > 0 && includeDwbCoverStickers">
+        <span class="range-label">Cover Stickers (no From/To/Pkg No/Total)</span>
+        <ion-button size="small" fill="outline" color="dark" [disabled]="!tscPrinterService.isConnected || isPrinterBusy" (click)="printDwbCoverStickers()">Print LR Copy + Invoice Copy</ion-button>
+      </div>
+      <div class="range-print-panel" *ngIf="totalStickerPackages > 0">
+        <span class="range-label">DWB Print Range</span>
+        <input type="number" class="range-input" placeholder="From" min="1" [max]="totalStickerPackages" [(ngModel)]="dwbPrintRangeFrom" />
+        <span class="range-sep">to</span>
+        <input type="number" class="range-input" placeholder="To" min="1" [max]="totalStickerPackages" [(ngModel)]="dwbPrintRangeTo" />
+        <ion-button size="small" color="warning" [disabled]="!tscPrinterService.isConnected || isPrinterBusy || !dwbPrintRangeFrom || !dwbPrintRangeTo" (click)="printDwbRangeStickers()">Print Range</ion-button>
+      </div>
+      <div class="dwb-package-list" *ngIf="totalStickerPackages > 0">
+        <ion-button size="small" fill="outline" color="danger" *ngFor="let packageNo of dwbPackageNumbers" [disabled]="!tscPrinterService.isConnected || isPrinterBusy" (click)="printSingleDwbSticker(packageNo)">Print {{ packageNo }}/{{ totalStickerPackages }}</ion-button>
+      </div>
+      <p class="preview-note" *ngIf="includeDwbCoverStickers">Bulk print sends {{ dwbTotalStickersWithCovers }} sticker(s) in total: an "LR Copy" and an "Invoice Copy" cover sticker first, then {{ totalStickerPackages }} numbered package sticker(s) (1/{{ totalStickerPackages }} .. {{ totalStickerPackages }}/{{ totalStickerPackages }}).</p>
+      <p class="preview-note" *ngIf="!includeDwbCoverStickers">Bulk print sends {{ dwbTotalStickersWithCovers }} numbered package sticker(s) (1/{{ totalStickerPackages }} .. {{ totalStickerPackages }}/{{ totalStickerPackages }}) — this client's template is set to skip the LR Copy / Invoice Copy cover stickers.</p>
+      <ion-button expand="block" color="danger" [disabled]="!tscPrinterService.isConnected || isPrinterBusy || totalStickerPackages < 1" (click)="printDwbStickers()">Bulk Print {{ dwbTotalStickersWithCovers }} DWB Sticker(s)</ion-button>
+    </div>
+  </div>
+</div>
+</ion-content>
+
+<app-entry-action-bar
+  [showSaveAndPrint]="true" [saveDisabled]="processcnEnableDisableDataMatrixCharges('save')"
+  (cancel)="cancelopenModal()"
+  (saveAndPrint)="saveAndPrintDwb()"
+  (save)="onSubmitLrForm($event)">
+</app-entry-action-bar>

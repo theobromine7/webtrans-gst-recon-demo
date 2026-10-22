@@ -1,0 +1,3 @@
+
+Exec rwf_sp_create_seq_for_table 'tbl_pre_contract_head','seq_tbl_pre_contract_head'
+Exec rwf_sp_create_seq_for_table 'tbl_pre_contract_details','seq_tbl_pre_contract_details'

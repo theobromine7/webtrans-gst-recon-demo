@@ -1,0 +1,117 @@
+<div class="container-scroller header-background-image-section">
+	<div class="main-panel" *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+		<div class="content-wrapper pb-0">
+			<div class="page-header flex-wrap mb-3">
+				<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+					<div>
+						<div class="page-title white mb-2">Party Divisor</div>
+						<nav aria-label="breadcrumb">
+
+						</nav>
+					</div>
+
+					<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+							<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="onClickGoToNewEntry($event, '-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New</button>									
+
+						<button type="button" class="btn btn-outline-secondary btn-fw"
+							(click)="onClickBackToViewList($event)">
+							View List </button>
+
+						<button id="btnsave" type="button" class="btn btn-success btn-icon-text btn-fw"
+							(click)="SaveEntity($event)">
+							<i class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+
+					</div>
+				</div>
+			</div>
+			<div class="row">
+				<div class="col-xl-12 stretch-card grid-margin">
+					<div class="card">
+						<div class="card-body pt-0">
+							<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+								<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode === 'error',
+																	 'warning-message-data': sUxMsgMode === 'warning', 
+																	 'info-message-data ': sUxMsgMode === 'info'}" data-xtype={{sUxMsgMode}}>
+	 
+									 <i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode === 'error',
+																									 'fa-exclamation-circle': sUxMsgMode === 'warning',
+																									 'fa-info-circle': sUxMsgMode === 'info'}"
+										  aria-hidden="true"></i>{{ sUxMsg }}
+								</div>
+						  </div>
+							<div class="title-with-right-data title-with-right-data-read-only-icon extra-mb mt-0">
+								<div class="page-title mb-0">Party Divisor Entry</div>
+
+								<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+								</div>
+							</div>
+
+							<div class="custom-divider pt-0 pb-0" style="height: 3px;">&nbsp; </div>
+
+							<div class="form-wrapper mt-3 mb-3">
+								<div class="row mb-3">
+
+									<div class="col-xl-13 col-lg-6 col-md-6">
+										<div class="form-group">
+
+											<label for="PartyName" id="lblPartyName" #txtNewtAssTyp class="form-label">Party
+												Name<span class="star">*</span>
+											</label>
+											<select class="form-select form-control-sm inputs" id="PartyName" name="PartyName"
+												[(ngModel)]="oDataEntity.partydivisor.CustomerId.Code"
+												(ngModelChange)="onApplistDropchange('CORPORATE_CUSTOMER')">
+												<option *ngFor="let oOption of oAppDataLists.CORPORATE_CUSTOMER"
+													[value]="oOption.Code">
+													{{ oOption.Text }}
+												</option>
+											</select>
+										</div>
+									</div>
+
+									<div class="col-xl-13 col-lg-6 col-md-6">
+										<div class="form-group">
+
+											<label for="TransMode" id="lblTransMode" #txtNewtAssTyp class="form-label">Transporter
+												Mode<span class="star">*</span>
+											</label>
+											<select class="form-select form-control-sm inputs" id="TransMode" name="TransMode"
+												[(ngModel)]="oDataEntity.partydivisor.TransportMode.Code"
+												(ngModelChange)="onApplistDropchange('TRANSPORT_MODE')">
+												<option *ngFor="let oOption of oAppDataLists.TRANSPORT_MODE" [value]="oOption.Code">
+													{{ oOption.Text }}
+												</option>
+											</select>
+										</div>
+									</div>
+
+									<div class="col-xl-13 col-lg-6 col-md-6">
+										<div class="form-group ">
+											<label id="divisor" for="divisor" #divisor>Divisor <span class="star">*</span></label>
+											<input type="text" class="form-control form-control-sm" name="divisor" id="divisor"
+												[(ngModel)]="oDataEntity.partydivisor.Divisor">
+										</div>
+									</div>
+								</div>
+
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+				<button type="button" class="btn btn-outline-secondary btn-fw" (click)="onClickBackToViewList($event)"
+					id="viewlist">View List
+				</button>
+
+				<button #btnSaveExchange id="btnSaveExchange" type="button" class="btn btn-primary btn-icon-text btn-fw"
+					(click)="SaveEntity($event)"> <i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+				</button>
+
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- main-panel ends -->

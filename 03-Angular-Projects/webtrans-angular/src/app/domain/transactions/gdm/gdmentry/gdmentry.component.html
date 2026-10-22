@@ -1,0 +1,660 @@
+<div class="container-scroller container-fluid page-body-wrapper"
+   *ngIf="nPendingGdmCount >0 && nGbEntityRowId<=0 &&  lPageDataLoaded | async">
+   <h2 class="warning">Previous day {{nPendingGdmCount}} GDM are pending for LHS.
+      Please create LHs for all pending GDM and try again!</h2>
+</div>
+<div class=" container-scroller container-fluid page-body-wrapper"
+   *ngIf="nPendingSettlementCount >0 && nGbEntityRowId<=0 &&  lPageDataLoaded | async">
+   <h2 class="warning">Previous day {{nPendingSettlementCount}} Challan is pending for final tick for Previous Day</h2>
+</div>
+
+<div class="container-fluid page-body-wrapper"
+   *ngIf="((nPendingGdmCount<=0 && nPendingSettlementCount <=0) || nGbEntityRowId>0)  &&  lPageDataLoaded | async"
+   (change)="onFormChangeEvent($event)">
+
+   <div class="content-wrapper pb-0">
+      <div class="page-header flex-wrap mb-3">
+
+         <div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+            <div>
+               <div class="page-title white mb-2">Add or Edit Manifesto</div>
+               <!-- <nav aria-label="breadcrumb">
+                     <ol class="breadcrumb">
+                        <li class="breadcrumb-item active" aria-current="page"><a>Manifesto List</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Add or Edit Manifesto</li>
+                     </ol>
+                  </nav> -->
+            </div>
+            <!--<div class="d-flex flex-wrap justify-content-between btn-wrapper">-->
+            <div class="d-flex flex-wrap justify-content-between btn-wrapper">
+               <button type="button" class="btn  btn-outline-primary btn-icon-text"
+                  (click)="onClickBackToGdmViewList($event)">View List</button>
+               <!-- <button type="button" class="btn btn-outline-secondary btn-fw"
+                     (click)="onClickGoToGdmEntry($event,'-1')">Add New</button> -->
+
+               <button type="button" class="btn btn-primary btn-icon-text btn-fw"
+                  (click)="onClickGoToGdmEntry($event,'-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i> Add
+                  New</button>
+
+               <button type="button" class="btn btn-outline-secondary btn-fw">Cancel GDM</button>
+               <button type="button" class="btn btn-outline-secondary btn-fw" (click)="gdmPrint('')"
+                  [disabled]="processGdmEnableDisableDataMatrix('btnPrint')">Print</button>
+               <button type="button" class="btn btn-success btn-icon-text btn-fw" (click)="gdmEntrySave($event)"><i
+                     class="mdi mdi-content-save action-btn-icon-prepend"></i>
+                  Save</button>
+               <!-- [disabled]="processGdmEnableDisableDataMatrix('btnSave')" -->
+            </div>
+         </div>
+      </div>
+      <!-- first row starts here -->
+      <div class="row">
+         <div class="col-xl-12 stretch-card grid-margin">
+            <div class="card">
+               <div class="card-body">
+                  <p class="msg-panel" data-xtype={{sUxMsgMode}}>
+                     <!--<i class="fa fa-times-circle" aria-hidden="true"></i>	{{sUxMsg}}-->
+                     <i aria-hidden="true"></i> {{sUxMsg}}
+                  </p>
+                  <div class="title-with-right-data extra-mb mt-0">
+                     <div class="page-title mb-0">GDM Details</div>
+                     <div class="d-flex flex-wrap light-highlight-box-container">
+                        <div class="d-flex inline-checkbox-div mr10">
+                           <a>
+                              <input type="checkbox" id="DirectPrintNewGdm" [(ngModel)]="lDirectPrintNewGdm"
+                                 [ngModelOptions]="{standalone: true}"
+                                 [disabled]="processGdmEnableDisableDataMatrix('DirectPrintNewGdm')" />
+                              <label for="DirectPrintNewGdm">Direct Print GDM</label>
+                           </a>
+                        </div>
+
+
+                        <div class="d-flex read-only-image light-highlight-box">
+                           <img src="assets/images/icons/doc.png" width="22px" alt="GDM-No-Icon" /> <strong>GDM
+                              No:</strong>
+                           <div>
+                              <span class="">{{oGdmDataEntity.gdmHead.GdmId}}</span>
+                           </div>
+                        </div>
+                        <div class="d-flex read-only-image light-highlight-box">
+                           <img src="assets/images/icons/calendar.png" width="22px" alt="Booking-Date-Icon" />
+                           <strong>Booking Date:</strong>
+                           <!-- <div>
+                              <span class="">{{oGdmDataEntity.gdmHead.CreatedDate | date:'dd/MM/yyyy'}}</span>
+                           </div> -->
+                           <div>
+													<input type="datetime-local" class="form-control form-control-sm no-border"
+													[min]="oGdmDataEntity.gdmHead.CreatedDate"
+													[max]="oGdmDataEntity.gdmHead.CreatedDate"	[(ngModel)]="oGdmDataEntity.gdmHead.CreatedDate" />
+												</div>
+                        </div>
+                        <div class="d-flex read-only-image light-highlight-box">
+                           <img src="assets/images/icons/status-1.png" width="23px" alt="Status-Icon" />
+                           <strong>Status:</strong>
+                           <div>
+                              <span class="">{{oGdmDataEntity.gdmHead.GdmStatus.Text}}</span>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+                  <div class="form-wrapper mt-3 mb-3">
+                     <div class="flex-container">
+                        <div>
+                           <label #VGdmType for='GdmType' class="form-label">Gdm Type</label>
+                           <select tabindex='1' id='GdmType' name='GdmType' class="form-select inputs"
+                              [(ngModel)]="oGdmDataEntity.gdmHead.GdmType.Code"
+                              [disabled]="processGdmEnableDisableDataMatrix('GdmType')">
+                              <option *ngFor="let oOption of oAppDataLists.GDM_TYPE" [value]="oOption.Code">
+                                 {{oOption.Text}}
+                              </option>
+                           </select>
+
+                           <label #VehicleVendor for='VehicleVendor' class="combo-dialog-label form-label">Vehicle
+                              Vendor</label>
+                           <input tabindex='6' data-xcombo='SelectCommonVehicleVendor' class="form-control inputs"
+                              id='VehicleVendor' name='VehicleVendor' type='text'
+                              [(ngModel)]="oGdmDataEntity.gdmHead.VehicleVendor.Text"
+                              [disabled]="processGdmEnableDisableDataMatrix('VehicleVendor')">
+
+
+                           <!-- <div>
+                                 <label for='Remarks' class="combo-dialog-label form-label">Driver Name</label>
+                                 <input maxlength='200' #Remarks tabindex='13' class="form-control inputs"
+                                    id='DriverName' name='DriverName' type='text'
+                                    [(ngModel)]="oGdmDataEntity.gdmHead.DriverName"
+                                    [disabled]="processGdmEnableDisableDataMatrix('DriverName')">
+                                 </div>
+
+                               <div>
+                                 <label #DriverMaster for='DriverMaster' class="combo-dialog-label form-label">driver Master</label>
+                                 <input tabindex='13' data-xcombo='SelectDriverMasterName' class="form-control inputs"
+                                    id='DriverMaster' name='DriverMaster' type='text'
+                                    [(ngModel)]="oGdmDataEntity.gdmHead.DriverMaster.Text"
+                                    >
+                                 </div> -->
+                           <div class="position-relative" style="max-width: 100%;top:3px;margin-bottom: 3px">
+                              <div class="d-flex align-items-center justify-content-between">
+                                 <label [hidden]="oGdmDataEntity.gdmHead.IsDriverMaster" for="DriverName"
+                                    class="combo-dialog-label form-label mb-0">Driver Name</label>
+
+                                 <label [hidden]="!oGdmDataEntity.gdmHead.IsDriverMaster" #DriverMaster
+                                    for="DriverMaster" class="combo-dialog-label form-label mb-0">Driver
+                                    Master</label>
+
+                                 <div class="form-check position-absolute" style="top: 2px; right: 10px; margin: 0;">
+                                    <input class="form-check-input" type="checkbox" id="isDriverMaster"
+                                       style="cursor: pointer;bottom:2px; width: 14px; height: 14px;"
+                                       [(ngModel)]="oGdmDataEntity.gdmHead.IsDriverMaster">
+                                    <label class="form-check-label small ms-1" style="font-size: 11px;"
+                                       for="isDriverMaster">IsDriverMaster</label>
+                                 </div>
+                              </div>
+
+                              <!-- Driver Name textbox -->
+                              <input [hidden]="oGdmDataEntity.gdmHead.IsDriverMaster" maxlength="200" tabindex="13"
+                                 class="form-control inputs" id="DriverName" name="DriverName" type="text"
+                                 [(ngModel)]="oGdmDataEntity.gdmHead.DriverName"
+                                 [disabled]="processGdmEnableDisableDataMatrix('DriverName')">
+
+                              <!-- Driver Master combo -->
+                              <div [hidden]="!oGdmDataEntity.gdmHead.IsDriverMaster">
+                                 <input tabindex="13" data-xcombo="SelectDriverMasterName" class="form-control inputs"
+                                    id="DriverMaster" name="DriverMaster" type="text"
+                                    [(ngModel)]="oGdmDataEntity.gdmHead.DriverMaster.Text">
+                              </div>
+                           </div>
+
+                           <label #DriverAmount for='DriverAmount' class="form-label">To Pay Driver Amount</label>
+                           <input tabindex='11' class="form-control inputs rwf-align-number" id='DriverAmount'
+                              name='DriverAmount' type='number' [(ngModel)]="oGdmDataEntity.gdmHead.DriverAmount"
+                              [disabled]="processGdmEnableDisableDataMatrix('DriverAmount')">
+                        </div>
+                        <div>
+                           <label #VmType for='VmType' class="combo-dialog-label form-label">Vasuali Memo
+                              Type</label>
+                           <select tabindex='2' id='VmType' name='VmType' class="form-select inputs"
+                              [(ngModel)]="oGdmDataEntity.gdmHead.VmType.Code">
+                              <option *ngFor="let oOption of oAppDataLists.VASULI_MEMO_TYPE" [value]="oOption.Code">
+                                 {{oOption.Text}}
+                              </option>
+                           </select>
+
+
+                           <label #VehicleType for='VehicleType' class="combo-dialog-label form-label">Vehicle
+                              Type</label>
+                           <input tabindex='7' data-xcombo='SelectCommonVehicleType' class="form-control inputs"
+                              id='VehicleType' name='VehicleType' type='text'
+                              [(ngModel)]="oGdmDataEntity.gdmHead.VehicleType.Text" disabled>
+
+                           <label for='Remarks' class="combo-dialog-label form-label">Driver Cell No</label>
+                           <input maxlength='15' #Remarks tabindex='13' class="form-control inputs" id='VehicleCellNo'
+                              name='VehicleCellNo' type='number' [(ngModel)]="oGdmDataEntity.gdmHead.VehicleCellNo"
+                              [disabled]="processGdmEnableDisableDataMatrix('VehicleCellNo')">
+
+                           <label #UserWeight for='UserWeight' class="form-label">Weight</label>
+                           <input tabindex='12' class="form-control inputs rwf-align-number" id='UserWeight'
+                              name='UserWeight' type='number' [(ngModel)]="oGdmDataEntity.gdmHead.UserWeight"
+                              [disabled]="processGdmEnableDisableDataMatrix('UserWeight')">
+                        </div>
+                        <div>
+                           <label #ToBranch for='ToBranch' class="combo-dialog-label form-label">To Branch</label>
+                           <input tabindex='3' data-xcombo='SelectGdmToBranch' class="form-control inputs" id='ToBranch'
+                              name='ToBranch' type='text' [(ngModel)]="oGdmDataEntity.gdmHead.ToBranch.Text"
+                              [disabled]="processGdmEnableDisableDataMatrix('ToBranch')">
+
+                           <label #VehicleNature for='VehicleNature' class="form-label">Vehicle Nature</label>
+                           <select tabindex='8' id='VehicleNature' name='VehicleNature' class="form-select inputs"
+                              [(ngModel)]="oGdmDataEntity.gdmHead.VehicleNature.Code" disabled>
+                              <option *ngFor="let oOption of oAppDataLists.VEHICLE_OWNER_TYPE" [value]="oOption.Code">
+                                 {{oOption.Text}}
+                              </option>
+                           </select>
+
+                           <label for='Remarks' class="combo-dialog-label form-label">Remarks</label>
+                           <input maxlength='200' #Remarks tabindex='13' class="form-control inputs" id='Remarks'
+                              name='Remarks' type='text' [(ngModel)]="oGdmDataEntity.gdmHead.Remarks"
+                              [disabled]="processGdmEnableDisableDataMatrix('Remarks')">
+                        </div>
+                        <div>
+                           <label #ToCity for='ToCity' class="combo-dialog-label form-label">To City</label>
+                           <input tabindex='4' data-xcombo='SelectGdmToCity' class="form-control inputs" id='ToCity'
+                              name='ToCity' type='text' [(ngModel)]="oGdmDataEntity.gdmHead.ToCity.Text"
+                              [disabled]="processGdmEnableDisableDataMatrix('ToCity')">
+
+                           <label #Loader for='Loader' class="combo-dialog-label form-label">Loader</label>
+                           <input tabindex='9' data-xcombo='SelectCommonContactLoader' class="form-control inputs"
+                              id='Loader' name='Loader' type='text' [(ngModel)]="oGdmDataEntity.gdmHead.Loader.Text"
+                              [disabled]="processGdmEnableDisableDataMatrix('Loader')">
+
+                           <label #ReportingDate for='ReportingDate' class="combo-dialog-label form-label">Expected
+                              Arrival Date</label>
+                           <input tabindex='14' class="form-control inputs" id='ReportingDate' name='ReportingDate'
+                              type='date' [(ngModel)]="oGdmDataEntity.gdmHead.ReportingDate" disabled>
+                        </div>
+                        <div>
+                           <label #VehicleRtoNo for='VehicleRtoNo' class="combo-dialog-label form-label"
+                              style="width: 100%;">
+                              Vehicle No
+                              <span style="float: right !important;  margin-right: 7px;"
+                                 (click)="openVehicleDialog($event)">
+                                 +&nbsp;<i class="fa-thin fa-truck"></i>
+                              </span>
+                           </label>
+                           <input tabindex='5' data-xcombo='SelectGdmVehicle' class="form-control inputs"
+                              id='VehicleRtoNo' name='VehicleRtoNo' type='text'
+                              [(ngModel)]="oGdmDataEntity.gdmHead.VehicleRtoNo.Text"
+                              [disabled]="processGdmEnableDisableDataMatrix('VehicleRtoNo')">
+
+                           <label #Supervisor for='Supervisor' class="combo-dialog-label form-label">Supervisor</label>
+                           <input tabindex='10' data-xcombo='SelectCommonContactSupervisor' class="form-control inputs"
+                              id='Supervisor' name='Supervisor' type='text'
+                              [(ngModel)]="oGdmDataEntity.gdmHead.Supervisor.Text"
+                              [disabled]="processGdmEnableDisableDataMatrix('Supervisor')">
+
+                           <label #ConsolidatedEwayBillNo for='ConsolidatedEwayBillNo'
+                              class="combo-dialog-label form-label">Cons E-Way Bill No</label>
+                           <input tabindex='15' class="form-control inputs" id='ConsolidatedEwayBillNo'
+                              name='ConsolidatedEwayBillNo' type='text'
+                              [(ngModel)]="oGdmDataEntity.gdmHead.ConsolidatedEwayBillNo" disabled>
+                        </div>
+                     </div>
+                     <div class="flex-container {{lIsGcAddingWithScanner ? 'gdm-div-display-off' : ''}}"
+                        id="divWithoutScanner" #divWithoutScanner>
+                        <div>
+                           <label #ToControlBranch for='ToControlBranch' class="combo-dialog-label form-label"
+                              style="width: 100%;">
+                              Controlling Branch
+                              <span class="rwf-span-right-align" (click)="resetControllingBranchFilter($event)">
+                                 &nbsp;X&nbsp;
+                              </span>
+                           </label>
+                           <input tabindex='16' data-xcombo='SelectGdmToControllingBranch' class="form-control inputs"
+                              id='ToControlBranch' name='ToControlBranch' type='text'
+                              [(ngModel)]="oToControllingBranch.Text"
+                              [disabled]="processGdmEnableDisableDataMatrix('ToControlBranch')">
+                        </div>
+                        <div class="flex-container-two-by-5" style="border: 1px solid #e6e6e6;">
+                           <label class="form-label" style="width: 98% !important;">Reporting Branches</label>
+                           <div style="width: 100%; max-height: 100px; overflow-x: hidden; overflow-y: auto;">
+                              <ng-container *ngFor="let oReportingBranch of aReportingBranches">
+                                 <label
+                                    style="width: 48%; height: 27px; padding: 3px; margin: 3px; background-color:#e6e6e6; font-size: 12px;">
+                                    <i class="fa-solid fa-circle-xmark rwf-delete-icon" id="{{oReportingBranch.Code}}"
+                                       title="Delete" (click)="deleteReportingBranch($event)"></i>
+                                    {{oReportingBranch.Text}}
+                                 </label>
+                              </ng-container>
+                           </div>
+                        </div>
+                        <div>
+                           <label #SingleGcNoToAdd for='SingleGcNoToAdd' class="combo-dialog-label form-label"
+                              disabled>Enter GC No to Add</label>
+                           <input tabindex='16' data-xcombo='SelectGcListAvailableForGdmCombo'
+                              class="form-control inputs" id='SingleGcNoToAdd' name='SingleGcNoToAdd' type='text'
+                              [(ngModel)]="oGdmDataEntity.gdmHead.SingleGcNoToAdd.Text"
+                              [disabled]="processGdmEnableDisableDataMatrix('SingleGcNoToAdd')">
+                        </div>
+                        <div>
+                           <label class="form-label">Lhs No to Link</label>
+                           <select tabindex='18' id="LhsNoToLink" name='LhsNoToLink' class="form-select inputs"
+                              [disabled]="processGdmEnableDisableDataMatrix('LhsNoToLink')"
+                              [(ngModel)]="oGdmDataEntity.gdmHead.LhsNoToLink.Code">
+                              <option *ngFor="let oOption of aLhsNoToLink" [value]="oOption.Code">
+                                 {{oOption.Text}}
+                              </option>
+                           </select>
+                        </div>
+                     </div>
+                  </div>
+                  <div class="flex-container {{lIsGcAddingWithScanner ? '' : 'gdm-div-display-off'}}"
+                     id="divWithScanner" #divWithScanner>
+                     <div>
+                        <label for='AddGcNoWithScanner' class="form-label">
+                           <i class="mdi mdi-credit-card-scan outlineaction-btn-icon-prepend"></i>
+                           Scan GC No to Add
+                        </label>
+                        <input #ScannedGcNo class="form-control inputs" id='ScannedGcNo' name='ScannedGcNo' type='text'
+                           [(ngModel)]="sScannedGcNo" (change)="onGcAddByScan($event)">
+                     </div>
+                     <div>
+                        <label for='SearchOrFilterGcNos' class="form-label">
+                           <i class="fa fa-search search-icon" style="height: 100%;"></i>
+                           Filter Scaned GC List
+                        </label>
+                        <input #SearchOrFilterGcNos class="form-control" id='SearchOrFilterGcNos'
+                           name='SearchOrFilterGcNos' type='text' [(ngModel)]="sFilterGcBy"
+                           (change)="onGcFilterInput($event)" placeholder="enter characters press ENTER">
+                        <div
+                           style="margin-top: 5px; min-height: 150px; max-height: 150px; border-radius: 4px; border: 1px #d9d9d9 solid; overflow-y: auto;">
+                           <ng-container *ngFor="let oScannedGc of aScannedGcNo">
+                              <ng-container *ngIf="oScannedGc.Filtered">
+                                 <label style="display: block; margin: 5px; padding: 3px; background-color: #e6e6e6;"
+                                    id="label-{{oScannedGc.GcNo}}" (click)="removeScannedGcNo($event)">
+                                    <a>
+                                       <i class="mdi mdi-close-circle text-danger action-icon-table"
+                                          style="height: 100%;" aria-hidden="true" id="a-{{oScannedGc.GcNo}}"
+                                          (click)="removeScannedGcNo($event)"></i>
+                                    </a>
+                                    {{oScannedGc.GcNo}}
+                                 </label>
+                              </ng-container>
+                           </ng-container>
+                        </div>
+                     </div>
+                     <div style="padding-top: 77px;">
+                        <span (click)="onAddScannedGcsToGdm($event)"
+                           style="color: white; padding: 15px; border-radius: 5px; height: 40px; border: 2px #d9d9d9 solid; background-color: #3385ff;">
+                           <i class="fa-solid fa-circle-plus" style="font-size: 18px;  color: white;"></i>
+                           &nbsp;&nbsp;Add to GDM
+                        </span>
+                     </div>
+                     <div></div>
+                     <div>
+                        <label class="form-label">Lhs No to Link</label>
+                        <select tabindex='18' name='LhsNoToLink' class="form-select inputs"
+                           [(ngModel)]="oGdmDataEntity.gdmHead.LhsNoToLink.Code"
+                           [disabled]="processGdmEnableDisableDataMatrix('LhsNoToLink')">
+                           <option *ngFor="let oOption of aLhsNoToLink" [value]="oOption.Code">
+                              {{oOption.Text}}
+                           </option>
+                        </select>
+                     </div>
+                  </div>
+                  <br>
+                  <div class="custom-divider"></div>
+                  <div class="title-with-right-data">
+                     <div class="page-title">
+                        GC Details
+                        <div class="inline-checkbox-div" style="margin-left: 50px; font-weight: normal;">
+                           <input type="checkbox" id="IsGcAddWithScanner" [(ngModel)]="lIsGcAddingWithScanner"
+                              name="IsGcAddWithScanner"
+                              [disabled]="processGdmEnableDisableDataMatrix('IsGcAddWithScanner')"
+                              (change)="onIsGcAddWithScannerClick($event)">
+                           <label #IsGcAddWithScanner for="IsGcAddWithScanner">Using Handy Scanner to Add
+                              GCs</label>
+                        </div>
+                     </div>
+                     <div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+
+
+                        <button type="button" class="btn btn-outline-secondary btn-icon-text btn-fw"
+                           data-bs-toggle="modal" data-bs-target="#manifestsummaryModal">
+                           <i class="mdi mdi-folder-multiple-outline secondaryoutline-btn-icon-prepend"></i>
+                           Summary
+                        </button>
+                        <button type="button" class="btn btn-outline-primary btn-icon-text btn-fw" #btnselectLSForGdm
+                           id='btnselectLSForGdm' data-xcombo='selectLSForGdm'
+                           [disabled]="processGdmEnableDisableDataMatrix('btnSelectGcListAvailableForGdm') || this.oAppVariables?.LGT_IS_LS_ENABLE!='1' "><i
+                              class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Add LS</button>
+                        <button style="display: none;" type="button"
+                           class="btn btn-outline-primary btn-icon-text btn-fw"><i
+                              class="mdi mdi-credit-card-scan outlineaction-btn-icon-prepend"></i> Scan &
+                           Add</button>
+                        <button type="button" class="btn btn-outline-primary btn-icon-text btn-fw"
+                           #btnSelectGcListAvailableForGdm id='btnSelectGcListAvailableForGdm'
+                           data-xcombo='SelectGcListAvailableForGdm'
+                           [disabled]="processGdmEnableDisableDataMatrix('btnSelectGcListAvailableForGdm') || this.oAppVariables?.LGT_IS_LS_ENABLE==='1'"><i
+                              class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Add New</button>
+                     </div>
+                  </div>
+                  <div class="d-flex flex-wrap mt-4">
+                     <div class="d-flex read-only-image me-4">
+                        <img src="assets/images/icons/folder.png" width="18px" alt="dkt-count-icon" /> <strong>DKT
+                           Count:</strong>
+                        <div>
+                           <span class="">{{oGdmSummary["TOTAL"]["GCCount"]}}</span>
+                        </div>
+                     </div>
+                     <div class="d-flex read-only-image me-4">
+                        <img src="assets/images/icons/box.png" width="18px" alt="quantity-icon" />
+                        <strong>Quantity:</strong>
+                        <div>
+                           <span class="">{{oGdmSummary["TOTAL"]["Quantity"]}}</span>
+                        </div>
+                     </div>
+                     <div class="d-flex read-only-image me-4">
+                        <img src="assets/images/icons/weighing-machine.png" width="18px" alt="weight-icon" />
+                        <strong>Weight:</strong>
+                        <div>
+                           <span class="">{{oGdmSummary["TOTAL"]["Weight"]}}</span>
+                        </div>
+                     </div>
+                     <div class="d-flex read-only-image me-4">
+                        <img src="assets/images/icons/rupee.png" width="18px" alt="amount-icon" />
+                        <strong>Amount:</strong>
+                        <div>
+                           <span class="">{{oGdmSummary["TOTAL"]["Amount"]}}</span>
+                        </div>
+                     </div>
+                     <div style="width: 250px;">
+                        <input #SearchGcInGdmTable tabindex='0' class="form-control" id='SearchGcInGdmTable'
+                           name='SearchGcInGdmTable' type='text' [(ngModel)]="sSearchGcInGdmTable"
+                           placeholder="Enter characters to filter LRs">
+                     </div>
+                  </div>
+                  <div class="table-responsive mt-4">
+                     <table class="table primary-table">
+                        <thead class="table-dark">
+                           <tr>
+                              <th></th>
+                              <th>Dkt No</th>
+                              <th>LR Date</th>
+                              <th>Consignor</th>
+                              <th>Consignee</th>
+                              <th>Delivery At</th>
+                              <th>To Branch</th>
+                              <th>Invoice Value</th>
+                              <th>Pay Type</th>
+                              <th>Amount</th>
+                              <th>Quantity</th>
+                              <th>Charged Weight</th>
+                              <th>Actual Weight</th>
+                              <th>Delivery Type</th>
+                              <th>Original Quantity</th>
+                              <th>Direct Delivery</th>
+                           </tr>
+                        </thead>
+                        <tbody>
+                           <tr *ngFor="let oGdmDetail of oGdmDataEntity.gdmScreenDetail">
+                              <ng-container
+                                 *ngIf="(!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oGdmDetail)) && (oGdmDetail.DispatchedLr.Text.indexOf(sSearchGcInGdmTable) > -1)">
+                                 <td>
+                                    <!-- <ng-container *ngIf= "(!oGdmDataEntity.gdmHead.IsDisableModify || IsAdmin) && oGdmDataEntity.gdmHead.GdmStatus.Text !== 'Closed'"> -->
+
+                                    <ng-container *ngIf="(!oGdmDataEntity.gdmHead.IsDisableModify && this.oAppVariables?.LGT_IS_LS_ENABLE!='1' )"> <a><i
+                                             (click)="onClickRemovedGcNo($event)"
+                                             id="{{oGdmDetail.DispatchedLr.Text}}-{{oGdmDetail.RowId}}"
+                                             class="mdi mdi-close-circle text-danger action-icon-table"
+                                             aria-hidden="true"></i>
+                                       </a>
+
+
+                                    </ng-container>
+                                 </td>
+                                 <td width="10%;">{{oGdmDetail.DispatchedLr.Text}}</td>
+                                 <td>{{oGdmDetail.LrDate}}</td>
+                                 <td>{{oGdmDetail.LrConsignor}}</td>
+                                 <td>{{oGdmDetail.LrConsignee}}</td>
+                                 <td>{{oGdmDetail.LrDeliveryArea}}</td>
+                                 <td>{{oGdmDetail.LrToBranch}}</td>
+                                 <td>{{oGdmDetail.LrInvoiceValue}}</td>
+                                 <td>{{oGdmDetail.LrPaymentType.Text}}</td>
+                                 <td>{{oGdmDetail.LrAmount}}</td>
+                                 <td>{{oGdmDetail.LrQuantity}}</td>
+                                 <td>{{oGdmDetail.LrChargedWeight}}</td>
+                                 <td>{{oGdmDetail.LrActualWeight}}</td>
+                                 <td>{{oGdmDetail.LrDeliveryType}}</td>
+                                 <td>{{oGdmDetail.LrOrginalQuantity}}</td>
+                                 <td>{{oGdmDetail.DirectDelivery}}</td>
+                              </ng-container>
+                           </tr>
+                        </tbody>
+                     </table>
+                  </div>
+                  <!-- Manifest Summary Modal -->
+                  <div class="modal" id="manifestsummaryModal">
+                     <div class="modal-dialog custom-modal-medium modal-dialog-centered">
+                        <div class="modal-content">
+                           <!-- Modal Header -->
+                           <div class="modal-header">
+                              <h4 class="modal-title">Manifest Summary</h4>
+                              <button type="button" class="btn-close" data-bs-dismiss="modal"><i class="fa fa-times"
+                                    aria-hidden="true"></i></button>
+                           </div>
+                           <!-- End Modal Header -->
+                           <!-- Modal body -->
+                           <div class="modal-body">
+                              <table class="table summary-table">
+                                 <thead class="table-dark">
+                                    <tr>
+                                       <th>Pay Type</th>
+                                       <th>DKT Count</th>
+                                       <th>Quantity</th>
+                                       <th>Weight</th>
+                                       <th>Amount</th>
+                                    </tr>
+                                 </thead>
+                                 <tbody>
+                                    <tr *ngFor="let summary of oSummary">
+                                       <td>{{ summary.payType }}</td>
+                                       <td>{{ summary.dktCount }}</td>
+                                       <td>{{ summary.quantity }}</td>
+                                       <td>{{ summary.weight }}</td>
+                                       <td>{{ summary.amount }}</td>
+                                    </tr>
+                                 </tbody>
+                              </table>
+                           </div>
+                           <!-- End Modal Body -->
+                        </div>
+                     </div>
+                  </div>
+                  <div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+                     <button type="button" class="btn  btn-outline-primary btn-icon-text"
+                        (click)="onClickBackToGdmViewList($event)">Close Page</button>
+
+                     <!-- <button type="button" class="btn btn-outline-secondary btn-fw"
+                           (click)="onClickGoToGdmEntry($event,'-1')">Add New Manifesto</button> -->
+
+                     <button type="button" class="btn btn-primary btn-icon-text btn-fw"
+                        (click)="onClickGoToGdmEntry($event,'-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i>
+                        Add
+                        New</button>
+
+                     <button type="button" class="btn btn-outline-secondary btn-fw">Cancel GDM</button>
+                     <button type="button" class="btn btn-outline-secondary btn-fw" (click)="gdmPrint('')"
+                        [disabled]="processGdmEnableDisableDataMatrix('btnPrint')">Print</button>
+                     <button type="button" class="btn btn-success btn-icon-text btn-fw"
+                        (click)="gdmEntrySave($event)"><i class="mdi mdi-content-save action-btn-icon-prepend"></i>
+                        Save</button>
+                     <!-- [disabled]="processGdmEnableDisableDataMatrix('btnSave')" -->
+                  </div>
+                  <div class="modal" id="CancelReason">
+                     <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                           <!-- Modal Header -->
+                           <div class="modal-header d-block">
+                              <div>
+                                 <div>
+                                    <h4 class="modal-title">Confiramtion Title</h4>
+                                 </div>
+                                 <div class="modal-text-light mt-2">Are you sure you want to save this manifesto?
+                                 </div>
+                              </div>
+                              <button type="button" class="btn-close" data-bs-dismiss="modal"><i class="fa fa-times"
+                                    aria-hidden="true"></i></button>
+                           </div>
+                           <div class="modal-body">
+                              <div class="form-group mb-0">
+                                 <div class="label-flex-section">
+                                    <div>
+                                       <label>Remarks <span class="star">*</span></label>
+                                    </div>
+                                 </div>
+                                 <textarea class="form-control custom-remark-area big-area" rows="3"></textarea>
+                              </div>
+                           </div>
+                           <div class="modal-footer border-0 mb-0 pb-0">
+                              <div class="d-flex justify-content-end flex-wrap btn-wrapper">
+                                 <button type="button" class="btn btn-outline-secondary btn-fw"
+                                    data-bs-dismiss="modal">Close</button>
+                                 <button type="button" class="btn btn-primary btn-icon-text btn-fw"><i
+                                       class="mdi mdi-close action-btn-icon-prepend"></i> Cancel
+                                    Manifesto</button>
+                              </div>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+      <footer class="footer">
+         <div class="d-sm-flex justify-content-center justify-content-sm-between">
+            <span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+                  target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+            <!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+                     <div class="d-flex text-muted">
+                        <a href="#" class="ps-4">About</a>
+                        <a href="#" class="ps-4">Help</a>
+                        <a href="#" class="ps-4">Support</a>
+                     </div>
+                  </span> -->
+         </div>
+      </footer>
+   </div>
+   <!-- content-wrapper ends -->
+   <!-- partial:partials/_footer.html -->
+  
+   <!-- End partial footer -->
+
+   <!-- main-panel ends -->
+   <dialog #dlgAddNewVehicle id='add_new_vehicle' class='custom-dialog-content' data-display='off'>
+      <div>
+         <p style="font-size: 14px; font-weight: bold; color: #006699; float: left;">Add New Vehicle</p>
+         <p style="font-size: 14px; font-weight: bold; color: black;  cursor: pointer; float: right;"
+            (click)="closeVehicleDialog($event,'Cancel')">X</p>
+      </div><br><br>
+
+      <label style="display: block;" class="form-label">Rto No</label>
+      <input #MRtoNo tabindex='400' maxlength="10" class="form-control" id='MRtoNo' name='MRtoNo' type='text'
+         [(ngModel)]="oVehicleMaster.RtoNo" placeholder="Ex: MH12CY6634">
+
+      <label #MVehicleType for="MVehicleType" class="combo-dialog-label form-label">Vehicle Type</label>
+      <input tabindex='401' class="form-control inputs" id='MVehicleType' name='MVehicleType' type='text'
+         data-xcombo='SelectCommonVehicleType1' [(ngModel)]="oVehicleMaster.VehicleType.Text">
+
+      <label class="form-label">Vehicle Nature</label>
+      <select tabindex='402' id='VehicleNature' name='VehicleNature' class="form-select inputs"
+         [(ngModel)]="oVehicleMaster.VehicleNature.Code" disabled>
+         <option *ngFor="let oOption of oAppDataLists.VEHICLE_OWNER_TYPE" [value]="oOption.Code">
+            {{oOption.Text}}
+         </option>
+      </select>
+
+      <label #MVehicleVendor for="MVehicleVendor" class="combo-dialog-label form-label">Vehicle Vendor</label>
+      <input tabindex='403' class="form-control" id='MVehicleVendor' name='MVehicleVendor' type='text'
+         data-xcombo='SelectCommonVehicleVendor1' [(ngModel)]="oVehicleMaster.VehicleVendor.Text"><br>
+      <label class="form-label">RC No</label>
+      <input tabindex='404' class="form-control" id='RcNo' name='RcNo' type='text' [(ngModel)]="oVehicleMaster.RcNo"
+         placeholder="Enter RC Number">
+
+      <label class="form-label">PAN No</label>
+      <input tabindex='405' class="form-control" id='PanNo' name='PanNo' type='text' [(ngModel)]="oVehicleMaster.PanNo"
+         placeholder="Enter PAN Number"><br>
+
+      <p disabled style="width:90%; color: red;">{{oVehicleMaster.ValidationMsg}}</p>
+
+      <div class="modal-footer">
+         <button type="button" class="btn btn btn-primary btn-fw"
+            (click)="closeVehicleDialog($event,'Save')">Save</button>
+         <button type="button" class="btn btn btn-outline-secondary btn-fw"
+            (click)="closeVehicleDialog($event,'Cancel')">Cancel</button>
+      </div>
+   </dialog>
+</div>
+<!-- page-body-wrapper ends -->
+
+<p style='white-space: pre-line; max-height: 100px; overflow-x: hidden; overflow-y: auto; display: none;'
+   class="output">{{sDebugInfo}}</p>
+<!-- container-scroller -->

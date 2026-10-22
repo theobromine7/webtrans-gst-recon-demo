@@ -1,0 +1,9 @@
+/* Type-checks only the scanner unit tests. The full spec build (tsconfig.spec.json)
+   currently fails on unrelated errors in the unrouted CRM pages. Run with:
+   npx ng test --watch=false --browsers=ChromeHeadless --ts-config=tsconfig.scanner-spec.json \n     --include=src/framework/scannerServices/*.spec.ts */
+{
+  "extends": "./tsconfig.spec.json",
+  "compilerOptions": { "lib": ["es2022", "dom"] },
+  "files": ["src/test.ts", "src/polyfills.ts"],
+  "include": ["src/framework/scannerServices/**/*.spec.ts", "src/app/shared/date-time.spec.ts"]
+}

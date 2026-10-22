@@ -1,0 +1,61 @@
+
+////--------------------------------only for light mode css------------------------------------///////
+
+
+#container {
+  padding-top: 60px; /* Moves the form container further down */
+}
+
+.form-container {
+  padding: 20px;
+  text-align: center;
+}
+
+.custom-item {
+  margin: 15px 0;
+  --background: #f2f2f2;
+  --border-radius: 10px;
+}
+
+.custom-input {
+  --padding-start: 15px;
+  --padding-end: 15px;
+}
+
+.custom-btn {
+  --background: linear-gradient(to right, #B006D0, #4E0894); /* Gradient background */
+  --border-radius: 10px;
+  height: 50px;
+}
+
+.footer-text {
+  font-size: 14px;
+  color: #666;
+  margin-top: 15px;
+}
+
+ion-card {
+  box-shadow: none;
+  border-radius: 20px;
+  background-color: rgba(255, 255, 255, 0.8); /* Slight transparency for the background */
+  backdrop-filter: blur(8px); /* Glass effect */
+}
+
+
+
+////--------------------------------only for dark mode css------------------------------------///////
+/* Dark mode styles */
+
+// .ion-palette-dark {
+//   ion-menu {
+//     --background: #1c1c1d; /* Menu background for dark mode */
+    
+//     ion-content {
+//       --background: #121212; /* Dark background for ion-content */
+//     }
+
+//     ion-list {
+//       --background: #1c1c1d; /* Dark background for the list */
+//     }
+//   }
+// }

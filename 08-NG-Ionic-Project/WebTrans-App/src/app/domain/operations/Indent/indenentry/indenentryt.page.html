@@ -1,0 +1,712 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/domain/IndentList"></ion-back-button>
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Indent Entry</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding indent-entry-page">
+<div class="cn-entry-container" *ngIf="lPageDataLoaded | async">
+
+  <div class="form-section form-section--entry-header">
+    <app-entry-header-card
+      [statusLabel]="oDataEntity.IndentHead?.OperationalStatus?.Text || 'New'" [statusColorKey]="statusColor(oDataEntity.IndentHead?.OperationalStatus?.Text || 'New')"
+      dateLabel="Indent Date" [dateValue]="oDataEntity.IndentHead?.CreationDate"
+      numberLabel="Indent No" [numberValue]="oDataEntity.IndentHead?.LrId">
+    </app-entry-header-card>
+  </div>
+  <div class="form-section">
+
+    <!-- <form #indentForm="ngForm" (ngSubmit)="onSubmitIndentForm(indentForm.form.value)"> -->
+    
+
+
+    <div class="form-group">
+      <label id="indentreceive" #CreationDate for='CreationDate'>Indent Receive Date<span class="star">*</span></label>
+      <!-- <div>{{ oDataEntity.IndentHead.CreationDate }}</div> -->
+      <div class="form-control inputs ion-datetime-wrapper">
+        <ion-datetime-button datetime="datetime"></ion-datetime-button>
+      </div>
+
+      <ion-modal [keepContentsMounted]="true">
+        <ng-template>
+          <ion-datetime id="datetime" presentation="date-time" name='CreationDate'
+            [disabled]="processIndentEnableDisableDataMatrix('CreationDate')"
+            (ngModelChange)="ondatechangeValidation('CreationDate')" [(ngModel)]="oDataEntity.IndentHead.CreationDate"
+            [formatOptions]="{
+              date: {
+                month: '2-digit',
+                day: '2-digit',
+                year: 'numeric'
+              },
+              time: {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+              }
+              }"></ion-datetime>
+        </ng-template>
+      </ion-modal>
+
+
+    </div>
+    <div class="form-group">
+      <div class="label-flex-section d-flex justify-content-between align-items-center">
+        <div>
+          <label id="movementtype" for="MovementType" class="form-label">
+            Movement Type <span class="star">*</span>
+          </label>
+        </div>
+      </div>
+
+      <ion-select id="MovementType" label="Please select" label-placement="floating" fill="outline"
+        [disabled]="processIndentEnableDisableDataMatrix('MovementType')"
+        [(ngModel)]="oDataEntity.IndentHead.MovementType.Code" (ngModelChange)="onApplistDropchange('MOVEMENT_TYPE')">
+        <ion-select-option *ngFor="let oOption of oAppDataLists.MOVEMENT_TYPE" [value]="oOption.Code">
+          {{ oOption.Text }}
+        </ion-select-option>
+      </ion-select>
+    </div>
+
+    <!-- <div class="form-group">
+      <label id="customer" #Customer for='Customer' class="combo-dialog-label form-label">Customer<span
+          class="star">*</span></label>
+      <input [disabled]="processIndentEnableDisableDataMatrix('Customer')" class="form-control inputs" id='Customer'
+        name='Customer' type='text' [(ngModel)]="oDataEntity.IndentHead.Customer.Text"
+        (input)="onInputChange($event, 'Customer')">
+      <ul *ngIf="filteredCustomers.length" class="suggestion-list">
+        <li *ngFor="let item of filteredCustomers" (click)="selectSuggestion(item, 'Customer')">
+          {{ item.Text }}
+        </li>
+      </ul>
+    </div> -->
+    <div class="form-group input-with-clear">
+      <label for="Customer" class="combo-dialog-label form-label">
+        Customer<span class="star">*</span>
+      </label>
+
+      <div class="input-wrapper">
+        <input id="Customer" name="Customer" type="text" class="form-control inputs"
+          [disabled]="processIndentEnableDisableDataMatrix('Customer')"
+          [(ngModel)]="oDataEntity.IndentHead.Customer.Text" (input)="onInputChange($event, 'Customer')" />
+
+        <!-- Fixed Clear Icon -->
+        <button *ngIf="oDataEntity.IndentHead.Customer.Text" type="button" class="clear-btn"
+          (click)="clearField('Customer')">
+          <ion-icon name="close-circle"></ion-icon>
+        </button>
+      </div>
+
+      <ul *ngIf="filteredCustomers.length" class="suggestion-list">
+        <li *ngFor="let item of filteredCustomers" (click)="selectSuggestion(item, 'Customer')">
+          {{ item.Text }}
+        </li>
+      </ul>
+    </div>
+
+    <div class="form-group input-with-clear">
+      <label for="CustomerLocation" class="combo-dialog-label form-label">Customer Location<span
+          class="star">*</span></label>
+      <div class="input-wrapper">
+        <input type="text" class="form-control" id="Location" name="Location"
+          [(ngModel)]="oDataEntity.IndentHead.Location.Text" (input)="onInputChange($event, 'Location')" />
+        <button *ngIf="oDataEntity.IndentHead.Location.Text" type="button" class="clear-btn"
+          (click)="clearField('Location')">
+          <ion-icon name="close-circle"></ion-icon>
+        </button>
+      </div>
+      <ul *ngIf="filteredLocations.length" class="suggestion-list">
+        <li *ngFor="let item of filteredLocations" (click)="selectSuggestion(item, 'Location')">
+          {{ item.Text }}
+        </li>
+      </ul>
+    </div>
+    <div class="form-group input-with-clear">
+      <label id="cbuisnessunit" #CBusinessUnit for='CBusinessUnit' class="combo-dialog-label form-label">Customer
+        Business
+        Unit<span class="star">*</span></label>
+      <div class="input-wrapper">
+        <input [disabled]="processIndentEnableDisableDataMatrix('CBusinessUnit')" class="form-control inputs"
+          id='CBusinessUnit' name='CBusinessUnit' type='text' [(ngModel)]="oDataEntity.IndentHead.CBusinessUnit.Text"
+          (input)="onInputChange($event, 'BusinessUnit')" />
+        <button *ngIf="oDataEntity.IndentHead.CBusinessUnit.Text" type="button" class="clear-btn"
+          (click)="clearField('BusinessUnit')">
+          <ion-icon name="close-circle"></ion-icon>
+        </button>
+      </div>
+      <ul *ngIf="filteredBusinessUnits.length" class="suggestion-list">
+        <li *ngFor="let item of filteredBusinessUnits" (click)="selectSuggestion(item, 'BusinessUnit')">
+          {{ item.Text }}
+        </li>
+      </ul>
+    </div>
+    <div class="form-group input-with-clear">
+      <label id="consignor" #Consignor for='Consignor' class="combo-dialog-label form-label">Consignor<span
+          class="star">*</span></label>
+      <div class="input-wrapper">
+        <input [disabled]="processIndentEnableDisableDataMatrix('Consignor')" class="form-control inputs" id='Consignor'
+          name='Consignor' [(ngModel)]="oDataEntity.IndentHead.Consignor.Text"
+          (input)="onInputChange($event, 'Consignor')" />
+        <button *ngIf="oDataEntity.IndentHead.Consignor.Text" type="button" class="clear-btn"
+          (click)="clearField('Consignor')">
+          <ion-icon name="close-circle"></ion-icon>
+        </button>
+      </div>
+      <ul *ngIf="filteredConsignors.length" class="suggestion-list">
+        <li *ngFor="let item of filteredConsignors" (click)="selectSuggestion(item, 'Consignor')">
+          {{ item.Text }}
+        </li>
+      </ul>
+    </div>
+    <div class="form-group input-with-clear">
+      <label id="consignee" #Consignee for='Consignee' class="combo-dialog-label form-label">Consignee<span
+          class="star">*</span></label>
+      <div class="input-wrapper">
+        <input [disabled]="processIndentEnableDisableDataMatrix('Consignee')" class="form-control inputs" id='Consignee'
+          name='Consignee' type='text' [(ngModel)]="oDataEntity.IndentHead.Consignee.Text"
+          (input)="onInputChange($event, 'Consignee')" />
+        <button *ngIf="oDataEntity.IndentHead.Consignee.Text" type="button" class="clear-btn"
+          (click)="clearField('Consignee')">
+          <ion-icon name="close-circle"></ion-icon>
+        </button>
+      </div>
+      <ul *ngIf="filteredConsignees.length" class="suggestion-list">
+        <li *ngFor="let item of filteredConsignees" (click)="selectSuggestion(item, 'Consignee')">
+          {{ item.Text }}
+        </li>
+      </ul>
+    </div>
+    <div class="form-group">
+      <div class="label-flex-section d-flex justify-content-between align-items-center">
+        <div>
+          <label id="transportmode" for="TransportMode" class="form-label">
+            Transport Mode <span class="star">*</span>
+          </label>
+        </div>
+      </div>
+
+      <ion-select id="TransportMode" label="Please select" label-placement="floating" fill="outline"
+        [disabled]="processIndentEnableDisableDataMatrix('TransportMode')"
+        [(ngModel)]="oDataEntity.IndentHead.TransportMode.Code" (ngModelChange)="onApplistDropchange('TRANSPORT_MODE')">
+        <ion-select-option *ngFor="let oOption of oAppDataLists.TRANSPORT_MODE" [value]="oOption.Code">
+          {{ oOption.Text }}
+        </ion-select-option>
+      </ion-select>
+    </div>
+
+    <div class="form-group">
+      <div class="label-flex-section d-flex justify-content-between align-items-center">
+        <div>
+          <label id="vehicletype" for="VehicleType" class="form-label">
+            Vehicle Type <span class="star">*</span>
+          </label>
+        </div>
+      </div>
+
+      <ion-select id="VehicleType" label="Please select" label-placement="floating" fill="outline"
+        [disabled]="processIndentEnableDisableDataMatrix('VehicleType')"
+        [(ngModel)]="oDataEntity.IndentHead.VehicleType.Code" (ngModelChange)="onApplistDropchange('VEHICLE_TYPES')">
+        <ion-select-option *ngFor="let oOption of oAppDataLists.VEHICLE_TYPES" [value]="oOption.Code">
+          {{ oOption.Text }}
+        </ion-select-option>
+      </ion-select>
+    </div>
+
+    <div class="form-group">
+      <div class="label-flex-section d-flex justify-content-between align-items-center">
+        <div>
+          <label id="servicetype" for="LrType" class="form-label">
+            Service Type <span class="star">*</span>
+          </label>
+        </div>
+      </div>
+
+      <ion-select id="LrType" name="LrType" label="Please select" label-placement="floating" fill="outline"
+        [disabled]="processIndentEnableDisableDataMatrix('LrType')" [(ngModel)]="oDataEntity.IndentHead.LrType.Code"
+        (ngModelChange)="onApplistDropchange('LR_TYPES')">
+        <ion-select-option *ngFor="let oOption of oAppDataLists.LR_TYPES" [value]="oOption.Code">
+          {{ oOption.Text }}
+        </ion-select-option>
+      </ion-select>
+    </div>
+
+    <div class="form-group">
+      <div class="label-flex-section d-flex justify-content-between align-items-center">
+        <div>
+          <label id="tarriftype" for="TarrifType" class="form-label">
+            Tarrif Type <span class="star">*</span>
+          </label>
+        </div>
+        <div class="flex-btn-setion form-check form-check-inline m-0 mb-1 gap-1">
+          <input class="form-check-input" type="checkbox" id="IsExpress"
+            [disabled]="processIndentEnableDisableDataMatrix('IsExpress')"
+            [(ngModel)]="oDataEntity.IndentHead.IsExpress">
+          <label id="isexpress" class=" m-0" for="IsExpress">Is
+            Express</label>
+        </div>
+      </div>
+
+      <ion-select id="TarrifType" name="TarrifType" label="Please select" label-placement="floating" fill="outline"
+        [disabled]="processIndentEnableDisableDataMatrix('TarrifType')"
+        [(ngModel)]="oDataEntity.IndentHead.TarrifType.Code" (ngModelChange)="onApplistDropchange('TARRIF_TYPE')">
+        <ion-select-option *ngFor="let oOption of oAppDataLists.TARRIF_TYPE" [value]="oOption.Code">
+          {{ oOption.Text }}
+        </ion-select-option>
+      </ion-select>
+    </div>
+
+    <div class="form-group">
+      <label id="cargoreadydate" #CargoReadyDate for="CargoReadyDate">Cargo Readiness
+        Date<span class="star">*</span></label>
+      <div class="form-control inputs ion-datetime-wrapper">
+
+        <ion-datetime-button datetime="CargoReadyDate"></ion-datetime-button>
+      </div>
+      <ion-modal [keepContentsMounted]="true">
+        <ng-template>
+          <ion-datetime id="CargoReadyDate" presentation="date-time" name='CargoReadyDate'
+            [disabled]="processIndentEnableDisableDataMatrix('CargoReadyDate')"
+            (ngModelChange)="ondatechangeValidation('CargoReadyDate')"
+            [(ngModel)]="oDataEntity.IndentHead.CargoReadyDate" [formatOptions]="{
+              date: {
+                month: '2-digit',
+                day: '2-digit',
+                year: 'numeric'
+              },
+              time: {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+              }
+            
+                                      }"></ion-datetime>
+        </ng-template>
+      </ion-modal>
+    </div>
+
+    <div class="form-group">
+      <label id="expectedcollectiondate">Expected Collection
+        Date<span class="star">*</span></label>
+      <div class="form-control inputs ion-datetime-wrapper">
+
+        <ion-datetime-button datetime="ExpectedCollectionDate"></ion-datetime-button>
+      </div>
+      <ion-modal [keepContentsMounted]="true">
+        <ng-template>
+          <ion-datetime id="ExpectedCollectionDate" presentation="date-time" name='ExpectedCollectionDate'
+            [disabled]="processIndentEnableDisableDataMatrix('ExpectedCollectionDate')"
+            (ngModelChange)="ondatechangeValidation('ExpectedCollectionDate')"
+            [(ngModel)]="oDataEntity.IndentHead.ExpectedCollectionDate" [formatOptions]="{
+              date: {
+                month: '2-digit',
+                day: '2-digit',
+                year: 'numeric'
+              },
+              time: {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+              }
+              }"></ion-datetime>
+        </ng-template>
+      </ion-modal>
+    </div>
+    <div class="form-group">
+      <div class="label-flex-section d-flex justify-content-between align-items-center">
+
+      <div>
+      <label id="expecteddeliverydate" #ReportingDate for="ReportingDate">Expected
+        Delivery Date</label>
+      </div>
+        <div class="flex-btn-setion form-check form-check-inline m-0 mb-1 gap-1">
+          <input class="form-check-input" type="checkbox"
+          id="IsUserInputExpectedDeliveryDate"
+          [disabled]="processIndentEnableDisableDataMatrix('IsUserInputExpectedDeliveryDate')"
+          [(ngModel)]="oDataEntity.IndentHead.IsUserInputExpectedDeliveryDate">
+        <label class="m-0" for="IsUserInputExpectedDeliveryDate">Is
+          User Input</label>
+        </div>
+        </div>
+      <div class="form-control inputs ion-datetime-wrapper">
+
+        <ion-datetime-button datetime="ReportingDate"></ion-datetime-button>
+      </div>
+      <ion-modal [keepContentsMounted]="true">
+        <ng-template>
+          <ion-datetime presentation="date-time" id="ReportingDate" name="ReportingDate"
+            [disabled]="processIndentEnableDisableDataMatrix('ReportingDate')"
+            [(ngModel)]="oDataEntity.IndentHead.ReportingDate"
+            [disabled]="!oDataEntity.IndentHead.IsUserInputExpectedDeliveryDate"
+            (ngModelChange)="ondatechangeValidation('ReportingDate')" [formatOptions]="{
+              date: {
+                month: '2-digit',
+                day: '2-digit',
+                year: 'numeric'
+              },
+              time: {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+              }
+              }"></ion-datetime>
+        </ng-template>
+      </ion-modal>
+    </div>
+
+    <div id="overlay" *ngIf="isModalVisible || isCancelModalVisible" class="modal-overlay"
+      (click)="isCancelModalVisible ? closeCancelModal() : closeModal()"></div>
+    <div id="cancelModal" class="form-container modal-popup" *ngIf="isCancelModalVisible">
+      <div class="input-container">
+        <form #activityFormRef="ngForm">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h4 class="modal-title">Cancel Indent</h4>
+                <button type="button" id="closebtn" class="btn-close" data-bs-dismiss="modal">
+                  <span class="material-symbols-outlined"></span>
+                </button>
+              </div>
+              <div class="modal-body pt-0">
+
+                <!-- <div id="dvMessage" class="general-error-message-section mt-1 mb-3" runat="server">
+                  <div class=" col-12 warning-message-data" style="overflow-x: auto; overflow-y: auto; ">
+                    <i class="fa fa-exclamation-circle" aria-hidden="true"></i>{{sUxMsg_Cancle}}
+                  </div>
+                </div> -->
+                <div class="row mb-3">
+                  <div class="form-group mb-0">
+                    <div class="label-flex-section">
+                      <label #CancelationRemarks for='Remarks'>Cancelation Remarks</label>
+                    </div>
+                    <textarea class="form-control custom-remark-area" rows="3" id='CancelationRemarks'
+                      style="width: 100%;" name='CancelationRemarks'
+                      [disabled]="processIndentEnableDisableDataMatrix('CancelationRemarks')"
+                      [(ngModel)]="oDataEntity.IndentHead.Cancel_Remark"></textarea>
+                  </div>
+                </div>
+              </div>
+              <!-- <div class="modal-footer mb-0 mt-3 pt-4 pb-0">
+                <button type="button" id="closebtnmodal" class="btn btn-outline-secondary"
+                  data-bs-dismiss="modal">Close</button>
+                <button type="button" id="btncancelindent" class="btn btn-danger"
+                  (click)="CancelIndent('CANCELINDENT')">
+                  Cancel Indent
+                </button>
+              </div> -->
+              <ion-row style="margin-top: 5px;">
+                <!-- Close button on the left -->
+                <ion-col size="4">
+                  <ion-button type="button" id="btnclose" color="medium" data-bs-dismiss="modal"
+                    (click)="closeCancelModal()" fill="outline">
+                    Close
+                  </ion-button>
+                </ion-col>
+
+                <!-- Cancel Indent button on the right with red color and more width -->
+                <ion-col size="8">
+                  <ion-button type="button" id="btncancel" color="danger" expand="block"
+                    (click)="CancelIndent('CANCELINDENT')">
+                    Cancel Indent
+                  </ion-button>
+                </ion-col>
+              </ion-row>
+
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div id="Ativitycontainer" class="form-container modal-popup" *ngIf="isModalVisible">
+      <div class="input-container">
+        <form #activityFormRef="ngForm">
+          <!-- Lead Entry Fields -->
+          <div class="form-group input-with-clear">
+
+            <label id="part" #Part for='Part' class="combo-dialog-label form-label">Part
+              No</label>
+            <div class="input-wrapper">
+              <input type="text" class="form-control form-control-sm" id="Part" name="Part"
+                [disabled]="processIndentEnableDisableDataMatrix('ItemDescription')"
+                [(ngModel)]="oIndentDetailEmptyRecord.Part.Text" (input)="onInputChange($event, 'ItemDescription')">
+              <button *ngIf="oIndentDetailEmptyRecord.Part.Text" type="button" class="clear-btn"
+                (click)="clearField('ItemDescription')">
+                <ion-icon name="close-circle"></ion-icon>
+              </button>
+            </div>
+            <ul *ngIf="filteredItemDescriptions.length" class="suggestion-list">
+              <li *ngFor="let item of filteredItemDescriptions" (click)="selectSuggestion(item, 'ItemDescription')">
+                {{ item.Text }}
+              </li>
+            </ul>
+          </div>
+          <div class="form-group">
+
+            <label id="itemdescription" #ItemDescription for='ItemDescription'>Part Description<span
+                class="star">*</span></label>
+            <input type="text" class="form-control form-control-sm" id="ItemDescription" name="ItemDescription"
+              [disabled]="processIndentEnableDisableDataMatrix('ItemDescription')"
+              [(ngModel)]="oIndentDetailEmptyRecord.ItemDescription">
+          </div>
+          <div class="form-group">
+            <label id="pieces" #Pieces for='Pieces'>Part Qty</label>
+            <input type="number" [disabled]="processIndentEnableDisableDataMatrix('Pieces')"
+              class="form-control form-control-sm" id="Pieces" name="Pieces"
+              [(ngModel)]="oIndentDetailEmptyRecord.Pieces">
+          </div>
+          <div class="form-group">
+            <div class="label-flex-section d-flex justify-content-between align-items-center">
+              <div>
+                <label id="packingtype" for="PackingType" class="form-label">
+                  Packaging Type <span class="star">*</span>
+                </label>
+              </div>
+            </div>
+
+            <ion-select id="PackingType" name="PackingType" label="Please select" label-placement="floating"
+              fill="outline" class="inputs" (ionChange)="onPackingCodeChange($event.detail.value)"
+              [(ngModel)]="oIndentDetailEmptyRecord.PackingType.Code"
+              [disabled]="processIndentEnableDisableDataMatrix('PackingType')"
+              (ngModelChange)="onApplistDropchange('PACKAGING_TYPES')">
+              <ion-select-option *ngFor="let oOption of oAppDataLists.PACKAGING_TYPES" [value]="oOption.Code">
+                {{ oOption.Text }}
+              </ion-select-option>
+            </ion-select>
+          </div>
+          <div class="form-group">
+            <label id="itemqty" #ItemQty for='ItemQty'>Package Qty</label>
+            <input type="number" [disabled]="processIndentEnableDisableDataMatrix('ItemQty')"
+              class="form-control form-control-sm" id="ItemQty" name="ItemQty"
+              [(ngModel)]="oIndentDetailEmptyRecord.ItemQty">
+          </div>
+          <div class="form-group">
+            <label id="itemactualweight" #ItemActualWeight for='ItemActualWeight'>Weight</label>
+            <input type="number" [disabled]="processIndentEnableDisableDataMatrix('ItemActualWeight')"
+              class="form-control form-control-sm" id="ItemActualWeight" name="ItemActualWeight"
+              (ngModelChange)="onWeightChanged($event)" [(ngModel)]="oIndentDetailEmptyRecord.ItemActualWeight">
+          </div>
+          <div class="form-group">
+            <label id="chargedweight">Charged Weight</label>
+            <input type="number" [disabled]="processIndentEnableDisableDataMatrix('ItemChargedWeight')"
+              class="form-control form-control-sm" id="ItemChargedWeight" name="ItemChargedWeight"
+              [(ngModel)]="oIndentDetailEmptyRecord.ItemChargedWeight">
+          </div>
+          <div class="form-group">
+            <label id="invoicenumber" #InvoiceNumber for='InvoiceNumber'>Invoice No</label>
+            <input type="text" class="form-control form-control-sm" id="InvoiceNumber" name="InvoiceNumber"
+              [disabled]="processIndentEnableDisableDataMatrix('InvoiceNumber')"
+              [(ngModel)]="oIndentDetailEmptyRecord.InvoiceNo">
+          </div>
+          <div class="form-group">
+            <label id="invoicevalue" #InvoiceValue for='InvoiceValue'>Invoice Value</label>
+            <input type="number" [disabled]="processIndentEnableDisableDataMatrix('InvoiceValue')"
+              class="form-control form-control-sm" id="InvoiceValue" name="InvoiceValue"
+              [(ngModel)]="oIndentDetailEmptyRecord.InvoiceAmount">
+          </div>
+          <div class="form-group">
+            <label>Invoice
+              Date</label>
+            <div class="form-control inputs ion-datetime-wrapper">
+              <ion-datetime-button datetime="invoicedate"></ion-datetime-button>
+            </div>
+
+            <ion-modal [keepContentsMounted]="true">
+              <ng-template>
+                <ion-datetime presentation="date" id="invoicedate" name="invoicedate"
+                  [disabled]="processIndentEnableDisableDataMatrix('invoicedate')"
+                  [(ngModel)]="oIndentDetailEmptyRecord.InvoiceDate" [formatOptions]="{
+                    date: {
+                      month: '2-digit',
+                      day: '2-digit',
+                      year: 'numeric'
+                    },
+                    time: {
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    }
+                  }">
+                </ion-datetime>
+              </ng-template>
+            </ion-modal>
+          </div>
+          <div class="form-group">
+            <label id="pono" #PoNo for='PoNo'>PO No</label>
+            <input type="text" class="form-control form-control-sm" id="PoNo" name="PoNo"
+              [disabled]="processIndentEnableDisableDataMatrix('PoNo')" [(ngModel)]="oIndentDetailEmptyRecord.PoNo">
+          </div>
+          <div class="form-group">
+            <label id="itemlength" #ItemLength for='ItemLength'>Length</label>
+            <input type="number" [disabled]="processIndentEnableDisableDataMatrix('ItemLength')"
+              class="form-control form-control-sm" id="ItemLength" name="ItemLength"
+              [(ngModel)]="oIndentDetailEmptyRecord.ItemLength">
+          </div>
+          <div class="form-group">
+            <label id="itemheight" #ItemHeight for='ItemHeight'>Height</label>
+            <input type="number" [disabled]="processIndentEnableDisableDataMatrix('ItemHeight')"
+              class="form-control form-control-sm" id="ItemHeight" name="ItemHeight"
+              [(ngModel)]="oIndentDetailEmptyRecord.ItemHeight">
+          </div>
+          <div class="form-group">
+            <label id="itemwidth" #ItemWidth for='ItemHeight'>Width</label>
+            <input type="number" [disabled]="processIndentEnableDisableDataMatrix('ItemWidth')"
+              class="form-control form-control-sm" id="ItemWidth" name="ItemWidth"
+              [(ngModel)]="oIndentDetailEmptyRecord.ItemWidth">
+          </div>
+          <div class="form-group">
+            <label id="ewaybillno" #EwayBillNo for='EwayBillNo'>Eway Bill No</label>
+            <input type="number" [disabled]="processIndentEnableDisableDataMatrix('EwayBillNo')"
+              class="form-control form-control-sm" id="EwayBillNo" name="EwayBillNo"
+              [(ngModel)]="oIndentDetailEmptyRecord.EwayBillNo">
+          </div>
+          <div class="form-group">
+            <label id="ewaybilldate" #EwayBillDate for="EwayBillDate">Eway
+              Bill Date</label>
+            <div class="form-control inputs ion-datetime-wrapper">
+              <ion-datetime-button datetime="EwayBillDate"></ion-datetime-button>
+            </div>
+
+            <ion-modal [keepContentsMounted]="true">
+              <ng-template>
+                <ion-datetime presentation="date" id="EwayBillDate" name="EwayBillDate"
+                  [disabled]="processIndentEnableDisableDataMatrix('EwayBillDate')"
+                  [(ngModel)]="oIndentDetailEmptyRecord.EwayBillDate" name="EwayBillDate" [formatOptions]="{
+                    date: {
+                      month: '2-digit',
+                      day: '2-digit',
+                      year: 'numeric'
+                    },
+                    time: {
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    }
+                  }">
+                </ion-datetime>
+              </ng-template>
+            </ion-modal>
+          </div>
+          <div class="form-group">
+            <label id="ewayexpdate" #EwayBillValidupto for="EwayBillValidupto">Eway Exp
+              Date</label>
+            <div class="form-control inputs ion-datetime-wrapper">
+              <ion-datetime-button datetime="EwayBillValidupto"></ion-datetime-button>
+            </div>
+
+            <ion-modal [keepContentsMounted]="true">
+              <ng-template>
+                <ion-datetime presentation="date" id="EwayBillValidupto" name="EwayBillValidupto"
+                  [disabled]="processIndentEnableDisableDataMatrix('EwayBillValidupto')"
+                  [(ngModel)]="oIndentDetailEmptyRecord.EwayBillValidupto" [formatOptions]="{
+                    date: {
+                      month: '2-digit',
+                      day: '2-digit',
+                      year: 'numeric'
+                    },
+                    time: {
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    }
+                  }">
+                </ion-datetime>
+              </ng-template>
+            </ion-modal>
+          </div>
+          <div class="form-group">
+            <label id="cbm" #PlannedCBM for='PlannedCBM'>Planned
+              CBM</label>
+            <input type="number" [disabled]="processIndentEnableDisableDataMatrix('PlannedCBM')"
+              class="form-control form-control-sm" id="PlannedCBM" name="PlannedCBM"
+              [(ngModel)]="oIndentDetailEmptyRecord.PlannedCBM">
+          </div>
+          <ion-row style="margin-top: 5px;">
+            <!-- First Button and Label -->
+            <ion-col size="8">
+              <ion-button [disabled]="processIndentEnableDisableDataMatrix('adddetails')"
+                class="btn btn-primary btn-icon-text btn-fw" id="adddetails" (click)="onClickAddItems()">
+                Add Details
+              </ion-button>
+            </ion-col>
+            <ion-col size="4">
+              <ion-button type="button" id="btncancel" class="btn btn-outline-secondary btn-fw" data-bs-dismiss="modal"
+                (click)="ClearList()">
+                Cancel
+              </ion-button>
+            </ion-col>
+          </ion-row>
+        </form>
+      </div>
+    </div>
+    <div class="table-container">
+
+      <div class="fixed-header">
+        <span>Add Item Details</span>
+        <ion-button fill="clear" style="color: white; padding: 0;" (click)="openModal()">
+          <ion-icon name="add-circle-outline" style="font-size: 20px;"></ion-icon>
+        </ion-button>
+      </div>
+
+      <div class="scrollable-table">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Action</th>
+              <th>Part Desc</th>
+              <th>Packing Type</th>
+              <th>Package Qty</th>
+              <th>Weight</th>
+              <th>Invoice No</th>
+              <th>Invoice value</th>
+              <th>Eway Bill No</th>
+            </tr>
+          </thead>
+          <tbody>
+          <tbody>
+            <tr *ngFor="let oIndentDetailsList of oDataEntity.IndentDetails; let i = index">
+              <ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oIndentDetailsList)">
+                <td>
+                  <a (click)="openEditRecord(oIndentDetailsList.RowId || i)" class="action-icon-table action-btn-table"
+                    data-bs-toggle="modal" data-bs-target="#AddNewItem"
+                    style="display: inline-block; margin-right: 10px; vertical-align: middle;">
+                    <i class="mdi mdi-pencil text-primary" title="View / Edit" aria-hidden="true"></i>
+                  </a>
+
+
+                  <a style="display: inline-block; vertical-align: middle;" id="delete"
+                    [ngClass]="{'disabled-link': processIndentEnableDisableDataMatrix('delete')}"
+                    (click)="!processIndentEnableDisableDataMatrix('delete') && deletedetailrecord(i)">
+                    <i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+                      aria-hidden="true"></i>
+                  </a>
+
+                </td>
+
+
+                <td>{{oIndentDetailsList.ItemDescription}}</td>
+                <td>{{oIndentDetailsList.PackingType?.Text}}</td>
+                <td>{{oIndentDetailsList.ItemQty}}</td>
+                <td>{{oIndentDetailsList.ItemActualWeight}}</td>
+                <td>{{oIndentDetailsList.InvoiceNo}}</td>
+                <td>{{oIndentDetailsList.InvoiceAmount}}</td>
+                <td>{{oIndentDetailsList.EwayBillNo}}</td>
+              </ng-container>
+            </tr>
+          </tbody>
+
+        </table>
+
+        <!-- <ion-title class="no-data-message">
+            No Activity Records Available..
+          </ion-title> -->
+      </div>
+    </div>
+    <!-- </form> -->
+  </div>
+
+</div>
+</ion-content>
+
+<app-entry-action-bar [inert]="isModalVisible || isCancelModalVisible"
+  [cancelDisabled]="processIndentEnableDisableDataMatrix('CancelIndent')"
+  [saveDisabled]="processIndentEnableDisableDataMatrix('save')"
+  (cancel)="cancelopenModal()" (save)="onSubmitIndentForm('Accept')"></app-entry-action-bar>

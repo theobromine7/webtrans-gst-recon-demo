@@ -1,0 +1,163 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Outstanding Report</ion-title>
+    <div class="user-info" slot="end">
+      <span>Hi {{ Username }}!</span>
+      <div class="branch-info">
+        <ion-icon name="business-outline"></ion-icon>
+        <span>{{ LoginBranch?.Text }}</span>
+      </div>
+   </div>
+  </ion-toolbar>
+</ion-header>
+
+<!-- <ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">outstandreport</ion-title>
+    </ion-toolbar>
+  </ion-header>
+</ion-content> -->
+<ion-content [fullscreen]="true" class="content-container">
+
+
+
+  <div class="headerfl">
+  <ion-card class="search-bar">
+    <!-- <ion-input placeholder="CN ID..." class="search-input"></ion-input> -->
+    <ion-datetime-button datetime="from-datetime" class="date-input"></ion-datetime-button>
+    <ion-modal [keepContentsMounted]="true" focus-trap="false">  
+      <!-- add this in ion-modal if want to close date picker when date yr month all are selected --  #fromDateModal-->
+      <ng-template>
+        <ion-datetime
+          id="from-datetime"
+          [value]="fromDate"
+          presentation="date"
+          (ionChange)="onStartDateChange($event)"
+          [formatOptions]="{ date: { month: 'numeric', year: 'numeric', day: '2-digit' } }"
+        ></ion-datetime>
+      </ng-template>
+    </ion-modal>
+    ➔
+    <!-- <span class="arrow-icon"></span> -->
+    <ion-datetime-button datetime="to-datetime" class="search-input"></ion-datetime-button>
+    <ion-modal [keepContentsMounted]="true" focus-trap="false">
+      <!-- add this in ion-modal if want to close date picker when date yr month all are selected --  #toDateModal-->
+   <ng-template>
+     <ion-datetime
+       id="to-datetime"
+       [value]="toDate"
+       presentation="date"
+       (ionChange)="onEndDateChange($event)"
+       [formatOptions]="{ date: { month: 'numeric', year: 'numeric', day: '2-digit' } }"
+     ></ion-datetime>
+   </ng-template>
+ </ion-modal>
+    <ion-icon name="search-outline" class="search-icon" (click)="getData()"></ion-icon>
+    <ion-icon name="download-outline" class="export-icon" (click)="download()"></ion-icon>
+    <!-- <ion-icon name="add-circle-outline" class="add-icon" routerLink="/domain/cnentry"></ion-icon> -->
+  </ion-card>
+
+  <div class="boxes-container">
+    <div class="box" style="background-color: #ffffff;">
+      <div class="box-content">
+        <div class="count">{{total_Outstandingamt}}</div>
+        <div class="label">Outstanding Amt</div>
+      </div>
+    </div>
+    <div class="box" style="background-color: #ffffff;">
+      <div class="box-content">
+        <div class="count">{{total_billamt}}</div>
+        <div class="label">Billing Amt</div>
+      </div>
+    </div>
+    <div class="box" style="background-color: #ffffff;">
+      <div class="box-content">
+        <div class="count">{{recordCount}}</div>
+        <div class="label">Record Count</div>
+      </div>
+    </div>
+   </div>
+</div>
+<!-- 
+ Bill_No	Bill_Date	Bill_Amount	Outsatnding_Amt	Bill_Submission_Date	BillDue_Date
+BLAGD12300149	03 Nov 2023	45500	45500		 -->
+
+  <div class="card-container">
+    <ion-card class="status-card" *ngFor="let record of oData">
+      <!-- <ion-card-header>
+      <ion-toolbar> -->
+        
+      <!-- </ion-toolbar>
+      </ion-card-header> -->
+      <ion-card-content>
+        <div class="info-row" style="display: flex; justify-content: space-between; align-items: center;">
+          <ion-card-title>{{ record.Bill_No }}</ion-card-title>
+          <div style="display: flex; align-items: center;">
+            <ion-icon name="calendar-outline"></ion-icon> <!-- Date Icon -->
+            <span style="margin-left: 4px;">{{ record.Bill_Date }}</span> <!-- Display the date here -->
+          </div>
+        </div>
+
+        <div class="info-row" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: nowrap; gap: 20px; width: 100%;">
+          <div style="display: flex; align-items: center; flex-shrink: 0; flex-wrap: nowrap; white-space: nowrap;">
+            <label style="margin-right: 4px; font-weight: bold;">Sub Date:</label>
+            <span>{{ record.Bill_Submission_Date }}</span>
+          </div>
+          <div style="display: flex; align-items: center; flex-shrink: 0; flex-wrap: nowrap; white-space: nowrap;">
+            <label style="margin-right: 4px; font-weight: bold;">Due Date:</label>
+            <span>{{ record.BillDue_Date }}</span>
+          </div>
+        </div>
+        
+        <div class="info-row" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: nowrap; gap: 20px; width: 100%;">
+          <div style="display: flex; align-items: center; flex-shrink: 0; flex-wrap: nowrap; white-space: nowrap;">
+            <label style="margin-right: 10px; font-weight: bold;">Bill Amount:</label>
+            <span>{{ record.Bill_Amount }}</span>
+          </div>
+          <div style="display: flex; align-items: center; flex-shrink: 0; flex-wrap: nowrap; white-space: nowrap;">
+            <label style="margin-right: 10px; font-weight: bold;">OTS Amount:</label>
+            <span>{{ record.Outsatnding_Amt }}</span>
+          </div>
+        </div>
+        
+        <!-- Consignor and Consignee Row -->
+    <!-- <div class="info-row" style="display: flex; align-items: center; justify-content: space-between;">
+      <div style="display: flex; align-items: center;">
+        <ion-icon name="person-circle-outline"></ion-icon>
+        <span style="margin-left: 4px;">{{ record.consignor }}</span>
+      </div>
+
+      <ion-icon name="arrow-forward" style="margin: 0 8px;"></ion-icon> 
+
+      <div style="display: flex; align-items: center;">
+        <ion-icon name="person-circle-outline"></ion-icon>
+        <span style="margin-left: 4px;">{{ record.consignee }}</span>
+      </div>
+    </div> -->
+
+    
+        
+      </ion-card-content>
+    </ion-card>
+    
+  </div>
+  
+  <div *ngIf="!isLoading && oData?.length === 0" class="empty-screen-container">
+    <app-emptyscreen [model]="item"></app-emptyscreen>
+  </div>
+  <div *ngIf="isLoading" class="spinner-overlay">
+    <img src="assets/icon/truck-loader.gif" class="loading-gif" alt="Loading">
+  </div> 
+ 
+  <!-- <div align="center" class="transformCenter">
+    <ion-spinner name="circles"  *ngIf="isLoading"></ion-spinner>
+  </div> -->
+  <!-- <div align="center" class="transformCenter"> 
+    <img src="assets/icon/loaderplane.gif" *ngIf="isLoading" class="loading-gif" alt="Loading">
+  </div> -->
+</ion-content>
+

@@ -1,0 +1,149 @@
+<div class="dialog-body">
+	<div>
+		<button class="btn  btn-outline-primary btn-icon-text" style="margin-right: 10px;" (click)="downloadPDF()">Download PDF</button>
+		<button class="btn btn-outline-success btn-icon-text" (click)="printPage()">Print</button>
+ 
+	</div>
+<div class="print-area">
+	
+<div class="form-container">
+	<h2 style="background-color: white; font: bolder;">{{ oLrHead?.CompanyName }}</h2>
+	<p>{{ oLrHead?.Line1 }}<br>
+		{{ oLrHead?.Line2 }}<br>
+		{{ oLrHead?.WebAdderess }}</p>
+ 
+	<h3 style="background-color: white; font: bolder;">Department : {{ oLrHead?.Deptname }}</h3>
+	<p style="text-align: left; font-size: 16px;">
+		Report Date: {{ currentDate | date: 'dd-MM-yyyy hh:mm a' }}
+	 </p>
+	  
+	<table class="info-table">
+		<tr>
+		  <td><strong>Document</strong></td>
+		  <td>LHS</td>
+		  <td><strong>No</strong></td>
+		  <td>{{oLrHead?.lhs_no}}</td>
+		  <td><strong>Date</strong></td>
+		  <td>{{oLrHead?.LHSDate}}</td>
+		</tr>
+		<tr>
+		  <td><strong>From</strong></td>
+		  <td>{{oLrHead?.LHSFrBrName}}</td>
+		  <td><strong>To</strong></td>
+		  <td>{{oLrHead?.LHSToBrName}}</td>
+		  <td><strong>Vehicle No</strong></td>
+		  <td>{{oLrHead?.rto_no}}</td>
+		</tr>
+		<tr>
+		  <td><strong>Vendor Name</strong></td>
+		  <td>{{oLrHead?.VendorName}}</td>
+		  <td><strong>Veh. Nature</strong></td>
+		  <td>{{oLrHead?.VehicleNature}}</td>
+		  <td><strong>Vehicle Type</strong></td>
+		  <td>{{oLrHead?.VehicleType}}</td>
+		</tr>
+	 </table>
+	 
+	<table class="grid-table">
+	  <thead>
+		 <tr>
+			<th>GDM</th>
+			<th>Date</th>
+			<th>FROM</th>
+			<th>TO</th>
+			<th>GC COUNT</th>
+			<th>QTY</th>
+			<th>Weight</th>
+		 </tr>
+	  </thead>
+	  <tbody>
+		<tr *ngFor="let lr of oLrDetail">
+			<ng-container *ngIf="lr.GDMGCCount_Unique > 0 || lr.GDMQTY_Unique > 0 || lr.GDMWt_Unique > 0">
+			  <td>{{ lr.gdm_id }}</td>
+			  <td>{{ formatDisplayDate(lr.GDMDate) }}</td>
+			  <td>{{ lr.GDMFrBrName }}</td>
+			  <td>{{ lr.GDMToBrName }}</td>
+			  <td>{{ lr.GDMGCCount_Unique }}</td>
+			  <td>{{ lr.GDMQTY_Unique }}</td>
+			  <td>{{ lr.GDMWt_Unique }}</td>
+			</ng-container>
+		 </tr>
+		 
+		 <tr class="bold-row">
+			<td >Total</td>
+			<td></td>
+			<td></td>
+			<td></td>
+			<td>{{ totalGCCount }}</td>
+			<td>{{ totalQty }}</td>
+			<td>{{ totalWeight }}</td>
+		 </tr>
+	  </tbody>
+	</table>
+ 
+	<table class="amount-table">
+	  <tr>
+		 <th>Details</th>
+		 <th>Freight</th>
+		 <th>Cash Advance</th>
+		 <th>Cheque Advance</th>
+		 <th>Others</th>
+		 <th>Balance</th>
+		 <th>Paid By</th>
+	  </tr>
+	  <tr>
+		 <td>Amount</td>
+		<td>{{ freightAmount  }}</td>
+		 <td></td>
+		 <td></td>
+		 <td>0</td>
+		 <td>{{ balanceAmount  }}</td>
+		 <td></td>
+	  </tr>
+	  <tr>
+		 <td>Branch</td>
+		 <td></td>
+		 <td>{{oLrHead?.LHSFrBrName}}</td>
+		 <td></td>
+		 <td></td>
+		 <td></td>
+		 <td></td>
+	  </tr>
+	  <tr>
+		 <td>Remarks</td>
+		 <td></td>
+		 <td colspan="5">{{oLrHead?.remarks}}</td>
+	  </tr>
+	</table>
+	<table class="grid-table">
+		<thead>
+		  <tr>
+			 <td>{{oLrHead?.driver_name}}</td>
+			 <td>{{oLrHead?.Username}}</td>
+			 <td></td>
+			 
+		  </tr>
+		</thead>
+		<tbody>
+		  <tr>
+			 <th><strong>Driver Name:</strong></th>
+			 <th><strong>Prepared By:</strong></th>
+			 <th><strong>Authorised By:</strong></th>
+			
+		  </tr>
+		 
+		</tbody>
+	 </table>
+  
+ 
+	<!-- <div class="footer">
+	  <div><strong>Driver Name:</strong> trt</div>
+	  <div><strong>Prepared By:</strong> SALIM</div>
+	  <div><strong>Authorised By:</strong></div>
+	</div> -->
+ </div>
+ </div>
+
+ </div>
+
+ 

@@ -1,0 +1,415 @@
+
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/domain/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Park Dispatch</ion-title>
+    <div class="user-info" slot="end">
+      <ion-icon name="person-outline" style="margin-right: 5px;"></ion-icon>
+      <span *ngIf="oLogisticSessionData">{{ oLogisticSessionData.LoginUser?.Text }}</span>
+      <div class="branch-info" *ngIf="oLogisticSessionData">
+        <ion-icon name="business-outline" style="margin-right: 5px;"></ion-icon>
+        <span>{{ oLogisticSessionData.LoginBranch?.Text }}</span>
+      </div>
+    </div>
+  </ion-toolbar>
+</ion-header>
+<div class="sticky-buttons">
+  <div class="toolbar-row">
+
+    <!-- Left side -->
+    <div class="left-side">
+      <div class="entry-count" style="padding: 8px; font-size: 14px; color: #555;font-weight:bold;">
+        <!-- Count: {{ oParkList.length }} -->
+         Count: {{ isCardView ? oDispatchList.length : oParkList.length }}
+      </div>
+
+    </div>
+
+    <!-- Right side -->
+    <div class="right-side">
+      <!-- Toggle with dynamic label -->
+      <div style="display: flex; align-items: center; gap: 8px; margin-right: 12px;">
+        <span>{{ isCardView ? 'Table View' : 'Card View' }}</span>
+        <ion-toggle aria-label="View toggle" color="primary" [checked]="isCardView" (ionChange)="toggleView($event)"
+          class="big-toggle">
+        </ion-toggle>
+      </div>
+
+      <!-- Add CN Entry Button -->
+      <!-- <ion-button (click)="onClickGoToGdmEntry('-1')" color="primary">
+        Add GDM
+      </ion-button> -->
+
+
+    </div>
+
+  </div>
+</div>
+<div class="sticky-buttons1">
+  <div class="tab-container">
+
+  <button
+    class="tab-btn"
+    [class.active-tab]="selectedTab === 'inward'"
+    (click)="selectedTab='inward'">
+
+    Inward Vehicle
+
+  </button>
+
+  <button
+    class="tab-btn"
+    [class.active-tab]="selectedTab === 'parked'"
+    (click)="selectedTab='parked'">
+
+    Parked Vehicle
+
+  </button>
+
+</div>
+  <div class="search-row">
+    <div class="form-group search-box">
+      <input [(ngModel)]="sUmbrellaSearchTextParked" type="text" name="sUmbrellaSearchTextParked" placeholder="LHS NO /Vehical No"
+        class="form-control" />
+      <!-- <button type="button" class="btn search-btn" (click)="getGdmListData()">
+        <i class="fa fa-search"></i>
+      </button> -->
+    </div>
+
+    <!-- MESSAGE PANEL -->
+<div *ngIf="sUxMsg" class="msg-panel" [ngClass]="sUxMsgMode">
+
+  <ion-icon
+    [name]="sUxMsgMode === 'error' ? 'close-circle' : 'information-circle'">
+  </ion-icon>
+
+  <span>{{ sUxMsg }}</span>
+
+</div>
+    <ion-button fill="outline" (click)="getSettlementListData()">
+      <i class="fa fa-search"></i>
+    </ion-button>
+  </div>
+</div>
+
+<ion-content class="ion-padding">
+
+  <ion-refresher slot="fixed" (ionRefresh)="refreshData($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+  <!-- CARD VIEW -->
+<div class="card-container" *ngIf="!isCardView">
+
+  <!-- INWARD CARD -->
+  <ng-container *ngIf="selectedTab === 'inward'">
+
+    <ion-card
+      class="status-card"
+      *ngFor="let oCIL of oParkList">
+
+      <ion-card-content>
+
+        <div class="info-row">
+
+          <ion-card-title>
+            {{oCIL.RTONo}}
+          </ion-card-title>
+
+          <span>
+            {{oCIL.create_dt}}
+          </span>
+
+        </div>
+
+        <div class="card-row">
+          <strong>Status:</strong>
+          <span>{{oCIL.LHSStatus?.Text}}</span>
+        </div>
+
+        <div class="card-row">
+          <strong>Current Branch:</strong>
+          <span>{{oCIL.CurrentBranch?.Text}}</span>
+        </div>
+
+        <div class="card-row">
+          <strong>Vehicle Type:</strong>
+          <span>{{oCIL.VehicleType}}</span>
+        </div>
+
+        <div class="card-row">
+          <strong>Capacity:</strong>
+          <span>{{oCIL.Capacity}}</span>
+        </div>
+
+        <div class="card-row">
+          <strong>LHS No:</strong>
+          <span>{{oCIL.lHSNo}}</span>
+        </div>
+
+        <div class="card-row">
+          <strong>Driver:</strong>
+          <span>{{oCIL.driver_name}}</span>
+        </div>
+
+        <div class="card-row">
+          <strong>GDM:</strong>
+          <span>{{oCIL.InwardGDMText}}</span>
+        </div>
+
+        <div class="dispatch-btn">
+
+          <button
+            type="button"
+            class="action-btn"
+            (click)="onParkClick(oCIL)"
+            [hidden]="IsShowPark(oCIL)">
+
+            Park
+
+          </button>
+
+        </div>
+
+      </ion-card-content>
+
+    </ion-card>
+
+  </ng-container>
+
+  <!-- PARKED CARD -->
+  <ng-container *ngIf="selectedTab === 'parked'">
+
+    <ion-card
+      class="status-card"
+      *ngFor="let oCIL of oDispatchList">
+
+      <ion-card-content>
+
+        <div class="info-row">
+
+          <ion-card-title>
+            {{oCIL.RTONo}}
+          </ion-card-title>
+
+          <span>
+            {{oCIL.create_dt}}
+          </span>
+
+        </div>
+
+        <div class="card-row">
+          <strong>Status:</strong>
+          <span>{{oCIL.LHSStatus?.Text}}</span>
+        </div>
+
+        <div class="card-row">
+          <strong>Current Branch:</strong>
+          <span>{{oCIL.CurrentBranch?.Text}}</span>
+        </div>
+
+        <div class="card-row">
+          <strong>Vehicle Type:</strong>
+          <span>{{oCIL.VehicleType}}</span>
+        </div>
+
+        <div class="card-row">
+          <strong>Capacity:</strong>
+          <span>{{oCIL.Capacity}}</span>
+        </div>
+
+        <div class="card-row">
+          <strong>LHS No:</strong>
+          <span>{{oCIL.lHSNo}}</span>
+        </div>
+
+        <div class="card-row">
+          <strong>Driver:</strong>
+          <span>{{oCIL.driver_name}}</span>
+        </div>
+
+        <div class="card-row">
+          <strong>GDM:</strong>
+
+          <span [innerHTML]="oCIL.ParkGDMHtml"></span>
+
+        </div>
+
+        <div class="dispatch-btn">
+
+          <button
+            type="button"
+            class="action-btn"
+            (click)="onDispatchClick(oCIL)">
+
+            Dispatch
+
+          </button>
+
+        </div>
+
+      </ion-card-content>
+
+    </ion-card>
+
+  </ng-container>
+
+</div>
+
+<!-- TABLE VIEW -->
+<div class="table-container" *ngIf="isCardView">
+
+  <div class="scrollable-table">
+
+    <!-- INWARD TABLE -->
+    <table
+      class="table"
+      *ngIf="selectedTab === 'inward'">
+
+      <thead>
+           <tr>
+          <th>Action</th>
+          <th>Vehicle</th>
+          <th>Status</th>
+          <th>Current Branch</th>
+          <th>Vehicle Type</th>
+          <th>Capacity</th>
+          <th>Current Load</th>
+          <th>GDM Weight</th>
+          <th>Space After Unloading</th>
+          <th>LHS No</th>
+          <th>LHS Date</th>
+          <th>Driver</th>
+          <th>Driver Mobile</th>
+          <th>GDM No</th>
+          <th>From Branch</th>
+          <th>To Branch</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let oCIL of oParkList">
+
+          <td>
+
+            <button
+              type="button"
+              class="action-btn"
+              (click)="onParkClick(oCIL)"
+              [hidden]="IsShowPark(oCIL)">
+
+              Park
+
+            </button>
+
+          </td>
+
+         <td>{{oCIL.RTONo}}</td>
+          <td>{{oCIL.LHSStatus?.Text}}</td>
+          <td>{{oCIL.CurrentBranch?.Text}}</td>
+          <td>{{oCIL.VehicleType}}</td>
+          <td>{{oCIL.Capacity}}</td>
+          <td>{{oCIL.CurrentLoad}}</td>
+          <td>{{oCIL.UnloadSpace}}</td>
+
+          <td
+            [innerHTML]="Calc(oCIL.UnloadSpace,oCIL.Capacity,oCIL.CurrentLoad)">
+          </td>
+
+          <td>{{oCIL.lHSNo}}</td>
+          <td>{{oCIL.create_dt}}</td>
+          <td>{{oCIL.driver_name}}</td>
+          <td>{{oCIL.driver_contact}}</td>
+
+          <td>
+            {{oCIL.InwardGDMText}}
+          </td>
+
+          <td>{{oCIL.FromBranch?.Text}}</td>
+          <td>{{oCIL.ToBranch?.Text}}</td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+    <!-- PARKED TABLE -->
+    <table
+  class="table"
+  *ngIf="selectedTab === 'parked'">
+
+  <thead>
+    <tr>
+      <th>Action</th>
+      <th>Vehicle</th>
+      <th>Status</th>
+      <th>Current Branch</th>
+      <th>Vehicle Type</th>
+      <th>Capacity</th>
+      <th>Current Load</th>
+      <th>GDM Weight</th>
+      <th>Space After Unloading</th>
+      <th>LHS No</th>
+      <th>LHS Date</th>
+      <th>Driver</th>
+      <th>Driver Mobile</th>
+      <th>GDM No</th>
+      <th>From Branch</th>
+      <th>To Branch</th>
+    </tr>
+  </thead>
+
+  <tbody>
+
+    <tr *ngFor="let oCIL of oDispatchList">
+
+      <td>
+
+        <button
+          type="button"
+          class="action-btn"
+          (click)="onDispatchClick(oCIL)">
+
+          Dispatch
+
+        </button>
+
+      </td>
+
+      <td>{{oCIL.RTONo}}</td>
+      <td>{{oCIL.LHSStatus?.Text}}</td>
+      <td>{{oCIL.CurrentBranch?.Text}}</td>
+      <td>{{oCIL.VehicleType}}</td>
+      <td>{{oCIL.Capacity}}</td>
+      <td>{{oCIL.CurrentLoad}}</td>
+      <td>{{oCIL.UnloadSpace}}</td>
+
+      <td
+        [innerHTML]="Calc(oCIL.UnloadSpace,oCIL.Capacity,oCIL.CurrentLoad)">
+      </td>
+
+      <td>{{oCIL.lHSNo}}</td>
+      <td>{{oCIL.create_dt}}</td>
+      <td>{{oCIL.driver_name}}</td>
+      <td>{{oCIL.driver_contact}}</td>
+
+      <td [innerHTML]="oCIL.ParkGDMHtml"></td>
+
+      <td>{{oCIL.FromBranch?.Text}}</td>
+      <td>{{oCIL.ToBranch?.Text}}</td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+  </div>
+
+</div>
+
+
+
+</ion-content>

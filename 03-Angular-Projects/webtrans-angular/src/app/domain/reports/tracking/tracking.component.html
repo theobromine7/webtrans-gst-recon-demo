@@ -1,0 +1,837 @@
+<div class="content-wrapper tracking-page pb-0" *ngIf="lPageDataLoaded | async">
+
+	<ul class="nav nav-tabs tracking-tabs mb-3">
+
+		<li class="nav-item">
+			<a class="nav-link" [class.active]="selectedTab === 'DKT'" (click)="changeTab('DKT')">
+				<i class="fa fa-cube tracking-tab-icon icon-cn" aria-hidden="true"></i>
+				<span>CN Tracking</span>
+			</a>
+		</li>
+
+		<li class="nav-item">
+			<a class="nav-link" [class.active]="selectedTab === 'FIRSTMILE'" (click)="changeTab('FIRSTMILE')">
+				<i class="fa fa-truck tracking-tab-icon icon-firstmile" aria-hidden="true"></i>
+				<span>First Mile</span>
+			</a>
+		</li>
+
+		<li class="nav-item">
+			<a class="nav-link" [class.active]="selectedTab === 'GDM'" (click)="changeTab('GDM')">
+				<i class="fa fa-map-marker tracking-tab-icon icon-gdm" aria-hidden="true"></i>
+				<span>GDM</span>
+			</a>
+		</li>
+		<li class="nav-item">
+			<a class="nav-link" [class.active]="selectedTab === 'LHS'" (click)="changeTab('LHS')">
+				<i class="fa fa-cubes tracking-tab-icon icon-lhs" aria-hidden="true"></i>
+				<span>LHS</span>
+			</a>
+		</li>
+
+		<li class="nav-item">
+			<a class="nav-link" [class.active]="selectedTab === 'DRS'" (click)="changeTab('DRS')">
+				<i class="fa fa-truck tracking-tab-icon icon-drs" aria-hidden="true"></i>
+				<span>DRS</span>
+			</a>
+		</li>
+
+		<li class="nav-item">
+			<a class="nav-link" [class.active]="selectedTab === 'LAR'" (click)="changeTab('LAR')">
+				<i class="fa fa-file-text tracking-tab-icon icon-lar" aria-hidden="true"></i>
+				<span>LAR</span>
+			</a>
+		</li>
+
+		<li class="nav-item">
+			<a class="nav-link" [class.active]="selectedTab === 'BILL'" (click)="changeTab('BILL')">
+				<i class="fa fa-inr tracking-tab-icon icon-bill" aria-hidden="true"></i>
+				<span>Bill</span>
+			</a>
+		</li>
+
+
+	</ul>
+
+	<div class="card tracking-filter-card mb-3" *ngIf="selectedTab === 'DKT'">
+		<div class="card-body p-2">
+			<div class="row g-2 align-items-end">
+				<div class="col-md-2">
+					<label class="form-label">Eway Bill No</label>
+					<input type="text" class="form-control form-control-sm" [(ngModel)]="searchModel.ewayBillNo">
+				</div>
+				<div class="col-md-2">
+					<label class="form-label">REF No</label>
+					<input type="text" class="form-control form-control-sm" [(ngModel)]="searchModel.refNo">
+				</div>
+				<div class="col-md-2">
+					<label class="form-label">CN No</label>
+					<input type="text" class="form-control form-control-sm" [(ngModel)]="searchModel.dktId">
+				</div>
+				<div class="col-md-2">
+					<button class="btn btn-primary btn-sm tracking-search-btn" (click)="onSearchClick()">
+						<i class="fa fa-search" aria-hidden="true"></i>
+						<span>Search</span>
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="card tracking-filter-card mb-3" *ngIf="selectedTab === 'BILL'">
+
+		<div class="card-body p-2">
+
+			<div class="row g-2 align-items-end">
+
+				<div class="col-md-2">
+
+					<label class="form-label">Bill No</label>
+
+					<input type="text" class="form-control form-control-sm" [(ngModel)]="searchModelBill.BillNo">
+
+				</div>
+
+				<div class="col-md-2 mt-4 ms-2">
+
+					<button class="btn btn-primary btn-sm tracking-search-btn" (click)="onBillSearchClick()">
+
+						<i class="fa fa-search" aria-hidden="true"></i>
+						<span>Search</span>
+
+					</button>
+
+				</div>
+
+			</div>
+
+		</div>
+
+	</div>
+	<div class="card tracking-filter-card mb-3" *ngIf="selectedTab === 'FIRSTMILE'">
+
+		<div class="card-body p-2">
+
+			<div class="row g-2 align-items-end">
+
+				<div class="col-md-2">
+
+					<label class="form-label">First Mile No</label>
+
+					<input type="text" class="form-control form-control-sm" [(ngModel)]="searchModelFirstMile.FirstMileNo">
+
+				</div>
+
+				<div class="col-md-2 mt-4 ms-2">
+
+					<button class="btn btn-primary btn-sm tracking-search-btn" (click)="onFirstMileSearchClick()">
+
+
+						<i class="fa fa-search" aria-hidden="true"></i>
+						<span>Search</span>
+
+					</button>
+
+				</div>
+
+			</div>
+
+		</div>
+
+	</div>
+	<div class="card tracking-filter-card mb-3" *ngIf="selectedTab === 'GDM'">
+
+		<div class="card-body p-2">
+
+			<div class="row g-2 align-items-end">
+
+				<div class="col-md-2">
+
+					<label class="form-label">GDM No</label>
+
+					<input type="text" class="form-control form-control-sm" [(ngModel)]="searchModelGdm.GdmNo">
+
+				</div>
+
+				<div class="col-md-2 mt-4 ms-2">
+
+					<button class="btn btn-primary btn-sm tracking-search-btn" (click)="onGdmSearchClick()">
+
+						<i class="fa fa-search" aria-hidden="true"></i>
+						<span>Search</span>
+
+					</button>
+
+				</div>
+
+			</div>
+
+		</div>
+
+	</div>
+	<div class="card tracking-filter-card mb-3" *ngIf="selectedTab === 'LHS'">
+
+		<div class="card-body p-2">
+
+			<div class="row g-2 align-items-end">
+
+				<div class="col-md-2">
+
+					<label class="form-label">LHS No</label>
+
+					<input type="text" class="form-control form-control-sm" [(ngModel)]="searchModelLhs.LhsNo">
+
+				</div>
+
+				<div class="col-md-2 mt-4 ms-2">
+
+					<button class="btn btn-primary btn-sm tracking-search-btn" (click)="onLhsSearchClick()">
+
+						<i class="fa fa-search" aria-hidden="true"></i>
+						<span>Search</span>
+
+					</button>
+
+				</div>
+
+			</div>
+
+		</div>
+
+	</div>
+	<div class="card tracking-filter-card mb-3" *ngIf="selectedTab === 'DRS'">
+
+		<div class="card-body p-2">
+
+			<div class="row g-2 align-items-end">
+
+				<div class="col-md-2">
+
+					<label class="form-label">DRS No</label>
+
+					<input type="text" class="form-control form-control-sm" [(ngModel)]="searchModelDrs.DrsNo">
+
+				</div>
+
+				<div class="col-md-2 mt-4 ms-2">
+
+					<button class="btn btn-primary btn-sm tracking-search-btn" (click)="onDrsSearchClick()">
+
+						<i class="fa fa-search" aria-hidden="true"></i>
+						<span>Search</span>
+
+					</button>
+
+				</div>
+
+			</div>
+
+		</div>
+
+	</div>
+	<div class="card tracking-filter-card mb-3" *ngIf="selectedTab === 'LAR'">
+
+		<div class="card-body p-2">
+
+			<div class="row g-2 align-items-end">
+
+				<div class="col-md-2">
+
+					<label class="form-label">LAR No</label>
+
+					<input type="text" class="form-control form-control-sm" [(ngModel)]="searchModelLar.LarNo">
+
+				</div>
+
+				<div class="col-md-2 mt-4 ms-2">
+
+					<button class="btn btn-primary btn-sm tracking-search-btn" (click)="onLarSearchClick()">
+
+						<i class="fa fa-search" aria-hidden="true"></i>
+						<span>Search</span>
+
+					</button>
+
+				</div>
+
+			</div>
+
+		</div>
+
+	</div>
+
+	<div class="tracking-message warning-message-data" *ngIf="sUxMsg">
+		<i class="fa fa-exclamation-circle" aria-hidden="true"></i>
+		<span>{{ sUxMsg }}</span>
+	</div>
+
+	<div class="tracking-results" [ngSwitch]="selectedTab">
+
+		<div *ngSwitchCase="'DKT'">
+
+			<div class="card mb-2" *ngIf="hasAnyRows(dktDetails)">
+				<div class="card-header fw-bold py-1 report-header">CN Details</div>
+				<div class="card-body p-1">
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(dktDetails, 28)" [rowHeight]="28" [headerHeight]="32"
+						[rowData]="dktDetails" [columnDefs]="dktColumnDefs" [defaultColDef]="defaultColDef"
+						[suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+					</ag-grid-angular>
+				</div>
+			</div>
+
+			<div class="card mb-2" *ngIf="!showOnlyFirstGrid && showStockTransfer">
+
+				<div class="card-header fw-bold py-1 report-header"> Stock Transfer Details </div>
+				<div class="card-body p-1">
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(stockTransferDetails, 30)" [rowHeight]="30" [headerHeight]="32"
+						[rowData]="stockTransferDetails" [columnDefs]="stockTransferColumnDefs" [defaultColDef]="defaultColDef"
+						[suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+					</ag-grid-angular>
+				</div>
+			</div>
+
+
+			<div class="card mb-2" *ngIf="!showOnlyFirstGrid && showCnFirstMile">
+
+				<div class="card-header fw-bold py-1 report-header"> First Mile Details </div>
+				<div class="card-body p-1">
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(CnFirstMileDetails, 30)" [rowHeight]="30" [headerHeight]="32"
+						[rowData]="CnFirstMileDetails" [columnDefs]="cnFirstMileColumnDefs" [defaultColDef]="defaultColDef"
+						[suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+					</ag-grid-angular>
+				</div>
+			</div>
+
+			<div class="card mb-2" *ngIf="!showOnlyFirstGrid && showLhs">
+				<div class="card-header fw-bold py-1 report-header">Manifest / LHS Details</div>
+				<div class="card-body p-1">
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(lhsDetails, 30)" [rowHeight]="30" [headerHeight]="32"
+						[rowData]="lhsDetails" [columnDefs]="lhsColumnDefs" [defaultColDef]="defaultColDef"
+						[suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+					</ag-grid-angular>
+				</div>
+			</div>
+
+			<div class="card mb-2" *ngIf="!showOnlyFirstGrid && showUnloading">
+				<div class="card-header fw-bold py-1 report-header">Unloading Details</div>
+				<div class="card-body p-1">
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(unloadingDetails, 30)" [rowHeight]="30" [headerHeight]="32"
+						[rowData]="unloadingDetails" [columnDefs]="unloadingColumnDefs" [defaultColDef]="defaultColDef"
+						[suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+					</ag-grid-angular>
+				</div>
+			</div>
+			<div class="card mb-2" *ngIf="!showOnlyFirstGrid && showlardetails">
+				<div class="card-header fw-bold py-1 report-header">Short/Extra Details</div>
+				<div class="card-body p-1">
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(larDetails, 30)" [rowHeight]="30" [headerHeight]="32"
+						[rowData]="larDetails" [columnDefs]="lardetailsColumnDefs" [defaultColDef]="defaultColDef"
+						[suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+					</ag-grid-angular>
+				</div>
+			</div>
+
+			<div class="card mb-2" *ngIf="!showOnlyFirstGrid && showPOD">
+				<div class="card-header fw-bold py-1 report-header">POD Details</div>
+				<div class="card-body p-1">
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(podDetails, 30)" [rowHeight]="30" [headerHeight]="32"
+						[rowData]="podDetails" [columnDefs]="podColumnDefs" [defaultColDef]="defaultColDef"
+						[suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+					</ag-grid-angular>
+				</div>
+			</div>
+			<div class="card mb-2" *ngIf="!showOnlyFirstGrid && showdrs">
+				<div class="card-header fw-bold py-1 report-header">DRS Details</div>
+				<div class="card-body p-1">
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(drsDetails, 30)" [rowHeight]="30" [headerHeight]="32"
+						[rowData]="drsDetails" [columnDefs]="drsColumnDefs" [defaultColDef]="defaultColDef"
+						[suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+					</ag-grid-angular>
+				</div>
+			</div>
+			<div class="card mb-2" *ngIf="!showOnlyFirstGrid && showcashmemo">
+				<div class="card-header fw-bold py-1 report-header">Cash Memo Details</div>
+				<div class="card-body p-1">
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(cashmemoDetails, 30)" [rowHeight]="30" [headerHeight]="32"
+						[rowData]="cashmemoDetails" [columnDefs]="cashmemoColumnDefs" [defaultColDef]="defaultColDef"
+						[suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+					</ag-grid-angular>
+				</div>
+			</div>
+			<div class="card mb-2" *ngIf="!showOnlyFirstGrid && showBill">
+				<div class="card-header fw-bold py-1 report-header">Bill Details</div>
+				<div class="card-body p-1">
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(billDetails, 30)" [rowHeight]="30" [headerHeight]="32"
+						[rowData]="billDetails" [columnDefs]="billColumnDefs" [defaultColDef]="defaultColDef"
+						[suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+					</ag-grid-angular>
+				</div>
+			</div>
+
+		</div>
+
+		<div *ngSwitchCase="'BILL'">
+
+			<!-- BILL DETAILS -->
+
+			<div class="card mb-2" *ngIf="showBillTracking">
+				<div class="card-header fw-bold py-1 report-header">
+					Bill Head
+				</div>
+
+				<div class="card-body p-1">
+
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(billTrackingDetails, 30)" [rowHeight]="30" [headerHeight]="32"
+						[rowData]="billTrackingDetails" [columnDefs]="billTrackingColumnDefs" [defaultColDef]="defaultColDef"
+						[suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+
+					</ag-grid-angular>
+
+				</div>
+			</div>
+
+			<div class="card mb-2" *ngIf="showBillTrackingItem">
+
+				<div class="card-header fw-bold py-1 report-header">
+					Bill Details
+				</div>
+
+				<div class="card-body p-1">
+
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(billTrackingItemDetails, 30)" [rowHeight]="30" [headerHeight]="32"
+						[rowData]="billTrackingItemDetails" [columnDefs]="billTrackingItemColumnDefs"
+						[defaultColDef]="defaultColDef" [suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+					</ag-grid-angular>
+
+				</div>
+
+			</div>
+
+			<!-- BILL FORWARD -->
+
+			<div class="card mb-2" *ngIf="showBillForward">
+
+				<div class="card-header fw-bold py-1 report-header">
+					Bill Forward Details
+				</div>
+
+				<div class="card-body p-1">
+
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(billForwardDetails, 30)" [rowHeight]="30" [headerHeight]="32"
+						[rowData]="billForwardDetails" [columnDefs]="billForwardColumnDefs" [defaultColDef]="defaultColDef"
+						[suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+
+					</ag-grid-angular>
+
+				</div>
+			</div>
+
+			<!-- BILL SUBMISSION -->
+
+			<div class="card mb-2" *ngIf="showBillSubmission">
+
+				<div class="card-header fw-bold py-1 report-header">
+					Bill Submission Details
+				</div>
+
+				<div class="card-body p-1">
+
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(billSubmissionDetails, 30)" [rowHeight]="30" [headerHeight]="32"
+						[rowData]="billSubmissionDetails" [columnDefs]="billSubmissionColumnDefs"
+						[defaultColDef]="defaultColDef" [suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+
+					</ag-grid-angular>
+
+				</div>
+			</div>
+
+			<!-- RECEIPT -->
+
+			<div class="card mb-2" *ngIf="showReceipt">
+
+				<div class="card-header fw-bold py-1 report-header">
+					Receipt Details
+				</div>
+
+				<div class="card-body p-1">
+
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(receiptDetails, 30)" [rowHeight]="30" [headerHeight]="32"
+						[rowData]="receiptDetails" [columnDefs]="receiptColumnDefs" [defaultColDef]="defaultColDef"
+						[suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+
+					</ag-grid-angular>
+
+				</div>
+			</div>
+
+		</div>
+
+		<div *ngSwitchCase="'FIRSTMILE'">
+
+			<div class="card mb-2" *ngIf="showFirstMileHead">
+
+				<div class="card-header fw-bold py-1 report-header">
+					First Mile Head
+				</div>
+
+				<div class="card-body p-1">
+
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(firstMileHeadDetails, 50)" [rowHeight]="50" [headerHeight]="32"
+						[rowData]="firstMileHeadDetails" [columnDefs]="firstMileHeadColumnDefs"
+						[defaultColDef]="defaultColDef" [suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+
+					</ag-grid-angular>
+
+				</div>
+
+			</div>
+
+			<div class="card mb-2" *ngIf="showFirstMileDetails">
+
+				<div class="card-header fw-bold py-1 report-header">
+					First Mile Details
+				</div>
+
+				<div class="card-body p-1">
+
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(firstMileItemDetails, 50)" [rowHeight]="50" [headerHeight]="32"
+						[rowData]="firstMileItemDetails" [columnDefs]="firstMileDetailsColumnDefs"
+						[defaultColDef]="defaultColDef" [suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+
+					</ag-grid-angular>
+
+				</div>
+
+			</div>
+
+		</div>
+
+		<div *ngSwitchCase="'GDM'">
+
+			<!-- GDM HEAD -->
+
+			<div class="card mb-2" *ngIf="showGdmHead">
+
+				<div class="card-header fw-bold py-1 report-header">
+					GDM Head Details
+				</div>
+
+				<div class="card-body p-1">
+
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(gdmHeadDetails, 30)" [rowHeight]="30" [headerHeight]="32"
+						[rowData]="gdmHeadDetails" [columnDefs]="gdmHeadColumnDefs" [defaultColDef]="defaultColDef"
+						[suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+
+					</ag-grid-angular>
+
+				</div>
+
+			</div>
+
+			<!-- GDM DETAILS -->
+
+			<div class="card mb-2" *ngIf="showGdmDetails">
+
+				<div class="card-header fw-bold py-1 report-header">
+					GDM LR Details
+				</div>
+
+				<div class="card-body p-1">
+
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(gdmItemDetails, 30)" [rowHeight]="30" [headerHeight]="32"
+						[rowData]="gdmItemDetails" [columnDefs]="gdmDetailsColumnDefs" [defaultColDef]="defaultColDef"
+						[suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+
+					</ag-grid-angular>
+
+				</div>
+
+			</div>
+			<div class="card mb-2" *ngIf="showGdmLarDetailsTab">
+				<div class="card-header fw-bold py-1 report-header">
+
+					GDM LAR DETAILS
+
+				</div>
+
+				<div class="card-body p-1">
+
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(gdmLarDetailsTab,50)" [rowHeight]="50" [headerHeight]="32"
+						[rowData]="gdmLarDetailsTab" [columnDefs]="gdmLarDetailsColumnDefs" [defaultColDef]="defaultColDef"
+						[suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+
+					</ag-grid-angular>
+
+
+				</div>
+
+
+			</div>
+
+		</div>
+		<div *ngSwitchCase="'LHS'">
+
+			<div class="card mb-2" *ngIf="showLhsHeadTab">
+
+				<div class="card-header fw-bold py-1 report-header">
+					LHS Head
+				</div>
+
+				<div class="card-body p-1">
+
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(LhsheadTab, 50)" [rowHeight]="50" [headerHeight]="32"
+						[rowData]="LhsheadTab" [columnDefs]="lhsTabColumnDefs" [defaultColDef]="defaultColDef"
+						[suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+
+					</ag-grid-angular>
+
+				</div>
+
+			</div>
+
+			<div class="card mb-2" *ngIf="showLhsDetailsTab">
+
+				<div class="card-header fw-bold py-1 report-header">
+					LHS Details
+				</div>
+
+				<div class="card-body p-1">
+
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(LhsDetailsTab, 50)" [rowHeight]="50" [headerHeight]="32"
+						[rowData]="LhsDetailsTab" [columnDefs]="lhsTabDetailsColumnDefs" [defaultColDef]="defaultColDef"
+						[suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+
+					</ag-grid-angular>
+
+				</div>
+
+			</div>
+
+			<div class="card mb-2" *ngIf="showLhsLarDetails">
+
+
+				<div class="card-header fw-bold py-1 report-header">
+					Lar Details
+				</div>
+
+
+				<div class="card-body p-1">
+
+
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(LhsLarDetails,50)" [rowHeight]="50" [headerHeight]="32"
+						[rowData]="LhsLarDetails" [columnDefs]="lhsLarDetailsColumnDefs" [defaultColDef]="defaultColDef"
+						[suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+
+
+					</ag-grid-angular>
+
+
+				</div>
+
+
+			</div>
+
+			<div class="card mb-2" *ngIf="showLhsPayment">
+
+				<div class="card-header fw-bold py-1 report-header">
+					Payment Details
+				</div>
+				<div class="card-body p-1">
+
+
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(LhspaymentDetails,50)" [rowHeight]="50" [headerHeight]="32"
+						[rowData]="LhspaymentDetails" [columnDefs]="lhsPaymentColumnDefs" [defaultColDef]="defaultColDef"
+						[suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+
+
+					</ag-grid-angular>
+
+
+				</div>
+
+			</div>
+
+		</div>
+
+		<div *ngSwitchCase="'DRS'">
+
+			<!-- DRS HEAD -->
+
+			<div class="card mb-2" *ngIf="showDrsHead">
+
+				<div class="card-header fw-bold py-1 report-header">
+					DRS Head Details
+				</div>
+
+				<div class="card-body p-1">
+
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(drsHeadDetails, 30)" [rowHeight]="30" [headerHeight]="32"
+						[rowData]="drsHeadDetails" [columnDefs]="drsHeadColumnDefs" [defaultColDef]="defaultColDef"
+						[suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+
+					</ag-grid-angular>
+
+				</div>
+
+			</div>
+
+			<!-- DRS DETAILS -->
+
+			<div class="card mb-2" *ngIf="showDrsDetails">
+
+				<div class="card-header fw-bold py-1 report-header">
+					DRS Details
+				</div>
+
+				<div class="card-body p-1">
+
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(drsItemDetails, 30)" [rowHeight]="30" [headerHeight]="32"
+						[rowData]="drsItemDetails" [columnDefs]="drsDetailsColumnDefs" [defaultColDef]="defaultColDef"
+						[suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+
+					</ag-grid-angular>
+
+				</div>
+
+			</div>
+
+		</div>
+
+		<div *ngSwitchCase="'LAR'">
+
+			<!-- LAR HEAD -->
+
+			<div class="card mb-2" *ngIf="showLarHead">
+
+				<div class="card-header fw-bold py-1 report-header">
+					LAR Head
+				</div>
+
+				<div class="card-body p-1">
+
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(larHeadDetails, 30)" [rowHeight]="30" [headerHeight]="32"
+						[rowData]="larHeadDetails" [columnDefs]="larHeadColumnDefs" [defaultColDef]="defaultColDef"
+						[suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+
+					</ag-grid-angular>
+
+				</div>
+
+			</div>
+
+			<!-- LAR DETAILS -->
+
+			<div class="card mb-2" *ngIf="showLarDetailsTab">
+
+				<div class="card-header fw-bold py-1 report-header">
+					LAR Details
+				</div>
+
+				<div class="card-body p-1">
+
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(larItemDetails, 30)" [rowHeight]="30" [headerHeight]="32"
+						[rowData]="larItemDetails" [columnDefs]="larDetailsColumnDefs" [defaultColDef]="defaultColDef"
+						[suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+
+					</ag-grid-angular>
+
+				</div>
+
+			</div>
+
+			<div class="card mb-2" *ngIf="showLarExtraDetails">
+
+				<div class="card-header fw-bold py-1 report-header">
+					LAR Extra Details
+				</div>
+
+				<div class="card-body p-1">
+
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(larExtraDetails, 30)" [rowHeight]="30" [headerHeight]="32"
+						[rowData]="larExtraDetails" [columnDefs]="larExtraDetailsColumnDefs" [defaultColDef]="defaultColDef"
+						[suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+
+					</ag-grid-angular>
+
+				</div>
+
+			</div>
+
+		</div>
+
+
+	</div>
+
+	<div class="tracking-empty-state" *ngIf="showOnlyFirstGrid && !hasCurrentTabData()">
+		<div class="empty-state-icon">Search</div>
+		<div>
+			<h5>{{ getSelectedTabLabel() }}</h5>
+			<p>Enter the tracking number above to view available records.</p>
+		</div>
+	</div>
+
+	<div class="tracking-empty-state no-results" *ngIf="!showOnlyFirstGrid && !hasCurrentTabData()">
+		<div class="empty-state-icon">No Data</div>
+		<div>
+			<h5>No records found</h5>
+			<p>No {{ getSelectedTabLabel() }} records matched the current search.</p>
+		</div>
+	</div>

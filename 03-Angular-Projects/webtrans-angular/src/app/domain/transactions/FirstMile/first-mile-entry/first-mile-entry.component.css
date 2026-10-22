@@ -1,0 +1,73 @@
+.DRSForm .combo-dialog-label.form-label, .LRForm .combo-dialog-label.form-label {
+	margin: 10px 0px 5px 0px ;
+}
+
+.flex-container > .drsCharges, .flex-container > div {
+	max-height: inherit !important;
+	width: 30% !important;
+}
+
+.drsCharges tbody td {
+	padding: 0.3rem 0.5rem 0.3rem 0.5rem !important;
+	width: 40%;
+}
+.drsCharges .page-title {
+	font-weight: 500;
+}
+.drsCharges th {
+	font-weight: 400;
+}
+.drsCharges tbody td input {
+	text-align: right !important;
+}
+.drsCharges > form {
+	padding-top: 1rem!important;
+}
+
+/* .LRForm .col2 {
+	flex: 0 0 auto;
+	width: 12.48%;
+}
+
+.LRForm .col3 {
+	flex: 0 0 auto;
+	width: 18.8%;
+} */
+
+.DRSLREntries tbody tr td {
+	padding: 0.4rem 1.3rem 0.4rem 1.3rem !important;
+}
+
+.DRSLREntries tbody tr td:first-child {
+	text-align: center;
+}
+
+.sticky{
+	position: fixed;
+	top: 0;
+	overflow: hidden;
+	z-index: 10;
+	width: 90%;
+ }
+
+ .addNewBtn {
+	margin-top: 2rem;
+ }
+
+ .FrightInput {
+	margin-right: 8px;
+ }
+
+@media (max-width: 768px) {
+	.LRForm .col2, .LRForm .col3 {
+		width: 100%;
+	}
+}
+.right-expense-section {
+	padding-right: 20px;
+	align-items: inherit;
+}
+
+.autoheight{
+	height: auto;
+}

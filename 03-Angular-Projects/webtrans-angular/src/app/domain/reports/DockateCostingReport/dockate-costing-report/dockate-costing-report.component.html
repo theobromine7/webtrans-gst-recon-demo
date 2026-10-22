@@ -1,0 +1,195 @@
+<div class="content-wrapper pb-0" *ngIf="lPageDataLoaded | async">
+	<div class="page-header flex-wrap mb-3">
+		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+			<div>
+				<div class="page-title white mb-2">Docket Costing Report  </div>
+				<!-- <nav aria-label="breadcrumb"> -->
+				<!-- <ol class="breadcrumb"> -->
+				<!-- <li class="breadcrumb-item"><a href="#">Dashboard</a></li> -->
+				<!-- <li class="breadcrumb-item active" aria-current="page">LHS List</li> -->
+				<!-- </ol> -->
+				<!-- </nav> -->
+			</div>
+
+		</div>
+	</div>
+	<div class="row">
+		
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+				<div class="card-body">
+
+					<div class="form-wrapper mt-3 mb-3">
+						<div class="costing-filter-bar mb-3">
+							
+							<div class="costing-filter-item">
+								<label #dept for='dept' class="combo-dialog-label form-label">Department
+								</label>
+							<input data-xcombo='SelectDepartment' class="form-control inputs"
+								id='dept' name='dept' type='text' [(ngModel)]="ddept.Text"
+								 />
+							</div>
+							<div class="costing-filter-item">
+								<label #Vendor for='Vendor' class="combo-dialog-label form-label">Vendor
+								</label>
+							<input data-xcombo='SelectCommonVehicleVendor' class="form-control inputs"
+								id='Vendor' name='Vendor' type='text' [(ngModel)]="VVendor.Text"
+								 />
+							</div>
+							<div class="costing-filter-item">
+								<label #FromBranch for='FromBranch' class="combo-dialog-label form-label">From Branch
+								</label>
+							<input data-xcombo='SelectGdmFromBranch' class="form-control inputs"
+								id='FromBranch' name='FromBranch' type='text' [(ngModel)]="FFromBranch.Text"
+								 />
+							</div>
+							<div class="costing-filter-item">
+								<label #ToBranch for='ToBranch' class="combo-dialog-label form-label">To Branch
+								</label>
+							<input data-xcombo='SelectGdmToBranch' class="form-control inputs"
+								id='ToBranch' name='ToBranch' type='text' [(ngModel)]="TToBranch.Text"
+								 />
+							</div>
+							<div class="costing-filter-item">
+								<label #party for='party' class="combo-dialog-label form-label">Customer
+								</label>
+							<input data-xcombo='select_Billing_party' class="form-control inputs"
+								id='party' name='party' type='text' [(ngModel)]="pparty.Text"
+								 />
+							</div>
+							<div class="costing-filter-date">
+								<label id="fromdate">From Date</label>
+								<div class="position-relative">
+									<input id="Fromdate" [(ngModel)]="FromDate" type="date" name="FromDate"
+										class="form-control" />
+
+								</div>
+							</div>
+							<div class="costing-filter-date">
+								<label id="todate">To Date</label>
+								<div class="position-relative">
+									<input id="ToDate" [(ngModel)]="ToDate" type="date" name="ToDate" class="form-control" />
+								</div>
+							</div>
+							<div class="costing-filter-mode">
+								<label for="CostingFilter">Costing</label>
+								<select id="CostingFilter" name="CostingFilter" class="form-control"
+									[(ngModel)]="CostingFilter" (change)="getDocketCostingReportData()">
+									<option value="All">All</option>
+									<option value="Positive">Positive</option>
+									<option value="Negative">Negative</option>
+								</select>
+							</div>
+					
+							<div class="costing-filter-search">
+								<label for="larsearch">Search</label>
+								<div class="costing-search-group">
+									<input id="larsearch" [(ngModel)]="SearchText" (keyup.enter)="onSearchEntries($event)"
+										type="text" class="form-control search "
+										placeholder="Search Docket No" />
+									<button type="button" id="btnsearch"
+										class="costing-icon-btn costing-search-btn"
+										title="Search" (click)="getDocketCostingReportData()">
+										<i class="fa fa-search"></i>
+									</button>
+								</div>
+							</div>
+							<div class="costing-filter-actions">
+								<label>&nbsp;</label>
+								<button type="button" id="btnexport" class="costing-icon-btn costing-export-btn"
+									title="Export" (click)="handleExportList()">
+									<i class="mdi mdi-download"></i>
+								</button>
+							</div>
+
+						</div>
+					</div>
+				<!-- SUMMARY SECTION ABOVE GRID -->
+<div class="d-flex flex-wrap mt-4 summary-section">
+
+	<!-- Docket Count -->
+	<div class="d-flex align-items-center me-4 summary-item">
+	  <img src="assets/images/icons/folder.png" width="18px" alt="dkt-count-icon" class="me-1" />
+	  <strong class="me-1">DKT Count:</strong>
+	  <span>{{ summary.docketCount }}</span>
+	</div>
+ 
+	<!-- Trip Count -->
+	<div class="d-flex align-items-center me-4 summary-item">
+	  <img src="assets/images/icons/folder.png" width="18px" alt="trip-count-icon" class="me-1" />
+	  <strong class="me-1">Trip Count:</strong>
+	  <span>{{ summary.tripCount }}</span>
+	</div>
+ 
+	<!-- Total LR Amount -->
+	<div class="d-flex align-items-center me-4 summary-item">
+	  <img src="assets/images/icons/rupee.png" width="18px" alt="lr-amount-icon" class="me-1" />
+	  <strong class="me-1">Total LR Amount:</strong>
+	  <span>{{ summary.totalDocketAmount }}</span>
+	</div>
+ 
+	<!-- Total Cost -->
+	<div class="d-flex align-items-center me-4 summary-item">
+	  <img src="assets/images/icons/rupee.png" width="18px" alt="total-cost-icon" class="me-1" />
+	  <strong class="me-1">Total Cost:</strong>
+	  <span>{{ summary.totalCost }}</span>
+	</div>
+ 
+	<!-- Profit (Amount) -->
+	<div class="d-flex align-items-center me-4 summary-item">
+	  <img src="assets/images/icons/rupee.png" width="18px" alt="profit-amount-icon" class="me-1" />
+	  <strong class="me-1">Profit (Amount):</strong>
+	  <span [style.color]="summary.profitAmount >= 0 ? 'green' : 'red'">
+		 {{ summary.profitAmount }}
+	  </span>
+	</div>
+
+	 
+	 
+ 
+	<!-- Profit (%) -->
+	<div class="d-flex align-items-center me-4 summary-item">
+	  <img src="assets/images/icons/rupee.png" width="18px" alt="profit-percent-icon" class="me-1" />
+	  <strong class="me-1">Profit (%):</strong>
+	  <span [style.color]="summary.profitPercent >= 0 ? 'green' : 'red'">
+		 {{ summary.profitPercent.toFixed(2) }}%
+	  </span>
+	</div>
+	<!-- <div class="d-flex align-items-center me-4 summary-item">
+		<img src="https://cdn-icons-png.flaticon.com/512/1055/1055646.png" width="18px" alt="profit-percent-icon" class="me-1" />
+		<strong class="me-1">Profit (%):</strong>
+		<span [style.color]="summary.profitPercent >= 0 ? 'green' : 'red'">
+			{{ summary.profitPercent.toFixed(2) }}%
+		</span>
+	 </div> -->
+	 
+	<!-- <div class="d-flex align-items-center me-4 summary-item">
+		<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="me-1">
+		  <circle cx="12" cy="12" r="10" stroke="#28a745" stroke-width="2"/>
+		  <line x1="8" y1="16" x2="16" y2="8" stroke="#28a745" stroke-width="2" stroke-linecap="round"/>
+		  <circle cx="8" cy="8" r="1.5" fill="#28a745"/>
+		  <circle cx="16" cy="16" r="1.5" fill="#28a745"/>
+		</svg>
+		<strong class="me-1">Profit (%):</strong>
+		<span [style.color]="summary.profitPercent >= 0 ? 'green' : 'red'">
+		  {{ summary.profitPercent.toFixed(2) }}%
+		</span>
+	 </div> -->
+	 
+ 
+ </div>
+ <div>
+	<br>
+ </div>
+
+					<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom" style="width: 100%; height: 380px;"
+						[rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef" [pagination]="true"
+						[paginationPageSize]="35" [enableRangeSelection]="true" [enableCellTextSelection]="true" 
+						[clipboard]="true" [suppressClipboardPaste]="true" [suppressCopyRowsToClipboard]="false"
+						[animateRows]="true">
+					</ag-grid-angular>
+						</div>
+			</div>
+		</div>
+	</div>
+</div>

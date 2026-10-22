@@ -1,0 +1,1790 @@
+<div *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+   <div class="content-wrapper pb-0">
+      <div class="page-header flex-wrap mb-3">
+         <div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+            <div>
+               <div class="page-title white mb-2">Add New Vehicle Entry</div>
+               <!-- <nav aria-label="breadcrumb">
+               <ol class="breadcrumb">
+                  <li class="breadcrumb-item active">Vehicle List</li>
+                  <li class="breadcrumb-item active" aria-current="page">Add New Vehicle</li>
+               </ol>
+            </nav> -->
+            </div>
+            <div class="d-flex flex-wrap justify-content-between btn-wrapper">
+               <!-- <button type="button" class="btn btn-outline-secondary btn-fw">Approve</button> -->
+               <button type="button" class="btn  btn-outline-primary btn-icon-text"
+                  (click)="onClickBackToVehicleViewList($event)">View List</button>
+               <button type="button" class="btn btn-primary btn-icon-text btn-fw"
+                  (click)="onClickGoToNewEntry($event,'-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i>
+                  Add New</button>
+               <button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="VehicleEntrySave($event)">
+                  <i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+               </button>
+
+            </div>
+         </div>
+      </div>
+      <div class="row">
+         <div class="col-xl-12 stretch-card grid-margin">
+            <div class="card">
+               <div class="card-body">
+                  <p class="msg-panel">
+                     <i aria-hidden="true"></i> {{sUxMsg}}
+                  </p>
+                  <div class="title-with-right-data title-with-right-data-read-only-icon extra-mb mt-0">
+                     <div class="page-title mb-0">Vehicle Entry </div>
+
+
+                     <div class="d-flex flex-wrap light-highlight-box-container light-highlight-box-container-small">
+                        <!-- <div class="d-flex read-only-image light-highlight-box">
+                              <img src="assets/images/icons/doc.png" width="22px" alt="Doc No Icon" />
+                              <div class="read-only-field-title">
+                                 <strong>Doc No:</strong>
+                                 <span>&nbsp;</span>
+                              </div>
+                           </div> -->
+                        <!-- <div class="d-flex read-only-image light-highlight-box">
+                              <img src="assets/images/icons/calendar.png" width="22px" alt="Doc Date Icon" />
+                              <div class="read-only-field-title">
+                                 <strong>Vehicle Date:</strong>
+                                    <span>&nbsp;</span>
+                              </div>
+                           </div> -->
+                        <!-- <div class="d-flex read-only-image light-highlight-box">
+                              <img src="assets/images/icons/status-1.png" width="23px" alt="Status-Icon" />
+                              <strong>Status:</strong>
+                              <div>
+                                 <span>&nbsp;</span>
+                              </div>
+                           </div> -->
+                     </div>
+                  </div>
+
+                  											<div class="title-with-right-data justify-content-start mb-3 mt-0 w-100">
+												<div
+													class="d-flex flex-wrap light-highlight-box-container light-highlight-box-container-consignment">
+
+													<div class="d-flex read-only-image light-highlight-box">
+														<strong>Created Date:</strong>
+														<div><span>{{ oDataEntity.vehicleMasterDataModel?.CreatedDateDisplay
+																}}</span></div>
+													</div>
+
+													<div class="d-flex read-only-image light-highlight-box">
+														<strong>Created By:</strong>
+														<div><span>{{ oDataEntity.vehicleMasterDataModel?.CreatedBy?.Text }}</span>
+														</div>
+													</div>
+
+													<div class="d-flex read-only-image light-highlight-box">
+														<strong>Modified Date:</strong>
+														<div><span>{{ oDataEntity.vehicleMasterDataModel?.UpdatedDateDisplay
+																}}</span></div>
+													</div>
+
+													<div class="d-flex read-only-image light-highlight-box">
+														<strong>Modified By:</strong>
+														<div><span>{{ oDataEntity.vehicleMasterDataModel?.UpdatedBy?.Text }}</span>
+														</div>
+													</div>
+
+												</div>
+											</div>
+
+                  <div class="custom-divider pt-0 pb-0" style="height: 3px;">&nbsp;</div>
+                  <div class="lhs-top-flex-container">
+                     <div class="lhs-top-left">
+                        <!-- <div class="title-with-right-data mb-0 mt-3">
+                              <div class="d-flex flex-wrap justify-content-between">
+                                 <ul class="nav nav-tabs custom-tab tab-border-bottom">
+                                    <li class="nav-item">
+                                       <a id='MainEntry'
+                                          class="nav-link {{sActiveDataTab === 'MainEntry' ? 'active' : ' add-pointer' }}"
+                                          data-bs-toggle="tab" (click)="onDataTabClick($event)">Main Entry</a>
+                                    </li>
+                                    <li class="nav-item">
+                                       <a id='Optional'
+                                          class="nav-link {{sActiveDataTab === 'Optional' ? 'active' : ' add-pointer' }}"
+                                          data-bs-toggle="tab" (click)="onDataTabClick($event)">Optional</a>
+                                    </li>
+                                    <li class="nav-item">
+                                       <a id='basicdetail'
+                                          class="nav-link {{sActiveDataTab === 'basicdetail' ? 'active' : ' add-pointer' }}"
+                                          data-bs-toggle="tab" (click)="onDataTabClick($event)">Vehicle Basic Details</a>
+                                    </li>
+                                    <li class="nav-item">
+                                       <a id='emi'
+                                          class="nav-link {{sActiveDataTab === 'emi' ? 'active' : ' add-pointer' }}"
+                                          data-bs-toggle="tab" (click)="onDataTabClick($event)">EMI Details</a>
+                                    </li>
+
+                                    <li class="nav-item">
+                                       <a id='doccumentupload'
+                                          class="nav-link {{sActiveDataTab === 'doccumentupload' ? 'active' : ' add-pointer' }}"
+                                          data-bs-toggle="tab" (click)="onDataTabClick($event)">Doccument Upload</a>
+                                    </li>
+                                 </ul>
+                              </div>
+                           </div> -->
+                        <div class="tab-content">
+                           <div id="MainEntry" data-x-formid="id:lhsHead">
+
+                              <!-- First Row -->
+                              <div class="form-wrapper mt-3 mb-3">
+                                 <div class="row mb-3">
+                                    <div class="col-xl-13 col-lg-6 col-md-6">
+                                       <div class="form-group">
+                                          <div class="label-flex-section mt-3">
+                                             <div>
+                                                <label id="vehicleno" #VehicleNo for="VehicleNo">Vehicle No<span
+                                                      class="star">*</span></label>
+                                             </div>
+
+                                          </div>
+
+                                          <input type="text" class="form-control form-control-sm" name="VehicleNo"
+                                             id="VehicleNo" style="text-transform: uppercase;"
+                                             [(ngModel)]="oDataEntity.vehicleMasterDataModel.RtoNumber" />
+                                       </div>
+
+                                    </div>
+                                    <div class="col-xl-13 col-lg-6 col-md-6">
+                                       <div class="form-group">
+                                          <div class="label-flex-section mt-3">
+                                             <div>
+                                                <label id="vendorvehicle" #VendorVehicle for="VendorVehicle"
+                                                   class="combo-dialog-label">Vendor<span class="star">*</span></label>
+                                             </div>
+                                          </div>
+                                          <input type="text" class="form-control form-control-sm" name="VendorVehicle"
+                                             id="VendorVehicle"
+                                             [(ngModel)]="oDataEntity.vehicleMasterDataModel.VehicleVendorAccount.Text"
+                                             data-xcombo="SelectVendorForVehicle" />
+                                       </div>
+                                    </div>
+
+                                    <div class="col-xl-13 col-lg-6 col-md-6">
+
+                                       <div class="form-group">
+                                          <div class="label-flex-section mt-3">
+                                             <div>
+                                                <label id="vehicletype" for="VehicleType" #VehicleType
+                                                   class="combo-dialog-label">Vehicle Type<span
+                                                      class="star">*</span></label>
+                                             </div>
+                                          </div>
+                                          <input type="text" class="form-control form-control-sm" name="VehicleType"
+                                             id="VehicleType"
+                                             [(ngModel)]="oDataEntity.vehicleMasterDataModel.VehicleType.Text"
+                                             data-xcombo="SelectVehicleTypeForVehicle" />
+
+                                       </div>
+                                    </div>
+
+                                    <div class="col-xl-13 col-lg-6 col-md-6">
+                                       <div class="form-group">
+                                          <div class="label-flex-section mt-3">
+                                             <div>
+                                                <label id="vehicleowner" for="VehicleOwner" class="combo-dialog-label"
+                                                   #VehicleOwner>Vehicle Owner<span class="star">*</span></label>
+                                             </div>
+
+                                          </div>
+
+                                          <input type="text" class="form-control form-control-sm" name="VehicleOwner"
+                                             id="VehicleOwner"
+                                             [(ngModel)]="oDataEntity.vehicleMasterDataModel.VehicleOwnership.Text"
+                                             data-xcombo="SelectOwnerForVehicle" />
+
+                                       </div>
+                                    </div>
+                                    <div class="col-xl-13 col-lg-6 col-md-6">
+                                       <div class="form-group">
+                                          <div class="label-flex-section mt-3">
+                                             <div>
+                                                <label id="nature" #Nature for='NATURE' class="form-label">Nature<span
+                                                      class="star">*</span>
+                                                </label>
+                                             </div>
+                                          </div>
+                                          <select tabindex='1' id='NATURE' name='Nature'
+                                             class="form-select form-select w-100 inputs"
+                                             [(ngModel)]="oDataEntity.vehicleMasterDataModel.VehicleOwnershipType.Code">
+                                             <option *ngFor="let oOption of oAppDataLists.NATURE"
+                                                [value]="oOption.Code">
+                                                {{oOption.Text}}
+                                             </option>
+                                          </select>
+                                       </div>
+                                    </div>
+                                    <div class="col-xl-13 col-lg-6 col-md-6">
+                                       <div class="form-group">
+                                          <div class="label-flex-section mt-3">
+                                             <div>
+                                                <label id="status" #STATUS for='STATUS' class="form-label">Status
+                                                </label>
+                                             </div>
+                                          </div>
+                                          <select tabindex='1' id='STATUS' name='Status' class="form-select inputs"
+                                             class="form-select w-100"
+                                             [(ngModel)]="oDataEntity.vehicleMasterDataModel.VehicleConditionStatus.Code">
+                                             <option *ngFor="let oOption of oAppDataLists.STATUS"
+                                                [value]="oOption.Code">
+                                                {{oOption.Text}}
+                                             </option>
+                                          </select>
+                                       </div>
+
+                                    </div>
+
+                                    <div class="title-with-right-data mb-0 mt-3">
+                                       <div class="d-flex flex-wrap justify-content-between">
+                                          <ul class="nav nav-tabs custom-tab tab-border-bottom fluent-tabs"
+                                             role="tablist">
+                                             <li class="nav-item" role="presentation">
+                                                <a id="Optional"
+                                                   class="nav-link {{sActiveDataTab === 'Optional' ? 'active' : ''}}"
+                                                   data-bs-toggle="tab" role="tab" (click)="onDataTabClick($event)">
+                                                   <i class="fa fa-cogs me-2"></i> Optional
+                                                </a>
+                                             </li>
+                                             <li class="nav-item" role="presentation">
+                                                <a id="basicdetail"
+                                                   class="nav-link {{sActiveDataTab === 'basicdetail' ? 'active' : ''}}"
+                                                   data-bs-toggle="tab" role="tab" (click)="onDataTabClick($event)">
+                                                   <i class="fa fa-car me-2"></i> Vehicle Basic Details
+                                                </a>
+                                             </li>
+                                             <li class="nav-item" role="presentation">
+                                                <a id="accessories"
+                                                   class="nav-link {{sActiveDataTab === 'accessories' ? 'active' : ''}}"
+                                                   data-bs-toggle="tab" role="tab" (click)="onDataTabClick($event)">
+                                                   <i class="fa-solid fa-screwdriver-wrench"></i> Accessories
+                                                </a>
+                                             </li>
+                                             <li class="nav-item" role="presentation">
+                                                <a id="emidet"
+                                                   class="nav-link {{sActiveDataTab === 'emidet' ? 'active' : ''}}"
+                                                   data-bs-toggle="tab" role="tab" (click)="onDataTabClick($event)">
+                                                   <i class="fa-solid fa-credit-card"></i> EMI
+                                                </a>
+                                             </li>
+                                             <!-- <li class="nav-item" role="presentation">
+                                                   <a id="emi"
+                                                      class="nav-link {{sActiveDataTab === 'emi' ? 'active' : ''}}"
+                                                      data-bs-toggle="tab" role="tab" (click)="onDataTabClick($event)">
+                                                      <i class="fa fa-credit-card me-2"></i> EMI Details
+                                                   </a>
+                                                </li> -->
+                                             <li class="nav-item" role="presentation">
+                                                <a id="doccumentupload"
+                                                   class="nav-link {{sActiveDataTab === 'doccumentupload' ? 'active' : ''}}"
+                                                   data-bs-toggle="tab" role="tab" (click)="onDataTabClick($event)">
+                                                   <i class="fa fa-upload me-2"></i> Document Upload
+                                                </a>
+                                             </li>
+                                          </ul>
+                                       </div>
+                                    </div>
+
+                                 </div>
+
+
+                              </div>
+                           </div>
+
+                           <div class="tab-pane fade {{sActiveDataTab === 'basicdetail' ? 'show active' : '' }}"
+                              id="basicdetail">
+                              <div class="row consignment-form-ui">
+                                 <div class="col-lg-12 vertical-divider-ui  verticle-divider-form-right">
+
+
+                                    <div class="form-wrapper mt-4 mb-3">
+
+                                       <div class="row mb-3">
+
+
+
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="chassisno" for="ChasisNumber">Chassis No.</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="text" class="form-control form-control-sm"
+                                                   name="ChasisNumber" id="ChasisNumber"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.ChasisNumber"
+                                                   class="form-control w-100" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="engineno" for="EngineNumber">Engine No.</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="text" class="form-control form-control-sm"
+                                                   name="EngineNumber" id="EngineNumber"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.EngineNumber"
+                                                   class="form-control w-100" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="mileage" for="Mileage" class="form-label">Manufacture
+                                                         year</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="number" name="Mileage" id="Mileage"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.Year"
+                                                   class="form-control w-100" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="startreading">Vehicle Maker</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="text" class="form-control form-control-sm"
+                                                   name="StartReading" id="StartReading"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.VehicleMaker"
+                                                   class="form-control w-100" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="VehicleModel">vehicle Model</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="text" class="form-control form-control-sm"
+                                                   name="vehicleModel" id="vehicleModel"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.vehicleModel"
+                                                   class="form-control w-100" />
+                                             </div>
+                                          </div>
+
+                                          <!-- <div class="col-xl-3 col-lg-6 col-md-6">
+                                                <div class="form-group">
+                                                   <div>
+                                                      <div>
+                                                         <label id="purchasedate">Vehicle Registration State</label>
+                                                      </div>
+            
+                                                   </div>
+            
+                                                   <input type="datetime-local" class="form-control form-control-sm"
+                                                      name="PurchaseDate" id="PurchaseDate"
+                                                      [(ngModel)]="oDataEntity.vehicleMasterDataModel.VehicleRegisterState.Text"
+                                                      (input)="closeDatePicker($event)" 
+                                                      class="form-control w-100"/>
+                                                </div>
+            
+            
+                                             </div> -->
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+
+                                             <div class="form-group">
+                                                <div class="label-flex-section">
+                                                   <div>
+                                                      <label id="vehicleRegisterState" #VehicleRegisterState
+                                                         for="VehicleRegisterState" class="combo-dialog-label">Vehicle
+                                                         Registration
+                                                         State</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="text" class="form-control form-control-sm" name="Center"
+                                                   id="VehicleRegisterState"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.VehicleRegisterState.Text"
+                                                   data-xcombo="SelectCreditInvoiceBillingStateList" />
+                                             </div>
+
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="rtoRegistrationDate">Vehicle Registration
+                                                         Date</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="datetime-local" class="form-control form-control-sm"
+                                                   name="RtoRegistrationDate" id="RtoRegistrationDate"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.RtoRegistrationDate"
+                                                   (input)="closeDatePicker($event)" class="form-control w-100" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="insurancefrom" for="InsuranceFrom">Vehicle
+                                                         Registration Upto</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="datetime-local" class="form-control form-control-sm"
+                                                   name="InsuranceFrom" id="InsuranceFrom"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.InsuranceFrom"
+                                                   (input)="closeDatePicker($event)" class="form-control w-100" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="gpsId">Vehicle GPS ID</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="text" class="form-control form-control-sm" name="GpsId"
+                                                   id="GpsId" [(ngModel)]="oDataEntity.vehicleMasterDataModel.GpsId"
+                                                   class="form-control w-100" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="tollId">Toll Id</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="text" class="form-control form-control-sm" name="TollId"
+                                                   id="TollId" [(ngModel)]="oDataEntity.vehicleMasterDataModel.TollId"
+                                                   class="form-control w-100" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="driverSal" for="DriverSal">Driver Monthly
+                                                         Salary</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="number" class="form-control form-control-sm"
+                                                   name="DriverSal" id="DriverSal"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.DriverSal"
+                                                   class="form-control w-100" />
+                                             </div>
+                                          </div>
+                                       </div>
+                                    </div>
+                                 </div>
+                              </div>
+                           </div>
+                           <div class="tab-pane fade {{sActiveDataTab === 'accessories' ? 'show active' : '' }}"
+                              id="accessories">
+                              <div class="row consignment-form-ui">
+                                 <div class="col-lg-12 vertical-divider-ui  verticle-divider-form-right">
+                                    <div class="form-wrapper mt-4 mb-3">
+                                       <div class="row mb-3">
+                                          <div class="col-xl-2 col-lg-6 col-md-6">
+
+                                             <div class="form-group">
+                                                <div class="label-flex-section">
+                                                   <div>
+                                                      <label id="partno" #PartNO for="PartNO"
+                                                         class="combo-dialog-label">Part No</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="text" class="form-control form-control-sm" name="Part"
+                                                   [(ngModel)]="AccessoriesEmptyRecord.PartNo.Text" id="PartNO"
+                                                   data-xcombo="SelectPartnoForAccessories" />
+                                             </div>
+
+                                          </div>
+                                          <div class="col-xl-2 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="partname">Name</label>
+                                                   </div>
+                                                </div>
+                                                <input type="text" class="form-control form-control-sm"
+                                                   [(ngModel)]="AccessoriesEmptyRecord.PartName" name="PartName"
+                                                   id="PartName" class="form-control w-100" />
+                                             </div>
+                                          </div>
+                                          <div class="col-xl-2 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="remark">Remark</label>
+                                                   </div>
+                                                </div>
+                                                <input type="text" class="form-control form-control-sm" name="Remark"
+                                                   [(ngModel)]="AccessoriesEmptyRecord.Remark" id="Remark"
+                                                   class="form-control w-100" />
+                                             </div>
+                                          </div>
+                                          <div class="col-xl-2 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="issuedate">Issue Date</label>
+                                                   </div>
+                                                </div>
+                                                <input type="datetime-local" class="form-control form-control-sm"
+                                                   name="Issuedate" id="Issuedate"
+                                                   [(ngModel)]="AccessoriesEmptyRecord.IssueDate"
+                                                   (input)="closeDatePicker($event)" class="form-control w-100" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-2 col-lg-6 col-md-6">
+                                             <button (click)="addOrUpdateAccessory()" class="btn btn-primary mt-3">{{
+                                                editingIndexAcc !== null ? 'Update Accessories' : 'Add Accessories'
+                                                }} </button>
+                                          </div>
+                                       </div>
+
+                                    </div>
+                                    <div class="mt-4">
+                                       <h6>Added Accessories</h6>
+
+                                       <div class="table-responsive fix-table-full-screen">
+                                          <table class="table ">
+                                             <thead class="table-dark fixTableHead">
+                                                <tr>
+                                                   <th>Actions</th>
+                                                   <th>Part No</th>
+                                                   <th>Name</th>
+                                                   <th>Remark</th>
+                                                   <th>Issue Date</th>
+                                                   <th>Status</th>
+                                                </tr>
+                                             </thead>
+                                             <tbody>
+                                                <tr *ngFor="let vehAccessories of oDataEntity.vehicleMasterAccessories; let i = index"
+                                                   [class.table-active]="i === editingIndexAcc">
+                                                   <ng-container
+                                                      *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(vehAccessories)">
+                                                      <td>
+                                                         <a (click)="onEditVehAccessories(i, vehAccessories)"
+                                                            class="action-icon-table action-btn-table"
+                                                            style="display: inline-block; margin-right: 10px; vertical-align: middle;">
+                                                            <i class="mdi mdi-pencil text-primary"
+                                                               style="cursor: pointer;" title="Edit"
+                                                               aria-hidden="true"></i>
+                                                         </a>
+                                                         <a><i (click)="onRemoveVehAccessories(i)"
+                                                               class="mdi mdi-close-circle text-danger action-icon-table"
+                                                               title="Remove"></i></a>
+                                                      </td>
+                                                      <td> {{ vehAccessories.PartNo.Text }} </td>
+                                                      <td>{{ vehAccessories.PartName }}</td>
+                                                      <td>{{ vehAccessories.Remark }}</td>
+                                                      <td>{{ vehAccessories.IssueDate | date:'dd-MM-yyyy' }}</td>
+                                                      <td>{{ vehAccessories.Status.Text }}</td>
+                                                   </ng-container>
+                                                </tr>
+                                             </tbody>
+                                          </table>
+                                       </div>
+                                    </div>
+                                 </div>
+                              </div>
+                           </div>
+                           <div class="tab-pane fade {{sActiveDataTab === 'Optional' ? 'show active' : '' }}"
+                              id="Optional">
+                              <div class="row consignment-form-ui">
+                                 <div class="col-lg-12 vertical-divider-ui  verticle-divider-form-right">
+
+
+                                    <div class="form-wrapper mt-4 mb-3">
+
+                                       <div class="row mb-3">
+
+
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="phoneno" for="PhoneNumber">Phone No.</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="number" class="form-control form-control-sm"
+                                                   name="PhoneNumber" id="PhoneNumber"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.PhoneNumber"
+                                                   class="form-control w-100" />
+                                             </div>
+                                          </div>
+
+                                          <!-- <div class="col-xl-3 col-lg-6 col-md-6">
+                                                <div class="form-group">
+                                                   <div>
+                                                      <div>
+                                                         <label id="chassisno" for="ChasisNumber">Chassis No.</label>
+                                                      </div>
+            
+                                                   </div>
+            
+                                                   <input type="text" class="form-control form-control-sm"
+                                                      name="ChasisNumber" id="ChasisNumber"
+                                                      [(ngModel)]="oDataEntity.vehicleMasterDataModel.ChasisNumber" 
+                                                      class="form-control w-100"/>
+                                                </div>
+                                             </div> -->
+
+                                          <!-- <div class="col-xl-3 col-lg-6 col-md-6">
+                                                <div class="form-group">
+                                                   <div>
+                                                      <div>
+                                                         <label id="engineno" for="EngineNumber">Engine No.</label>
+                                                      </div>
+            
+                                                   </div>
+            
+                                                   <input type="text" class="form-control form-control-sm"
+                                                      name="EngineNumber" id="EngineNumber"
+                                                      [(ngModel)]="oDataEntity.vehicleMasterDataModel.EngineNumber" 
+                                                      class="form-control w-100"/>
+                                                </div>
+                                             </div> -->
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="mileage" for="Mileage"
+                                                         class="form-label">Mileage</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="number" name="Mileage" id="Mileage"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.Mileage"
+                                                   class="form-control w-100" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="startreading">Start Reading</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="number" class="form-control form-control-sm"
+                                                   name="StartReading" id="StartReading"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.StartReading"
+                                                   class="form-control w-100" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="readingcycle">Reading Cycle</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="number" class="form-control form-control-sm"
+                                                   name="ReadingCycle" id="ReadingCycle"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.ReadingCycle"
+                                                   class="form-control w-100" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="purchasedate">Purchase Date</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="datetime-local" class="form-control form-control-sm"
+                                                   name="PurchaseDate" id="PurchaseDate"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.PurchaseDate"
+                                                   (input)="closeDatePicker($event)" class="form-control w-100" />
+                                             </div>
+
+
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="permitdate">Permit Date</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="datetime-local" class="form-control form-control-sm"
+                                                   name="PermitDate" id="PermitDate"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.PermitDate"
+                                                   (input)="closeDatePicker($event)" class="form-control w-100" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="insurancefrom" for="InsuranceFrom">Insurance
+                                                         From</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="datetime-local" class="form-control form-control-sm"
+                                                   name="InsuranceFrom" id="InsuranceFrom"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.InsuranceFrom"
+                                                   (input)="closeDatePicker($event)" class="form-control w-100" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="insuranceto">Insu. To</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="datetime-local" class="form-control form-control-sm"
+                                                   name="InsuranceTo" id="InsuranceTo"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.InsuranceTo"
+                                                   [min]="oDataEntity.vehicleMasterDataModel.InsuranceFrom"
+                                                   (input)="closeDatePicker($event)" class="form-control w-100" />
+                                             </div>
+                                          </div>
+
+                                          <!-- <div class="col-xl-3 col-lg-6 col-md-6">
+                                                <div class="form-group">
+                                                   <div>
+                                                      <div>
+                                                         <label id="rtoregdate">RTO Reg Date</label>
+                                                      </div>
+            
+                                                   </div>
+            
+                                                   <input type="datetime-local" class="form-control form-control-sm"
+                                                      name="RtoRegistrationDate" id="RtoRegistrationDate"
+                                                      [(ngModel)]="oDataEntity.vehicleMasterDataModel.RtoRegistrationDate"
+                                                      (input)="closeDatePicker($event)" 
+                                                      class="form-control w-100"/>
+                                                </div>
+                                             </div> -->
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="hometax" for="HomeTax">Home Tax</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="datetime-local" class="form-control form-control-sm"
+                                                   name="HomeTax" id="HomeTax"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.HomeTax"
+                                                   (input)="closeDatePicker($event)" class="form-control w-100" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div class="label-flex-section">
+                                                   <div>
+                                                      <label id="pucdate">PUC Date</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="datetime-local" class="form-control form-control-sm"
+                                                   name="PucDate" id=""
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.PucDate"
+                                                   (input)="closeDatePicker($event)" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div class="label-flex-section">
+                                                   <div>
+                                                      <label id="fitnschkdate">Fitns chk Date</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="datetime-local" class="form-control form-control-sm"
+                                                   name="FitnessCheckDate" id="FitnessCheckDate"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.FitnessCheckDate"
+                                                   (input)="closeDatePicker($event)" />
+                                             </div>
+                                          </div>
+
+
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div class="label-flex-section">
+                                                   <div>
+                                                      <label id="panno">PAN No.</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="text" class="form-control form-control-sm"
+                                                   name="VehiclePanNumber" id="VehiclePanNumber"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.VehiclePanNumber" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+
+                                             <div class="form-group">
+                                                <div class="label-flex-section">
+                                                   <div>
+                                                      <label id="costcenter" #CostCenter for="CostCenter"
+                                                         class="combo-dialog-label">Cost Center</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="text" class="form-control form-control-sm" name="Center"
+                                                   id="CostCenter"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.CostCenter.Text"
+                                                   data-xcombo="SelectCostCenterForVehicle" />
+                                             </div>
+
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div class="label-flex-section">
+                                                   <div>
+                                                      <label id="vehicledistance">Vehicle Distance</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="number" class="form-control form-control-sm"
+                                                   name="StandardDistance" id="StandardDistance"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.StandardDistance" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div class="label-flex-section">
+                                                   <div>
+                                                      <label id="vehcileamount" for="StandardAmount">Vehicle
+                                                         Amount</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="number" class="form-control form-control-sm"
+                                                   name="StandardAmount" id="StandardAmount"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.StandardAmount" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div class="label-flex-section">
+                                                   <div>
+                                                      <label id="cardno">Card No.</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="text" class="form-control form-control-sm"
+                                                   name="CardNumber" id="CardNumber"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.CardNumber" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+
+                                             <div class="form-group">
+                                                <div class="label-flex-section">
+                                                   <div>
+                                                      <label id="linktobranch" #Branch for="LinkToBranch"
+                                                         class="combo-dialog-label">Link To Branch</label>
+                                                   </div>
+                                                   <!-- <div class="flex-btn-setion">
+                                                                     <a href="#" title="Search"><i class="fa fa-search"></i></a>
+                                                                  </div> -->
+                                                </div>
+
+                                                <input type="text" class="form-control form-control-sm" name="Branch"
+                                                   id="LinkToBranch"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.Branch.Text"
+                                                   data-xcombo="SelectLinkToBranchForVehicle" />
+                                             </div>
+                                          </div>
+
+                                          <!-- <div class="col-xl-3 col-lg-6 col-md-6">
+                                                <div class="form-group">
+                                                   <div class="label-flex-section">
+                                                      <div>
+                                                         <label id="make">Make.</label>
+                                                      </div>
+            
+                                                   </div>
+            
+                                                   <input type="text" class="form-control form-control-sm" name="Make"
+                                                      id="Make" [(ngModel)]="oDataEntity.vehicleMasterDataModel.Make" />
+                                                </div>
+                                             </div> -->
+
+                                          <!-- <div class="col-xl-3 col-lg-6 col-md-6">
+                                                <div class="form-group">
+                                                   <div class="label-flex-section">
+                                                      <div>
+                                                         <label id="year">Year</label>
+                                                      </div>
+            
+                                                   </div>
+            
+                                                   <input type="number" class="form-control form-control-sm"
+                                                      name="Make" id="Year" [(ngModel)]="oDataEntity.vehicleMasterDataModel.Year" />
+                                                </div>
+                                             </div> -->
+
+                                          <!-- <div class="col-xl-3 col-lg-6 col-md-6">
+                                                <div class="form-group">
+                                                   <div class="label-flex-section">
+                                                      <div>
+                                                         <label id="model" for="Model"> Vehicle Model</label>
+                                                      </div>
+            
+                                                   </div>
+            
+                                                   <input type="text" class="form-control form-control-sm" name="Model"
+                                                      id="Model" [(ngModel)]="oDataEntity.vehicleMasterDataModel.Model" />
+                                                </div>
+                                             </div> -->
+
+                                          <!-- <div class="col-xl-13 col-lg-6 col-md-6">
+                                                           <div class="form-group">
+                                                               <div class="label-flex-section">
+                                                                  <div>
+                                                                     <label #DriverContact for="DriverContact" class="combo-dialog-label"
+                                                                     >Driver</label>
+                                                                  </div>
+                                                                  <div class="flex-btn-setion">
+                                                                     <a href="#" title="Search"><i class="fa fa-search"></i></a>
+                                                                  </div>
+                                                               </div>
+                        
+                                                               <input type="text" class="form-control form-control-sm" 
+                                                               name="Driver"  id="DriverContact" [(ngModel)]="oDataEntity.vehicleMasterDataModel.DriverContact.Text"
+                                                               data-xcombo="SelectDriverForVehicle"
+                                                               />
+                                                            </div>
+                                                         </div> -->
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div class="label-flex-section">
+                                                   <div>
+                                                      <label id="insuranceno" #InsuranceNumber
+                                                         for="InsuranceNumber">Insurence
+                                                         No</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="text" class="form-control form-control-sm"
+                                                   name="InsuranceNumber" id="InsuranceNumber"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.InsuranceNumber" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div class="label-flex-section">
+                                                   <div>
+                                                      <label id="rcno" #RcNumber for="RcNumber">RC No</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="text" class="form-control form-control-sm" name="RcNumber"
+                                                   id="RcNumber"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.RcNumber" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div class="label-flex-section">
+                                                   <div>
+                                                      <label id="rcvalidtill" #RcValidTill for="RcValidTill">RC
+                                                         Valid Till</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="datetime-local" class="form-control form-control-sm"
+                                                   name="RcValidTill" id="RcValidTill"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.RcValidTill"
+                                                   (input)="closeDatePicker($event)" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div class="label-flex-section">
+                                                   <div>
+                                                      <label id="permitno" #PermitNumber for="PermitNumber">Permit
+                                                         No</label>
+                                                   </div>
+                                                </div>
+                                                <input type="text" class="form-control form-control-sm"
+                                                   name="PermitNumber" id="PermitNumber"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.PermitNumber" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div class="label-flex-section">
+                                                   <div>
+                                                      <label id="permitvalidtill" #Permit for="PermitValidTill">Permit
+                                                         Valid
+                                                         Till</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="datetime-local" class="form-control form-control-sm"
+                                                   name="PermitValidTill" id="PermitValidTill"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.PermitValidTill"
+                                                   [min]="oDataEntity.vehicleMasterDataModel.PermitDate"
+                                                   (input)="closeDatePicker($event)" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div class="label-flex-section">
+                                                   <div>
+                                                      <label id="fitnesscertvalidtill" #fitness
+                                                         for="FitnessCertificateValidTill">Fitness
+                                                         Certificate Valid Till</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="datetime-local" class="form-control form-control-sm"
+                                                   name="FitnessCertificateValidTill" id="FitnessCertificateValidTill"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.FitnessCertificateValidTill"
+                                                   (input)="closeDatePicker($event)" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div class="label-flex-section">
+                                                   <div>
+                                                      <label id="dimensions" #Dimensions
+                                                         for="Dimensions">Dimensions</label>
+                                                   </div>
+                                                </div>
+
+                                                <input type="text" class="form-control form-control-sm"
+                                                   name="Dimensions" id="Dimensions"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.Dimensions" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div class="label-flex-section">
+                                                   <div>
+                                                      <label id="wheels" #Wheels for="Wheels">Wheels</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="number" class="form-control form-control-sm" name="Wheels"
+                                                   id="Wheels"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.Wheels" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div class="label-flex-section">
+                                                   <div>
+                                                      <label id="safeweight" #weight for="Safeweight">Safe
+                                                         Weight</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="number" class="form-control form-control-sm" name="weight"
+                                                   id="Safeweight"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.Safeweight" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div class="label-flex-section">
+                                                   <div>
+                                                      <label id="enginetype" #ENGINE for='ENGINETYPE'
+                                                         class="form-label">Engine
+                                                         Type
+                                                      </label>
+                                                   </div>
+                                                </div>
+                                                <select tabindex='1' id='ENGINETYPE' name='ENGINE'
+                                                   class="form-select inputs" class="form-select w-100"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.EngineType.Code">
+                                                   <option *ngFor="let oOption of oAppDataLists.ENGINE_TYPE"
+                                                      [value]="oOption.Code">
+                                                      {{oOption.Text}}
+                                                   </option>
+                                                </select>
+                                             </div>
+                                          </div>
+                                       </div>
+                                    </div>
+                                 </div>
+                              </div>
+                           </div>
+                           <div class="tab-pane fade {{sActiveDataTab === 'emidet' ? 'show active' : '' }}" id="emidet">
+                              <div class="row consignment-form-ui">
+                                 <div class="col-lg-12  verticle-divider-form-right">
+                                    <div class="form-wrapper mt-4 ">
+                                       <div class="row mb-3">
+
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+
+                                             <div class="form-group">
+                                                <div class="label-flex-section">
+                                                   <div>
+                                                      <label id="bankName2Bank" #BankName2Bank for="BankName2Bank"
+                                                         class="combo-dialog-label">Bank Name</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="text" class="form-control form-control-sm" name="Center"
+                                                   id="BankName2Bank"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.BankName2Bank.Text"
+                                                   data-xcombo="SelectCommonBank" />
+                                             </div>
+
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="LoanA" for="LoanAmt">Loan Amount</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="number" class="form-control form-control-sm" name="LoanAmt"
+                                                   id="LoanAmt" [(ngModel)]="oDataEntity.vehicleMasterDataModel.LoanAmt"
+                                                   class="form-control w-100" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="DownPymntA" for="DownPymntAmt">Down Payment</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="text" class="form-control form-control-sm"
+                                                   name="DownPymntAmt" id="DownPymntAmt"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.DownPymntAmt"
+                                                   class="form-control w-100" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="MonthlyE" for="MonthlyEmi">Monthly Emi</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="text" class="form-control form-control-sm"
+                                                   name="MonthlyEmi" id="MonthlyEmi"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.MonthlyEmi"
+                                                   class="form-control w-100" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="intrest" for="Intrest"
+                                                         class="form-label">Intrest</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="number" name="Intrest" id="Intrest"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.Intrest"
+                                                   class="form-control w-100" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="loanStartDate">Loan Start Date</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="datetime-local" class="form-control form-control-sm"
+                                                   name="LoanStartDate" id="LoanStartDate"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.LoanStartDate"
+                                                   class="form-control w-100" />
+                                             </div>
+                                          </div>
+
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="loanEndDate">Loan End Date</label>
+                                                   </div>
+
+                                                </div>
+
+                                                <input type="datetime-local" class="form-control form-control-sm"
+                                                   name="LoanEndDate" id="LoanEndDate"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.LoanEndDate"
+                                                   [min]="oDataEntity.vehicleMasterDataModel.LoanStartDate"
+                                                   class="form-control w-100" />
+                                             </div>
+                                          </div>
+                                       </div>
+                                       <div class="custom-divider pt-0 pb-0">&nbsp;</div>
+                                       <!-- *ngIf="showEmiEntryRow" -->
+                                       <div class="row ">
+                                          <div class="col-xl-2 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="yearmonth">Year-Month</label>
+                                                   </div>
+                                                </div>
+                                                <input type="Month" class="form-control form-control-sm"
+                                                   name="YearMonth" id="YearMonth"
+                                                   [(ngModel)]="EmiEmptyRecord.YearMonth"
+                                                   (input)="closeDatePicker($event)" class="form-control w-100" />
+                                             </div>
+                                          </div>
+                                          <div class="col-xl-2 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="amount">Amount</label>
+                                                   </div>
+                                                </div>
+                                                <input type="number" class="form-control form-control-sm" name="Amount"
+                                                   [(ngModel)]="EmiEmptyRecord.Amount" id="Amount"
+                                                   class="form-control w-100" />
+                                             </div>
+                                          </div>
+                                          <div class="col-xl-2 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="issuedateemi">Issue Date</label>
+                                                   </div>
+                                                </div>
+                                                <input type="datetime-local" class="form-control form-control-sm"
+                                                   name="Issuedateemi" id="Issuedateemi"
+                                                   [(ngModel)]="EmiEmptyRecord.IssueDate"
+                                                   (input)="closeDatePicker($event)" class="form-control w-100" />
+                                             </div>
+                                          </div>
+                                          <div class="col-xl-2 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div>
+                                                   <div>
+                                                      <label id="status" #Status for='Status' class="form-label">Status
+                                                      </label>
+                                                   </div>
+                                                </div>
+                                                <select tabindex='1' id='Status' name='Status'
+                                                   class="form-select form-select w-100 inputs"
+                                                   [(ngModel)]="EmiEmptyRecord.Status.Code"
+                                                   (change)="onEmiStatusChange($event)">
+                                                   <option *ngFor="let oOption of oAppDataLists.VEHICLE_EMI"
+                                                      [value]="oOption.Code">
+                                                      {{oOption.Text}}
+                                                   </option>
+                                                </select>
+                                             </div>
+                                          </div>
+                                          <div class="col-xl-2 col-lg-6 col-md-6">
+                                             <button (click)="addOrUpdateVehEmi()" class="btn btn-primary mt-3"> {{
+                                                editingIndexEmi !== null ? 'Update EMI' : 'Add EMI' }}
+                                             </button>
+                                          </div>
+
+
+                                       </div>
+                                       <!-- <div class="col-xl-2 col-lg-6 col-md-6"> <button type="button"
+                                             (click)="onToggleEmiRow()" [disabled]="editingIndexEmi !== null" class="btn btn-primary mt-3" title="Add EMI">
+                                                <i class="mdi mdi-plus"></i>
+                                             </button>
+                                          </div> -->
+                                       <!-- <div class="row">
+                                             <div class="col-12 text-end" style=" margin-bottom: 5px;"> <button type="button"
+                                                   (click)="onToggleEmiRow()" [disabled]="editingIndexEmi !== null"
+                                                   class="btn btn-primary mt-3" title="Add EMI"> <i
+                                                      class="mdi mdi-plus"></i> </button> </div>
+                                          </div> -->
+                                    </div>
+                                    <div class="table-responsive fix-table-full-screen">
+
+                                       <table class="table ">
+                                          <thead class="table-dark fixTableHead">
+                                             <tr>
+                                                <th>Actions</th>
+                                                <th>Year Month</th>
+                                                <th>Amount</th>
+                                                <th>Issue Date</th>
+                                                <th>Status</th>
+                                             </tr>
+                                          </thead>
+                                          <tbody>
+                                             <tr *ngFor="let vehEmi of oDataEntity.vehicleMasterEmi; let i = index"
+                                                [class.table-active]="i === editingIndexEmi">
+                                                <ng-container
+                                                   *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(vehEmi)">
+                                                   <td>
+                                                      <a (click)="onEditvehEmi(i, vehEmi)"
+                                                         class="action-icon-table action-btn-table"
+                                                         style="display: inline-block; margin-right: 10px; vertical-align: middle;">
+                                                         <i class="mdi mdi-pencil text-primary" style="cursor: pointer;"
+                                                            title="Edit" aria-hidden="true"></i>
+                                                      </a>
+                                                      <a><i (click)="onRemoveVehEmi(i)"
+                                                            class="mdi mdi-close-circle text-danger action-icon-table"
+                                                            title="Remove"></i></a>
+                                                   </td>
+                                                   <!-- <td>{{ vehEmi.YearMonth | date:'MMM-yyyy' }}</td> -->
+                                                   <td>{{ getEmiYearMonth(vehEmi) }}</td>
+                                                   <td>{{ vehEmi.Amount }}</td>
+                                                   <td>{{ vehEmi.IssueDate | date:'dd-MM-yyyy' }}</td>
+                                                   <td>{{ vehEmi.Status.Text }}</td>
+                                                </ng-container>
+                                             </tr>
+                                          </tbody>
+                                       </table>
+                                    </div>
+                                 </div>
+                              </div>
+                           </div>
+                           <!-- <div class="tab-pane fade {{sActiveDataTab === 'emi' ? 'show active' : '' }}" id="emi">
+                                 <div class="row consignment-form-ui">
+                                    <div class="col-lg-12 vertical-divider-ui  verticle-divider-form-right">
+
+
+                                       <div class="form-wrapper mt-4 mb-3">
+
+                                          
+                                       </div>
+                                    </div>
+                                 </div>
+                              </div> -->
+
+                           <div class="tab-pane fade {{sActiveDataTab === 'doccumentupload' ? 'show active' : ''}}"
+                              id="doccumentupload">
+
+                              <!-- <div class="form-wrapper mt-4 mb-3">
+                                    <h5 class="mb-3">Upload Vehicle Documents</h5>
+
+                                    <div class="row">
+                                       <div class="col-md-4">
+                                          <label>RC Document</label>
+                                          <input type="file" class="form-control" />
+                                       </div>
+
+                                       <div class="col-md-4">
+                                          <label>Insurance Document</label>
+                                          <input type="file" class="form-control" />
+                                       </div>
+
+                                       <div class="col-md-4">
+                                          <label>Aadhar Document</label>
+                                          <input type="file" class="form-control" />
+                                       </div>
+                                    </div>
+
+                                    <button class="btn btn-primary mt-3">Upload</button>
+                                 </div>
+
+                                 <div class="mt-4">
+                                    <h6>Uploaded Documents</h6>
+                                    <ul>
+
+                                    </ul>
+                                 </div> -->
+
+                              <div class="form-wrapper mt-4 mb-3">
+                                 <div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage"
+                                    runat="server">
+                                    <div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode_bulk === 'Error',
+                                         'warning-message-data': sUxMsgMode_bulk === 'Warning', 
+                                       'info-message-data ': sUxMsgMode_bulk === 'Info'}"
+                                       data-xtype={{sUxMsgMode_bulk}}>
+                                       <i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_bulk === 'Error',
+                                             'fa-exclamation-circle': sUxMsgMode_bulk === 'Warning',
+                                             'fa-info-circle': sUxMsgMode_bulk === 'Info'}" aria-hidden="true"></i>
+                                       {{ sUxMsgbulk }}
+                                    </div>
+                                 </div>
+                                 <h5 class="mb-3">Upload Vehicle Documents</h5>
+
+                                 <div class="row">
+                                    <div class="col-xl-2 col-lg-6 col-md-6">
+
+                                       <div class="form-group">
+                                          <div>
+                                             <div>
+                                                <label id="DocType2AppList" #DocType2AppList for='DocType2AppList'
+                                                   class="form-label">Doccument Type
+                                                </label>
+                                             </div>
+                                          </div>
+                                          <select tabindex='1' id='DocType2AppList' name='DocType2AppList'
+                                             class="form-select form-select w-100 inputs"
+                                             [(ngModel)]="DetailEmptyRecord.DocType2AppList.Code"
+                                             (change)="onDocTypeChange($event)">
+                                             <option *ngFor="let oOption of oAppDataLists.VEHICLE_DOCUMENT_TYPE"
+                                                [value]="oOption.Code">
+                                                {{oOption.Text}}
+                                             </option>
+                                          </select>
+                                       </div>
+                                    </div>
+                                    <div class="col-xl-2 col-lg-6 col-md-6">
+                                       <div class="form-group">
+                                          <div>
+                                             <label id="docno">Doc No</label>
+                                          </div>
+                                          <div>
+                                             <input type="text" class="form-control form-control-sm" name="docno"
+                                                id="DocNo" [(ngModel)]="DetailEmptyRecord.DocNo"
+                                                class="form-control w-100" />
+                                          </div>
+                                       </div>
+                                    </div>
+
+                                    <!-- <div class="col-xl-2 col-lg-6 col-md-6">
+                                       <label>Upload Document</label>
+                                       <input type="file" class="form-control" #fileInput
+                                          (change)="onFileSelected($event)" />
+                                    </div> -->
+
+                                    <div class="col-xl-2 col-lg-6 col-md-6">
+                                       <div class="form-group">
+                                          <div>
+                                             <div>
+                                                <label id="validFrom">Valid From</label>
+                                             </div>
+
+                                          </div>
+
+                                          <input type="datetime-local" class="form-control form-control-sm"
+                                             name="ValidFrom" id="ValidFrom" [(ngModel)]="DetailEmptyRecord.ValidFrom"
+                                             class="form-control w-100" />
+                                       </div>
+                                    </div>
+                                    <div class="col-xl-2 col-lg-6 col-md-6">
+                                       <div class="form-group">
+                                          <div>
+                                             <div>
+                                                <label id="validUpto">Valid Upto</label>
+                                             </div>
+
+                                          </div>
+
+                                          <input type="datetime-local" class="form-control form-control-sm"
+                                             name="ValidUpto" id="ValidUpto" [(ngModel)]="DetailEmptyRecord.ValidUpto"
+                                             class="form-control w-100" />
+                                       </div>
+                                    </div>
+                                    <div class="col-xl-2 col-lg-6 col-md-6">
+                                       <div class="form-group">
+                                          <div>
+                                             <label id="remark">Remark</label>
+                                          </div>
+                                          <div>
+                                             <input type="text" class="form-control form-control-sm" name="Remark"
+                                                id="Remark" [(ngModel)]="DetailEmptyRecord.Remark"
+                                                class="form-control w-100" />
+                                          </div>
+                                       </div>
+                                    </div>
+                                    <div class="col-xl-2 col-lg-6 col-md-6">
+                                       <div class="form-group">
+                                          <div>
+                                             <div>
+                                                <label id="RenueAmt">Renew Amount</label>
+                                             </div>
+
+                                          </div>
+
+                                          <input type="number" class="form-control form-control-sm" name="RenueAmt"
+                                             id="RenueAmt" [(ngModel)]="DetailEmptyRecord.RenueAmt"
+                                             class="form-control w-100" />
+                                       </div>
+                                    </div>
+                                    <div class="col-xl-2 col-lg-6 col-md-6">
+                                       <label>Upload Document</label>
+                                       <!-- <input type="file" class="form-control" #fileInput
+                                          (change)="onFilesSelected($event)" /> -->
+                                       <input type="file" accept=".pdf,image/*" id="fileInputBulk" class="form-control"
+                                          (change)="onFilesSelected($event)" #fileInputBulk>
+                                       <div *ngIf="currentFileName" style="font:bold">
+                                          <!-- <b>Existing File:</b> -->
+                                          {{ currentFileName }}
+                                       </div>
+                                       <div *ngIf="selectedFiles?.length > 0" class="mb-3">
+                                          <!-- <label class="form-label">Selected File:</label> -->
+                                          <div class="border rounded p-2">
+                                             📄 {{ selectedFiles[0].name }}
+                                          </div>
+                                       </div>
+                                    </div>
+                                    <!-- <div class="col-xl-2 col-lg-6 col-md-6">
+                                       <button class="btn btn-primary mt-3" (click)="uploadDocument()">{{
+                                          editingIndex !== null ? 'Update' : 'Upload'
+                                          }}</button>
+
+                                    </div> -->
+                                    <div class="col-xl-2 col-lg-6 col-md-6">
+                                       <!-- <button class="btn btn-primary mt-3" (click)="uploadDocument()">{{
+                                          editingIndex !== null ? 'Update' : 'Upload'
+                                          }}</button> -->
+                                       <button class="btn btn-primary mt-3" (click)="onUploadBulkPOD()">
+                                          {{editingIndex !== null ? 'Update' : 'Add' }}
+                                       </button>
+                                    </div>
+                                 </div>
+
+                              </div>
+
+                              <div class="mt-4">
+                                 <h6>Uploaded Documents</h6>
+
+                                 <div class="table-responsive fix-table-full-screen">
+                                    <table class="table ">
+                                       <thead class="table-dark fixTableHead">
+                                          <tr>
+                                             <th>Actions</th>
+                                             <th>Document Type</th>
+                                             <th>Document No</th>
+                                             <!-- <th>Document Path</th> -->
+                                             <th>Valid From</th>
+                                             <th>Valid Upto</th>
+                                             <th>Remark</th>
+                                             <th>Renuew Amount</th>
+                                             <th>File Name</th>
+                                             <!-- <th>File Extension</th> -->
+                                          </tr>
+                                       </thead>
+                                       <tbody>
+                                          <tr *ngFor="let vehDetail of oDataEntity.vehicleDocuments; let i = index"
+                                             [class.table-active]="i === editingIndex">
+                                             <ng-container
+                                                *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(vehDetail)">
+                                                <td>
+                                                   <a (click)="showPOD(vehDetail.ImageName)"
+                                                      class="action-icon-table action-btn-table"
+                                                      style="display: inline-block; margin-right: 10px; vertical-align: middle;">
+                                                      <i class="mdi mdi-paperclip me-1 text-primary"
+                                                         style="cursor: pointer;" title="View Image" aria-hidden="true">
+                                                      </i>
+
+                                                   </a>
+                                                   <a (click)="onEditVehDocument(i, vehDetail)"
+                                                      class="action-icon-table action-btn-table"
+                                                      style="display: inline-block; margin-right: 10px; vertical-align: middle;">
+                                                      <i class="mdi mdi-pencil text-primary" style="cursor: pointer;"
+                                                         title="Edit" aria-hidden="true"></i>
+                                                   </a>
+                                                   <!-- <a><i (click)="onRemoveVehDocument(i)"
+                                                         class="mdi mdi-close-circle text-danger action-icon-table"
+                                                         title="Remove"></i></a> -->
+                                                   <i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+                                                      style="cursor:pointer" title="Remove" (click)="onRemoveAttachDoccuments(
+																				 i,
+																				 vehDetail.ImageName + '.' + vehDetail.ImageExtension
+																			  )">
+                                                   </i>
+                                                </td>
+                                                <td>{{ vehDetail.DocType2AppList.Text }}</td>
+                                                <td>{{ vehDetail.DocNo }}</td>
+                                                <!-- <td>{{ vehDetail.DocPath}}</td> -->
+                                                <!-- <td>
+                                                   <a class="text-primary text-decoration-underline"
+                                                      (click)="openDocument(vehDetail.DocPath, vehDetail.FileName)">
+                                                      {{ vehDetail.FileName }}
+                                                   </a>
+                                                </td> -->
+                                                <td>{{ vehDetail.ValidFrom | date:'dd-MM-yyyy' }}</td>
+                                                <td>{{ vehDetail.ValidUpto | date:'dd-MM-yyyy' }}</td>
+                                                <td>{{ vehDetail.Remark }}</td>
+                                                <td>{{ vehDetail.RenueAmt }}</td>
+                                                <td>{{ vehDetail.ImageName }}</td>
+                                                <!-- <td>{{ vehDetail.ImageExtension }}</td> -->
+                                             </ng-container>
+                                          </tr>
+                                       </tbody>
+                                    </table>
+                                 </div>
+                              </div>
+                              <!-- File Preview Modal -->
+                              <!-- <div class="modal-backdrop" *ngIf="showModal">
+   <div class="modal-content">
+     <div class="modal-header">
+       <h3>{{ currentFileName }}</h3>
+       <div class="action-icons">
+         <i class="mdi mdi-download text-success icon-btn"
+            title="Download"
+            (click)="downloadFile()"></i>
+         <i class="mdi mdi-printer text-primary icon-btn"
+            title="Print"
+            (click)="printFile()"></i>
+         <i class="mdi mdi-close text-danger icon-btn"
+            title="Close"
+            (click)="closeModal()"></i>
+       </div>
+     </div>
+ 
+     <div class="modal-body">
+       <iframe
+         *ngIf="fileUrl"
+         [src]="fileUrl"
+         width="100%"
+         height="400px"
+         frameborder="0">
+       </iframe>
+     </div>
+   </div>
+ </div> -->
+
+                              <div class="modal-backdrop" *ngIf="showModal">
+                                 <div class="modal-content">
+                                    <div class="modal-header">
+                                       <h3>{{ currentFileName }}</h3>
+                                       <div class="action-icons">
+                                          <i class="mdi mdi-download text-success icon-btn" title="Download"
+                                             (click)="downloadFile()"></i>
+                                          <i class="mdi mdi-printer text-primary icon-btn" title="Print"
+                                             (click)="printFile()"></i>
+                                          <i class="mdi mdi-close text-danger icon-btn" title="Close"
+                                             (click)="closeModal()"></i>
+                                       </div>
+                                    </div>
+
+                                    <div class="modal-body">
+                                       <iframe *ngIf="fileUrl" [src]="fileUrl"></iframe>
+                                    </div>
+                                 </div>
+                              </div>
+
+
+                           </div>
+                           <div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+                              <button type="button" class="btn  btn-outline-primary btn-icon-text"
+                                 (click)="onClickBackToVehicleViewList($event)">Close Page</button>
+
+                              <button type="button" class="btn btn-primary btn-icon-text btn-fw"
+                                 (click)="VehicleEntrySave($event)">
+                                 <i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+                              </button>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+   </div>
+   <footer class="footer">
+      <div class="d-sm-flex justify-content-center justify-content-sm-between">
+         <span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+               target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+         <!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+							  <div class="d-flex text-muted">
+									<a href="#" class="ps-4">About</a>
+									<a href="#" class="ps-4">Help</a>
+									<a href="#" class="ps-4">Support</a>
+							  </div>
+						 </span> -->
+      </div>
+   </footer>
+</div>

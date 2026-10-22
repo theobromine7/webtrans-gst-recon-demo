@@ -1,0 +1,149 @@
+////--------------------------------only for light mode css------------------------------------///////
+// header user info
+.user-info {
+  display: flex;
+  flex-direction: column; /* Arrange content in a vertical column */
+  align-items: flex-end; /* Align to the right */
+  font-size: 14px;
+  padding-right: 15px;
+  //color: #555; /* Adjust color as needed */
+}
+
+/* Label and Date Styling */
+.date-label {
+  font-size: 17px;
+  margin-bottom: 0px;
+  position: relative;
+  top: -5px;
+}
+
+ion-datetime-button {
+  padding: 0px;
+  margin-bottom: 5px;
+}
+.branch-info {
+  display: flex;
+  align-items: center;
+  margin-top: 5px; /* Add space between username and branch */
+}
+
+.branch-info ion-icon {
+  font-size: 15px; /* Adjust icon size as needed */
+  margin-right: 3px; /* Space between the icon and the branch text */
+} 
+
+/* Styling for the input fields */
+
+#container {
+    padding-top: 10px; /* Moves the form container further down */
+  }
+  
+  .form-container {
+    padding: 2px;
+    text-align: center;
+  }
+  
+  .custom-item {
+    margin: 15px 0;
+    margin-bottom: 5px;
+    --background: #f2f2f2;
+    --border-radius: 10px;
+  }
+  .custom-itema {
+    margin: 15px 0;
+    margin-bottom: 0px;
+    margin-top: 0px;
+    --background: #f2f2f2;
+    --border-radius: 10px;
+  }
+  
+  .custom-input {
+    --padding-start: 10px;
+    --padding-end: 10px;
+  }
+  
+  .custom-btn {
+    --background: linear-gradient(to right, #B006D0, #4E0894); /* Gradient background */
+    --border-radius: 10px;
+    height: 50px;
+  }
+  
+  .footer-text {
+    font-size: 14px;
+    color: #666;
+    margin-top: 15px;
+  }
+  
+  ion-card {
+    box-shadow: none;
+    border-radius: 20px;
+    background-color: rgba(255, 255, 255, 0.538); /* Slight transparency for the background */
+    backdrop-filter: blur(8px); /* Glass effect */
+  }
+  ion-card-content{
+   
+    padding-inline-start: 10px;
+    
+    padding-inline-end: 10px;
+    // padding-top: 13px;
+    // padding-bottom: 13px;
+     
+  }
+  ion-row{
+   
+    padding-inline-start: 1px;
+    
+    padding-inline-end: 1px;
+    // padding-top: 13px;
+    // padding-bottom: 13px;
+     
+  }
+  .custom-item {
+    margin: 10px 0;
+  }
+  
+  .custom-input {
+    --padding-start: 10px;
+  }
+  
+  .custom-btn {
+    margin-top: 20px;
+  }
+  .chart-section {
+    text-align: center;
+    padding: 20px;
+    margin-top: 20px;
+    background-color: #f9f9f9; /* Optional: add a background to make it stand out */
+    border-radius: 10px; /* Optional: rounding the edges */
+  }
+  
+  .chart-section h2 {
+    margin-bottom: 20px;
+    font-size: 24px; /* Increase font size for the heading */
+  }
+  
+  canvas {
+    max-width: 100%; /* Ensure the chart is responsive */
+    height: auto; /* Maintain chart proportions */
+  }
+  
+    
+  
+  
+  ////--------------------------------only for dark mode css------------------------------------///////
+  /* Dark mode styles */
+  
+  // .ion-palette-dark {
+  //   ion-menu {
+  //     --background: #1c1c1d; /* Menu background for dark mode */
+      
+  //     ion-content {
+  //       --background: #121212; /* Dark background for ion-content */
+  //     }
+  
+  //     ion-list {
+  //       --background: #1c1c1d; /* Dark background for the list */
+  //     }
+  //   }
+  // }
+  

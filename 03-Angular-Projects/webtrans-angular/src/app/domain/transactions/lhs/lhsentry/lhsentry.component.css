@@ -1,0 +1,247 @@
+/* Begin - Rough UI CSS to be deleted */
+h1 {
+	font-size: larger;
+}
+
+.bootstrap {
+	margin: 10px;
+	padding: 10px;
+}
+
+#lhsbootstrap {
+	font-family: 'Courier New', Courier, monospace; 
+	font-size: 12px; min-height: 250px; 
+	font-weight: bold; 
+	color: rgb(19, 19, 160);
+	background-color: rgb(205, 246, 242);
+	width:100%; 
+	resize: vertical; 
+	overflow: auto;	
+}
+
+.debug {
+	white-space: pre-line; 
+	max-height: 150px; 
+	overflow-x: hidden; 
+	overflow-y: auto; 
+	display: block;
+	background-color: #ffffe6;
+	border: solid 2px #ffdd99;
+	font-family: 'Courier New', Courier, monospace;
+	font-size: 12.5px;
+	font-weight: bold;
+	color: #170080;
+	padding: 3px;
+	margin-bottom: 5px;
+}
+
+/* End - Rough UI CSS to be deleted */
+
+/* Lhs top portion container for main, advance, routes and expense details */
+.lhs-top-flex-container {
+	display: flex;
+	flex-wrap: nowrap;
+	padding: 0px;
+	background-color: white;
+	border: 0px solid lightgray;
+	border-radius: 0px;
+	width: 100%;
+	position:relative;
+ }
+ 
+ .lhs-top-flex-container > div {
+	background-color: white;
+	/*margin: 4px;*/
+	margin: 0px !important;
+	text-align: left;
+	padding-left: 6px;
+	border-radius: 0px;
+	min-height: 280px;    
+	overflow-y: hidden;
+	overflow-x: hidden;
+	position:relative;
+	display: block;
+	width: 25%;
+	border: 0px dotted #c2c2d6;
+ }
+ 
+ .lhs-top-flex-container > div.lhs-top-left {
+	width: 75%;	
+	padding-right: 8px;	
+	border-right: 1px solid lightgrey;
+ }
+s
+ .lhs-top-flex-container > div.lhs-top-right {
+	width: 25%;
+	border-left: 10px solid lightgrey;
+	max-height: 180px;
+	overflow-y: auto;
+ }
+
+ /* DIV for main entry data fields */
+
+ .lhs-mainentry-flex-container {
+	display: flex;
+	flex-wrap: nowrap;
+	padding: 5px;
+	background-color: white;
+	border: 0px solid lightgray;
+	border-radius: 0px;
+	width: 100%;
+	position:relative;
+ }
+
+ .lhs-mainentry-flex-container > div {
+	background-color: white;
+	margin: 4px;
+	text-align: left;
+	padding: 3px;
+	border-radius: 0px;
+	max-height: 280px;    
+	overflow-y: hidden;
+	overflow-x: hidden;
+	position:relative;
+	display: block;
+	width: 25%;
+	/*border: 0px dotted #c2c2d6;*/
+}
+
+.lhs-advance-display-off {
+	display: none;
+}
+
+.rwf-charge-grid-container {
+	max-height: 200px;
+	overflow-y: auto;
+	overflow-x: hidden;
+	margin: 0px;
+}
+ 
+.rwf-charge-grid-row {
+	display: flex; 
+	padding-left: 5px !important;
+}
+
+.rwf-charge-head {
+	flex-basis: 45%; 
+	font-size: 11px;
+	font-weight: bold;
+	padding: 3px;
+	margin-right: 5px;
+	text-align: left;
+	display: inline-flex;
+	align-items: center;
+}	
+
+.rwf-charge-value {
+	flex-basis: 55%; 
+	padding: 3px;
+}
+
+.rwf-charge-value > input[type='text'] {
+	text-align: right;
+	height: 20px !important;
+	width: 85%;
+	margin: auto;	
+}
+
+.lhs-demand-band {
+	margin-top:7px !important; 
+	margin-bottom:0px !important; 
+	padding-bottom:3px !important; 
+	padding-top:3px !important; 
+	border-top: 1px solid lightgrey;
+}
+
+.lhs-gdm-list {
+	background-color: white;
+	margin: 7px;
+	text-align: left;
+	padding: 3px;
+	border-radius: 0px;
+	max-height: 280px;    
+	overflow-y: hidden;
+	overflow-x: hidden;
+	position:relative;
+	display: block;
+	border: 2px dotted #c2c2d6;
+ }
+
+ .lhs-route-form-container {
+	width: 300px; 
+	padding-top: 7px;
+ }
+
+ .lhs-route-form-container-on {
+	display: block;
+ }
+
+ .lhs-route-form-container-off {
+	display: none;
+ }
+
+ .lhs-route-row-draggable {
+	cursor: move;
+ }
+
+ .lhs-route-row-draggable:hover {
+	background-color: #f3f8ff;
+ }
+
+ .lhs-route-action-cell {
+	white-space: nowrap;
+	text-align: center;
+ }
+
+ .lhs-route-drag-icon {
+	color: #0d6efd;
+	cursor: grab;
+	font-size: 18px;
+	margin-right: 8px;
+	vertical-align: middle;
+ }
+
+ .lhs-route-drag-icon:active {
+	cursor: grabbing;
+ }
+
+ .lhs-route-seq-cell {
+	text-align: center;
+	min-width: 95px;
+	white-space: nowrap;
+ }
+
+ .lhs-route-seq-badge {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 28px;
+	height: 26px;
+	border-radius: 4px;
+	background-color: #eef5ff;
+	color: #0b5ed7;
+	font-weight: 700;
+	border: 1px solid #cfe2ff;
+ }
+
+ .lhs-route-seq-edit-icon {
+	color: #0d6efd;
+	cursor: pointer;
+	font-size: 16px;
+	margin-left: 8px;
+	vertical-align: middle;
+ }
+
+ .lhs-route-seq-input {
+	display: inline-block;
+	width: 68px;
+	text-align: center;
+	height: 28px;
+	padding: 2px 6px;
+ }
+
+.no-border {
+	border: none !important;
+	box-shadow: none !important;
+	outline: none !important;
+}

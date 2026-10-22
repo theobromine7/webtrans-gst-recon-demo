@@ -1,0 +1,39 @@
+<div class="alert-header">
+  <ion-title class="file-name">{{ file.name }}</ion-title>
+  <ion-icon
+    name="close-circle-outline"
+    color="danger"
+    class="close-icon"
+    (click)="closeModal()"
+  ></ion-icon>
+</div>
+
+<ion-grid>
+  <ion-row>
+    <div *ngIf="isImage(file.name)">
+      <div class="image-container">
+        <img
+          [src]="'data:image/*;base64,' + file.content"
+          alt="File"
+          class="responsive-img"
+        />
+      </div>
+    </div>
+    <div *ngIf="!isImage(file.name)">
+      <p>
+        This file cannot be displayed here. You can open it externally or
+        download it.
+      </p>
+    </div>
+  </ion-row>
+</ion-grid>
+
+<div class="button-container">
+  <ion-button class="custom-btn" (click)="downloadFile()">Download</ion-button>
+  <ion-button
+    class="custom-btn"
+    *ngIf="!isImage(file.name)"
+    (click)="openExternally()"
+    >Open Externally</ion-button
+  >
+</div>

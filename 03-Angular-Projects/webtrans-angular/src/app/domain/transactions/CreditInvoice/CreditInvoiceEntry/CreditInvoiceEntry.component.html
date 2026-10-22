@@ -1,0 +1,893 @@
+<div class="content-wrapper pb-0" *ngIf="lPageDataLoaded | async">
+	<div class="page-header flex-wrap mb-3">
+		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+			<div>
+				<div class="page-title white mb-2">Add or Edit Credit Invoice</div>
+				<nav aria-label="breadcrumb">
+					<ol class="breadcrumb">
+						<li class="breadcrumb-item active" aria-current="page"><a>Credit Invoice List</a></li>
+						<li class="breadcrumb-item active" aria-current="page">Add or Edit Credit Invoice</li>
+					</ol>
+				</nav>
+			</div>
+			<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+				<button type="button" class="btn btn-outline-secondary btn-fw"
+					(click)="onClickBackToCreditInvoiceViewList($event)">View List</button>
+				<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+					(click)="onClickGoToCreditInvoiceEntry($event,'-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i>
+					Add New</button>
+
+				<button type="button" class="btn btn-outline-secondary btn-fw" data-bs-toggle="modal"
+					data-bs-target="#CancelReason" [checked]="ISVarFinal"
+					[hidden]="processCreditInvoiceEnableDisableDataMatrix('CreditCancel')"
+					[disabled]="processCreditInvoiceEnableDisableDataMatrix('CreditCancelRevert')">Cancel</button>
+				<button type="button" class="btn btn-outline-secondary btn-fw" (click)="revertCreditInvoice($event)"
+					[hidden]="processCreditInvoiceEnableDisableDataMatrix('CreditRevert')"
+					[disabled]="processCreditInvoiceEnableDisableDataMatrix('CreditCancelRevert')">Revert</button>
+				<button type="button" class="btn btn-outline-secondary btn-fw"
+					(click)="CreditInvAnnexture()">Annexure</button>
+				<button type="button" class="btn btn-outline-secondary btn-fw" (click)="CreditInvPrint()">Print</button>
+
+				<button type="button" class="btn btn-outline-secondary btn-fw" (click)="CalculateGST('0')"
+					[disabled]="processCreditInvoiceEnableDisableDataMatrix('CreditSave') || oCreditInvoiceDataEntity.creditinvoicechallenHead?.IsSez === 1">Calculate
+					GST</button>
+				<button #Save id="Save" type="button" class="btn btn-primary btn-icon-text btn-fw"
+					(click)="CalculateGST('1')" [disabled]="processCreditInvoiceEnableDisableDataMatrix('CreditSave')"><i
+						class="mdi mdi-content-save action-btn-icon-prepend"></i> Save</button>
+			</div>
+		</div>
+	</div>
+
+	<!-- first row starts here -->
+	<div class="row">
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+				<div class="card-body">
+					<p class="msg-panel" data-xtype={{sUxMsgMode}} #stickyMenu [class.sticky]="sticky">
+						<i aria-hidden="true"></i> {{sUxMsg}}
+					</p>
+
+					<ul class="nav nav-tabs custom-tab tab-border-bottom mb-3">
+						<li class="nav-item">
+							<a id='CreditInvoiceEntry'
+								class="nav-link {{sActiveDataTab === 'CreditInvoiceEntry' ? 'active' : ' add-pointer' }}"
+								data-bs-toggle="tab" (click)="onDataTabClick($event)">Main Entry</a>
+						</li>
+						<li class="nav-item">
+							<a id='Attachment'
+								class="nav-link {{sActiveDataTab === 'Attachment' ? 'active' : ' add-pointer' }}"
+								data-bs-toggle="tab" (click)="onDataTabClick($event)">Attachment</a>
+						</li>
+					</ul>
+
+					<div class="tab-content">
+						<div class="tab-pane fade {{sActiveDataTab === 'CreditInvoiceEntry' ? 'show active' : '' }}"
+							id="CreditInvoiceEntry" data-x-formid="id:creditinvoicechallenHead">
+					<div class="form-wrapper mt-3 mb-3" (change)="onFormChangeEvent($event)">
+						<!-- <form #frmGdmHead id="frmGdmHead" (change)="onFormChangeEvent($event)"> -->
+						<div class="container-fluid">
+							<div class="row light-highlight-box-container">
+								<div class="col-sm-6">
+									<div class="page-title mb-0">Credit Invoice Header</div>
+								</div>
+								<div class="col-sm-6">
+									<div class="d-flex flex-wrap light-highlight-box-container"
+										style="float: right; margin-right: -14px;">
+										<div class="d-flex read-only-image light-highlight-box">
+											<img src="assets/images/icons/doc.png" alt="GDM-No-Icon" />
+											<strong>Invoice No:</strong>
+											<div>
+												<span
+													class="">{{oCreditInvoiceDataEntity.creditinvoicechallenHead.InvoiceNo}}</span>
+											</div>
+										</div>
+
+										<!-- <div class="d-flex read-only-image light-highlight-box">
+												<img src="assets/images/icons/calendar.png" width="22px" alt="Booking-Date-Icon" />
+												<strong>Date:</strong>
+												<div>
+													<span class="">{{oCreditInvoiceDataEntity.creditinvoicechallenHead.EntryDate
+														| date:'dd/MM/yyyy'}}</span>
+												</div>
+											</div> -->
+										<div class="d-flex read-only-image light-highlight-box">
+											<img src="assets/images/icons/calendar.png" width="22px" alt="Booking-Date-Icon" />
+											<strong>Date:</strong>
+
+											<div>
+												<input type="datetime-local" class="form-control form-control-sm no-border"
+													[(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.CEntryDate" />
+											</div>
+										</div>
+
+										<div class="d-flex read-only-image light-highlight-box">
+											<!-- <img src="assets/images/icons/doc.png" alt="GDM-No-Icon"/> -->
+											<strong>IRN NO:</strong>
+											<div>
+												<span class="">{{oCreditInvoiceDataEntity.creditinvoicechallenHead.IRNNo}}</span>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-sm-12 creditInvoiceForm">
+									<div class="row align-items-center">
+										<div class="col-sm-3">
+											<div class="PartyName">
+												<label #CustomerName for='CustomerName' class="combo-dialog-label form-label">Party
+												</label>
+												<input tabindex='2' data-xcombo='SelectCreditInvoicePartyList'
+													class="form-control inputs" id='CustomerName' name='CustomerName' type='text'
+													[(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.Customer.Text"
+													[disabled]="processCreditInvoiceEnableDisableDataMatrix('CustomerName')">
+											</div>
+										</div>
+											<div class="col-sm-2">
+											<div class="PartyName">
+												<label #PartyAdress for='PartyAdress'
+													class="combo-dialog-label form-label">Adress</label>
+												<input tabindex='2' data-xcombo='SelectAdressToParty' class="form-control inputs"
+													id='PartyAdress' name='PartyAdress' type='text'
+													[(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.PartyAdress.Text"
+													[disabled]="processCreditInvoiceEnableDisableDataMatrix('PartyAdress')">
+											</div>
+										</div>
+										<div class="col-sm-2">
+											<div class="PartyName">
+												<label #PartyState for='PartyState'
+													class="combo-dialog-label form-label">Party state</label>
+												<input tabindex='2' data-xcombo='SelectStateToParty' class="form-control inputs"
+													id='PartyState' name='PartyState' type='text'
+													[(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.PartyState.Text"
+													disabled>
+											</div>
+										</div>
+										<div class="col-sm-3">
+											<label #BillingState for='BillingState' class="combo-dialog-label form-label">Billing
+												State </label>
+											<input tabindex='2' data-xcombo='SelectCreditInvoiceBillingStateList'
+												class="form-control inputs" id='BillingState' name='BillingState' type='text'
+												[(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.BillingState.Text"
+												[disabled]="processCreditInvoiceEnableDisableDataMatrix('BillingState')">
+										</div>
+										<!-- <div class="col-sm-3" [hidden]="ISShow">
+													<label #AssigneePerson for='AssigneePerson' class="combo-dialog-label form-label">Assignee </label>
+													<input tabindex='8' data-xcombo='selectAssignToPerson' class="form-control inputs"
+														id='AssigneePerson' name='Bank' type='text'
+														[(ngModel)]="oSettlementDataEntity.SettlementHead.AssigneePerson.Text"
+														[disabled]="processSettlementEnableDisableDataMatrix('AssigneePerson')">
+												</div> -->
+
+										<div class="col-sm-2" style="margin-top: 10px;">
+
+											<label id="transportmode" #VGdmType for='GdmType' class="form-label">Transport
+												Mode</label>
+
+											<select id='TransportMode' name='TransportMode' class="form-select inputs"
+												[(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.TransportMode.Code">
+												<option *ngFor="let oOption of oAppDataLists.TRANSPORT_MODE" [value]="oOption.Code">
+													{{oOption.Text}}
+												</option>
+											</select>
+
+										</div>
+
+										<div class="col-sm-2">
+											<div class="PartyName">
+												<label #AssignePerson for='AssignePerson'
+													class="combo-dialog-label form-label">Recovery Person </label>
+												<input tabindex='2' data-xcombo='selectAssignToPerson' class="form-control inputs"
+													id='AssignePerson' name='AssignePerson' type='text'
+													[(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.AssignePerson.Text"
+													[disabled]="processCreditInvoiceEnableDisableDataMatrix('AssignePerson')">
+											</div>
+										</div>
+
+
+									
+
+									
+										<div class="col-sm-2">
+											<div class="PartyName">
+												<label for='Remark' class=" form-label">Remark </label>
+												<input tabindex='2' class="form-control inputs" id='Remark' name='Remark'
+													type='text'
+													[(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.Remark"
+													[disabled]="processCreditInvoiceEnableDisableDataMatrix('Remark')">
+											</div>
+										</div>
+										
+										
+										<div class="col-sm-2" style="margin-top: 10px;"
+											*ngIf="oAppVariables['LGT_IS_SHOW_INVOICE_FEILD'] === '1'">
+
+											<label id="invoicetype" #VGdmType for="GdmType" class="form-label">
+												Invoice Type
+											</label>
+
+											<select id="Invoicetype" name="Invoicetype" class="form-select inputs"
+												[(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.Invoicetype.Code">
+												<option *ngFor="let oOption of oAppDataLists.INVOICE_TYPE_CREDITINVOICE" [value]="oOption.Code">
+													{{ oOption.Text }}
+												</option>
+											</select>
+
+										</div>
+											<div class="col-sm-2">
+											<div class="PartyName">
+												<label for='PartGstNo' class=" form-label">Party Gst No </label>
+												<input tabindex='2' class="form-control inputs" id='PartGstNo' name='PartGstNo'
+													type='text'
+													[(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.PartGstNo"
+													disabled>
+											</div>
+										</div>
+											<div class="col-sm-2">
+											<input tabindex='14' type="checkbox" class="form-check-input m-auto" id="finalclose"
+												(change)="finalChange($event)" [checked]="ISVarFinal"
+												[disabled]="processCreditInvoiceEnableDisableDataMatrix('CreditSave')"
+												style="vertical-align: middle;">
+											<label #Final&Close for='Final&Close'
+												class="combo-dialog-label form-label form-check-label mb-auto" for="finalclose"
+												style="margin-left: 5px;margin-right: 5px ;margin-top: 0px;">Finalize
+											</label>
+
+
+											<input tabindex='14' type="checkbox" class="form-check-input m-auto" id="issez"
+												(change)="finalChangeForSez($event)" [checked]="ISVarSez"
+												[disabled]="processCreditInvoiceEnableDisableDataMatrix('CreditSave')"
+												style="vertical-align: middle;">
+											<label #sez for='sez' class="combo-dialog-label form-label form-check-label mb-auto"
+												for="issez" style="margin-left: 5px;margin-right: 5px ;margin-top: 0px;">IsSez
+											</label>
+										</div>
+
+
+										<div class="col-sm-3"></div>
+									</div>
+									<div class="row align-items-center" style="margin-top: 20px;">
+										<div class="page-header d-flex justify-content-between align-items-center mb-2">
+
+											<div class="page-title">
+												Credit Invoice Charges
+											</div>
+
+											<button class="btn btn-primary btn-sm" (click)="openAllChargesPopup()">
+												Show All Charges
+											</button>
+
+										</div>
+										<div class="col-sm-13">
+											<label for="TaxableAmount" class="form-label">Taxable Amount</label>
+											<input class="form-control inputs" id="TaxableAmount" name="TaxableAmount" type="text"
+												[(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.TotalAmount"
+												disabled>
+										</div>
+										<div class="col-sm-13">
+											<label for="CGST" class="form-label">CGST</label>
+											<input class="form-control inputs" id="CGST" name="CGST" type="text"
+												[(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.CGST" disabled>
+										</div>
+										<div class="col-sm-13">
+											<label for="SGST" class="form-label">SGST</label>
+											<input class="form-control inputs" id="SGST" name="SGST" type="text"
+												[(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.SGST" disabled>
+										</div>
+										<div class="col-sm-13">
+											<label for="IGST" class="form-label">IGST</label>
+											<input class="form-control inputs" id="IGST" name="IGST" type="text"
+												[(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.IGST" disabled>
+										</div>
+										<div class="col-sm-13">
+											<label for="UGST" class="form-label">UGST</label>
+											<input class="form-control inputs" id="UGST" name="UGST" type="text"
+												[(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.UGST" disabled>
+										</div>
+										<div class="col-sm-13">
+											<label for="Discount" class="form-label">Discount</label>
+											<input class="form-control inputs" id="Discount" name="Discount" type="text"
+												[(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.Discount" disabled>
+										</div>
+										<div class="col-sm-13">
+											<label for="RoundUp" class="form-label">Round Off</label>
+											<input class="form-control inputs" id="RoundUp" name="RoundUp" type="text"
+												[(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.RoundUp"
+												(ngModelChange)="onRoundUpChanged()" />
+										</div>
+
+
+										<div class="col-sm-13">
+											<label for="TotalRecvdAmt" class="form-label">Total Invoice Amount</label>
+											<input class="form-control inputs" id="TotalRecvdAmt"
+												style="background-color: #ecf5ff; " name="TotalRecvdAmt" type="text"
+												[(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.Total_Received_Amount"
+												disabled>
+										</div>
+									</div>
+
+
+								</div>
+
+								<!-- <div class="col-lg-3 vertical-divider-ui verticle-divider-form-left summrydetails">
+													
+														<div class="mt-1 row right-expense-container">
+															 <div class="right-expense-section">
+																  <div>
+																		Taxable Amount
+																  </div>
+													       <div>
+																<input class="form-control inputs" id='TaxableAmount' name='TaxableAmount' type='text' [(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.TotalAmount" disabled>
+															  </div>
+															 </div>
+															 <div class="right-expense-section">
+																  <div>
+																		CGST
+																  </div>
+
+																  <div>
+																		<input class="form-control inputs" id='CGST' name='CGST' type='text'  [(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.CGST" disabled >
+																	  </div>
+															 </div>
+															 <div class="right-expense-section">
+																  <div>
+																		SGST
+																  </div>
+															   <div>
+																		<input class="form-control inputs" id='SGST' name='SGST' type='text' [(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.SGST" disabled>
+																  </div>
+															 </div>
+															 <div class="right-expense-section">
+																  <div>
+																		IGST
+																  </div>
+																<div>
+																	<input class="form-control inputs" id='IGST' name='IGST' type='text' [(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.IGST" disabled>
+																  </div>
+															 </div>
+															 <div class="right-expense-section">
+																  <div>
+																		UGST
+																  </div>
+																
+																  <div>
+																		<input class="form-control inputs" id='UGST' name='UGST' type='text' [(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.UGST" disabled>
+																  </div>
+															 </div>
+															
+															 <div class="right-expense-section">
+																  <div>
+																	Discount
+																  </div>
+															  <div>
+																	<input class="form-control inputs" id='Discount' name='Discount' type='text' [(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.Discount" disabled>
+																  </div>
+															 </div>
+
+														</div>
+														<div class="row right-expense-footer pt-1 pb-1">
+															 <div class="right-expense-section">
+																  <div>
+																		Total Invoice Amount 
+																  </div>
+														      <div>
+																		<input class="form-control inputs" id='TotalRecvdAmt' name='TotalRecvdAmt' type='text' [(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.Total_Received_Amount" disabled >
+																  </div>
+															 </div>
+														</div>
+												  </div> -->
+							</div>
+						</div>
+						<!-- </form> -->
+					</div>
+
+					<div class="custom-divider"></div>
+					<div class="container-fluid">
+						<div class="row">
+							<div class="col-sm-12 creditInvoiceForm">
+								<div class="row align-items-center">
+									<div class="page-title mb-0" style="margin-top: 20px;">LR Details</div>
+
+									<div class="col-sm-3" [hidden]="!ISEDIT">
+										<label #LrNod for='LrNod' class="combo-dialog-label form-label">LR ID </label>
+										<input disabled tabindex='8' class="form-control inputs" id='LrNod' name='LrNod'
+											type='text' [(ngModel)]="oLRD">
+									</div>
+									<div class="col-sm-3" [hidden]="ISEDIT">
+										<label #LRNo for='LRNo' class="combo-dialog-label form-label">LR ID </label>
+										<input tabindex='9' data-xcombo='SelectGcListAvailableforCreditInvoice'
+											class="form-control inputs" id='LRNo' name='LRNo' type='text'>
+									</div>
+
+									<div class="col-sm-2"
+										*ngFor="let item of oCreditInvoiceDataEntity.creditinvoicechargesDetails">
+										<label for="DY{{item.RowId}}" class="combo-dialog-label form-label">{{item.title}}
+										</label>
+										<input tabindex='10' class="form-control inputs" id="DY{{item.RowId}}"
+											name="DY{{item.RowId}}" (blur)="defaultFilters($event,item)"
+											(keypress)="decimalFilter($event)" [min]="0" type='number'
+											[(ngModel)]="item.ChrgValue">
+									</div>
+
+									<div class="col-sm-2">
+										<label #DESCmt for='DESCAmt' class="combo-dialog-label form-label">Discount
+										</label>
+										<input tabindex='11' class="form-control inputs" id='DESCAmt' name='DESCAmt' type='text'
+											(blur)="defaultFilter($event,'DESC')" (keypress)="decimalFilter($event)" [min]="0"
+											[(ngModel)]="oDESC">
+									</div>
+
+									<div class="col-sm-2 CrdInvAddNew" [hidden]="ISEDIT"
+										[disabled]="processCreditInvoiceEnableDisableDataMatrix('CreditSave')">
+										<button tabindex='16' type="button"
+											class="btn btn-outline-primary btn-icon-text btn-fw mt-4"
+											(click)="addLrtoGrid($event)"><i class="mdi mdi-plus outlineaction-btn-icon-prepend"
+												[disabled]="processCreditInvoiceEnableDisableDataMatrix('CreditSave')"></i>Add</button>
+
+									</div>
+									<div class="col-sm-2 CrdInvAddLr" [hidden]="ISEDIT">
+										<button tabindex='16' type="button"
+											class="btn btn-outline-primary btn-icon-text btn-fw mt-4"
+											#btnSelectGcListAvailableForCreditInvoice id='btnSelectGcListAvailableForCreditInvoice'
+											data-xcombo='SelectGcListforCreditInvoiceModal'
+											[disabled]="processCreditInvoiceEnableDisableDataMatrix('CreditSave')"><i
+												class="mdi mdi-plus outlineaction-btn-icon-prepend"></i>Select LR</button>
+									</div>
+									<div class="col-sm-2 CrdInvEdit" [hidden]="!ISEDIT">
+										<button tabindex='16' type="button"
+											class="btn btn-outline-primary btn-icon-text btn-fw mt-4"
+											(click)="onClickEditClickGcNo()"><i class="mdi mdi-plus outlineaction-btn-icon-prepend"
+												[disabled]="processCreditInvoiceEnableDisableDataMatrix('CreditSave')"></i>
+											Update</button>
+									</div>
+									<div class="col-sm-2 CrdInvCancel" [hidden]="!ISEDIT">
+										<button tabindex='16' type="button"
+											class="btn btn-outline-primary btn-icon-text btn-fw mt-4"
+											(click)="onClickEditCancelGcNo()"><i
+												class="mdi mdi-plus outlineaction-btn-icon-prepend"
+												[disabled]="processCreditInvoiceEnableDisableDataMatrix('CreditSave')"></i>
+											Cancel</button>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<!-- POPUP -->
+					<!-- <div class="charges-popup" *ngIf="isChargesPopupOpen">
+
+  <div class="popup-content">
+
+    <h5 class="mb-3 text-primary">All Charges</h5>
+
+    <table class="table table-sm table-bordered">
+      <thead>
+        <tr>
+          <th>Charge Head</th>
+          <th>Amount</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let ch of selectedCharges">
+          <td>{{ ch.ChargeHead }}</td>
+          <td>{{ ch.Amount | number:'1.2-2' }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="text-end">
+      <button class="btn btn-secondary btn-sm"
+              (click)="isChargesPopupOpen = false">
+        Close
+      </button>
+    </div>
+
+  </div>
+
+</div> -->
+					<div class="charges-popup" *ngIf="isChargesPopupOpen">
+
+						<div class="popup-content">
+
+							<!-- HEADER -->
+							<div class="popup-header">
+								<h5>Charges Summary</h5>
+								<button class="close-btn" (click)="isChargesPopupOpen = false">×</button>
+							</div>
+
+							<!-- TABLE -->
+							<div class="popup-body">
+								<table class="table custom-table">
+									<thead>
+										<tr>
+											<th>Charge Head</th>
+											<th class="text-end">Amount</th>
+										</tr>
+									</thead>
+
+									<tbody>
+										<tr *ngFor="let ch of selectedCharges">
+											<td>{{ ch.ChargeHead }}</td>
+											<td class="text-end">₹ {{ ch.Amount | number:'1.2-2' }}</td>
+										</tr>
+
+										<!-- EMPTY STATE -->
+										<tr *ngIf="selectedCharges.length === 0">
+											<td colspan="2" class="text-center text-muted">
+												No charges selected
+											</td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+
+							<!-- FOOTER -->
+							<div class="popup-footer">
+								<button class="btn btn-close-popup" (click)="isChargesPopupOpen = false">
+									Close
+								</button>
+							</div>
+
+						</div>
+
+					</div>
+					<tbody *ngIf="ISCHARGEWISEENTRY">
+						<td>
+							<div class="fw-bold mb-2 text-primary">
+								Charge Head Wise Billing
+
+								<!-- &nbsp; &nbsp;
+								<button class="btn btn-primary btn-sm" (click)="openAllChargesPopup()">
+									Show All Charges
+								</button> -->
+							</div>
+
+							<!-- <button class="btn btn-primary" ">
+  Show Expenses
+</button> -->
+						</td>
+						<ng-container *ngFor="let oCreditInvoiceDetail of transformedDetails; let i = index">
+
+							<!-- MAIN ROW -->
+							<tr *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oCreditInvoiceDetail)">
+
+								<!-- <td>
+        <i class="mdi mdi-cash text-primary"
+           style="cursor:pointer"
+           (click)="toggleCharges(oCreditInvoiceDetail)">
+        </i>
+      </td>
+
+      <td>{{oCreditInvoiceDetail.LrText}}</td> -->
+
+							</tr>
+
+							<!-- CHILD ROW -->
+							<tr *ngIf="oCreditInvoiceDetail.isChargeOpen">
+								<td colspan="100">
+
+									<div class="row">
+
+										<!-- <div class="col-sm-3"
+               *ngFor="let charge of getLrCharges(oCreditInvoiceDetail)">
+
+            <div class="form-check">
+
+              <input class="form-check-input"
+                     type="checkbox"
+                     [(ngModel)]="charge.IsAllow"
+                     (change)="onChargeCheckboxChange(oCreditInvoiceDetail, charge)"
+                     id="chk{{charge.ChargeCode}}" />
+
+              <label class="form-check-label"
+                     for="chk{{charge.ChargeCode}}">
+                {{charge.ChargeHead}}
+              </label>
+
+            </div>
+
+          </div> -->
+										<div class="col-auto" *ngFor="let charge of getLrCharges(oCreditInvoiceDetail)">
+
+											<div class="custom-charge-checkbox">
+
+												<input class="custom-checkbox" type="checkbox" [(ngModel)]="charge.IsAllow"
+													(change)="onChargeCheckboxChange(oCreditInvoiceDetail, charge)"
+													id="chk{{charge.ChargeCode}}" />
+
+												<label for="chk{{charge.ChargeCode}}">
+													{{charge.ChargeHead}}
+												</label>
+
+											</div>
+
+										</div>
+
+									</div>
+
+									<div class="mt-2">
+										<button class="btn btn-success btn-sm" (click)="updateRowCharges(oCreditInvoiceDetail)">
+											Update
+										</button>
+
+										<button class="btn btn-secondary btn-sm ms-2"
+											(click)="oCreditInvoiceDetail.isChargeOpen = false">
+											Cancel
+										</button>
+									</div>
+
+								</td>
+							</tr>
+
+						</ng-container>
+
+					</tbody>
+					<div class="table-responsive mt-4">
+						<table class="table primary-table LREntries">
+							<thead class="table-dark">
+								<tr>
+									<th></th>
+									<th></th>
+									<th *ngIf="ISCHARGEWISEENTRY"></th>
+									<th>Lr Id</th>
+									<th>Consignor</th>
+									<th>Consignee</th>
+									<th>Billing Party</th>
+									<th>From Branch</th>
+									<th>To Branch</th>
+									<th>Qty</th>
+									<th>Weight</th>
+									<th>Booking Amount</th>
+									<th>Additional Charges</th>
+									<th>CS Amount</th>
+									<th>Received Amount</th>
+									<th>Discount</th>
+									<th *ngFor="let charge of chargeHeadKeys">{{ charge.ChargeHead }}</th>
+									<!-- <th *ngFor="let charge of chargeHeadKeys">
+										<input type="checkbox" />
+										{{ charge.ChargeHead }}
+									</th> -->
+									<!-- <th *ngFor="let charge of chargeHeadKeys">
+										<input type="checkbox" (change)="onChargeHeaderClick(charge, $event)" />
+										{{ charge.ChargeHead }}
+									</th> -->
+								</tr>
+							</thead>
+
+							<tbody>
+								<tr *ngFor="let oCreditInvoiceDetail of transformedDetails ;let i = index">
+									<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oCreditInvoiceDetail)">
+										<td>
+											<ng-container>
+												<a><i (click)="onClickRemovedGcNo(i)"
+														[hidden]="processCreditInvoiceEnableDisableDataMatrix('CreditSave')"
+														id="{{oCreditInvoiceDetail.LrID}}-{{oCreditInvoiceDetail.RowId}}"
+														class="mdi mdi-close-circle text-danger action-icon-table"
+														aria-hidden="true"></i></a>
+											</ng-container>
+										</td>
+										<td>
+											<ng-container>
+												<a><i (click)="onClickEditGcNo(oCreditInvoiceDetail)"
+														[hidden]="processCreditInvoiceEnableDisableDataMatrix('CreditSave')"
+														id="{{oCreditInvoiceDetail.LrID}}-{{oCreditInvoiceDetail.RowId}}"
+														class="mdi mdi-pencil-box text-danger action-icon-table"
+														aria-hidden="true"></i></a>
+											</ng-container>
+										</td>
+										<td *ngIf="ISCHARGEWISEENTRY">
+											<i class="mdi mdi-cash-multiple text-primary" style="cursor:pointer"
+												(click)="toggleCharges(oCreditInvoiceDetail)">
+											</i>
+										</td>
+										<!-- <td>{{oCreditInvoiceDetail.LrText}}</td> -->
+										<td>
+											<a href="javascript:void(0);" (click)="NavigatetoLrPage(oCreditInvoiceDetail.LrRowId)">
+												{{oCreditInvoiceDetail.LrText }}
+											</a>
+										</td>
+										<td>{{oCreditInvoiceDetail.LrConsignor}}</td>
+										<td>{{oCreditInvoiceDetail.LrConsignee}}</td>
+										<td>{{oCreditInvoiceDataEntity.creditinvoicechallenHead.Customer.Text}}</td>
+										<td>{{oCreditInvoiceDetail.LrFromBranch}}</td>
+										<td>{{oCreditInvoiceDetail.LrToBranch}}</td>
+										<td>{{oCreditInvoiceDetail.LrQuantity}}</td>
+										<td>{{oCreditInvoiceDetail.LrWeight}}</td>
+										<td>{{oCreditInvoiceDetail.BookingAmount}}</td>
+										<td>{{oCreditInvoiceDetail.AdditionalCharges}}</td>
+										<td>{{oCreditInvoiceDetail.CSAmount}}</td>
+										<td>{{oCreditInvoiceDetail.RecievedAmount}}</td>
+										<td>{{oCreditInvoiceDetail.Discount}}</td>
+										<!-- <th *ngFor="let charge of chargeHeadKeys">{{ getTotalAmountForChargeHead(charge.ChargeCode, oCreditInvoiceDetail.ChargesDetails)}}</th> -->
+										<td *ngFor="let charge of chargeHeadKeys">{{
+											getTotalAmountForChargeHead(charge.ChargeCode,oCreditInvoiceDetail.Charges) }}
+										</td>
+
+
+									</ng-container>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+
+					<!-- .toFixed(2) -->
+
+					<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+						<button type="button" class="btn btn-outline-secondary btn-fw"
+							(click)="onClickBackToCreditInvoiceViewList($event)">Back to View List Page</button>
+						<button type="button" class="btn btn-outline-secondary btn-fw" data-bs-toggle="modal"
+							data-bs-target="#CancelReason" [checked]="ISVarFinal"
+							[hidden]="processCreditInvoiceEnableDisableDataMatrix('CreditCancel')"
+							[disabled]="processCreditInvoiceEnableDisableDataMatrix('CreditCancelRevert')">Cancel</button>
+						<button type="button" class="btn btn-outline-secondary btn-fw" (click)="revertCreditInvoice($event)"
+							[hidden]="processCreditInvoiceEnableDisableDataMatrix('CreditRevert')"
+							[disabled]="processCreditInvoiceEnableDisableDataMatrix('CreditCancelRevert')">Revert</button>
+						<button type="button" class="btn btn-outline-secondary btn-fw"
+							(click)="CreditInvAnnexture()">Annexure</button>
+						<button type="button" class="btn btn-outline-secondary btn-fw"
+							(click)="CreditInvPrint()">Print</button>
+
+						<button type="button" class="btn btn-outline-secondary btn-fw" (click)="CalculateGST('0')"
+							[disabled]="processCreditInvoiceEnableDisableDataMatrix('CreditSave') ">Calculate</button>
+						<button #SaveA id="SaveA" type="button" class="btn btn-primary btn-icon-text btn-fw"
+							(click)="CalculateGST('1')"
+							[disabled]="processCreditInvoiceEnableDisableDataMatrix('CreditSave') "><i
+								class="mdi mdi-content-save action-btn-icon-prepend"></i> Save</button>
+					</div>
+
+						</div>
+
+					<div class="tab-pane fade {{sActiveDataTab === 'Attachment' ? 'show active' : '' }}"
+						id="Attachment" data-x-formid="id:creditinvoicechallenHead">
+					<div class="credit-attachment-pane">
+						<div class="credit-attachment-card">
+							<div class="credit-attachment-header">
+								<div>
+									<div class="page-title mb-1">Attachment</div>
+									<div class="text-muted">Upload and view invoice documents.</div>
+								</div>
+								<div class="attachment-count">
+									<i class="mdi mdi-paperclip"></i>
+									{{oRafaiOrmWrapper.getNonDeletedDataRecords(oCreditInvoiceDataEntity.creditInvoiceAttachment || []).length}}
+								</div>
+							</div>
+
+							<div id="dvMessage" class="general-error-message-section mt-3 mb-3" runat="server">
+								<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode_bulk === 'Error',
+							   'warning-message-data': sUxMsgMode_bulk === 'Warning', 
+							 'info-message-data ': sUxMsgMode_bulk === 'Info'}" data-xtype={{sUxMsgMode_bulk}}>
+									<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_bulk === 'Error',
+								   'fa-exclamation-circle': sUxMsgMode_bulk === 'Warning',
+								   'fa-info-circle': sUxMsgMode_bulk === 'Info'}" aria-hidden="true"></i>
+									{{ sUxMsgbulk }}
+								</div>
+							</div>
+
+							<div class="row align-items-end">
+								<div class="col-md-6">
+									<label for="fileInputBulk" class="form-label">Choose File</label>
+									<input type="file" accept=".pdf,image/*" id="fileInputBulk" class="form-control"
+										(change)="onFilesSelected($event)" #fileInputBulk>
+								</div>
+								<div class="col-md-3">
+									<button class="btn btn-primary btn-icon-text btn-fw attachment-upload-btn"
+										(click)="onUploadBulkPOD()" [disabled]="isuploadSubmitting">
+										<i class="mdi mdi-cloud-upload action-btn-icon-prepend"></i>
+										{{isuploadSubmitting ? 'Uploading...' : 'Upload'}}
+									</button>
+								</div>
+							</div>
+
+							<div *ngIf="selectedFiles?.length > 0" class="selected-file-box mt-3">
+								<i class="mdi mdi-file-document-outline"></i>
+								<span>{{ selectedFiles[0].name }}</span>
+							</div>
+
+							<div class="table-responsive fix-table-full-screen mt-4">
+								<table class="table primary-table credit-attachment-table">
+									<thead class="table-dark fixTableHead">
+										<tr>
+											<th style="width:90px;">Actions</th>
+											<th>Date</th>
+											<th>File Name</th>
+											<th>Extension</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr *ngFor="let attachment of oCreditInvoiceDataEntity.creditInvoiceAttachment; let i = index">
+											<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(attachment)">
+												<td class="text-center">
+													<a (click)="showPOD(attachment.ImageName)"
+														class="action-icon-table action-btn-table"
+														style="display: inline-block; margin-right: 10px; vertical-align: middle;">
+														<i class="mdi mdi-eye text-success" style="cursor: pointer;"
+															title="View Image" aria-hidden="true"></i>
+													</a>
+													<a>
+														<i (click)="onRemoveAttachDoccuments(i,attachment.ImageName +'.'+ attachment.ImageExtension)"
+															class="mdi mdi-close-circle text-danger action-icon-table"
+															title="Remove"></i>
+													</a>
+												</td>
+												<td>{{ attachment.LinkedDate | date:'dd/MM/yyyy HH:mm' }}</td>
+												<td>{{ attachment.ImageName }}</td>
+												<td>{{ attachment.ImageExtension }}</td>
+											</ng-container>
+										</tr>
+										<tr *ngIf="oRafaiOrmWrapper.getNonDeletedDataRecords(oCreditInvoiceDataEntity.creditInvoiceAttachment || []).length === 0">
+											<td colspan="4" class="text-center text-muted py-4">No attachments uploaded.</td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+					</div>
+					</div>
+
+					<div class="modal" id="CancelReason">
+						<div class="modal-dialog modal-dialog-centered">
+							<div class="modal-content">
+								<!-- Modal Header -->
+								<div class="modal-header d-block">
+									<div>
+										<div>
+											<h4 class="modal-title">Confirmation Title</h4>
+										</div>
+										<div class="modal-text-light mt-2">Are you sure you want to cancel this Credit
+											Invoice?</div>
+									</div>
+									<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+								</div>
+								<div class="modal-body">
+									<div class="form-group mb-0">
+										<div class="label-flex-section">
+											<div>
+												<label>Remarks <span class="star">*</span></label>
+											</div>
+										</div>
+										<textarea class="form-control custom-remark-area big-area" rows="3"></textarea>
+									</div>
+								</div>
+
+								<div class="modal-footer border-0 mb-0 pb-0">
+									<div class="d-flex justify-content-end flex-wrap btn-wrapper">
+										<button type="button" class="btn btn-outline-secondary btn-fw"
+											data-bs-dismiss="modal">Close</button>
+
+										<button type="button" class="btn btn-primary btn-icon-text btn-fw" data-bs-dismiss="modal"
+											(click)="cancelCreditInvoice($event)"><i
+												class="mdi mdi-close action-btn-icon-prepend"></i> Cancel Credit Invoice
+										</button>
+
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+			<span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+				<div class="d-flex text-muted">
+					<a href="#" class="ps-4">About</a>
+					<a href="#" class="ps-4">Help</a>
+					<a href="#" class="ps-4">Support</a>
+				</div>
+			</span>
+		</div>
+	</footer>
+</div>
+<!-- content-wrapper ends -->
+<!-- partial:partials/_footer.html -->
+
+<!-- End partial footer -->
+
+<p style='white-space: pre-line; max-height: 100px; overflow-x: hidden; overflow-y: auto; display: none;'
+	class="output">{{sDebugInfo}}</p>
+<!-- container-scroller -->

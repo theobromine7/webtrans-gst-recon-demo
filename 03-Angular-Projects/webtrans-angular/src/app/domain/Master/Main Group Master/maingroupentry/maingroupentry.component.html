@@ -1,0 +1,120 @@
+<div *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">Group Master Entry</div>
+					<nav aria-label="breadcrumb"></nav>
+				</div>
+
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+
+					<button type="button" class="btn  btn-outline-primary btn-icon-text"
+						(click)="onClickBackToViewList($event)">
+						View List
+					</button>
+
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="onClickGoToNewEntry($event, '-1')">
+						<i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New
+					</button>
+
+					<button id="btnsave" type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="SaveEntity($event)">
+						<i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body pt-0">
+						<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+							<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode === 'error',
+															'warning-message-data': sUxMsgMode === 'warning', 
+															'info-message-data ': sUxMsgMode === 'info'}" data-xtype={{sUxMsgMode}}>
+
+								<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode === 'error',
+																					'fa-exclamation-circle': sUxMsgMode === 'warning',
+																					'fa-info-circle': sUxMsgMode === 'info'}" aria-hidden="true"></i>{{ sUxMsg }}
+							</div>
+						</div>
+						<div class="title-with-right-data title-with-right-data-read-only-icon extra-mb mt-0">
+							<div class="page-title mb-0">Group Master Entry</div>
+							<div class="d-flex flex-wrap justify-content-between btn-wrapper"></div>
+						</div>
+
+						<div class="custom-divider pt-0 pb-0" style="height: 3px;">&nbsp;</div>
+
+						<div class="form-wrapper mt-3 mb-3">
+							<div class="row mb-3">
+
+								<div class="col-xl-3 col-lg-4 col-md-6">
+									<div class="form-group">
+										<label for="GroupName">Group Name <span class="star">*</span></label>
+										<input type="text" class="form-control form-control-sm" id="GroupName" name="GroupName"
+											[(ngModel)]="oDataEntity.mainGroup.GroupName">
+									</div>
+								</div>
+
+								<div class="col-xl-3 col-lg-6 col-md-6">
+									<div class="form-group" style="position: relative;">
+										<label for="MainGroup" id="lblMainGroup" #MainGroup
+											class="combo-dialog-label form-label">Main Group</label>
+										<input class="form-control inputs" id="MainGroup" name="MainGroup" type="text"
+											[(ngModel)]="oDataEntity.mainGroup?.MainGroupToMainGroup.Text"
+											data-xcombo="SelectMainGroup">
+									</div>
+								</div>
+
+								<div class="col-xl-3 col-lg-6 col-md-6">
+									<div class="form-group">
+										<label id="tblNature" for="Nature">Nature <span class="star">*</span></label>
+										<select class="form-select form-control-sm inputs" id="Nature" name="Nature"
+											[(ngModel)]="oDataEntity.mainGroup.Nature" (change)="onGroupTypeChange()">
+											<option value="" disabled selected hidden>Select</option>
+											<option value="Asset">A-Asset</option>
+											<option value="Liability">L-Liability</option>
+											<option value="Income">I-Income</option>
+											<option value="Expenses">E-Expenses</option>
+										</select>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- <div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+			<button type="button" class="btn btn-outline-secondary btn-fw" (click)="onClickBackToViewList($event)"
+				id="viewlist">
+				View List
+			</button>
+
+			<button #btnSaveExchange id="btnSaveExchange" type="button" class="btn btn-primary btn-icon-text btn-fw"
+				(click)="SaveEntity($event)">
+				<i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+			</button>
+		</div> -->
+		</div>
+	</div>
+
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023
+				<a href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a>
+				All Rights Reserved.</span>
+			<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+						<div class="d-flex text-muted">
+							<a href="#" class="ps-4">About</a>
+							<a href="#" class="ps-4">Help</a>
+							<a href="#" class="ps-4">Support</a>
+						</div>
+					</span> -->
+		</div>
+	</footer>
+</div>

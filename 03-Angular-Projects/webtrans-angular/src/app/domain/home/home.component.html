@@ -1,0 +1,29 @@
+ 
+<ng-container *ngIf="showUnauthorizedError">
+  <app-error  [componentName]="unauthorizedComponentName"></app-error>
+</ng-container>
+
+<!-- Your normal home UI  -->
+<ng-container   *ngIf="!showUnauthorizedError" >
+  <app-dashboard *ngIf="isDashboardAllowed"></app-dashboard>
+</ng-container>
+<!-- 
+<div class="layout-container">
+  <div class="topbar">
+    <app-topbar></app-topbar>
+  </div>
+
+  <div class="main-content">
+    <div class="sidebar">
+      <app-sidebar></app-sidebar>
+    </div>
+    <div class="dashboard">
+      <app-dashboard></app-dashboard>
+    </div>
+  </div>
+</div>
+
+
+  -->
+ 
+ 

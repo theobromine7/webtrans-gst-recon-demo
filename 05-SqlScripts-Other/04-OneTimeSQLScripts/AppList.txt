@@ -1,0 +1,9 @@
+insert into tbl_app_list values (1,'VEHICLE_STATUS','VEHICLE_STATUS',getdate(),getdate())
+   insert into tbl_app_list_elm values (1,'Veh In Transit',1,'VEH_IN_TRANSIT_DSBOARD',1,1,1,'',getdate(),getdate() )
+   
+   insert into tbl_app_list_elm values (2,'Unloading Pending',2,'VEHICLE_DASHBOARD_PARKED',0,1,1,'',getdate(),getdate())
+   
+   insert into tbl_app_list_elm values (3,'Ready For Loading',3,'ReadyForLoading',0,1,1,'',getdate(),getdate())
+
+go
+  update TBL_VEHICLE_MASTER set veh_status2app_list_elm =3

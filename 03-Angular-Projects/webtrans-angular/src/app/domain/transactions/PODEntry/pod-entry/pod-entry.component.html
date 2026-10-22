@@ -1,0 +1,314 @@
+<div *ngIf="lPageDataLoaded | async">
+  <div class="content-wrapper pb-0">
+    <!-- Page Header -->
+    <div class="page-header flex-wrap mb-3">
+      <div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+        <div>
+          <div class="page-title white mb-2">POD Entry</div>
+          <!-- <nav aria-label="breadcrumb">
+								<ol class="breadcrumb">
+									<li class="breadcrumb-item active">Dashboard</li>
+									<li class="breadcrumb-item active" aria-current="page">ADD NEW POD FORWARDING</li>
+								</ol>
+							</nav> -->
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between btn-wrapper">
+          <button type="button" class="btn btn-outline-primary btn-icon-text" (click)="onClickBackToPodList($event)">
+            View List
+          </button>
+
+          <button type="button" class="btn btn-primary btn-icon-text btn-fw"
+            (click)="onClickGoToNewEntry($event, '-1')">
+            <i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New
+          </button>
+
+          <!-- <button type="button" class="btn btn-outline-secondary btn-fw">
+            PRINT
+          </button> -->
+          <button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="onSubmitForm($event)">
+            <i class="mdi mdi-content-save action-btn-icon-prepend"></i> SAVE
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- <div class="d-flex justify-content-end">
+			<div class="d-flex read-only-image light-highlight-box">
+				<img src="assets/images/icons/doc.png" width="22px" alt="Doc No Icon" />
+				<div class="read-only-field-title">
+					<strong>Pod No:</strong>
+					<span>&nbsp;{{oDataEntity.PodEntryHead.PodFwdNumber}}</span>
+				</div>
+			</div>
+		</div> -->
+
+    <!-- Form Card -->
+    <div class="row">
+      <div class="col-xl-12 stretch-card grid-margin">
+        <div class="card">
+          <div class="card-body">
+            <p class="msg-panel">
+              <i class="fa fa-times-circle" aria-hidden="true"></i> {{ sUxMsg }}
+            </p>
+            <div class="row">
+              <!-- POD Number -->
+
+              <div class="form-group col-md-3">
+                <label for="PODId" #PODId id="lblPODId"> POD ID </label>
+                <input type="text" id="PODId" name="PODId" class="form-control inputs"
+                  [(ngModel)]="oDataEntity.PodEntryHead.DsId" disabled />
+              </div>
+
+              <!-- Forwarded Date -->
+              <div class="form-group col-md-3">
+                <label for="txtDsDate" #txtDsDate id="lblDsDate">Entry Date</label>
+                <input type="datetime-local" class="form-control" [(ngModel)]="oDataEntity.PodEntryHead.DsDate"
+                  name="txtDsDate" id="txtDsDate" disabled />
+              </div>
+
+            </div>
+
+            <!-- <div class="form-group col-md-3 form-check">
+							<input class="form-check-input" type="checkbox" id="physicallyForwarded"
+								[checked]="oDataEntity.PodEntryHead.Forwarded=== 1" (change)="onCheckboxChange($event)">
+							<label class="form-check-label" for="physicallyForwarded">
+								<strong>direct print</strong>
+							</label>
+						</div> -->
+
+            <div class="custom-divider pt-0 pb-0"></div>
+            <br />
+
+            <!-- Main POD Forwarding Fields -->
+
+            <div class="row filter-row mt-0">
+              <div class="form-group col-md-2">
+                <label for="pod2lrh" #pod2lrh class="combo-dialog-label form-label">Lr No.<span
+                    class="star">*</span></label>
+                <input type="text" id="pod2lrh" class="form-control inputs" data-xcombo="SelectLRNoPodEntry"
+                  [(ngModel)]="oDetailEmptyRecord.PODlrTolrHead.Text" name="pod2lrh">
+
+              </div>
+
+              <div class="form-group col-md-2">
+                <div>
+                  <label #ArrDate for="ArrDate" class="form-label" id="lblArrDate">
+                    Arrival Date</label>
+                </div>
+                <input class="form-control inputs" id="ArrDate" name="ArrDate" type="datetime-local"
+                  [(ngModel)]="oDetailEmptyRecord.ArrivalDate" />
+              </div>
+
+              <div class="form-group col-md-2">
+                <div>
+                  <label #txtDelDate for="txtDelDate" class="form-label" id="iblDelDate">
+                    Delivery Date<span class="star">*</span></label>
+                </div>
+                <input class="form-control inputs" id="txtDelDate" name="txtDelDate" type="datetime-local"
+                  [(ngModel)]="oDetailEmptyRecord.DelDate" />
+              </div>
+
+
+              <div class="form-group col-md-2">
+                <label for="txtPODStatus" id="txtPODStatus" #lblPODStatus>Status <span class="star">*</span></label>
+                <select id="txtPODStatus" name="txtPODStatus" class="form-select inputs"
+                  (ngModelChange)="onApplistDropchange('LR_OPS_STATUS')"
+                  [(ngModel)]="oDetailEmptyRecord.PODStatus.Code">
+                  <option *ngFor="let oOption of getFilteredDeviceTypes()" [value]="oOption.Code">
+                    {{oOption.Text}}
+                </select>
+
+                <!-- <select id="PODStatus" name="PODStatus" class="form-select inputs"
+                  [(ngModel)]="oDetailEmptyRecord.PODStatus" (ngModelChange)="onApplistDropchange('LR_OPS_STATUS')">
+
+                  <option *ngFor="let oOption of getFilteredDeviceTypes()" [ngValue]="oOption">
+                    {{ oOption.Text }}
+                  </option>
+                </select> -->
+              </div>
+
+
+
+              <div class="form-group col-md-2">
+                <label for="Sender" #Sender class="combo-dialog-label form-label">Sender</label>
+                <input type="text" id="Sender" class="form-control inputs" data-xcombo="SelectSender"
+                  [(ngModel)]="oDetailEmptyRecord.Sender.Text" name="Sender" placeholder="Select sender" />
+              </div>
+              <div class="form-group col-md-2">
+                <label for="Receiver" #Receiver class="combo-dialog-label form-label">Receiver</label>
+                <input type="text" id="Receiver" class="form-control inputs" data-xcombo="SelectReceiver"
+                  [(ngModel)]="oDetailEmptyRecord.Receiver.Text" name="Receiver" placeholder="Select Receiver" />
+              </div>
+
+              <div class="form-group col-md-2">
+                <label for="Remark" #Remark>Remark</label>
+                <textarea class="form-control" [(ngModel)]="oDetailEmptyRecord.Remarks" name="Remarks"
+                  placeholder="Enter remark"></textarea>
+              </div>
+
+
+              <div class="form-group col-md-2">
+                <div class="form-group">
+                  <div class="label-flex-section">
+                    <div>
+                      <label for="ackDate">
+                        Acknowled On
+                      </label>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 mt-1">
+                      <input class="form-check-input" type="checkbox" id="acknowled" name="acknowled"
+                        [(ngModel)]="oDetailEmptyRecord.IsAcknoldged" />
+
+                      <label class="form-check-label m-0" for="acknowled">
+                        Is Acknowled
+                      </label>
+                    </div>
+                  </div>
+                  <input class="form-control inputs mt-1" id="ackDate" name="ackDate" type="datetime-local"
+                    [(ngModel)]="oDetailEmptyRecord.AcknoldgedDate" [disabled]="!oDetailEmptyRecord.IsAcknoldged" />
+                </div>
+              </div>
+
+              <div class="form-group col-md-2">
+                <label for="User" #User class="combo-dialog-label form-label">User Name</label>
+                <input type="text" id="User" class="form-control inputs" data-xcombo="SelectUserForPODEntry"
+                  [(ngModel)]="oDetailEmptyRecord.User.Text" name="User" placeholder="Select User" />
+              </div>
+              <div class="form-group col-md-2">
+                <label for="Reason" #Reason class="combo-dialog-label form-label">Reason</label>
+                <input type="text" id="Reason" class="form-control inputs" data-xcombo="SelectReasonForPODEntry"
+                  [(ngModel)]="oDetailEmptyRecord.Reason.Text" name="Reason" placeholder="Select Reason" />
+              </div>
+
+              <div class="form-group col-md-2 form-check">
+                <input class="form-check-input" type="checkbox" id="isClean" name="isClean"
+                  [(ngModel)]="oDetailEmptyRecord.IsClean" />
+                <label class="form-check-label" for="isClean">
+                  <strong>Is Clean</strong>
+                </label>
+              </div>
+
+
+
+              <div class="form-group col-md-2">
+                <div class="form-group">
+                  <div class="label-flex-section">
+                    <div>
+                      <label for="fileInputBulk" class="form-label">Choose Files:</label>
+
+                    </div>
+
+                  </div>
+                  <input type="file" multiple accept=".pdf,image/*" id="fileInputBulk" class="form-control"
+                    (change)="onFilesSelected($event)" #fileInputBulk>
+                </div>
+              </div>
+
+              <div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+                <button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="addDetail()">
+                  Add LR Detail
+                </button>
+              </div>
+
+
+            </div>
+
+            <!-- Child Entries Table for LR Details -->
+            <div class="table-responsive mt-4">
+              <table class="table primary-table">
+                <thead class="table-dark">
+                  <tr>
+                    <th>Actions</th>
+                    <th>Show POD</th>
+                    <th>LR Number</th>
+                    <th>Status</th>
+                    <th>User Name</th>
+                    <th>Reason</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <ng-container *ngFor="let detail of oDataEntity.PodEntryDetail;let i = index">
+                    <tr *ngIf=" !oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(detail)">
+                      <td style="width: 100px">
+
+                        <a (click)="openEditRecord(detail.RowId || i)" class="action-icon-table action-btn-table"
+                          style="display: inline-block; margin-right: 10px; vertical-align: middle;">
+                          <i class="mdi mdi-pencil text-primary" title="View / Edit" aria-hidden="true"></i>
+                        </a>
+
+                        <!-- <a style="display: inline-block; vertical-align: middle" id="delete" (click)="removeDetail(i)">
+                          <i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+                            aria-hidden="true"></i>
+                        </a> -->
+
+                        <a style="display: inline-block; vertical-align: middle;" id="delete"
+                          [ngClass]="{'disabled-link': processEnableDisableDataMatrix('delete')}"
+                          (click)="!processEnableDisableDataMatrix('delete') && deletedetailrecord(i)">
+                          <i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+                            aria-hidden="true"></i>
+                        </a>
+                      </td>
+                      <td>
+                        <div class="flex-btn-setion">
+                          <i class="fa fa-eye" style="cursor: pointer" title="Add New" (click)="showPOD(detail)"></i>
+                        </div>
+                      </td>
+                      <td>
+                        {{ detail.PODlrTolrHead.Text }}
+                      </td>
+
+                      <td>
+                        {{ detail.PODStatus.Text }}
+                      </td>
+                      <!-- <td>
+                        {{ detail.Sender.Text }}
+                      </td>
+                      <td>
+                        {{ detail.Receiver.Text }}
+                      </td> -->
+                      <td>
+                        {{ detail.User.Text }}
+                      </td>
+                      <td>
+                        {{ detail.Reason.Text }}
+                      </td>
+                    </tr>
+                  </ng-container>
+                </tbody>
+              </table>
+            </div>
+            <!-- Pod Forwarding Form -->
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+        <button type="button" class="btn btn-outline-primary btn-icon-text" (click)="onClickBackToPodList($event)"
+          id="viewlist">
+          View List
+        </button>
+
+        <button #btnSaveLhsEntry id="btnSavePODfwdEntry" type="button" class="btn btn-primary btn-icon-text btn-fw"
+          (click)="onSubmitForm($event)">
+          <i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- partial:partials/_footer.html -->
+  <footer class="footer">
+    <div class="d-sm-flex justify-content-center justify-content-sm-between">
+      <span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023
+        <a href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights
+        Reserved.</span>
+      <!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+					<div class="d-flex text-muted">
+						<a href="#" class="ps-4">About</a>
+						<a href="#" class="ps-4">Help</a>
+						<a href="#" class="ps-4">Support</a>
+					</div>
+				</span> -->
+    </div>
+  </footer>
+</div>

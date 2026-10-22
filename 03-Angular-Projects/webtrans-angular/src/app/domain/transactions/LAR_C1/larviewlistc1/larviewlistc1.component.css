@@ -1,0 +1,20 @@
+.truck-icon {
+	color: #afa74c;
+	font-size:18px;
+	transition: transform 0.3s ease;
+ }
+ .truck-icon:hover {
+	transform: scale(1.2);
+	color: #ea5454;
+ }
+ 
+ .flight-icon {
+	color: #c2a84c; 
+	font-size: 18px;
+	transition: transform 0.3s ease;
+}
+
+.flight-icon:hover {
+	transform: scale(1.2);
+	color: #28a745; /* green on hover (optional) */
+}

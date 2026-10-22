@@ -1,0 +1,652 @@
+<!-- <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+
+
+	<div class="d-flex align-items-center gap-2">
+		<div class="page-title  mb-2">Advance Entry Page</div>
+
+
+	</div>
+
+
+	<div class="d-flex align-items-center gap-2">
+		<input *ngIf="!oSelectedLhs" type="text" class="form-control form-control-sm" style="width: 220px;"
+			placeholder="Search LHPV NO..." [(ngModel)]="sLhsSearchText">
+
+		<button *ngIf="!oSelectedLhs" class="btn btn-sm btn-outline-secondary" (click)="grtLhsNoafterSearch()">
+			<i class="fa fa-search"></i>
+		</button>
+
+		<button type="button" class="btn btn-sm btn-primary d-flex align-items-center"
+			(click)="onClickBackToLhsFleetViewList()">
+			<i class="mdi mdi-plus me-1"></i>
+		View List
+		</button>
+		<button type="button" class="btn btn-sm btn-primary d-flex align-items-center"
+			(click)="onClickBackToLhsFleetViewList()">
+			<i class="mdi mdi-plus me-1"></i>
+			Add New
+		</button>
+
+
+
+
+		<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="onSaveAdvance()" id="savebtn"><i
+				class="mdi mdi-content-save action-btn-icon-prepend"></i> Save</button>
+
+	</div>
+
+</div>
+
+<div>
+	<p class="msg-panel">
+		<i class="fa fa-times-circle" aria-hidden="true"></i> {{sUxMsg}}
+
+	</p>
+</div>
+
+
+<div *ngIf="oSelectedLhs" class="card mt-3 p-3 shadow-sm">
+
+	<div class="row text-center">
+
+		<div class="col-md-2">
+			<div class="border p-2 rounded bg-light">
+				<small>LHS No</small>
+				<h6>{{oSelectedLhs.LhsNo}}</h6>
+			</div>
+		</div>
+
+		<div class="col-md-2">
+			<div class="border p-2 rounded bg-light">
+				<small>Freight</small>
+				<h6>{{oSelectedLhs.FREIGHTAMOUNT || 0}}</h6>
+			</div>
+		</div>
+
+		<div class="col-md-2">
+			<div class="border p-2 rounded bg-light">
+				<small>Total Amount</small>
+				<h6>{{oSelectedLhs.TotalAmount || 0}}</h6>
+			</div>
+		</div>
+
+		<div class="col-md-3">
+			<div class="border p-2 rounded bg-light">
+				<small>Existing Advance</small>
+				<h6>{{oSelectedLhs.ExistingAdvance || 0}}</h6>
+			</div>
+		</div>
+
+		<div class="col-md-3">
+			<div class="border p-2 rounded bg-light">
+				<small>Pending Amount</small>
+				<h6>{{oSelectedLhs.PendingAmount || 0}}</h6>
+			</div>
+		</div>
+
+	</div>
+
+</div>
+
+<div *ngIf="oSelectedLhs" class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+
+
+	<div class="d-flex align-items-center gap-2">
+		<div class="page-title  mb-2">FREIGHT ENTRY</div>
+
+
+	</div>
+
+
+	<div class="d-flex align-items-center gap-2">
+
+	</div>
+
+</div>
+
+<div  class="mt-2">
+
+	<div class="row align-items-end">
+
+		
+		<div class="col-md-3">
+			<label>Freight Amount</label>
+			<input type="number" class="form-control" [(ngModel)]="NewFreight" (ngModelChange)="onFreightChange()">
+		</div>
+
+		
+		<div class="col-md-3">
+			<label>Updated Freight</label>
+			<input type="text" class="form-control" [value]="NewFreight" readonly>
+		</div>
+
+		
+		<div class="col-md-3">
+			<label>New Total Amount</label>
+			<input type="text" class="form-control" [value]="NewTotalAmount" readonly>
+		</div>
+
+		
+		<div class="col-md-3">
+			<label>New Pending Amount</label>
+			<input type="text" class="form-control" [value]="NewPendingAmount" readonly>
+		</div>
+
+	</div>
+
+</div>
+
+<div *ngIf="oSelectedLhs" class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+
+
+	<div class="d-flex align-items-center gap-2">
+		<div class="page-title  mb-2">ADVANCE ENTRY</div>
+
+
+	</div>
+
+
+	<div class="d-flex align-items-center gap-2">
+
+
+		<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="onAddAdvance()" id="savebtn"><i
+				class="mdi mdi-content-save action-btn-icon-prepend"></i> Add</button>
+
+
+	</div>
+
+</div>
+
+<div class="card p-3 mt-2" *ngIf="oSelectedLhs">
+
+	<div class="row">
+
+	
+		<div class="col-md-3">
+			<label>Amount</label>
+			<input type="number" class="form-control" [(ngModel)]="oAdvanceActiveFormData.Amount">
+		</div>
+
+		
+		<div class="col-md-3">
+
+			<label #PayMode for='PayMode' class="combo-dialog-label form-label">Mode of
+				Pay</label>
+			<select tabindex='26' id='PayMode' name='PayMode' class="form-select"
+				[(ngModel)]="oAdvanceActiveFormData.PayMode.Code" (ngModelChange)="onModeChange($event)">
+				<option *ngFor="let oOption of oAppDataLists.BILL_RECEIPT_TYPES" [value]="oOption.Code">
+					{{oOption.Text}}
+				</option>
+			</select>
+		</div>
+
+
+		<div class="col-md-3">
+			<label>Pay Date</label>
+			<input type="date" class="form-control" [(ngModel)]="oAdvanceActiveFormData.PayDate.EntryValue">
+		</div>
+
+		<div class="col-md-3">
+
+			<label #PayableAtBranch for='PayableAtBranch' class="combo-dialog-label form-label">Payable At Branch</label>
+			<input tabindex='28' data-xcombo='SelectGenericNonLoginBranch' class="form-control inputs" id='PayableAtBranch'
+				name='PayableAtBranch' type='text' [(ngModel)]="oAdvanceActiveFormData.PayableAtBranch.Text">
+		</div>
+
+
+		<div class="col-md-3 mt-2">
+
+			<label #BankName for='BankName' class="combo-dialog-label form-label">Bank
+				Name</label>
+			<input tabindex='29' data-xcombo='SelectCommonBankName' class="form-control inputs" id='BankName'
+				name='BankName' type='text' [(ngModel)]="oAdvanceActiveFormData.BankName.Text"
+				[disabled]="processPaymentModeEnableDisableDataMatrix('BankName')">
+		</div>
+		
+		<div class="col-md-3 mt-2">
+			<label id="ChequeOrTransactionId">Cheque / Transaction</label>
+			<input class="form-control" id="ChequeOrTransactionId"
+				[(ngModel)]="oAdvanceActiveFormData.ChequeOrTransactionId"
+				[disabled]="processPaymentModeEnableDisableDataMatrix('ChequeOrTransactionId')">
+		</div>
+
+	
+		<div class="col-md-3 mt-2">
+			<label id="ChequeOrTransactionId">Cheque Date</label>
+			<input type="date" class="form-control" id="ChequeOrTransactionId"
+				[(ngModel)]="oAdvanceActiveFormData.ChequeOrTransactionDate.EntryValue"
+				[disabled]="processPaymentModeEnableDisableDataMatrix('ChequeOrTransactionId')">
+		</div>
+
+	
+		<div class="col-md-3 mt-2">
+			<label>Remark</label>
+			<input class="form-control" [(ngModel)]="oAdvanceActiveFormData.Remark">
+		</div>
+
+	</div>
+
+
+</div>
+
+
+
+<div *ngIf="lhsAdvanceList.length > 0" class="table-responsive mt-4" style="margin-top: 5px !important;">
+
+	<table class="table primary-table">
+		<thead class="table-dark">
+			<tr>
+
+				<th width="60">Action</th>
+
+				<th>Amount</th>
+				<th>Mode</th>
+				<th>Date</th>
+				<th>Branch</th>
+				<th>Cheque</th>
+				<th>Remark</th>
+			</tr>
+		</thead>
+
+		<tbody>
+			<tr *ngFor="let item of lhsAdvanceList">
+				<td>
+
+
+					<a (click)="onRemoveAdv(item.AdvanceIndexNo)" style="display: inline-block; vertical-align: middle;">
+						<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+							aria-hidden="true"></i>
+					</a>
+				</td>
+			
+				<td>{{item.Amount}}</td>
+				<td>{{item.PayMode.Text}}</td>
+				<td>{{item.PayDate.EntryValue}}</td>
+				<td>{{item.PayableAtBranch.Text}}</td>
+				<td>{{item.ChequeOrTransactionId}}</td>
+				<td>{{item.Remark}}</td>
+
+
+			</tr>
+		</tbody>
+	</table>
+
+
+	<div class="text-end">
+		<button class="btn btn-sm btn-primary" (click)="onSaveAdvance()">
+			Save
+		</button>
+	</div>
+
+</div> -->
+<div *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+
+
+<div class="content-wrapper pb-0">
+	<div class="page-header flex-wrap mb-3" >
+		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+			<div>
+				<div class="page-title white mb-2">Advance Entry</div>
+			</div>
+
+			<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+				<input *ngIf="!oSelectedLhs" type="text" class="form-control form-control-sm" style="width: 220px;"
+					placeholder="Search LHPV NO..." [(ngModel)]="sLhsSearchText">
+
+				<button *ngIf="!oSelectedLhs" class="btn btn-sm btn-outline-secondary" (click)="grtLhsNoafterSearch()">
+					<i class="fa fa-search"></i>
+				</button>
+
+
+				<button type="button" id="btnviewlist" class="btn  btn-outline-primary btn-icon-text"
+					(click)="onClickBackToLhsAdvanceViewList()">View list</button>
+
+
+				<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="onSaveAdvance()" id="savebtn"><i
+						class="mdi mdi-content-save action-btn-icon-prepend"></i> Save</button>
+				<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="onClickChangeFreight()"
+					id="savebtn">
+
+					<i class="mdi mdi-eye-outline action-btn-icon-prepend"></i>
+					View Advance
+				</button>
+
+
+
+			</div>
+		</div>
+	</div>
+	<!-- first row starts here -->
+	<div class="row">
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+				<div class="card-body">
+
+					<p class="msg-panel">
+						<i aria-hidden="true"></i> {{sUxMsg}}
+					</p>
+					<div class="title-with-right-data extra-mb mt-0">
+						<div class="page-title mb-0"></div>
+						<div class="d-flex flex-wrap light-highlight-box-container">
+							<div class="row text-center">
+
+
+
+							</div>
+
+
+							<div class="d-flex read-only-image light-highlight-box">
+								<img src="assets/images/icons/doc.png" width="22px" alt="GDM-No-Icon" />
+								<strong>LHPV No:</strong>
+								<div>
+									<span>{{oSelectedLhs.LhsNo || '' }}</span>
+								</div>
+							</div>
+							<div class="d-flex read-only-image light-highlight-box">
+								<img src="assets/images/icons/calendar.png" width="22px" alt="Booking-Date-Icon" />
+								<strong>LHPV Date:</strong>
+								<div>
+									<span class="">{{oSelectedLhs.LhsCreatedate |
+										date:'dd/MM/yyyy'}}</span>
+								</div>
+							</div>
+							<div class="d-flex read-only-image light-highlight-box">
+								<img src="assets/images/icons/rupee.png" width="22px" alt="Booking-Date-Icon" />
+								<strong>Freight</strong>
+								<div>
+									<span class="">{{oSelectedLhs.FREIGHTAMOUNT  || ''}}</span>
+								</div>
+							</div>
+							<div class="d-flex read-only-image light-highlight-box">
+								<img src="assets/images/icons/rupee.png" width="22px" alt="Booking-Date-Icon" />
+								<strong>Advance</strong>
+								<div>
+									<span class="">{{oSelectedLhs.ExistingAdvance || 0 }}</span>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="row consignment-form-ui">
+						<div class="col-lg-12  vertical-divider-ui  verticle-divider-form-right">
+
+
+
+							<div class="row g-2">
+								<div class="row mb-3">
+									<div class="row">
+
+
+										<div class="col-md-3">
+											<label>Amount</label>
+											<input type="number"  tabindex='25' class="form-control" [(ngModel)]="oAdvanceActiveFormData.Amount">
+										</div>
+
+
+										<div class="col-md-3">
+
+											<label #PayMode for='PayMode' class="combo-dialog-label form-label">Mode of
+												Pay</label>
+											<select tabindex='26' id='PayMode' name='PayMode' class="form-select"
+												[(ngModel)]="oAdvanceActiveFormData.PayMode.Code"
+												(ngModelChange)="onModeChange($event)">
+												<option *ngFor="let oOption of oAppDataLists.BILL_RECEIPT_TYPES"
+													[value]="oOption.Code">
+													{{oOption.Text}}
+												</option>
+											</select>
+										</div>
+
+
+										<div class="col-md-3">
+											<label>Pay Date</label>
+											<input type="date" class="form-control" tabindex='27'
+												[(ngModel)]="oAdvanceActiveFormData.PayDate.EntryValue">
+										</div>
+
+										<div class="col-md-3">
+
+											<label #PayableAtBranch for='PayableAtBranch'
+												class="combo-dialog-label form-label">Payable At Branch</label>
+											<input tabindex='28' data-xcombo='SelectBranchForAdvance'
+												class="form-control inputs" id='PayableAtBranch' name='PayableAtBranch' type='text'
+												[(ngModel)]="oAdvanceActiveFormData.PayableAtBranch.Text">
+										</div>
+
+
+										<div class="col-md-3 mt-2">
+
+											<label #BankName for='BankName' class="combo-dialog-label form-label">Bank
+												Name</label>
+											<input tabindex='29' data-xcombo='SelectCommonBankName' class="form-control inputs"
+												id='BankName' name='BankName' type='text'
+												[(ngModel)]="oAdvanceActiveFormData.BankName.Text"
+												[disabled]="processPaymentModeEnableDisableDataMatrix('BankName')">
+										</div>
+
+										<div class="col-md-3 mt-2">
+											<label id="ChequeOrTransactionId">Cheque / Transaction</label>
+											<input class="form-control" id="ChequeOrTransactionId" tabindex='30'
+												[(ngModel)]="oAdvanceActiveFormData.ChequeOrTransactionId"
+												[disabled]="processPaymentModeEnableDisableDataMatrix('ChequeOrTransactionId')">
+										</div>
+
+
+										<div class="col-md-3 mt-2">
+											<label id="ChequeOrTransactionId">Cheque/Transaction Date</label>
+											<input type="date" class="form-control" id="ChequeOrTransactionId"
+												[(ngModel)]="oAdvanceActiveFormData.ChequeOrTransactionDate.EntryValue" tabindex='31'
+												[disabled]="processPaymentModeEnableDisableDataMatrix('ChequeOrTransactionId')">
+										</div>
+
+
+										<div class="col-md-3 mt-2">
+											<label>Remark</label>
+											<input class="form-control" tabindex='32'  [(ngModel)]="oAdvanceActiveFormData.Remark">
+										</div>
+
+
+
+
+
+
+									</div>
+									<div class="title-with-right-data mt-2">
+										<div class="page-title">
+
+											<div class="inline-checkbox-div" style="margin-left: 50px; font-weight: normal;">
+
+
+											</div>
+										</div>
+										<div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+											<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+												 tabindex='33' (click)="onAddAdvance()" id="savebtn">
+												<i class="mdi mdi-content-save action-btn-icon-prepend"></i> Add
+											</button>
+
+										</div>
+									</div>
+								<div class="modal fade" tabindex="-1" role="dialog" [ngClass]="{ 'show d-block': showFreightEdit }">
+  <div class="modal-dialog modal-xl" role="document">
+    <div class="modal-content">
+
+    
+      <div class="modal-header">
+        <h5 class="modal-title">Advance Details</h5>
+        <button type="button" class="btn-close" (click)="closeModal()"></button>
+      </div>
+
+      <div class="modal-body">
+
+        <div class="table-responsive mt-2" *ngIf="oAdvanceList.length > 0">
+          <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+              <tr>
+                <th>Payable Branch</th>
+                <th>Amount</th>
+                <th>Pay Mode</th>
+                <th>Pay Date</th>
+                <th>Cheque/Trans Date</th>
+                <th>Bank Name</th>
+                <th>Transaction Id</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let adv of oAdvanceList">
+                <td>{{ adv.PayableBranch }}</td>
+                <td>{{ adv.Amount }}</td>
+                <td>{{ adv.PayMode }}</td>
+                <td>{{ adv.PayDate | date:'dd-MM-yyyy' }}</td>
+                <td>{{ adv.ChqDate ? (adv.ChqDate | date:'dd-MM-yyyy') : '' }}</td>
+                <td>{{ adv.bankName }}</td>
+                <td>{{ adv.TransactionId }}</td>
+              </tr>
+            </tbody>
+
+          </table>
+        </div>
+
+        <div *ngIf="oAdvanceList.length == 0" class="text-center text-muted">
+          No Advance Records Found
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+								</div>
+								<!-- <div class="col-xl-13 col-lg-6 col-md-6">
+										<div class="form-group ">
+										
+
+
+											
+												<label #AssigneePerson for='AssigneePerson'
+													class="combo-dialog-label form-label">AssignTo </label>
+												<input tabindex='8' data-xcombo='selectAssignToPerson' class="form-control inputs"
+													id='AssigneePerson' name='AssigneePerson' type='text'
+													[(ngModel)]="oDataEntity.creditRecoveryHead.AssignPerson2Contact.Text">
+											
+										</div>
+
+									</div>
+
+									<div class="col-xl-13 col-lg-6 col-md-6">
+										<div class="form-group ">
+											<div class="label-flex-section">
+												<div>
+													<label id="recoveryDate">Recovery Date</label>
+												</div>
+											</div>
+
+											<input id="RecoveryDate" type="datetime-local"
+												[(ngModel)]="oDataEntity.creditRecoveryHead.RecoveryDate" name="RecoveryDate"
+												class="form-control form-control-sm" />
+										</div>
+									</div>
+									<div class="col-xl-13 col-lg-6 col-md-6">
+										<div class="form-group ">
+											<div class="label-flex-section">
+												<div>
+													<label id="remark">Remark</label>
+												</div>
+											</div>
+
+											<input id="Remark" type="text" [(ngModel)]="oDataEntity.creditRecoveryHead.Remarks"
+												name="Remark" class="form-control form-control-sm" />
+										</div>
+									</div> -->
+
+
+							</div>
+
+						</div>
+
+					</div>
+
+
+
+
+					<div class="custom-divider pt-0"></div>
+
+					<div class="title-with-right-data">
+
+
+						<div class="page-title" style="margin-left: 15px;"> Advance Details</div>
+
+
+
+					</div>
+
+					<div class="table-responsive mt-4">
+						<table class="table primary-table">
+							<thead class="table-dark">
+								<tr>
+
+									<th width="60">Action</th>
+
+									<th>Amount</th>
+									<th>Mode</th>
+									<th>Date</th>
+									<th> Payable Branch</th>
+									<th>Cheque</th>
+									<th>Remark</th>
+								</tr>
+							</thead>
+
+							<tbody>
+								<tr *ngFor="let item of lhsAdvanceList">
+									<td>
+
+
+										<a (click)="onRemoveAdv(item.AdvanceIndexNo)"
+											style="display: inline-block; vertical-align: middle;">
+											<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+												aria-hidden="true"></i>
+										</a>
+									</td>
+
+									<td>{{item.Amount}}</td>
+									<td>{{item.PayMode.Text}}</td>
+									<td>{{item.PayDate.EntryValue}}</td>
+									<td>{{item.PayableAtBranch.Text}}</td>
+									<td>{{item.ChequeOrTransactionId}}</td>
+									<td>{{item.Remark}}</td>
+
+
+								</tr>
+							</tbody>
+						</table>
+
+					</div>
+
+					<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+
+
+						<!-- 
+						<button type="button" id="btnviewlist" class="btn  btn-outline-primary btn-icon-text"
+							(click)="onClickGoToList($event)">Close Page</button>
+
+						<button type="button" id="btnsave" class="btn btn-primary btn-icon-text btn-fw"
+							(click)="onSubmitForm($event)" [disabled]="processGdmEnableDisableDataMatrix('btnsave')"><i
+								class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button> -->
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</div>
+</div>
+
+
+<footer class="footer">
+	<div class="d-sm-flex justify-content-center justify-content-sm-between">
+		<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+				target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+
+	</div>
+</footer>
+</div>

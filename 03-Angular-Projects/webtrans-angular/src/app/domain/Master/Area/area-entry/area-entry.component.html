@@ -1,0 +1,134 @@
+<div class="content-wrapper pb-0" *ngIf="lPageDataLoaded | async">
+  <div class="page-header flex-wrap mb-3">
+    <div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+      <div>
+        <div class="page-title white mb-2">Area Master</div>
+      </div>
+      <button *ngIf="isModal" type="button" class="btn btn-sm btn-light" (click)="dialogRef?.close()" style="margin-left: 900px;">
+        ✕
+      </button>
+      <div class="page-title white mb-2">
+
+      </div>
+      <div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+
+        <!-- <button type="button" id="savebtn" class="btn btn-primary btn-icon-text btn-fw"
+                  (click)="onSubmitLocationForm($event)"><i
+                      class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button> -->
+      </div>
+      <div class="page-header flex-wrap mb-3">
+        <div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+
+
+          <div class="d-flex flex-wrap justify-content-between btn-wrapper" *ngIf="!isModal">
+
+            <a>
+              <button id="btnviewlist" class="btn  btn-outline-primary btn-icon-text" type="button"
+              (click)="onClickGoToAreaList($event)">View
+                List</button>
+            </a>
+
+            <button id="btnaddnew" type="button" class="btn btn-primary btn-icon-text btn-fw"
+              (click)="onClickGoToAreaEntry($event, '-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i>
+              Add New</button>
+
+            <button id="btnsave" type="button" class="btn btn-primary btn-icon-text btn-fw"
+              (click)="SaveEntity($event)">
+              <i class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- first row starts here -->
+  <div class="row">
+    <div class="col-xl-12 stretch-card grid-margin">
+      <div class="card">
+        <div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+          <div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode_head === 'Error',
+              'warning-message-data': sUxMsgMode_head === 'Warning', 
+              'info-message-data ': sUxMsgMode_head === 'Info'}" data-xtype={{sUxMsgMode_head}}>
+            <i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_head === 'Error',
+                        'fa-exclamation-circle': sUxMsgMode_head === 'Warning',
+                        'fa-info-circle': sUxMsgMode_head === 'Info'}" aria-hidden="true"></i>{{ sUxMsgHead }}
+          </div>
+        </div>
+        <div class="card-body pt-0">
+          <div class="form-wrapper mt-3 mb-3">
+            <div class="row">
+              <div class="col-md-3">
+                <div class="form-group">
+                  <label for="name" class="form-label">Name of Area
+                    <span class="star">*</span>
+                  </label>
+
+                  <input type="text" class="form-control form-control-sm" name="name" id="name"
+                    [(ngModel)]="oDataEntity.name" />
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="form-group">
+                  <label for="pincode" class="form-label">Pincode <span class="star">*</span></label>
+
+                  <input type="text" class="form-control form-control-sm" name="pincode" id="pincode" required
+                    [(ngModel)]="oDataEntity.pincode" />
+                </div>
+              </div>
+
+
+              <div class="col-xl-13 col-lg-6 col-md-3">
+                <div class="form-group ">
+                  <label id="PartyMasterArea" for="partyMasterArea" #partyMasterArea
+                    class="combo-dialog-label form-label">
+                    District
+                    <span class="star">*</span>
+                  </label>
+                  <input class="form-control form-control-sm " name="partyMasterArea" id="partyMasterArea" type="text"
+                    class="form-control inputs" [(ngModel)]="oDataEntity.District.Text"
+                    data-xcombo="SelectDistrictForParty_MasterBilling" />
+
+                </div>
+              </div>
+
+              <div class="col-xl-13 col-lg-6 col-md-3">
+                <div class="form-group ">
+                  <label id="PartyMasterCityArea" for="partyMasterCityArea" #partyMasterCityArea
+                    class="combo-dialog-label form-label">
+                    City
+                    <span class="star">*</span>
+                  </label>
+                  <input class="form-control form-control-sm " name="partyMasterCityArea" id="partyMasterCityArea"
+                    type="text" class="form-control inputs" [(ngModel)]="oDataEntity.City.Text"
+                    data-xcombo="SelectFromCity" />
+                </div>
+              </div>
+            </div>
+
+            <div class="row mt-3">
+              <div class="col-12">
+                <div class="d-flex justify-content-end gap-2">
+
+                  <a routerLinkActive="active">
+                    <button id="btnviewlist" class="btn  btn-outline-primary btn-icon-text" type="button"
+                      (click)="onCloseClickArea()">Close
+                      Page</button>
+                  </a>
+
+                  <button type="button" id="btnsave" class="btn btn-primary btn-icon-text btn-fw"
+                    (click)="SaveEntity($event)">
+                    <i class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+                </div>
+              </div>
+            </div>
+
+
+
+          </div> <!-- end of .form-wrapper -->
+
+        </div> <!-- end of .card-body -->
+      </div> <!-- end of .card -->
+    </div> <!-- end of .col-xl-12 -->
+  </div> <!-- end of .row -->
+</div>

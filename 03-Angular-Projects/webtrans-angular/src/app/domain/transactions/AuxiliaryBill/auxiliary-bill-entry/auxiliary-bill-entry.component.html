@@ -1,0 +1,447 @@
+<div class="container-scroller header-background-image-section">
+	<div class="content-wrapper pb-0" *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">Auxiliary Bill</div>
+				</div>
+
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+
+					<button class="btn  btn-outline-primary btn-icon-text" type="button"
+						(click)="onClickBackToViewList($event)">View List</button>
+
+					<button type="button" class="btn btn-success"
+						*ngIf="isshowaccept && oDataEntity?.auxiliaryBillHead?.isFinal"
+						(click)="onSubmitForm($event, 'Approved')"
+						[disabled]="processIsFinalEnableDisableDataMatrix('Approved')">
+						Approved
+					</button>
+
+					<button type="button" class="btn btn-danger" *ngIf="isReject && oDataEntity?.auxiliaryBillHead?.isFinal"
+						(click)="onSubmitForm($event, 'Rejected')"
+						[disabled]="processIsFinalEnableDisableDataMatrix('Rejected')">
+						Reject
+					</button>
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="onClickGoToNewEntry($event,'-1')"><i
+							class="mdi mdi-plus action-btn-icon-prepend"></i>
+						Add New</button>
+
+					<button type="button" id="Save" class="btn btn-success btn-icon-text btn-fw"
+						(click)="onSubmitForm($event,'')">
+						<i class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+				</div>
+			</div>
+
+
+		</div>
+
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+
+					<div class="card-body" style="margin-top: -30px;">
+						<p class="msg-panel" style="margin-top: 20px;" data-xtype={{sUxMsgMode}}>
+							<i aria-hidden="true"></i> {{sUxMsg}}
+						</p>
+
+						<div class="row consignment-form-ui">
+							<div
+								class="col-lg-12 vertical-divider-ui vertical-divider-right-section verticle-divider-form-right">
+								<div class="title-with-right-data justify-content-start mb-3 mt-0 w-100">
+									<div
+										class="d-flex flex-wrap light-highlight-box-container light-highlight-box-container-consignment">
+										<div class="d-flex read-only-image light-highlight-box">
+											<img src="assets/images/icons/doc.png" width="22px" alt="Bill-No-Icon" />
+											<strong>Bill No:</strong>
+											<div>
+												<span class="">{{oDataEntity?.auxiliaryBillHead?.InvoiceNo}}</span>
+											</div>
+										</div>
+
+										<div class="d-flex read-only-image light-highlight-box">
+											<img src="assets/images/icons/calendar.png" width="22px" alt="GDM-No-Icon" />
+											<strong>Bill Date:</strong>
+
+											<div>
+												<input type="datetime-local" class="form-control form-control-sm no-border"
+													[min]="oDataEntity?.auxiliaryBillHead.EntryDate"
+													[max]="oDataEntity?.auxiliaryBillHead.EntryDate"
+													[(ngModel)]="oDataEntity?.auxiliaryBillHead.EntryDate" />
+											</div>
+										</div>
+
+
+										<!-- <div class="d-flex read-only-image light-highlight-box">
+											<img src="assets/images/icons/status-1.png" width="23px" alt="Status-Icon" />
+											<strong>Status:</strong>
+											<div>
+												<span class="status-badge"
+													[ngClass]="getStatusClass(oDataEntity?.auxiliaryBillHead?.OperationalStatus?.Text)">{{oDataEntity?.auxiliaryBillHead?.OperationalStatus.Text}}</span>
+											</div>
+										</div> -->
+										<div class="d-flex read-only-image light-highlight-box">
+											<i class="fa fa-user text-info me-2"></i>
+											<strong>Created By:</strong>
+											<div>
+												<span>{{oDataEntity?.auxiliaryBillHead?.CreatedByUser.Text}}</span>
+											</div>
+										</div>
+										<div class="d-flex read-only-image light-highlight-box">
+											<i class="fa fa-user-edit text-warning me-2"></i>
+											<strong>Modified By:</strong>
+											<div>
+												<span>{{oDataEntity?.auxiliaryBillHead?.UpdatedBy.Text}}</span>
+											</div>
+										</div>
+										<div class="d-flex read-only-image light-highlight-box">
+											<i class="fa fa-clock text-primary me-2"></i>
+											<strong>Modified Date:</strong>
+											<div>
+												<span>{{oDataEntity?.auxiliaryBillHead?.UpdatedDate }}</span>
+											</div>
+										</div>
+
+
+									</div>
+								</div>
+
+
+								<div class="form-wrapper mt-3 mb-3">
+									<div class="row mb-3">
+										<div class="col-xl-13 col-lg-6 col-md-6">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label #Customer for='Customer' class="combo-dialog-label form-label">Billing
+															Party<span class="star"> *</span></label>
+													</div>
+
+												</div>
+												<input data-xcombo='SelectCustomerForAuxillarybill' class="form-control inputs"
+													id='Customer' name='Customer' type='text'
+													[disabled]="processcnEnableDisableDataMatrix('SelectCustomerForAuxillarybill')"
+													[(ngModel)]="oDataEntity?.auxiliaryBillHead?.Customer.Text">
+											</div>
+										</div>
+
+										<div class="col-xl-13 col-lg-6 col-md-6">
+											<div class="form-group">
+												<label id="lblBillingState" #BillingState for='BillingState'
+													class="combo-dialog-label form-label">Transaction State<span class="star">
+														*</span></label>
+												<input class="form-control" id='BillingState' name='BillingState' type='text'
+													[(ngModel)]="oDataEntity?.auxiliaryBillHead?.BillingState.Text"
+													data-xcombo='SelectBillingStateForAuxillarybill'
+													[disabled]="processcnEnableDisableDataMatrix('BillingState')">
+											</div>
+										</div>
+										<div class="col-xl-13 col-lg-6 col-md-6">
+											<div class="form-group">
+												<label id="lblGST" #GST for='GST' class="combo-dialog-label form-label">GST
+													%</label>
+												<input class="form-control" id='GST' name='GST' type='text'
+													[(ngModel)]="oDataEntity.auxiliaryBillHead.GST.Text"
+													data-xcombo='SelectGSTForAuxillarybill'
+													[disabled]="processcnEnableDisableDataMatrix('GST')">
+											</div>
+										</div>
+
+
+										<div class="col-xl-13 col-lg-6 col-md-6">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<label>Special Remarks</label>
+												</div>
+
+												<textarea type="text" id="remarks" name="remarks"
+													class="form-control custom-remark-area"
+													[disabled]="processcnEnableDisableDataMatrix('remarks')"
+													[(ngModel)]="oDataEntity.auxiliaryBillHead.remarks"></textarea>
+											</div>
+										</div>
+										<div class="col-xl-13 col-lg-6 col-md-6">
+											<div class="form-group" style="margin-top: 20px;">
+												<div class="form-check d-flex align-items-center">
+													<input type="checkbox" class="form-check-input me-1"
+														[(ngModel)]="oDataEntity.auxiliaryBillHead.isFinal"
+														[disabled]="processcnEnableDisableDataMatrix('finalclose')"
+														(change)="finalcloseChange($event)" id="isFinal" />
+													<label class="form-check-label mb-0 fw-bold" for="Final&Close">
+														Is Finalize
+													</label>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+
+							</div>
+
+
+						</div>
+						<div class="custom-divider pt-0"></div>
+
+						<div class="title-with-right-data mb-2">
+							<div class="d-flex align-items-center flex-wrap">
+
+								<!-- Bill Amount -->
+								<div class="d-flex align-items-center me-4">
+									<img src="assets/images/icons/rupee.png" width="18px" alt="weight-icon">
+									<strong class="me-1 fs-6">Bill Amount:</strong>
+									<span>{{oDataEntity?.auxiliaryBillHead?.TotalAmount | number:'1.2-2'}}</span>
+								</div>
+
+								<!-- CGST -->
+								<div class="d-flex align-items-center me-4">
+									<img src="assets/images/icons/rupee.png" width="18px" alt="weight-icon">
+									<strong class="me-1 fs-6">CGST:</strong>
+									<span>{{oDataEntity?.auxiliaryBillHead?.CGST | number:'1.2-2'}}</span>
+								</div>
+
+								<!-- SGST -->
+								<div class="d-flex align-items-center me-4">
+									<img src="assets/images/icons/rupee.png" width="18px" alt="weight-icon">
+									<strong class="me-1 fs-6">SGST:</strong>
+									<span>{{oDataEntity?.auxiliaryBillHead?.SGST | number:'1.2-2'}}</span>
+								</div>
+
+								<!-- IGST -->
+								<div class="d-flex align-items-center me-4">
+									<img src="assets/images/icons/rupee.png" width="18px" alt="weight-icon">
+									<strong class="me-1 fs-6">IGST:</strong>
+									<span>{{oDataEntity?.auxiliaryBillHead?.IGST | number:'1.2-2'}}</span>
+								</div>
+
+								<!-- UGST -->
+								<div class="d-flex align-items-center me-4">
+									<!-- <i class="fa fa-rupee-sign text-info me-1"></i> -->
+									<img src="assets/images/icons/rupee.png" width="18px" alt="weight-icon">
+									<strong class="me-1 fs-6">UGST:</strong>
+									<span>{{oDataEntity?.auxiliaryBillHead?.UGST | number:'1.2-2'}}</span>
+								</div>
+
+								<!-- Total Amount -->
+								<div class="d-flex align-items-center me-4">
+									<img src="assets/images/icons/rupee.png" width="18px" alt="weight-icon">
+									<!-- <i class="fa fa-calculator text-danger me-1"></i> -->
+									<strong class="me-1">Total Amount:</strong>
+									<span>{{oDataEntity?.auxiliaryBillHead?.Total_Received_Amount | number:'1.2-2'}}</span>
+								</div>
+
+							</div>
+						</div>
+
+						<div class="custom-divider pt-0 pb-0"></div>
+						<div class="title-with-right-data" style="margin-left:10px;margin-top:10px !important;">
+							<div class="page-title">Auxiliary Details</div>
+							<!-- <div id="dvMessage" class="general-error-message-section mt-1 mb-3" runat="server">
+								<div class="col-12" style="overflow-x: auto; overflow-y: auto; " [ngClass]="{'error-message-data ': sUxMsgMode_detail === 'Error',
+												  'warning-message-data': sUxMsgMode_detail === 'Warning', 
+												  'info-message-data ': sUxMsgMode_detail === 'Info'}" data-xtype={{sUxMsgMode_detail}}>
+									<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_detail === 'Error',
+																		  'fa-exclamation-circle': sUxMsgMode_detail === 'Warning',
+																		  'fa-info-circle': sUxMsgMode_detail === 'Info'}" aria-hidden="true"></i>{{ sUxMsgDetail }}
+								</div>
+							</div> -->
+
+
+
+							<div class="charge-row">
+
+								<div class="charge-block">
+									<label class="form-label">Charges<span class="star"> *</span></label>
+									<select class="form-select" [(ngModel)]="selectedTemplate" id="LrChargeHeadId"
+										name="LrChargeHeadId" (ngModelChange)="onSelectCharge($event)">
+										<option [ngValue]="null">-- Select Charge --</option>
+										<option *ngFor="let t of oDataEntity.AuxCharges" [ngValue]="t">
+											{{ t.ChargeHead }}
+										</option>
+									</select>
+								</div>
+								<div class="charge-block">
+									<label class="combo-dialog-label form-label">DOC No</label>
+									<input class="form-control inputs" type="text"
+										[(ngModel)]="oAuxiliaryBillDetailsEmptyRecord.Lr_Id">
+								</div>
+								<!-- <div class="charge-block">
+									<label class="combo-dialog-label form-label">Unit</label>
+									<input class="form-control inputs" type="text"
+										[(ngModel)]="oAuxiliaryBillDetailsEmptyRecord.Unit">
+								</div> -->
+
+
+								<div class="charge-block">
+									<label for="txtUnit" id="lblUnit" #txtUnit class="combo-dialog-label form-label">Unit<span
+											class="star">*</span></label>
+									<select id='txtUnit ' name='txtUnit ' class="form-select inputs"
+										[(ngModel)]="oAuxiliaryBillDetailsEmptyRecord.UnitId.Code"
+										(ngModelChange)="onApplistDropchange('ITEM_Unit')"
+										>
+										<option *ngFor="let oOption of getFilteredItem()" [value]="oOption.Code">
+											{{oOption.Text}}
+										</option>
+									</select>
+								</div>
+
+
+
+								<div class="charge-block">
+									<label class="combo-dialog-label form-label">Unit Value<span class="star"> *</span></label>
+									<input class="form-control inputs" type="number"
+										[(ngModel)]="oAuxiliaryBillDetailsEmptyRecord.Quantity"
+										(ngModelChange)="calculateAmount()">
+								</div>
+
+								<div class="charge-block">
+									<label class="combo-dialog-label form-label">Rate<span class="star"> *</span></label>
+									<input class="form-control inputs" type="number"
+										[(ngModel)]="oAuxiliaryBillDetailsEmptyRecord.Rate" (ngModelChange)="calculateAmount()">
+								</div>
+								<div class="charge-block">
+									<label class="combo-dialog-label form-label">Amount<span class="star"> *</span></label>
+									<input class="form-control inputs" type="number" readonly
+										[(ngModel)]="oAuxiliaryBillDetailsEmptyRecord.RecievedAmount"
+										(ngModelChange)="calculateAmount()">
+								</div>
+								<!-- <div class="charge-block">
+									<label class="combo-dialog-label form-label">Amount</label>
+									<input class="form-control inputs" type="number"
+										[(ngModel)]="oAuxiliaryBillDetailsEmptyRecord.RecievedAmount">
+								</div> -->
+								<div class="charge-block">
+									<label class="combo-dialog-label form-label">Description</label>
+									<input class="form-control inputs" type="text"
+										[(ngModel)]="oAuxiliaryBillDetailsEmptyRecord.Description">
+								</div>
+								<!-- <div class="charge-block">
+									<label class="form-label">GST Applicable</label>
+									<select class="form-select" [(ngModel)]="oAuxiliaryBillDetailsEmptyRecord.IsGstApplicable">
+										<option [ngValue]="null">--Select--</option>
+										<option [ngValue]="true">Yes</option>
+										<option [ngValue]="false">No</option>
+									</select>
+								</div> -->
+								<!-- <div class="charge-block">
+									<label class="combo-dialog-label form-label">Reporting Date</label>
+									<input class="form-control inputs" type="datetime-local"
+										[(ngModel)]="oAuxiliaryBillDetailsEmptyRecord.ReportingDate">
+								</div>
+								<div class="charge-block">
+									<label class="combo-dialog-label form-label">Unload Date</label>
+									<input class="form-control inputs" type="datetime-local"
+										[(ngModel)]="oAuxiliaryBillDetailsEmptyRecord.UnloadDate">
+								</div> -->
+
+								<div class="charge-block">
+									<label class="combo-dialog-label form-label">Truck No</label>
+									<input class="form-control inputs" type="text"
+										[(ngModel)]="oAuxiliaryBillDetailsEmptyRecord.TruckNo">
+								</div>
+								<div class="charge-block">
+									<label class="combo-dialog-label form-label">Days</label>
+									<input class="form-control inputs" type="number"
+										[(ngModel)]="oAuxiliaryBillDetailsEmptyRecord.Days">
+								</div>
+
+								<button type="button" class="btn btn-outline-primary btn-sm mt-2" (click)="onClickAddAuxItems()"
+									style="margin-left:10px;margin-top:20px !important;">
+									<i class="mdi mdi-plus" [disabled]="!isAddDetailAllowed()"></i> Add Detail
+								</button>
+							</div>
+
+
+						</div>
+
+
+
+						<div class="table-responsive mt-4">
+							<table class="table primary-table">
+								<thead class="table-dark">
+									<tr>
+										<th>Action</th>
+										<th>Charges</th>
+										<th>DOC No</th>
+										<!-- <th style="text-align: right;">Weight</th> -->
+										<th style="text-align: right;">Quantity</th>
+										<th>Unit</th>
+										<th style="text-align: right;">Rate</th>
+										<th style="text-align: right;">Amount</th>
+										<th>Description</th>
+										<!-- <th>Reporting Date</th>
+										<th>Unload Date</th> -->
+										<th>Truck No</th>
+										<th>Days</th>
+
+									</tr>
+								</thead>
+								<tbody>
+									<tr *ngFor="let oDetail of oDataEntity?.auxiliaryBillDetails; let i = index">
+										<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oDetail)">
+
+											<!-- Action -->
+											<td class="rwf-td-action-icons">
+												<a (click)="openEditRecord(oDetail.RowId || i)"
+													class="action-icon-table action-btn-table"
+													style="display: inline-block; margin-right: 10px; vertical-align: middle;">
+													<i class="mdi mdi-pencil text-primary" title="View / Edit"
+														aria-hidden="true"></i>
+												</a>
+												<a id="delete" style="display: inline-block; vertical-align: middle;"
+													[ngClass]="{'disabled-link': processcnEnableDisableDataMatrix('delete')}"
+													(click)="!processcnEnableDisableDataMatrix('delete') && deletedetailrecord(i)">
+													<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 text-danger"
+														aria-hidden="true"></i>
+												</a>
+											</td>
+
+											<!-- Charges -->
+											<td>{{oDetail.LrChargeHeadId?.Text}}</td>
+
+											<!-- LR No -->
+											<td>{{oDetail.Lr_Id}}</td>
+
+											<!-- Quantity -->
+											<td style="text-align:right;">{{oDetail.Quantity}}</td>
+
+											<!-- Unit -->
+											<td>{{oDetail.UnitId.Text}}</td>
+
+											<!-- Rate -->
+											<td style="text-align:right;">{{oDetail.Rate}}</td>
+
+											<!-- Amount -->
+											<td style="text-align:right;">{{oDetail.RecievedAmount}}</td>
+
+											<!-- Description -->
+											<td>{{oDetail.Description}}</td>
+
+
+											<!-- Dates -->
+											<!-- <td>{{oDetail.ReportingDate | date:'dd/MM/yyyy'}}</td>
+											<td>{{oDetail.UnloadDate | date:'dd/MM/yyyy'}}</td> -->
+
+											<!-- Truck -->
+											<td>{{oDetail.TruckNo}}</td>
+
+											<!-- Days -->
+											<td>{{oDetail.Days}}</td>
+
+
+										</ng-container>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+
+				</div>
+
+			</div>
+
+
+		</div>
+	</div>
+</div>

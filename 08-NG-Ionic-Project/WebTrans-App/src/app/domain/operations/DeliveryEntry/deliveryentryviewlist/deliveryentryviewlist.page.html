@@ -1,0 +1,51 @@
+<app-list-header title="Delivery List" [count]="rowData?.length"
+  searchPlaceholder="Search POD entry or LR" [searchValue]="recSearchText" (search)="applySearch($event)">
+  <ion-button listActions (click)="toggleViewMode()" [attr.aria-label]="isCardView ? 'Switch to card view' : 'Switch to table view'">
+        <ion-icon slot="icon-only" [name]="isCardView ? 'albums-outline' : 'grid-outline'"></ion-icon>
+      </ion-button>
+</app-list-header>
+
+<ion-content class="has-list-fab">
+  <ion-refresher slot="fixed" (ionRefresh)="refreshData($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="list-wrap" *ngIf="!isCardView">
+    <div class="entry-card" *ngFor="let delivery of rowData" role="button" tabindex="0" (click)="GoToEntry(delivery.row_id)" (keydown.enter)="$event.target === $event.currentTarget && GoToEntry(delivery.row_id)">
+      <div class="entry-top">
+        <div><span class="entry-kicker">POD Entry</span><h3>{{ delivery['POD Entry Id'] || 'Not assigned' }}</h3></div>
+        <span class="pill">{{ delivery['LR Status'] || 'Open' }}</span>
+      </div>
+      <div class="route delivery-route">
+        <div class="route-point"><span class="dot from"></span><div><small>To Branch</small><strong>{{ delivery.ToBranch || '—' }}</strong></div></div>
+        <div class="route-line"></div>
+        <div class="route-point"><span class="dot to"></span><div><small>Acknowledged</small><strong>{{ delivery['Is Acknoldged'] == 1 ? 'Yes' : 'No' }}</strong></div></div>
+      </div>
+      <div class="entry-foot">
+        <span>{{ formatDisplayDate(delivery['POD Entry Date']) }}</span>
+        <span class="icon-action"><ion-icon name="create-outline"></ion-icon>Edit</span>
+      </div>
+    </div>
+    <app-list-empty *ngIf="!rowData?.length" icon="checkmark-done-outline" title="No delivery records found" message="Try a different POD entry number or refresh the list."></app-list-empty>
+  </div>
+
+  <div class="table-container" *ngIf="isCardView">
+    <div class="scrollable-table">
+      <table class="table">
+        <thead><tr><th>Action</th><th>POD Entry ID</th><th>POD Entry Date</th><th>Acknowledged</th><th>LR Status</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let delivery of rowData">
+            <td><button type="button" class="table-action" (click)="GoToEntry(delivery.row_id)" aria-label="Edit delivery"><ion-icon name="create-outline"></ion-icon></button></td>
+            <td>{{ delivery['POD Entry Id'] }}</td>
+            <td>{{ formatDisplayDate(delivery['POD Entry Date']) }}</td>
+            <td>{{ delivery['Is Acknoldged'] == 1 ? 'Yes' : 'No' }}</td>
+            <td>{{ delivery['LR Status'] }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <label class="entries-label">Number of delivery entries fetched: {{ nNoOfGdmEntriedLoaded }}</label>
+  </div>
+
+  <app-list-create-fab slot="fixed" route="/domain/DeliveryEntry" label="New Delivery"></app-list-create-fab>
+</ion-content>

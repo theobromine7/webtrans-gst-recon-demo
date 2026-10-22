@@ -1,0 +1,91 @@
+<app-list-header title="LAR List" [count]="oLarList?.length"
+  searchPlaceholder="Search LAR ID or vehicle" [searchValue]="sUmbrellaSearchText" (search)="applySearch($event)"
+  [tabs]="statusTabs" [activeTab]="lIsShowOpenLARList ? 'open' : 'closed'" (tabChange)="onStatusTab($event)">
+  <ion-button listActions (click)="toggleViewMode()" [attr.aria-label]="isCardView ? 'Switch to card view' : 'Switch to table view'">
+        <ion-icon slot="icon-only" [name]="isCardView ? 'albums-outline' : 'grid-outline'"></ion-icon>
+      </ion-button>
+</app-list-header>
+<ion-content class="has-list-fab">
+
+  <ion-refresher slot="fixed" (ionRefresh)="refreshData($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+  <div class="list-wrap" *ngIf="!isCardView">
+
+    <!-- CN Card 1 -->
+    <div class="entry-card" *ngFor="let oLar of oLarList" role="button" tabindex="0" (click)="onClickGoToLAREntry($event, oLar.RowId, oLar.GDMNo)" (keydown.enter)="$event.target === $event.currentTarget && onClickGoToLAREntry($event, oLar.RowId, oLar.GDMNo)">
+      <div class="entry-top">
+        <div><span class="entry-kicker">LAR No.</span><h3>{{ oLar.LARNo }}</h3></div>
+        <span class="pill" *ngIf="oLar.GdmStatus">{{ oLar.GdmStatus }}</span>
+      </div>
+      <div class="route lar-route">
+        <div class="route-point"><span class="dot from"></span><div><small>GDM No.</small><strong>{{ oLar.GDMNo || '—' }}</strong></div></div>
+        <div class="route-line"></div>
+        <div class="route-point"><span class="dot to"></span><div><small>Vehicle</small><strong>{{ oLar.VehicleNo || '—' }}</strong></div></div>
+      </div>
+      <div class="entry-meta">
+        <span><small>LHS No.</small><strong>{{ oLar.LhsNo || '—' }}</strong></span>
+        <span><small>Unloader</small><strong>{{ oLar.Unloader || '—' }}</strong></span>
+      </div>
+      <div class="entry-foot">
+        <span>{{ formatDisplayDate(oLar.CreateDate) }}</span>
+        <span class="icon-action"><ion-icon name="create-outline"></ion-icon>Edit</span>
+      </div>
+    </div>
+
+    <app-list-empty *ngIf="!oLarList?.length" icon="document-text-outline" title="No LAR entries found"></app-list-empty>
+
+  </div>
+
+  <div class="table-container" *ngIf="isCardView">
+    <div class="scrollable-table">
+      <table class="table">
+          <thead>
+          	<tr>
+											 <th style="width:120px;">Action</th>
+											<th>LAR No.</th>
+											<th>Create Date</th>
+											<th>GDM No.</th>
+											<th>LHS No.</th>
+											<th>Vehicle</th>
+											<th>Unloader</th>
+											<th>Supervisor</th>
+
+										</tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let oLar of oLarList" style="background-color: #fff;">
+
+
+     
+                      <td style="width:120px;">
+              <span (click)="onClickGoToLAREntry($event, oLar.RowId,oLar.GDMNo)">
+                <i class="mdi mdi-pencil text-primary action-icon-table" title="View / Edit" aria-hidden="true"></i>
+              </span>
+            </td>
+
+											<td>{{oLar.LARNo }}</td>
+											<td>{{ oLar.CreateDate | appDateTime }}</td>
+											<td>{{oLar.GDMNo }}</td>
+											<td>{{oLar.LhsNo }}</td>
+											<td>{{oLar.VehicleNo }}</td>
+											<td>{{oLar.Unloader }}</td>
+											<td>{{oLar.Supervisor }}</td>
+
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <label class="entries-label">
+      Number of lAR entries fetched:
+      &nbsp;&nbsp; {{ nNoOfLarEntriedLoaded }}
+    </label>
+  </div>
+
+
+
+  <app-list-create-fab slot="fixed" route="/domain/LAREntry" label="New LAR"
+    [queryParams]="{ LegacySessionId: sGbLegacySessionId, EntityRowId: -1, GDMID: '' }"></app-list-create-fab>
+</ion-content>

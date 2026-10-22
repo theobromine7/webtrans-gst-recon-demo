@@ -1,0 +1,17 @@
+/* Header, status chips, cards, table view and empty state come from the shared
+   list scaffold (app-list-header, global.scss). Only this list's extras live here. */
+
+.entry-foot .amount { color: var(--ion-color-primary); font-weight: 750; }
+
+/* The status filter is the shared app-lookup-field, which already carries the project's field
+   styling; it only needs to fill the header's tools slot. */
+app-lookup-field { display: block; width: 100%; }
+
+/* Who approved it - reads "System approved" for a direct save. */
+.approved-by { display: flex; align-items: center; gap: 6px; margin-top: 8px; color: var(--ion-color-success); font-size: 12px; font-weight: 650; }
+.approved-by ion-icon { font-size: 15px; flex: 0 0 auto; }
+.approved-by span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.table tbody tr { cursor: pointer; }
+
+.pill.approved { background: rgba(var(--ion-color-success-rgb), .12); color: var(--ion-color-success); }
+.pill.rejected { background: rgba(var(--ion-color-danger-rgb), .1); color: var(--ion-color-danger); }

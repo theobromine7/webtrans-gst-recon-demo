@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Status bar / navigation bar bands (MainActivity.applyEdgeToEdge): start colour of the light-theme hero. -->
+    <color name="system_bar_band">#0F2A8A</color>
+</resources>

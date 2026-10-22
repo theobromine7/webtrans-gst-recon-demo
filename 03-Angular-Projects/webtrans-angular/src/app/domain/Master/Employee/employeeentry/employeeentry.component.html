@@ -1,0 +1,264 @@
+<div class="container-scroller header-background-image-section">
+	<div class="container-fluid page-body-wrapper">
+		<div class="main-panel" *ngIf="lPageDataLoaded | async">
+			<div class="content-wrapper pb-0">
+
+				<!-- Page Header -->
+				<div class="page-header flex-wrap mb-3">
+					<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+						<div>
+							<div class="page-title white mb-2">Add New Employee</div>
+
+							<nav aria-label="breadcrumb">
+								<ol class="breadcrumb">
+									<li class="breadcrumb-item active">Dashboard</li>
+									<li class="breadcrumb-item active">Add New Employee</li>
+								</ol>
+							</nav>
+						</div>
+
+						<div class="d-flex flex-wrap justify-content-between align-items-center btn-wrapper mt-4">
+							<button type="button" class="btn btn-outline-secondary btn-fw"
+								(click)="onGoToEmployeeList()">Back to Employee List</button>
+
+							<button type="submit" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="onSubmitEmployeeForm()">
+								<i class="mdi mdi-content-save action-btn-icon-prepend"></i>Save
+							</button>
+						</div>
+					</div>
+				</div>
+
+				<!-- Main Card -->
+				<div class="row">
+					<div class="col-xl-12 stretch-card grid-margin">
+						<div class="card">
+							<p class="msg-panel">
+								<i class="fa fa-times-circle" aria-hidden="true"></i> {{sUxMsg}}
+							</p>
+
+							<!-- Tabs -->
+							<div class="lhs-top-flex-container mt-3">
+								<div class="lhs-top-left">
+									<ul class="nav nav-tabs custom-tab tab-border-bottom">
+										<li class="nav-item">
+											<a class="nav-link" [class.active]="selectedTab === 'basic'"
+												(click)="selectedTab='basic'">
+												Basic Information
+											</a>
+										</li>
+
+										<li class="nav-item">
+											<a class="nav-link" [class.active]="selectedTab === 'documents'"
+												(click)="selectedTab='documents'">
+												Employee Documents
+											</a>
+										</li>
+									</ul>
+								</div>
+							</div>
+
+							<div class="card-body">
+
+								<!-- ===================================================== -->
+								<!-- =============== TAB 1 : BASIC INFORMATION ============ -->
+								<!-- ===================================================== -->
+
+								<div class="tab-pane fade show" [class.active]="selectedTab === 'basic'" [class.d-none]="selectedTab !== 'basic'">
+
+									<!-- Basic Information Fields -->
+									<div class="row">
+										<div class="form-group col-md-3">
+											<label>Employee Name</label>
+											<input class="form-control" [(ngModel)]="oDataEntity.EmployeeHead.EmployeeName"
+												placeholder="Enter employee name" required>
+										</div>
+
+										<div class="form-group col-md-3">
+											<label>Email</label>
+											<input class="form-control" type="email" [(ngModel)]="oDataEntity.EmployeeHead.Email"
+												placeholder="Enter email">
+										</div>
+
+										<div class="form-group col-md-3">
+											<label>Phone</label>
+											<input class="form-control" type="text" [(ngModel)]="oDataEntity.EmployeeHead.Phone"
+												placeholder="Enter phone">
+										</div>
+
+										<div class="form-group col-md-3">
+											<label class="combo-dialog-label form-label">Department</label>
+											<input type="text" class="form-control inputs" data-xcombo="SelectDepartment"
+												[(ngModel)]="oDataEntity.EmployeeHead.DepartmentName"
+												placeholder="Select Department">
+										</div>
+									</div>
+<hr>
+									<!-- Task Details Table (Remains in this tab) -->
+									<div class="mt-4">
+										<h5 class="mb-3">Task Details</h5>
+
+										<div class="row">
+											<div class="form-group col-md-3">
+												<label>Task ID</label>
+												<input class="form-control" type="number" [(ngModel)]="DetailEmptyRecord.TaskRefID"
+													placeholder="Enter task id">
+											</div>
+
+											<div class="form-group col-md-3">
+												<label>Assigned Date</label>
+												<input class="form-control" type="date"
+													[(ngModel)]="DetailEmptyRecord.AssignedDate">
+											</div>
+
+											<div class="form-group col-md-3">
+												<label>Status</label>
+												<input class="form-control" [(ngModel)]="DetailEmptyRecord.Status"
+													placeholder="Enter status">
+											</div>
+
+											<div class="form-group col-md-3">
+												<label>Remark</label>
+												<input class="form-control" [(ngModel)]="DetailEmptyRecord.Remark"
+													placeholder="Enter remark">
+											</div>
+
+											<div class="form-group col-md-3 mt-4">
+												<button class="btn btn-outline-primary" (click)="onAddTaskDetail()">Add Task</button>
+											</div>
+										</div>
+
+										<div class="table-responsive mt-3">
+											<table class="table primary-table">
+												<thead class="table-dark">
+													<tr>
+														<th>Actions</th>
+														<th>Task ID</th>
+														<th>Assigned Date</th>
+														<th>Status</th>
+														<th>Remark</th>
+													</tr>
+												</thead>
+												<tbody>
+													<tr *ngFor="let taskDetail of oDataEntity.TaskDetails; let i = index">
+														<ng-container
+															*ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(taskDetail)">
+															<td>
+																<i (click)="onRemoveTaskDetail(i)"
+																	class="mdi mdi-close-circle text-danger action-icon-table"></i>
+
+																<i (click)="onEditTaskDetail(i)"
+																	class="mdi mdi-pencil-circle text-primary action-icon-table"></i>
+															</td>
+
+															<td>{{ taskDetail.TaskRefID }}</td>
+															<td>{{ taskDetail.AssignedDate | date }}</td>
+															<td>{{ taskDetail.Status }}</td>
+															<td>{{ taskDetail.Remark }}</td>
+														</ng-container>
+													</tr>
+												</tbody>
+											</table>
+										</div>
+									</div>
+
+								</div> <!-- End Basic Tab -->
+
+
+								<!-- ===================================================== -->
+								<!-- =============== TAB 2 : EMPLOYEE DOCUMENTS ========= -->
+								<!-- ===================================================== -->
+
+								<div class="tab-pane fade show" [class.active]="selectedTab === 'documents'" [class.d-none]="selectedTab !== 'documents'">
+									<h5 class="mb-3">Employee Documents</h5>
+
+									<!-- Upload field -->
+									<div class="row">
+										<div class="col-xl-2 col-lg-6 col-md-6">
+											<div>
+												<div>
+													<label id="DocType2AppList" #DocType2AppList for='DocType2AppList'
+														class="form-label">Document Type
+													</label>
+												</div>
+											</div>
+											<select tabindex='1' id='DocType2AppList' name='DocType2AppList'
+												class="form-select form-select w-100 inputs"
+												[(ngModel)]="DocEmptyRecord.DocType2AppList.Code"
+												(change)="onDocTypeChange($event)">
+												<option *ngFor="let oOption of oAppDataLists.EMPLOYEE_DOCTYPE"
+													[value]="oOption.Code">
+													{{oOption.Text}}
+												</option>
+											</select>
+										</div>
+
+										<div class="col-xl-2 col-lg-6 col-md-6">
+											<label>Upload File</label>
+											<input class="form-control" type="file" #fileInput
+												(change)="onFileSelected($event)">
+										</div>
+
+										<div class="col-xl-2 col-lg-6 col-md-6">
+											<button class="btn btn-primary mt-3" (click)="uploadDocument()">Upload</button>
+										</div>
+									</div>
+
+									<!-- Document List Table -->
+									<div class="table-responsive mt-3">
+										<table class="table">
+											<thead class="table-dark fixTableHead">
+												<tr>
+													<th>Actions</th>
+													<th>Document Type</th>
+													<th>Document Path</th>
+													<!-- <th>Valid From</th>
+													<th>Valid Upto</th>
+													<th>Renew Amount</th> -->
+												</tr>
+											</thead>
+											<tbody>
+												<tr *ngFor="let empDetail of oDataEntity.EmployeeDocuments; let i = index"
+												[class.table-active]="i === editingIndex">
+													<ng-container
+														*ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(empDetail)">
+														<td>
+															<a (click)="onEditEmployeeDocument(i, empDetail)"
+																class="action-icon-table action-btn-table"
+																style="display: inline-block; margin-right: 10px; vertical-align: middle;">
+																<i class="mdi mdi-pencil text-primary" style="cursor: pointer;"
+																	title="Edit" aria-hidden="true"></i>
+															</a>
+															<a><i (click)="onRemoveEmployeeDocument(i)"
+																	class="mdi mdi-close-circle text-danger action-icon-table"
+																	title="Remove"></i></a>
+														</td>
+														<td>{{ empDetail.DocType2AppList.Text }}</td>
+														<!-- <td>{{ vehDetail.DocPath}}</td> -->
+														<td>
+															<a (click)="openDocument(empDetail.DocPath, empDetail.FileName)">
+																{{ empDetail.FileName }}
+															</a>
+														</td>
+														<!-- <td>{{ driDetail.ValidFrom | date:'dd-MM-yyyy HH:mm' }}</td>
+														<td>{{ driDetail.ValidUpto | date:'dd-MM-yyyy HH:mm' }}</td>
+														<td>{{ driDetail.RenueAmt }}</td> -->
+													</ng-container>
+												</tr>
+												
+												<!-- Document data rows go here -->
+											</tbody>
+										</table>
+									</div>
+								</div>
+
+							</div> <!-- card-body -->
+
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+</div>

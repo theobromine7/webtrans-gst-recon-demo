@@ -1,0 +1,130 @@
+<div class="content-wrapper pb-0">
+	<div class="page-header flex-wrap mb-3">
+		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+			<div>
+				<div class="page-title white mb-2">Credit Invoice List</div>
+			</div>
+
+			<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+				<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+					(click)="onClickGoToCreditInvoiceEntry($event,'-1')">
+					<i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New
+				</button>
+			</div>
+		</div>
+	</div>
+
+	<!-- first row starts here -->
+	<div class="row">
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+				<div class="card-body">
+
+					<div class="title-with-right-data mt-0">
+
+						<!-- OPEN CLOSED TAB -->
+						<div class="d-flex flex-wrap justify-content-between">
+							<ul class="nav nav-tabs custom-tab">
+
+								<li class="nav-item">
+									<a class="nav-link {{lIsShowOpenCreditInvoiceList ? 'active' : ''}}"
+										id="OpenCreditInvoiceViewList" data-bs-toggle="tab" (click)="onClickTab($event)">
+										<i class="mdi mdi-eye"></i> Open Invoice
+									</a>
+								</li>
+
+								<li class="nav-item">
+									<a class="nav-link {{!lIsShowOpenCreditInvoiceList ? 'active' : ''}}"
+										id="ClosedCreditInvoiceViewList" data-bs-toggle="tab" (click)="onClickTab($event)">
+										<i class="mdi mdi-eye-off"></i> Closed Invoice
+									</a>
+								</li>
+
+							</ul>
+						</div>
+
+						<!-- FILTER SECTION (EXACTLY LIKE RECEIPT PAGE) -->
+						<div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+
+							<div class="d-flex flex-wrap">
+
+								<div class="form-group me-3" style="width:138px;">
+									<label>From Date</label>
+									<input id="FromDate" type="date" class="form-control" [(ngModel)]="fromDate" />
+								</div>
+
+								<div class="form-group me-3" style="width:138px;">
+									<label>To Date</label>
+									<input id="ToDate" type="date" class="form-control" [(ngModel)]="toDate" />
+								</div>
+
+								<div class="form-group me-3" style="width:160px;">
+									<label>Transport Mode</label>
+									<select id="TransportMode" class="form-select" [(ngModel)]="mode.Code">
+
+										<option *ngFor="let oOption of oAppDataLists.TRANSPORT_MODE" [value]="oOption.Code">
+											{{oOption.Text}}
+										</option>
+
+									</select>
+								</div>
+
+								<div class="form-group me-3" style="width:200px;">
+									<label #CustomerName for='CustomerName' class="combo-dialog-label form-label">Party
+									</label>
+									<input data-xcombo='SelectCreditInvoicePartyList' class="form-control inputs"
+										id='CustomerName' name='CustomerName' type='text' [(ngModel)]="party.Text"
+										style="min-width: 180px;" />
+									<!-- <input data-xcombo="SelectCreditInvoicePartyList"
+										class="form-control"
+										id="CustomerName"
+										type="text"
+										[(ngModel)]="party.Text" /> -->
+								</div>
+
+								<div class="form-group me-3 custom-search-input popup">
+									<label></label>
+
+									<span class="fa fa-search search-icon"></span>
+
+									<input [(ngModel)]="sUmbrellaSearchText" (keyup.enter)="onSearchCreditInvoiceEntries($event)"
+										type="text" class="form-control search-lg" placeholder="Search Invoice No, LR No" />
+
+								</div>
+
+							</div>
+
+							<div class="d-flex align-items-center">
+
+								<button type="button" class="btn btn-outline-secondary btn-only-icon filter-btn active mx-2"
+									id="btnsearch" (click)="onSearchCreditInvoiceEntries($event)">
+
+									<i class="fa fa-search search-icon mx-0"></i>
+
+								</button>
+
+								<button type="button" class="btn btn-outline-secondary btn-only-icon" title="Export"
+									id="btnexport" (click)="handleExportIndentList()">
+
+									<i class="mdi mdi-download mx-0"></i>
+
+								</button>
+
+							</div>
+
+						</div>
+
+						<!-- AG GRID -->
+						<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom" style="width:100%; height:380px;"
+							[rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef" [pagination]="true"
+							[paginationPageSize]="35" [enableRangeSelection]="true" [enableCellTextSelection]="true"
+							[animateRows]="true">
+						</ag-grid-angular>
+
+					</div>
+
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

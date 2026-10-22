@@ -1,0 +1,107 @@
+Implemented GDM and DRS package scanning in WebTrans-App on 1 October 2026.
+
+Camera Scan remains open until Done; QR, Code128, Code39, EAN13 and DataMatrix readers use the existing Capacitor ML Kit plugin. Handy Scan is a separate Bluetooth/USB keyboard scanner dialog with Enter/Tab input. Both paths call the same package validation/counting function, show inline results and known package lists, and use native/web speech and existing haptics. Native Android speech is registered under the target com.rafai.WebTransV2 package. Bluetooth pairing is performed in Android settings; other platforms show instructions.
+
+Preserved the existing CN stickers and QR format: CN-number-package/total. Existing printing already generates dynamic package numbers from ItemQty/TotalQty. Reference barcode form CN-number package/total is also supported. Bare CN values, report URLs and values without a package identity cannot increment package counts. No dependency was added.
+
+GDM scans of loaded CNs are local. Missing CNs use the authorized SelectGcListAvailableForGdm_App search with existing branch, destination, GDM type and reporting-branch filters; only one exact match is accepted. Per-CN queues prevent duplicate rows and packages. Different loaded CNs continue to scan while an unknown CN awaits lookup. Header changes during lookup cause revalidation. DRS scans accept only loaded, active details; use the existing eligible CN Add flow before scanning a missing CN.
+
+Drafts use the target's localStorage architecture and are separated by API/account/user/branch/financial year/module/record. Explicit new entries from the GDM and DRS lists get distinct ScanDraftId query parameters. Return to the same entry URL to restore that draft. Loaded CNs can continue scanning offline; unknown GDM CNs cannot be validated offline. Accepted scans immediately persist counts, package identities and local scan timestamps; storage errors roll the mutation back. Form edits are also tracked, and leaving the page persists the draft. Drafts remain on failed/unconfirmed saves. A missing save callback is marked unconfirmed after 30 seconds; check the server record before choosing Resume. A response that does not return the expected scan quantities also remains unconfirmed. Returned new record IDs are retained so resuming does not insert a second head.
+
+Only aggregate ScannedQty and ScannedTotalQty are sent through existing entity-save packets. Local _ScanPackages/_ScanTimes fields and the old Scanned_Qty/Pending_Qty names are stripped. Partial quantity is calculated. Summary cards count active CN records, scanned CNs and untouched CNs separately from package quantities. Scanned/partial quantities open package lists; partial quantities are red and partial records sort first. Sorting uses a view copy and GDM delete actions find the original source index. Saved package history is reused only when CN, Total QTY and saved count match. If saved aggregate counts have no complete local package history, the UI explains the limitation and blocks further package increments to avoid undetectable duplicates. Device data clearing/logout clears these local drafts and identities through the project's existing storage behavior.
+
+Manual server deployment:
+1. Back up the intended SQL Server database and run 01-scanned-quantities.sql. Verified model table names are dbo.tbl_gdm_head, dbo.tbl_gdm_details, dbo.TBL_TEMPOSHEET_HEAD and dbo.TBL_TEMPOSHEET_DET. Missing columns are added as INT NOT NULL DEFAULT(0); existing columns are left untouched and their definitions are reported for verification.
+2. Merge the supplied GdmDataModel.cs and DRSDataModel.cs changes into the server models. ScannedTotalQty maps to Scanned_Total_QTY on both heads. ScannedQty maps to Scanned_QTY on GdmDetail, GdmScreenDetail and DRSDetail. Reuse LrQuantity and existing item quantity fields.
+3. Integrate PackageScanSaveMapping.cs into the existing authorized entity converter/save transaction, passing active, non-deleted records and existing ORM mark-updated callbacks. GDM physical details are per LR item: allocate each screen CN's aggregate once across item capacities, never copy the CN count onto every item. Reload screen CN counts as SUM(item Scanned_QTY). DRS has one detail per CN and saves ScannedQty directly. Recompute heads from active detail counts server-side.
+4. Apply 02-procedure-integration.sql fragments inside the existing load/save procedures and projections, retaining their exact existing authorization, joins, deletion predicates, validations and status transitions. Include scanned fields and LrQuantity in new/edit/empty-record/GetLRData mapping paths and refreshed save DataEntity responses. The @GdmHeadRowId/@DrsHeadRowId variables in the fragments must use the existing saved head identities.
+
+The backend procedure/handler sources and a buildable server project were not supplied. Therefore procedure changes are integration fragments rather than complete ALTER PROCEDURE replacements; C# integration and SQL execution were not compiled/executed against a server. The original model files beside WebTrans-App were inspected only. FM WebTrans was read-only throughout.
+
+Neither supplied detail model contains equivalent origin arrival/gate-in/departure or destination arrival/unloading fields. No database date columns were invented and EntryDate/CreateDate/UpdateDate are not repurposed. Every accepted package has a local timestamp. The shared counter maps first/final scans only when the respective equivalent fields actually exist on a returned row (ArrivedAtOrigin, GateinAtOrigin, DepartFromOrigin, ArrivedDest, UnloadDest); duplicate/rejected scans never update them. Automated timestamp checks use representative rows with those fields; persistent timestamp mapping in these actual models is unavailable.
+
+Verification completed:
+- node scripts/verify-package-scanning.cjs: PASS, 17 scenarios.
+- TypeScript application checking: passed.
+- Angular development build: passed.
+- Final Angular production build: passed with existing optional-chain and CommonJS warnings.
+- Production index generation originally failed on the external Google Fonts download; the network-authorized retry passed.
+- git diff --check: passed (Git emitted line-ending conversion notices only).
+The 17 scenarios cover both supported payload styles, missing/invalid identity, first package 2/5, scanned/remaining lists, duplicates with unchanged dates, final/limit counts, unknown history, multiple CNs and deleted-row head totals, aggregate-only save packets, concurrent same-CN lookup, offline recovery, unrelated DRS rejection, scope/new-entry isolation, failed/unconfirmed saves, stored identity restoration, storage failure rollback, missing server fields after a new record save, stable sort targeting, parallel loaded-CN scanning and Handy Enter/Tab events with duplicate feedback.
+
+Physical-device and server checks still required:
+- Scan the real printed QR and package barcode stickers with camera, including rapid different packages and repeated frames.
+- Verify camera permission, native camera preview, torch/zoom, Done/back-button behavior and background/foreground cleanup.
+- Verify Android TTS says Scanned / Already scanned, vibration and no delayed speech queue on the installed APK.
+- Pair Bluetooth and USB HID scanners, configure Enter/Tab suffixes, test focus and Android settings behavior.
+- Confirm navigation/app restart/airplane-mode recovery with real WebView storage and separate users/branches.
+- Deploy server changes and verify new/edit loading, actual GDM grouped-item mapping, DRS eligibility/charges, scanned-count persistence, deletes, failed saves and returned DataEntity values without changing business statuses.
+- No physical-device tests, APK build, signed release or live API/database write were performed.
+
+APK rebuild steps (PowerShell, after manual server deployment):
+From the WebTrans-App directory:
+  npm run build
+  npx cap sync android
+  Set-Location android
+  .\gradlew.bat assembleDebug
+Expected debug APK: android\app\build\outputs\apk\debug\app-debug.apk
+Use the existing Android Studio signing configuration for release builds. A configured JDK and Android SDK are needed. Run cap sync after building to package the new web assets and native speech registration. Keep the existing deployment environment selection; this task did not alter environment files.
+
+Changed/new source and delivery files (full paths):
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\android\app\src\main\AndroidManifest.xml
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\android\app\src\main\java\com\rafai\WebTransV2\MainActivity.java
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\android\app\src\main\java\com\rafai\WebTransV2\ScanVoicePlugin.java
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\GDM\gdmentry\gdmentry.page.ts
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\GDM\gdmentry\gdmentry.page.html
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\GDM\gdmentry\gdmentry.page.scss
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\GDM\gdmviewlist\gdmviewlist.page.ts
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\DRS\drsentry\drsentry.page.ts
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\DRS\drsentry\drsentry.page.html
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\DRS\drsentry\drsentry.page.scss
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\app\domain\operations\DRS\drslist\drslist.page.ts
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\framework\scannerServices\scanner.service.ts
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\framework\scannerServices\package-scan.ts
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\framework\scannerServices\package-scan-controller.ts
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\framework\scannerServices\package-scan-panel.component.ts
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\framework\scannerServices\handheld-scanner.component.ts
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\framework\scannerServices\scan-feedback.service.ts
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\src\global.scss
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\scripts\verify-package-scanning.cjs
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\server-deployment\01-scanned-quantities.sql
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\server-deployment\02-procedure-integration.sql
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\server-deployment\GdmDataModel.cs
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\server-deployment\DRSDataModel.cs
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\server-deployment\PackageScanSaveMapping.cs
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\server-deployment\DELIVERY.txt
+
+Generated verification logs:
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\scan-build-development.log
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\scan-build-production.log
+
+Angular output was generated under: C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\www
+
+Pre-existing user modifications were preserved: .vscode/extensions.json, package-lock.json and src/environments/environment.ts.
+
+
+UI follow-up completed on 1 October 2026. GDM layout corrected, summary/draft cards moved above GDM/DRS detail views, CN-style control surfaces/icons applied, and Sticker Print actions exposed on CN entry/list. Preview remains separate from connection and printing. Full SQL/UI details and additional changed paths: C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\server-deployment\UI-SQL-CHANGES.txt
+
+APK generated 2026-10-01
+Type: debug-signed APK with production Angular web assets
+Path:
+C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\android\app\build\outputs\apk\debug\app-debug.apk
+Size (bytes):
+89586475
+SHA256:
+42FCAF114F24EF484B887BD5EFD90655A1AB31EA905603DC9C1AF5527AC136CD
+Gradle assembleDebug: BUILD SUCCESSFUL; APK v1/v2 signatures verified.
+Application ID: com.rafai.WebTransV2; version: 1.0 (1); minimum Android API: 22.
+Capacitor sync refreshed android/app/capacitor.build.gradle and android/capacitor.settings.gradle.
+Java 17; installed SDK build-tools 35.0.0; temporary Gradle dependency cache.
+No installation, camera scan or printer device test was performed in this build.
+
+Updated APK after UI/scanner fixes (2026-10-01)
+Path: C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\android\app\build\outputs\apk\debug\app-debug.apk
+Bytes: 90072121
+SHA256: 2097E6F8D4DCD3318E5367F3020C1FB58D3ED0BE59E1D1EBBDECCAC269432152
+Production Angular build and Gradle assembleDebug passed. APK signature verified.
+Replaces previous debug APK; install this build for latest UI/native voice changes. Device testing remains pending.

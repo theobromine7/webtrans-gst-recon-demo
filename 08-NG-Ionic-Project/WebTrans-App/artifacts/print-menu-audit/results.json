@@ -1,0 +1,166 @@
+[
+  {
+    "theme": "light",
+    "viewport": "360x800",
+    "oneToolbarPrint": true,
+    "noFooterPrint": true,
+    "titleVisible": true,
+    "menuInsideViewport": true,
+    "menuRightAligned": true,
+    "optionOrder": true,
+    "tapTargets": true,
+    "iconTiles": true,
+    "noDebugTooltip": true,
+    "titleText": "CN Entry",
+    "labels": [
+      "Thermal Sticker (4x6)",
+      "LR Consignment Note",
+      "Digital Waybill QR"
+    ],
+    "rowHeights": [
+      50,
+      50,
+      50
+    ],
+    "triggerExpanded": "true",
+    "menuBox": {
+      "left": 57.671875,
+      "right": 349.671875,
+      "top": 53,
+      "bottom": 223
+    },
+    "closesOnEscape": true,
+    "closesOutside": true,
+    "handlers": true,
+    "handlerChecks": [
+      true,
+      true,
+      true
+    ],
+    "consoleErrors": [],
+    "pass": true
+  },
+  {
+    "theme": "light",
+    "viewport": "412x915",
+    "oneToolbarPrint": true,
+    "noFooterPrint": true,
+    "titleVisible": true,
+    "menuInsideViewport": true,
+    "menuRightAligned": true,
+    "optionOrder": true,
+    "tapTargets": true,
+    "iconTiles": true,
+    "noDebugTooltip": true,
+    "titleText": "CN Entry",
+    "labels": [
+      "Thermal Sticker (4x6)",
+      "LR Consignment Note",
+      "Digital Waybill QR"
+    ],
+    "rowHeights": [
+      50,
+      50,
+      50
+    ],
+    "triggerExpanded": "true",
+    "menuBox": {
+      "left": 109.671875,
+      "right": 401.671875,
+      "top": 53,
+      "bottom": 223
+    },
+    "closesOnEscape": true,
+    "closesOutside": true,
+    "handlers": true,
+    "handlerChecks": [
+      true,
+      true,
+      true
+    ],
+    "consoleErrors": [],
+    "pass": true
+  },
+  {
+    "theme": "dark",
+    "viewport": "360x800",
+    "oneToolbarPrint": true,
+    "noFooterPrint": true,
+    "titleVisible": true,
+    "menuInsideViewport": true,
+    "menuRightAligned": true,
+    "optionOrder": true,
+    "tapTargets": true,
+    "iconTiles": true,
+    "noDebugTooltip": true,
+    "titleText": "CN Entry",
+    "labels": [
+      "Thermal Sticker (4x6)",
+      "LR Consignment Note",
+      "Digital Waybill QR"
+    ],
+    "rowHeights": [
+      50,
+      50,
+      50
+    ],
+    "triggerExpanded": "true",
+    "menuBox": {
+      "left": 57.671875,
+      "right": 349.671875,
+      "top": 53,
+      "bottom": 223
+    },
+    "closesOnEscape": true,
+    "closesOutside": true,
+    "handlers": true,
+    "handlerChecks": [
+      true,
+      true,
+      true
+    ],
+    "consoleErrors": [],
+    "pass": true
+  },
+  {
+    "theme": "dark",
+    "viewport": "412x915",
+    "oneToolbarPrint": true,
+    "noFooterPrint": true,
+    "titleVisible": true,
+    "menuInsideViewport": true,
+    "menuRightAligned": true,
+    "optionOrder": true,
+    "tapTargets": true,
+    "iconTiles": true,
+    "noDebugTooltip": true,
+    "titleText": "CN Entry",
+    "labels": [
+      "Thermal Sticker (4x6)",
+      "LR Consignment Note",
+      "Digital Waybill QR"
+    ],
+    "rowHeights": [
+      50,
+      50,
+      50
+    ],
+    "triggerExpanded": "true",
+    "menuBox": {
+      "left": 109.671875,
+      "right": 401.671875,
+      "top": 53,
+      "bottom": 223
+    },
+    "closesOnEscape": true,
+    "closesOutside": true,
+    "handlers": true,
+    "handlerChecks": [
+      true,
+      true,
+      true
+    ],
+    "consoleErrors": [],
+    "pass": true
+  }
+]

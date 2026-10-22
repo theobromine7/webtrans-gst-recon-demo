@@ -1,0 +1,86 @@
+<div class="grn-wrapper">
+	<!-- Toolbar -->
+	<div class="grn-toolbar no-print">
+		<!-- <button class="download-btn" (click)="downloadPDF()">Download Pdf</button> -->
+		<!-- <button type="button" class="btn btn-outline-secondary btn-only-icon" title="Download PDF" id="btndownloadpdf"
+      (click)="downloadPDF()">
+      <i class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i>
+    </button> -->
+		<button class="download-btn" (click)="downloadPDF()" title="Download PDF">
+			<span
+				class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn">
+			</span>
+		</button>
+		<button class="print-btn" (click)="printPage()" title="Print">
+			<span class="material-icons">print</span>
+		</button>
+		<!-- ✅ Close Button -->
+		<button class="close-btn" (click)="closepage()" title="Close Page">
+			<span class="material-icons">close</span>
+		</button>
+	</div>
+	<!-- Scroll Container -->
+	<div class="grn-scroll-container">
+		<!-- A4 PAGE -->
+		<div class="grn-format">
+			<!-- <div class="print-meta">
+				<div>{{ todayDate | date:'dd-MM-yyyy hh:mm a' }}</div>
+				<div class="page-number"></div>
+			</div> -->
+			<!-- HEADER -->
+			<!-- <div class="grn-title">
+				<h1>CTS Express Logistics Pvt. Ltd</h1>
+				<h2>{{sDepartment}}</h2>
+				<h3>{{sBranches}}</h3>
+				<h3>
+					DCS Register - {{sFromDate}} To {{sToDate}}
+				</h3>
+			</div> -->
+
+			<div class="grn-title-container">
+				<div class="grn-title-left">
+					<h1>CTS Express Logistics Pvt. Ltd</h1>
+					<h2>{{sDepartment}}</h2>
+					<div class="branches-text">{{sBranches}}</div>
+					<h4>DCS Register - {{sFromDate}} To {{sToDate}}</h4>
+				</div>
+
+				<div class="grn-title-right">
+					<div class="page-no">Page 1</div>
+					<div class="print-date">{{ todayDate | date:'dd-MM-yyyy hh:mm a' }}</div>
+				</div>
+			</div>
+			<table class="grn-product-table">
+				<thead>
+					<tr>
+						<th>SL</th>
+						<th>Vch Date</th>
+						<th>Branch</th>
+						<th>VchNo</th>
+						<th>VchType</th>
+						<th>Particulars</th>
+						<th>Debit</th>
+						<th>Credit</th>
+						<th>Closing</th>
+						<th>Remarks</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr *ngFor="let item of aPrintData; let i = index">
+						<td>{{i + 1}}</td>
+						<td>{{item.vch_date}}</td>
+						<td>{{item.branch}}</td>
+						<td>{{item.vch_no}}</td>
+						<td>{{item.vch_type}}</td>
+						<td>{{item.particulars}}</td>
+						<td>{{item.debit}}</td>
+						<td>{{item.credit}}</td>
+						<td>{{item.closing}}</td>
+						<td>{{item.remarks}}</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+		<!-- END A4 PAGE -->
+	</div>
+</div>

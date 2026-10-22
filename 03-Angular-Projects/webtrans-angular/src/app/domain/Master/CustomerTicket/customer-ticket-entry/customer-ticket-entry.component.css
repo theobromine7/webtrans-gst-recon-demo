@@ -1,0 +1,502 @@
+/* =========================================================
+   Customer Ticket Entry - form grid (5 fields per row, same
+   look as the Indent / Order entry screen)
+   ========================================================= */
+
+
+
+
+   
+.ticket-field textarea.form-control,
+.ticket-description-textarea {
+  width: 100%;
+  height: auto;
+  min-height: 180px !important;
+  max-height: 480px !important;
+  resize: vertical;
+  padding: 14px 15px;
+  border-radius: 8px;
+  border: 1px solid #d6e0eb;
+  background: #ffffff;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-y: auto;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.ticket-field textarea.form-control::placeholder,
+.ticket-description-textarea::placeholder {
+  color: #8a97a8;
+}
+
+.ticket-field textarea.form-control:focus,
+.ticket-description-textarea:focus {
+  border-color: #80b4e8;
+  box-shadow: 0 0 0 3px rgba(40, 120, 208, 0.12);
+  outline: 0;
+}
+
+
+/* ---------- Ticket ID + audit info bar (same pattern as the LHS entry header row) ---------- */
+.ticket-info-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 0 12px 12px;
+  padding: 4px 4px 12px;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.ticket-info-title {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.ticket-info-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 30px;
+}
+
+.ticket-info-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.ticket-info-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.ticket-info-icon.icon-ticket {
+  color: #0d6efd;
+}
+
+.ticket-info-icon.icon-user {
+  color: #4a90d9;
+}
+
+.ticket-info-icon.icon-date {
+  color: #c0392b;
+}
+
+.ticket-info-label {
+  font-weight: 700;
+}
+
+.ticket-info-value {
+  font-weight: 400;
+}
+
+/* ---------- Form grid ---------- */
+.ticket-form-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px 22px;
+  align-items: start;
+}
+
+.ticket-field {
+  min-width: 0;
+}
+
+.ticket-field.span-2 {
+  grid-column: span 2;
+}
+
+.ticket-field.span-3 {
+  grid-column: span 3;
+}
+
+.ticket-field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.ticket-field .form-control,
+.ticket-field .form-select {
+  width: 100%;
+  height: 34px;
+  font-size: 13px;
+}
+
+.ticket-field textarea.form-control {
+  height: auto;
+  min-height: 70px;
+  resize: vertical;
+}
+
+.ticket-field input[type="file"].form-control {
+  padding-top: 5px;
+}
+
+.ticket-attachment-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.ticket-attachment-file a {
+  cursor: pointer;
+}
+
+.ticket-form-actions {
+  margin-top: 28px;
+}
+
+.ticket-comments-section {
+  margin-top: 28px;
+  border: 1px solid #dce5f0;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fbfdff 0%, #ffffff 100%);
+  padding: 20px;
+  box-shadow: 0 4px 16px rgba(28, 55, 90, 0.06);
+}
+
+.ticket-comments-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 700;
+  margin-bottom: 18px;
+  color: #20334c;
+}
+
+.ticket-comments-header > .mdi {
+  font-size: 21px;
+  color: #2878d0;
+}
+
+.ticket-comments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.ticket-comment-item {
+  position: relative;
+  border: 1px solid #e3eaf2;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 15px 16px 13px;
+  box-shadow: 0 2px 7px rgba(28, 55, 90, 0.04);
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.ticket-comment-item:hover {
+  border-color: #c7d9ec;
+  box-shadow: 0 5px 14px rgba(28, 55, 90, 0.08);
+  transform: translateY(-1px);
+}
+
+.ticket-comment-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.ticket-comment-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 600;
+  color: #26384e;
+}
+
+.ticket-comment-user .mdi {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #eaf3ff;
+  font-size: 19px;
+  color: #2878d0;
+}
+
+.ticket-comment-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: #6c757d;
+  white-space: nowrap;
+}
+
+.ticket-comment-date .mdi {
+  font-size: 14px;
+}
+
+.ticket-comment-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.65;
+  color: #334155;
+  padding-left: 39px;
+}
+
+.ticket-comment-edit {
+  min-height: 72px;
+  resize: vertical;
+}
+
+.ticket-comment-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.ticket-comment-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid #d7e5f4;
+  border-radius: 7px;
+  background: #f3f8ff;
+  color: #2878d0;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.ticket-comment-icon-button .mdi {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.ticket-comment-icon-button:focus-visible {
+  outline: 2px solid #2878d0;
+  outline-offset: 2px;
+}
+
+.ticket-comment-edit-action:hover {
+  border-color: #cfe0f4;
+  background: #e4f0ff;
+  color: #1769aa;
+}
+
+.ticket-comment-remove {
+  border-color: #f0dddd;
+  background: #fff7f7;
+  color: #c04a4a;
+}
+
+.ticket-comment-remove:hover {
+  border-color: #f2d1d1;
+  background: #ffebeb;
+  color: #a92f2f;
+}
+
+.ticket-comment-item-editing {
+  border-color: #2878d0 !important;
+  background-color: #f7faff !important;
+  box-shadow: 0 0 0 2px rgba(40, 120, 208, 0.2), 0 4px 12px rgba(40, 120, 208, 0.08) !important;
+}
+
+.ticket-comment-icon-button.active,
+.ticket-comment-icon-button.ticket-comment-edit-action.active {
+  background-color: #2878d0;
+  color: #ffffff;
+  border-color: #2878d0;
+}
+
+.ticket-comment-empty {
+  padding: 18px 12px;
+  border: 1px dashed #d5dfeb;
+  border-radius: 9px;
+  background: #f8fbff;
+  color: #6c757d;
+  font-style: italic;
+  text-align: center;
+}
+
+.ticket-comment-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 0;
+  margin-bottom: 20px;
+  padding: 16px;
+  border: 1px solid #e4ebf4;
+  border-radius: 10px;
+  background: #f7faff;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.ticket-comment-entry-editing {
+  border-color: #79aee4;
+  background: #f4f8fe;
+  box-shadow: 0 0 0 2px rgba(40, 120, 208, 0.15);
+}
+
+.ticket-comment-entry-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #26384e;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ticket-comment-entry-heading .mdi {
+  color: #2878d0;
+  font-size: 18px;
+}
+
+.ticket-comment-composer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  align-items: stretch;
+  gap: 14px;
+}
+
+.ticket-comment-entry textarea {
+  width: 100%;
+  min-height: 180px !important;
+  max-height: 480px !important;
+  resize: vertical;
+  padding: 14px 15px;
+  border-radius: 8px;
+  border: 1px solid #d6e0eb;
+  background: #ffffff;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-y: auto;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.ticket-comment-entry textarea::placeholder {
+  color: #8a97a8;
+}
+
+.ticket-comment-entry textarea:focus {
+  border-color: #80b4e8;
+  box-shadow: 0 0 0 3px rgba(40, 120, 208, 0.12);
+  outline: 0;
+}
+
+.ticket-comment-action {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.ticket-comment-action .btn {
+  width: 100%;
+  min-height: 42px;
+  justify-content: center;
+  font-weight: 600;
+}
+
+@media (max-width: 576px) {
+  .ticket-comments-section {
+    padding: 14px;
+  }
+
+  .ticket-comment-item {
+    padding: 12px;
+  }
+
+  .ticket-comment-meta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ticket-comment-text {
+    padding-left: 0;
+  }
+
+  .ticket-comment-entry {
+    padding: 12px;
+    margin-bottom: 16px;
+  }
+
+  .ticket-comment-composer {
+    grid-template-columns: 1fr;
+  }
+
+  .ticket-comment-action {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ticket-comment-action .btn {
+    width: auto;
+    flex: 1 1 120px;
+    min-width: 120px;
+  }
+}
+
+/* ================= LAPTOP ================= */
+@media (max-width: 1400px) {
+  .ticket-form-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .ticket-field.span-3 {
+    grid-column: span 2;
+  }
+
+  .ticket-info-items {
+    gap: 8px 22px;
+  }
+}
+
+/* ================= TABLET ================= */
+@media (max-width: 992px) {
+  .ticket-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ticket-field.span-3 {
+    grid-column: 1 / -1;
+  }
+
+  .ticket-info-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ticket-info-items {
+    justify-content: flex-start;
+  }
+}
+
+/* ================= MOBILE ================= */
+@media (max-width: 576px) {
+  .ticket-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ticket-field.span-2,
+  .ticket-field.span-3 {
+    grid-column: 1 / -1;
+  }
+
+  .ticket-info-item {
+    width: 100%;
+    white-space: normal;
+  }
+}

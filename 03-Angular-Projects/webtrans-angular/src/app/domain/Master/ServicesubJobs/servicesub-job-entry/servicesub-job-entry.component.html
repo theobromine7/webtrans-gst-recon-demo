@@ -1,0 +1,85 @@
+<div class="content-wrapper pb-0">
+
+    <!-- Header -->
+    <div class="modal-header">
+      <div class="modal-title card-header d-flex justify-content-between align-items-center bg-light w-100">
+        <h5 class="mb-0 fw-semibold">
+          <i class="fa fa-wrench me-2 text-primary"></i>
+          Add Service Sub Job
+        </h5>
+        <div class="modal-close-button" style="font-size: 22px; cursor: pointer;" (click)="onCloseClickParty()">
+          &times;
+        </div>
+      </div>
+    </div>
+  
+    <!-- Modal Body -->
+    <div class="modal-body" >
+      <div class="row">
+        <div class="col-xl-12 stretch-card grid-margin">
+          <div class="card border-0 shadow-sm rounded-4">
+  
+            <!-- Message Section -->
+            <div id="dvMessage" class="general-error-message-section mt-1 mb-3">
+              <div class="col-12" style="overflow-x: auto; overflow-y: auto;"
+                [ngClass]="{
+                  'error-message-data': sUxMsgMode_head === 'error',
+                  'warning-message-data': sUxMsgMode_head === 'warning',
+                  'info-message-data': sUxMsgMode_head === 'info'
+                }">
+                <i class="fa"
+                  [ngClass]="{
+                    'fa-times-circle': sUxMsgMode_head === 'error',
+                    'fa-exclamation-circle': sUxMsgMode_head === 'warning',
+                    'fa-info-circle': sUxMsgMode_head === 'info'
+                  }"
+                  aria-hidden="true"></i>
+                {{ sUxMsgHead }}
+              </div>
+            </div>
+  
+            <!-- Form Content -->
+            <div class="card-body pt-3 pb-2">
+  
+              <div class="form-group mb-3">
+                <label for="ServiceJobType" class="form-label fw-medium">
+                  Job Type <span class="text-danger">*</span>
+                </label>
+                <select id="ServiceJobType" name="ServiceJobType" class="form-select rounded-3 shadow-sm"
+                  [(ngModel)]="oServiceSubJobEmptyRecord.JobType.Code"
+                  (ngModelChange)="onApplistDropchange('SERVICEJOB_TYPES')">
+                  <option *ngFor="let oOption of oAppDataLists.JOB_TYPES" [value]="oOption.Code">
+                    {{ oOption.Text }}
+                  </option>
+                </select>
+              </div>
+  
+              <div class="form-group mb-3">
+                <label for="SubJobName" class="form-label fw-medium">
+                  Service Sub Job Name <span class="text-danger">*</span>
+                </label>
+                <input type="text" id="SubJobName" class="form-control rounded-3 shadow-sm"
+                  placeholder="Enter new Service Sub job"
+                  [(ngModel)]="oServiceSubJobEmptyRecord.SubJobName" />
+              </div>
+  
+            </div>
+  
+            <!-- Footer Buttons -->
+            <div class="card-footer bg-light text-end">
+              <button type="button" class="btn btn-outline-secondary btn-sm me-2 rounded-pill"
+                (click)="onCloseClickParty()">
+                Cancel
+              </button>
+              <button type="button" class="btn btn-primary btn-sm rounded-pill" (click)="saveNewServiceSubJob()">
+                <i class="fa fa-save me-1"></i> Save
+              </button>
+            </div>
+  
+          </div>
+        </div>
+      </div>
+    </div>
+  
+  </div>
+  

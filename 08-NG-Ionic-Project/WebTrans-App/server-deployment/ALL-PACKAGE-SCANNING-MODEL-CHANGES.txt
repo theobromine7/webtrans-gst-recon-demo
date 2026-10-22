@@ -1,0 +1,258 @@
+MANUAL SERVER CHANGES — ONE FILE
+Apply ALL-PACKAGE-SCANNING.sql once. Original server models were not edited by this Angular update.
+Paste each property INSIDE its existing class; do not create duplicate classes/properties.
+
+// GdmHead
+[DBColumn("Scanned_Total_QTY")]
+public int ScannedTotalQty { get; set; } = 0;
+
+// DRSHead
+[DBColumn("Scanned_Total_QTY")]
+public int ScannedTotalQty { get; set; } = 0;
+
+// LarHead
+[DBColumn("Scanned_Total_QTY")]
+public int ScannedTotalQty { get; set; } = 0;
+
+// SettlementHead
+[DBColumn("Scanned_Total_QTY")]
+public int ScannedTotalQty { get; set; } = 0;
+
+// PODEntryHead
+[DBColumn("Scanned_Total_QTY")]
+public int ScannedTotalQty { get; set; } = 0;
+
+// GdmDetail
+[DBColumn("Scanned_QTY")]
+public int ScannedQty { get; set; } = 0;
+
+// GdmScreenDetail
+[DBColumn("Scanned_QTY")]
+public int ScannedQty { get; set; } = 0;
+
+// DRSDetail
+[DBColumn("Scanned_QTY")]
+public int ScannedQty { get; set; } = 0;
+
+// LarDetail
+[DBColumn("Scanned_QTY")]
+public int ScannedQty { get; set; } = 0;
+
+// SettlementDetail
+[DBColumn("Scanned_QTY")]
+public int ScannedQty { get; set; } = 0;
+
+// PODEntryDetail
+[DBColumn("Scanned_QTY")]
+public int ScannedQty { get; set; } = 0;
+
+// PODEntryDetail only: read-projected authoritative CN quantity, no DBColumn/new SQL column.
+public double? LrQuantity { get; set; } = 0;
+
+READ/SAVE INTEGRATION (required, SQL columns alone cannot persist API properties):
+1. Include Scanned_Total_QTY AS ScannedTotalQty in each head read and Scanned_QTY AS ScannedQty in each physical detail read. Include GdmScreenDetail.ScannedQty aggregated from active GDM item rows.
+2. POD detail reads and SelectLRNoPodEntry lookup must return LrQuantity from the existing authoritative LR quantity query. The supplied POD model does not identify the LR quantity database column, so no column name is invented here. Do not use sticker totals or posted LrQuantity as server authority.
+3. Revalidate authorization, eligible CNs and authoritative quantities; allow 0 <= ScannedQty <= quantity (partial scans are valid). Preserve existing statuses, receipt/payment fields and dates. Save header+details atomically, mark changed ORM rows for update, preserve Create/Delete states. Return reread saved row IDs, DataState, quantities and scan counts.
+4. GDM's grouped screen rows must map into its physical item rows before persistence. LAR scan counts belong to physical item rows and are summed once per CN in the UI. Other pages save detail counts directly.
+5. Delivery/POD: validate each active row count against authoritative CN quantity; sum active PODEntryDetail.ScannedQty into PodEntryHead.ScannedTotalQty and mark changed head/details before save.
+6. Duplicate package identities are stored in a device-scoped local journal in Angular, not a new server table. A different device with counts but no package identities blocks additional scans rather than guessing.
+
+REFERENCE SERVER MAPPING HELPER (adapt to existing converters and ORM; active rows only):
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.LAR;
+using LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.Settlement;
+using LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.Gdm;
+using LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.DRS;
+
+// Integrate into the existing graph converters AFTER permission/eligibility validation.
+// Pass active, non-deleted records using the backend's existing DataState rules.
+// This helper does not change delivery status or any date fields.
+public static class PackageScanSaveMapping
+{
+    private static int Quantity(double? value)
+    {
+        if (!value.HasValue || double.IsNaN(value.Value) || double.IsInfinity(value.Value)
+            || value.Value < 0 || value.Value > int.MaxValue || value.Value != Math.Truncate(value.Value))
+            throw new InvalidOperationException("Invalid package quantity.");
+        return (int)value.Value;
+    }
+    public static void MapGdm(IReadOnlyList<GdmScreenDetail> activeScreenRows,
+        IReadOnlyList<GdmDetail> activeItemRows, GdmHead head, Action<GdmDetail> markItemUpdated, Action<GdmHead> markHeadUpdated)
+    {
+        if (activeScreenRows.GroupBy(r => r.DispatchedLr.Code).Any(g => g.Count() != 1))
+            throw new InvalidOperationException("Duplicate CN detail.");
+        foreach (var screen in activeScreenRows)
+        {
+            int cnId = int.Parse(screen.DispatchedLr.Code);
+            int quantity = Quantity(screen.LrQuantity);
+            if (screen.ScannedQty < 0 || screen.ScannedQty > quantity)
+                throw new InvalidOperationException("Scanned quantity exceeds CN quantity.");
+            var items = activeItemRows.Where(r => r.LrHeadRowId == cnId)
+                .OrderBy(r => r.LrDetailsRowId).ThenBy(r => r.RowId).ToList();
+            if (items.Sum(r => Quantity(r.LrItemQty)) != quantity)
+                throw new InvalidOperationException("CN item quantities do not match its screen quantity.");
+            int remaining = screen.ScannedQty;
+            foreach (var item in items)
+            {
+                int count = Math.Min(remaining, Quantity(item.LrItemQty));
+                item.ScannedQty = count;
+                // A posted POCO may already contain this count but still be Read.
+                // Every participating existing row must enter the ORM update graph.
+                markItemUpdated(item); // Use existing ORM logic; preserve Create/Delete actions.
+                remaining -= count;
+            }
+        }
+        if (activeItemRows.Any(item => !activeScreenRows.Any(screen =>
+                int.Parse(screen.DispatchedLr.Code) == item.LrHeadRowId)))
+            throw new InvalidOperationException("Unmatched GDM item row.");
+        int total = activeItemRows.Sum(r => r.ScannedQty);
+        if (head.ScannedTotalQty != total) { head.ScannedTotalQty = total; markHeadUpdated(head); }
+    }
+    public static void MapDrs(IReadOnlyList<DRSDetail> activeRows, DRSHead head, Action<DRSHead> markHeadUpdated)
+    {
+        if (activeRows.GroupBy(r => r.DocumentID).Any(g => g.Count() != 1))
+            throw new InvalidOperationException("Duplicate CN detail.");
+        foreach (var row in activeRows)
+            if (row.ScannedQty < 0 || row.ScannedQty > Quantity(row.LrQuantity))
+                throw new InvalidOperationException("Scanned quantity exceeds CN quantity.");
+        int total = activeRows.Sum(r => r.ScannedQty);
+        if (head.ScannedTotalQty != total) { head.ScannedTotalQty = total; markHeadUpdated(head); }
+    }
+
+    public static void MapSettlement(IReadOnlyList<SettlementDetail> rows, SettlementHead head,
+        Action<SettlementHead> markHeadUpdated)
+    {
+        foreach (var row in rows)
+            if (row.ScannedQty < 0 || row.ScannedQty > Quantity(row.LrQuantity))
+                throw new InvalidOperationException("Invalid Settlement scanned quantity.");
+        int total = rows.Sum(r => r.ScannedQty);
+        if (head.ScannedTotalQty != total) { head.ScannedTotalQty = total; markHeadUpdated(head); }
+    }
+    public static void MapLar(IReadOnlyList<LarDetail> rows, LarHead head,
+        Action<LarHead> markHeadUpdated)
+    {
+        foreach (var row in rows)
+            if (row.ScannedQty < 0 || row.ScannedQty > Quantity(row.qty_disp))
+                throw new InvalidOperationException("Invalid LAR item scanned quantity.");
+        int total = rows.Sum(r => r.ScannedQty);
+        if (head.ScannedTotalQty != total) { head.ScannedTotalQty = total; markHeadUpdated(head); }
+    }
+}
+
+
+// Delivery equivalent, inside the helper; import Transactions.PODEntry.
+public static void MapDelivery(IReadOnlyList<PODEntryDetail> rows, PODEntryHead head, Action<PODEntryHead> markHeadUpdated)
+{
+    foreach(var row in rows)
+        if(row.ScannedQty < 0 || row.ScannedQty > Quantity(row.LrQuantity))
+            throw new InvalidOperationException("Invalid Delivery scanned quantity.");
+    int total = rows.Sum(r => r.ScannedQty);
+    if(head.ScannedTotalQty != total) { head.ScannedTotalQty = total; markHeadUpdated(head); }
+}
+
+Partial QTY is computed as max(0, authoritative Total QTY - ScannedQty); it needs no database/model column. Header counts sum only active, non-deleted details. Scanned/partial lists are displayed inside the shared card modal.
+
+
+GDM EDIT-SAVE DIAGNOSIS (header saved 3, grouped detail missing/zero)
+The Angular edit payload includes gdmScreenDetail.ScannedQty and distributes it once across gdmDetail item capacities, marking changed DataState.DBAction from Read(1) to Update(2). Adding model properties/SQL columns alone does not wire the existing server graph converter.
+In LGT_GDM/saveGdmEntityGraph, AFTER converting the screen CN rows into physical GDM rows and BEFORE the ORM transaction saves them, apply MapGdm with authoritative eligible quantities and active rows. Preserve the allocated ScannedQty and ORM Update state; do not overwrite them when reconstructing existing item rows. If the custom converter uses GdmDetail.DbAction rather than DataState.DBAction, map through its existing action convention; its handler source is needed to verify this.
+The grouped CN read query must use SUM(detail.Scanned_QTY) AS ScannedQty with its existing active-row grouping. The physical detail read must return detail.Scanned_QTY AS ScannedQty. Both edit-load and refreshed save-response paths need these projections.
+Diagnostic: inspect actual tbl_gdm_details for the saved GDM head row ID. If SUM(Scanned_QTY)=0 while header=3, detail persistence/conversion is missing. If SUM=3 but API returns CN zero/missing, the read projection is missing. Angular now reconstructs CN counts only when the API physical detail counts are complete, within their capacities and sum exactly to the returned header count. It never infers detail counts from a header alone.
+The deployed URL http://178.63.40.241:8989/NG/ is not editable handler source. No server deployment or database mutation was performed.
+
+DATABASE-VERIFIED DIAGNOSIS — 5 October 2026
+Read-only inspection of WEBTRANS_NG_CTS confirmed:
+- 2600500926 is linked to GDM 2600500243 (head row_id 500017068), with LR status 268435629. The existing lgt_sp_postSaveGdmEntity changes added LRs to LINK_TO_GDM through rwf_fn_getAppListElmRowId('LR_OPS_STATUS','LINK_TO_GDM'). Association is independent of package scan completeness. No status reset is needed.
+- LRs 2600500927/28/29/30 exist at branch 268436349 in Booking status 268435473; creation times are 17:17, 17:20, 17:27 and 17:29. Both Booking and Link to GDM qualify for the browse procedure's Open tab.
+- lgt_sp_lr_getSearchBrowseResult declares dToDate as DATE and compares creation_dt <= dToDate / BETWEEN from/to. This excludes the afternoon of the selected end day. An Angular timestamp alone cannot fix it because the procedure truncates that parameter to DATE. The combined SQL file now contains its complete ALTER PROCEDURE preserving other filters, with creation_dt < DATEADD(day,1,dToDate). Read-only tests excluded all four rows before and included all four after.
+- GDM 2600500243 has Scanned_Total_QTY=3 but its physical detail row 500182339 has Scanned_QTY=0 and lr_itm_qty=3. This is actual missing detail persistence, not just a display issue.
+- The deployed lgt_sp_getGdmEntityGraph omitted both head and grouped scan columns. The combined SQL file now includes its complete read-projection ALTER, returning raw DB column names plus property aliases and summing physical item counts once per CN.
+- lgt_sp_populateGdmDetailPocoList only returns added/deleted CN items, not existing edited items. The C# edit-save converter must additionally map/persist scan changes on existing rows. The legacy SQL save procedure also has no Scanned_QTY mapping. The currently active C# handler is still required to determine which save path executes; SQL read changes alone do not repair the detail write.
+No ALTER PROCEDURE, status change or scan-count update was executed on the database. Apply the prepared single SQL file manually through SSMS/sqlcmd, then integrate/rebuild the server mapping described in the single model-change file. Database credentials were not written into project files.
+
+GDM 500017069 / LR 2600500927 — verified again on 2026-10-05
+Saved GDM ID 2600500244: Scanned_Total_QTY=3; physical detail row_id 500182340: Scanned_QTY=0; lr_itm_qty=3. Deployed getGdmEntityGraph, populateGdmDetailPocoList and saveGdmEntityGraph procedures still contain no Scanned_QTY reference. The local localhost:8100 URL runs Angular; it still calls the remote configured API. Changing the local URL does not deploy API/SQL fixes.
+Required active API/ORM edit fix, in order:
+1. Load existing physical detail rows for the authorized saved head from tbl_gdm_details, preserving row_id, gdm_det2gdm_head, lr_dispatched2lr_head, gdm_ref2lr_details and lr_itm_qty. Do not use populateGdmDetailPocoList alone: it only supplies added/deleted item rows and drops scan-only edits.
+2. Merge existing rows with authorized new/deleted rows using the existing converter's logic. Validate all screen CN codes against that saved head and existing eligibility rules.
+3. Apply MapGdm BEFORE the ORM save of details. The revised helper marks every participating item through markItemUpdated even if its posted ScannedQty already equals the allocation. That callback must preserve Create/Delete and set existing Read rows to Update using the active converter's action mechanism (including DbAction if that converter uses the separate property).
+4. Include the full resulting physical item list in the actual ORM save transaction; saving only the head or the added/deleted list cannot persist this edit. Recompute header from active details in the same transaction.
+5. Apply the getGdmEntityGraph projection in ALL-PACKAGE-SCANNING.sql and deploy/rebuild the changed API models/handler. Return counts reread from SQL; never echo the posted count as proof of persistence.
+Validation target: after saving this LR's retained local count of 3, row 500182340 must read Scanned_QTY=3 and head 500017069 must read Scanned_Total_QTY=3. Then reload the entry and verify grouped CN=3/3. No value or status was manually overwritten during diagnosis.
+The full API handler source is still not present in the local Migration App folders; they contain Angular projects and supplied model copies. This document is the concrete integration patch contract, not evidence of a deployed server fix.
+
+2026-10-06 — pasted GDM model and execSaveSql comma error
+The supplied model contains the expected scan fields already: GdmHead.ScannedTotalQty [Scanned_Total_QTY], GdmScreenDetail.ScannedQty [Scanned_QTY], and GdmDetail.ScannedQty [Scanned_QTY]. Do not add duplicate properties or duplicate mappings.
+GdmScreenDetail has no ObjectInfo/db-object mapping and uses a synthetic grouped row ID. It is a screen projection, not a physical tbl_gdm_details record. Never save that grouped row directly with ORM or use its synthetic RowId to update a physical detail. Apply its CN aggregate to GdmDetail rows using the real physical row IDs and item capacities, then save those rows.
+"Incorrect syntax near ','" identifies malformed generated SQL; the exact cause is not established by this model or exception text. Capture the generated SqlCommand.CommandText immediately before the failing ExecuteNonQuery/execSaveSql, the target object type and its ORM action. If parameterized, capture parameter names/types and null/empty indicators as needed; exclude connection strings and credentials. Inspect empty assignments (=,), repeated separators (,,), a trailing comma before WHERE, and absent table/column names. Optional references must use the ORM's supported NULL representation rather than an empty raw SQL token. Do not change arbitrary model types or statuses to suppress this error.
+The API transaction must include head and physical detail saves atomically. Keep the scan draft after any SQL failure; do not report the scan count as persisted based solely on the submitted graph or a saved head.
+Required source to produce an exact repair: the failing generated SQL plus the active saveGdmEntityGraph handler/converter (or the relevant execSaveSql builder source). These were not included in the pasted data model. No speculative server SQL/data mutation was applied.
+
+2026-10-06: LOCAL API RUN AND GDM PERSISTENCE FIX
+API host project: C:\Users\admin\Desktop\Migration App\04-DevProjects\04-DevProjects\LogisticsUI\LogisticsUI.csproj
+API URL: http://127.0.0.1:5634
+Angular URL: http://localhost:8100
+Angular dispatcher: http://localhost:8100/local-api/api/UiFlowDispatcher/Main
+proxy.conf.json strips /local-api before forwarding to port 5634. /IONIC remains the registration lookup.
+Development localhost browser sessions use the local API after registration. Production builds and native apps continue using their registered service URL. Registration is not overwritten.
+Set localApiBaseUrl to an empty string in src/environments/environment.ts to resume using the registered API. Restart ng serve after proxy changes.
+
+Applied API source files:
+C:\Users\admin\Desktop\Migration App\04-DevProjects\04-DevProjects\LogisticsCoreApi\DataServices\Transactions\Gdm\GdmDataAccess.cs
+C:\Users\admin\Desktop\Migration App\04-DevProjects\04-DevProjects\LogisticsCoreApi\DataServices\Transactions\Gdm\PackageScanSaveMapping.cs
+Original data-access backup: GdmDataAccess.cs.before-package-scan-fix in the same folder.
+Reviewable data-access copy: server-deployment/local-api/GdmDataAccess.cs
+Reviewable mapping copy: server-deployment/PackageScanSaveMapping.cs
+
+Root causes and corrections:
+1. New saves returned getGdmEntityGraph(-1), a blank Create entry. Both save-response branches now return the actual saved entity.
+2. populateGdmDetailPocoList replaced the posted item graph with only added/deleted records. The save now merges retained physical rows from SQL and allocates each CN's ScannedQty across physical item capacities, marking existing items Update and preserving Create/Delete.
+3. Head ScannedTotalQty is calculated from active CN rows before generating head SQL.
+4. Read hydration fetches physical item Scanned_QTY and header Scanned_Total_QTY from SQL and calculates the screen projection from the physical rows. It never infers detail counts from the header.
+5. Empty LhsNoToLink.Code produced @nLhsHeadRowId = , in generated post-save SQL. It now uses a validated positive integer or -1.
+6. Angular Check saved record now uses the saved DocRowId for older drafts whose API response contained a blank entry.
+
+The supplied GDM model already has the correct ScannedQty and ScannedTotalQty column attributes. No extra model properties or SQL schema changes were required for this local fix. The consolidated SQL file remains the manual deployment script for missing columns and earlier stored-procedure changes; it was not deployed by this run.
+The hosted API was not updated. Deploy the rebuilt LogisticsCoreApi assembly and restart the hosted application to apply the server fix there.
+
+Validation:
+- API compiled and is running on port 5634; Angular compiled and is running on port 8100.
+- Proxy root request reached the local ASP.NET host.
+- Dispatcher read of GDM 500017069 through Angular proxy returned real physical row 500182340, header scanned 3 and item/screen scanned 0. Existing historical counts were not guessed or corrected.
+- 30 Angular package-scanning scenarios passed, including blank new-save response recovery without a duplicate insert.
+- 17 backend mapping assertions passed: partial/full counts, Create/Update states, multi-item allocation and invalid quantities.
+- Actual ORM SQL persisted matching header/detail counts for new 1/3, edit 1/3 and edit 3/3 inside transactions that were rolled back. The original GDM remained unchanged. SQL sequence IDs used for test inserts may have been consumed; no test record was retained and no business post-save procedure ran.
+- Angular application TypeScript check passed. Authenticated scanning/save through the browser is pending a signed-in session; the visible browser contains an empty entry and no original draft.
+
+Run commands:
+dotnet run --project "C:\Users\admin\Desktop\Migration App\04-DevProjects\04-DevProjects\LogisticsUI\LogisticsUI.csproj" --no-launch-profile --urls http://127.0.0.1:5634
+npm run start -- --host localhost --port 8100
+Backend checks (optional --database runs rollback-only database checks):
+dotnet run --project server-deployment/local-api/GdmScanChecks/GdmScanChecks.csproj -p:BuildProjectReferences=false -- --database
+Drafts are scoped by API URL, account, branch, user and record. Hosted-API drafts remain stored under their original scope when switching to the local API; do not discard them.
+
+Additional validation limit: tsc --noEmit -p tsconfig.spec.json reports existing CRM/Customercrm references to LocalStorageService.getStorage, which the service does not implement. Those pages were not changed. The Angular dev build/application type check and GDM-specific tests pass; the full spec type check does not pass.
+
+
+2026-10-06: API FIX WITHDRAWN AT USER REQUEST
+The user requires Angular-only work; only data-model changes are allowed on the API side.
+Restored GdmDataAccess.cs from its verified original backup and removed the added PackageScanSaveMapping.cs from the supplied API project. No data-model file was modified. The staged API patch and backend test harness have been removed from the Angular workspace. The preceding local API fix and test results describe a withdrawn implementation; they are not currently deployed.
+Angular proxy configuration and draft-recovery changes remain. The hosted API and SQL procedures were not altered.
+The original API converter replaces gdmDetail using populateGdmDetailPocoList without transferring screen ScannedQty, and returns a blank entity for new-entry saves. The current models already map both scan columns. Angular can submit and preserve counts but cannot ensure detail persistence if the server discards them. Do not suppress the confirmation warning or report local draft quantities as database-saved counts.
+
+2026-10-06: ANGULAR-ONLY GDM SAVE VERIFICATION AND PACKAGE HISTORY RECOVERY
+No API source, data-model or database change was made in this update.
+New GDM: when the API returns a positive DocRowId with a blank entry, Angular retains the scoped draft and automatically reloads that saved ID through the existing read endpoint. It never retries an insert. Matching saved CN identities, capacities, header totals and detail counts clear the warning and retain package history. Missing/different persisted detail counts remain explicitly unverified, with local scans attached to the actual saved record.
+Edit GDM: if saved counts are positive and this device lacks complete package identities, scanning opens a professional Restore package history modal. Enter exactly the number of packages already saved, from stickers or a scan record, such as 2 or 1,3. The modal validates range, sticker total, duplicates and required count and preserves any identities already known on the device. It never assumes that the first N stickers were scanned. Cancelling changes no quantity. Confirming restores only device identities; the pending scan then uses normal duplicate/count rules.
+The reconciliation modal uses the shared operation modal theme, supports dark mode, stays visible over native camera scanning, and pauses new camera frames while open.
+Actual physical item counts, when returned, must agree with the header/projection before a save is labelled confirmed.
+The user's supplied row 500017072 shows Scanned_Total_QTY=1 and Scanned_QTY=0 on physical detail 500182343. Those values are a real persistence mismatch, not a successful detail save. Angular cannot write or claim the missing database count through a model attribute alone; the supplied GDM model already maps ScannedQty to Scanned_QTY.
+Changed Angular files:
+src/framework/scannerServices/package-scan-controller.ts
+src/framework/scannerServices/package-scan.ts
+src/framework/scannerServices/package-history-dialog.component.ts (new)
+src/framework/scannerServices/scanner.service.ts
+src/global.scss
+Tests: scripts/verify-package-scanning.cjs (37 scenarios); scripts/verify-camera-feedback.cjs (history/validation camera pause, resume, feedback and duplicate frames); application TypeScript check. Browser/hardware save was not simulated and database quantities were not changed.

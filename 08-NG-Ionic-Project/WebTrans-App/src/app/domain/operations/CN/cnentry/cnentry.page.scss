@@ -1,0 +1,1311 @@
+.cn-entry-container {
+  display: flex;
+  /* Two stacked cards now (form, then item details), not one, so the
+     container has to run down the page rather than across it. */
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 12px;
+  /* allow form to start from top */
+  overflow-y: auto;
+
+  /* Force the textarea to remain white in dark mode */
+  textarea.custom-remark-area {
+    background-color: var(--app-field-bg) !important;
+    color: var(--ion-text-color) !important;
+    //color: #000 !important;
+    border: 1px solid var(--app-border) !important;
+    border-radius: 4px;
+    padding: 0.5rem;
+    font-size: 1rem;
+    width: 100%;
+    resize: vertical;
+    /* optional: allow vertical resize */
+  }
+
+  .label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    /* pushes icon to right */
+    width: 100%;
+  }
+
+  .add-icon {
+    cursor: pointer;
+    margin-left: 8px;
+    color: #06921b;
+    font-size: 18px;
+  }
+
+  .form-section {
+    width: 100%;
+    max-width: 500px;
+    background-color: var(--app-surface);
+    padding: 14px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+
+    .qty-weight-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .qty-weight-row .form-group {
+      flex: 1;
+      margin-bottom: 0.8rem;
+    }
+
+    .form-title {
+      text-align: center;
+      color: #0d6efd;
+      margin-bottom: 1.5rem;
+      font-size: 1.5rem;
+    }
+
+    .label-value-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      /* spacing between label and value */
+      padding: 6px 0;
+    }
+
+    .calendar-icon {
+      color: blue;
+    }
+
+    .icon {
+      font-size: 22px;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+
+      label {
+        display: block;
+        margin-bottom: 0.3rem;
+        font-weight: 500;
+      }
+
+      input,
+      select {
+        width: 100%;
+        padding: 0.5rem;
+        border: 1px solid var(--app-border);
+        border-radius: 4px;
+        font-size: 1rem;
+      }
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+
+      .btn {
+        flex: 1;
+        padding: 0.5rem;
+        font-size: 1rem;
+        border-radius: 4px;
+      }
+    }
+  }
+}
+
+/* Responsive */
+@media (max-width: 576px) {
+  .cn-entry-container {
+    padding: 8px;
+
+    .form-section {
+      padding: 10px;
+
+      .form-actions {
+        flex-direction: column;
+
+        .btn {
+          width: 100%;
+        }
+      }
+    }
+  }
+}
+
+/* In your component SCSS file */
+.custom-date-item {
+  width: 300px;
+  /* Increase width as needed */
+  --padding-start: 0.5rem;
+  /* Optional: adjust padding */
+  --padding-end: 0.5rem;
+}
+
+ion-datetime-button {
+  width: 100%;
+  /* Make the button fill the ion-item */
+}
+
+.label-flex-section {
+  display: flex;
+  justify-content: space-between;
+  /* pushes label left, checkbox right */
+  align-items: center;
+  /* vertically centers them */
+}
+
+.table-container {
+  border: 1px solid #9582fd;
+  border-radius: 10px;
+  margin-top: 5px;
+}
+
+.fixed-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #8c7edb;
+  border-radius: 10px;
+  color: #fff;
+  padding: 10px;
+  position: sticky;
+  /* Optional: Keeps the header in view even if the page scrolls */
+  top: 0;
+  z-index: 100;
+}
+
+.scrollable-table {
+  max-height: 400px;
+  /* Limit height for scrolling */
+  overflow-y: auto;
+  /* Enable vertical scrolling */
+}
+
+.table {
+  width: 100%;
+  margin-top: 5px;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 12px 15px;
+  /* Add padding for readability */
+  text-align: left;
+  white-space: nowrap;
+  /* Prevent text wrapping */
+}
+
+.table th {
+  background-color: #f4f4f4;
+  /* Header background color */
+  font-weight: bold;
+  position: sticky;
+  /* Make table headers sticky */
+  top: 0;
+  /* Stick headers to the top of the scrollable area */
+  z-index: 10;
+  /* Ensure headers stay above table rows */
+}
+
+.table td {
+  border-bottom: 1px solid var(--app-border);
+}
+
+.table tr:nth-child(even) {
+  background-color: #f9f9f9;
+  /* Alternate row colors */
+}
+
+.modal-popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--app-surface);
+  z-index: 9999;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid var(--ion-color-medium, #ccc) !important;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  max-width: 90%;
+  width: 400px;
+  max-height: 80vh;
+  /* Restrict height */
+  overflow-y: auto;
+  /* Enable vertical scrolling */
+}
+
+/* Slim, tokenised scrollbars. The old 8px #888 bar read as a black slab
+   against the sheet and was the only scrollbar in the app still styled that
+   way; these follow the palette and fade into the surface. */
+.modal-popup,
+.modal-popup .input-container,
+.items-section,
+.sticker-print-modal {
+  scrollbar-width: thin;
+  scrollbar-color: var(--app-border) transparent;
+}
+
+.modal-popup::-webkit-scrollbar,
+.modal-popup .input-container::-webkit-scrollbar,
+.sticker-print-modal::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.modal-popup::-webkit-scrollbar-track,
+.modal-popup .input-container::-webkit-scrollbar-track,
+.sticker-print-modal::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.modal-popup::-webkit-scrollbar-thumb,
+.modal-popup .input-container::-webkit-scrollbar-thumb,
+.sticker-print-modal::-webkit-scrollbar-thumb {
+  background: var(--app-border);
+  border-radius: 999px;
+}
+
+.modal-popup::-webkit-scrollbar-thumb:hover,
+.modal-popup .input-container::-webkit-scrollbar-thumb:hover,
+.sticker-print-modal::-webkit-scrollbar-thumb:hover {
+  background: var(--ion-color-medium);
+}
+
+.active-tab {
+  background-color: #c2b2d2 !important;
+  font-weight: bold;
+}
+
+/* Example: change ion-select border inside modal */
+.modal-popup ion-select {
+  --border-width: 2px !important;
+  --border-color: var(--ion-color-step-300, var(--ion-background-color-step-300, #b3b3b3)) !important;
+  --highlight-height: 2px !important;
+}
+
+ion-select {
+  --border-width: 2px !important;
+  --border-color: var(--ion-color-step-300, var(--ion-background-color-step-300, #b3b3b3)) !important;
+  --highlight-height: 2px !important;
+}
+
+/* wrapper behaves like input */
+.ion-datetime-wrapper {
+  display: block;
+  border: 1px solid var(--app-border);
+  /* same as input */
+  border-radius: 4px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+input.form-control,
+select.form-control,
+.input-wrapper input {
+  background-color: var(--app-field-bg) !important;
+  color: var(--ion-text-color) !important;
+  border: 1px solid var(--app-border);
+  border-radius: 4px;
+}
+
+/* Force normal checkbox look in both light and dark */
+input[type="checkbox"],
+input[type="radio"] {
+  appearance: auto !important;
+  -webkit-appearance: auto !important;
+  background-color: var(--app-field-bg) !important;
+  /* keep white box */
+  background-image: none !important;
+  /* remove Ionic dark SVG */
+  border: 1px solid #666 !important;
+  color: var(--ion-text-color) !important;
+}
+
+.clear-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  color: var(--ion-text-color) !important;
+  transform: translateY(-50%);
+  border: none;
+  background: #f1f1f1;
+  /* light gray box */
+  padding: 4px;
+  border-radius: 50%;
+  /* round button */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.clear-btn:hover {
+  background: var(--app-muted-bg);
+}
+
+.clear-icon {
+  font-size: 26px;
+  color: var(--ion-color-medium);
+}
+
+.charges-table {
+  width: 100%;
+}
+
+.charges-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.charges-row.header {
+  font-weight: 600;
+  border-bottom: 2px solid var(--app-border);
+  padding-bottom: 6px;
+}
+
+.charges-row div {
+  flex: 1;
+}
+
+.charges-row input {
+  width: 100%;
+}
+
+.total-amount-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 2px solid #dcdcdc;
+}
+
+.total-label {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.total-input {
+  width: 120px;
+}
+
+.total-input input {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--app-border);
+  border-radius: 4px;
+  background-color: var(--app-muted-bg);
+  font-weight: 600;
+}
+
+.cn-date-wrapper {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.ion-datetime-wrapper {
+  width: 100%;
+  max-width: 140px;
+  border: 1px solid var(--app-border);
+  border-radius: 4px;
+  background: var(--app-field-bg);
+  overflow: hidden;
+  padding: 0;
+}
+
+ion-datetime-button {
+  width: 100%;
+}
+
+ion-datetime-button::part(native) {
+  width: 100%;
+  min-height: 28px;
+  height: 28px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--app-field-bg);
+  border: none;
+  border-radius: 0;
+
+  font-size: 12px;
+  padding: 0 6px;
+}
+
+.vehicle-label-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+.vehicle-label {
+  margin: 0 !important;
+  width: auto !important;
+  flex: 1;
+}
+
+.plus-icon {
+  cursor: pointer;
+  font-size: 16px;
+  margin-left: 8px;
+  flex-shrink: 0;
+}
+
+.plus-icon:hover {
+  transform: scale(1.1);
+}
+
+.sticker-print-btn {
+  --background: #6f42c1;
+  --background-hover: #5a32a3;
+  --background-activated: #4e2c91;
+  --color: #ffffff;
+  --border-radius: 8px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: none;
+  box-shadow: 0 4px 10px rgba(111, 66, 193, 0.25);
+  transition: all 0.3s ease;
+}
+
+.sticker-print-btn:hover {
+  transform: translateY(-1px);
+}
+
+.sticker-print-btn i {
+  margin-right: 6px;
+  font-size: 16px;
+}
+
+/* Sticker Print Modal */
+/* Backdrop for every sheet on this page.
+   z-index has to clear ion-footer (Ionic gives it 10) and the sticky save bar,
+   otherwise Save stays tappable behind an open sheet - which is how an item
+   sheet could be dismissed accidentally by a stray tap on Save.
+   The blur separates the sheet from the form without hiding context. */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(9, 14, 30, 0.45);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  z-index: 9998;
+}
+
+/* Sheets sit above the backdrop. */
+.modal-popup,
+.sticker-print-modal {
+  z-index: 9999;
+}
+
+.sticker-print-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--app-surface);
+  z-index: 9999;
+  border-radius: 10px;
+  border: 1px solid #9582fd;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+  width: 92%;
+  max-width: 520px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sticker-modal-body {
+  padding: 14px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+/* Printer Panel */
+.printer-panel-cn {
+  background: #f4f0ff;
+  border: 1px solid #c9b8f5;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+
+.printer-status-cn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+
+  .bt-icon {
+    font-size: 26px;
+    color: #6f42c1;
+    flex-shrink: 0;
+  }
+
+  .printer-status-text {
+    display: flex;
+    flex-direction: column;
+
+    strong {
+      font-size: 13px;
+      color: var(--ion-text-color);
+    }
+
+    span {
+      font-size: 11px;
+      color: #666;
+    }
+  }
+}
+
+.printer-actions-cn {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+/* Sticker List */
+.sticker-list-cn {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sticker-item-cn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fafafa;
+  border: 1px solid #e0d8fa;
+  border-radius: 8px;
+  padding: 12px;
+  gap: 14px;
+}
+
+.sticker-card-cn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+
+  qrcode {
+    display: block;
+  }
+}
+
+.sticker-qr-label-cn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--ion-text-color);
+  text-align: center;
+  word-break: break-all;
+}
+
+.box-badge-cn {
+  font-weight: 700;
+  color: #6f42c1;
+  font-size: 12px;
+}
+
+.sticker-action-cn {
+  flex-shrink: 0;
+}
+
+.no-stickers-msg {
+  text-align: center;
+  color: #888;
+  font-size: 13px;
+  padding: 20px 0;
+}
+
+/* Range Print Panel */
+.range-print-panel {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--app-muted-bg);
+  border: 1px solid #ffe082;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+
+.range-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ion-color-medium);
+  white-space: nowrap;
+}
+
+.range-input {
+  width: 70px;
+  padding: 5px 8px;
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  font-size: 13px;
+  text-align: center;
+  background: var(--app-field-bg);
+  color: var(--ion-text-color);
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    opacity: 1;
+  }
+}
+
+.range-sep {
+  font-size: 12px;
+  color: #888;
+}
+
+.button-container,
+.entry-action-buttons {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.button-container::-webkit-scrollbar,
+.entry-action-buttons::-webkit-scrollbar {
+  display: none;
+}
+
+.button-container ion-button,
+.entry-action-buttons ion-button {
+  flex: 0 0 auto;
+  width: auto;
+  height: 36px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 650;
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: nowrap;
+  --padding-start: 12px;
+  --padding-end: 12px;
+  --border-radius: var(--app-radius-sm);
+  --box-shadow: none;
+}
+
+@media (max-width: 380px) {
+}
+
+.cn-entry-container { padding-bottom: 12px; }
+
+.cn-entry-container .form-section.form-section--entry-header {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* ---- item details: cards instead of a 10-column table ---- */
+/* Item details is its own card now, a sibling of the form card rather than
+   the last block inside it, so the two read as separate sections. */
+.items-section {
+  width: 100%;
+  max-width: 500px;
+  margin: 14px auto 0;
+  padding: 14px 16px 16px;
+  background-color: var(--app-surface);
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Empty sections should remain useful without consuming the space reserved
+   for populated cards. Once records exist, the normal section sizing applies. */
+.items-section--empty {
+  padding-bottom: 12px;
+
+  .items-head {
+    margin-bottom: 7px;
+  }
+
+  .app-empty {
+    padding: 2px 0 0;
+
+    h3 {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.25;
+    }
+
+    p {
+      margin: 3px 0 0;
+      font-size: 11.5px;
+      line-height: 1.3;
+    }
+  }
+}
+
+.items-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-bottom: 10px;
+  h2 { margin: 0; font-size: 14.5px; font-weight: 700; }
+  p { margin: 2px 0 0; font-size: 12px; color: var(--ion-color-medium); }
+  ion-button { --border-radius: 12px; text-transform: none; font-weight: 700; margin: 0; }
+}
+
+.item-card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  box-shadow: var(--app-shadow);
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+
+.item-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.item-card__title {
+  min-width: 0;
+  strong { display: block; font-size: 14.5px; font-weight: 700; }
+  small { display: block; margin-top: 2px; font-size: 12px; color: var(--ion-color-medium); }
+}
+.item-card__actions { display: flex; gap: 6px; flex-shrink: 0; }
+.item-card__actions .icon-btn { width: 34px; height: 34px; font-size: 17px; }
+
+.item-card__grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px;
+  margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed var(--app-border);
+  dt { font-size: 11px; color: var(--ion-color-medium); font-weight: 600; }
+  dd { margin: 1px 0 0; font-size: 13.5px; font-weight: 600; word-break: break-word; }
+}
+
+.item-card__editable dd {
+  margin-top: 4px;
+}
+
+.item-card__number-input {
+  display: block;
+  box-sizing: border-box;
+  width: 80%;
+  height: 32px;
+  padding: 0 9px;
+  appearance: none;
+  outline: 0;
+  box-shadow: none;
+  background: var(--app-surface);
+  color: var(--app-text);
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  font: inherit;
+}
+
+.item-card__number-input:focus {
+  border: 2px solid var(--ion-color-primary);
+  padding-inline: 8px;
+}
+
+.item-card__number-input:disabled {
+  opacity: 0.62;
+  background: var(--app-muted-bg);
+}
+
+/* ------------------------------------------------------------------ *
+ * Field with an inline action (eway bill fetch, add vehicle)
+ * The action used to sit on a row of its own above the field.
+ * ------------------------------------------------------------------ */
+.field-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  > ion-input,
+  > app-lookup-field {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  &__action {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--app-border);
+    border-radius: 12px;
+    background: var(--app-muted-bg);
+    color: var(--ion-color-primary);
+    font-size: 20px;
+    cursor: pointer;
+
+    &:active {
+      background: var(--app-field-bg);
+    }
+  }
+}
+
+/* Compact single checkbox row (Is Express) */
+.field-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+
+  label {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ion-text-color);
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Item-detail sheet: title bar + action bar
+ * ------------------------------------------------------------------ */
+.sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin: -6px 0 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--app-border);
+
+  h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ion-text-color);
+  }
+
+  p {
+    margin: 2px 0 0;
+    font-size: 11px;
+    color: var(--ion-color-medium);
+  }
+
+  &__close {
+    flex: 0 0 auto;
+    display: inline-flex;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ion-color-medium);
+    font-size: 24px;
+    cursor: pointer;
+  }
+}
+
+.sheet-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--app-border);
+
+  ion-button {
+    margin: 0;
+    --border-radius: 12px;
+    height: 44px;
+    font-weight: 700;
+    text-transform: none;
+  }
+
+  &__cancel {
+    flex: 0 0 auto;
+    min-width: 96px;
+  }
+
+  &__primary {
+    flex: 1 1 auto;
+  }
+}
+
+/* The item sheet is a plain div, not an ion-modal, so give it the sheet
+   padding and let the body scroll while head and actions stay put. */
+#Ativitycontainer.modal-popup {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 14px;
+  width: min(440px, 94vw);
+  overflow: hidden; /* the body scrolls, the title bar stays put */
+
+  > .input-container {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * E-Way Bill character counter
+ * The fetch fires by itself on the 12th character, so the count makes
+ * that threshold visible instead of leaving the operator guessing why
+ * nothing has happened yet.
+ * ------------------------------------------------------------------ */
+.eway-counter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 2px 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ion-color-medium);
+
+  &__count {
+    font-variant-numeric: tabular-nums;   /* stops the row jittering as digits change */
+    letter-spacing: .02em;
+  }
+
+  &__hint {
+    opacity: .85;
+  }
+
+  &.complete {
+    color: var(--ion-color-success, #16a34a);
+  }
+
+  &.busy {
+    color: var(--ion-color-primary);
+  }
+}
+
+/* Keep the count beside the value it describes. The extra input padding stops
+   a 12-digit bill number from running underneath the counter. */
+.eway-input-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+
+  > ion-input {
+    width: 100%;
+    --padding-end: 52px;
+  }
+
+  &__count {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    z-index: 1;
+    transform: translateY(-50%);
+    color: var(--ion-color-medium);
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+
+    &.complete {
+      color: var(--ion-color-success, #16a34a);
+    }
+  }
+}
+
+.transport-panel {
+  margin: 4px 0 12px;
+  padding: 8px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm, 14px);
+  background: var(--app-muted-bg);
+
+  &__button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 52px;
+    padding: 8px 10px;
+    border: 0;
+    background: transparent;
+    color: var(--ion-text-color);
+    text-align: left;
+    cursor: pointer;
+
+    span {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    strong {
+      font-size: 14px;
+    }
+
+    small {
+      color: var(--ion-color-medium);
+      font-size: 11px;
+    }
+
+    .transport-panel__summary {
+      display: flex;
+      flex-flow: row wrap;
+      gap: 2px 10px;
+      line-height: 1.3;
+
+      span {
+        white-space: nowrap;
+      }
+    }
+
+    ion-icon {
+      flex: 0 0 auto;
+      color: var(--ion-color-primary);
+      font-size: 22px;
+    }
+  }
+}
+
+#TransportDetailsContainer.transport-details-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(440px, 94vw);
+  overflow: hidden;
+
+  > .input-container {
+    overflow-y: auto;
+    padding-top: 6px;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * LR charges
+ * The sheet now borrows the Item details shell (.sheet-head /
+ * .sheet-actions); only the list and the total are specific to it.
+ * ------------------------------------------------------------------ */
+#Chargescontainer.modal-popup {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  width: min(420px, 92vw);
+  max-height: min(72vh, 620px);
+  overflow: hidden;
+
+  > .input-container {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-top: 1px solid var(--app-border);
+    border-bottom: 1px solid var(--app-border);
+  }
+
+  > .sheet-head {
+    margin: 0 0 6px;
+    padding-bottom: 0;
+    border-bottom: 0;
+    flex: 0 0 auto;
+  }
+
+  > .sheet-actions {
+    margin-top: 7px;
+    padding-top: 7px;
+    flex: 0 0 auto;
+
+    ion-button {
+      height: 38px;
+    }
+  }
+}
+
+.charge-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.charge-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 108px;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 3px 2px;
+  border-bottom: 1px solid var(--app-border);
+
+  &:last-child { border-bottom: 0; }
+
+  &__name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ion-color-medium);
+    overflow-wrap: anywhere;
+  }
+
+  /* A charge with a value should read as filled in at a glance when the list
+     runs to a dozen-plus rows. */
+  &.has-amount &__name {
+    color: var(--ion-text-color);
+  }
+
+  &__amount.app-input {
+    height: 34px;
+    min-height: 34px;
+    --padding-start: 9px;
+    --padding-end: 9px;
+    --padding-top: 7px;
+    --padding-bottom: 7px;
+    font-size: 13px;
+
+    &::part(native) {
+      box-sizing: border-box;
+      height: 34px;
+      min-height: 34px;
+      padding-top: 7px !important;
+      padding-bottom: 7px !important;
+      line-height: 20px !important;
+    }
+  }
+}
+
+.charge-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--app-radius-sm, 14px);
+  background: var(--app-muted-bg);
+
+  span {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ion-color-medium);
+  }
+
+  strong {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--ion-color-primary);
+  }
+
+  &--sheet {
+    margin-top: 7px;
+    margin-bottom: 0;
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 390px) {
+  .charge-row {
+    grid-template-columns: minmax(0, 1fr) 100px;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * E-Way Bill panel
+ * Set apart from the plain form groups because it drives the rest of
+ * the form rather than being one more field on it.
+ * ------------------------------------------------------------------ */
+.eway-panel {
+  margin: 0 0 12px;
+  padding: 10px 12px 8px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm, 14px);
+  background: var(--app-muted-bg);
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+
+    ion-icon {
+      font-size: 15px;
+      color: var(--ion-color-primary);
+    }
+
+    span {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--ion-color-medium);
+    }
+
+    /* Says which bill fixed the parties, so a rejected second bill makes sense. */
+    small {
+      margin-left: auto;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ion-color-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 55%;
+    }
+  }
+
+  .field-row__action {
+    background: var(--app-surface);
+  }
+
+  .eway-counter {
+    margin-bottom: 2px;
+  }
+}
+
+/* E-way entry is a peer card, like Item details, instead of consuming space
+   inside the main form card. */
+.eway-section {
+  width: 100%;
+  max-width: 500px;
+  margin: 10px auto 0;
+  padding: 12px 14px 10px;
+  background: var(--app-surface);
+  border: 1px solid rgba(var(--ion-text-color-rgb), .04);
+  border-radius: 8px;
+  box-shadow: var(--app-shadow);
+}
+
+.form-section--details {
+  margin-top: 10px;
+}
+
+@media (max-width: 430px) {
+  .eway-section {
+    margin-top: 8px;
+    padding: 10px;
+  }
+
+  .form-section--details {
+    margin-top: 8px;
+  }
+}
+ion-toolbar.app-toolbar ion-title {
+  position: static;
+  width: auto;
+  max-width: none;
+  transform: none;
+  text-align: left;
+  pointer-events: auto;
+}

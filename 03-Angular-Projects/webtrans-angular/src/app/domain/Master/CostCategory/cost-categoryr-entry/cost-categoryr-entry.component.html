@@ -1,0 +1,96 @@
+<div *ngIf="lPageDataLoaded | async">
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">Add New Category</div>
+
+					<!-- <nav aria-label="breadcrumb">
+								<ol class="breadcrumb">
+									<li class="breadcrumb-item active">Dashboard</li>
+									<li class="breadcrumb-item active" aria-current="page">Add New Category</li>
+								</ol>
+							</nav> -->
+				</div>
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+				</div>
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+					<!-- <button type="button" class="btn btn-outline-secondary btn-fw"
+								(click)="onClickGoToRouteList($event, '-1')">
+								<i class="mdi mdi-plus action-btn-icon-prepend"></i>BACK TO ROUTELIST
+							</button> -->
+					<button id="btnviewlist" type="button" class="btn  btn-outline-primary btn-icon-text"
+						(click)="onClickGoToCategoryList($event)">View List</button>
+
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="onClickGoToNewEntry($event,'-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i>
+
+						Add New</button>
+
+
+					<!-- (click)="onClickGoToRouteList($event)" -->
+
+					<!-- <button type="button" class="btn btn-outline-secondary btn-fw">CANCEL PART</button> -->
+					<!-- <button type="button" class="btn btn-outline-secondary btn-fw">PRINT</button> -->
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="onSubmitCategoryForm($event)">
+
+						<i class="mdi mdi-content-save action-btn-icon-prepend"></i> SAVE
+					</button>
+				</div>
+
+			</div>
+		</div><!-- Form for adding a new route -->
+		<!-- Form for adding a new route -->
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<p class="msg-panel">
+						<i class="fa fa-times-circle" aria-hidden="true"></i> {{sUxMsg}}
+						<!-- <i aria-hidden="true"></i>	{{sUxMsg}}  -->
+					</p>
+					<div class="card-body">
+						<!-- Route Header Info -->
+						<form #routeForm="ngForm" (ngSubmit)="onSubmitCategoryForm($event)" novalidate>
+
+							<div class="row">
+
+
+								<div class="form-group col-md-3">
+									<label for="routeName">Category name
+										<span class="star">*</span>
+									</label>
+									<input [(ngModel)]="oDataEntity.CostCategorymodel.Category" id="Category" name="Category"
+										class="form-control" placeholder="Enter Category name">
+								</div>
+
+							</div>
+
+
+
+						</form>
+
+						<!-- Route Details Table -->
+
+
+					</div> <!-- card-body -->
+				</div> <!-- card -->
+			</div> <!-- col -->
+		</div> <!-- row -->
+	</div>
+
+	<!-- Fixed Footer Outside of Main Content -->
+	<footer class="footer mt-auto py-3 bg-light">
+		<div class="container-fluid d-sm-flex justify-content-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">
+				© 2023 <a href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.
+			</span>
+			<!-- <span class="d-block mt-1 mt-sm-0">
+		 <a href="#" class="text-muted ps-4">About</a>
+		 <a href="#" class="text-muted ps-4">Help</a>
+		 <a href="#" class="text-muted ps-4">Support</a>
+	  </span> -->
+		</div>
+	</footer>
+</div>

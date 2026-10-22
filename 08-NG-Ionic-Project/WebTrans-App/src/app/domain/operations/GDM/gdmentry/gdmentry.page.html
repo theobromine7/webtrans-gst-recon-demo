@@ -1,0 +1,236 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/domain/GDMList"></ion-back-button>
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>GDM Entry</ion-title>
+    <ion-buttons slot="end">
+      <app-print-menu-button [options]="printOptions" [disabled]="!oGdmDataEntity?.gdmHead?.GdmId"></app-print-menu-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="refreshData($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+<div [class.scan-saving]="scan.saving" class="cn-entry-container" *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+
+  <div class="form-section form-section--entry-header">
+    <app-entry-header-card
+      [statusLabel]="oGdmDataEntity.gdmHead?.GdmStatus?.Text || 'New'" [statusColorKey]="statusColor(oGdmDataEntity.gdmHead?.GdmStatus?.Text || 'New')"
+      dateLabel="GDM Date" [dateValue]="oGdmDataEntity.gdmHead?.CreatedDate"
+      [dateEditable]="true" (dateChange)="oGdmDataEntity.gdmHead.CreatedDate = $event"
+      numberLabel="GDM No" [numberValue]="oGdmDataEntity.gdmHead?.GdmId">
+    </app-entry-header-card>
+  </div>
+  <div class="form-section">
+
+
+    <div class="form-group">
+<app-lookup-field label="To Branch" [value]="oGdmDataEntity.gdmHead.ToBranch.Text" [currentCode]="oGdmDataEntity.gdmHead.ToBranch.Code" [search]="lookupSearch('ToBranch')" [required]="true" [disabled]="scan.saving || scan.unconfirmed" [clearable]="true" (selected)="pickLookup($event, 'ToBranch')" (cleared)="clearField('ToBranch'); scan.persist()"></app-lookup-field>
+
+</div>
+
+    <div class="form-group field-with-add"><button type="button" class="field-add-icon" (click)="openVehicleDialog()" aria-label="Add vehicle"><ion-icon name="add-outline"></ion-icon></button>
+<app-lookup-field label="Vehicle No" [value]="oGdmDataEntity.gdmHead.VehicleRtoNo.Text" [currentCode]="oGdmDataEntity.gdmHead.VehicleRtoNo.Code" [search]="lookupSearch('VehicleRtoNo')" [required]="true" [disabled]="scan.saving || scan.unconfirmed" [clearable]="true" (selected)="pickLookup($event, 'VehicleRtoNo')" (cleared)="clearField('VehicleRtoNo'); scan.persist()"></app-lookup-field>
+
+</div>
+
+    <div class="form-group">
+<app-lookup-field label="Vehicle Vendor" [value]="oGdmDataEntity.gdmHead.VehicleVendor.Text" [currentCode]="oGdmDataEntity.gdmHead.VehicleVendor.Code" [search]="lookupSearch('VehicleVendor')" [required]="true" [disabled]="scan.saving || scan.unconfirmed" [clearable]="true" (selected)="pickLookup($event, 'VehicleVendor')" (cleared)="clearField('VehicleVendor'); scan.persist()"></app-lookup-field>
+
+</div>
+
+    <div class="form-group">
+<app-lookup-field label="Vehicle Type" [value]="oGdmDataEntity.gdmHead.VehicleType.Text" [currentCode]="oGdmDataEntity.gdmHead.VehicleType.Code" [search]="lookupSearch('VehicleType')" [required]="true" [disabled]="true" [clearable]="true" (selected)="pickLookup($event, 'VehicleType')" (cleared)="clearField('VehicleType'); scan.persist()"></app-lookup-field>
+
+</div>
+    <div class="form-group">
+      <app-lookup-field label="Vehicle Nature" [value]="oGdmDataEntity.gdmHead.VehicleNature.Text" [currentCode]="oGdmDataEntity.gdmHead.VehicleNature.Code" [options]="oAppDataLists.VEHICLE_OWNER_TYPE" [disabled]="true" (selected)="oGdmDataEntity.gdmHead.VehicleNature.Code = $event.Code; oGdmDataEntity.gdmHead.VehicleNature.Text = $event.Text; scan.persist()"></app-lookup-field>
+    </div>
+
+    <div class="form-group">
+<app-lookup-field label="Loader" [value]="oGdmDataEntity.gdmHead.Loader.Text" [currentCode]="oGdmDataEntity.gdmHead.Loader.Code" [search]="lookupSearch('Loader')" [required]="false" [disabled]="scan.saving || scan.unconfirmed" [clearable]="true" (selected)="pickLookup($event, 'Loader')" (cleared)="clearField('Loader'); scan.persist()"></app-lookup-field>
+
+</div>
+
+    <div class="form-group">
+<app-lookup-field label="Supervisor" [value]="oGdmDataEntity.gdmHead.Supervisor.Text" [currentCode]="oGdmDataEntity.gdmHead.Supervisor.Code" [search]="lookupSearch('Supervisor')" [required]="false" [disabled]="scan.saving || scan.unconfirmed" [clearable]="true" (selected)="pickLookup($event, 'Supervisor')" (cleared)="clearField('Supervisor'); scan.persist()"></app-lookup-field>
+
+</div>
+
+    <div class="form-group input-with-clear">
+      <label id="remarks" #Remarks for='Remarks' class="combo-dialog-label form-label">Remark</label>
+      <div class="input-wrapper">
+        <input class="form-control inputs" id='Remarks' name='Remarks' type='text'
+          [(ngModel)]="oGdmDataEntity.gdmHead.Remarks">
+      </div>
+    </div>
+
+    <div class="form-group input-with-clear">
+      <label id="consolidatedEwayBillNo" #ConsolidatedEwayBillNo for='ConsolidatedEwayBillNo'
+        class="combo-dialog-label form-label">Cons E-Way Bill No<span class="star">*</span></label>
+      <div class="input-wrapper">
+        <input class="form-control inputs" id='ConsolidatedEwayBillNo' name='ConsolidatedEwayBillNo' type='text'
+          [(ngModel)]="oGdmDataEntity.gdmHead.ConsolidatedEwayBillNo" [disabled]="true">
+      </div>
+    </div>
+    <div class="form-group">
+      <app-lookup-field label="LHS No to Link" [value]="oGdmDataEntity.gdmHead.LhsNoToLink.Text" [currentCode]="oGdmDataEntity.gdmHead.LhsNoToLink.Code" [options]="aLhsNoToLink" [disabled]="scan.saving || scan.unconfirmed" (selected)="oGdmDataEntity.gdmHead.LhsNoToLink.Code = $event.Code; oGdmDataEntity.gdmHead.LhsNoToLink.Text = $event.Text; scan.persist()"></app-lookup-field>
+    </div>
+
+  </div>
+  <section class="operation-details" aria-label="GDM docket details">
+
+    <div class="form-group">
+<app-lookup-field label="Add Docket" [value]="gdmSearchModel.Text" [currentCode]="gdmSearchModel.Code" [search]="lookupSearch('LrForGdm')" [required]="true" [disabled]="scan.saving || scan.unconfirmed" [clearable]="true" (selected)="pickLookup($event, 'LrForGdm')" (cleared)="clearField('LrForGdm'); scan.persist()"></app-lookup-field>
+
+</div>
+
+
+
+    <app-package-scan-panel [scan]="scan" [(cardView)]="isCardView"></app-package-scan-panel>
+
+    <div class="table-container" *ngIf="!isCardView">
+      <div class="fixed-header">
+        <span>Docket Details</span>
+      </div>
+      <div class="scrollable-table">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Action</th>
+              <th>Dkt No</th>
+              <th>LR Date</th>
+              <th>Consignor</th>
+              <th>Consignee</th>
+              <th>Delivery At</th>
+              <th>To Branch</th>
+              <th>Quantity</th>
+              <th>Scanned QTY</th>
+              <th>Partial QTY</th>
+              <th>Actual Weight</th>
+              <th>Delivery Type</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let oGdmDetail of scanRows; let i = index">
+              <ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oGdmDetail)">
+                <td>
+                  <a (click)="deletedetailrecord(oGdmDataEntity.gdmScreenDetail.indexOf(oGdmDetail))">
+                    <i class="mdi mdi-delete"></i>
+                  </a>
+                </td>
+                <td><strong>{{oGdmDetail.DispatchedLr.Text}}</strong></td>
+                <td>{{ oGdmDetail.LrDate | appDateTime }}</td>
+                <td>{{oGdmDetail.LrConsignor}}</td>
+                <td>{{oGdmDetail.LrConsignee}}</td>
+                <td>{{oGdmDetail.LrDeliveryArea}}</td>
+                <td>{{oGdmDetail.LrToBranch}}</td>
+                <td>{{oGdmDetail.LrQuantity}}</td>
+                <td colspan="2"><app-package-quantity [scan]="scan" [row]="oGdmDetail" [compact]="true"></app-package-quantity></td>
+                <td>{{oGdmDetail.LrActualWeight}}</td>
+                <td>{{oGdmDetail.LrDeliveryType}}</td>
+              </ng-container>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-view-container" *ngIf="isCardView">
+      <ion-card class="docket-card" *ngFor="let oGdmDetail of scanRows; let i=index">
+        <ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oGdmDetail)">
+          <ion-card-content>
+
+            <div class="card-header">
+              <div class="docket-title">
+                <ion-icon name="document-text-outline"></ion-icon>
+                <strong>{{oGdmDetail.DispatchedLr.Text}}</strong>
+              </div>
+              <ion-button fill="clear" color="danger" (click)="deletedetailrecord(oGdmDataEntity.gdmScreenDetail.indexOf(oGdmDetail))">
+                <ion-icon name="trash-outline"></ion-icon>
+              </ion-button>
+            </div>
+
+            <div class="detail-grid">
+              <div class="detail-item">
+                <ion-icon name="person-outline"></ion-icon>
+                <div>
+                  <label>Consignor</label>
+                  <span>{{oGdmDetail.LrConsignor}}</span>
+                </div>
+              </div>
+              <div class="detail-item">
+                <ion-icon name="person-outline"></ion-icon>
+                <div>
+                  <label>Consignee</label>
+                  <span>{{oGdmDetail.LrConsignee}}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="detail-grid">
+              <div class="detail-item">
+                <ion-icon name="calendar-outline"></ion-icon>
+                <div>
+                  <label>LR Date</label>
+                  <span>{{ oGdmDetail.LrDate | appDateTime }}</span>
+                </div>
+              </div>
+              <div class="detail-item">
+                <ion-icon name="location-outline"></ion-icon>
+                <div>
+                  <label>Delivery Type</label>
+                  <span>{{oGdmDetail.LrDeliveryType}}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="detail-grid">
+              <div class="detail-item">
+                <ion-icon name="location-outline"></ion-icon>
+                <div>
+                  <label>Delivery At</label>
+                  <span>{{oGdmDetail.LrDeliveryArea}}</span>
+                </div>
+              </div>
+              <div class="detail-item">
+                <ion-icon name="business-outline"></ion-icon>
+                <div>
+                  <label>To Branch</label>
+                  <span>{{oGdmDetail.LrToBranch}}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="detail-grid">
+              <div class="detail-item">
+                <ion-icon name="cube-outline"></ion-icon>
+                <div>
+                  <label>Actual Weight</label>
+                  <span>{{oGdmDetail.LrActualWeight}}</span>
+                </div>
+              </div>
+              <div class="detail-item">
+                <ion-icon name="cube-outline"></ion-icon>
+                <div>
+                  <label>Quantity</label>
+                  <span>{{oGdmDetail.LrQuantity}}</span>
+                </div>
+              </div>
+            </div>
+            <app-package-quantity [scan]="scan" [row]="oGdmDetail"></app-package-quantity>
+          </ion-card-content>
+        </ng-container>
+      </ion-card>
+    </div>
+  </section>
+</div>
+</ion-content>
+
+<app-entry-action-bar [showCancel]="false" cancelRoute="/domain/GDMList" [cancelDisabled]="scan.saving"
+  [saveDisabled]="scan.saving || scan.unconfirmed || scan.busy" (save)="gdmEntrySave1(null)"></app-entry-action-bar>

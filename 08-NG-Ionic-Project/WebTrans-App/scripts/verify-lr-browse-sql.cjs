@@ -1,0 +1,16 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');const sql=fs.readFileSync('server-deployment/ALL-PACKAGE-SCANNING.sql','utf8');
+const browse=sql.split('ALTER PROCEDURE [dbo].[lgt_sp_lr_getSearchBrowseResult]')[1].split('\nGO')[0];
+assert.ok(browse.includes('a.creation_dt < DATEADD(DAY, 1, @dToDate)'));
+assert.ok(!/creation_dt between @dFromDate And @dToDate/i.test(browse));
+assert.ok(browse.includes('a.lr_created_at2branch = @nUserLoginBranch'));
+assert.ok(browse.includes('a.lr_ops_status2app_elm  NOT IN ( 268435478,268435477 )'));
+assert.ok(browse.includes('@sConsignor = -1 or cor.row_id = @sConsignor'));
+assert.ok(browse.includes('@sLrOpsStatus = -1 or a.lr_ops_status2app_elm = @sLrOpsStatus'));
+assert.ok(sql.includes('b.Scanned_QTY AS ScannedQty'));
+assert.ok(sql.includes('SUM(ISNULL(Scanned_QTY, 0)) AS Scanned_QTY'));
+assert.ok(sql.includes('a.Scanned_Total_QTY AS ScannedTotalQty'));
+assert.ok(!/ALTER PROCEDURE[^]*update tbl_lr_head/i.test(sql));
+const from='2026-09-28T00:00:00',toExclusive='2026-10-06T00:00:00';
+for(const t of ['2026-10-05T00:00:00','2026-10-05T17:17:00','2026-10-05T17:20:00','2026-10-05T17:27:00','2026-10-05T17:29:00','2026-10-05T23:59:59'])assert.ok(t>=from&&t<toExclusive);
+assert.equal('2026-10-06T00:00:00'<toExclusive,false);
+console.log('PASS: LR full-day boundary, preserved branch/party/status filters, GDM physical-count read projection and no LR status mutation');

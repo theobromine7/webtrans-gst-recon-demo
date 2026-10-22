@@ -1,0 +1,218 @@
+<div *ngIf="lPageDataLoaded | async">
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">{{oReportConfigMetaData.Title}}</div>
+				</div>
+
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body">
+						<div class="d-flex flex-wrap align-items-end justify-content-start gap-2 main-btn-wrapper"
+							style="border: 1px solid lightgrey; margin: auto; padding: 3px; margin-bottom: 0px;">
+							<div class="form-group mb-0 parm-form-flex-extn" style="width: 14%;">
+								<label for="FromDate" class="form-label">From Date *</label><br style="clear: both;">
+								<input type="date" name="FromDate" placeholder="From Date" class="form-control form-control-sm"
+									id="FromDate" [(ngModel)]="sFromDate">
+								<label for="sToDate" class="form-label" style="margin-top: 5px;">To Date *</label><br>
+								<input #ToDate type="date" name="ToDate" placeholder="To Date"
+									class="form-control form-control-sm" id="ToDate" [(ngModel)]="sToDate">
+
+								<!--	vendor selection -->
+								<label for="iconVendors" class="form-label label-branches" style="margin-top: 5px;">
+									<i #iconVendors id="iconVendors" data-xcombo='SelectVehicleVendors'
+										class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+									Vendors
+								</label>
+								<div class="div-vendor-list !important;">
+									<ng-container *ngFor="let oVendorData of aSelectedVehicleVendors">
+										<label class="label-as-vendor-item !important;">
+											<i class="fa-solid fa-circle-xmark rwf-delete-icon" id="{{oVendorData.Code}}"
+												title="Delete" (click)="removeClickedVendor(oVendorData.Code)"></i>
+											{{oVendorData.Text}}
+										</label>
+									</ng-container>
+								</div>
+								<!--	vendor selection -->
+
+							</div>
+							<div class="form-group mb-0  parm-form-flex-extn" style="width: 22%;">
+
+								<label for="iconFromCntrBranches" class="form-label label-branches">
+									<i #iconFromCntrBranches id="iconFromCntrBranches" data-xcombo='SelectControllingBranches'
+										class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+									Select from controlling branches
+									<!-- <span class="span-select-all">
+										<input type="checkbox" id="SelectAllFromCntrBranches"
+											[(ngModel)]="lIsSelectAllFromCntrBranches"
+											(change)="onChangeSelectAllCheckBox($event)">
+										Select all
+									</span> -->
+								</label>
+								<div class="div-branch-list !important;">
+									<ng-container *ngFor="let oBranchData of aSelectedFromControllingBranches">
+										<label class="label-as-branch-item !important;">
+											<i class="fa-solid fa-circle-xmark rwf-delete-icon" id="{{oBranchData.Code}}"
+												title="Delete" (click)="removeClickedBranch(oBranchData.Code,'FromCntr')"></i>
+											{{oBranchData.Text}}
+										</label>
+									</ng-container>
+								</div>
+								<label for="iconFromSiteBranches" class="form-label label-branches" style="margin-top: 8px;">
+									<i #iconFromSiteBranches id="iconFromSiteBranches"
+										data-xcombo='SelectSiteBranchesForControllingBranches'
+										class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+									Select from site branches
+									<!-- <span class="span-select-all">
+										<input type="checkbox" id="SelectAllFromSiteBranches"
+											[(ngModel)]="lIsSelectAllFromSiteBranches"
+											(change)="onChangeSelectAllCheckBox($event)">
+										Select all
+									</span> -->
+								</label>
+								<div class="div-branch-list !important;">
+									<ng-container *ngFor="let oBranchData of aSelectedFromSiteBranches">
+										<label class="label-as-branch-item !important;">
+											<i class="fa-solid fa-circle-xmark rwf-delete-icon" id="{{oBranchData.Code}}"
+												title="Delete" (click)="removeClickedBranch(oBranchData.Code,'FromSite')"></i>
+											{{oBranchData.Text}}
+										</label>
+									</ng-container>
+								</div>
+
+							</div>
+							<div class="form-group mb-0 parm-form-flex-extn" style="width: 22%;">
+
+								<label for="iconToCntrBranches" class="form-label label-branches">
+									<i #iconToCntrBranches id="iconToCntrBranches" data-xcombo='SelectControllingBranches1'
+										class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+									Select to controlling branches
+									<!-- <span class="span-select-all">
+										<input type="checkbox" id="SelectAllToCntrBranches"
+											[(ngModel)]="lIsSelectAllToCntrBranches" (change)="onChangeSelectAllCheckBox($event)">
+										Select all
+									</span> -->
+								</label>
+								<div class="div-branch-list !important;">
+									<ng-container *ngFor="let oBranchData of aSelectedToControllingBranches">
+										<label class="label-as-branch-item !important;">
+											<i class="fa-solid fa-circle-xmark rwf-delete-icon" id="{{oBranchData.Code}}"
+												title="Delete" (click)="removeClickedBranch(oBranchData.Code,'ToCntr')"></i>
+											{{oBranchData.Text}}
+										</label>
+									</ng-container>
+								</div>
+								<label for="iconToSiteBranches" class="form-label label-branches" style="margin-top: 8px;">
+									<i #iconToSiteBranches id="iconToSiteBranches"
+										data-xcombo='SelectSiteBranchesForControllingBranches1'
+										class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+									Select to site branches
+									<!-- <span class="span-select-all">
+										<input type="checkbox" id="SelectAllToSiteBranches"
+											[(ngModel)]="lIsSelectAllToSiteBranches" (change)="onChangeSelectAllCheckBox($event)">
+										Select all
+									</span> -->
+								</label>
+								<div class="div-branch-list !important;">
+									<ng-container *ngFor="let oBranchData of aSelectedToSiteBranches">
+										<label class="label-as-branch-item !important;">
+											<i class="fa-solid fa-circle-xmark rwf-delete-icon" id="{{oBranchData.Code}}"
+												title="Delete" (click)="removeClickedBranch(oBranchData.Code,'ToSite')"></i>
+											{{oBranchData.Text}}
+										</label>
+									</ng-container>
+									
+								</div>
+								
+							</div>
+							<div class="form-group mb-0 parm-form-flex-extn" style="width: 22%;">
+									<label for="iconVehicles" class="form-label label-branches" style="margin-top: 5px;">
+										<i #iconVehicles id="iconVehicles" data-xcombo='SelectVehicleNos'
+											class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+										Vehicles
+									</label>
+									<div class="div-vendor-list !important;">
+										<ng-container *ngFor="let oVehicleData of aSelectedVehicles">
+											<label class="label-as-branch-item !important;">
+											<i class="fa-solid fa-circle-xmark rwf-delete-icon" id="{{oVehicleData.Code}}"
+												title="Delete" (click)="removeClickedBranch(oVehicleData.Code,'Vehicles')"></i>
+											{{oVehicleData.Text}}
+										</label>
+										</ng-container>
+									</div>
+									<label for="iconVehiclesTypes" class="form-label label-branches" style="margin-top: 5px;">
+										<i #iconVehicles id="iconVehiclesTypes" data-xcombo='SelectVehicleTypesForReports'
+											class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+										Vehicle Types
+									</label>
+									<div class="div-vendor-list !important;">
+										<ng-container *ngFor="let oVehicleTypeData of aSelectedVehiclesTypes">
+											<label class="label-as-vendor-item !important;">
+												<i class="fa-solid fa-circle-xmark rwf-delete-icon" id="{{oVehicleTypeData.Code}}"
+													title="Delete" (click)="removeClickedBranch(oVehicleTypeData.Code,'VehiclesTypes')"></i>
+												{{oVehicleTypeData.Text}}
+											</label>
+										</ng-container>
+									</div>
+								</div>
+							<div class="form-group mb-0 parm-form-flex-extn" style="width: 10%;">
+								<!-- <label for="UseAllData" class="form-label" style="display: inline-block; width: 100%;">
+									<!-- <span style="float: left !important;  margin-left: 7px;">
+										<input type="checkbox" id="UseAllData" [(ngModel)]="lUseAllData"
+											[disabled]="lUseAllDataDisabled">
+										Use all data
+									</span> 
+								</label>
+								<br><br> -->
+								<button type="button" class="btn btn-outline-secondary btn-only-icon filter-btn active mx-2"
+									(click)="onClickRunReport(1)">
+									<i class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+								</button>
+								<button type="button" class="btn btn-outline-secondary btn-only-icon" title="Export"
+									(click)="onClickRunReport(2)">
+									<i
+										class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i>
+								</button>
+								<!--	vehicle selection -->
+
+
+								<!--	vendor selection -->
+
+							</div>
+						</div>
+						<br>
+						<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom" style="width: 100%; height: 380px;"
+							[rowData]="aReportDataResult" [columnDefs]="aColumnDefs" [pagination]="true"
+							[paginationPageSize]="200" [enableRangeSelection]="true" [enableCellTextSelection]="true"
+							[clipboard]="true" [suppressClipboardPaste]="true" [suppressCopyRowsToClipboard]="false"
+							[animateRows]="true" [defaultColDef]="oDefaultColDef">
+						</ag-grid-angular>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+			<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+						<div class="d-flex text-muted">
+							<a href="#" class="ps-4">About</a>
+							<a href="#" class="ps-4">Help</a>
+							<a href="#" class="ps-4">Support</a>
+						</div>
+					</span> -->
+		</div>
+	</footer>
+</div>
+
+
+<p style='font-size: 11px; padding: 5px; white-space: pre-line; max-height: 100px; overflow-x: hidden; overflow-y: auto; display: none; border: 2px solid grey;'
+	class="output">{{sDebugInfo}}</p>

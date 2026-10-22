@@ -1,0 +1,22 @@
+.filter-container {
+    width: 80%;
+    max-width: 100%;
+    overflow-x: auto;
+    display: flex;
+    flex-wrap: wrap; /* Allow wrapping if needed */
+    
+}
+.form-group {
+    min-width: 90px; /* Prevents inputs from shrinking too much */
+    flex: 1; /* Ensures responsiveness */
+}
+.ag-clickable-link {
+    color: #007bff;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  
+  .ag-clickable-link:hover {
+    color: #0056b3;
+  }
+  

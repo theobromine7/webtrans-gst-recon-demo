@@ -1,0 +1,147 @@
+1) Take svn updates for all but specifically for SQL scripts folders
+	E:\Adeeb\SvnRoot\WebtransMigration\05-SqlScripts
+
+2) Go to "E:\Adeeb\SvnRoot\WebtransMigration\SQL DEPLOYEMENT" 
+	where our SQL tool is setup
+ 
+	// new
+	------ Create Ongooing file -------
+	powershell -ExecutionPolicy Bypass -File get-insert-files.ps1 "E:\Adeeb\SvnRoot\WebtransMigration\05-SqlScripts\03-Migration" "output.lst"
+    
+	--------deploye --------
+	powershell -ExecutionPolicy Bypass -File Deploy.ps1 "E:\Adeeb\SvnRoot\WebtransMigration\05-SqlScripts\07-Table Scripts" TABLE
+	powershell -ExecutionPolicy Bypass -File Deploy.ps1 "E:\Adeeb\SvnRoot\WebtransMigration\05-SqlScripts\02-Common" COMMON
+        powershell -ExecutionPolicy Bypass -File Deploy.ps1 "E:\Adeeb\SvnRoot\WebtransMigration\05-SqlScripts\07-Table Scripts\Final TBL COMMIT" COMMON
+	powershell -ExecutionPolicy Bypass -File Deploy.ps1 "E:\Adeeb\SvnRoot\WebtransMigration\05-SqlScripts" PROC
+	powershell -ExecutionPolicy Bypass -File Deploy.ps1 "E:\Adeeb\SvnRoot\WebtransMigration\05-SqlScripts\03-Migration" INSERT
+	
+	// old
+	run E:\Adeeb\SvnRoot\WebtransMigration\SQL DEPLOYEMENT>CopyAllSvnSqlScripts.bat baseline_migration_01
+	run E:\Adeeb\SvnRoot\WebtransMigration\SQL DEPLOYEMENT>CopyAllSvnSqlScripts.bat OngoingMigration 
+	run E:\Adeeb\SvnRoot\WebtransMigration\SQL DEPLOYEMENT>CopyAllSvnSqlScripts.bat MinAngularReports 
+
+3) Deploy  to sql 
+
+	// old 
+	SqlChanges.bat OngoingMigration baseline_migration_01.lst
+	SqlChanges.bat OngoingMigration ongoing_migration.lst
+	SqlChanges.bat MinAngularReports MinAngularReports.lst
+
+
+writeongoing.bat "E:\Adeeb\SvnRoot\WebtransMigration\05-SqlScripts" "OngoingMigration.txt"
+angular build path  E:\AngularBuild\WebtransMigration\03-Angular-Projects\webtrans-angular
+
+
+angular build  cmd   ng build --base-href="/migratedapp/angular/
+
+after build go to dist folder  open index file chnage content to Migratedapp 
+after build go to dist folder open index file chnage content to Migratedapp ---   WWWroot
+
+
+for deploy angular  it at Migratedapp  ---   WWWroot
+for deploy API  it at Migratedapp  
+
+
+
+
+API      Apsessting, WWWroot exclude for updation 
+===========================================================
+
+@Alim / All,
+
+Agenda for session and also discuss few suggestions (Attn Alim, Akash, Tejus, Adeeb):
+
+1) On UAT testing goes/invovle 3 types of testing
+   - "Smoke testing", happy path testing, detailed functional testing 
+   - "Smoke testing" means "deployement is verfication" should be developers responsibility, I 
+     noted gaps in knowledge to do smoke testing properly, so let us close
+   - Further suggest let us make 3 leads /POCs work smoothly with each other closely, we can 
+     suggest each month we have one person as POC for building / checking UAT deployements
+
+2) Sql deployement to UAT - demo session to Akash and as needed other leads see it
+   - suggest let them setup same way as given Pramod to do SQL deployement 
+   - so if they practice for their latest SQL changed to be checked in SVN it will 
+     make them far more expert (how SVN check in affects SQL deployement)
+     
+3) Overview Angular deployements/build modes as now variations across customers 
+	- BATCO as three sites (a) ASPX (b) Angular transactions (c) Angular report (as of now Pradeep 
+	  owns live report deployement i.e. (c) deployements)
+	- Base angular build vs (ngapp / migratedapp) just give context to Akash and developers (few 
+	  know Akash knows? Let us just sync up)
+4) Smoke testing quick end to end know how
+
+5) Tidy up all discussions and agree on actions / arrangements  
+
+6) Combo end to end - if Akash not attended last session then Pradeep and he can continue at end
+
+
+@Akash and others can attend tomorrow (13th Jan) as needed:
+1) Sql deployement to UAT (@Akash - can do SQL deployement to UAT it for 2 or 3 of 
+	reports same way as Pramod does as learning, so he knows how to update ongoing/min 
+	lst deployement files in SVN) 
+2) Smoke testing quick end to end know how
+3) Overview Angular deployements/build modes as now variations across customers
+4) Combo end to end - if not attended last session we can cover 
+
+===========================================================
+
+Refined process - to be standardized
+
+	1) Setup your svn working folder and take SVN updates so below folders get latest SQL scripts
+		E:\Pramod\WebtransMigration
+			- 05-SqlScripts
+			- 05-SqlScripts-Other
+			
+	2) We will actual steps and refined suggestions
+		Copy sql scripts to current active sub folder 
+			- which you can manage in as per your choice cycles 
+			- but I will suggest it as make it as "monthly"
+			- sqlfiles
+
+		CopyAllSvnSqlScripts.bat MinAngularReports
+
+	3) In oging manner I will suggest organize folders as below:
+		 angular-migration-deploy
+			june-2025
+				sqlfiles
+				z01SqlFiles
+				z02SqlFiles
+				..
+				..
+				z99SqlFiles
+			july-2025
+				SqlFiles
+			august-2025
+				SqlFiles
+
+	5) From svn "E:\Pramod\WebtransMigration\05-SqlScripts-Other\05-DeployementList"
+		Copy baseline_migration_01.lst and ongoin4.lst to "active sqlfiles folder"
+		create or copy dbking.cfg to "active sqlfiles folder"
+
+	6) Go back to root folder and run
+		SqlChanges.bat 2025-06-june baseline_migration_01.lst		(only once for fresh DB not migrated until now)
+		SqlChanges.bat 2025-06-june ongoing_migration.lst			(again and again as developers update scripts)
+
+	7) Check sqlchanges.log for errors 
+		- if errors escalate to Lead SQL Developer/Alim/Pradeep
+		- if no errors declare deployement done
+
+	8) Repeat all steps if log has errors until no errors
+
+===========================================================================
+-C is same as trust certificate on SQL window connection dialog.
+
+Sqlcmd -S 37.27.143.246 -U webtranstesting -P WebTrans@%^4Test -d WEBTRANS_CTSANGULAR
+
+Sqlcmd -C -S 43.240.66.78 -U batcowebtrans -P "Ber*^1tCorsdnf5434*Bac" -d WEBTRANS_BATCO
+Sqlcmd -S 43.240.66.78 -U batcowebtrans -P "Ber*^1tCorsdnf5434*Bac" -d WEBTRANS_BATCO
+Sqlcmd -S 178.63.40.241 -U webtranstesting -P WebTrans@%^4Test -d WEBTRANS_CTSANGULAR
+
+
+Sqlcmd -C -S 43.240.66.78 -U batcowebtrans -P "Ber*^1tCorsdnf5434*Bac" -d WEBTRANS_BATCO
+
+Sorry not 33 only 22 scripts manually as it was live DB upgraded taken too cautions
+care to change DB further as "minimum as possible" so hope nothing will break from 
+ASPX or Angular Data Entry BATCO live site.
+
+- Thanks

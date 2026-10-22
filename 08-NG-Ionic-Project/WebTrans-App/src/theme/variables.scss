@@ -1,0 +1,138 @@
+// =============================================================================
+//  WebTrans design tokens — deep "logistics" blue with a freight-orange accent.
+//  Mirrors the MRC mobile app token set so both apps read as one product family.
+//  Light values on :root, dark overrides on :root.ion-palette-dark (the class
+//  the sidebar's Dark mode toggle sets on <html>).
+// =============================================================================
+
+:root {
+  color-scheme: light;
+  --ion-font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  --ion-color-primary: #1f4fd8;
+  --ion-color-primary-rgb: 31, 79, 216;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #1b45be;
+  --ion-color-primary-tint: #3561dc;
+
+  --ion-color-secondary: #ff7a1a;
+  --ion-color-secondary-rgb: 255, 122, 26;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #e06b17;
+  --ion-color-secondary-tint: #ff8731;
+
+  --ion-color-tertiary: #0ea5a4;
+  --ion-color-tertiary-rgb: 14, 165, 164;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #0c9190;
+  --ion-color-tertiary-tint: #26aead;
+
+  --ion-color-success: #16a34a;
+  --ion-color-success-rgb: 22, 163, 74;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #138f41;
+  --ion-color-success-tint: #2cac5c;
+
+  --ion-color-danger: #e5484d;
+  --ion-color-danger-rgb: 229, 72, 77;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #ca3f44;
+  --ion-color-danger-tint: #e85a5f;
+
+  --ion-color-warning: #f5a524;
+  --ion-color-warning-rgb: 245, 165, 36;
+  --ion-color-warning-contrast: #1f1300;
+  --ion-color-warning-contrast-rgb: 31, 19, 0;
+  --ion-color-warning-shade: #d89120;
+  --ion-color-warning-tint: #f6ae3a;
+
+  --ion-color-medium: #6b7794;
+  --ion-color-medium-rgb: 107, 119, 148;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #5e6982;
+  --ion-color-medium-tint: #7a859f;
+
+  --ion-color-light: #eef1f8;
+  --ion-color-light-rgb: 238, 241, 248;
+  --ion-color-light-contrast: #121a2f;
+  --ion-color-light-contrast-rgb: 18, 26, 47;
+  --ion-color-light-shade: #d1d4da;
+  --ion-color-light-tint: #f0f3f9;
+
+  --ion-color-dark: #121a2f;
+  --ion-color-dark-rgb: 18, 26, 47;
+  --ion-color-dark-contrast: #ffffff;
+  --ion-color-dark-contrast-rgb: 255, 255, 255;
+  --ion-color-dark-shade: #101729;
+  --ion-color-dark-tint: #2a3144;
+
+  --ion-background-color: #f2f5fb;
+  --ion-background-color-rgb: 242, 245, 251;
+  --ion-text-color: #121a2f;
+  --ion-text-color-rgb: 18, 26, 47;
+  --ion-toolbar-background: #f2f5fb;
+  --ion-item-background: transparent;
+  --ion-item-border-color: #dfe4ef;
+  --ion-card-background: #ffffff;
+
+  --app-surface: #ffffff;
+  --app-field-bg: #ffffff;
+  --app-muted-bg: #eef1f8;
+  /* Placeholder text. --ion-color-medium is 4.48:1 on white and 3.96:1 on the
+     muted fill, just under WCAG AA; this clears AA on both surfaces. */
+  --app-placeholder: var(--ion-color-medium-shade);
+  --app-border: #dfe4ef;
+  --app-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 6px 18px rgba(16, 24, 40, .06);
+  --app-shadow-lg: 0 18px 40px rgba(20, 40, 110, .18);
+  --app-radius: 20px;
+  --app-radius-sm: 14px;
+  --app-hero: linear-gradient(140deg, #0f2a8a 0%, #1f4fd8 52%, #3f7bff 100%);
+  --app-accent-gradient: linear-gradient(135deg, #ff9a3d 0%, #ff6a1a 100%);
+}
+
+/* The starter shipped md/ios specific surface overrides that fought the tokens
+   above; surfaces are now platform-neutral and driven purely by --app-*. */
+:root.ios,
+:root.md {
+  --ion-background-color: #f2f5fb;
+  --ion-toolbar-background: #f2f5fb;
+  --ion-item-background: transparent;
+}
+
+:root.ion-palette-dark {
+  color-scheme: dark;
+  --ion-color-primary: #5b86ff;
+  --ion-color-primary-rgb: 91, 134, 255;
+  --ion-color-primary-shade: #5076e0;
+  --ion-color-primary-tint: #6b92ff;
+
+  --ion-color-light: #1b2339;
+  --ion-color-light-rgb: 27, 35, 57;
+  --ion-color-light-contrast: #e8ecf7;
+  --ion-color-light-shade: #171e32;
+  --ion-color-light-tint: #32394d;
+
+  --ion-background-color: #0b1020;
+  --ion-background-color-rgb: 11, 16, 32;
+  --ion-text-color: #e8ecf7;
+  --ion-text-color-rgb: 232, 236, 247;
+  --ion-toolbar-background: #0b1020;
+  --ion-item-background: transparent;
+  --ion-item-border-color: #27314b;
+  --ion-card-background: #141b2e;
+
+  --app-surface: #141b2e;
+  --app-field-bg: #10172a;
+  --app-muted-bg: #1b2339;
+  --app-placeholder: #8f99b3;
+  --app-border: #27314b;
+  --app-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+  --app-shadow-lg: 0 18px 40px rgba(0, 0, 0, .45);
+  --app-hero: linear-gradient(140deg, #0a1850 0%, #163aa6 55%, #2a5ee0 100%);
+}

@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net7.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="DataModel\RafaiWFOrm\Transactions\Lr\**" />
+    <Compile Remove="DataServices\Transactions\Lr\**" />
+    <Compile Remove="DataServices\Transactions\TempSheet\**" />
+    <Content Remove="DataModel\RafaiWFOrm\Transactions\Lr\**" />
+    <Content Remove="DataServices\Transactions\Lr\**" />
+    <Content Remove="DataServices\Transactions\TempSheet\**" />
+    <EmbeddedResource Remove="DataModel\RafaiWFOrm\Transactions\Lr\**" />
+    <EmbeddedResource Remove="DataServices\Transactions\Lr\**" />
+    <EmbeddedResource Remove="DataServices\Transactions\TempSheet\**" />
+    <None Remove="DataModel\RafaiWFOrm\Transactions\Lr\**" />
+    <None Remove="DataServices\Transactions\Lr\**" />
+    <None Remove="DataServices\Transactions\TempSheet\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="7.0.14" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.1" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
+    <PackageReference Include="System.IO.FileSystem" Version="4.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="DataModel\DotNetCoreOrm\Masters\" />
+    <Folder Include="DataModel\DotNetCoreOrm\Transactions\" />
+    <Folder Include="DataModel\RafaiWFOrm\Masters\" />
+    <Folder Include="DataServices\Masters\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="wwwroot\ABC.jpeg" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="RafaiWFCore">
+      <HintPath>bin\Release\net7.0\RafaiWFCore.dll</HintPath>
+    </Reference>
+    <Reference Include="RafaiWFOrm">
+      <HintPath>bin\Release\net7.0\RafaiWFOrm.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>

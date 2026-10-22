@@ -1,0 +1,73 @@
+<div class="row">
+	<div class="col-xl-12 stretch-card grid-margin">
+		<div class="card" [ngClass]="{'fullscreen-card': fullscreenTable}">
+			<div class="card-body" [ngClass]="{'fullscreen-card-body': fullscreenTable}">
+
+				<div class=" right-data mb-3 mt-0 d-flex justify-content-between align-items-center">
+					<h5 class="card-title mb-0">Pending For Manifest</h5>
+
+					<div class="d-flex align-items-center gap-1">
+						<!-- <div class="form-group mb-0 custom-search-input popup d-flex align-items-center position-relative">
+							<span class="fa fa-search search-icon position-absolute"
+								style="left: 10px; top: 50%; transform: translateY(-50%); color: #888;"></span>
+							<input id="larsearch" type="text" [(ngModel)]="searchTerm" (input)="onSearchInputChange()"
+								class="form-control  ps-4" placeholder="Search Lr, Billing Party" style="width: 210px;" />
+						</div> -->
+						<button type="button" (click)="handleExportTable()" class="btn btn-outline-secondary btn-only-icon"
+							title="Export">
+							<i class="mdi mdi-download"></i>
+						</button>
+
+						<button type="button" (click)="handleEmailTable()" style="display: none;"
+							class="btn btn-outline-secondary btn-only-icon" title="Email">
+							<i class="mdi mdi-email"></i>
+						</button>
+
+						<button type="button" (click)="handleWhatsAppTable()" style="display: none;"
+							class="btn btn-outline-secondary btn-only-icon" title="WhatsApp">
+							<i class="mdi mdi-whatsapp"></i>
+						</button>
+
+						<button type="button" class="btn btn-outline-secondary btn-only-icon" style="display: none;"
+							title="Print">
+							<i class="mdi mdi-printer"></i>
+						</button>
+
+						<button type="button" *ngIf="!fullscreenTable" (click)="showFullscreenTable()"
+							class="btn btn-outline-secondary btn-only-icon" title="Expand View">
+							<i class="mdi mdi-arrow-expand-all"></i>
+						</button>
+
+						<button type="button" *ngIf="fullscreenTable" (click)="toggleFullscreenTable()"
+							class="btn btn-outline-secondary btn-only-icon" title="Close View">
+							<i class="mdi mdi-arrow-collapse-all"></i>
+						</button>
+					</div>
+				</div>
+				<!-- Tab Navigation -->
+				<!-- <ul class="nav nav-tabs" id="myTab" role="tablist">
+						 <li class="nav-item" role="presentation">
+							  <a href="#MainEntry" class="nav-link active" data-bs-toggle="tab">Party</a>
+						 </li>
+						 <li class="nav-item" role="presentation">
+							  <a href="#Optional" class="nav-link" data-bs-toggle="tab">Aging</a>
+						 </li>
+					</ul> -->
+
+				<div class="tab-content">
+					<!-- Party Tab -->
+					<div class="tab-pane fade show active" id="MainEntry" role="tabpanel" aria-labelledby="party-tab">
+						<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom" style="width: 100%; height: 380px;"
+							[rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef" [pagination]="true"
+							[paginationPageSize]="35" [enableRangeSelection]="true" [enableCellTextSelection]="true"
+							[clipboard]="true" [suppressClipboardPaste]="true" [suppressCopyRowsToClipboard]="false"
+							[animateRows]="true">
+						</ag-grid-angular>
+					</div>
+
+
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

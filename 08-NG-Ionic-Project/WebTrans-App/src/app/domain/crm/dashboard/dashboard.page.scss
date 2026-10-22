@@ -1,0 +1,147 @@
+.search-bar {
+  display: flex;
+  align-items: center;
+  margin: 5px 0px 5px 0px; /* Top, right, bottom, left */
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  padding: 5px 10px;
+}
+ 
+.search-input {
+  flex: 1;
+  border: none;
+  outline: none;
+}
+/* Increase the size and color for the search icon */
+.search-icon {
+  font-size: 24px; /* Adjust size */
+  color: #4caf50; /* Green color */
+  padding: 5px;
+}
+
+/* Increase the size and color for the add icon */
+.add-icon {
+  font-size: 24px; /* Adjust size */
+  color: #ff5722; /* Orange color */
+  padding: 5px;
+}
+/* Styling for the box containers and individual boxes */
+.boxes-container {
+display: flex;
+justify-content: space-between;
+padding: 0px;
+margin-bottom: 5px;
+}
+
+.box {
+width: 32%;
+height: 60px;
+display: flex;
+justify-content: center;
+align-items: center;
+border-radius: 8px;
+color: white;
+text-align: center;
+padding: 5px;
+}
+
+.box-content {
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+}
+
+.label {
+font-size: 15px;
+margin-bottom: 5px;
+font-weight: bold;
+}
+
+.count {
+font-size: 20px;
+//font-weight: bold;
+}
+.full-width-card {
+  width: 100%; /* Ensures full width */
+  margin: 0; /* Removes default margin */
+  padding: 0; /* Adjusts padding if needed */
+  box-shadow: none; /* Optional: Removes shadow for a flat design */
+}
+
+.full-width-card ion-card-content {
+  padding: 16px; /* Optional: Add padding for content */
+}
+
+/* Table Styling */
+.table-container {
+  width: 100%;
+  overflow-x: auto; /* Enable horizontal scrolling if needed */
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto; /* Let columns adjust based on content */
+}
+
+.table th,
+.table td {
+  padding: 12px 15px; /* Add padding for better readability */
+  white-space: nowrap; /* Prevent wrapping */
+  text-align: left;
+}
+
+.table th {
+  background-color: #f4f4f4;
+  font-weight: bold;
+  position: sticky; /* Make the header sticky for scrollable tables */
+  top: 0;
+  z-index: 1; /* Ensure the header stays above the rows */
+}
+
+.table td {
+  border-bottom: 1px solid #ddd;
+}
+
+.table tr:nth-child(even) {
+  background-color: #f3f3f3a1; /* Optional: Alternate row colors */
+}
+
+
+ion-segment {
+background-color: #f4f4f4c0; 
+border-radius: 10px;
+margin-bottom: 5px;
+}
+
+
+ion-segment-button::part(indicator-background) {
+background: #08a391; /* Active tab indicator color */
+}
+
+/* Material Design styles */
+ion-segment-button.md::part(native) {
+color: #000; /* Text color for Material Design */
+}
+
+.segment-button-checked.md::part(native) {
+color: #08a391; /* Text color for active Material tab */
+}
+
+ion-segment-button.md::part(indicator-background) {
+height: 2px; /* Active tab indicator height */
+}
+
+/* iOS styles */
+ion-segment-button.ios::part(native) {
+color: #08a391; /* Text color for iOS */
+}
+
+.segment-button-checked.ios::part(native) {
+color: #fff; /* Text color for active iOS tab */
+}
+
+ion-segment-button.ios::part(indicator-background) {
+border-radius: 10px; /* iOS indicator style */
+}

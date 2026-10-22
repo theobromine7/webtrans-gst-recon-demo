@@ -1,0 +1,348 @@
+<div *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+  <div class="content-wrapper pb-0">
+
+    <div class="page-header flex-wrap mb-3">
+      <div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+        <div>
+          <div class="page-title white mb-2">Report Manager Entry</div>
+        </div>
+        <div class="d-flex flex-wrap justify-content-between btn-wrapper">
+          <button type="button" class="btn btn-outline-primary btn-icon-text" (click)="onClickBackToViewList($event)">
+            View List
+          </button>
+
+          <button type="button" class="btn btn-primary btn-icon-text btn-fw"
+            (click)="onClickGoToNewEntry($event, '-1')">
+            <i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New
+          </button>
+
+          <button id="btnsave" type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="SaveEntity($event)">
+            <i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN MESSAGE -->
+    <div id="dvMessage" class="general-error-message-section mt-1 mb-3" *ngIf="sUxMsg">
+      <div class="col-12" [ngClass]="{
+             'error-message-data': sUxMsgMode === 'error',
+             'warning-message-data': sUxMsgMode === 'warning',
+             'info-message-data': sUxMsgMode === 'info'
+           }">
+        <i class="fa" [ngClass]="{
+               'fa-times-circle': sUxMsgMode === 'error',
+               'fa-exclamation-circle': sUxMsgMode === 'warning',
+               'fa-info-circle': sUxMsgMode === 'info'
+             }"></i>
+        {{ sUxMsg }}
+      </div>
+    </div>
+
+    <!-- REPORT CONFIG -->
+    <div class="page-title mb-3 mt-3" style="font-size: 14px; font-weight: bold;">Report Config :</div>
+
+    <div class="form-wrapper mb-4 mt-3">
+      <div class="row gx-4 gy-3">
+
+        <div class="col-xl-3 col-md-6">
+          <div class="d-flex justify-content-between align-items-center">
+            <label class="mb-1">Report ID <span class="star">*</span></label>
+
+            <div class="flex-btn-setion form-check form-check-inline m-0 mb-1 gap-1">
+              <input class="form-check-input" type="checkbox" id="IsActive0"
+                [(ngModel)]="oDataEntity.reportConfig.IsActive" />
+              <label class="form-check-label m-0" for="IsActive0">Is Active</label>
+            </div>
+          </div>
+
+          <input class="form-control form-control-sm" [(ngModel)]="oDataEntity.reportConfig.ReportId">
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+          <label>Title <span class="star">*</span></label>
+          <input class="form-control form-control-sm" [(ngModel)]="oDataEntity.reportConfig.Title">
+        </div>
+
+
+        <div class="col-xl-3 col-lg-6 col-md-6">
+          <div class="form-group">
+            <div class="label-flex-section">
+              <div>
+                <label id="type" for="ReportType" #ReportType>Report Type<span class="star">*</span></label>
+              </div>
+            </div>
+            <select class="form-select form-control-sm inputs" id="ReportType" name="ReportType"
+              [(ngModel)]="oDataEntity.reportConfig.Type.Code" (ngModelChange)="onApplistDropchange('Type')">
+
+              <option *ngFor="let oOption of oAppDataLists.ReportDashboardList" [ngValue]="oOption.Code">
+                {{oOption.Text}}
+              </option>
+
+            </select>
+          </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+          <label>Logical SQL ID</label>
+          <input name="LogicalSqlId" class="form-control form-control-sm"
+            [(ngModel)]="oDataEntity.reportConfig.LogicalSqlId" (ngModelChange)="updateLogicalSqlIds()">
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+          <label>Page Load Method Name</label>
+          <input class="form-control form-control-sm" [(ngModel)]="oDataEntity.reportConfig.PageloadMethodName">
+        </div>
+
+        <div class="col-xl-6 col-md-12">
+          <label>Comments</label>
+          <textarea class="form-control form-control-sm" rows="2" [(ngModel)]="oDataEntity.reportConfig.Comments">
+          </textarea>
+        </div>
+      </div>
+    </div>
+
+    <div style="border-bottom:2px solid #ebedf2;margin-bottom:25px;"></div>
+
+    <!-- LOGICAL SQL CONFIG -->
+    <div class="page-title mb-3 mt-4" style="font-size:14px;font-weight:bold;">
+      Logical Sql Config :
+    </div>
+
+    <!-- DETAIL VALIDATION MESSAGE -->
+    <div *ngIf="sUxMsgDetail" class="general-error-message-section mb-2">
+      <div class="col-12 error-message-data">
+        <i class="fa fa-times-circle"></i>
+        {{ sUxMsgDetail }}
+      </div>
+    </div>
+
+    <div class="form-wrapper mb-4 mt-3">
+      <div class="row gx-4 gy-3">
+
+        <div class="col-xl-3 col-md-6">
+          <div class="d-flex justify-content-between align-items-center">
+
+            <label>Sql Actual Name <span class="star">*</span></label>
+
+            <div class="flex-btn-setion form-check form-check-inline m-0 mb-1 gap-1">
+              <input class="form-check-input" type="checkbox" id="IsActive1"
+                [(ngModel)]="oLogicalSqlConfigDetailRecord.IsActive" />
+              <label class="form-check-label m-0" for="IsActive1">Is Active</label>
+            </div>
+
+          </div>
+
+          <input class="form-control form-control-sm" [(ngModel)]="oLogicalSqlConfigDetailRecord.SqlActualName">
+        </div>
+
+        <div class="col-xl-2 col-md-3">
+          <label>Version</label>
+          <input type="number" class="form-control form-control-sm" [(ngModel)]="oLogicalSqlConfigDetailRecord.Version">
+        </div>
+
+        <div class="col-xl-2 col-md-3">
+          <label>Sql Type</label>
+          <input type="number" class="form-control form-control-sm" [(ngModel)]="oLogicalSqlConfigDetailRecord.SqlType">
+        </div>
+
+        <div class="col-xl-5 col-md-12">
+          <label>Version Comments</label>
+          <input class="form-control form-control-sm" [(ngModel)]="oLogicalSqlConfigDetailRecord.VersionComments">
+        </div>
+
+        <div class="col-xl-10 col-md-9">
+          <label>Sql Query <span class="star">*</span></label>
+
+          <textarea class="form-control form-control-sm column-definition-box" rows="3" style="min-height:80px"
+            [(ngModel)]="oLogicalSqlConfigDetailRecord.SqlQuery" placeholder="Enter SQL Query here...">
+          </textarea>
+        </div>
+
+        <!-- ADD BUTTON WITH VALIDATION -->
+        <div class="col-xl-2 col-md-3 d-flex align-items-end pb-1">
+          <button type="button" class="btn btn-info btn-lg px-4"
+            (click)="isEditModeDetails ? onUpdateDetails() : onAddDetails()">
+
+            {{ isEditModeDetails ? 'Update' : 'Add' }}
+
+          </button>
+          <button type="button" class="btn btn-secondary btn-lg ms-2 px-3" *ngIf="isEditModeDetails"
+            (click)="resetEntryForm()">
+
+            Cancel
+
+          </button>
+
+        </div>
+
+      </div>
+    </div>
+
+    <div style="border-bottom:2px solid #ebedf2;margin-bottom:25px;"></div>
+
+    <!-- TABLE -->
+    <div class="table-responsive mt-4">
+
+      <table class="table">
+
+        <thead class="table-dark">
+          <tr>
+            <th style="width:100px;">Actions</th>
+            <th>Sql Actual Name</th>
+            <th style="width:80px;">Version</th>
+            <th style="width:80px;">Type</th>
+            <th>Version Comments</th>
+            <th>Sql Query</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let item of oDataEntity.logicalSqlConfigs; let i=index">
+
+            <td>
+              <i class="mdi mdi-pencil text-primary me-2" style="cursor:pointer" (click)="onEditDetail(item,i)">
+              </i>
+
+              <i class="mdi mdi-close-circle text-danger" style="cursor:pointer" (click)="removeItem(i)">
+              </i>
+            </td>
+
+            <td>{{item.SqlActualName}}</td>
+            <td>{{item.Version}}</td>
+            <td>{{item.SqlType}}</td>
+            <td>{{item.VersionComments}}</td>
+
+            <td class="text-truncate" style="max-width:250px;">
+              {{item.SqlQuery}}
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <div style="border-bottom:2px solid #ebedf2;margin-bottom:25px;"></div>
+
+    <!-- 3. Report Column Config Section -->
+    <div class="page-title mb-3 mt-4" style="font-size: 14px; font-weight: bold;">Report Column Config :</div>
+
+    <!-- COLUMN VALIDATION MESSAGE -->
+    <div *ngIf="sUxMsgColumn" class="general-error-message-section mb-2">
+      <div class="col-12" [ngClass]="{
+      'error-message-data': sUxMsgModeColumn === 'error',
+      'warning-message-data': sUxMsgModeColumn === 'warning',
+      'info-message-data': sUxMsgModeColumn === 'info'
+  }">
+        <i class="fa fa-times-circle"></i>
+        {{ sUxMsgColumn }}
+      </div>
+    </div>
+    <!-- Added mt-3 to form-wrapper to increase space below label -->
+
+    <div class="form-wrapper mb-4 mt-3">
+      <div class="row gx-4 gy-3">
+        <div class="col-xl-3 col-md-6">
+          <div class="d-flex justify-content-between align-items-center">
+            <label class="mb-1">Report Unique Column</label>
+            <div class="flex-btn-setion form-check form-check-inline m-0 mb-1 gap-1">
+              <input class="form-check-input" type="checkbox" id="IsActiveCol"
+                [(ngModel)]="oReportColumnConfigDetailRecord.IsActive" />
+              <label class="form-check-label m-0" for="IsActiveCol">Is Active</label>
+            </div>
+          </div>
+          <input class="form-control form-control-sm" [(ngModel)]="oReportColumnConfigDetailRecord.ReportUniqueColumn">
+        </div>
+        <div class="col-xl-3 col-md-6">
+          <label>Version</label>
+          <input type="number" class="form-control form-control-sm"
+            [(ngModel)]="oReportColumnConfigDetailRecord.Version">
+        </div>
+        <div class="col-xl-6 col-md-12">
+          <label>Comments</label>
+          <textarea class="form-control form-control-sm" rows="6" style="min-height: 120px; resize: vertical;"
+            [(ngModel)]="oReportColumnConfigDetailRecord.Comments"></textarea>
+        </div>
+
+ <div class="col-xl-10 col-md-9">
+  <label>Column Definitions (JSON/Text)</label>
+
+  <textarea
+    class="form-control form-control-sm column-definition-box"
+    [(ngModel)]="oReportColumnConfigDetailRecord.ColumnDefinations">
+  </textarea>
+</div>
+
+        <div class="col-xl-2 col-md-3 d-flex align-items-end pb-1">
+          <button type="button" class="btn btn-info btn-lg px-4"
+            (click)="isEditModeColumn ? onUpdateColumnDetails() : onAddColumnDetails()">
+
+            {{ isEditModeColumn ? 'Update' : 'Add' }}
+
+          </button>
+          <button type="button" class="btn btn-secondary btn-lg ms-2 px-3" *ngIf="isEditModeColumn"
+            (click)="resetColumnForm()">
+            Cancel
+          </button>
+
+        </div>
+
+      </div>
+    </div>
+    <div style="border-bottom: 2px solid #ebedf2; margin-bottom: 25px; width: 100%;"></div>
+
+    <div class="table-responsive mt-4">
+
+      <table class="table">
+
+        <thead class="table-dark">
+          <tr>
+            <th style="width:100px;">Actions</th>
+            <th>Report Unique Column</th>
+            <th style="width:80px;">Version</th>
+            <th style="width:80px;">Comments</th>
+            <th>Column Definitions (JSON/Text)</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let item of oDataEntity.reportColumnConfigs; let i=index">
+
+            <td>
+              <i class="mdi mdi-pencil text-primary me-2" style="cursor:pointer" (click)="onEditColumnDetail(item,i)">
+              </i>
+
+              <i class="mdi mdi-close-circle text-danger" style="cursor:pointer" (click)="removeColumnItem(i)">
+              </i>
+            </td>
+
+            <td>{{item.ReportUniqueColumn}}</td>
+            <td>{{item.Version}}</td>
+            <td>{{item.Comments}}</td>
+            <td>{{item.ColumnDefinations}}</td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+  </div>
+
+  <footer class="footer mt-5">
+    <div class="d-sm-flex justify-content-center justify-content-sm-between">
+      <span class="text-muted text-center text-sm-left d-block d-sm-inline-block">
+        Copyright © 2026
+        <a href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a>
+        All Rights Reserved.
+      </span>
+    </div>
+  </footer>
+
+</div>

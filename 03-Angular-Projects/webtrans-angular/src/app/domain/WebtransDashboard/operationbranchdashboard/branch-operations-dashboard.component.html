@@ -1,0 +1,284 @@
+<main class="branch-dashboard">
+  <section class="dashboard-surface">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">TMS / Branch Operations</p>
+        <h1>Branch Operations Dashboard</h1>
+        <div class="headline-meta" *ngIf="dashboard">
+          <span>{{ selectedBranchLabel() }}</span>
+          <span>Business date {{ formatDate(dashboard.businessDate) }}</span>
+          <span>Last refresh {{ formatDateTime(dashboard.lastRefreshUtc) }}</span>
+        </div>
+      </div>
+      <div class="header-controls">
+        <div class="branch-dropdown" *ngIf="dashboard">
+          <button type="button" class="branch-dropdown-trigger" (click)="toggleBranchDropdown()">
+            <span>Branch</span>
+            <strong>{{ selectedBranchLabel() }}</strong>
+          </button>
+
+          <div class="branch-menu" *ngIf="branchDropdownOpen">
+            <input
+              type="search"
+              class="branch-search"
+              placeholder="Search branch"
+              [(ngModel)]="branchSearch"
+              (click)="$event.stopPropagation()"
+            />
+
+            <label *ngFor="let branch of filteredBranches(); trackBy: trackBranch">
+              <input
+                type="checkbox"
+                [checked]="branchSelected(branch.rowId)"
+                [disabled]="branchSelectionDisabled(branch)"
+                (change)="toggleBranch(branch.rowId)"
+              />
+              <span>{{ branch.name }}</span>
+            </label>
+
+            <div class="branch-empty" *ngIf="filteredBranches().length === 0">
+              No branch found
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="header-action" (click)="loadDashboard()" [disabled]="loading">Refresh</button>
+        <button type="button" class="header-action export-action" (click)="exportDashboard()">Export CSV</button>
+
+        <div class="status-stack">
+          <strong [class.is-loading]="loading"><i></i>{{ loading ? 'Syncing' : 'Live branch view' }}</strong>
+          <small>{{ filter.branchRowIds.length || 1 }} branch scope</small>
+        </div>
+      </div>
+    </header>
+
+    <p *ngIf="error" class="error">{{ error }}</p>
+    <div *ngIf="loading" class="loading-card">Loading branch operations...</div>
+
+    <ng-container *ngIf="dashboard && !loading">
+      <section class="kpi-grid">
+        <app-kpi-card
+          *ngFor="let kpi of dashboard.kpis"
+          [kpi]="kpi"
+          (drilldown)="openKpi($event)"
+        ></app-kpi-card>
+      </section>
+
+      <section class="godown-stock-panel">
+        <div class="section-heading">
+          <div>
+            <span>Godown stock</span>
+            <strong>
+              {{ dashboard.selectedBranches.length === 1 ? 'Status and payment-type summary' : 'Branch-wise status and payment-type summary' }}
+            </strong>
+          </div>
+          <small>
+            LR / Weight / Quantity by status and payment type
+          </small>
+        </div>
+
+        <ng-container *ngIf="dashboard.selectedBranches.length === 1; else branchWiseGodown">
+          <div class="godown-status-grid">
+            <article class="godown-status-card total-stock-card">
+              <button
+                type="button"
+                class="stock-card-heading stock-card-action"
+                [disabled]="godownTotals(singleBranchGodownStatuses()).lrCount === 0"
+                (click)="openGodownDrilldown(undefined, undefined, dashboard.selectedBranches[0])"
+              >
+                <span>Total stock</span>
+                <strong>{{ godownTotals(singleBranchGodownStatuses()).lrCount | number }} LR</strong>
+                <small>
+                  {{ godownTotals(singleBranchGodownStatuses()).weight | number:'1.0-0' }} kg /
+                  {{ godownTotals(singleBranchGodownStatuses()).quantity | number }} qty
+                </small>
+              </button>
+
+              <button
+                type="button"
+                class="payment-row total-row"
+                *ngFor="let payment of godownPaymentTotals(singleBranchGodownStatuses())"
+                [disabled]="payment.lrCount === 0"
+                (click)="openGodownDrilldown(undefined, payment.paymentType, dashboard.selectedBranches[0])"
+              >
+                <span>{{ payment.paymentType }}</span>
+                <strong>{{ payment.lrCount | number }}</strong>
+                <small>{{ payment.weight | number:'1.0-0' }} kg</small>
+                <small>{{ payment.quantity | number }} qty</small>
+              </button>
+            </article>
+
+            <article class="godown-status-card" *ngFor="let status of singleBranchGodownStatuses()">
+              <button
+                type="button"
+                class="stock-card-heading stock-card-action"
+                [disabled]="status.lrCount === 0"
+                (click)="openGodownDrilldown(status.status, undefined, dashboard.selectedBranches[0])"
+              >
+                <span>{{ status.status }}</span>
+                <strong>{{ status.lrCount | number }} LR</strong>
+                <small>{{ status.weight | number:'1.0-0' }} kg / {{ status.quantity | number }} qty</small>
+              </button>
+
+              <button
+                type="button"
+                class="payment-row"
+                *ngFor="let payment of status.payments"
+                [disabled]="payment.lrCount === 0"
+                (click)="openGodownDrilldown(status.status, payment.paymentType, dashboard.selectedBranches[0])"
+              >
+                <span>{{ payment.paymentType }}</span>
+                <strong>{{ payment.lrCount | number }}</strong>
+                <small>{{ payment.weight | number:'1.0-0' }} kg</small>
+                <small>{{ payment.quantity | number }} qty</small>
+              </button>
+            </article>
+          </div>
+        </ng-container>
+
+        <ng-template #branchWiseGodown>
+          <div class="godown-branch-grid">
+            <article class="godown-branch-card" *ngFor="let branch of godownBranchSummaries()">
+              <button
+                type="button"
+                class="stock-card-heading stock-card-action"
+                [disabled]="godownTotals(branch.statuses).lrCount === 0"
+                (click)="openGodownDrilldown(undefined, undefined, branch)"
+              >
+                <span>{{ branch.branchCode }}</span>
+                <strong>{{ branch.branchName }}</strong>
+                <small>
+                  {{ godownTotals(branch.statuses).lrCount | number }} LR /
+                  {{ godownTotals(branch.statuses).weight | number:'1.0-0' }} kg /
+                  {{ godownTotals(branch.statuses).quantity | number }} qty
+                </small>
+              </button>
+
+              <div class="branch-stock-table">
+                <div class="branch-stock-header">Status</div>
+                <div class="branch-stock-header">Paid</div>
+                <div class="branch-stock-header">Topay</div>
+                <div class="branch-stock-header">TBB</div>
+
+                <button
+                  type="button"
+                  class="branch-status-button branch-total-label"
+                  [disabled]="godownTotals(branch.statuses).lrCount === 0"
+                  (click)="openGodownDrilldown(undefined, undefined, branch)"
+                >
+                  Total
+                </button>
+                <button
+                  type="button"
+                  class="branch-total-cell"
+                  *ngFor="let payment of godownPaymentTotals(branch.statuses)"
+                  [disabled]="payment.lrCount === 0"
+                  (click)="openGodownDrilldown(undefined, payment.paymentType, branch)"
+                >
+                  {{ payment.lrCount | number }} LR
+                  <small>{{ payment.weight | number:'1.0-0' }} kg / {{ payment.quantity | number }} qty</small>
+                </button>
+
+                <ng-container *ngFor="let status of branch.statuses">
+                  <button
+                    type="button"
+                    class="branch-status-button"
+                    [disabled]="status.lrCount === 0"
+                    (click)="openGodownDrilldown(status.status, undefined, branch)"
+                  >
+                    {{ status.status }}
+                  </button>
+                  <button
+                    type="button"
+                    class="branch-stock-cell"
+                    *ngFor="let payment of status.payments"
+                    [disabled]="payment.lrCount === 0"
+                    (click)="openGodownDrilldown(status.status, payment.paymentType, branch)"
+                  >
+                    {{ payment.lrCount | number }} LR
+                    <small>{{ payment.weight | number:'1.0-0' }} kg / {{ payment.quantity | number }} qty</small>
+                  </button>
+                </ng-container>
+              </div>
+            </article>
+          </div>
+        </ng-template>
+      </section>
+
+      <section class="primary-grid">
+        <app-trend-panel
+          [trends]="dashboard.trends"
+          [selectedMetric]="selectedTrendMetric"
+          (metricChange)="selectedTrendMetric = $event"
+          (dateSelected)="openTrendDate($event)"
+        ></app-trend-panel>
+      </section>
+
+      <section class="split-grid">
+        <article class="panel">
+          <div class="section-heading">
+            <div>
+              <span>Arrival forecast</span>
+              <strong>Expected LHS from park dispatch</strong>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>LHS No</th>
+                  <th>Vehicle</th>
+                  <th>From</th>
+                  <th>To</th>
+                  <th>Current branch</th>
+                  <th>Created</th>
+                  <th>LHS status</th>
+                  <th>GDM</th>
+                  <th>Current load</th>
+                  <th>Capacity</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of dashboard.arrivals" [class.is-delayed]="row.delayStatus === 'Delayed'">
+                  <th>
+                    {{ row.manifestNo }}
+                    <small>{{ row.gdmIds }}</small>
+                  </th>
+                  <td>
+                    {{ row.vehicleNo }}
+                    <small>{{ row.vehicleType }}</small>
+                  </td>
+                  <td>{{ row.originBranch }}</td>
+                  <td>{{ row.destinationBranch }}</td>
+                  <td>{{ row.currentBranch }}</td>
+                  <td>{{ formatDateTime(row.eta) }}</td>
+                  <td><b>{{ row.delayStatus }}</b></td>
+                  <td>{{ row.lrCount }}</td>
+                  <td>{{ formatNumber(row.currentLoad || row.weight) }}</td>
+                  <td>{{ formatNumber(row.capacity) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <app-parked-manifest-grid
+        [manifests]="dashboard.parkedManifests"
+        (manifestSelected)="openManifest($event)"
+      ></app-parked-manifest-grid>
+
+    </ng-container>
+  </section>
+
+  <app-drilldown-drawer
+    [open]="drawerOpen"
+    [loading]="drawerLoading"
+    [title]="drawerTitle"
+    [rows]="drawerRows"
+    [lrEntryUrlBuilder]="lrEntryUrl"
+    (closed)="drawerOpen = false"
+    (exportRequested)="exportDrawer()"
+  ></app-drilldown-drawer>
+</main>

@@ -1,0 +1,227 @@
+<div *ngIf="lPageDataLoaded | async">
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">Ticket Entry</div>
+				</div>
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+					<a (click)="onClickGoToViewList()" routerLinkActive="active">
+						<button type="button" class="btn  btn-outline-primary btn-icon-text" id="btnviewlist">View
+							List</button>
+					</a>
+
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="onClickGoToTicketEntry($event,'-1')" id="addnewbtn"><i
+							class="mdi mdi-plus action-btn-icon-prepend"></i>
+						Add New</button>
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="onSubmitTicketForm($event)"
+						id="btnsave"><i class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+				</div>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div id="dvMessage" class="general-error-message-section mt-1 mb-3">
+						<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode_head === 'Error',
+								'warning-message-data': sUxMsgMode_head === 'Warning', 
+								'info-message-data ': sUxMsgMode_head === 'Info'}" data-xtype={{sUxMsgMode_head}}>
+							<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_head === 'Error',
+												  'fa-exclamation-circle': sUxMsgMode_head === 'Warning',
+												  'fa-info-circle': sUxMsgMode_head === 'Info'}" aria-hidden="true"></i>{{ sUxMsgHead }}
+						</div>
+					</div>
+
+					<!-- Ticket ID + audit info (read-only display, same pattern as the LHS entry header row) -->
+					<div class="ticket-info-bar" *ngIf="oDataEntity.customerticket">
+						<div class="ticket-info-title">Ticket Details</div>
+						<div class="ticket-info-items">
+							<div class="ticket-info-item">
+								<i class="mdi mdi-ticket-confirmation ticket-info-icon icon-ticket" aria-hidden="true"></i>
+								<span class="ticket-info-label">Ticket ID:</span>
+								<span class="ticket-info-value" id="lblTicketId">{{ oAuditInfo.TicketId }}</span>
+							</div>
+							<div class="ticket-info-item">
+								<i class="mdi mdi-account ticket-info-icon icon-user" aria-hidden="true"></i>
+								<span class="ticket-info-label">Created By:</span>
+								<span class="ticket-info-value" id="lblCreatedBy">{{ oAuditInfo.CreatedBy }}</span>
+							</div>
+							<div class="ticket-info-item">
+								<i class="mdi mdi-calendar-clock ticket-info-icon icon-date" aria-hidden="true"></i>
+								<span class="ticket-info-label">Created Date:</span>
+								<span class="ticket-info-value" id="lblCreatedDate">{{ oAuditInfo.CreatedDate }}</span>
+							</div>
+							<div class="ticket-info-item">
+								<i class="mdi mdi-account-edit ticket-info-icon icon-user" aria-hidden="true"></i>
+								<span class="ticket-info-label">Modified By:</span>
+								<span class="ticket-info-value" id="lblModifiedBy">{{ oAuditInfo.ModifiedBy }}</span>
+							</div>
+							<div class="ticket-info-item">
+								<i class="mdi mdi-calendar-clock ticket-info-icon icon-date" aria-hidden="true"></i>
+								<span class="ticket-info-label">Modified Date:</span>
+								<span class="ticket-info-value" id="lblModifiedDate">{{ oAuditInfo.ModifiedDate }}</span>
+							</div>
+						</div>
+					</div>
+
+					<div class="card-body pt-0" *ngIf="oDataEntity.customerticket">
+						<div class="ticket-form-grid mt-3">
+
+							<!-- Row 1 : Title (2) | Customer | Category | Status -->
+							<div class="ticket-field span-2">
+								<label for="Title" id="title">Title<span class="star"> *</span></label>
+								<input type="text" name="Title" id="Title" class="form-control inputs" maxlength="255"
+									[(ngModel)]="oDataEntity.customerticket.Title" />
+							</div>
+
+							<div class="ticket-field">
+								<label id="customer" #Customer for='Customer'
+									class="combo-dialog-label form-label">Customer<span class="star"> *</span></label>
+								<input data-xcombo='SelectCustomerForCRM_Ticket' class="form-control inputs" id='Customer'
+									name='Customer' type='text' placeholder="Enter 2 characters"
+									[(ngModel)]="oDataEntity.customerticket.Customer.Text">
+							</div>
+
+							<div class="ticket-field">
+								<label for="Category" id="category">Category<span class="star"> *</span></label>
+								<select id='Category' name='Category' class="form-select inputs"
+									[(ngModel)]="oDataEntity.customerticket.Category.Code"
+									(ngModelChange)="onApplistDropchange('CUSTOMER_TICKET_CATEGORY')">
+									<option *ngFor="let oOption of oAppDataLists.CUSTOMER_TICKET_CATEGORY" [value]="oOption.Code">
+										{{oOption.Text}}
+									</option>
+								</select>
+							</div>
+
+							<div class="ticket-field">
+								<label for="Status" id="status">Status<span class="star"> *</span></label>
+								<select id='Status' name='Status' class="form-select inputs"
+									[(ngModel)]="oDataEntity.customerticket.Status.Code"
+									(ngModelChange)="onApplistDropchange('CUSTOMER_TICKET_STATUS')">
+									<option *ngFor="let oOption of oAppDataLists.CUSTOMER_TICKET_STATUS" [value]="oOption.Code">
+										{{oOption.Text}}
+									</option>
+								</select>
+							</div>
+
+							
+							<!-- Row 2 : Description (3) | Attachment (2) -->
+							<div class="ticket-field span-3">
+								<label for="Description" id="description">Description<span class="star"> *</span></label>
+								<textarea #descriptionTextarea name="Description" id="Description" rows="4"
+									class="form-control inputs ticket-description-textarea"
+									[(ngModel)]="oDataEntity.customerticket.Description"
+									(input)="onDescriptionInput($event)"
+									placeholder="Write description..."></textarea>
+							</div>
+							<div class="ticket-field span-2">
+								<label for="Attachment" id="attachment">Attachment</label>
+								<input type="file" id="Attachment" name="Attachment" class="form-control inputs"
+									(click)="onAttachmentClick($event)" (change)="onAttachmentSelected($event)" />
+								<div *ngIf="oAttachment" class="ticket-attachment-file">
+									<a (click)="onDownloadAttachment()" title="Download">{{oAttachment.FileName}}</a>
+									<a (click)="onRemoveAttachment()" title="Remove">
+										<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+											aria-hidden="true"></i>
+									</a>
+								</div>
+							</div>
+
+						</div>
+
+						<div class="ticket-comments-section" *ngIf="oDataEntity.customerticket">
+							<div class="ticket-comments-header">
+								<i class="mdi mdi-comment-multiple-outline" aria-hidden="true"></i>
+								<span>Comments</span>
+							</div>
+
+							<!-- Comment Box (Add / Edit) above Comments List -->
+							<div class="ticket-comment-entry" [ngClass]="{'ticket-comment-entry-editing': isCommentEditMode}">
+								<div class="ticket-comment-entry-heading d-flex justify-content-between align-items-center">
+									<div class="d-flex align-items-center gap-2">
+										<i class="mdi" [ngClass]="isCommentEditMode ? 'mdi-comment-edit-outline' : 'mdi-comment-text-outline'" aria-hidden="true"></i>
+										<span>{{ isCommentEditMode ? 'Edit Comment' : 'Add Comment' }}</span>
+										<span class="badge badge-info ms-2" *ngIf="isCommentEditMode">Edit Mode</span>
+									</div>
+									<button *ngIf="isCommentEditMode" type="button" class="btn btn-sm btn-link text-decoration-none p-0 text-muted" (click)="cancelCommentEdit()" title="Cancel editing">
+										<i class="mdi mdi-close-circle-outline me-1"></i>Cancel Edit
+									</button>
+								</div>
+								<div class="ticket-comment-composer">
+									<textarea #commentTextarea rows="4" class="form-control" [(ngModel)]="newCommentText"
+										(input)="onCommentInput($event)"
+										[placeholder]="isCommentEditMode ? 'Edit your comment here...' : 'Write a comment...'"></textarea>
+									<div class="ticket-comment-action">
+										<button *ngIf="!isCommentEditMode" type="button" class="btn btn-success btn-icon-text btn-fw"
+											(click)="addComment()"><i class="mdi mdi-content-save action-btn-icon-prepend"></i>Add Comment</button>
+										<ng-container *ngIf="isCommentEditMode">
+											<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+												(click)="updateComment()"><i class="mdi mdi-content-save action-btn-icon-prepend"></i>Update Comment</button>
+											<button type="button" class="btn btn-outline-secondary btn-icon-text btn-fw"
+												(click)="cancelCommentEdit()"><i class="mdi mdi-close action-btn-icon-prepend"></i>Cancel</button>
+										</ng-container>
+									</div>
+								</div>
+							</div>
+
+							<!-- Comments List directly below Comment Box -->
+							<div class="ticket-comments-list" *ngIf="getVisibleTicketComments().length; else emptyComments">
+								<div class="ticket-comment-item" *ngFor="let comment of getVisibleTicketComments()"
+									[ngClass]="{'ticket-comment-item-editing': isCommentEditMode && selectedCommentRowId === comment.RowId}">
+									<div class="ticket-comment-meta">
+										<div class="ticket-comment-user">
+											<i class="mdi mdi-account-circle" aria-hidden="true"></i>
+											<span>{{ comment.CreatedByText || comment.CreatedBy?.Text || 'You' }}</span>
+											<span class="badge badge-info ms-2" *ngIf="isCommentEditMode && selectedCommentRowId === comment.RowId">
+												Editing
+											</span>
+										</div>
+										<div class="ticket-comment-date">
+											<i class="mdi mdi-clock-outline" aria-hidden="true"></i>
+											<span>{{ formatCommentDate(comment.CreatedDate) }}</span>
+										</div>
+									</div>
+									<div class="ticket-comment-text">{{ comment.CommentText }}</div>
+									<div class="ticket-comment-controls" *ngIf="canManageComment(comment)">
+										<button type="button" class="ticket-comment-icon-button ticket-comment-edit-action"
+											[ngClass]="{'active': isCommentEditMode && selectedCommentRowId === comment.RowId}"
+											(click)="editComment(comment)" title="Edit comment" aria-label="Edit comment">
+											<i class="mdi mdi-pencil" aria-hidden="true"></i>
+										</button>
+										<button type="button" class="ticket-comment-icon-button ticket-comment-remove"
+											(click)="deleteComment(comment)" title="Remove comment" aria-label="Remove comment">
+											<i class="mdi mdi-delete-outline" aria-hidden="true"></i>
+										</button>
+									</div>
+								</div>
+							</div>
+
+							<ng-template #emptyComments>
+								<div class="ticket-comment-empty">No comments available yet.</div>
+							</ng-template>
+						</div>
+
+						<div class="d-flex justify-content-end flex-wrap ticket-form-actions btn-wrapper">
+							<a (click)="onClickGoToViewList()" routerLinkActive="active">
+								<button type="button" class="btn  btn-outline-primary btn-icon-text"
+									id="btnclosepage">Close Page</button>
+							</a>
+
+							<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="onSubmitTicketForm($event)" id="btnsavebottom"><i
+									class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+		</div>
+	</footer>
+</div>

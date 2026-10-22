@@ -1,0 +1,8 @@
+
+23-09-2026 12:21:51.052 PM testing API path:http://178.63.40.241:9090/api/jwfApiDataservice/GenerateConsolidateEwaybill
+23-09-2026 12:21:51.059 PM initializeUiDataServicesCache():106
+23-09-2026 12:21:51.060 PM getAllReportTypeWiseConfigurations 01:GridReport
+23-09-2026 12:21:51.651 PM initializeReportClassCache() 01:Reports pageload cache loaded for reports ids = 'booking_register,gdm_summary,lhs_register,lr_transaction_history,gdm_register_detail,gdm_register_summary,godown_stock_detail,godown_stock_summary,to_pay_paid_pending_detail,payabale_outstanding_detail,receivable_outstanding_detail,dcs_register_detail,dcs_register_summary,drs_register_detail,drs_register_summary,cash_statement_detail,lr_dashboard_data_config,bill_forwd_tracking,bill_submission_tracking,bill_tracking_details,bill_tracking_main,receipt_tracking,tracking_cn,tracking_bill,tracking_cm,tracking_drs,tracking_lar,tracking_lar_details,tracking_lhs,tracking_pod,tracking_drs_details,tracking_drs_main,tracking_firstmile_cn,tracking_firstmile_details,tracking_firstmile_main,tracking_gdm_details,tracking_Gdm_Lar_Details,tracking_gdm_main,tracking_lar_extra_details,tracking_lar_main,tracking_lar_tab_details,tracking_lhs_details_main,tracking_lhs_lar_details,tracking_lhs_main,tracking_lhs_payment_details,tracking_stock_transfer'
+23-09-2026 12:21:52.235 PM Application start info :Got Key / Value settings as: 
+23-09-2026 12:21:52.236 PM BASE_URL:http://localhost:53990
+23-09-2026 12:21:52.236 PM MergedDotNetCoreVirtualPath:

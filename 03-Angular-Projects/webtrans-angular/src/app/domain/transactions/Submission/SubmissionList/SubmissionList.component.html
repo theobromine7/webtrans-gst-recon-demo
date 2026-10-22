@@ -1,0 +1,126 @@
+
+			  <div class="content-wrapper pb-0">
+					<div class="page-header flex-wrap mb-3">
+						 <div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+							  <div>
+									<div class="page-title white mb-2">Submission List</div>
+									<!-- <nav aria-label="breadcrumb">
+										 <ol class="breadcrumb">
+											  <li class="breadcrumb-item"><a href="#">Dashboard</a></li>
+											  <li class="breadcrumb-item active" aria-current="page">Submission List</li>
+										 </ol>
+									</nav> -->
+							  </div>
+							  
+							  <div class="d-flex flex-wrap justify-content-between btn-wrapper">									
+								<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="onClickGoToSumbissionEntry($event,'-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New</button>									
+						  </div>
+						
+						 </div>
+					</div>
+
+					<!-- first row starts here -->
+					<div class="row">
+						 <div class="col-xl-12 stretch-card grid-margin">
+							  <div class="card">
+									<div class="card-body">
+										 <div class="title-with-right-data mt-0">
+											  <div class="d-flex flex-wrap justify-content-between">
+													<ul class="nav nav-tabs custom-tab" id="ManifestoTab">
+														
+														<!--
+														<li class="nav-item" style="padding-left: 25px;  padding-top: 10px;">
+															Number of Gdm entries found:  {{nNoOfGdmEntriedLoaded}}
+													  </li>
+													  -->														
+												  </ul>				  
+											  </div>
+
+											  <div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+													<a href="manifesto-expand.html">
+														 <button type="button" class="btn btn-outline-secondary btn-only-icon" title="Expand View">
+															  <i class="mdi mdi-arrow-expand-all secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"></i>
+														 </button>
+													</a>
+													<button type="button" class="btn btn-outline-secondary btn-only-icon" title="Export">
+														 <i class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"> </i>
+													</button>
+													<button type="button" class="btn btn-outline-secondary btn-only-icon filter-btn active">
+														 <!-- <i class="mdi mdi-close btn-close-very-small" title="Close Filter"></i> -->
+
+														 <i class="fa fa-sliders mx-0 secondaryoutline-btn-icon-prepend" aria-hidden="true"></i>
+													</button>
+													<div class="form-group mb-0 custom-search-input popup">
+														 <span class="fa fa-search search-icon"></span>
+														 <input [(ngModel)]="sUmbrellaSearchText" (keyup.enter)="onSearchSubmissionEntries($event)" type="text" class="form-control search-lg" placeholder="Search Submission List" />
+													</div>
+											  </div>
+										 </div>
+										
+
+										 <div class="tab-content">
+											  <div class="tab-pane fade show active" id="openmanifesto">
+													<div class="table-responsive fixTableHead fix-table-full-screen mt-4">
+														 <table class="table primary-table primary-table SubmissionViewList">
+															  <thead class="table-dark">
+																<tr>
+																	<th></th>
+																	<th>Submission ID </th>
+																	<th>Date</th>
+																	<th>Party</th>
+																	<th>Sender</th>
+																	<!-- <th>Receiver Name</th>
+																	<th>Receiver No</th> -->
+																	<th>Remark</th>
+																	<th>Acknowledgement Date</th>
+																	<th>Status</th>
+																  </tr>
+															  </thead>
+															  <tbody>
+																<tr *ngFor="let oCIL of oSubmissionList">																	
+																		 <td>
+																			  <span  (click)="onClickGoToSumbissionEntry($event, oCIL.RowId)" [hidden]="oCIL.StatusRef=='CANCELLED'"><i class="mdi mdi-pencil text-primary action-icon-table action-btn-table" title="View / Edit" aria-hidden="true"></i>
+																			  </span>
+																		 </td>
+																		 <td>{{oCIL.SubmissionID}}</td>
+																		 <td>{{oCIL.SubmissionDate}}</td>
+																		 <td>{{oCIL.Party}}</td>
+																		 <td>{{oCIL.Sender}}</td>
+																		 <!-- <td>{{oCIL.ReceiverName}}</td>
+																		 <td>{{oCIL.ReceiverNo}}</td> -->
+																		 <td>{{oCIL.Remark}}</td>
+																		 <td>{{oCIL.AcknowledgementDate}}</td>
+																		 <td>{{oCIL.Status}} </td>
+																		 			</tr>																	
+															  </tbody> 
+														 </table>														 
+													</div>
+													<label style="background-color: #e6f7ff;  width: 100%; padding: 7px;  font-size: 13px; color: #8c8c8c;">Number of Submission Entries Fetched:  &nbsp; &nbsp; {{nNoOfSubmissionEntriedLoaded}}</label>
+											  </div>
+											 
+										 </div>
+									</div>
+							  </div>
+						 </div>
+					</div>
+					<footer class="footer">
+						<div class="d-sm-flex justify-content-center justify-content-sm-between">
+							 <span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+							 <!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+								  <div class="d-flex text-muted">
+										<a href="#" class="ps-4">About</a>
+										<a href="#" class="ps-4">Help</a>
+										<a href="#" class="ps-4">Support</a>
+								  </div>
+							 </span> -->
+						</div>
+				  </footer>
+			  </div>
+			  <!-- content-wrapper ends -->
+			  <!-- partial:partials/_footer.html -->
+			  
+			  <!-- End partial footer -->
+		
+		 <!-- main-panel ends -->
+	
+	<!-- page-body-wrapper ends -->

@@ -1,0 +1,186 @@
+<ion-header *ngIf="!isModal" [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/domain"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Vehicle</ion-title>
+    <div class="user-info" slot="end">
+      <ion-icon name="person-outline" style="margin-right: 5px;"></ion-icon>
+      <span *ngIf="oLogisticSessionData">{{ oLogisticSessionData.LoginUser?.Text }}</span>
+      <div class="branch-info" *ngIf="oLogisticSessionData">
+        <ion-icon name="business-outline" style="margin-right: 5px;"></ion-icon>
+        <span>{{ oLogisticSessionData.LoginBranch?.Text }}</span>
+      </div>
+    </div>
+  </ion-toolbar>
+</ion-header>
+<!-- Opened as a popup from CN Entry: the routed header is hidden, so give the
+     sheet its own title bar and close button. -->
+<ion-header *ngIf="isModal" class="ion-no-border">
+  <ion-toolbar class="app-toolbar">
+    <ion-title>Add Vehicle</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="onCloseClickVehicle()" aria-label="Close">
+        <ion-icon slot="icon-only" name="close-circle"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+  <div class="cn-entry-container" *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+
+    <div class="form-section">
+      <div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{
+        'error-message-data': sUxMsgMode_head === 'error',
+        'warning-message-data': sUxMsgMode_head === 'warning',
+        'info-message-data': sUxMsgMode_head === 'info'
+      }" [attr.data-xtype]="sUxMsgMode_head">
+
+        <i class="fa" [ngClass]="{
+          'fa-times-circle': sUxMsgMode_head === 'error',
+          'fa-exclamation-circle': sUxMsgMode_head === 'warning',
+          'fa-info-circle': sUxMsgMode_head === 'info'
+        }" aria-hidden="true">
+        </i>
+
+        {{ sUxMsgHead }}
+
+      </div>
+
+      <div class="form-group input-with-clear" [ngClass]="isModal ? 'modal-class' : ''">
+        <label id="vehicleno" #VehicleNo for="VehicleNo">Vehicle No<span class="star">*</span></label>
+        <input type="text" class="form-control form-control-sm" name="VehicleNo" id="VehicleNo"
+          [(ngModel)]="oDataEntity.vehicleMasterDataModel.RtoNumber"
+          [disabled]="processcnEnableDisableDataMatrix('VehicleNo')" />
+      </div>
+
+
+      <div class="form-group input-with-clear" [ngClass]="isModal ? 'modal-class' : ''">
+        <label id="vendor" #VehicleVendor for="VehicleVendor" class="combo-dialog-label">Vendor<span
+            class="star">*</span></label>
+
+        <!-- <input type="text" class="form-control form-control-sm" name="VehicleVendor" id="VehicleVendor"
+          [(ngModel)]="oDataEntity.VehicleVendorAccount.Text" data-xcombo="SelectVendorForVehicle" /> -->
+        <div class="input-wrapper">
+          <input data-xcombo='SelectVendorForVehicle' class="form-control inputs" id='VehicleVendor'
+            name='VehicleVendor' type='text' [(ngModel)]="oDataEntity.vehicleMasterDataModel.VehicleVendorAccount.Text"
+            (input)="onInputChange($event, 'VehicleVendor')">
+          <button *ngIf="oDataEntity.vehicleMasterDataModel.VehicleVendorAccount.Text" type="button" class="clear-btn"
+            (click)="clearField('VehicleVendor')">
+            <ion-icon name="close-circle"></ion-icon>
+          </button>
+        </div>
+        <ul *ngIf="filteredVehicle.length" class="suggestion-list">
+          <li *ngFor="let item of filteredVehicle" (click)="selectSuggestion(item, 'VehicleVendor')">
+            {{ item.Text }}
+          </li>
+        </ul>
+      </div>
+
+      <div class="form-group input-with-clear">
+        <label id="consignor" #VehicleType for='VehicleType' class="combo-dialog-label form-label">Vehicle Type<span
+            class="star">*</span></label>
+        <div class="input-wrapper">
+          <input data-xcombo='SelectVehicleTypeForVehicle' class="form-control inputs" id='VehicleType'
+            name='VehicleType' [disabled]="processcnEnableDisableDataMatrix('VehicleType')" type='text'
+            [(ngModel)]="oDataEntity.vehicleMasterDataModel.VehicleType.Text"
+            (input)="onInputChange($event, 'VehicleType')">
+          <button *ngIf="oDataEntity.vehicleMasterDataModel.VehicleType.Text" type="button" class="clear-btn"
+            (click)="clearField('VehicleType')">
+            <ion-icon name="close-circle"></ion-icon>
+          </button>
+        </div>
+        <ul *ngIf="filteredVehicleType.length" class="suggestion-list">
+          <li *ngFor="let item of filteredVehicleType" (click)="selectSuggestion(item, 'VehicleType')">
+            {{ item.Text }}
+          </li>
+        </ul>
+      </div>
+      <div class="form-group input-with-clear" [ngClass]="isModal ? 'modal-class' : ''">
+        <label id="vehicleowner" for="VehicleOwnership" class="combo-dialog-label" #VehicleOwnership>Vehicle Owner<span
+            class="star">*</span></label>
+        <div class="input-wrapper">
+          <input data-xcombo='SelectOwnerForVehicle' class="form-control inputs" id='VehicleOwnership'
+            name='VehicleOwnership' type='text' [(ngModel)]="oDataEntity.vehicleMasterDataModel.VehicleOwnership.Text"
+            (input)="onInputChange($event, 'VehicleOwnership')">
+          <button *ngIf="oDataEntity.vehicleMasterDataModel.VehicleOwnership.Text" type="button" class="clear-btn"
+            (click)="clearField('VehicleOwnership')">
+            <ion-icon name="close-circle"></ion-icon>
+          </button>
+        </div>
+        <ul *ngIf="filteredVehicleOwnerContact.length" class="suggestion-list">
+          <li *ngFor="let item of filteredVehicleOwnerContact" (click)="selectSuggestion(item, 'VehicleOwnership')">
+            {{ item.Text }}
+          </li>
+        </ul>
+
+        <!-- <input type="text" class="form-control form-control-sm" name="Owner" id="VehicleOwnerContact"
+          [(ngModel)]="oDataEntity.VehicleOwnerContact.Text" data-xcombo="SelectOwnerForVehicle" /> -->
+        <!-- <div class="input-wrapper">
+            <input data-xcombo='SelectOwnerForVehicle' class="form-control inputs" id='VehicleOwnerContact' name='VehicleOwnerContact'
+              type='text'
+              [(ngModel)]="oDataEntity.vehicleMasterDataModel.VehicleOwnerContact.Text" (input)="onInputChange($event, 'VehicleOwnerContact')">
+            <button *ngIf="oDataEntity.vehicleMasterDataModel.VehicleOwnerContact.Text" type="button" class="clear-btn"
+              (click)="clearField('VehicleOwnerContact')">
+              <ion-icon name="close-circle"></ion-icon>
+            </button>
+          </div>
+          <ul *ngIf="filteredVehicleOwnerContact.length" class="suggestion-list">
+            <li *ngFor="let item of filteredVehicleOwnerContact" (click)="selectSuggestion(item, 'VehicleOwnerContact')">
+              {{ item.Text }}
+            </li>
+          </ul> -->
+      </div>
+
+      <div class="form-group">
+        <label id="transportmode">Vehicle Nature<span class="star">*</span></label>
+        <!-- <ion-select label-placement="floating" fill="outline" id='VehicleOwnershipType' name='VehicleOwnershipType'
+          class="form-select form-control-sm inputs "
+          [(ngModel)]="oDataEntity.vehicleMasterDataModel.VehicleOwnershipType.Code">
+          <ion-select-option *ngFor="let oOption of oAppDataLists.VEHICLE_OWNER_TYPE" [value]="oOption.Code">
+            {{oOption.Text}}</ion-select-option>
+        </ion-select> -->
+
+        <select class="form-select" [(ngModel)]="oDataEntity.vehicleMasterDataModel.VehicleOwnershipType.Code">
+          <option *ngFor="let oOption of oAppDataLists.VEHICLE_OWNER_TYPE" [value]="oOption.Code">
+            {{ oOption.Text }}
+          </option>
+        </select>
+      </div>
+      <ion-row style="margin-top: 5px;">
+        <!-- First Button and Label -->
+        <ion-col size="8">
+          <ion-button class="btn btn-primary btn-icon-text btn-fw" (click)="SaveEntity($event)">
+            Save
+          </ion-button>
+        </ion-col>
+        <ion-col size="4">
+          <ion-button *ngIf="isModal" type="button" id="btnclose" class="btn btn-outline-secondary btn-fw"
+            data-bs-dismiss="modal" (click)="onCloseClickVehicle()">
+            Cancel
+          </ion-button>
+        </ion-col>
+      </ion-row>
+      <!-- <div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+        <button *ngIf="isModal" type="button" id="btnclose" class="btn btn-outline-secondary btn-fw"
+          (click)="onCloseClickVehicle()">
+          Close
+        </button>
+      
+        <a *ngIf="!isModal" routerLink="/App/vehiclelist">
+          <button type="button" id="btncancel" class="btn btn-outline-secondary btn-fw">Cancel</button>
+        </a>
+      
+        <button type="button" id="btnsave" class="btn btn-primary btn-icon-text btn-fw" (click)="SaveEntity($event)">
+          <i class="mdi mdi-content-save action-btn-icon-prepend"></i>Save
+        </button>
+      </div> -->
+    </div>
+  </div>
+</ion-content>

@@ -1,0 +1,147 @@
+.table-image {
+	width: 40px;
+	height: 40px;
+	object-fit: cover;
+	border-radius: 4px;
+	cursor: pointer;
+	border: 1px solid #ddd;
+ }
+
+ .table-image:hover {
+	transform: scale(1.8);
+	z-index: 10;
+ }
+
+ /* edited qty rate coloumn reduce td height */
+ .tbl-col-sm {
+	width: 100px;
+	max-width: 100px;
+	padding: 2px 4px !important;   /* reduce td height */
+	vertical-align: middle;
+  }
+
+ .no-border {
+	border: none !important;
+	box-shadow: none !important;
+	outline: none !important;
+}
+
+.btn-light-green {
+	background-color: #d4edda !important;
+	color: #155724 !important;
+	border: 1px solid #28a745;
+}
+
+.btn-light-green:hover {
+	background-color: #c3e6cb !important;
+}
+
+.clock-time-badge {
+	background-color: #e3f2fd;   /* light blue */
+	color: #0d47a1;
+	padding: 6px 12px;
+	border-radius: 6px;
+	font-weight: 600;
+	font-size: 0.95rem;
+	border: 1px solid #bbdefb;
+}
+
+.clock-time-wrapper {
+	padding: 4px 6px;
+}
+
+
+.part-details-section .read-only-image {
+	padding: 6px 10px;
+	border-radius: 6px;
+}
+
+/* .part-details-section .light-highlight-box {
+	background-color: #f1f8ff;
+	border: 1px solid #cfe2ff;
+} */
+
+.part-details-section img {
+	vertical-align: middle;
+}
+
+
+.btn-complete {
+	background-color: #4dabf7;   /* light blue */
+	color: #ffffff;              /* white text */
+	border: none;
+ }
+ 
+ .btn-complete:hover {
+	background-color: #339af0;
+	color: #ffffff;
+ }
+ 
+ .btn-complete:disabled {
+	background-color: #9ecfff;
+	color: #ffffff;
+	opacity: 0.8;
+	cursor: not-allowed;
+ }
+ .form-check-input {
+	margin-right: 4px !important;
+}
+.status-badge {
+	padding: 4px 10px;
+	border-radius: 12px;
+	font-weight: 600;
+	font-size: 0.85rem;
+  }
+  
+  /* Initiated */
+  .status-initiated {
+	background-color: #e7f1ff;
+	color: #0d6efd;
+  }
+  
+  /* In progress */
+  .status-inprogress {
+	background-color: #fff3cd;
+	color: #fd7e14;
+  }
+  
+  /* Waiting for parts */
+  .status-waiting {
+	background-color: #f8d7da;
+	color: #dc3545;
+  }
+  
+  /* Completed */
+  .status-complete {
+	background-color: #d1e7dd;
+	color: #198754;
+  }
+  
+  .disabled-link {
+	pointer-events: none;   /* blocks mouse click */
+	opacity: 0.5;
+	cursor: not-allowed;
+  }
+
+
+  /* 🔥 Single row layout for Auxiliary Details */
+/* Show fields in 2 rows (no scroll) */
+.charge-row {
+  display: flex;
+  flex-wrap: wrap;        /* ✅ allow wrapping */
+  gap: 10px;
+}
+
+/* Each field width (controls how many per row) */
+.charge-block {
+  flex: 0 0 calc(16.66% - 10px);   /* ✅ 6 fields per row */
+  min-width: 150px;
+}
+
+.title-with-right-data i {
+  font-size: 14px;
+}
+
+.title-with-right-data span {
+  font-weight: 600;
+}

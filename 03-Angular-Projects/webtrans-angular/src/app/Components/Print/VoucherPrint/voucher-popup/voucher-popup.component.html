@@ -1,0 +1,152 @@
+<div class="voucher-wrapper" [ngClass]="{ 'dialog-mode': isDialogMode }">
+    <div class="voucher-format print-area">
+
+        <div class="ts-toolbar no-print">
+            <button (click)="downloadPDF()" title="Download PDF">
+                <span class="mdi mdi-download"></span>
+            </button>
+
+            <button (click)="printPage()" title="Print">
+                <span class="material-icons">print</span>
+            </button>
+
+            <!-- Show only when dialog mode -->
+            <button *ngIf="isDialogMode" (click)="closepage()" title="Close Page">
+                <span class="material-icons">close</span>
+            </button>
+        </div>
+
+        <!-- Company Name + Address, then Voucher Title Centered -->
+        <div class="company-section">
+            <div class="company-name">
+                {{ voucherData?.CompanyName || 'COMPANY NAME' }}
+            </div>
+
+            <!-- TODO: confirm the actual field name for the company's address
+                 coming back in Result1 (guessed as CompanyAddress below) -->
+            <div class="company-address" *ngIf="voucherData?.CompanyAddress">
+                {{ voucherData?.CompanyAddress }}
+            </div>
+
+            <div class="voucher-title">
+                {{ voucherData?.VoucherType_Text }}
+            </div>
+        </div>
+
+        <div style="height: 15px;"></div>
+
+        <!-- Header Info: Left contains Voucher No only (Company Name now shown above) -->
+        <div class="voucher-header-info">
+            <div>
+                <div class="mb-2"><b>Voucher No :- {{ voucherData?.series_id }}</b></div>
+            </div>
+            <div style="text-align: right;">
+                <b>Date &nbsp;&nbsp; {{ formattedDate }}</b>
+            </div>
+        </div>
+
+        <table class="main-voucher-table">
+            <thead>
+                <tr>
+                    <th style="width:70%; text-align:left;">Particulars</th>
+                    <th style="width:15%; text-align:right;">Debit</th>
+                    <th style="width:15%; text-align:right;">Credit</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <ng-container *ngFor="let vd of voucherDetails; let i = index">
+                    <tr>
+                        <td class="particulars-cell">
+
+                            <div class="ledger-name">
+                                {{ vd?.Ledger_Text }}
+                            </div>
+
+                            <div *ngFor="let ref of vd.references" class="ref-subtext">
+                                <i>
+                                    reference: {{ ref.displayRefNo }}
+                                    Memono: {{ ref.displayMemoNo }}
+                                    Date: {{ ref.formattedRefDate }}
+                                    {{ ref.referenceAmountDisplay }}
+                                </i>
+                            </div>
+
+                        </td>
+
+                        <td class="amount-cell">
+                            {{ vd?.AmountType_Text === 'Debit' ? (vd.amount | number:'1.2-2') : '' }}
+                        </td>
+
+                        <td class="amount-cell">
+                            {{ vd?.AmountType_Text === 'Credit' ? (vd.amount | number:'1.2-2') : '' }}
+                        </td>
+                    </tr>
+                </ng-container>
+
+                <tr class="total-row">
+                    <td><b>Total</b></td>
+                    <td class="amount-cell"><b>{{ totalDebit | number:'1.2-2' }}</b></td>
+                    <td class="amount-cell"><b>{{ totalCredit | number:'1.2-2' }}</b></td>
+                </tr>
+
+                <tr>
+                    <td colspan="3" class="text-block narration-box">
+                        <b>Narration :</b> {{ voucherData?.vch_remarks }}
+                    </td>
+                </tr>
+
+            </tbody>
+        </table>
+
+        <table class="signature-grid">
+            <tr>
+
+                <td class="label-box"><b>Entered By</b></td>
+                <td class="value-box center-text">{{ voucherData?.EnteredBy }}</td>
+
+                <td class="sign-box value-box">
+                    {{ voucherData?.ApprovedBy }}
+                </td>
+
+                <td rowspan="2" class="sign-box">Authorized By</td>
+                <td rowspan="2" class="sign-box">Receiver Sign</td>
+
+            </tr>
+
+            <tr>
+
+                <td class="label-box"><b>Date & Time</b></td>
+                <td class="value-box center-text">
+                    {{ voucherData?.vch_date | date:'M/d/yyyy h:mm:ss a' }}
+                </td>
+
+                <td class="label-box center-text"><b>Approved By</b></td>
+
+            </tr>
+        </table>
+
+        <div class="system-footer-container">
+
+            <div class="footer-content-block">
+
+                <div class="footer-row">
+                    <span class="footer-label">Report Date:-</span>
+                    <span class="footer-value">
+                        {{ voucherData?.vch_date | date:'M/d/yyyy h:mm:ss a' }}
+                    </span>
+                </div>
+
+                <div class="footer-row">
+                    <span class="footer-label">Passed By/Author Name:-</span>
+                    <span class="footer-value">
+                        {{ voucherData?.entered_by }}
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>

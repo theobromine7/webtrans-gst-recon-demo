@@ -1,0 +1,148 @@
+<div>
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">Add New City Zone</div>
+					<nav aria-label="breadcrumb">
+
+					</nav>
+				</div>
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+					<button type="button" class="btn  btn-outline-primary btn-icon-text"
+						(click)=" onClickBackToViewList($event)">View List</button>
+
+					<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+						<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+							(click)="onClickGoToNewEntry($event,'-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i>
+							Add New</button>
+					</div>
+					<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+						<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+							(click)="CityZoneEntrySave($event)">
+							<i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body">
+						<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+							<p class="msg-panel">
+								<i class="fa fa-times-circle" aria-hidden="true"></i> {{sUxMsg}}
+								<!-- <i aria-hidden="true"></i>	{{sUxMsg}}  -->
+							</p>
+
+						</div>
+						<!-- <div class="page-title mb-0"> City Zone</div> -->
+						<div class="title-with-right-data mb-0 mt-0">
+
+						</div>
+						<div class="row g-3 mt-2">
+							<!-- Doc No -->
+							<div class="col-md-3">
+								<label for="Title" class="form-label">Title<span class="star">*</span></label>
+								<input type="text" class="form-control inputs rwf-align-text" id="Title" name="Title"
+									[(ngModel)]="oDataEntity.CityZoneHead.Tittle" placeholder="Enter City Zone">
+							</div>
+							<div class="form-group col-md-3">
+								<label #Customer for='Customer' class="combo-dialog-label form-label">Customer
+									<span class="star">*</span></label>
+								<input tabindex='3' data-xcombo='SelectCustomerForCityZone' class="form-control inputs"
+									id='Customer' name='Customer' type='text'
+									[(ngModel)]="oDataEntity.CityZoneHead.Customer.Text">
+							</div>
+
+						</div>
+						<div class="custom-divider pt-0 pb-0"></div>
+						<div class="title-with-right-data" style="margin-top:02px !important;">
+							<div class="page-title">City Zone Details</div>
+
+							<div class="card-body">
+								<div class="title-with-right-data">
+									<div class="d-flex flex-wrap">
+
+									</div>
+									<div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+										<button type="button" class="btn btn-outline-primary btn-icon-text btn-fw" #btnaddbranch
+											id='btnaddbranch' data-xcombo='SelectCityforCityZoneUser' (click)="onAddCityDetail()">
+											<i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Add City
+										</button>
+
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<!-- <div class="table-responsive fix-table-full-screen">
+									<table class="table ">
+										<thead class="table-dark fixTableHead">
+											<tr>
+												<th>Actions</th>
+												<th>city</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr *ngFor="let Detail of oDataEntity.CityZoneDetail; let i = index">
+												<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(Detail)">
+													<td>
+														<a>
+															<i (click)="onRemoveCityDetail(i)"
+																class="mdi mdi-close-circle text-danger action-icon-table"
+																title="Remove">
+															</i>
+														</a>
+													</td>
+													<td>{{ Detail.City.Text }}</td>
+												</ng-container>
+											</tr>
+										</tbody>
+									</table>
+								</div> -->
+						<div class="table-responsive mt-3">
+							<table class="table primary-table">
+								<thead class="table-dark">
+									<tr>
+										<th>Action</th>
+										<th>City Name</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr *ngFor="let udepartment of oDataEntity.CityZoneDetail; let i = index">
+										<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(udepartment)">
+											<td>
+												<a (click)="onRemoveDepartmentDetail(i)" id="{{udepartment.RowId.Code}}"
+													style="display: inline-block; vertical-align: middle;">
+													<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+														aria-hidden="true"></i>
+												</a>
+											</td>
+											<td>{{udepartment.City.Text}}</td>
+										</ng-container>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+			<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+							<div class="d-flex text-muted">
+								<a href="#" class="ps-4">About</a>
+								<a href="#" class="ps-4">Help</a>
+								<a href="#" class="ps-4">Support</a>
+							</div>
+						</span> -->
+		</div>
+	</footer>
+</div>

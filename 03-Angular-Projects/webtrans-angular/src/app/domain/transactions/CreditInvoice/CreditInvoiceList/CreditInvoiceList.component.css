@@ -1,0 +1,11 @@
+.CreditInvoiceViewList tbody tr td {
+	padding: 0.4rem 1.3rem 0.4rem 1.3rem !important;
+}
+
+.CreditInvoiceViewList tbody tr td:first-child span {
+		justify-content: center;
+		display: flex;
+}
+.card .card-body {
+	padding: 15px 28px;
+}

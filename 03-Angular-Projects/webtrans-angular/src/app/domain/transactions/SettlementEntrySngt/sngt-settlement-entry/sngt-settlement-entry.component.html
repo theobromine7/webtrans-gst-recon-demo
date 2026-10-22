@@ -1,0 +1,794 @@
+<div *ngIf="lPageDataLoaded | async">
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">Add or Edit Settlement</div>
+					<!-- <nav aria-label="breadcrumb">
+								<ol class="breadcrumb">
+									<li class="breadcrumb-item active" aria-current="page"><a>Settlement List</a></li>
+									<li class="breadcrumb-item active" aria-current="page">Add or Edit Settlement</li>
+								</ol>
+							</nav> -->
+				</div>
+
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+					<button type="button" class="btn  btn-outline-primary btn-icon-text"
+						(click)="onClickBackToSettlementViewList($event)">View List</button>
+
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="onClickNewEntry($event,'-1')">Add
+						New <span class="short-key wh">[Ctrl+x]</span></button>
+
+					<button type="button" class="btn btn-outline-secondary btn-fw" data-bs-toggle="modal"
+						data-bs-target="#CancelReason">Cancel</button>
+
+					<button type="button" class="btn btn-outline-secondary btn-fw" (click)="onPrintSettlementClick()"
+						[disabled]="oSettlementDataEntity.SettlementHead.RowId <=0 ">Print</button>
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="SettlementEntrySave($event)"
+						[disabled]="processSettlementEnableDisableDataMatrix('Save')"><i
+							class="mdi mdi-content-save action-btn-icon-prepend"></i> Save <span
+							class="short-key wh">[Ctrl+s]</span></button>
+				</div>
+			</div>
+		</div>
+
+		<!-- first row starts here -->
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body">
+						<p class="msg-panel" data-xtype={{sUxMsgMode}} #stickyMenu [class.sticky]="sticky">
+							<i aria-hidden="true"></i> {{sUxMsg}}
+						</p>
+						<div class="form-wrapper mt-3 mb-3">
+							<form #frmSettlementHead id="frmSettlementHead" (change)="onFormChangeEvent($event)">
+								<div class="container-fluid">
+									<div class="row light-highlight-box-container">
+										<div class="col-sm-6">
+											<div class="page-title mb-0">Settlement By</div>
+										</div>
+										<div class="col-sm-6">
+											<div class="d-flex flex-wrap light-highlight-box-container"
+												style="float: right; margin-right: -14px;">
+												<div class="d-flex read-only-image light-highlight-box">
+													<img src="assets/images/icons/doc.png" alt="Settlement-No-Icon" />
+													<strong>Settlement No.:</strong>
+													<div>
+														<span class="">{{oSettlementDataEntity.SettlementHead.SettlementNo}}</span>
+													</div>
+												</div>
+												<!-- <div class="d-flex read-only-image light-highlight-box">
+															<img src="assets/images/icons/calendar.png" width="22px"
+																alt="Booking-Date-Icon" />
+															<strong>Date:</strong>
+															<div>
+																<span class="">{{oSettlementDataEntity.SettlementHead.EntryDate |
+																	date:'dd/MM/yyyy'}}</span>
+															</div>
+														</div> -->
+												<div class="d-flex read-only-image light-highlight-box">
+													<img src="assets/images/icons/calendar.png" width="22px"
+														alt="Booking-Date-Icon" />
+													<strong class="mr-2">Date:</strong>
+													<div>
+														<!-- <input 
+																 type="datetime-local" 
+																 class="form-control" 
+																 [(ngModel)]="oSettlementDataEntity.SettlementHead.EntryDate"
+															  /> -->
+														<input tabindex='6' class="form-control inputs" id='EntryDate'
+															name='EntryDate' type='datetime-local'
+															[(ngModel)]="oSettlementDataEntity.SettlementHead.EntryDate">
+													</div>
+												</div>
+
+											</div>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-sm-12 SettlementForm">
+											<div class="row">
+												<div class="col-sm-6">
+													<div class="row">
+														<div class="col-sm-2">
+															<div class="TempshtNo" [hidden]="ISShow">
+																<label #Temposheet for='Temposheet'
+																	class="combo-dialog-label form-label">DRS </label>
+																<input tabindex='1' (change)="oSelectedSettlementType = 'Temposheet'"
+																	class="form-check-input" type="radio" name="flexRadioDefault"
+																	id="TempoWiseRadio" [checked]="ISTempo"
+																	[disabled]="processSettlementEnableDisableDataMatrix('TempoWiseRadio')">
+
+															</div>
+														</div>
+														<div class="col-sm-2">
+															<div class="GCwse">
+																<label #GCWise for='GCWise' class="combo-dialog-label form-label"
+																	for="GCWiseRadio">GC </label>
+																<input tabindex='3' class="form-check-input"
+																	(change)="oSelectedSettlementType = 'GCWise'" type="radio"
+																	name="flexRadioDefault" id="GCWiseRadio" [checked]="ISGC"
+																	[disabled]="processSettlementEnableDisableDataMatrix('GCWiseRadio')">
+															</div>
+														</div>
+														<div class="col-sm-2">
+															<div class="Partwse" [hidden]="ISShow">
+																<label #PartyWise1 for='PartyWise1'
+																	class="combo-dialog-label form-label">Party </label>
+																<input tabindex='4' class="form-check-input"
+																	(change)="oSelectedSettlementType = 'PartyWise'" type="radio"
+																	name="flexRadioDefault" id="PartyWiseRadio" [checked]="ISParty"
+																	[disabled]="processSettlementEnableDisableDataMatrix('PartyWiseRadio')">
+																<!-- <input tabindex='5' data-xcombo='SelectCommonCustomer' class="form-control inputs" id='PartyWise' name='PartyWise' type='text' [(ngModel)]="oSettlementDataEntity.SettlementHead.Customer.Text"  [disabled]="processSettlementEnableDisableDataMatrix('PartyWiseRadio')"> -->
+															</div>
+														</div>
+													</div>
+												</div>
+
+											</div>
+
+											<div class="row">
+												<!-- <div class="col-sm-3"
+															>
+															<label  id='EntryDate'
+															class="combo-dialog-label form-label">Final Date </label>
+															<input tabindex='6' 
+																class="form-control inputs" id='EntryDate' name='EntryDate' type='datetime-local'
+																[(ngModel)]="oSettlementDataEntity.SettlementHead.EntryDate"
+																>
+														</div> -->
+												<div class="col-sm-3"
+													[hidden]="processSettlementEnableDisableDataMatrix('IsPartyCheck')">
+													<label #PartyWise for='PartyWise' class="combo-dialog-label form-label">Party
+													</label>
+													<input tabindex='6' data-xcombo='SelectCommonCustomer'
+														class="form-control inputs" id='PartyWise' name='PartyWise' type='text'
+														[(ngModel)]="oSettlementDataEntity.SettlementHead.Customer.Text"
+														[disabled]="processSettlementEnableDisableDataMatrix('PartyLoadCheck')">
+												</div>
+												<div class="col-sm-3" [hidden]="ISShow">
+													<label #PaymentStatus for='PaymentStatus'
+														class="combo-dialog-label form-label">Mode
+														of Receipt * </label>
+													<select tabindex='7' id='PaymentStatus' name='PaymentStatus'
+														class="form-select inputs"
+														[(ngModel)]="oSettlementDataEntity.SettlementHead.ModeOfPayment.Code"
+														(ngModelChange)="onModeOfReceiptChange($event)"
+														[disabled]="processSettlementEnableDisableDataMatrix('ModeofReceipt')">
+														<option *ngFor="let oOption of oAppDataLists.BILL_RECEIPT_TYPES"
+															[value]="oOption.Code">
+															{{oOption.Text}}
+														</option>
+													</select>
+												</div>
+												<div class="col-sm-3" [hidden]="ISShow">
+													<label #Bank for='Bank' class="combo-dialog-label form-label">Bank </label>
+													<input tabindex='8' data-xcombo='SelectCommonBank' class="form-control inputs"
+														id='Bank' name='Bank' type='text'
+														[(ngModel)]="oSettlementDataEntity.SettlementHead.Bank.Text"
+														[disabled]="processSettlementEnableDisableDataMatrix('Bank')">
+												</div>
+
+												<div class="col-sm-3" [hidden]="ISShow">
+													<label #CheqTransNo for='CheqTransNo'
+														class="combo-dialog-label form-label">Cheque/Transaction No </label>
+													<input tabindex='9' class="form-control inputs" id='CheqTransNo'
+														name='CheqTransNo' type='text'
+														[(ngModel)]="oSettlementDataEntity.SettlementHead.transaction_id"
+														[disabled]="processSettlementEnableDisableDataMatrix('CheqTransNo')">
+												</div>
+												<div class="col-sm-3" [hidden]="ISShow">
+													<label #CheqTransDate for='CheqTransDate'
+														class="combo-dialog-label form-label">Cheque/Transaction Date </label>
+													<input tabindex='10' class="form-control inputs" id='CheqTransDate'
+														name='CheqTransDate' type='date'
+														[(ngModel)]="oSettlementDataEntity.SettlementHead.transaction_date"
+														[disabled]="processSettlementEnableDisableDataMatrix('CheqTransDate')">
+												</div>
+
+												<div class="col-sm-3" [hidden]="ISShow">
+													<label #AssigneePerson for='AssigneePerson'
+														class="combo-dialog-label form-label">Assignee </label>
+													<input tabindex='8' data-xcombo='selectAssignToPerson'
+														class="form-control inputs" id='AssigneePerson' name='AssigneePerson'
+														type='text'
+														[(ngModel)]="oSettlementDataEntity.SettlementHead.AssigneePerson.Text"
+														[disabled]="processSettlementEnableDisableDataMatrix('AssigneePerson')">
+												</div>
+												<div class="col-sm-3">
+													<label #Remark for='Remark' class="combo-dialog-label form-label">Remark
+													</label>
+													<input tabindex='11' class="form-control inputs" id='Remark' name='Remark'
+														type='text' [(ngModel)]="oSettlementDataEntity.SettlementHead.Remarks">
+												</div>
+												<div class="col-sm-3 dvFinalClose">
+													<input tabindex='12' type="checkbox" class="form-check-input m-auto"
+														id="finalclose" (change)="fieldsChange($event)" [checked]="ISVarFinal"
+														[disabled]="processSettlementEnableDisableDataMatrix('Savechk')  || shouldDisableFinalClose">
+													<label #Final&Close for='Final&Close'
+														class="combo-dialog-label form-label form-check-label mb-auto"
+														for="finalclose">Final & Close </label>
+												</div>
+												<!-- <div class="col-sm-3" [hidden]="ISShow">
+															<label #Assignee for='Assignee' class="combo-dialog-label form-label">Assignee </label>
+															<input tabindex='8' data-xcombo='AssignPerson2Contact'
+																class="form-control inputs" id='Assignee' name='Assignee' type='text'
+																[(ngModel)]="oSettlementDataEntity.SettlementHead.Assignee.Text"
+																[disabled]="processSettlementEnableDisableDataMatrix('Assignee')">
+														</div> -->
+											</div>
+											<div class="row">
+												<div class="col-sm-6">
+													<div class="row">
+														<div class="col-sm-6" [hidden]="(!ISShow && !ISPartyModl) ?false :true">
+															<label #LRNo for='LRNo' class="combo-dialog-label form-label">LR ID
+															</label>
+															<input tabindex='13' data-xcombo='SelectChallenHeadForSettlement'
+																class="form-control inputs" id='LRNo' name='LRNo' type='text'
+																[disabled]="processSettlementEnableDisableDataMatrix('Save')">
+														</div>
+														<div class="col-sm-6" [hidden]="(!ISShow && !ISPartyModl) ?false :true">
+															<button tabindex='13' type="button"
+																class="btn btn-outline-primary btn-icon-text btn-fw"
+																#btnSelectGcListAvailableForSett id='btnSelectGcListAvailableForSett'
+																data-xcombo='SelectChallenModal' style="margin-top: 2rem;"><i
+																	class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Select
+																LR</button>
+														</div>
+
+														<div class="col-sm-4"
+															[hidden]="processSettlementEnableDisableDataMatrix('IsTempoCheck')">
+															<label #TemposheetNo for='TemposheetNo'
+																class="combo-dialog-label form-label">DRS ID * </label>
+															<input #123 tabindex='14' data-xcombo='SelectTemposheet'
+																class="form-control inputs" id='TemposheetNo' name='TemposheetNo'
+																type='text'
+																[disabled]="processSettlementEnableDisableDataMatrix('TempoCheck')"
+																[(ngModel)]="oSettlementDataEntity.SettlementHead.Temposheet.Text">
+														</div>
+														<div class="col-sm-4"
+															[hidden]="processSettlementEnableDisableDataMatrix('IsTempoCheck')">
+															<label #TemposheetNo for='RtoNo'
+																class="combo-dialog-label form-label">Vehicle No* </label>
+															<input #123 tabindex='14' data-xcombo='SelectGdmVehicle'
+																class="form-control inputs" id='RtoNo' name='RtoNo' type='text' disabled
+																[(ngModel)]="oSettlementDataEntity.SettlementHead.RtoNo.Text">
+														</div>
+														<div class="col-sm-4"
+															[hidden]="processSettlementEnableDisableDataMatrix('IsTempoCheck')">
+															<label #TemposheetNo for='Suppervisor'
+																class="combo-dialog-label form-label">Supervisor </label>
+															<input #123 tabindex='14' data-xcombo='SelectCommonVehicleVendor'
+																class="form-control inputs" id='Suppervisor' name='Suppervisor'
+																type='text' disabled
+																[(ngModel)]="oSettlementDataEntity.SettlementHead.Suppervisor.Text">
+														</div>
+													</div>
+												</div>
+												<div class="col-sm-6">
+													<div class="row">
+														<div class="col-sm-12">
+															<div class="btn-wrapper mb-3 form-check mt-4" style="float: right;">
+																<!-- <button tabindex='12' type="button" class="btn btn-outline-primary btn-icon-text btn-fw" style="float: right;" (click)="addLrtoGrid($event)"><i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Add New</button> -->
+
+																<button tabindex='15' type="button"
+																	class="btn btn-outline-secondary btn-icon-text btn-fw m-auto"
+																	(click)="onClickSummery()">
+
+																	<i
+																		class="mdi mdi-folder-multiple-outline secondaryoutline-btn-icon-prepend"></i>
+																	Summary </button>
+																<button [hidden]="true" type="button"
+																	class="btn btn-outline-secondary btn-icon-text btn-fw m-auto"
+																	data-bs-toggle="modal" data-bs-target="#SettlementsummaryModal"
+																	#modalbutton></button>
+																<!-- <input tabindex='14' type="checkbox" class="form-check-input m-auto" id="finalclose"  (change)="fieldsChange($event)" [checked]="ISVarFinal" [disabled]="processSettlementEnableDisableDataMatrix('Save')">
+																				<label #Final&Close for='Final&Close' class="combo-dialog-label form-label form-check-label mb-auto" for="finalclose">Final & Close: </label> -->
+															</div>
+														</div>
+													</div>
+												</div>
+											</div>
+
+
+										</div>
+									</div>
+								</div>
+							</form>
+						</div>
+
+
+						<div class="custom-divider"></div>
+
+						<div class="table-responsive mt-4" style="overflow-y: auto !important;">
+							<table class="table primary-table SettleLREntries">
+								<thead class="table-dark">
+									<tr>
+										<!-- <th></th>
+										<th></th>
+										<th>LR No</th>
+										<th>CS No.</th> -->
+										<th style="position: sticky; left: 0; width: 60px; min-width: 60px; z-index: 5;"></th>
+
+										<th style="position: sticky; left: 60px; width: 60px; min-width: 60px; z-index: 5;"></th>
+
+										<th style="position: sticky; left: 120px; width: 140px; min-width: 140px; z-index: 5;">
+											LR No
+										</th>
+
+										<!-- <th style="position: sticky; left: 260px; width: 140px; min-width: 140px; z-index: 5;">
+  CS No.
+</th> -->
+										<th>Consignee</th>
+										<th>CS Amt</th>
+										<th
+											*ngIf="oSelectedSettlementType === 'GCWise' || oSelectedSettlementType === 'PartyWise'">
+											Rem Amt</th>
+										<th>Received Amt</th>
+										<th>Carting Amt </th>
+										<!-- <th>Hamali</th> -->
+										<!-- <th>CS Amount</th>
+												<th>Received Amount</th> -->
+										<!-- <th>TDS </th> -->
+										<th>Deduction</th>
+										<th>Payment Status</th>
+										<!-- <th>Delivery Type</th> -->
+										<th [hidden]="processSettlementEnableDisableDataMatrix('ChallencntrlHide')">OPS
+											Status</th>
+										<!-- <th [hidden]="processSettlementEnableDisableDataMatrix('ChallencntrlHide')">Return
+											Reason</th> -->
+
+										<th>Cheque No./Transaction Id</th>
+										<th>Cheque/Transaction Date</th>
+										<th>Bank Name</th>
+										<!-- <th>Quantity</th>
+												<th>Weight</th> -->
+
+										<th
+											*ngIf="oSelectedSettlementType === 'GCWise' || oSelectedSettlementType === 'PartyWise'">
+											Additional Charge</th>
+										<!-- <th>Deduction Reason</th> -->
+										<!-- <th [hidden]="processSettlementEnableDisableDataMatrix('ChallencntrlHide')">Return
+													Reason</th> -->
+										<th>Payment Type</th>
+
+										<th>Quantity</th>
+										<th>Weight</th>
+										<th>Remark</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr *ngFor="let oSettlementDetail of oSettlementDataEntity.SettlementDetail"
+										style="width: 35px;" [ngStyle]="{
+												'background-color': oSettlementDetail.ops_status2app_elm.Text === 'RETURN' ? '#f8d7da' : 'transparent',
+												'border': oSettlementDetail.ops_status2app_elm.Text === 'RETURN' ? '1px solid #f5c2c7' : 'none'
+											 }">
+
+										<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oSettlementDetail)">
+											<td
+												style="position: sticky; left: 0; width: 60px; min-width: 60px; z-index: 4; background: white;">
+												<ng-container>
+													<a
+														[hidden]="processSettlementEnableDisableDataMatrix('Save') || processSettlementEnableDisableDataMatrix('ChallencntrlHideremove') || (this.oAppVariables['LGT_IS_PARTIAL_DS']=='1' && oSettlementDetail.IsFinal==1 )"><i
+															(click)="onClickRemovedGcNo($event)"
+															[hidden]="processSettlementDynamicEnableDisableDataMatrix(oSettlementDetail)"
+															style="width: 35px;"
+															id="{{oSettlementDetail.challen2challen_head}}-{{oSettlementDetail.RowId}}-{{oSettlementDetail.set_for2ts_head}}"
+															class="mdi mdi-close-circle text-danger action-icon-table"
+															aria-hidden="true"></i>
+													</a>
+												</ng-container>
+											</td>
+											<td
+												style="position: sticky; left: 60px; width: 60px; min-width: 60px; z-index: 4; background: white;">
+												<input type="checkbox" [(ngModel)]="oSettlementDetail.IsRec"
+													(change)="onIsRecChange(oSettlementDetail)"
+													[disabled]="oSettlementDetail.IsFinal==1 " />
+											</td>
+											<td
+												style="position: sticky; left: 120px; width: 90; min-width: 140px; z-index: 4; background: white;">
+												{{oSettlementDetail.LRId}}</td>
+											<!-- <td style="position: sticky; left: 260px; width: 140px; min-width: 140px; z-index: 4; background: white;">{{oSettlementDetail.InvoiceNo}}</td> -->
+											<td>{{oSettlementDetail.Consignee}}</td>
+											<td><input tabindex='1' class="form-control inputs" id='CSAmount' name='CSAmount'
+													type='text' disabled style="width: 70px;"
+													[(ngModel)]="oSettlementDetail.TotalAmount" /></td>
+											<!-- <th *ngIf="oSelectedSettlementType === 'GCWise' || oSelectedSettlementType === 'PartyWise'">Rem Amt</th> -->
+											<td *ngIf="oSelectedSettlementType === 'GCWise' || oSelectedSettlementType === 'PartyWise'"><input tabindex='1' class="form-control inputs" id='total_pending_amount' name='total_pending_amount'
+													type='text' disabled style="width: 70px;"
+													[(ngModel)]="oSettlementDetail.total_pending_amount" /></td>
+											<td><input tabindex='1' class="form-control inputs" id='RecievedAmount'
+													name='RecievedAmount' type='text'
+													[disabled]=" (this.oAppVariables['LGT_IS_PARTIAL_DS']=='1' && oSettlementDetail.IsFinal==1 )"
+													(change)="TDSChange(oSettlementDetail,'received')" style="width: 70px;"
+													[(ngModel)]="oSettlementDetail.Total_Received_Amount" /></td>
+											<td><input tabindex='1' class="form-control inputs" id='DoorDeliveryAmount'
+													name='DoorDeliveryAmount' type='text' style="width: 70px;"
+													[(ngModel)]="oSettlementDetail.DoorDeliveryAmount"
+													[disabled]="isHamaliAndDdrDisabled(oSettlementDetail, 'DDR') ||  (this.oAppVariables['LGT_IS_PARTIAL_DS']=='1' && oSettlementDetail.IsFinal==1 )" />
+											</td>
+											<td><input tabindex='1' class="form-control inputs" id='Dedution'
+													(change)="TDSChange(oSettlementDetail,'deduction')"
+													(keypress)="decimalFilter($event)" [min]="0" name='Dedution' type='text'
+													style="width: 70px;" [(ngModel)]="oSettlementDetail.Deduction"
+													[disabled]="processSettlementEnableDisableDataMatrix('deduction') || 
+															DisableforPayment(oSettlementDetail.ops_status2app_elm.Code) || !isToPay(oSettlementDetail)
+															|| !this.isApproveAccessdeduction ||  (this.oAppVariables['LGT_IS_PARTIAL_DS']=='1' && oSettlementDetail.IsFinal==1 )" />
+											</td>
+											<!-- <td>{{oSettlementDetail.LrDeliveryType}}</td> -->
+											<td> <select tabindex='1' id='ChalMOP' name='ChalMOP' class="form-select inputs"
+													style="width: 150px;" [(ngModel)]="oSettlementDetail.ModeOfPayment.Code"
+													[disabled]="(
+															processSettlementEnableDisableDataMatrix('Challencntrl') || DisableforPayment(oSettlementDetail.ops_status2app_elm.Code)
+															|| (oSettlementDetail.IsDisableTemposheetForCredit)) ||  (this.oAppVariables['LGT_IS_PARTIAL_DS']=='1' && oSettlementDetail.IsFinal==1 )">
+													<option *ngFor="let oOption of oAppDataLists.BILL_RECEIPT_TYPES"
+														[value]="oOption.Code">
+														{{oOption.Text}}
+													</option>
+												</select></td>
+											<td [hidden]="processSettlementEnableDisableDataMatrix('ChallencntrlHide')">
+												<select tabindex='1' id='ChatSetStatus' name='ChatSetStatus'
+													class="form-select inputs" style="width: 120px;"
+													(change)="OpsChange($event,oSettlementDetail)"
+													[(ngModel)]="oSettlementDetail.ops_status2app_elm.Code"
+													[disabled]="processSettlementDynamicEnableDisableDataMatrix(oSettlementDetail) || (this.oAppVariables['LGT_IS_PARTIAL_DS']=='1' && oSettlementDetail.IsFinal==1 )">
+													<option *ngFor="let oOption of oAppDataLists.SETTLEMENT_STATUS"
+														[value]="oOption.Code">
+														{{oOption.Text}}
+													</option>
+												</select>
+											</td>
+
+
+
+
+											<td><input tabindex='1' class="form-control inputs" id='TrasNo' name='TrasNo'
+													type='text' [(ngModel)]="oSettlementDetail.transaction_id"
+													[disabled]="(
+															processSettlementEnableDisableDataMatrix('Challencntrl') ||
+															 DisableforCashCredit(oSettlementDetail.ModeOfPayment.Code)) ||  (this.oAppVariables['LGT_IS_PARTIAL_DS']=='1' && oSettlementDetail.IsFinal==1 )" />
+											</td>
+											<td><input tabindex='1' class="form-control inputs" id='TransDate' name='TransDate'
+													type='date' [(ngModel)]="oSettlementDetail.transaction_date"
+													[disabled]="(
+															processSettlementEnableDisableDataMatrix('Challencntrl') 
+															|| DisableforCashCredit(oSettlementDetail.ModeOfPayment.Code)) ||  (this.oAppVariables['LGT_IS_PARTIAL_DS']=='1' && oSettlementDetail.IsFinal==1 )" />
+											</td>
+											<td><select tabindex='1' id='ChalBank' name='ChalBank' class="form-select inputs"
+													style="width: 150px;" [(ngModel)]="oSettlementDetail.Bank.Code"
+													[disabled]="(
+															processSettlementEnableDisableDataMatrix('Challencntrl') 
+															|| DisableforCashCredit(oSettlementDetail.ModeOfPayment.Code)) ||  (this.oAppVariables['LGT_IS_PARTIAL_DS']=='1' && oSettlementDetail.IsFinal==1 )">
+													<option *ngFor="let oOption of oDropdownBankList" [value]="oOption.Code">
+														{{oOption.Text}}
+													</option>
+												</select></td>
+											<!-- <td>{{oSettlementDetail.LrQuantity}}</td>
+													<td>{{oSettlementDetail.LrTotalWeight}}</td> -->
+
+
+											<!-- <td><input tabindex='1' class="form-control inputs" id='HamaliAmount'
+													name='HamaliAmount' type='text' style="width: 100px;"
+													[(ngModel)]="oSettlementDetail.HamaliAmount"
+													[disabled]="isHamaliAndDdrDisabled(oSettlementDetail, 'HML') ||  (this.oAppVariables['LGT_IS_PARTIAL_DS']=='1' && oSettlementDetail.IsFinal==1 )" />
+											</td> -->
+
+											<!-- <td><input tabindex='1' class="form-control inputs" id='CSAmount' name='CSAmount'
+															type='text' disabled style="width: 100px;"
+															[(ngModel)]="oSettlementDetail.TotalAmount" /></td>
+													<td><input tabindex='1' class="form-control inputs" id='RecievedAmount'
+															name='RecievedAmount' disabled type='text'
+															[(ngModel)]="oSettlementDetail.Total_Received_Amount" /></td> -->
+											<!-- <td><input tabindex='1' class="form-control inputs" id='TDS'
+													(change)="TDSChange(oSettlementDetail)" (keypress)="decimalFilter($event)"
+													[min]="0" name='TDS' type='text' style="width: 100px;"
+													[(ngModel)]="oSettlementDetail.TDS"
+													[disabled]="processSettlementEnableDisableDataMatrix('Challencntrltds') ||
+															 DisableforPayment(oSettlementDetail.ops_status2app_elm.Code)
+															 || !this.isApproveAccesstds ||  (this.oAppVariables['LGT_IS_PARTIAL_DS']=='1' && oSettlementDetail.IsFinal==1 )" />
+											</td> -->
+
+											<td
+												*ngIf="oSelectedSettlementType === 'GCWise' || oSelectedSettlementType === 'PartyWise'">
+												<input tabindex="1" class="form-control inputs" id="AdditionalCharge"
+													(change)="TDSChange(oSettlementDetail)" name="AdditionalCharge" type="text"
+													style="width: 100px;" [(ngModel)]="oSettlementDetail.AdditionalCharge"
+													(keypress)="decimalFilter($event)"
+													[disabled]="processSettlementEnableDisableDataMatrix('ChallencntrlAC') || DisableforPayment(oSettlementDetail.ops_status2app_elm.Code)" />
+											</td>
+
+											<!-- <td><select tabindex='1' id='ChalDedReason' name='ChalDedReason'
+													class="form-select inputs" style="width: 150px;"
+													[(ngModel)]="oSettlementDetail.DeductionReason.Code" [disabled]="processSettlementEnableDisableDataMatrix('Challencntrl') || DisableforPayment(oSettlementDetail.ops_status2app_elm.Code)
+													||  (this.oAppVariables['LGT_IS_PARTIAL_DS']=='1' && oSettlementDetail.IsFinal==1 )">
+													<option *ngFor="let oOption of oSettlementDataEntity.reasondata"
+														[value]="oOption.Code">
+														{{oOption.Text}}
+													</option>
+												</select></td> -->
+											<!-- <td [hidden]="processSettlementEnableDisableDataMatrix('ChallencntrlHide')">
+														<select tabindex='1' id='ChalRetReason' name='ChalRetReason'
+															class="form-select inputs" style="width: 150px;"
+															[(ngModel)]="oSettlementDetail.ReturnReason.Code"
+															[disabled]="processSettlementReturnDynamicEnableDisableDataMatrix(oSettlementDetail)">
+															<option *ngFor="let oOption of oSettlementDataEntity.returnreasondata"
+																[value]="oOption.Code">
+																{{oOption.Text}}
+															</option>
+														</select></td> -->
+											<td>{{oSettlementDetail.LrPayType}}</td>
+
+											<td>{{oSettlementDetail.LrQuantity}}</td>
+											<td>{{oSettlementDetail.LrTotalWeight}}</td>
+											<!-- <td>{{oSettlementDetail.LrRemark}}</td> -->
+											<td><input tabindex='1' class="form-control inputs" id='LrRemark' name='LrRemark'
+													type='text' style="width: 100px;" [(ngModel)]="oSettlementDetail.LrRemark" />
+											</td>
+											<!-- <td><input tabindex='1' class="form-control inputs" id='Dreason' name='Dreason' type='text' style="width: 100px;" [(ngModel)]="oSettlementDetail.DeductionReason"/></td> -->
+										</ng-container>
+									</tr>
+
+								</tbody>
+							</table>
+						</div>
+
+						<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+							<button type="button" class="btn  btn-outline-primary btn-icon-text"
+								(click)="onClickBackToSettlementViewList($event)">Close Page</button>
+
+							<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="onClickNewEntry($event,'-1')">Add
+								New <span class="short-key wh">[Ctrl+x]</span></button>
+
+							<button type="button" class="btn btn-outline-secondary btn-fw" data-bs-toggle="modal"
+								data-bs-target="#CancelReason">Cancel</button>
+
+							<!-- <button type="button" class="btn btn-outline-secondary btn-fw" >Print</button> -->
+							<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="SettlementEntrySave($event)"
+								[disabled]=" processSettlementEnableDisableDataMatrix('Save')"><i
+									class="mdi mdi-content-save action-btn-icon-prepend"></i> Save <span
+									class="short-key wh">[Ctrl+s]</span></button>
+
+						</div>
+
+						<div class="modal" id="CancelReason">
+							<div class="modal-dialog modal-dialog-centered">
+								<div class="modal-content">
+									<!-- Modal Header -->
+									<div class="modal-header d-block">
+										<div>
+											<div>
+												<h4 class="modal-title">Confiramtion Title</h4>
+											</div>
+											<div class="modal-text-light mt-2">Are you sure you want to save this Settlement?
+											</div>
+										</div>
+										<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+									</div>
+									<div class="modal-body">
+										<div class="form-group mb-0">
+											<div class="label-flex-section">
+												<div>
+													<label>Remarks <span class="star">*</span></label>
+												</div>
+											</div>
+											<textarea class="form-control custom-remark-area big-area" rows="3"></textarea>
+										</div>
+									</div>
+
+									<div class="modal-footer border-0 mb-0 pb-0">
+										<div class="d-flex justify-content-end flex-wrap btn-wrapper">
+											<button type="button" class="btn btn-outline-secondary btn-fw"
+												data-bs-dismiss="modal">Close</button>
+
+											<button type="button" class="btn btn-primary btn-icon-text btn-fw"><i
+													class="mdi mdi-close action-btn-icon-prepend"></i> Cancel
+												Settlement</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<!-- Settlement Summary Modal -->
+						<div class="modal" id="SettlementsummaryModal" #SettlementsummaryModal>
+							<div class="modal-dialog custom-modal-medium modal-dialog-centered">
+								<div class="modal-content">
+									<!-- Modal Header -->
+									<div class="modal-header">
+										<h4 class="modal-title">Settlement Summary</h4>
+										<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+									</div>
+									<!-- End Modal Header -->
+									<!-- Modal body -->
+									<div class="modal-body">
+										<table class="table summary-table">
+											<thead class="table-dark">
+												<tr>
+													<th>Settlement Summary</th>
+													<th>DKT Count</th>
+													<th>Amount</th>
+													<th>Carting Amount</th>
+													<th>Hamali</th>
+													<th>TDS</th>
+
+
+
+													<th>Deduction</th>
+													<th>Total Amt</th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr>
+													<td>Cash</td>
+													<td>{{GCCash}}</td>
+													<td>{{GCCashCSAmount}}</td>
+													<td>{{GCCashDdelAmount}}</td>
+													<td>{{GCCashhamaliAmount}}</td>
+													<td>{{GCCashTDSAmount}}</td>
+
+
+													<td>{{GCCashdedAmount}}</td>
+													<td>{{GCCashTotalAmount}}</td>
+												</tr>
+												<tr>
+													<td>Bank</td>
+													<td>{{GCBank}}</td>
+													<td>{{GCBankCSAmount}}</td>
+													<td>{{GCBankDdelAmount}}</td>
+													<td>{{GCBankHamaliAmount}}</td>
+													<td>{{GCBankTDSAmount}}</td>
+
+
+													<td>{{GCBankdedAmount}}</td>
+													<td>{{GCBankTotalAmount}}</td>
+												</tr>
+												<tr>
+													<td>Credit</td>
+													<td>{{GCCredit}}</td>
+													<td>{{GCCreditCSAmount}}</td>
+													<td>{{GCCreditDDelAmount}}</td>
+													<td>{{GCCreditHamaliAmount}}</td>
+													<td>{{GCCreditTDSAmount}}</td>
+
+
+													<td>{{GCCreditdedAmount}}</td>
+													<td>{{GCCreditTotalAmount}}</td>
+												</tr>
+												<tr>
+													<td>Return</td>
+													<td>{{GCRETURN}}</td>
+													<td>{{GCRETURNCSAmount}}</td>
+													<td>{{GCRETURNDdelAmount}}</td>
+													<td>{{GCRETURNHamaliAmount}}</td>
+													<td>{{GCRETURNTDSAmount}}</td>
+
+
+													<td>{{GCRETURNdedAmount}}</td>
+													<td>{{GCRETURNTotalAmount}}</td>
+												</tr>
+												<tr>
+													<td>RTO</td>
+													<td>{{GCRTO}}</td>
+													<td>{{GCRTOCSAmount}}</td>
+													<td>{{GCRTODdelAmount}}</td>
+													<td>{{GCRTOHamaliAmount}}</td>
+													<td>{{GCRTOTDSAmount}}</td>
+
+
+													<td>{{GCRTOdedAmount}}</td>
+													<td>{{GCRTOTotalAmount}}</td>
+												</tr>
+												<tr class="summary-footer">
+													<td class="summary-total">Total</td>
+													<td class="summary-total">{{GCCount}}</td>
+													<td class="summary-total">{{GCAmount}}</td>
+													<td class="summary-total">{{GCDdelTotalAmount}}</td>
+													<td class="summary-total">{{GCHamaliTotalAmount}}</td>
+													<td class="summary-total">{{GCTDSTotalAmount}}</td>
+
+
+													<td class="summary-total">{{GCDedTotalAmount}}</td>
+													<td class="summary-total">{{GCTotalAmount}}</td>
+												</tr>
+											</tbody>
+										</table>
+										<table class="tblsummry">
+											<tbody>
+												<tr>
+													<td>
+														Amount To be Recieved
+													</td>
+													<td></td>
+													<td>
+														TDS
+													</td>
+													<td></td>
+													<td>
+														Deduction
+													</td>
+													<td></td>
+
+													<td>
+														Carting Amount
+													</td>
+													<td></td>
+
+													<td>
+														Hamali
+													</td>
+													<td></td>
+													<td>
+														Net Amount
+													</td>
+												</tr>
+												<tr>
+													<td>
+														{{amounttoberecived}}
+													</td>
+													<td>
+														+
+													</td>
+													<td>
+														{{MainTDS}}
+													</td>
+													<td>
+														+
+													</td>
+													<td>
+														{{MainDeduction}}
+													</td>
+													<td>
+														-
+													</td>
+													<td>
+														{{MainDDel}}
+													</td>
+													<td>
+														-
+													</td>
+													<td>
+														{{MainHamali}}
+													</td>
+													<td>
+														=
+													</td>
+													<td>
+														{{NetAmount}}
+													</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+									<!-- End Modal Body -->
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- content-wrapper ends -->
+	<!-- partial:partials/_footer.html -->
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+			<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+						<div class="d-flex text-muted">
+							<a href="#" class="ps-4">About</a>
+							<a href="#" class="ps-4">Help</a>
+							<a href="#" class="ps-4">Support</a>
+						</div>
+					</span> -->
+		</div>
+	</footer>
+</div>
+<!-- End partial footer -->
+
+<p style='white-space: pre-line; max-height: 100px; overflow-x: hidden; overflow-y: auto; display: none;'
+	class="output">{{sDebugInfo}}</p>
+<!-- container-scroller -->

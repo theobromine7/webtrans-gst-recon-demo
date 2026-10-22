@@ -1,0 +1,72 @@
+table.primary-table th tr td { font-size: 8px important!; }
+thead.table-dark { border-bottom: none important!; }
+
+.gdm-flex-container {
+	display: flex;
+	flex-wrap: nowrap;
+	padding: 5px;
+	background-color: white;
+	border: 0px solid lightgray;
+	border-radius: 0px;
+	width: 100%;
+	position:relative;
+ }
+ 
+ .gdm-flex-container > div {
+	background-color: white;
+	width: 20%;
+	margin: 4px;
+	text-align: left;
+	padding: 3px;
+	border-radius: 0px;
+	border: 0px grey solid;
+	max-height: 280px;    
+	overflow-y: auto;
+	overflow-x: hidden;
+	position:relative;
+	display: block;
+ }
+
+.gdm-div-display-off {
+	display: none;
+}
+
+#divWithoutScanner, #divWithScanner {
+	margin-top: 0px !important;
+}
+
+.output {
+	margin-top: 20px;
+	padding: 5px 10px;
+	margin-bottom: 7px;
+	background-color: #ffffcc;
+	border: 2px solid grey;
+	font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+	font-size: 13.5px;
+	overflow-x: hidden;
+	overflow-y: auto;
+	min-height: 150px;
+	max-height: 250px;
+	overflow-wrap: normal;
+  color: #170080;
+}
+
+.debug {
+	background-color: #d9d9d9;
+  font-family: 'Courier New', Courier, monospace;
+	font-size: 15px;
+	font-weight: bold;
+	text-align: center;
+	color: #170080;
+	padding: 3px;
+  margin-bottom: 5px;
+}
+
+.addPointer {
+  cursor: pointer !important;
+}
+.no-border {
+	border: none !important;
+	box-shadow: none !important;
+	outline: none !important;
+}

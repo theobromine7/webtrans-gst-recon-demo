@@ -1,0 +1,997 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/domain/CNList"></ion-back-button>
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>CN Entry</ion-title>
+    <!-- Secondary actions live in the toolbar; Save/Cancel sit in the footer
+         bar so the primary action is always reachable with one thumb. -->
+    <ion-buttons slot="end">
+      <app-print-menu-button [options]="printOptions"></app-print-menu-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<!-- The form used to sit OUTSIDE ion-content (which held only the refresher),
+     so it had no scroll container, no safe-area padding and pull-to-refresh
+     never reached it. -->
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="refreshData($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+<div class="cn-entry-container" *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+  <div class="form-section form-section--entry-header">
+
+    <app-entry-header-card
+      [statusLabel]="entryHeaderStatus" [statusColorKey]="entryHeaderStatusColor"
+      dateLabel="CN Date" [dateValue]="entryHeaderDate"
+      [dateEditable]="canEditCreationDate" [dateMax]="creationDateMax" (dateChange)="onCreationDateChange($event)"
+      numberLabel="CN No" [numberValue]="oDataEntity.lrHead.LrId"
+      manualLabel="Is Manual CN" [showManualToggle]="true" [isManual]="isManualCnSelected"
+      [canToggleManual]="!isEditMode" [numberEditable]="isManualCnSelected && !isEditMode"
+      [numberPlaceholder]="isManualCnSelected ? 'Enter manual CN number' : 'Auto-generated on save'"
+      (manualChange)="onManualCnChange($event)" (numberChange)="onManualCnNumberChange($event)">
+    </app-entry-header-card>
+
+    <!-- E-Way Bill entry. Sits first because it is what fills the rest of the
+         form: the first bill sets the parties and route, every later one only
+         adds its items. Scanning and typing both land here, so an item can be
+         added without opening the Item details sheet at all. -->
+    </div>
+
+    <section class="eway-panel eway-section">
+      <div class="eway-panel__head">
+        <ion-icon name="document-text-outline"></ion-icon>
+        <span>E-Way Bill</span>
+        <small *ngIf="isEwayHeaderLocked">Parties locked by {{ sHeaderEwayBillNo }}</small>
+      </div>
+
+      <div class="field-row">
+        <div class="eway-input-wrap">
+          <ion-input class="app-input" label="Eway Bill No" labelPlacement="floating" placeholder="12-digit number"
+            type="text" inputmode="numeric" maxlength="12" id="EwayBillNo" name="EwayBillNo"
+            [disabled]="processcnEnableDisableDataMatrix('EwayBillNo')"
+            [(ngModel)]="oDataEntity.lrHead.EwayBillNumber"
+            (ionInput)="onEwayBillInput($any($event).detail.value, 'head')">
+          </ion-input>
+          <span class="eway-input-wrap__count"
+            [class.complete]="ewayBillTypedLength === nEwayBillNoLength">
+            {{ ewayBillTypedLength }}/{{ nEwayBillNoLength }}
+          </span>
+        </div>
+        <button type="button" class="field-row__action" title="Scan e-way bill barcode or QR"
+          appScan [scanFormats]="ewayBillScanFormats" [scanAllowManual]="true" [scanDisabled]="isEwayBillLoading"
+          (scanned)="onEwayBillScanned($event.value)" (manualEntry)="focusEwayBillInput()"
+          (busyChange)="isScanning = $event" aria-label="Scan e-way bill">
+          <ion-icon name="qr-code-outline"></ion-icon>
+        </button>
+        <button type="button" class="field-row__action" title="Fetch e-way bill"
+          [disabled]="isEwayBillLoading"
+          (click)="fetchEwayBill(oDataEntity.lrHead.EwayBillNumber, 'head')" aria-label="Fetch e-way bill">
+          <ion-icon name="cloud-download-outline"></ion-icon>
+        </button>
+      </div>
+
+      <div class="eway-counter"
+        [class.complete]="ewayBillTypedLength === nEwayBillNoLength"
+        [class.busy]="isEwayBillLoading"
+        aria-live="polite">
+        <span class="eway-counter__hint" *ngIf="isEwayBillLoading">Fetching E-Way Bill…</span>
+        <span class="eway-counter__hint" *ngIf="isScanning">Opening scanner…</span>
+        <span class="eway-counter__hint"
+          *ngIf="!isEwayBillLoading && !isScanning && ewayBillTypedLength > 0 && ewayBillTypedLength < nEwayBillNoLength">
+          {{ nEwayBillNoLength - ewayBillTypedLength }} more to fetch
+        </span>
+        <span class="eway-counter__hint" *ngIf="!isEwayBillLoading && !isScanning && !ewayBillTypedLength">
+          Scan or type to add an item
+        </span>
+      </div>
+    </section>
+
+    <div class="form-section form-section--details">
+
+    <div class="form-group">
+
+      <div class="form-group input-with-clear">
+        <app-lookup-field
+            label="To Branch"
+            [required]="true"
+            [value]="oDataEntity.lrHead.ToBranch.Text"
+            [currentCode]="oDataEntity.lrHead.ToBranch.Code"
+            [disabled]="processcnEnableDisableDataMatrix('ToBranch')"
+            [search]="searchToBranch"
+            [clearable]="true"
+            (selected)="selectSuggestion($event, 'ToBranch')"
+            (cleared)="clearField('ToBranch')">
+          </app-lookup-field>
+      </div>
+      <app-lookup-field
+          label="Payable By"
+          [required]="true"
+          [value]="oDataEntity.lrHead.PayableBy.Text"
+          [currentCode]="oDataEntity.lrHead.PayableBy.Code"
+          [options]="oAppDataLists.GC_PAYABLE_BY"
+          [disabled]="processcnEnableDisableDataMatrix('PayableBy')"
+          (selected)="onDropdownPicked(oDataEntity.lrHead.PayableBy, $event, 'GC_PAYABLE_BY')">
+        </app-lookup-field>
+    </div>
+    <div class="form-group input-with-clear">
+      <app-lookup-field
+          label="Consignor"
+          [required]="true"
+          [value]="oDataEntity.lrHead.Consignor.Text"
+          [currentCode]="oDataEntity.lrHead.Consignor.Code"
+          [disabled]="processcnEnableDisableDataMatrix('Consignor')"
+          [search]="searchConsignor"
+          [clearable]="true"
+          (selected)="selectSuggestion($event, 'Consignor')"
+          (cleared)="clearField('Consignor')">
+        </app-lookup-field>
+    </div>
+    <div class="form-group input-with-clear">
+      <app-lookup-field
+          label="From Location"
+          [required]="true"
+          [value]="oDataEntity.lrHead.CollectionArea.Text"
+          [currentCode]="oDataEntity.lrHead.CollectionArea.Code"
+          [disabled]="processcnEnableDisableDataMatrix('FromLoc')"
+          [search]="searchFromLoc"
+          [clearable]="true"
+          (selected)="selectSuggestion($event, 'FromLoc')"
+          (cleared)="clearField('FromLoc')">
+        </app-lookup-field>
+    </div>
+    <div class="form-group input-with-clear">
+      <app-lookup-field
+          label="Consignee"
+          [required]="true"
+          [value]="oDataEntity.lrHead.Consignee.Text"
+          [currentCode]="oDataEntity.lrHead.Consignee.Code"
+          [disabled]="processcnEnableDisableDataMatrix('Consignee')"
+          [search]="searchConsignee"
+          [clearable]="true"
+          (selected)="selectSuggestion($event, 'Consignee')"
+          (cleared)="clearField('Consignee')">
+        </app-lookup-field>
+    </div>
+    <div class="form-group input-with-clear">
+      <app-lookup-field
+          label="To Location"
+          [required]="true"
+          [value]="oDataEntity.lrHead.DeliveryArea.Text"
+          [currentCode]="oDataEntity.lrHead.DeliveryArea.Code"
+          [disabled]="processcnEnableDisableDataMatrix('ToLoc')"
+          [search]="searchToLoc"
+          [clearable]="true"
+          (selected)="selectSuggestion($event, 'ToLoc')"
+          (cleared)="clearField('ToLoc')">
+        </app-lookup-field>
+    </div>
+    <!-- <div class="form-group">
+      <app-lookup-field
+          label="Payment Mode"
+          [required]="true"
+          [value]="oDataEntity.lrHead.ModeOfPayment.Text"
+          [currentCode]="oDataEntity.lrHead.ModeOfPayment.Code"
+          [options]="oAppDataLists.BILL_RECEIPT_TYPES"
+          [disabled]="processcnEnableDisableDataMatrix('PaymentMode')"
+          (selected)="onDropdownPicked(oDataEntity.lrHead.ModeOfPayment, $event, 'BILL_RECEIPT_TYPES')">
+        </app-lookup-field>
+    </div> -->
+    <div class="form-group input-with-clear">
+      <app-lookup-field
+          label="Billing Party"
+          [required]="true"
+          [value]="oDataEntity.lrHead.Customer.Text"
+          [currentCode]="oDataEntity.lrHead.Customer.Code"
+          [disabled]="processcnEnableDisableDataMatrix('Customer')"
+          [search]="searchCustomer"
+          [clearable]="true"
+          (selected)="selectSuggestion($event, 'Customer')"
+          (cleared)="clearField('Customer')">
+        </app-lookup-field>
+    </div>
+    <div class="form-group input-with-clear">
+      <div class="field-row">
+        <app-lookup-field label="Vehicle No"
+          [value]="oDataEntity.lrHead.VehicleNo.Text"
+          [currentCode]="oDataEntity.lrHead.VehicleNo.Code"
+          [disabled]="processcnEnableDisableDataMatrix('VehicleNo')"
+          [search]="searchVehicleNo" [clearable]="true"
+          (selected)="selectSuggestion($event, 'VehicleNo')"
+          (cleared)="clearField('VehicleNo')">
+        </app-lookup-field>
+        <button type="button" class="field-row__action" title="Add new vehicle"
+          (click)="openVehicleMasterModal()" aria-label="Add new vehicle">
+          <ion-icon name="add-outline"></ion-icon>
+        </button>
+      </div>
+    </div>
+    <div class="form-group input-with-clear">
+      <app-lookup-field label="Vehicle Type"
+        [value]="oDataEntity.lrHead.VehicleType.Text"
+        [currentCode]="oDataEntity.lrHead.VehicleType.Code"
+        [disabled]="processcnEnableDisableDataMatrix('VehicleType')"
+        [search]="searchVehicleType" [clearable]="true"
+        (selected)="selectSuggestion($event, 'VehicleType')"
+        (cleared)="clearField('VehicleType')">
+      </app-lookup-field>
+    </div>
+    <!-- <div class="form-group">
+      <app-lookup-field
+          label="CC Type"
+          [required]="true"
+          [value]="oDataEntity.lrHead.CCType.Text"
+          [currentCode]="oDataEntity.lrHead.CCType.Code"
+          [options]="oAppDataLists.GC_PAYABLE_BY"
+          [disabled]="processcnEnableDisableDataMatrix('CCType')"
+          (selected)="onDropdownPicked(oDataEntity.lrHead.CCType, $event, 'CCType')">
+        </app-lookup-field>
+    </div> -->
+    <div class="transport-panel">
+      <button type="button" class="transport-panel__button" (click)="openTransportModal()">
+        <span>
+          <strong>Additional details</strong>
+          <small class="transport-panel__summary">
+            <span>GC: {{ oDataEntity.lrHead.LrType.Text || 'Not selected' }}</span>
+            <span>Collection: {{ oDataEntity.lrHead.CollectionType.Text || 'Not selected' }}</span>
+            <span>Delivery: {{ oDataEntity.lrHead.DeliveryType.Text || 'Not selected' }}</span>
+            <span>Billing: {{ oDataEntity.lrHead.PaymentType.Text || 'Not selected' }}</span>
+            <span>Mode: {{ oDataEntity.lrHead.TransportMode.Text || 'Not selected' }}</span>
+          </small>
+        </span>
+        <ion-icon name="settings"></ion-icon>
+      </button>
+    </div>
+    <!-- <div class="form-group input-with-clear">
+      <label id="custlocation" #CustLocation for='CustLocation' class="combo-dialog-label form-label">Location<span
+          class="star">*</span></label>
+      <div class="input-wrapper">
+        <input data-xcombo='SelectCustomerLocation' class="form-control inputs" id='CustLocation' name='CustLocation'
+          [disabled]="processcnEnableDisableDataMatrix('CustLocation')" type='text'
+          [(ngModel)]="oDataEntity.lrHead.Location.Text" (input)="onInputChange($event, 'Location')">
+        <button *ngIf="oDataEntity.lrHead.Location.Text" type="button" class="clear-btn"
+          (click)="clearField('Location')">
+          <ion-icon name="close-circle"></ion-icon>
+        </button>
+      </div>
+      <ul *ngIf="filteredLocations.length" class="suggestion-list">
+        <li *ngFor="let item of filteredLocations" (click)="selectSuggestion(item, 'Location')">
+          {{ item.Text }}
+        </li>
+      </ul>
+    </div>
+    <div class="form-group input-with-clear">
+      <app-lookup-field
+          label="Customer Business"
+          [value]="oDataEntity.lrHead.BusinessUnit.Text"
+          [currentCode]="oDataEntity.lrHead.BusinessUnit.Code"
+          [disabled]="processcnEnableDisableDataMatrix('BusinessUnit')"
+          [search]="searchBusinessUnit"
+          [clearable]="true"
+          (selected)="selectSuggestion($event, 'BusinessUnit')"
+          (cleared)="clearField('BusinessUnit')">
+        </app-lookup-field>
+    </div>
+    <div class="form-group">
+      <app-lookup-field
+          label="Movement Type"
+          [value]="oDataEntity.lrHead.MovementType.Text"
+          [currentCode]="oDataEntity.lrHead.MovementType.Code"
+          [options]="oAppDataLists.MOVEMENT_TYPE"
+          [disabled]="processcnEnableDisableDataMatrix('MovementType')"
+          (selected)="onDropdownPicked(oDataEntity.lrHead.MovementType, $event, 'MOVEMENT_TYPE')">
+        </app-lookup-field>
+    </div>
+    <div class="form-group">
+      <app-lookup-field
+          label="Service Type"
+          [value]="oDataEntity.lrHead.LrType.Text"
+          [currentCode]="oDataEntity.lrHead.LrType.Code"
+          [options]="oAppDataLists.LR_TYPES"
+          [disabled]="processcnEnableDisableDataMatrix('LrType')"
+          (selected)="onDropdownPicked(oDataEntity.lrHead.LrType, $event, 'LR_TYPES')">
+        </app-lookup-field>
+    </div>
+    <div class="form-group">
+      <div class="field-check">
+        <input class="form-check-input" id="IsExpress" type="checkbox"
+          [disabled]="processcnEnableDisableDataMatrix('IsExpress')" [(ngModel)]="oDataEntity?.lrHead.IsExpress" />
+        <label for="IsExpress">Is Express</label>
+      </div>
+
+      <app-lookup-field
+          label="Tariff Type"
+          [required]="true"
+          [value]="oDataEntity.lrHead.TarrifType.Text"
+          [currentCode]="oDataEntity.lrHead.TarrifType.Code"
+          [options]="oAppDataLists.TARRIF_TYPE"
+          [disabled]="processcnEnableDisableDataMatrix('TarrifType')"
+          (selected)="onDropdownPicked(oDataEntity.lrHead.TarrifType, $event, 'TARRIF_TYPE')">
+        </app-lookup-field>
+    </div>
+    <div class="form-group">
+      <app-lookup-field
+          label="Transport Mode"
+          [value]="oDataEntity.lrHead.TransportMode.Text"
+          [currentCode]="oDataEntity.lrHead.TransportMode.Code"
+          [options]="oAppDataLists.TRANSPORT_MODE"
+          [disabled]="processcnEnableDisableDataMatrix('TransportMode')"
+          (selected)="onDropdownPicked(oDataEntity.lrHead.TransportMode, $event, 'TRANSPORT_MODE')">
+        </app-lookup-field>
+    </div>
+    <div class="form-group">
+      <app-lookup-field
+          label="Vehicle Type"
+          [required]="true"
+          [value]="oDataEntity.lrHead.VehicleType.Text"
+          [currentCode]="oDataEntity.lrHead.VehicleType.Code"
+          [options]="oAppDataLists.VEHICLE_TYPES"
+          [disabled]="processcnEnableDisableDataMatrix('VehicleType')"
+          (selected)="onDropdownPicked(oDataEntity.lrHead.VehicleType, $event, 'VEHICLE_TYPES')">
+        </app-lookup-field>
+    </div> -->
+    <!-- <div class="form-group input-with-clear">
+      <div class="label-row">
+        <label id="vehiclno" #VehicleNo for='VehicleNo' class="combo-dialog-label form-label">Vehicle No</label>
+
+        <i class="fa fa-plus add-icon" style="cursor: pointer;" title="Add New" (click)="openVehicleDialog()"></i>
+
+      </div>
+      <app-lookup-field
+        label="Vehicle No"
+        [value]="oDataEntity.lrHead.VehicleNo.Text"
+        [currentCode]="oDataEntity.lrHead.VehicleNo.Code"
+        [disabled]="processcnEnableDisableDataMatrix('VehicleNo')"
+        [search]="searchVehicleNo"
+        [clearable]="true"
+        (selected)="selectSuggestion($event, 'VehicleNo')"
+        (cleared)="clearField('VehicleNo')">
+      </app-lookup-field>
+    </div>
+    <div class="form-group">
+      <label>Expected Collection Date</label>
+      <div class="form-control inputs ion-datetime-wrapper">
+        <ion-datetime-button datetime="expectedDateTime"></ion-datetime-button>
+      </div>
+
+      <ion-modal [keepContentsMounted]="true">
+        <ng-template>
+          <ion-datetime id="expectedDateTime" presentation="date-time"
+            [(ngModel)]="oDataEntity.lrHead.ExpectedCollectionDate"
+            [disabled]="processcnEnableDisableDataMatrix('ExpectedCollectionDate')"
+            (ngModelChange)="ondatechangeValidation('ExpectedCollectionDate')" [formatOptions]="{
+              date: {
+                month: '2-digit',
+                day: '2-digit',
+                year: 'numeric'
+              },
+              time: {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+              }
+            }">
+          </ion-datetime>
+        </ng-template>
+      </ion-modal>
+    </div>
+    <div class="form-group">
+      <label id="expedeliverydate">Expected Delivery Date</label>
+      <div class="form-control inputs ion-datetime-wrapper">
+        <ion-datetime-button datetime="ReportingDate"></ion-datetime-button>
+      </div>
+
+      <ion-modal [keepContentsMounted]="true">
+        <ng-template>
+          <ion-datetime presentation="date-time" [(ngModel)]="oDataEntity.lrHead.ReportingDate" disabled
+            name="ReportingDate" id="ReportingDate" [formatOptions]="{
+              date: {
+                month: '2-digit',
+                day: '2-digit',
+                year: 'numeric'
+              },
+              time: {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+              }
+            }">
+          </ion-datetime>
+        </ng-template>
+      </ion-modal>
+    </div> -->
+    <!-- <div class="form-actions">
+        <ion-button color="primary">
+          Submit
+        </ion-button>
+      </div> -->
+    <!-- One backdrop for every sheet on this page. It used to appear only for
+         the item sheet, so the charges and sticker sheets left the page fully
+         clickable behind them - including the Save bar, which sits in an
+         ion-footer outside ion-content and so was never covered. -->
+    <div id="overlay" class="modal-overlay" *ngIf="isAnyPopupOpen" (click)="dismissTopPopup()"></div>
+    <div id="TransportDetailsContainer" class="form-container modal-popup transport-details-modal"
+      *ngIf="isTransportModalVisible">
+      <div class="sheet-head">
+        <div>
+          <h3>Additional details</h3>
+          <p>Service, collection, delivery and billing information</p>
+        </div>
+        <button type="button" class="sheet-head__close" aria-label="Close additional details"
+          (click)="closeTransportModal()">
+          <ion-icon name="close-circle"></ion-icon>
+        </button>
+      </div>
+      <div class="input-container">
+        <div class="form-group">
+          <app-lookup-field label="GC Type" [required]="true"
+            [value]="oDataEntity.lrHead.LrType.Text"
+            [currentCode]="oDataEntity.lrHead.LrType.Code"
+            [options]="oAppDataLists.LR_TYPES"
+            [disabled]="processcnEnableDisableDataMatrix('LrType')"
+            (selected)="onDropdownPicked(oDataEntity.lrHead.LrType, $event, 'LR_TYPES')">
+          </app-lookup-field>
+        </div>
+        <div class="form-group">
+          <app-lookup-field label="Collection Type" [required]="true"
+            [value]="oDataEntity.lrHead.CollectionType.Text"
+            [currentCode]="oDataEntity.lrHead.CollectionType.Code"
+            [options]="oAppDataLists.COLLECTION_TYPE"
+            [disabled]="processcnEnableDisableDataMatrix('CollectionType')"
+            (selected)="onDropdownPicked(oDataEntity.lrHead.CollectionType, $event, 'COLLECTION_TYPE')">
+          </app-lookup-field>
+        </div>
+        <div class="form-group">
+          <app-lookup-field label="Delivery Type" [required]="true"
+            [value]="oDataEntity.lrHead.DeliveryType.Text"
+            [currentCode]="oDataEntity.lrHead.DeliveryType.Code"
+            [options]="oAppDataLists.DELIVERY_TYPE"
+            [disabled]="processcnEnableDisableDataMatrix('DeliveryType')"
+            (selected)="onDropdownPicked(oDataEntity.lrHead.DeliveryType, $event, 'DELIVERY_TYPE')">
+          </app-lookup-field>
+        </div>
+        <div class="form-group">
+          <app-lookup-field label="Billing Type" [required]="true"
+            [value]="oDataEntity.lrHead.PaymentType.Text"
+            [currentCode]="oDataEntity.lrHead.PaymentType.Code"
+            [options]="oAppDataLists.LR_PAYMENT_TYPES"
+            [disabled]="processcnEnableDisableDataMatrix('PaymentType')"
+            (selected)="onDropdownPicked(oDataEntity.lrHead.PaymentType, $event, 'LR_PAYMENT_TYPES')">
+          </app-lookup-field>
+        </div>
+        <div class="form-group">
+          <app-lookup-field label="Transport Mode" [required]="true"
+            [value]="oDataEntity.lrHead.TransportMode.Text"
+            [currentCode]="oDataEntity.lrHead.TransportMode.Code"
+            [options]="oAppDataLists.TRANSPORT_MODE"
+            [disabled]="processcnEnableDisableDataMatrix('TransportMode')"
+            (selected)="onDropdownPicked(oDataEntity.lrHead.TransportMode, $event, 'TRANSPORT_MODE')">
+          </app-lookup-field>
+        </div>
+      </div>
+      <div class="sheet-actions">
+        <ion-button class="sheet-actions__primary" expand="block" (click)="closeTransportModal()">
+          Done
+        </ion-button>
+      </div>
+    </div>
+    <div id="cancelModal" class="form-container modal-popup" *ngIf="isCancelModalVisible">
+      <div class="input-container">
+        <form #activityFormRef="ngForm">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h4 class="modal-title">Cancel Consignment</h4>
+                <button type="button" id="closebtn" class="btn-close" data-bs-dismiss="modal">
+                  <span class="material-symbols-outlined"></span>
+                </button>
+              </div>
+              <div class="modal-body pt-0">
+
+                <!-- <div id="dvMessage" class="general-error-message-section mt-1 mb-3" runat="server">
+                  <div class=" col-12 warning-message-data" style="overflow-x: auto; overflow-y: auto; ">
+                    <i class="fa fa-exclamation-circle" aria-hidden="true"></i>{{sUxMsg_Cancle}}
+                  </div>
+                </div> -->
+                <div class="row mb-3">
+                  <div class="form-group mb-0">
+                    <div class="label-flex-section">
+                      <label #CancelationRemarks for='Remarks'>Cancelation Remarks</label>
+                    </div>
+                    <textarea class="form-control custom-remark-area" rows="3" style="width: 100%;"
+                      id='CancelationRemarks' name='CancelationRemarks'
+                      [(ngModel)]="oDataEntity.lrHead.Cancel_Remark"></textarea>
+                  </div>
+                </div>
+              </div>
+              <!-- <div class="modal-footer mb-0 mt-3 pt-4 pb-0">
+                <button type="button" id="closebtnmodal" class="btn btn-outline-secondary"
+                  data-bs-dismiss="modal">Close</button>
+                <button type="button" id="btncancelindent" class="btn btn-danger"
+                  (click)="CancelIndent('CANCELINDENT')">
+                  Cancel Indent
+                </button>
+              </div> -->
+              <ion-row style="margin-top: 5px;">
+                <!-- Close button on the left -->
+                <ion-col size="4">
+                  <ion-button type="button" id="btnclose" color="medium" data-bs-dismiss="modal"
+                    (click)="closeCancelModal()" fill="outline">
+                    Close
+                  </ion-button>
+                </ion-col>
+
+                <!-- Cancel Indent button on the right with red color and more width -->
+                <ion-col size="8">
+                  <ion-button type="button" id="btncancel" color="danger" expand="block" (click)="CancelCN('CANCELCN')">
+                    Cancel CN
+                  </ion-button>
+                </ion-col>
+              </ion-row>
+
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div id="Ativitycontainer" class="form-container modal-popup" *ngIf="isModalVisible">
+      <!-- Title bar so the sheet reads as a dialog and can be dismissed. -->
+      <div class="sheet-head">
+        <div>
+          <h3>Item details</h3>
+          <p>Add one line per package group</p>
+        </div>
+        <button type="button" class="sheet-head__close" aria-label="Close" (click)="ClearList()">
+          <ion-icon name="close-circle"></ion-icon>
+        </button>
+      </div>
+      <div class="input-container">
+        <form #activityFormRef="ngForm">
+          <!-- Lead Entry Fields -->
+          <div class="form-group">
+            <div class="field-row">
+              <!-- Bound to EwayBillNumber, not EwayBillNo: the latter is not a
+                   field on LrDetail, so what was typed here never reached the
+                   record or the fetch. -->
+              <ion-input class="app-input" label="Eway Bill No" labelPlacement="floating" placeholder="12-digit number"
+                type="text" inputmode="numeric" maxlength="12" id="EwayBillNoDetail" name="EwayBillNoDetail"
+                [disabled]="processcnEnableDisableDataMatrix('EwayBillNo')"
+                [(ngModel)]="oLRDetailEmptyRecord.EwayBillNumber"
+                (ionInput)="onEwayBillInput($any($event).detail.value, 'detail')">
+              </ion-input>
+              <button type="button" class="field-row__action" title="Fetch eway bill"
+                [disabled]="isEwayBillLoading"
+                (click)="fetchEwayBill(oLRDetailEmptyRecord.EwayBillNumber, 'detail')" aria-label="Fetch eway bill">
+                <ion-icon name="cloud-download-outline"></ion-icon>
+              </button>
+            </div>
+
+            <!-- Counts up to 12, where the fetch fires on its own, so the wait is
+                 explained rather than looking like nothing happened. -->
+            <div class="eway-counter"
+              [class.complete]="ewayBillTypedLength === nEwayBillNoLength"
+              [class.busy]="isEwayBillLoading"
+              aria-live="polite">
+              <span class="eway-counter__count">{{ ewayBillTypedLength }}/{{ nEwayBillNoLength }}</span>
+              <span class="eway-counter__hint" *ngIf="isEwayBillLoading">Fetching E-Way Bill…</span>
+              <span class="eway-counter__hint" *ngIf="!isEwayBillLoading && ewayBillTypedLength === nEwayBillNoLength">Fetched</span>
+              <span class="eway-counter__hint" *ngIf="!isEwayBillLoading && ewayBillTypedLength > 0 && ewayBillTypedLength < nEwayBillNoLength">
+                {{ nEwayBillNoLength - ewayBillTypedLength }} more to fetch
+              </span>
+            </div>
+          </div>
+          <div class="form-group">
+            <ion-input class="app-input" label="Part No *" labelPlacement="floating"
+              placeholder="Enter part number" id="PartNo" name="PartNo"
+              [disabled]="processcnEnableDisableDataMatrix('PartNo')"
+              [(ngModel)]="oLRDetailEmptyRecord.PartNo"></ion-input>
+          </div>
+          <div class="form-group">
+            <ion-input class="app-input" label="Item Description *" labelPlacement="floating" placeholder="Enter description"
+              type="text" id="ItemDescription" name="ItemDescription"
+              [disabled]="processcnEnableDisableDataMatrix('ItemDescription')"
+              [(ngModel)]="oLRDetailEmptyRecord.ItemDescription">
+            </ion-input>
+          </div>
+          <div class="form-group">
+            <app-lookup-field
+          label="Packing Type"
+          [required]="true"
+          [value]="oLRDetailEmptyRecord.PackingType.Text"
+          [currentCode]="oLRDetailEmptyRecord.PackingType.Code"
+          [options]="oAppDataLists.PACKAGING_TYPES"
+          [disabled]="processcnEnableDisableDataMatrix('PackingType')"
+          (selected)="onDropdownPicked(oLRDetailEmptyRecord.PackingType, $event, 'PACKAGING_TYPES')">
+        </app-lookup-field>
+          </div>
+          <div class="form-row qty-weight-row">
+            <div class="form-group col-6 pr-1">
+              <ion-input class="app-input" label="Item Qty *" labelPlacement="floating" type="number" id="ItemQty" name="ItemQty" [disabled]="processcnEnableDisableDataMatrix('ItemQty')" [(ngModel)]="oLRDetailEmptyRecord.ItemQty"></ion-input>
+            </div>
+
+            <div class="form-group col-6 pl-1">
+              <ion-input class="app-input" label="Weight *" labelPlacement="floating" type="number" id="ItemActualWeight" name="ItemActualWeight" [disabled]="processcnEnableDisableDataMatrix('ItemActualWeight')" [(ngModel)]="oLRDetailEmptyRecord.ItemActualWeight" (ngModelChange)="onWeightChanged($event)"></ion-input>
+            </div>
+          </div>
+          <div class="form-row qty-weight-row">
+            <div class="form-group col-6 pr-1">
+              <ion-input class="app-input" label="Charged Weight" labelPlacement="floating" type="number" id="ItemChargedWeight" name="ItemChargedWeight" [disabled]="processcnEnableDisableDataMatrix('ItemChargedWeight')" [(ngModel)]="oLRDetailEmptyRecord.ItemChargedWeight"></ion-input>
+            </div>
+            <div class="form-group col-6 pl-1">
+              <app-lookup-field
+          label="Units"
+          [required]="true"
+          [value]="oLRDetailEmptyRecord.GeneralUnits.Text"
+          [currentCode]="oLRDetailEmptyRecord.GeneralUnits.Code"
+          [options]="oAppDataLists.GEN_UNITS"
+          [disabled]="processcnEnableDisableDataMatrix('UnitsType')"
+          (selected)="onDropdownPicked(oLRDetailEmptyRecord.GeneralUnits, $event, 'GEN_UNITS')">
+        </app-lookup-field>
+            </div>
+
+          </div>
+          <div class="form-row qty-weight-row">
+            <div class="form-group">
+              <ion-input class="app-input" label="Invoice No" labelPlacement="floating" type="text" id="InvoiceNo" name="InvoiceNo" [disabled]="processcnEnableDisableDataMatrix('InvoiceNo')" [(ngModel)]="oLRDetailEmptyRecord.InvoiceNo"></ion-input>
+            </div>
+
+            <div class="form-group">
+              <ion-input class="app-input" label="Invoice Value" labelPlacement="floating" type="number" id="InvoiceAmount" name="InvoiceAmount" [disabled]="processcnEnableDisableDataMatrix('InvoiceAmount')" [(ngModel)]="oLRDetailEmptyRecord.InvoiceAmount"></ion-input>
+            </div>
+          </div>
+          <!-- <div class="form-group input-with-clear">
+            <label id="part" #Part for='Part' class="combo-dialog-label form-label">Part
+              No</label>
+            <div class="input-wrapper">
+              <input type="text" class="form-control form-control-sm" id="Part" name="Part"
+                [disabled]="processcnEnableDisableDataMatrix('PartNo')" [(ngModel)]="oLRDetailEmptyRecord.Part.Text"
+                (input)="onInputChange($event, 'ItemDescription')">
+              <button *ngIf="oLRDetailEmptyRecord.Part.Text" type="button" class="clear-btn"
+                (click)="clearField('ItemDescription')">
+                <ion-icon name="close-circle"></ion-icon>
+              </button>
+            </div>
+            <ul *ngIf="filteredItemDescriptions.length" class="suggestion-list">
+              <li *ngFor="let item of filteredItemDescriptions" (click)="selectSuggestion(item, 'ItemDescription')">
+                {{ item.Text }}
+              </li>
+            </ul>
+          </div> -->
+          <!-- <div class="form-group">
+            <ion-input class="app-input" label="Part Description *" labelPlacement="floating" type="text" id="ItemDescription" name="ItemDescription" [disabled]="processcnEnableDisableDataMatrix('ItemDescription')" [(ngModel)]="oLRDetailEmptyRecord.ItemDescription"></ion-input>
+          </div> -->
+          <!-- <div class="form-group">
+            <ion-input class="app-input" label="Part Qty" labelPlacement="floating" type="number" id="Pieces" name="Pieces" [disabled]="processcnEnableDisableDataMatrix('Pieces')" [(ngModel)]="oLRDetailEmptyRecord.Pieces"></ion-input>
+          </div>
+          <div class="form-group">
+            <label id="invoicedate">Invoice Date</label>
+            <div class="form-control inputs ion-datetime-wrapper">
+              <ion-datetime-button datetime="InvoiceDate"></ion-datetime-button>
+            </div>
+
+            <ion-modal [keepContentsMounted]="true">
+              <ng-template>
+                <ion-datetime presentation="date" [(ngModel)]="oLRDetailEmptyRecord.InvoiceDate"
+                  [disabled]="processcnEnableDisableDataMatrix('InvoiceDate')" id="InvoiceDate" name="invoicedate"
+                  [formatOptions]="{
+                    date: {
+                      month: '2-digit',
+                      day: '2-digit',
+                      year: 'numeric'
+                    },
+                    time: {
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    }
+                  }">
+                </ion-datetime>
+              </ng-template>
+            </ion-modal>
+          </div> -->
+          <!-- <div class="form-group">
+            <ion-input class="app-input" label="PO No" labelPlacement="floating" type="text" id="PoNo" name="PoNo" [disabled]="processcnEnableDisableDataMatrix('PoNo')" [(ngModel)]="oLRDetailEmptyRecord.PoNo"></ion-input>
+          </div>
+          <div class="form-group">
+            <ion-input class="app-input" label="Length" labelPlacement="floating" type="number" id="ItemLength" name="ItemLength" [disabled]="processcnEnableDisableDataMatrix('ItemLength')" [(ngModel)]="oLRDetailEmptyRecord.ItemLength"></ion-input>
+          </div>
+          <div class="form-group">
+            <ion-input class="app-input" label="Height" labelPlacement="floating" type="number" id="ItemHeight" name="ItemHeight" [disabled]="processcnEnableDisableDataMatrix('ItemHeight')" [(ngModel)]="oLRDetailEmptyRecord.ItemHeight"></ion-input>
+          </div>
+          <div class="form-group">
+            <ion-input class="app-input" label="Width" labelPlacement="floating" type="number" id="ItemWidth" name="ItemWidth" [disabled]="processcnEnableDisableDataMatrix('ItemWidth')" [(ngModel)]="oLRDetailEmptyRecord.ItemWidth"></ion-input>
+          </div> -->
+          <!-- <div class="form-group">
+            <label id="ewaybilldate">Eway Bill Date</label>
+            <div class="form-control inputs ion-datetime-wrapper">
+              <ion-datetime-button datetime="EwayBillDate"></ion-datetime-button>
+            </div>
+
+            <ion-modal [keepContentsMounted]="true">
+              <ng-template>
+                <ion-datetime presentation="date" [(ngModel)]="oLRDetailEmptyRecord.EwayBillDate"
+                  [disabled]="processcnEnableDisableDataMatrix('EwayBillDate')" id="EwayBillDate" name="EwayBillDate"
+                  [formatOptions]="{
+                    date: {
+                      month: '2-digit',
+                      day: '2-digit',
+                      year: 'numeric'
+                    },
+                    time: {
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    }
+                  }">
+                </ion-datetime>
+              </ng-template>
+            </ion-modal>
+          </div> -->
+          <!-- <div class="form-group">
+            <label>Eway Exp Date</label>
+            <div class="form-control inputs ion-datetime-wrapper">
+              <ion-datetime-button datetime="EwayBillValidupto"></ion-datetime-button>
+            </div>
+
+            <ion-modal [keepContentsMounted]="true">
+              <ng-template>
+                <ion-datetime presentation="date" [(ngModel)]="oLRDetailEmptyRecord.EwayBillValidupto"
+                  [disabled]="processcnEnableDisableDataMatrix('EwayBillValidupto')" id="EwayBillValidupto"
+                  name="EwayBillValidupto" [formatOptions]="{
+                    date: {
+                      month: '2-digit',
+                      day: '2-digit',
+                      year: 'numeric'
+                    },
+                    time: {
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    }
+                  }">
+                </ion-datetime>
+              </ng-template>
+            </ion-modal>
+          </div>
+          <div class="form-group">
+            <ion-input class="app-input" label="Actual CBM" labelPlacement="floating" type="number" id="ActualCBM" name="ActualCBM" [disabled]="processcnEnableDisableDataMatrix('ActualCBM')" [(ngModel)]="oLRDetailEmptyRecord.ActualCBM"></ion-input>
+          </div> -->
+          <!-- Sheet actions: Cancel is the quiet outline, Add Details the wide
+               primary, matching the page footer save bar. -->
+          <div class="sheet-actions">
+            <ion-button class="sheet-actions__cancel" type="button" id="btnitemcancel" fill="outline" color="medium"
+              (click)="ClearList()">
+              Cancel
+            </ion-button>
+            <ion-button class="sheet-actions__primary" expand="block"
+              [disabled]="processcnEnableDisableDataMatrix('add')" id="add" (click)="onClickAddItems()">
+              <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+              Add Details
+            </ion-button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="Chargescontainer" class="form-container modal-popup" *ngIf="isChargesModalVisible">
+
+      <!-- Same sheet shell as Item details: title bar, scrolling body, action
+           bar. The old purple banner and two-column table were the only place in
+           the app still using that styling. -->
+      <div class="sheet-head">
+        <div>
+          <h3>Charge details</h3>
+          <p>Freight and any other charges for this CN</p>
+        </div>
+        <button type="button" class="sheet-head__close" aria-label="Close" (click)="closeChargesModal()">
+          <ion-icon name="close-circle"></ion-icon>
+        </button>
+      </div>
+
+      <div class="input-container">
+
+        <div class="charge-list">
+          <div class="charge-row" *ngFor="let charge of oDataEntity.lrCharges; let i = index"
+            [class.has-amount]="charge.Amount > 0">
+            <span class="charge-row__name">{{ charge?.ChargeHead?.Text }}</span>
+            <ion-input class="app-input charge-row__amount" placeholder="Amount"
+              [attr.aria-label]="(charge?.ChargeHead?.Text || 'Charge') + ' amount'"
+              type="number" inputmode="decimal"
+              [(ngModel)]="charge.Amount" (ngModelChange)="onChangeCharges(charge)"
+              (ionInput)="calculateTotalAmount()">
+            </ion-input>
+          </div>
+        </div>
+      </div>
+
+      <div class="charge-total charge-total--sheet">
+        <span>Grand total</span>
+        <strong>{{ oDataEntity.lrHead.GrandTotal || 0 }}</strong>
+      </div>
+
+      <div class="sheet-actions">
+        <ion-button class="sheet-actions__primary" expand="block" (click)="closeChargesModal()">
+          <ion-icon name="checkmark-circle-outline" slot="start"></ion-icon>
+          Done
+        </ion-button>
+      </div>
+    </div>
+  </div>
+
+    <!-- Item details: a 10-column table was unusable on a phone; one card per
+         item keeps every field readable without horizontal scrolling. -->
+    <section class="items-section" [class.items-section--empty]="!oDataEntity.lrDetails?.length">
+      <div class="items-head">
+        <div>
+          <h2>Item details</h2>
+          <p>{{ oDataEntity.lrDetails?.length || 0 }} item(s)</p>
+        </div>
+        <ion-button size="small" (click)="openModal()">
+          <ion-icon slot="start" name="add-circle-outline"></ion-icon>Add item
+        </ion-button>
+      </div>
+
+      <div class="item-card" *ngFor="let oLRDetailsList of oDataEntity.lrDetails; let i = index">
+        <ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oLRDetailsList)">
+          <div class="item-card__top">
+            <div class="item-card__title">
+              <strong>{{ oLRDetailsList.PartNo || oLRDetailsList.ItemDescription || 'Item' }}</strong>
+              <small *ngIf="oLRDetailsList.ItemDescription">{{ oLRDetailsList.ItemDescription }}</small>
+            </div>
+            <div class="item-card__actions">
+              <button type="button" class="icon-btn" (click)="openEditRecord(oLRDetailsList.RowId || i)"
+                aria-label="Edit item">
+                <ion-icon name="create-outline"></ion-icon>
+              </button>
+              <button type="button" class="icon-btn danger" [disabled]="processcnEnableDisableDataMatrix('delete')"
+                (click)="deletedetailrecord(i)" aria-label="Delete item">
+                <ion-icon name="trash-outline"></ion-icon>
+              </button>
+            </div>
+          </div>
+          <dl class="item-card__grid">
+            <div><dt>Packing</dt><dd>{{ oLRDetailsList.PackingType.Text || '—' }}</dd></div>
+            <div><dt>Qty</dt><dd>{{ oLRDetailsList.ItemQty || '—' }}</dd></div>
+            <div class="item-card__editable"><dt>Weight</dt><dd><input class="item-card__number-input" type="number" inputmode="decimal" aria-label="Weight" [disabled]="processcnEnableDisableDataMatrix('ItemActualWeight')" [(ngModel)]="oLRDetailsList.ItemActualWeight" [ngModelOptions]="{standalone: true}" (ngModelChange)="onListWeightChanged(oLRDetailsList)" /></dd></div>
+            <div class="item-card__editable"><dt>Charged wt</dt><dd><input class="item-card__number-input" type="number" inputmode="decimal" aria-label="Charged weight" [disabled]="processcnEnableDisableDataMatrix('ItemChargedWeight')" [(ngModel)]="oLRDetailsList.ItemChargedWeight" [ngModelOptions]="{standalone: true}" (ngModelChange)="onListWeightChanged(oLRDetailsList)" /></dd></div>
+            <div><dt>Units</dt><dd>{{ oLRDetailsList.GeneralUnits.Text || '—' }}</dd></div>
+            <div><dt>Invoice no</dt><dd>{{ oLRDetailsList.InvoiceNo || '—' }}</dd></div>
+            <div><dt>Invoice value</dt><dd>{{ oLRDetailsList.InvoiceAmount || '—' }}</dd></div>
+          </dl>
+        </ng-container>
+      </div>
+
+      <div class="app-empty" *ngIf="!oDataEntity.lrDetails?.length">
+        <h3>No items yet</h3>
+        <p>Add at least one item before saving.</p>
+      </div>
+    </section>
+
+    <!-- LR charges: a card of its own rather than an unlabelled cash icon in the
+         toolbar, which gave no clue what it opened or whether anything was in it. -->
+    <section class="items-section" [class.items-section--empty]="!chargeCount">
+      <div class="items-head">
+        <div>
+          <h2>LR charges</h2>
+          <p>{{ chargeCount }} charge(s) entered</p>
+        </div>
+        <ion-button size="small" (click)="openChargesModal()">
+          <ion-icon slot="start" name="cash-outline"></ion-icon>Charges
+        </ion-button>
+      </div>
+
+      <div class="charge-total" *ngIf="oDataEntity.lrHead?.GrandTotal">
+        <span>Grand total</span>
+        <strong>{{ oDataEntity.lrHead.GrandTotal }}</strong>
+      </div>
+
+      <div class="app-empty" *ngIf="!chargeCount">
+        <h3>No charges yet</h3>
+        <p>Add freight and any other charges for this consignment.</p>
+      </div>
+    </section>
+    <!-- </form> -->
+  <!-- STICKER PRINT MODAL OVERLAY -->
+  <!-- Backdrop is the shared .modal-overlay above. -->
+
+  <!-- STICKER PRINT MODAL -->
+  <div class="sticker-print-modal" *ngIf="isStickerModalVisible">
+
+    <div class="fixed-header">
+      <span>Sticker Print</span>
+      <ion-button fill="clear" style="color: white; padding: 0;" (click)="closeStickerModal()">
+        <ion-icon name="close-circle" style="font-size: 22px;"></ion-icon>
+      </ion-button>
+    </div>
+
+    <div class="sticker-modal-body">
+
+      <!-- Printer Panel -->
+      <div class="printer-panel-cn">
+        <div class="printer-status-cn">
+          <ion-icon name="bluetooth-outline" class="bt-icon"></ion-icon>
+          <div class="printer-status-text">
+            <strong>{{ tscPrinterService.isConnected ? 'Printer Connected' : 'Printer Not Connected' }}</strong>
+            <span>{{ tscPrinterService.connectedDeviceName || 'Connect printer before printing' }}</span>
+          </div>
+        </div>
+        <div class="printer-actions-cn">
+          <ion-button size="small"
+            [color]="tscPrinterService.isConnected ? 'success' : 'medium'"
+            [disabled]="isPrinterBusy"
+            (click)="connectPrinter()">
+            <ion-icon name="bluetooth-outline" slot="start"></ion-icon>
+            {{ tscPrinterService.isConnected ? 'Reconnect' : 'Connect' }}
+          </ion-button>
+          <ion-button size="small" fill="outline" color="medium"
+            [disabled]="!tscPrinterService.isConnected || isPrinterBusy"
+            (click)="disconnectPrinter()">
+            <ion-icon name="unlink-outline" slot="start"></ion-icon>
+            Disconnect
+          </ion-button>
+          <ion-button size="small" fill="outline" color="tertiary"
+            [disabled]="!tscPrinterService.isConnected || isPrinterBusy"
+            (click)="testPrintPrinter()">
+            Test
+          </ion-button>
+          <ion-button size="small" color="primary"
+            [disabled]="!tscPrinterService.isConnected || isPrinterBusy || stickerList.length === 0"
+            (click)="printAllStickers()">
+            <ion-icon name="print-outline" slot="start"></ion-icon>
+            Print All
+          </ion-button>
+        </div>
+      </div>
+
+      <!-- Range Print -->
+      <div class="range-print-panel" *ngIf="stickerList.length > 0">
+        <span class="range-label">Print Range</span>
+        <input type="number" class="range-input" placeholder="From" min="1" [max]="stickerList.length" [(ngModel)]="printRangeFrom" />
+        <span class="range-sep">to</span>
+        <input type="number" class="range-input" placeholder="To" min="1" [max]="stickerList.length" [(ngModel)]="printRangeTo" />
+        <ion-button size="small" color="warning"
+          [disabled]="!tscPrinterService.isConnected || isPrinterBusy || !printRangeFrom || !printRangeTo"
+          (click)="printRangeStickers()">
+          <ion-icon name="print-outline" slot="start"></ion-icon>
+          Print Range
+        </ion-button>
+      </div>
+
+      <!-- Sticker List -->
+      <div class="sticker-list-cn" *ngIf="stickerList.length > 0; else noStickers">
+        <div class="sticker-item-cn" *ngFor="let sticker of stickerList">
+          <div class="sticker-card-cn">
+            <qrcode [qrdata]="sticker.qrText" [width]="120" [errorCorrectionLevel]="'M'"></qrcode>
+            <div class="sticker-qr-label-cn">
+              <span>{{ sticker.lrNo }}</span>
+              <span class="box-badge-cn">Box {{ sticker.boxNo }} / {{ sticker.totalBoxes }}</span>
+            </div>
+          </div>
+          <div class="sticker-action-cn">
+            <ion-button size="small" color="primary"
+              [disabled]="!tscPrinterService.isConnected || isPrinterBusy"
+              (click)="printSingleStickerAt(sticker)">
+              <ion-icon name="print-outline" slot="start"></ion-icon>
+              Print
+            </ion-button>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #noStickers>
+        <div class="no-stickers-msg">No sticker data found. Please save the CN first.</div>
+      </ng-template>
+
+    </div>
+  </div>
+
+</div>
+</ion-content>
+
+<app-entry-action-bar
+  [inert]="isAnyPopupOpen" [showSaveAndPrint]="true"
+  [saveDisabled]="processcnEnableDisableDataMatrixCharges('save')"
+  (cancel)="cancelopenModal()"
+  (saveAndPrint)="saveAndPrint()"
+  (save)="onSubmitLrForm($event)">
+</app-entry-action-bar>

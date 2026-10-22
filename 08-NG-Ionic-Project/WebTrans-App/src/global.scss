@@ -1,0 +1,1602 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * App-wide building blocks, ported from the MRC mobile app so both products
+ * share one visual language. Design tokens live in theme/variables.scss.
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils that can be commented out */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/* Dark palette driven by the .ion-palette-dark class on <html>. */
+@import "@ionic/angular/css/palettes/dark.class.css";
+
+@import '~font-awesome/css/font-awesome.css';
+
+/* ------------------------------------------------------------------ */
+/* App-wide building blocks                                            */
+/* ------------------------------------------------------------------ */
+
+body {
+  -webkit-font-smoothing: antialiased;
+  background: var(--ion-background-color) !important;
+  color: var(--ion-text-color);
+  font-family: var(--ion-font-family);
+}
+
+ion-content {
+  --background: var(--ion-background-color) !important;
+  color: var(--ion-text-color);
+}
+
+ion-item {
+  --transition: none;
+}
+
+ion-toolbar.app-toolbar {
+  --background: var(--ion-background-color);
+  --border-width: 0;
+  --min-height: 60px;
+  ion-title { font-weight: 700; font-size: 18px; letter-spacing: -.01em; }
+}
+
+.hero-toolbar {
+  --background: transparent;
+  --color: #fff;
+  ion-title { font-weight: 700; }
+  ion-button, ion-menu-button, ion-back-button { --color: #fff; }
+}
+
+.card {
+  background: var(--app-surface);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+  border: 1px solid rgba(var(--ion-text-color-rgb), .04);
+}
+
+.section-card {
+  @extend .card;
+  padding: 12px 12px 14px;
+  margin: 0 10px 10px;
+  border-radius: 18px;
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 10px;
+
+    .section-icon {
+      width: 30px; height: 30px; border-radius: 9px;
+      display: grid; place-items: center;
+      background: rgba(var(--ion-color-primary-rgb), .1);
+      color: var(--ion-color-primary);
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    h2 { margin: 0; font-size: 14.5px; font-weight: 700; line-height: 1.25; }
+    p { margin: 0; font-size: 11.5px; color: var(--ion-color-medium); line-height: 1.3; }
+  }
+}
+
+.field-stack { display: flex; flex-direction: column; gap: 9px; }
+.field-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px; }
+
+.toggle-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  box-sizing: border-box;
+  min-height: 50px;
+  padding: 6px 12px;
+  line-height: 1.25;
+  border-radius: var(--app-radius-sm);
+  background: var(--app-muted-bg);
+  font-size: 14px; font-weight: 600;
+  small { display: block; font-weight: 500; color: var(--ion-color-medium); font-size: 11.5px; margin-top: 1px; }
+}
+
+ion-button.btn-primary {
+  --border-radius: 16px;
+  --box-shadow: 0 10px 24px rgba(var(--ion-color-primary-rgb), .32);
+  --padding-top: 14px;
+  --padding-bottom: 14px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  text-transform: none;
+  min-height: 50px;
+}
+
+.pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px; font-weight: 700;
+  background: rgba(var(--ion-color-primary-rgb), .1);
+  color: var(--ion-color-primary);
+  white-space: nowrap;
+  &.orange { background: rgba(var(--ion-color-secondary-rgb), .12); color: var(--ion-color-secondary-shade); }
+  &.green { background: rgba(var(--ion-color-success-rgb), .12); color: var(--ion-color-success); }
+  &.teal { background: rgba(var(--ion-color-tertiary-rgb), .12); color: var(--ion-color-tertiary); }
+  &.grey { background: var(--app-muted-bg); color: var(--ion-color-medium); }
+}
+
+.empty-state {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 56px 32px; color: var(--ion-color-medium);
+  .empty-icon {
+    width: 76px; height: 76px; border-radius: 24px;
+    display: grid; place-items: center; font-size: 34px;
+    background: rgba(var(--ion-color-primary-rgb), .08); color: var(--ion-color-primary);
+    margin-bottom: 16px;
+  }
+  h3 { margin: 0 0 6px; color: var(--ion-text-color); font-size: 17px; font-weight: 700; }
+  p { margin: 0; font-size: 14px; line-height: 1.5; }
+}
+
+ion-searchbar.app-search {
+  --background: var(--app-surface);
+  --border-radius: 16px;
+  --box-shadow: var(--app-shadow);
+  --placeholder-color: var(--ion-color-medium);
+  padding: 4px 16px 10px;
+}
+
+ion-fab-button.fab-accent {
+  --background: var(--app-accent-gradient);
+  --background-activated: var(--ion-color-secondary-shade);
+  --box-shadow: 0 12px 26px rgba(var(--ion-color-secondary-rgb), .42);
+  width: 60px; height: 60px;
+}
+
+.lookup-sheet { --border-radius: 24px; }
+.app-loading { --background: var(--app-surface); --spinner-color: var(--ion-color-primary); }
+.app-toast { --border-radius: 14px; font-weight: 600; }
+
+ion-alert { --backdrop-opacity: .45; }
+
+/* Square icon button used beside a search field (scan / filter). */
+.icon-btn {
+  width: 50px; height: 50px; border-radius: var(--app-radius-sm); border: 1.5px solid var(--app-border);
+  display: grid; place-items: center; font-size: 20px; flex-shrink: 0;
+  background: var(--app-field-bg); color: var(--ion-color-medium);
+  &.primary { border-color: var(--ion-color-primary); background: rgba(var(--ion-color-primary-rgb), .06); color: var(--ion-color-primary); }
+  &.danger { border-color: transparent; background: rgba(var(--ion-color-danger-rgb), .1); color: var(--ion-color-danger); }
+  &:disabled { opacity: .5; }
+}
+
+.count-badge {
+  margin-right: 16px;
+  min-width: 34px; height: 26px; padding: 0 10px; border-radius: 999px;
+  display: inline-grid; place-items: center;
+  background: rgba(var(--ion-color-primary-rgb), .12); color: var(--ion-color-primary);
+  font-weight: 800; font-size: 13px;
+}
+.search-toolbar { --min-height: 56px; }
+
+.list-wrap { padding: 6px 16px 110px; max-width: 760px; margin: 0 auto; }
+ion-content.has-list-fab { --padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.result-note { margin: 4px 4px 12px; font-size: 13px; color: var(--ion-color-medium); font-weight: 600; }
+
+.entry-card {
+  display: block; width: 100%;
+  text-align: left; font: inherit; color: inherit;
+  background: var(--app-surface);
+  border: 1px solid rgba(var(--ion-text-color-rgb), .04);
+  border-radius: 20px;
+  box-shadow: var(--app-shadow);
+  padding: 16px;
+  margin-bottom: 12px;
+  transition: transform .12s ease;
+  &:active { transform: scale(.985); }
+}
+
+.entry-top {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+  h3 { margin: 1px 0 0; font-size: 17px; font-weight: 800; letter-spacing: -.01em; color: var(--ion-color-primary); }
+}
+.entry-kicker { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--ion-color-medium); font-weight: 700; }
+
+.route { margin: 14px 0 12px; position: relative; }
+.route-point {
+  display: flex; align-items: flex-start; gap: 12px;
+  small { display: block; font-size: 11px; color: var(--ion-color-medium); font-weight: 600; }
+  strong { display: block; font-size: 14px; font-weight: 600; line-height: 1.35; }
+}
+.dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+.dot.from { background: var(--ion-color-primary); box-shadow: 0 0 0 4px rgba(var(--ion-color-primary-rgb), .15); }
+.dot.to { background: var(--ion-color-secondary); box-shadow: 0 0 0 4px rgba(var(--ion-color-secondary-rgb), .15); }
+.route-line { width: 2px; height: 14px; margin: 3px 0 3px 4px; background: repeating-linear-gradient(var(--app-border) 0 3px, transparent 3px 6px); }
+
+.meta-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 12px;
+  small { display: block; font-size: 11px; color: var(--ion-color-medium); font-weight: 600; }
+  strong { display: block; font-size: 14px; font-weight: 600; word-break: break-word; }
+}
+
+.entry-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: 12px; border-top: 1px dashed var(--app-border);
+  font-size: 12.5px; color: var(--ion-color-medium); font-weight: 600;
+}
+.icon-action {
+  /* Same 30px as the shared Sticker button, so every card action matches. */
+  box-sizing: border-box; height: 30px;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 0 12px; border-radius: 10px;
+  background: rgba(var(--ion-color-primary-rgb), .1); color: var(--ion-color-primary);
+  font-weight: 700;
+  ion-icon { font-size: 16px; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Text selection — long-press / select / copy of values in the WebView */
+/* ------------------------------------------------------------------ */
+
+body, ion-app, ion-content, ion-label, ion-text,
+p, span, strong, small, h1, h2, h3, h4, h5, h6, td, th,
+input, textarea, ion-input, ion-textarea, ion-select,
+.select-text, .native-input, .native-textarea {
+  -webkit-touch-callout: default;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+ion-input::part(native),
+ion-textarea::part(native) {
+  -webkit-touch-callout: default;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+ion-button, button, a, ion-icon, ion-menu-button, ion-back-button, [role='button'] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Dialogs, modals, overlays                                           */
+/* ------------------------------------------------------------------ */
+
+/* Shared popup contract for every page. Legacy screens already use these
+   class names, so they receive the same centred, bounded and non-clickable
+   background behaviour without page-by-page CSS. New screens should use
+   .modal-overlay + .modal-popup and keep their scrollable body in
+   .input-container. */
+.modal-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9998 !important;
+  background: rgba(var(--ion-color-dark-rgb), .48) !important;
+  /* A light compositor blur keeps the visual separation without the lag of
+     repainting the entire form through a 5px blur on lower-end WebViews. */
+  backdrop-filter: blur(2px) !important;
+  -webkit-backdrop-filter: blur(2px) !important;
+  touch-action: none;
+}
+
+.modal-popup {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  z-index: 9999 !important;
+  transform: translate(-50%, -50%) !important;
+  box-sizing: border-box;
+  width: min(92vw, 440px);
+  max-height: min(80dvh, 680px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  contain: layout paint;
+}
+
+.modal-popup > .input-container {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.custom-alert {
+  font-size: 1.05em;
+  font-weight: 600;
+  color: var(--ion-text-color);
+}
+
+.custom-modal {
+  --width: 100%;
+  --height: 70%;
+  --border-radius: var(--app-radius);
+  --background: var(--app-surface);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  box-shadow: var(--app-shadow-lg);
+}
+
+.custom-modal ion-content { padding: 20px; overflow-y: auto; }
+
+/* Every Ionic overlay must isolate the page below it. This prevents controls
+   such as the CN Save bar from remaining visually prominent or receiving an
+   accidental tap while a modal, alert, popover or action sheet is open. */
+ion-modal::part(backdrop),
+ion-alert::part(backdrop),
+ion-action-sheet::part(backdrop),
+ion-popover::part(backdrop),
+ion-picker::part(backdrop) {
+  background-color: rgba(var(--ion-color-dark-rgb), .48);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  pointer-events: auto;
+}
+
+.scrollable-modal { --width: 90%; --height: auto; max-height: 80%; }
+.scrollable-modal ion-content { overflow-y: auto; }
+
+ion-modal.global-branch-modal {
+  --width: min(92vw, 440px);
+  --height: min(72vh, 560px);
+  --border-radius: var(--app-radius);
+}
+
+/* Vehicle master opened as a popup from CN Entry: a near-full sheet, since
+   the vehicle form is long, with the app's rounded corners. */
+ion-modal.vehicle-master-modal {
+  --width: min(96vw, 520px);
+  --height: 92vh;
+  --border-radius: var(--app-radius);
+}
+
+/* Shared bounded date dialog used by CN-style entry screens. */
+ion-modal.app-date-modal {
+  --width: min(calc(100vw - 32px), 360px) !important;
+  --height: auto !important;
+  --max-height: min(640px, calc(100dvh - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))) !important;
+  --border-radius: calc(var(--app-radius) + 8px) !important;
+  --background: var(--app-surface) !important;
+  --box-shadow: 0 14px 40px rgba(var(--ion-color-dark-rgb), .24) !important;
+  --backdrop-opacity: .58;
+}
+
+ion-modal.app-date-modal::part(content) {
+  display: flex;
+  flex-direction: column;
+  max-height: min(640px, calc(100dvh - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+  overflow: hidden;
+  border: 1px solid var(--app-border);
+  border-radius: calc(var(--app-radius) + 8px);
+  background: var(--app-surface);
+  contain: content;
+}
+
+ion-modal.app-date-modal ion-datetime {
+  width: 100%;
+  height: auto;
+  min-height: 0 !important;
+  max-height: min(640px, calc(100dvh - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+  padding: 0;
+  --background: var(--app-surface);
+  --title-color: var(--ion-text-color);
+  --wheel-highlight-background: var(--app-muted-bg);
+  color: var(--ion-text-color);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+ion-modal.app-date-modal ion-datetime ion-button {
+  min-width: 44px;
+  min-height: 44px;
+  --color: var(--ion-color-primary);
+  text-transform: none;
+}
+
+ion-modal.app-date-modal ion-datetime::part(calendar-day) {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  color: var(--ion-text-color);
+}
+
+ion-modal.app-date-modal ion-datetime::part(calendar-day today) {
+  color: var(--ion-color-primary);
+  border: 1px solid var(--ion-color-primary);
+  border-radius: 50%;
+}
+
+ion-modal.app-date-modal ion-datetime::part(calendar-day active) {
+  color: var(--ion-color-primary-contrast);
+  background: var(--ion-color-primary);
+  border: 1px solid var(--ion-color-primary);
+  border-radius: 50%;
+}
+
+ion-modal.app-date-modal ion-datetime::part(calendar-day disabled) {
+  color: var(--ion-color-medium);
+  opacity: .38;
+}
+
+ion-modal.app-date-modal ion-datetime::part(weekday) {
+  color: var(--ion-color-medium);
+}
+
+@media (orientation: landscape), (max-height: 599px) {
+  ion-modal.app-date-modal {
+    --width: min(calc(100vw - 32px), 440px) !important;
+    --max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  ion-modal.app-date-modal::part(content),
+  ion-modal.app-date-modal ion-datetime {
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.empty-screen-container {
+  display: flex; justify-content: center; align-items: center;
+  margin: 15vh auto 5px; padding: 20px; width: 100%;
+}
+
+/* ------------------------------------------------------------------ */
+/* Loading                                                             */
+/* ------------------------------------------------------------------ */
+
+.transformCenter { transform: translateY(35vh); }
+.loading-gif { width: 30px; height: auto; }
+
+ion-spinner { width: 46px; height: 46px; --color: var(--ion-color-primary); }
+
+.content-container { position: relative; }
+
+.spinner-overlay {
+  position: fixed; inset: 0;
+  display: flex; justify-content: center; align-items: center;
+  background-color: rgba(var(--ion-background-color-rgb), .86);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+}
+
+.content-container ion-card,
+.content-container .empty-screen-container { transition: filter 0.3s ease; }
+.is-loading .content-container { filter: blur(5px); }
+
+/* Pages opt into their own padding; keeping this near-zero avoids re-flowing
+   the wide tables on screens that have not been restyled yet. */
+.ion-padding {
+  --padding-start: var(--ion-padding, 1px);
+  --padding-end: var(--ion-padding, 1px);
+  --padding-top: var(--ion-padding, 1px);
+}
+
+/* Branch switching lives in the sidebar. Any page toolbar that still renders
+   the legacy inline branch label keeps working as a trigger. */
+.branch-info {
+  cursor: pointer;
+  border-radius: 10px;
+  transition: background-color .15s ease;
+}
+.branch-info:hover,
+.branch-info:focus-within { background: rgba(var(--ion-color-primary-rgb), .08); }
+
+/* ------------------------------------------------------------------ */
+/* Form fields – every ion-input / ion-select with class="app-input"
+   (labelPlacement="floating", no fill) and every app-lookup-field is the same
+   50px box with a Material-style floating label:
+     empty + unfocused   -> label full size, vertically centred (the placeholder)
+     focused / has value -> label glides up and shrinks to the top
+   Only transform/opacity animate, so the box height never changes. New pages
+   get this automatically. Shared verbatim with the MRC app (both on Ionic 9).
+   ------------------------------------------------------------------ */
+:root {
+  --field-h: 50px;
+  --field-label-rest: translateY(9px) scale(1);     /* centred in the box */
+  --field-label-float: translateY(0) scale(.76);    /* 14.5px -> ~11px at the top */
+  --field-ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+ion-input.app-input, ion-select.app-input {
+  --padding-start: 12px;
+  --padding-end: 12px;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --highlight-height: 0;
+  --border-width: 0;
+  --background: transparent;
+  --placeholder-color: var(--ion-color-medium);
+  --placeholder-opacity: 0;
+  --placeholder-font-weight: 400;
+  box-sizing: border-box;
+  height: var(--field-h);
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 1px solid var(--app-border) !important;
+  border-radius: var(--app-radius-sm);
+  background: var(--app-field-bg);
+  font-size: 14.5px;
+  font-weight: 500;
+  outline: 0 !important;
+  box-shadow: none !important;
+  transition: border-color .15s ease-out;
+
+  &:focus-within, &.has-focus, &.select-expanded {
+    border-color: var(--ion-color-primary) !important;
+    border-width: 2px !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+  }
+  &.has-error { border-color: var(--ion-color-danger) !important; }
+  &.input-disabled, &.select-disabled, &[readonly] { background: var(--app-muted-bg); }
+}
+
+ion-input.app-input {
+  .input-wrapper { min-height: 0; height: 100%; }
+  .input-control {
+    display: flex; flex-direction: column; justify-content: center;
+    height: 100%; min-width: 0; flex: 1;
+  }
+  .label-text-wrapper {
+    position: static !important;
+    max-width: 100% !important;
+    margin: 0;
+    transform-origin: left top;
+    transform: var(--field-label-rest) !important;
+    transition: transform .15s ease-out, color .15s ease-out !important;
+    pointer-events: none;
+  }
+  .label-text { font-size: 14.5px; font-weight: 500; line-height: 17px; color: var(--ion-color-medium); }
+  .native-wrapper { min-height: 18px !important; height: 18px !important; flex: 0 0 18px; }
+  input { padding: 0 !important; min-height: 18px !important; height: 18px !important; line-height: 18px; }
+
+  &.label-floating {
+    --placeholder-opacity: .8;
+    .label-text-wrapper { transform: var(--field-label-float) !important; }
+    .label-text { font-weight: 600; letter-spacing: .02em; }
+  }
+  /* read-only fields can never be focused – keep the label up so their hint shows */
+  &[readonly] {
+    --placeholder-opacity: .8;
+    input { opacity: 1 !important; }
+    input::placeholder { opacity: .8 !important; }
+    .label-text-wrapper { transform: var(--field-label-float) !important; }
+    .label-text { font-weight: 600; letter-spacing: .02em; }
+  }
+  &.has-focus .label-text { color: var(--ion-color-primary); }
+
+  /* leading icons (login / register) */
+  [slot=start] { color: var(--ion-color-medium); font-size: 18px; margin-right: 10px; }
+  [slot=end] { margin-left: 6px; }
+  ion-input-password-toggle { --color: var(--ion-color-medium); }
+  ion-input-password-toggle ion-button { margin: 0; height: 32px; }
+  .input-bottom { position: absolute; left: 0; right: 0; top: 100%; padding: 3px 2px 0; border: 0; }
+}
+
+ion-select.app-input {
+  &::part(wrapper) { min-height: 0; height: 100%; }
+  &::part(label) {
+    position: static;
+    max-width: 100%;
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 500;
+    line-height: 17px;
+    color: var(--ion-color-medium);
+    transform-origin: left top;
+    transform: var(--field-label-rest);
+    transition: transform .15s ease-out, color .15s ease-out;
+  }
+  &::part(control) { display: flex; flex-direction: column; justify-content: center; height: 100%; }
+  &::part(container) { flex: 0 0 18px !important; min-height: 0 !important; height: 18px !important; }
+  &::part(text) { font-size: 14.5px; line-height: 18px; }
+  &::part(placeholder) { font-size: 14.5px; line-height: 18px; font-weight: 400; }
+  &::part(icon) { color: var(--ion-color-medium); opacity: 1; }
+
+  &.label-floating {
+    &::part(label) { transform: var(--field-label-float); font-weight: 600; letter-spacing: .02em; }
+  }
+  &.select-expanded::part(label), &.has-focus::part(label) { color: var(--ion-color-primary); }
+}
+
+/* Helper text / counter hang below the box – reserve room so nothing overlaps. */
+ion-input.app-input:has(.helper-text:not(:empty)),
+ion-input.app-input:has(.error-text:not(:empty)),
+ion-input.app-input:has(.counter) { margin-bottom: 18px; }
+
+/* ------------------------------------------------------------------ */
+/* Legacy-page compatibility layer                                     */
+/*
+ * The application contains older entry pages that predate .app-input and
+ * app-lookup-field. Keep their bindings untouched, but give native inputs,
+ * Ionic selects and autocomplete lists the same geometry and theme tokens as
+ * CN Entry. This makes the design system the default for current and future
+ * pages instead of requiring a page-specific restyle.
+ * ------------------------------------------------------------------ */
+.form-group {
+  position: relative;
+  margin-bottom: 10px;
+}
+
+.form-group > .form-label,
+.form-group > label:not(.checkbox-label),
+.label-flex-section label,
+.combo-dialog-label {
+  display: block;
+  margin: 0 0 4px;
+  color: var(--ion-color-medium);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: .015em;
+}
+
+.star,
+.required,
+.form-label .text-danger {
+  color: var(--ion-color-danger) !important;
+}
+
+/* Plain controls used by Short GC, LHS, GDM, LAR, Indent, Delivery and
+   master pages. Exclude the modern .app-input because its floating-label
+   implementation above owns its internal dimensions. */
+:where(.form-group, .input-wrapper, .modal-body) >
+:where(input.form-control, input.inputs, textarea.form-control, select.form-control),
+:where(input.form-control, input.inputs, textarea.form-control, select.form-control) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--field-h);
+  margin: 0;
+  padding: 0 12px;
+  border: 1.5px solid var(--app-border) !important;
+  border-radius: var(--app-radius-sm) !important;
+  outline: none;
+  background: var(--app-field-bg) !important;
+  color: var(--ion-text-color) !important;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 500;
+  box-shadow: none;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+textarea.form-control {
+  min-height: 84px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  resize: vertical;
+}
+
+:where(input.form-control, input.inputs, textarea.form-control, select.form-control):focus {
+  border-color: var(--ion-color-primary) !important;
+  box-shadow: 0 0 0 3px rgba(var(--ion-color-primary-rgb), .14) !important;
+}
+
+:where(input.form-control, input.inputs, textarea.form-control, select.form-control):disabled,
+:where(input.form-control, input.inputs, textarea.form-control, select.form-control)[readonly] {
+  background: var(--app-muted-bg) !important;
+  opacity: .72;
+}
+
+/* Some legacy component styles used `background: #fff !important` on nested
+   fields. This deliberately higher-specificity token override is the bridge
+   that makes those controls follow the active light/dark palette. */
+html body ion-app ion-content .form-group input.form-control,
+html body ion-app ion-content .form-group input.inputs,
+html body ion-app ion-content .form-group textarea.form-control,
+html body ion-app ion-content .form-group select.form-control,
+html body ion-app .modal-popup input.form-control,
+html body ion-app .modal-popup textarea.form-control {
+  background: var(--app-field-bg) !important;
+  color: var(--ion-text-color) !important;
+  border-color: var(--app-border) !important;
+}
+
+html body ion-app ion-content .cn-entry-container .form-section .input-wrapper input,
+html body ion-app ion-content .cn-entry-container .form-section .form-group input,
+html body ion-app ion-content .cn-entry-container .form-section .form-group textarea,
+html body ion-app ion-content .cn-entry-container .form-section .form-group select {
+  background: var(--app-field-bg) !important;
+  color: var(--ion-text-color) !important;
+  border-color: var(--app-border) !important;
+}
+
+/* Final theme guard for native form elements on pages whose component SCSS
+   carries highly-specific white backgrounds. Checkbox/radio controls retain
+   their native appearance. */
+:root:root body ion-app ion-content input:not([type='checkbox']):not([type='radio']),
+:root:root body ion-app ion-content textarea,
+:root:root body ion-app ion-content select {
+  background-color: var(--app-field-bg) !important;
+  color: var(--ion-text-color) !important;
+  border-color: var(--app-border) !important;
+  color-scheme: inherit;
+}
+
+/* The entry number field is a single composed surface: the container paints the
+   background and owns the only border, and the input sits on it transparently.
+   The guard above is !important and out-specifies the component's own style, so
+   the exception has to be made here and must out-specify that guard in turn -
+   hence the matching :not() pair plus the extra class. */
+:root:root body ion-app ion-content .entry-number-field > input:not([type='checkbox']):not([type='radio']) {
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+  color: var(--ion-text-color) !important;
+}
+
+:root:root body ion-app ion-content.ion-padding input.form-control.inputs,
+:root:root body ion-app ion-content.ion-padding .input-wrapper input.form-control,
+:root:root body ion-app ion-content.ion-padding .form-group textarea.form-control {
+  background-color: var(--app-field-bg) !important;
+  color: var(--ion-text-color) !important;
+  border-color: var(--app-border) !important;
+}
+
+/* Standard Ionic controls receive the same shell even when an older page has
+   not yet added the app-input class. */
+.form-group ion-input:not(.app-input),
+.form-group ion-textarea:not(.app-input),
+.form-group ion-select:not(.app-input),
+ion-select.form-select,
+ion-select.inputs {
+  --background: var(--app-field-bg);
+  --color: var(--ion-text-color);
+  --placeholder-color: var(--ion-color-medium);
+  --highlight-height: 0;
+  --border-width: 0;
+  --padding-start: 12px;
+  --padding-end: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--field-h) !important;
+  border: 1.5px solid var(--app-border) !important;
+  border-radius: var(--app-radius-sm) !important;
+  background: var(--app-field-bg);
+  color: var(--ion-text-color);
+  font-size: 14.5px;
+  font-weight: 500;
+}
+
+.form-group ion-input:not(.app-input):focus-within,
+.form-group ion-textarea:not(.app-input):focus-within,
+.form-group ion-select:not(.app-input).select-expanded,
+ion-select.form-select.select-expanded,
+ion-select.inputs.select-expanded {
+  border-color: var(--ion-color-primary) !important;
+  box-shadow: 0 0 0 3px rgba(var(--ion-color-primary-rgb), .14);
+}
+
+/* Autocomplete menus now look and behave like the shared lookup sheet. */
+.suggestion-list {
+  position: absolute;
+  z-index: 1200;
+  left: 0;
+  right: 0;
+  max-height: min(42dvh, 320px);
+  margin: 5px 0 0 !important;
+  padding: 5px !important;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--app-border) !important;
+  border-radius: var(--app-radius-sm) !important;
+  background: var(--app-surface) !important;
+  color: var(--ion-text-color) !important;
+  box-shadow: var(--app-shadow-lg) !important;
+  overscroll-behavior: contain;
+}
+
+.suggestion-list > :where(li, ion-item) {
+  min-height: 42px;
+  padding: 9px 10px;
+  border: 0 !important;
+  border-radius: 10px;
+  background: transparent !important;
+  color: var(--ion-text-color) !important;
+  font-size: 13.5px;
+}
+
+.suggestion-list > :where(li, ion-item):active,
+.suggestion-list > :where(li, ion-item):hover {
+  background: var(--app-muted-bg) !important;
+}
+
+/* Common page frame: older entry forms get the same narrow, readable column
+   and compact card treatment used by CN Entry. */
+ion-content > .form-container:not(.modal-popup),
+ion-content > form.form-container,
+ion-content .entry-form-container {
+  box-sizing: border-box;
+  width: min(100% - 20px, 500px);
+  margin: 10px auto 96px;
+  padding: 14px;
+  border: 1px solid rgba(var(--ion-text-color-rgb), .04);
+  border-radius: 18px;
+  background: var(--app-surface) !important;
+  color: var(--ion-text-color) !important;
+  box-shadow: var(--app-shadow);
+}
+
+/* The operations pages historically used .cn-entry-container/.form-section
+   even when they were not CN screens. Normalise that shared shell too. */
+.cn-entry-container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
+  padding: 10px !important;
+  align-items: flex-start !important;
+}
+
+/* The entry header card component draws its own shell (border, radius, shadow).
+   It is excluded here so it does not render as a card inside a card - the page
+   wrapper around it carries spacing only. The page-level reset for that wrapper
+   cannot win on its own, because the declarations below are !important. */
+.cn-entry-container > .form-section:not(.form-section--entry-header),
+.cn-entry-container .form-section:not(.form-section--entry-header),
+.form-section.section-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 500px;
+  padding: 14px !important;
+  border: 1px solid rgba(var(--ion-text-color-rgb), .04) !important;
+  border-radius: 18px !important;
+  background: var(--app-surface) !important;
+  color: var(--ion-text-color) !important;
+  box-shadow: var(--app-shadow) !important;
+}
+
+/* Shared legacy action tray. It remains horizontally scrollable when a
+   workflow has more actions than CN, avoiding tiny wrapped buttons. */
+.sticky-buttons {
+  position: fixed !important;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: auto !important;
+  z-index: 1000;
+  width: 100%;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  overflow-x: auto;
+  border-top: 1px solid var(--app-border) !important;
+  border-bottom: 0 !important;
+  border-radius: 16px 16px 0 0;
+  background: var(--app-surface) !important;
+  box-shadow: 0 -8px 24px rgba(16, 24, 40, .1);
+  scrollbar-width: none;
+}
+
+.sticky-buttons::-webkit-scrollbar { display: none; }
+
+.entry-action-buttons {
+  display: flex !important;
+  width: max-content;
+  min-width: 100%;
+  gap: 7px !important;
+  align-items: center;
+}
+
+.entry-action-buttons ion-button {
+  min-height: 44px;
+  height: 44px;
+  margin: 0 !important;
+  --border-radius: 11px;
+  --box-shadow: none;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: none;
+}
+
+/* Reserve room for the common fixed action bar just as CN Entry does with its
+   ion-footer, so the last field never sits behind the buttons. */
+ion-content:has(~ .sticky-buttons),
+.sticky-buttons ~ ion-content {
+  --padding-bottom: calc(70px + env(safe-area-inset-bottom)) !important;
+}
+
+/* Common content surfaces must never remain hard-coded white in dark mode. */
+:where(.items-section, .table-container, .list-container, .detail-container,
+       .content-card, .data-card, .filter-card, .search-card) {
+  background: var(--app-surface) !important;
+  color: var(--ion-text-color) !important;
+  border-color: var(--app-border) !important;
+}
+
+/* Ionic selection surfaces use the same palette in both themes. */
+ion-select-popover ion-list,
+ion-popover ion-content,
+.alert-wrapper,
+.action-sheet-group {
+  --background: var(--app-surface) !important;
+  background: var(--app-surface) !important;
+  color: var(--ion-text-color) !important;
+}
+
+.alert-radio-label,
+.action-sheet-button,
+ion-select-popover ion-item {
+  --color: var(--ion-text-color) !important;
+  color: var(--ion-text-color) !important;
+}
+
+/* Apply CN's toolbar language to every routed page, including legacy ones
+   which have not opted into .app-toolbar yet. */
+ion-header ion-toolbar {
+  --background: var(--ion-background-color) !important;
+  --color: var(--ion-text-color) !important;
+  --border-width: 0;
+  --min-height: 60px;
+}
+
+ion-header ion-title {
+  color: var(--ion-text-color);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+
+ion-header ion-button,
+ion-header ion-menu-button,
+ion-header ion-back-button {
+  --color: var(--ion-text-color);
+}
+
+/* Tables and Bootstrap modal fragments were the main remaining light-only
+   surfaces. Tokenising them prevents white panels in dark mode. */
+:where(.modal-content, .modal-header, .modal-body, .modal-footer, .table, table) {
+  background-color: var(--app-surface);
+  color: var(--ion-text-color);
+  border-color: var(--app-border);
+}
+
+:where(.table, table) :where(th, td) {
+  color: var(--ion-text-color);
+  border-color: var(--app-border) !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Segmented control (Open / Closed style tab pairs)                    */
+/* ------------------------------------------------------------------ */
+.app-segment {
+  --background: var(--app-muted-bg);
+  border-radius: 14px;
+  padding: 4px;
+  gap: 4px;
+  ion-segment-button {
+    /* md mode marks selection with a 2px underline – replace it with a filled pill */
+    --indicator-height: 0;
+    --indicator-color: transparent;
+    --border-radius: 11px;
+    --background: transparent;
+    --background-checked: var(--ion-color-primary);
+    --background-hover: rgba(var(--ion-color-primary-rgb), .06);
+    --color: var(--ion-color-medium);
+    --color-checked: #fff;
+    --ripple-color: transparent;
+    min-height: 44px;
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: 0;
+    transition: box-shadow .2s ease;
+    ion-icon { font-size: 17px; margin: 0 6px 0 0; }
+  }
+  ion-segment-button.segment-button-checked {
+    box-shadow: 0 6px 14px rgba(var(--ion-color-primary-rgb), .32);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Wait overlay (WaitDialogService)                                     */
+/* One reused node, toggled outside Angular. No GIF: the spinner is a   */
+/* single compositor-only rotation, so it cannot block the main thread. */
+/* ------------------------------------------------------------------ */
+.app-wait {
+  position: fixed;
+  inset: 0;
+  z-index: 30000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(9, 14, 30, .32);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .15s ease, visibility .15s ease;
+}
+
+.app-wait.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.app-wait__card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 320px;
+  padding: 16px 20px;
+  border-radius: var(--app-radius);
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-lg);
+  color: var(--ion-text-color);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.app-wait__spinner {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(var(--ion-color-primary-rgb), .22);
+  border-top-color: var(--ion-color-primary);
+  animation: app-wait-spin .7s linear infinite;
+}
+
+@keyframes app-wait-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-wait__spinner { animation-duration: 2s; }
+}
+
+/* ------------------------------------------------------------------ *
+ * Material dialogs inside an Ionic app
+ *
+ * The save / info / confirm dialogs come from @angular/material, whose
+ * surface is painted by its own theme and so stayed white-on-white in
+ * dark mode. Material renders the surface outside the component's view,
+ * so it can only be reached from here. Matching ion-alert's shape keeps
+ * the two kinds of dialog indistinguishable to the user.
+ * ------------------------------------------------------------------ */
+.mat-mdc-dialog-surface,
+.mat-mdc-dialog-container .mdc-dialog__surface {
+  position: relative;
+  background-color: var(--app-surface) !important;
+  color: var(--ion-text-color) !important;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius, 20px) !important;
+  box-shadow: var(--app-shadow-lg, 0 18px 48px rgba(9, 14, 30, .28)) !important;
+}
+
+.cdk-overlay-dark-backdrop {
+  background-color: rgba(9, 14, 30, 0.45);
+}
+
+/* Material sets these from its own palette; without them the title and body
+   keep the Material ink colour and vanish on the dark surface. */
+.mat-mdc-dialog-container {
+  --mdc-dialog-container-color: var(--app-surface);
+  --mdc-dialog-subhead-color: var(--ion-text-color);
+  --mdc-dialog-supporting-text-color: var(--ion-color-medium);
+  --mdc-dialog-container-shape: var(--app-radius, 20px);
+}
+
+.mat-mdc-dialog-container .mat-mdc-dialog-title {
+  color: var(--ion-text-color);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.mat-mdc-dialog-container .mat-mdc-dialog-title::before {
+  display: none; /* Material's baseline spacer pushes the title off-centre here */
+}
+
+.mat-mdc-dialog-container .mat-mdc-dialog-content {
+  color: var(--ion-color-medium);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Phone widths: leave a gutter instead of running to the screen edge. */
+@media (max-width: 480px) {
+  .cdk-overlay-pane.mat-mdc-dialog-panel {
+    max-width: calc(100vw - 32px) !important;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Numeric fields
+ * The browser's native spin buttons render as small dark chevrons that
+ * sit oddly against the rounded field, and they are useless on a phone
+ * where the numeric keypad is the input method. Hidden everywhere so
+ * amount, quantity and weight fields all look the same.
+ * ------------------------------------------------------------------ */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* ------------------------------------------------------------------ *
+ * Scrollbars
+ * Thin and palette-coloured rather than the platform default, which is
+ * a heavy dark bar in the WebView.
+ * ------------------------------------------------------------------ */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--app-border) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--app-border);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ion-color-medium);
+}
+
+/* ------------------------------------------------------------------ *
+ * Phone-density pass
+ * Reference target: CMF Phone 2 Pro class devices (roughly 393 CSS px
+ * wide in Android WebView). Controls remain large enough to tap, while
+ * reducing the desktop-like height and padding that made forms and sheets
+ * feel oversized on a phone.
+ * ------------------------------------------------------------------ */
+@media (max-width: 430px) {
+  :root {
+    --field-h: 46px;
+    --field-label-rest: translateY(8px) scale(1);
+    --field-label-float: translateY(0) scale(.74);
+  }
+
+  ion-toolbar.app-toolbar {
+    --min-height: 54px;
+
+    ion-title { font-size: 17px; }
+  }
+
+  /* Covers both newer app-toolbar headers and legacy entry screens that use a
+     plain ion-toolbar. Safe-area insets are still handled by Ionic. */
+  ion-header ion-toolbar {
+    --min-height: 52px;
+    --padding-start: 4px;
+    --padding-end: 4px;
+
+    ion-title {
+      font-size: 17px;
+      line-height: 1.2;
+    }
+
+    ion-button,
+    ion-menu-button,
+    ion-back-button {
+      min-width: 42px;
+      min-height: 42px;
+      margin: 0;
+    }
+  }
+
+  .section-card {
+    margin: 0 8px 8px;
+    padding: 10px;
+    border-radius: 16px;
+
+    .section-head { margin-bottom: 8px; }
+  }
+
+  .field-stack { gap: 7px; }
+  .field-row { gap: 7px; }
+
+  /* Most entry pages use Bootstrap's form-group wrapper around the shared
+     Ionic and lookup fields. Normalising only the vertical rhythm keeps all
+     pages compact without altering their data-entry layout. */
+  .form-group { margin-bottom: 8px !important; }
+
+  ion-input.app-input,
+  ion-select.app-input {
+    font-size: 14px;
+  }
+
+  .icon-btn {
+    width: 46px;
+    height: 46px;
+    font-size: 19px;
+  }
+
+  .toggle-row {
+    min-height: 46px;
+    padding: 5px 10px;
+    font-size: 13.5px;
+  }
+
+  ion-button.btn-primary {
+    min-height: 46px;
+    --padding-top: 11px;
+    --padding-bottom: 11px;
+  }
+
+  /* Shared fixed Save/Cancel bars. Keep a 44px touch target, but remove the
+     desktop-sized padding around it so the footer no longer dominates the
+     screen. */
+  ion-footer.save-bar {
+    border-radius: 16px 16px 0 0 !important;
+  }
+
+  .save-bar__row {
+    gap: 8px !important;
+    padding: 6px 8px calc(env(safe-area-inset-bottom) + 6px) !important;
+
+    ion-button {
+      min-height: 44px !important;
+      height: 44px;
+      --border-radius: 12px;
+      font-size: 13.5px;
+    }
+  }
+
+  ion-footer.save-bar ion-toolbar {
+    --min-height: 56px;
+    padding: 5px 8px calc(5px + env(safe-area-inset-bottom)) !important;
+
+    ion-button {
+      min-height: 44px;
+      height: 44px !important;
+      --border-radius: 12px;
+      font-size: 13.5px;
+    }
+
+    ion-buttons[slot="start"] ion-button {
+      min-width: 82px !important;
+    }
+
+    ion-buttons[slot="end"] ion-button {
+      min-width: 132px !important;
+    }
+  }
+
+  .entry-card {
+    padding: 13px;
+    margin-bottom: 9px;
+    border-radius: 17px;
+  }
+
+  .route { margin: 11px 0 9px; }
+  .meta-grid { gap: 8px; margin: 10px 0 9px; }
+  .entry-foot { padding-top: 9px; }
+
+  .list-wrap {
+    padding: 5px 10px 96px;
+  }
+
+  /* Plain HTML sheets are used throughout legacy entry screens. Component
+     styles vary, so these bounds deliberately win on phones. */
+  .modal-popup {
+    /* Centre inside the usable area: app header above, Android gesture/nav
+       area below. Long sheets shrink to this frame and scroll internally. */
+    top: calc(50% + 21px) !important;
+    transform: translate(-50%, -50%) !important;
+    width: calc(100vw - 24px) !important;
+    max-width: 420px !important;
+    max-height: calc(100dvh - max(env(safe-area-inset-top), var(--ion-safe-area-top, 0px)) - max(env(safe-area-inset-bottom), var(--ion-safe-area-bottom, 0px)) - 106px) !important;
+    padding: 12px !important;
+    border-radius: 14px !important;
+  }
+
+  /* The charge list is intentionally shorter than the generic popup frame.
+     This keeps the complete sheet centred between the app toolbar and Android
+     navigation area, while the charge rows scroll inside it. */
+  #Chargescontainer.modal-popup {
+    max-height: min(62dvh, 540px) !important;
+  }
+
+  .custom-modal {
+    --width: calc(100vw - 24px);
+    --height: min(78dvh, 620px);
+    padding: 12px;
+  }
+
+  .custom-modal ion-content { padding: 12px; }
+
+  ion-modal.global-branch-modal {
+    --width: calc(100vw - 24px);
+    --height: min(72dvh, 560px);
+  }
+
+  ion-modal.vehicle-master-modal {
+    --width: calc(100vw - 16px);
+    --height: min(72dvh, 620px);
+    --max-height: calc(100dvh - max(env(safe-area-inset-top), var(--ion-safe-area-top, 0px)) - max(env(safe-area-inset-bottom), var(--ion-safe-area-bottom, 0px)) - 106px);
+    --border-radius: 18px;
+  }
+
+  ion-alert {
+    --max-width: calc(100vw - 32px);
+  }
+}
+body.fm-camera-active,body.fm-camera-active ion-app{background:transparent!important;--background:transparent!important}
+body.fm-camera-active>*{visibility:hidden!important}
+body.fm-camera-active>.cdk-overlay-container:has(.package-history-overlay){visibility:visible!important;z-index:2147483647!important}
+body.fm-camera-active>.fm-continuous-scanner{visibility:visible!important;position:fixed;inset:0;z-index:999999;display:flex;flex-direction:column;justify-content:space-between;padding:env(safe-area-inset-top,24px) 20px max(24px,env(safe-area-inset-bottom));background:transparent;color:white}
+.fm-continuous-scanner p,.fm-continuous-scanner button{background:#123747;color:white;padding:16px;border-radius:10px;white-space:pre-wrap}
+.fm-continuous-scanner button{border:0;font-weight:700;font-size:17px}
+.fm-continuous-scanner{pointer-events:none;gap:12px}
+.fm-continuous-scanner>p{margin:0;font-size:14px;padding:12px}
+.fm-continuous-scanner .fm-scan-frame{flex:1;min-height:85px;max-height:130px;border:2px solid #8de1ff;border-radius:12px;margin:auto 0}
+.fm-continuous-scanner .fm-scan-panel{pointer-events:auto;background:#123747ed;padding:12px;border-radius:12px;max-height:45dvh;overflow:auto}
+.fm-continuous-scanner .fm-scan-panel p{margin:0 0 8px;padding:0;font-size:13px;background:transparent}
+.fm-scan-packages{max-height:18dvh;overflow:auto;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.fm-scan-packages>div{padding:4px 0;border-bottom:1px solid #ffffff25}
+.fm-scan-pending{font-size:12px;overflow-wrap:anywhere;color:#ffe5a1;max-height:7dvh;overflow:auto}
+.fm-scan-controls{display:flex;gap:8px;margin-top:10px}
+.fm-continuous-scanner .fm-scan-controls button{padding:10px 8px;font-size:13px;min-height:44px;background:#216883;flex:1}
+
+
+
+.scan-saving { pointer-events: none; opacity: .7; }
+.fm-scan-validation { position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center; padding: 20px; background: rgba(0,0,0,.6); }
+.fm-scan-validation[hidden] { display: none; }
+.fm-scan-validation section { width: 100%; max-width: 440px; background: var(--app-surface,#fff); color: var(--ion-text-color,#172b3a); padding: 22px; border-radius: 18px; box-shadow: 0 16px 48px #0005; }
+.fm-scan-validation h2 { font-size: 20px; margin: 0 0 12px; }
+.fm-scan-validation p { line-height: 1.5; overflow-wrap: anywhere; }
+.fm-scan-validation button { width: 100%; min-height: 48px; border: 0; border-radius: 14px; background: var(--ion-color-primary); color: var(--ion-color-primary-contrast); font-weight: 700; }
+.fm-continuous-scanner .fm-scan-validation { pointer-events: auto; }
+.fm-continuous-scanner .fm-scan-validation p { background: transparent; color: var(--ion-text-color,#172b3a); padding: 0; }
+
+/* Shared scanner sheet (framework/scannerServices/scanner-sheet.component.ts).
+   A bottom-anchored card sized to its content; ModalController marks the
+   component host as .ion-page, which would otherwise make it absolutely
+   positioned with no height. */
+ion-modal.app-scanner-sheet {
+  --width: 100%;
+  --max-width: 560px;
+  --height: auto;
+  --border-radius: 24px 24px 0 0;
+  --background: var(--app-surface);
+  --backdrop-opacity: .45;
+  align-items: flex-end;
+}
+ion-modal.app-scanner-sheet::part(content) {
+  border: 1px solid var(--app-border);
+  border-bottom: 0;
+  box-shadow: 0 -12px 32px rgba(var(--ion-color-dark-rgb), .18);
+}
+ion-modal.app-scanner-sheet app-scanner-sheet.ion-page {
+  position: relative;
+  inset: auto;
+  contain: none;
+  display: block;
+}
+
+/* ------------------------------------------------------------------ */
+/* Shared list scaffold (app-list-header, app-list-status-tabs,         */
+/* app-list-sticker-button, app-list-empty). ion-searchbar renders      */
+/* without shadow DOM, so its inner input is sized from here.           */
+/* ------------------------------------------------------------------ */
+ion-searchbar.app-search.list-header__search {
+  height: 40px;
+  min-height: 40px;
+  padding: 0 !important;
+  --border-radius: 12px;
+  --box-shadow: none;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+
+  .searchbar-input-container { height: 38px; }
+  .searchbar-input {
+    height: 38px;
+    min-height: 38px;
+    padding-top: 0;
+    padding-bottom: 0;
+    font-size: 14px;
+    line-height: 38px;
+  }
+  .searchbar-search-icon { top: 50%; transform: translateY(-50%); width: 20px; height: 20px; }
+  .searchbar-clear-button { top: 50%; transform: translateY(-50%); }
+}
+
+/* app-list-filter-bar search: full width, 44px, 12px radius, icon left. */
+ion-searchbar.app-search.list-filter__search {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 !important;
+  --background: var(--app-surface);
+  --border-radius: 12px;
+  --box-shadow: none;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+
+  .searchbar-input-container { height: 42px; }
+  .searchbar-input {
+    height: 42px;
+    min-height: 42px;
+    padding-top: 0;
+    padding-bottom: 0;
+    font-size: 14px;
+    line-height: 42px;
+  }
+  .searchbar-search-icon { top: 50%; transform: translateY(-50%); width: 20px; height: 20px; }
+  .searchbar-clear-button { top: 50%; transform: translateY(-50%); }
+}
+
+/* List cards and the wide table view, shared by every list page (moved from
+   the identical CN List / Short GC List page styles). Scoped to list pages
+   (their ion-content carries has-list-fab), so entry-page tables are untouched. */
+ion-content.has-list-fab {
+  /* Second line under a consignor / consignee name in the route block. */
+  .route-point .addr {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--ion-color-medium);
+  }
+
+  .entry-card .icon-action { cursor: pointer; }
+
+  /* ---- wide table view ---- */
+
+  .table-container {
+    padding: 12px 16px calc(env(safe-area-inset-bottom) + 96px);
+  }
+
+  .scrollable-table {
+    border: 1px solid var(--app-border);
+    border-radius: var(--app-radius-sm);
+    overflow: auto;
+    background: var(--app-surface);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--app-muted-bg);
+    color: var(--ion-color-medium);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    text-align: left;
+    border-bottom: 1px solid var(--app-border);
+  }
+
+  .table th,
+  .table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--app-border);
+  }
+
+  .table tbody tr:nth-child(even) { background: var(--app-muted-bg); }
+
+  .table a {
+    color: var(--ion-color-primary);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .action-icon-table { color: var(--ion-color-primary); font-size: 17px; cursor: pointer; }
+
+  .entries-label {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: var(--app-radius-sm);
+    background: var(--app-muted-bg);
+    color: var(--ion-color-medium);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+}
+
+/* Wrapper around <app-entry-header-card> on every entry page: spacing only
+   (the card draws its own shell), same width as the form cards below it. */
+.cn-entry-container .form-section.form-section--entry-header {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 500px;
+  margin-inline: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Date field shown as a tappable value with its label inside (opens an
+   ion-datetime in a modal). Used by Delivery and LAR entry; matches the
+   floating-label fields of CN Entry. */
+.date-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:0 0 10px; }
+.date-row .form-group { min-width:0; margin:0; }
+/* Both fields of a row keep one height when a label wraps ("Unloading Complete Date"). */
+.date-row .app-date-field { height:100%; }
+.app-date-field {
+  display:flex; flex-direction:column; justify-content:center; align-items:flex-start; width:100%; min-height:50px;
+  padding:7px 12px; color:var(--ion-text-color); background:var(--app-field-bg); border:1px solid var(--app-border);
+  border-radius:var(--app-radius-sm); outline:0; box-shadow:none; font:inherit; text-align:left;
+  transition:border-color .15s ease-out,background-color .15s ease-out;
+}
+.app-date-field span { color:var(--ion-color-medium); font-size:10.5px; font-weight:600; line-height:1.1; }
+.app-date-field strong,.app-date-field em { display:block; max-width:100%; margin-top:3px; overflow:hidden; color:var(--ion-text-color); font-size:13px; font-style:normal; font-weight:600; line-height:1.15; text-overflow:ellipsis; white-space:nowrap; }
+.app-date-field:focus-visible { border:2px solid var(--ion-color-primary); }
+.app-date-field:active:not(:disabled) { background:rgba(var(--ion-color-primary-rgb),.08); }
+.app-date-field:disabled { opacity:1; color:var(--ion-color-medium); background:var(--app-muted-bg); border-color:var(--app-border); }
+.app-date-field:disabled strong,.app-date-field:disabled em,.app-date-field:disabled span { color:var(--ion-color-medium); }
+
+/* Entry pages stack their sections in one column. Several legacy page styles
+   made .cn-entry-container a flex row, which put the header card beside the
+   form (off-screen on a phone). Every page then leaves the same 14px under
+   the header card. */
+.cn-entry-container {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+}
+.cn-entry-container > .form-section--entry-header {
+  margin: 0 auto 14px !important;
+}
+.cn-entry-container > .form-section--entry-header + * {
+  margin-top: 0 !important;
+}
+
+/* Package controls shared by Settlement and LAR. */
+.package-scan-actions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.package-scan-actions button,.package-scan-details button{min-height:44px;padding:10px 14px;border:1px solid var(--app-border);border-radius:var(--app-radius-sm);background:var(--app-surface);color:var(--ion-color-primary);font:inherit}
+.package-scan-actions button:disabled{opacity:.5}
+.package-scan-details{display:grid;gap:8px;margin-bottom:14px}
+.package-scan-details>div{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px;background:var(--app-surface);color:var(--ion-text-color);border:1px solid var(--app-border);border-radius:var(--app-radius-sm)}
+.package-scan-details strong{margin-right:auto}
+/* Legacy Bootstrap tables and item cards must use the active application palette. */
+.ion-palette-dark ion-content .table,
+.ion-palette-dark ion-content table{--bs-table-bg:var(--app-surface);--bs-table-color:var(--ion-text-color);--bs-table-striped-bg:var(--app-muted-bg);--bs-table-striped-color:var(--ion-text-color);--bs-table-hover-bg:var(--app-muted-bg);--bs-table-hover-color:var(--ion-text-color);color:var(--ion-text-color)!important;background:var(--app-surface)!important;border-color:var(--app-border)!important}
+.ion-palette-dark ion-content :is(table th,table td){color:var(--ion-text-color)!important;border-color:var(--app-border)!important;background-color:var(--app-surface)!important;box-shadow:none!important}
+.ion-palette-dark ion-content table thead th{background-color:var(--app-muted-bg)!important}
+.ion-palette-dark ion-content :is(.lar-detail-card,.settlement-card,.detail-card,.drs-card,.gdm-card,.scrollable-table,.lar-details-section,.card,.card-body,.card-header){background:var(--app-surface)!important;color:var(--ion-text-color)!important;border-color:var(--app-border)!important}
+.ion-palette-dark ion-content :is(.lar-detail-card,.settlement-card,.detail-card,.drs-card,.gdm-card,.card) :is(strong,label,.card-title,.card-text,.text-dark){color:var(--ion-text-color)!important}
+.ion-palette-dark ion-content :is(input:not([type=checkbox]):not([type=radio]),textarea,select,.form-control,.form-select){color:var(--ion-text-color)!important;background-color:var(--app-field-bg)!important;border-color:var(--app-border)!important;color-scheme:dark}
+.ion-palette-dark ion-content input:disabled{opacity:1;background-color:var(--app-muted-bg)!important;color:var(--ion-color-medium)!important}
+
+.package-scan-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.ion-palette-dark ion-content :is(.card-item,.detail-grid,.card-grid){background:var(--app-muted-bg)!important}
+.ion-palette-dark ion-content :is(.detail-item,.card-item) :is(span,strong){color:var(--ion-text-color)!important}
+.ion-palette-dark ion-content :is(ion-card-header,ion-card-content){color:var(--ion-text-color);background:var(--app-surface)}
+
+.operation-message-overlay .mat-mdc-dialog-surface{border-radius:22px!important;background:var(--app-surface)!important;color:var(--ion-text-color);overflow:hidden}.unified-scan-table{overflow:auto;border:1px solid var(--app-border);border-radius:16px;background:var(--app-surface)}.unified-scan-table table{width:100%;border-collapse:collapse;min-width:760px}.unified-scan-table th,.unified-scan-table td{padding:12px;border-bottom:1px solid var(--app-border);color:var(--ion-text-color);text-align:left}.unified-scan-table th{background:var(--app-muted-bg);font-size:12px}.unified-scan-table input,.unified-scan-table select{max-width:140px;padding:9px;border:1px solid var(--app-border);border-radius:8px;background:var(--app-surface);color:var(--ion-text-color)}.unified-scan-table button{margin:3px;padding:8px;border:1px solid var(--app-border);border-radius:8px;background:var(--app-muted-bg);color:var(--ion-color-primary)}.unified-scan-table td small{display:block}.scan-quantity-full{grid-column:1/-1}.cn-scan-scope{display:block;margin-top:12px;color:var(--ion-color-medium)}
+
+.fm-scan-validation section,.scan-error-modal section{border-top:5px solid var(--ion-color-warning)!important;border-radius:22px!important;padding:24px!important;color:var(--ion-text-color)!important;background:var(--app-surface)!important}.fm-scan-validation h2::before,.scan-error-modal h2::before{content:'!';display:grid;place-items:center;width:48px;height:48px;margin-bottom:16px;border-radius:14px;background:color-mix(in srgb,var(--ion-color-warning) 15%,var(--app-surface));color:var(--ion-color-warning);font-size:28px}.fm-scan-validation p,.scan-error-modal p{padding:16px;border-radius:12px;background:var(--app-muted-bg);line-height:1.6;white-space:pre-line}.fm-scan-validation button,.scan-error-modal button{min-height:44px;border:0;border-radius:12px;padding:12px 18px;font-weight:650}
+
+/* Shared entry fields with an adjacent icon-only Add action. */
+.field-with-add { display:grid; grid-template-columns:minmax(0,1fr) 44px; gap:8px; align-items:end; }
+.field-with-add app-lookup-field { grid-column:1; grid-row:1; min-width:0; }
+.field-add-icon { grid-column:2; grid-row:1; width:44px; height:44px; display:flex; align-items:center; justify-content:center; border:1px solid var(--app-border); border-radius:12px; color:var(--ion-color-primary); background:var(--app-surface); }
+.field-add-icon ion-icon { font-size:22px; }

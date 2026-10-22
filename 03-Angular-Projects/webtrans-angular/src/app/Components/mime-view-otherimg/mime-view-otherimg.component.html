@@ -1,0 +1,96 @@
+<div class="attachment-viewer">
+
+	<!-- Header -->
+	<div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+		<h5 class="mb-0 fw-bold" *ngIf="filesToDisplay.length > 0">
+			Attachments
+			<span class="text-muted ms-2">
+				(Attachment No: {{ filesToDisplay[0]?.DOC }})
+			</span>
+		</h5>
+
+		<button type="button" class="btn-close" aria-label="Close" (click)="dialogRef.close()">
+		</button>
+	</div>
+
+	<!-- Content -->
+	<mat-dialog-content>
+
+		<div *ngFor="let file of filesToDisplay" class="card mb-4 shadow-sm">
+
+			<!-- File Header -->
+			<div class="card-header bg-light d-flex justify-content-between align-items-center flex-wrap gap-2">
+				<div class="fw-semibold text-truncate">
+					<i class="mdi mdi-paperclip me-1 text-primary"></i>
+					{{ file.fileName }}
+				</div>
+
+				<!-- Actions -->
+				<div class="d-flex gap-2 flex-wrap">
+
+					<!-- PDF -->
+					<ng-container *ngIf="file.isPdf">
+						<button class="btn btn-sm btn-outline-primary" (click)="openPdfInNewTab(file.base64)">
+							<i class="mdi mdi-open-in-new me-1"></i> Open
+						</button>
+
+						<a class="btn btn-sm btn-outline-secondary" [href]="file.safeUrl" [download]="file.fileName">
+							<i class="mdi mdi-download me-1"></i> Download
+						</a>
+
+						<button id="deltepdf" class="btn btn-sm btn-outline-danger"
+							[disabled]="processcnEnableDisableDataMatrix('deltepdf')" (click)="deletePOD(file)">
+							<i class="mdi mdi-delete"></i>
+						</button>
+					</ng-container>
+
+					<!-- Image -->
+					<ng-container *ngIf="file.isImage">
+						<a class="btn btn-sm btn-outline-secondary" [href]="file.safeUrl" [download]="file.fileName">
+							<i class="mdi mdi-download me-1"></i> Download
+						</a>
+
+						<button id="deleteimg" class="btn btn-sm btn-outline-danger"
+							[disabled]="processcnEnableDisableDataMatrix('deleteimg')" (click)="deletePOD(file)">
+							<i class="mdi mdi-delete"></i>
+						</button>
+					</ng-container>
+
+					<!-- Other files -->
+					<ng-container *ngIf="!file.isPdf && !file.isImage">
+						<a class="btn btn-sm btn-outline-secondary" [href]="file.safeUrl" [download]="file.fileName">
+							<i class="mdi mdi-download me-1"></i> Download
+						</a>
+
+						<button id="deletefile" class="btn btn-sm btn-outline-danger"
+							[disabled]="processcnEnableDisableDataMatrix('deletefile')" (click)="deletePOD(file)">
+							<i class="mdi mdi-delete"></i>
+						</button>
+					</ng-container>
+
+				</div>
+			</div>
+
+			<!-- Viewer -->
+			<div class="card-body">
+
+				<!-- Image Viewer -->
+				<ng-container *ngIf="file.isImage">
+					<div class="text-center">
+						<img [src]="file.safeUrl" class="img-fluid rounded border" style="max-height: 500px;" />
+					</div>
+				</ng-container>
+
+				<!-- PDF Viewer -->
+				<ng-container *ngIf="file.isPdf">
+					<iframe [src]="file.safeUrl" width="100%" height="500" class="border rounded">
+					</iframe>
+				</ng-container>
+
+			</div>
+
+		</div>
+
+	</mat-dialog-content>
+
+</div>

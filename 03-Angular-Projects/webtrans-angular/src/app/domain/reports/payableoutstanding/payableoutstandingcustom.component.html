@@ -1,0 +1,171 @@
+
+<div>
+	<div class="content-wrapper pb-0" *ngIf="lPageDataLoaded | async">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">{{oReportConfigMetaData.Title}}</div>
+				</div>
+
+			</div>
+		</div>
+
+				<div class="row">
+					<div class="col-xl-12 stretch-card grid-margin">
+						<div class="card">
+							<div class="card-body">
+									
+								<div class="d-flex flex-wrap align-items-end justify-content-Start gap-2 main-btn-wrapper" style="border: 1px solid lightgrey; margin: auto; padding: 3px; margin-bottom: 0px; height: 150px; ">
+									<div class="form-group mb-0 parm-form-flex-extn" style="width: 14%;">
+										
+										
+										<label for="AsOnDate" class="form-label">As On Date</label><br style="clear: both;">
+										<input type="date" name="FromDate" placeholder="From Date"
+											class="form-control form-control-sm" id="AsOnDate" [(ngModel)]="sAsOnDate">
+																				
+										
+								</div>
+									
+									<div class="form-group mb-0 parm-form-flex-extn" style="width: 13%;">
+									
+										<label for="iconSelectAllDivision" class="form-label label-branches">
+											<i #iconSelectAllDivision id="iconSelectAllDivision" data-xcombo='SelectAllDivisionForReports' class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+											Select Division
+											<span class="span-select-all">												
+												<input type="checkbox" id="SelectAllDivision" [(ngModel)]="lIsSelectAllDivision" (change)="onChangeSelectAllDivisionCheckBox($event)">
+												Select all												
+											</span>
+										</label>
+										<div class="div-branch-list !important;">
+											<ng-container *ngFor="let oDivisionData of aSelectedDivision">
+													  <label class="label-as-branch-item !important;">
+														<i class="fa-solid fa-circle-xmark rwf-delete-icon"
+															id="{{oDivisionData.Code}}" title="Delete" (click)="removeClickedDivision(oDivisionData.Code,'Division')"></i>
+														{{oDivisionData.Text}}
+													</label>												
+											</ng-container>
+										</div>
+									</div>
+									<div class="form-group mb-0 parm-form-flex-extn" style="width: 13%;">
+									
+										<label for="iconSelectAllZone" class="form-label label-branches">
+											<i #iconSelectAllZone id="iconSelectAllZone" data-xcombo='SelectAllZoneForReports' class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+											Select Zone
+											<span class="span-select-all">												
+												<input type="checkbox" id="SelectAllZone" [(ngModel)]="lIsSelectAllZone" (change)="onChangeSelectAllZoneCheckBox($event)">
+												Select all												
+											</span>
+										</label>
+										<div class="div-branch-list !important;">
+											<ng-container *ngFor="let oZoneData of aSelectedZone">
+													  <label class="label-as-branch-item !important;">
+														<i class="fa-solid fa-circle-xmark rwf-delete-icon"
+															id="{{oZoneData.Code}}" title="Delete" (click)="removeClickedZone(oZoneData.Code,'Zone')"></i>
+														{{oZoneData.Text}}
+													</label>												
+											</ng-container>
+										</div>
+									</div>
+										<div class="form-group mb-0  parm-form-flex-extn" style="width: 13%;">
+									
+											<label for="iconFromCntrBranches" class="form-label label-branches">
+												<i #iconFromCntrBranches id="iconFromCntrBranches" data-xcombo='SelectControllingBranchesCustom' class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+												Select Clusture
+												<span class="span-select-all">												
+													<input type="checkbox" id="SelectAllFromCntrBranches" [(ngModel)]="lIsSelectAllFromCntrBranches" (change)="onChangeSelectAllBranchesCheckBox($event)">
+													Select all												
+												</span>
+											</label>
+											<div class="div-branch-list !important;">
+												<ng-container *ngFor="let oBranchData of aSelectedFromControllingBranches">
+														  <label class="label-as-branch-item !important;">
+															<i class="fa-solid fa-circle-xmark rwf-delete-icon"
+																id="{{oBranchData.Code}}" title="Delete" (click)="removeClickedBranch(oBranchData.Code,'FromCntr')"></i>
+															{{oBranchData.Text}}
+														</label>												
+												</ng-container>
+											</div>
+										</div>
+										<div class="form-group mb-0  parm-form-flex-extn" style="width: 13%;">
+
+											<label for="iconFromSiteBranches" class="form-label label-branches" style="margin-top: 8px;">
+												<i #iconFromSiteBranches id="iconFromSiteBranches" data-xcombo='SelectSiteBranchesForControllingBranchesCustom' class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+												Select OU Name
+												<span class="span-select-all">		
+													<input type="checkbox" id="SelectAllFromSiteBranches" [(ngModel)]="lIsSelectAllFromSiteBranches" (change)="onChangeSelectAllBranchesCheckBox($event)">
+													Select all												
+												</span>
+											</label>										
+											<div class="div-branch-list !important;">
+												<ng-container *ngFor="let oBranchData of aSelectedFromSiteBranches">
+														  <label class="label-as-branch-item !important;">
+															<i class="fa-solid fa-circle-xmark rwf-delete-icon"
+																id="{{oBranchData.Code}}" title="Delete" (click)="removeClickedBranch(oBranchData.Code,'FromSite')"></i>
+															{{oBranchData.Text}}
+														</label>												
+												</ng-container>
+											</div>										
+	
+										
+									
+									</div>
+									<div class="form-group mb-0 parm-form-flex-extn" style="width: 13%;">
+									
+										<label for="iconSelectAllLedgers" class="form-label label-branches">
+											<i #iconSelectAllLedgers id="iconSelectAllLedgers" data-xcombo='SelectAllLedgersByType' class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+											Select Account
+											<span class="span-select-all">												
+												<input type="checkbox" id="SelectAllLedgers" [(ngModel)]="lIsSelectAllLedgers" (change)="onChangeSelectAllLedgersCheckBox($event)">
+												Select all												
+											</span>
+										</label>
+										<div class="div-branch-list !important;">
+											<ng-container *ngFor="let oLedgerData of aSelectedLedgers">
+													  <label class="label-as-branch-item !important;">
+														<i class="fa-solid fa-circle-xmark rwf-delete-icon"
+															id="{{oLedgerData.Code}}" title="Delete" (click)="removeClickedLedger(oLedgerData.Code,'Ledgers')"></i>
+														{{oLedgerData.Text}}
+													</label>												
+											</ng-container>
+										</div>
+									</div>						
+									<div class="form-group mb-0 parm-form-flex-extn" style="width: 10%;">
+										<br>
+										<button type="button" class="btn btn-outline-secondary btn-only-icon filter-btn active mx-2" (click)="onClickRunReport(1)">
+											<i class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+										</button>
+										<button type="button" class="btn btn-outline-secondary btn-only-icon" title="Export" (click)="onClickRunReport(2)">
+											<i	class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i>
+										</button>
+										{{sDebugInfo}}		
+									</div>
+								</div>
+								<br>
+								<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom"
+									style="width: 100%; height: 380px; font-size: 9px; font-family: Verdana, Geneva, Tahoma, sans-serif;" [rowData]="aReportDataResult" [columnDefs]="aColumnDefs"
+									[pagination]="true" [paginationPageSize]="200"
+									[enableRangeSelection]="true" [enableCellTextSelection]="true" [clipboard]="true"
+									[suppressClipboardPaste]="true" [suppressCopyRowsToClipboard]="false" [animateRows]="true"
+									[defaultColDef]="oDefaultColDef">									
+								</ag-grid-angular>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<footer class="footer">
+				<div class="d-sm-flex justify-content-center justify-content-sm-between">
+					<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+							target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+					<span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+						<div class="d-flex text-muted">
+							<a href="#" class="ps-4">About</a>
+							<a href="#" class="ps-4">Help</a>
+							<a href="#" class="ps-4">Support</a>
+						</div>
+					</span>
+				</div>
+			</footer>
+		</div>
+	

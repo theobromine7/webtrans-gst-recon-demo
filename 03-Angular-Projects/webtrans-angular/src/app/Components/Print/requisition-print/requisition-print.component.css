@@ -1,0 +1,149 @@
+/* ===== PAGE SETUP FOR A4 ===== */
+@page {
+	size: A4;
+	margin: 15mm;
+}
+
+/* ===== WRAPPER ===== */
+.cn-wrapper {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 20px;
+	/* ❌ REMOVE height:100vh */
+	/* ❌ REMOVE overflow:hidden */
+}
+
+/* ===== TOOLBAR ===== */
+.cn-toolbar {
+	width: 210mm;
+	text-align: right;
+	margin-bottom: 10px;
+}
+
+.download-btn {
+	background: #000;
+	color: #fff;
+	padding: 8px 18px;
+	border: none;
+	font-size: 13px;
+	cursor: pointer;
+	border-radius: 4px;
+}
+
+.download-btn:hover {
+	background: #333;
+}
+
+/* ===== A4 CONTAINER ===== */
+.jobcard-container {
+	width: 210mm;
+	min-height: 297mm;
+	padding: 10mm;
+	background: #fff;
+	box-sizing: border-box;
+	font-family: Arial, sans-serif;
+}
+
+/* ===== TITLE ===== */
+.title {
+	text-align: center;
+	font-size: 18px;
+	font-weight: bold;
+	margin-bottom: 12px;
+}
+
+/* ===== TABLE STYLE ===== */
+.jobcard-container table {
+	width: 100%;
+	border-collapse: collapse;
+	margin-bottom: 12px;
+	page-break-inside: avoid;
+}
+.parts-table {
+	width: 100%;
+	border-collapse: collapse;
+ }
+ 
+ .parts-table th,
+ .parts-table td {
+	word-break: break-word;
+ }
+
+.jobcard-container table,
+.jobcard-container th,
+.jobcard-container td {
+	border: 1px solid #000;
+}
+
+.jobcard-container th,
+.jobcard-container td {
+	padding: 6px;
+	font-size: 12px;
+}
+
+.jobcard-container th {
+	background: #f2f2f2;
+}
+
+.total-row td {
+	font-weight: bold;
+}
+
+/* ===== FOOTER ===== */
+.footer {
+	width: 100%;
+	margin-top: 30px;
+	font-size: 13px;
+ }
+ 
+ .created-by {
+	margin-bottom: 15px;
+ }
+ 
+ .footer-row {
+	display: flex;
+	justify-content: space-between;
+	width: 100%;
+ }
+ 
+ .footer-col {
+	width: 48%;
+ }
+ 
+
+/* ===== PRINT SETTINGS ===== */
+@media print {
+
+	body {
+		 margin: 0;
+	}
+
+	.cn-toolbar {
+		 display: none; /* hide download button */
+	}
+
+	.jobcard-container {
+		 width: 100%;
+		 min-height: auto;
+		 padding: 0;
+		 border: none;
+	}
+
+	table {
+		 page-break-inside: avoid;
+	}
+
+	tr {
+		 page-break-inside: avoid;
+		 page-break-after: auto;
+	}
+
+	thead {
+		 display: table-header-group;
+	}
+
+	tfoot {
+		 display: table-footer-group;
+	}
+}

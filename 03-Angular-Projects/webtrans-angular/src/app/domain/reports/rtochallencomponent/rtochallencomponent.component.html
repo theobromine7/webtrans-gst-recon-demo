@@ -1,0 +1,148 @@
+<div class="content-wrapper rto-report-page pb-0">
+  <div class="rto-titlebar mb-2">
+    <div class="title-icon"><i class="mdi mdi-car-connected"></i></div>
+    <div>
+      <h2>RTO Challan Report</h2>
+      <p>Owned vehicle compliance and payment overview</p>
+    </div>
+  </div>
+
+  <div class="summary-grid mb-3">
+    <div class="summary-card accent-blue">
+      <span>Total Challans</span><strong>{{summary.totalChallans}}</strong>
+    </div>
+    <div class="summary-card accent-orange">
+      <span>Pending</span><strong>{{summary.pendingCount}}</strong>
+    </div>
+    <div class="summary-card accent-green">
+      <span>Paid / Disposed</span><strong>{{summary.paidCount}}</strong>
+    </div>
+    <div class="summary-card accent-purple">
+      <span>Vehicles</span><strong>{{summary.vehicleCount}}</strong>
+    </div>
+    <div class="summary-card accent-red amount-card">
+      <span>Total Amount</span><strong>&#8377; {{formatAmount(summary.totalAmount)}}</strong>
+    </div>
+    <div class="summary-card accent-emerald amount-card">
+      <span>Paid Amount</span><strong>&#8377; {{formatAmount(summary.paidAmount)}}</strong>
+    </div>
+    <div class="summary-card accent-amber amount-card">
+      <span>Pending Amount</span><strong>&#8377; {{formatAmount(summary.pendingAmount)}}</strong>
+    </div>
+  </div>
+
+  <div class="card filter-card mb-3">
+    <div class="card-body">
+      <div class="filter-grid">
+        <div class="form-group">
+          <label for="fromDate">From Date</label>
+          <input id="fromDate" type="date" class="form-control form-control-sm" [(ngModel)]="fromDate">
+        </div>
+        <div class="form-group">
+          <label for="toDate">To Date</label>
+          <input id="toDate" type="date" class="form-control form-control-sm" [(ngModel)]="toDate">
+        </div>
+        <div class="form-group vehicle-filter">
+          <label for="vehicleCombo">
+            Own Vehicle
+            <i #vehicleCombo id="vehicleCombo" data-xcombo="SelectOwnVehiclesForRtoChallan"
+              class="fa fa-search combo-search" title="Select own vehicles"></i>
+          </label>
+          <div class="vehicle-selection">
+            <span class="selection-placeholder" *ngIf="selectedVehicles.length === 0">All own vehicles</span>
+            <span class="vehicle-chip" *ngFor="let vehicle of selectedVehicles">
+              {{vehicle.Text}}
+              <button type="button" (click)="removeVehicle(vehicle.Code)" aria-label="Remove vehicle">&times;</button>
+            </span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="status">Status</label>
+          <select id="status" class="form-select form-select-sm" [(ngModel)]="selectedStatus">
+            <option value="">All statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Paid">Paid</option>
+            <option value="Disposed">Disposed</option>
+          </select>
+        </div>
+        <div class="form-group search-filter">
+          <label for="searchText">Search</label>
+          <input id="searchText" type="text" class="form-control form-control-sm"
+            placeholder="Challan, vehicle, owner, location..." [(ngModel)]="searchText"
+            (keyup.enter)="loadReport()">
+        </div>
+        <div class="filter-actions">
+          <button type="button" class="btn btn-primary" (click)="loadReport()" [disabled]="isLoading">
+            <i class="fa fa-search"></i> {{isLoading ? 'Loading...' : 'View Report'}}
+          </button>
+          <button type="button" class="btn btn-outline-secondary" (click)="clearFilters()" title="Reset filters">
+            <i class="mdi mdi-refresh"></i>
+          </button>
+          <button type="button" class="btn btn-outline-success" (click)="exportReport()"
+            [disabled]="rowData.length === 0" title="Export CSV">
+            <i class="mdi mdi-download"></i>
+          </button>
+        </div>
+      </div>
+      <div class="alert alert-danger py-2 mb-0 mt-3" *ngIf="errorMessage">{{errorMessage}}</div>
+    </div>
+  </div>
+
+  <div class="card grid-card">
+    <div class="card-body">
+      <div class="grid-heading">
+        <div><strong>Challan Details</strong><span>{{rowData.length}} record(s)</span></div>
+        <small>Use column filters to refine the result.</small>
+      </div>
+      <ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom rto-grid"
+        [rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef"
+        [pagination]="true" [paginationPageSize]="25" [animateRows]="true"
+        [enableRangeSelection]="true" [enableCellTextSelection]="true"
+        [suppressClipboardPaste]="true" [suppressCopyRowsToClipboard]="false">
+      </ag-grid-angular>
+      <div class="empty-state" *ngIf="!isLoading && rowData.length === 0 && !errorMessage">
+        <i class="mdi mdi-file-search-outline"></i>
+        <span>No challans found for the selected filters.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="rto-modal-backdrop" *ngIf="showMapModal" (click)="closeMapModal()">
+    <div class="rto-modal map-modal" role="dialog" aria-modal="true" aria-label="Challan location"
+      (click)="$event.stopPropagation()">
+      <div class="rto-modal-header">
+        <div>
+          <span class="modal-kicker">Challan Location</span>
+          <h3>{{selectedChallan?.VehicleNo}} <small>{{selectedChallan?.ChallanNo}}</small></h3>
+        </div>
+        <button type="button" class="modal-close" (click)="closeMapModal()" aria-label="Close">&times;</button>
+      </div>
+      <div class="location-strip">
+        <i class="fa fa-map-marker"></i>
+        <span>{{selectedChallan?.ChallanLocation || 'Location available from coordinates'}}</span>
+        <a [href]="mapSearchUrl" target="_blank" rel="noopener">Open in Google Maps</a>
+      </div>
+      <iframe *ngIf="mapUrl" class="map-frame" [src]="mapUrl" loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade" title="Challan location map"></iframe>
+    </div>
+  </div>
+
+  <div class="rto-modal-backdrop" *ngIf="showDetailModal" (click)="closeDetailModal()">
+    <div class="rto-modal detail-modal" role="dialog" aria-modal="true" aria-label="Challan details"
+      (click)="$event.stopPropagation()">
+      <div class="rto-modal-header">
+        <div>
+          <span class="modal-kicker">Complete Record</span>
+          <h3>{{selectedChallan?.ChallanNo}} <small>{{selectedChallan?.VehicleNo}}</small></h3>
+        </div>
+        <button type="button" class="modal-close" (click)="closeDetailModal()" aria-label="Close">&times;</button>
+      </div>
+      <div class="detail-grid">
+        <div class="detail-item" *ngFor="let field of getDetailFields()">
+          <span>{{field.label}}</span>
+          <strong>{{field.value}}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

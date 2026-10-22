@@ -1,0 +1,348 @@
+/* ================= GLOBAL ================= */
+* {
+	box-sizing: border-box;
+  }
+ .content-wrapper {
+    
+    padding: 1px 0.937rem !important;
+  
+}
+  .card .card-body {
+	padding: 0px 8px !important;
+  }
+  
+  /* ================= LAYOUT ================= */
+  .row {
+	display: flex;
+	gap: 5px;
+	margin-bottom: 20px;
+  }
+  
+  .dashboard-flex-container {
+	display: flex;
+	flex-wrap: nowrap;
+	width: 100%;
+	gap: 20px;
+	overflow-x: hidden;
+  }
+  .date-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  flex-wrap: nowrap;
+}
+
+.date-row .form-group {
+  flex: 1;
+  min-width: 150px;
+}
+  /* ================= SUMMARY CARDS ================= */
+  .top-summary-cards {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 10px;
+	width: 100%;
+  }
+  
+  .summary-card {
+	flex: 1 1 0;
+  }
+  
+  .card2 {
+	height: 70px;
+	width: 100%;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	padding: 5px;
+	position: relative;
+	border: none;
+	border-radius: 10px;
+	box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+	transition: 0.2s;
+  }
+  
+  .card2:hover {
+	transform: translateY(-3px);
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  }
+  
+  .card-body1 {
+	text-align: center;
+	width: 100%;
+  }
+  
+  .card-title1 {
+	font-size: 14px;
+	font-weight: 600;
+	margin: 0;
+  }
+  
+  .card-number1 {
+	font-size: 22px;
+	font-weight: 700;
+	margin: 0;
+  }
+  
+  .card2.text-white {
+	color: #fff;
+  }
+  
+  /* Soft summary style */
+  .summary-soft-card {
+	height: 70px;
+	width: 100%;
+	border-radius: 10px;
+	position: relative;
+	display: flex;
+	align-items: center;
+	padding-left: 14px;
+	box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+	transition: transform 0.2s ease;
+  }
+  
+  .summary-soft-card:hover {
+	transform: translateY(-2px);
+  }
+  
+  .summary-soft-card::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 8px;
+	height: 100%;
+	border-radius: 10px 0 0 10px;
+  }
+  
+  /* Summary Colors */
+  .secondary { --soft-bg: rgba(34,197,94,0.12); }
+  .secondary::before { background: #22c55e; }
+  
+  .warning { --soft-bg: rgba(59,130,246,0.12); }
+  .warning::before { background: #3b82f6; }
+  
+  .success { --soft-bg: rgba(249,115,22,0.12); }
+  .success::before { background: #f97316; }
+  
+  .info { --soft-bg: rgba(139,92,246,0.12); }
+  .info::before { background: #8b5cf6; }
+  
+  .danger { --soft-bg: rgba(239,68,68,0.12); }
+  .danger::before { background: #ef4444; }
+  
+  .primary { --soft-bg: rgba(6,182,212,0.12); }
+  .primary::before { background: #06b6d4; }
+  
+  .dark { --soft-bg: rgba(99,102,241,0.12); }
+  .dark::before { background: #6366f1; }
+  
+  /* ================= LEFT COLUMN ================= */
+  .left-column {
+	width: 25%;
+	min-width: 250px;
+	display: flex;
+	flex-direction: column;
+	margin-top: 80px;
+  }
+  
+  .last-refresh-label {
+	font-size: 16px;
+	font-weight: 600;
+	color: #3399FF;
+	margin-top: -60px;
+	margin-bottom: 10px;
+	display: block;
+  }
+  
+  /* Search */
+  .search-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 15px;
+  }
+  
+  .search-box {
+	flex: 1;
+  }
+  
+  /* ================= LHS CARDS ================= */
+  .lhs-cards {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	height: 520px;
+	overflow-y: auto;
+	padding-right: 6px;
+  }
+  
+  .lhs-cards::-webkit-scrollbar {
+	width: 6px;
+  }
+  
+  .lhs-cards::-webkit-scrollbar-thumb {
+	background-color: rgba(0,0,0,0.2);
+	border-radius: 10px;
+  }
+  
+  .lhs-card {
+	background: #fff;
+	border: 1px solid black;
+	border-radius: 8px;
+	padding: 10px;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+	transition: 0.2s;
+  }
+  
+  .lhs-card:hover {
+	background: #f5f8ff;
+  }
+  
+  .selected-card {
+	/* background-color: #17a2b8 !important; */
+	background-color: rgba(247, 236, 90, 0.861) !important;
+	border: 1px solid black;
+  }
+  
+  .lhs-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+  }
+  
+  .lhs-lr {
+	font-weight: 600;
+	font-size: 14px;
+	color: darkblue;
+  }
+  
+  .lhs-meta {
+	display: flex;
+	justify-content: space-between;
+	padding: 4px 8px;
+	font-size: 13px;
+	color: #555;
+  }
+  
+  .lhs-vehicle {
+	font-weight: 600;
+	color: #2c3e50;
+  }
+  
+  .lhs-driver {
+	font-weight: 500;
+  }
+  
+  .lhs-date {
+	margin-top: 5px;
+	font-size: 12px;
+	color: #000;
+  }
+  
+  .date-selected {
+	color: #000 !important;
+  }
+  
+  .lhs-status {
+	padding: 4px 12px;
+	border-radius: 20px;
+	font-size: 12px;
+	font-weight: 600;
+	display: inline-block;
+	margin-top: 10px;
+  }
+  
+  /* LR Expanded Section */
+  .lr-details {
+	margin-top: 10px;
+	padding: 0 5px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+  }
+  
+  .lr-detail-card {
+	background: #e6e6e6;
+	border-radius: 8px;
+	padding: 12px;
+	box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	border-left: 4px solid #808080;
+  }
+  
+  .lr-detail-card strong {
+	color: #007bff;
+	font-size: 14px;
+  }
+  
+  .lr-info {
+	font-size: 13px;
+	color: #444;
+	line-height: 18px;
+  }
+  
+  /* ================= STATUS COLORS ================= */
+  .status-initiated { background: #dfe9ff; color: #1d4ed8; }
+  .status-intransit { background: #e6e6e6; color: #333; }
+  .status-parked { background: #fff5cc; color: #b38700; }
+  .status-delivered { background: #d6f5d6; color: #0d6832; }
+  .status-empty-return { background: #f3e8ff; color: #6d28d9; }
+  .status-cancelled { background: #ffe0e0; color: #b91c1c; }
+  .status-trip-plan { background: #cce7ff; color: #075985; }
+  .status-default { background: #e0e0e0; color: #333; }
+  
+  /* ================= RIGHT COLUMN ================= */
+  .right-column {
+	width: 75%;
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+  }
+  
+  .horizontal-container {
+	display: flex;
+	height: 600px;
+	flex-wrap: wrap;
+	gap: 20px;
+	width: 100%;
+  }
+  
+  #map {
+	width: 100%;
+	height: 590px;
+	border-radius: 10px;
+  }
+  
+  .card-count-footer {
+	font-weight: 600;
+	text-align: left;
+	font-size: 14px;
+	color: #555;
+  }
+  
+  /* ================= MOBILE ================= */
+  @media screen and (max-width: 768px) {
+	.dashboard-flex-container {
+	  flex-direction: column;
+	}
+  
+	.summary-card {
+	  flex: 1 1 100%;
+	  max-width: 100%;
+	}
+  
+	.left-column,
+	.right-column,
+	.row,
+	.horizontal-container {
+	  flex-direction: column;
+	  width: 100%;
+	  margin: 0 auto;
+	  gap: 15px;
+	}
+  }
+  

@@ -1,0 +1,186 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title></title>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+    <style>
+        h3 {
+            font-family: sans-serif;
+            font-size: 1.1rem;
+            margin-top: 7px;
+            margin-bottom: 7px;
+            text-align: center;
+            color: #5883b8;
+        }
+
+        table, td, th {
+          border: 1px solid #ddd;
+          text-align: left;
+        }
+
+        table {
+          border-collapse: collapse;
+          width: 99%;
+          margin: 7px;
+        }
+
+        th, td {
+          padding: 15px;
+        }
+
+        label {
+          font-family: sans-serif;
+          font-size: 0.85rem;
+          margin-top: 7px;
+          margin-bottom: 7px;
+        }
+
+        select {
+          font-size: 0.85rem;
+          padding: 2px 5px;
+          width: 100%;
+          height: 35px;
+          margin-top: 7px;
+        }
+
+        .option {
+            padding: 2px 5px;
+        }
+
+        .button {
+            background-color: #004d99;
+            border: none;
+            color: white;
+            width: 100%;
+            padding: 10px 10px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin: 4px 2px;
+            cursor: pointer;
+        }
+
+        #divDataContainer {
+            margin: 7px;
+        }
+
+        #input {
+            width: 100%;
+            height: 150px;
+            padding: 5px 10px;
+            box-sizing: border-box;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            font-size: 13.5px;
+            resize: none;
+        }
+
+        .output {
+            margin-top: 7px;
+            padding: 5px 10px;
+            margin-bottom: 7px;
+            background-color: #ccffff;
+            border: 2px solid grey;
+            font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+            font-size: 13.5px;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+    </style>
+    <script>
+        $(document).ready(function () {
+            $('#selUIContext').on('change', function (oEvent) {
+                $('#inputValue').val('');
+                $('#inputShow').html('');
+                $('#output').html('');
+            });
+        });
+
+        function handleUiEventsOrDispatchToApi() {
+            var sUiFlowContext = $('#selUIContext').val(),
+                oApiInputData = { "ComponentId": "POC_COMPONENT", "FlowContext": sUiFlowContext },
+                sRowId = $('#inputValue').val();
+
+            switch (sUiFlowContext) {
+                case 'varchTesting':
+                    oApiInputData.DataInPackets = { "Dummy": "Dummy Data" };
+                    break;
+
+                case 'session_behavior':
+                    oApiInputData.DataInPackets = { "Dummy": "Dummy Data" };
+                    break;
+                case 'crud_read_poc':
+                    oApiInputData.DataInPackets = { "RowId": sRowId };
+                    break;
+                case 'crud_insert_poc':
+                    oApiInputData.DataInPackets = {};
+                    break;
+                case 'crud_entity_save_poc':
+                    oApiInputData.DataInPackets = { "EntityRowId": sRowId };
+                    break;
+                case 'Get_SearchDataConfigurations':
+                    oApiInputData.ComponentId = 'COMBO_DIALOGS';
+                    oApiInputData.DataInPackets = { "ConfigIdList": "ComboPoc" };
+                    break;
+                default:
+            }
+
+            getMainPostApiResponse(oApiInputData);
+        }
+
+        function getMainPostApiResponse(oApiInputData) {
+            var sApiInputData = JSON.stringify(oApiInputData);
+
+            $('#inputShow').html(sApiInputData);
+
+            $.ajax({
+                type: 'POST',
+                url: "/api/UiFlowDispatcher/Main",
+                data: sApiInputData,
+                contentType: 'application/json',
+                dataType: 'json',
+                success: function (oResponse) {
+                    $('#output').html(new Date() + '<br><hr>' + JSON.stringify(oResponse.dataOutPackets[oApiInputData.FlowContext]));
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert(jqXHR.status + ',' + textStatus + ',' + errorThrown);
+                }
+            });
+        }
+
+    </script>
+</head>
+<body>
+    <h3>
+        Asp.net Core v6 Webtrans Migration Code Walk Thru or POC Page
+    </h3>
+    <br><br>
+    <table id='tblFlowContexts'>
+        <tr>
+            <td width=50%>
+                <label>UI Contexts as Examples for E2E Code Structure Walk Thru</label><br>
+                                                                                       <select name="selUIContext" id="selUIContext">
+                                                                                         <option class="option" value="varshaTesting">Test HFDC API Service</option>
+                                                                                           <option class="option" value="session_behavior">Example 1 Session Behavior of Dot.Net Core</option>
+                                                                                           <option class="option" value="crud_read_poc">Example 2 Read 'tbl_branch' record into Poco by row id</option>
+                                                                                           <option class="option" value="crud_insert_poc">Example 3 Insert 6 records into 'tbl_app_list' with row id by seqeunce</option>
+                                                                                           <option class="option" value="crud_entity_save_poc">Example 4 CRUD actions on LR Entity</option>
+                                                                                           <option class="option" value="Get_SearchDataConfigurations">Example 5 Preview Raw Combo Config and Search Data</option>
+                                                                                       </select>
+            </td>
+            <td width=50%><br><button class="button" onclick="handleUiEventsOrDispatchToApi();">Invoke API to see E2E Code Structure Walk Thru</button></td>
+    </table></tr>
+    </br >
+    <div id="divDataContainer">
+        <label>Input data as needed for CRUD call</label><br />
+        <input style="width: 99%; height: 22px; margin-bottom: 5px; padding: 5px;" type="text" id="inputValue"><br />
+        <label>Input data as sent to API being Invoked</label><br>
+        <p style="min-height: 50px;" class="output" id="inputShow"></p>
+        <label>Result or output data received from API</label>
+        <p style="min-height: 120px;" id="output" class="output"></p>
+    </div>
+</body>
+</html >

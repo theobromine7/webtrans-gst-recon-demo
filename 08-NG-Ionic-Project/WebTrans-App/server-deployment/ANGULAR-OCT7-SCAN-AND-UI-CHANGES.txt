@@ -1,0 +1,54 @@
+Angular scanning and entry UI changes - 7 October 2026
+
+Project root: C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App
+
+DRS
+src\app\domain\operations\DRS\drsentry\drsentry.page.ts
+Scan-to-add uses the existing getExtendedInfoForScannedGcs API and its branch/scan parameters.
+An eligible LR is built from the server metadata and immediately inserted by the shared controller.
+Package stickers also count the first package; LR-only codes add the LR without inventing a package count.
+
+Delivery
+src\app\domain\operations\DeliveryEntry\deliveryentry\deliveryentry.page.ts
+src\app\domain\operations\DeliveryEntry\deliveryentry\deliveryentry.page.html
+src\app\domain\operations\DeliveryEntry\deliveryentry\deliveryentry.page.scss
+LR QR button adds the eligible LR directly. Package stickers identify the LR but do not count packages.
+Removed Camera/Handy package tracking panel, scanned/partial quantities and package-history controls.
+Kept default card view, table toggle, existing delivery status, POD, edit, delete and save behavior.
+Duplicate, malformed, unavailable, stale and storage-failure paths use the existing validation modal.
+
+Settlement
+src\app\domain\operations\Settlement\settlemententry\settlemententry.page.scss
+Reduced card padding, gaps and field spacing. Kept two columns on normal phones, one on very narrow screens.
+Wide screens can place multiple cards alongside each other; all fields remain available.
+
+LHS
+src\app\domain\operations\LHS\lhsentry\lhsentry.page.ts
+src\app\domain\operations\LHS\lhsentry\lhsentry.page.html
+src\app\domain\operations\LHS\lhsentry\lhsentry.page.scss
+Added default GDM detail cards and a top-right card/table toggle using theme colors.
+Both views display branches, quantity, weight, expected arrival and linked date.
+Removal remains limited to initiated LHS. Fixed table hiding all detail values for other statuses.
+
+Park Dispatch / LAR
+src\app\domain\operations\parkdispatch\parkdispatch.page.ts
+src\app\domain\operations\LAR\larentrypage\larentrypage.page.ts
+Corrected navigation from GDM to GDMID; LAR also accepts the old GDM alias.
+Park links and navigation pass unique draft IDs, preventing unrelated new LAR drafts from overriding the GDM.
+Encoded link parameters and preserved session fallback.
+Added page/detail response guards to reject stale loads and removed invalid -1 GDM lookups.
+Persist detail data after the GDM response is processed; scanning waits until detail loading completes.
+Unsubscribe the route listener on destruction. Load failures display a modal.
+
+Validation
+scripts\verify-scan-lookups.cjs: 9 checks passed, including actual DRS lookup, Delivery QR duplicate/invalid paths and stale LAR response handling.
+scripts\verify-package-scanning.cjs: 45 shared scan scenarios passed.
+scripts\verify-camera-feedback.cjs: camera feedback and modal checks passed.
+Angular template compiler: passed after changes (existing optional-chain warnings remain).
+These are local code/contract tests with mocked API responses, not hosted transaction saves or physical APK camera tests.
+
+Hosted API routing remains enabled. No API source, data-model, SQL table or stored-procedure change was made for this request.
+
+LAR runtime follow-up: fixed $ is not defined in GDM load. ComboDialogService.enableOrDisableComboInputs now handles native controls/labels when jQuery is absent; legacy Kendo behavior is retained when present. LAR active jQuery scroll/clear/focus calls replaced with native DOM/model operations. Fixed Lar_gdm2gdm property casing when clearing the final GDM. Regression check: native combo enable/disable without jQuery. Files: src\framework\dialogs\combo-dialog.service.ts; src\app\domain\operations\LAR\larentrypage\larentrypage.page.ts; scripts\verify-scan-lookups.cjs.
+
+LAR multi-item quantity follow-up: item cards and table rows now display their physical qty_disp/ScannedQty/remaining values instead of repeating the whole LR total. Item package popups retain the item's assigned range within the LR. LR summaries and duplicate protection remain grouped by LR. Files: src\framework\scannerServices\package-scan.ts; src\framework\scannerServices\package-quantity.component.ts; src\app\domain\operations\LAR\larentrypage\larentrypage.page.html. Test: scripts\verify-lar-item-quantities.cjs (two 50-package items, range-aware popups, first/second item scans, duplicate rejection and another LR). No API or SQL changes.

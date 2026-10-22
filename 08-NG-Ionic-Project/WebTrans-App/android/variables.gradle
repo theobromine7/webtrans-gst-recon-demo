@@ -1,0 +1,28 @@
+ext {
+    minSdkVersion = 22
+    // Google Play requires new apps and updates to target API 36 (Android 16) from 31 Aug 2026.
+    compileSdkVersion = 36
+    // Pinned so every Capacitor module uses build-tools that are installed locally (34/35/36 are).
+    buildToolsVersion = '36.0.0'
+    targetSdkVersion = 36
+    androidxActivityVersion = '1.8.0'
+    androidxAppCompatVersion = '1.6.1'
+    androidxCoordinatorLayoutVersion = '1.2.0'
+    androidxCoreVersion = '1.12.0'
+    androidxFragmentVersion = '1.6.2'
+    coreSplashScreenVersion = '1.0.1'
+    androidxWebkitVersion = '1.9.0'
+    junitVersion = '4.13.2'
+    androidxJunitVersion = '1.1.5'
+    androidxEspressoCoreVersion = '3.5.1'
+    cordovaAndroidVersion = '10.1.1'
+    // Read by @capacitor-mlkit/barcode-scanning. 17.3.0 is the first release whose bundled native library
+    // supports 16 KB memory pages, which Google Play requires for apps with native code targeting Android 15+.
+    mlkitBarcodeScanningVersion = '17.3.0'
+    // Same plugin, same reason: CameraX 1.1.0 (the plugin default) ships a 4 KB-aligned
+    // libimage_processing_util_jni.so; 1.4.x is 16 KB-aligned. All four must stay on one version.
+    androidxCameraCamera2Version = '1.4.2'
+    androidxCameraCoreVersion = '1.4.2'
+    androidxCameraLifecycleVersion = '1.4.2'
+    androidxCameraViewVersion = '1.4.2'
+}

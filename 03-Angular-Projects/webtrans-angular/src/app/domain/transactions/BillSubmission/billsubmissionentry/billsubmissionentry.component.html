@@ -1,0 +1,253 @@
+<div class="container-scroller header-background-image-section d-flex flex-column min-vh-100">
+	<!-- Page Body -->
+	<div class="container-fluid page-body-wrapper flex-grow-1 d-flex flex-column" *ngIf="lPageDataLoaded | async">
+	  <div class="main-panel flex-grow-1 d-flex flex-column">
+		 <div class="content-wrapper pb-0 flex-grow-1">
+ 
+			<!-- Page Header -->
+			<div class="page-header flex-wrap mb-3">
+			  <div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				 <div>
+					<div class="page-title white mb-2">Add New Bill Submission</div>
+					<nav aria-label="breadcrumb">
+					  <ol class="breadcrumb">
+						 <li class="breadcrumb-item active">Dashboard</li>
+						 <li class="breadcrumb-item active" aria-current="page">ADD NEW BILL SUBMISSION</li>
+					  </ol>
+					</nav>
+				 </div>
+ 
+				 <div class="d-flex flex-wrap justify-content-between btn-wrapper">
+					<button type="button" class="btn btn-outline-secondary btn-fw"
+							  (click)="onClickBackToBillSubmissionList($event)">
+					  <i class="mdi mdi-arrow-left action-btn-icon-prepend"></i>BACK TO LIST
+					</button>
+					<button type="button" class="btn btn-outline-secondary btn-fw">CANCEL</button>
+					<button type="button" class="btn btn-outline-secondary btn-fw">PRINT</button>
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+							  (click)="onSubmitForm($event)">
+					  <i class="mdi mdi-content-save action-btn-icon-prepend"></i> SAVE
+					</button>
+				 </div>
+			  </div>
+			</div>
+ 
+			<!-- Form Card -->
+			<div class="row">
+			  <div class="col-xl-12 stretch-card grid-margin">
+				 <div class="card">
+					<p class="msg-panel">
+					  <i class="fa fa-times-circle" aria-hidden="true"></i> {{sUxMsg}}
+					</p>
+					<div class="card-body">
+					  <form class="formclass" (ngSubmit)="onSubmitForm($event)">
+						 <div class="row">
+							
+							<!-- Bill Number -->
+							<div class="form-group col-md-3">
+							  <label>Bill Number</label>
+							  <input type="text" class="form-control" [(ngModel)]="oDataEntity.BillSubmissionHead.BillSubmissionNo"
+										name="BillFwdNumber" placeholder="Enter Bill number">
+							</div>
+ 
+							<!-- Forwarded Date -->
+							<div class="form-group col-md-3">
+							  <label>Forwarded Date</label>
+							  <input type="date" class="form-control" [(ngModel)]="oDataEntity.BillSubmissionHead.BillSubmissionDate"
+										name="ForwardedDate">
+							</div>
+ 
+							<!-- Received Date -->
+							<div class="form-group col-md-3">
+							  <label>Received Date</label>
+							  <input type="date" class="form-control" [(ngModel)]="oDataEntity.BillSubmissionHead.BillReceivedDate"
+										name="ReceivedDate">
+							</div>
+ 
+							<!-- Bill From Branch -->
+							
+						
+						 </div>
+ 
+						 <div class="row">
+							<!-- Bill To Branch -->
+							<div class="form-group col-md-3" >
+								<label for="BillParty" #BillParty class="combo-dialog-label form-label" >Party</label>
+								<input type="text"
+								id="BillParty"
+								name="BillParty" 
+								class="form-control inputs"
+								placeholder="Select Party"
+								data-xcombo="SelectPodParty" [(ngModel)]="oDataEntity.BillSubmissionHead.Party.Text"
+								>
+							</div>
+						
+							 <div class="form-group col-md-3">
+								<label for="Sender" #Sender class="combo-dialog-label form-label">Sender</label>
+								<input type="text" id="Sender" class="form-control inputs" 
+								data-xcombo="SelectSender" [(ngModel)]="oDataEntity.BillSubmissionHead.SubmittedSender.Text"
+										 name="Sender" placeholder="Select sender">
+							 </div>
+			 
+							 <div class="form-group col-md-3">
+								<label for="Receiver" #Receiver class="combo-dialog-label form-label">Receiver</label>
+								<input type="text" id="Receiver" class="form-control inputs" 
+								data-xcombo="SelectReceiver" [(ngModel)]="oDataEntity.BillSubmissionHead.SubmittedReceiver.Text"
+										 name="Receiver" placeholder="Select Receiver">
+							 </div>
+ 
+							<!-- Sender -->
+
+ 
+							<!-- Receiver -->
+							
+ 
+							<!-- Remark -->
+							<div class="form-group col-md-3">
+							  <label>Remark</label>
+							  <textarea class="form-control" [(ngModel)]="oDataEntity.BillSubmissionHead.BillRemarks"
+											name="Remarks" placeholder="Enter remark"></textarea>
+							</div>
+						 </div>
+						 
+						 <div class="form-group col-md-3 form-check">
+							<input class="form-check-input" type="checkbox" id="physicallyForwarded"
+							  [checked]="oDataEntity.BillSubmissionHead.BillForwarded=== 1"
+							  (change)="onCheckboxChange($event)">
+							<label class="form-check-label" for="physicallyForwarded">
+							  Physically Forwarded
+							</label>
+						 </div>
+						 
+						
+ 
+						 <!-- Action Buttons -->
+						 <div class="mt-4 d-flex justify-content-end gap-2">
+							<button type="button" class="btn btn-light"
+									  (click)="onClickBackToBillSubmissionList($event)">
+							  Cancel
+							</button>
+							<button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+							  Save
+							</button>
+						 </div>
+					  </form>
+					</div>
+				 </div>
+			  </div>
+			</div>
+			<div class="row">
+				<div class="col-xl-12 stretch-card grid-margin">
+				  <div class="card">
+					 <div class="card-body">
+						<form class="formclass" (ngSubmit)="onSubmitForm($event)">
+						  
+						  <!-- Main Bill Forwarding Fields -->
+						  <div class="row">
+							
+			 
+							
+							
+							 <div class="form-group col-md-3">
+								<label for="ChallenNo" #ChallenNo class="combo-dialog-label form-label">
+								  ChallenNo<span class="text-danger">*</span>
+								</label>
+								<input type="text"
+										 id="ChallenNo"
+										 name="ChallenNo"
+										 class="form-control inputs"
+										 placeholder="Select ChallenNo"
+										 data-xcombo="SelectChallenNo"
+										 [(ngModel)]="billsubmissiondetailemptyrecord.BillToChallenHeadSales.Text"
+										 required>
+							 </div>
+
+
+			 
+							
+						  </div>
+			 
+						  <!-- Child Entries Table for LR Details -->
+						  <div class="table-responsive mt-4">
+							<table class="table primary-table">
+								
+									 <thead class="table-dark">
+										<tr>
+										  <th>LR Number</th>
+										  
+										  <th>From Branch</th>
+										  <th>To Branch</th>
+										  <th>Remarks</th>
+										  <th>Actions</th>
+										</tr>
+									 </thead>
+									 <tbody>
+										<tr *ngFor="let detail of oDataEntity.BillSubmissionDetails; let i = index">
+										  <td>
+											 {{detail.BillToChallenHeadSales.Text}}
+													  
+										  </td>
+										 
+										  <td>
+											<!-- {{detail.ChallenFromBranch.Text}} -->
+													  
+										  </td>
+										  <td>
+											 <!-- {{detail.ChallenToBranch.Text}} -->
+												
+										  </td>
+										  <td>
+											{{detail.Remarks}}
+													 
+										  </td>
+										  <td>
+											 <button type="button" class="btn btn-danger btn-sm" (click)="removeDetail(i)">
+												<i class="mdi mdi-delete"></i>
+											 </button>
+											 <button type="button" class="btn btn-warning btn-sm" (click)="editDetail(detail,i)">
+												<i class="mdi mdi-edit"></i>
+											 </button>
+										  </td>
+										</tr>
+									 </tbody>
+								  </table>
+								</div>
+								<button type="button" class="btn btn-outline-primary btn-sm mt-2" (click)="addDetail()">
+								  <i class="mdi mdi-plus"></i> Add LR Detail
+								</button>
+				
+						
+			 
+						  <!-- Save / Cancel Buttons -->
+						  <div class="mt-4 d-flex justify-content-end gap-2">
+							 <button type="button" class="btn btn-light" (click)="onClickBackToBillSubmissionList($event)">Cancel</button>
+							 <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">Save</button>
+						  </div>
+			 
+						</form>
+					 </div>
+				  </div>
+		 </div>
+		 <!-- Bill Forwarding Form -->
+
+
+ 
+		 <!-- Sticky Footer -->
+		 <footer class="footer">
+			<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			  <span class="text-muted text-center text-sm-left d-block d-sm-inline-block">
+				 Copyright © 2025 <a href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.
+			  </span>
+			  <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+				 <div class="d-flex text-muted">
+					<a href="#" class="ps-4">About</a>
+					<a href="#" class="ps-4">Help</a>
+					<a href="#" class="ps-4">Support</a>
+				 </div>
+			  </span>
+			</div>
+		 </footer>
+	  </div>
+	</div>
+ </div>
+ 

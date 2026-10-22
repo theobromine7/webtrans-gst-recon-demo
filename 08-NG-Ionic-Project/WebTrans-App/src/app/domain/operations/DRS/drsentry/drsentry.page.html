@@ -1,0 +1,228 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/domain/DRSList"></ion-back-button>
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>DRS Entry</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding">
+
+  <ion-refresher slot="fixed" (ionRefresh)="refreshData($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+<div [class.scan-saving]="scan.saving" class="cn-entry-container" *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+  <div class="form-section form-section--entry-header">
+    <app-entry-header-card
+      [statusLabel]="oDRSDataEntity.drsHead?.DRSStatus?.Text || 'New'" [statusColorKey]="statusColor(oDRSDataEntity.drsHead?.DRSStatus?.Text || 'New')"
+      dateLabel="DRS Date" [dateValue]="oDRSDataEntity.drsHead?.EntryDate" datePresentation="date"
+      [dateEditable]="true" (dateChange)="oDRSDataEntity.drsHead.EntryDate = $event"
+      numberLabel="DRS No" [numberValue]="oDRSDataEntity.drsHead?.DRSNo">
+    </app-entry-header-card>
+  </div>
+  <div class="form-section">
+
+    <div class="form-group">
+
+
+      <div class="label-value-row">
+        <ion-icon name="calendar-outline" class="icon calendar-icon"></ion-icon>
+        <strong class="label">EwayBill No</strong>
+        <span class="value">
+          {{ oDRSDataEntity.drsHead.ConsolidateEwayBill }}
+        </span>
+      </div>
+
+    </div>
+
+        <div class="form-group">
+<app-lookup-field label="Vehicle No" [value]="oDRSDataEntity.drsHead.VehicleRtoNo.Text" [currentCode]="oDRSDataEntity.drsHead.VehicleRtoNo.Code" [search]="lookupSearch('VehicleRtoNo')" [required]="true" [disabled]="processLhsEnableDisableDataMatrix('VehicleRtoNo')" [clearable]="true" (selected)="pickLookup($event, 'VehicleRtoNo')" (cleared)="clearField('VehicleRtoNo'); scan.persist()"></app-lookup-field>
+
+</div>
+
+        <div class="form-group">
+<app-lookup-field label="Vehicle Vendor" [value]="oDRSDataEntity.drsHead.VehicleVendor.Text" [currentCode]="oDRSDataEntity.drsHead.VehicleVendor.Code" [search]="lookupSearch('VehicleVendor')" [required]="true" [disabled]="processLhsEnableDisableDataMatrix('VehicleVendor')" [clearable]="true" (selected)="pickLookup($event, 'VehicleVendor')" (cleared)="clearField('VehicleVendor'); scan.persist()"></app-lookup-field>
+
+</div>
+
+    <div class="form-group">
+      <div class="label-flex-section">
+        <div>
+          <label id="VehicleCellNo">Driver Cell No</label>
+        </div>
+      </div>
+      <input class="form-control inputs" id='VehicleCellNo' name='VehicleCellNo' type='text' (paste)="IntFilter($event)"
+        (keypress)="IntFilter($event)" [(ngModel)]="oDRSDataEntity.drsHead.DriverNumber" maxlength="10">
+    </div>
+
+    <div class="form-group">
+<app-lookup-field label="From Location" [value]="oDRSDataEntity.drsHead.FromLocation.Text" [currentCode]="oDRSDataEntity.drsHead.FromLocation.Code" [search]="lookupSearch('FromLocation')" [required]="false" [disabled]="processLhsEnableDisableDataMatrix('FromLocation')" [clearable]="true" (selected)="pickLookup($event, 'FromLocation')" (cleared)="clearField('FromLocation'); scan.persist()"></app-lookup-field>
+
+</div>
+    <div class="form-group">
+<app-lookup-field label="To Location" [value]="oDRSDataEntity.drsHead.ToLocation.Text" [currentCode]="oDRSDataEntity.drsHead.ToLocation.Code" [search]="lookupSearch('ToLocation')" [required]="false" [disabled]="processLhsEnableDisableDataMatrix('ToLocation')" [clearable]="true" (selected)="pickLookup($event, 'ToLocation')" (cleared)="clearField('ToLocation'); scan.persist()"></app-lookup-field>
+
+</div>
+  </div>
+  <section class="operation-details" aria-label="DRS LR details">
+
+    <div class="form-group">
+<app-lookup-field label="Add LR" [value]="oLRD.Text" [currentCode]="oLRD.Code" [search]="lookupSearch('LRId')" [required]="false" [disabled]="scan.saving || scan.unconfirmed" [clearable]="true" (selected)="pickLookup($event, 'LRId')" (cleared)="clearField('LRId'); scan.persist()"></app-lookup-field>
+
+</div>
+
+
+    <app-package-scan-panel [scan]="scan" [(cardView)]="isCardView"></app-package-scan-panel>
+    <div *ngIf="!isCardView" class="scrollable-table">
+      <table class="table">
+        <thead>
+          <tr>
+            <th></th>
+            <th>LR No</th>
+            <th>Date</th>
+            <th>Consignor</th>
+            <th>Consignee</th>
+            <th>Pay Type</th>
+            <th>From Branch</th>
+            <th>To Branch</th>
+            <th>Quantity</th>
+            <th>Scanned QTY</th>
+            <th>Partial QTY</th>
+            <th>Actual Weight</th>
+            <th>Charged Weight</th>
+            <th>Booking Charges</th>
+            <th>Delivery Charges</th>
+            <th>Total Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let oDrsDetail of scanRows" style="background-color: #f0f0f0ae;">
+            <ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oDrsDetail)">
+              <td>
+                <ng-container>
+                  <a><i (click)="onClickRemovedGcNo($event)"
+                      [hidden]="processLhsEnableDisableDataMatrix('DrsEntrySave') || oDRSDataEntity?.drsHead?.DRSStatus?.Text === 'SETTLED'"
+                      id="{{oDrsDetail.DocumentID}}-{{oDrsDetail.RowId}}"
+                      class="mdi mdi-close-circle text-danger action-icon-table" aria-hidden="true"></i></a>
+                </ng-container>
+              </td>
+              <td>
+                <ng-container>
+                  <a><i (click)="onClickEditGcNo(oDrsDetail)"
+                      [hidden]="processLhsEnableDisableDataMatrix('DrsEntrySave') || oDRSDataEntity?.drsHead?.DRSStatus?.Text === 'SETTLED'"
+                      id="{{oDrsDetail.DocumentID}}-{{oDrsDetail.RowId}}"
+                      class="mdi mdi-pencil-box text-danger action-icon-table" aria-hidden="true"></i></a>
+                </ng-container>
+              </td>
+              <td><strong>{{oDrsDetail.LrText}}</strong></td>
+              <td>{{ oDrsDetail.LrDate | appDateTime }}</td>
+              <td>{{oDrsDetail.LrConsignor}}</td>
+              <td>{{oDrsDetail.LrConsignee}}</td>
+              <td>{{oDrsDetail.LrPaymentType.Text}}</td>
+              <td>{{oDrsDetail.LrFromBranch}}</td>
+              <td>{{oDrsDetail.LrToBranch}}</td>
+              <td>{{oDrsDetail.LrQuantity}}</td>
+              <td colspan="2"><app-package-quantity [scan]="scan" [row]="oDrsDetail" [compact]="true"></app-package-quantity></td>
+              <td>{{oDrsDetail.LrActualWeight}}</td>
+              <td>{{oDrsDetail.LrChargedWeight}}</td>
+              <td>{{oDrsDetail.BookingAmount}}</td>
+              <td>{{oDrsDetail.AdditionalCharges}}</td>
+              <td>{{oDrsDetail.CSAmount}}</td>
+            </ng-container>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div *ngIf="isCardView" class="card-container">
+      <div class="drs-card" *ngFor="let oDrsDetail of scanRows">
+        <ng-container>
+          <div class="card-header">
+            <div class="lr-number">
+              {{ oDrsDetail.LrText }}
+            </div>
+            <div class="action-buttons">
+              <i (click)="onClickEditGcNo(oDrsDetail)"
+                [hidden]="processLhsEnableDisableDataMatrix('DrsEntrySave') || oDRSDataEntity?.drsHead?.DRSStatus?.Text === 'SETTLED'"
+                class="mdi mdi-pencil-box text-primary">
+              </i>
+              <i (click)="onClickRemovedGcNo($event)"
+                [hidden]="processLhsEnableDisableDataMatrix('DrsEntrySave') || oDRSDataEntity?.drsHead?.DRSStatus?.Text === 'SETTLED'"
+                id="{{oDrsDetail.DocumentID}}-{{oDrsDetail.RowId}}" class="mdi mdi-close-circle text-danger">
+              </i>
+            </div>
+          </div>
+          <div class="card-grid">
+            <div class="card-item">
+              <label>Date</label>
+              <span>{{ oDrsDetail.LrDate | appDateTime }}</span>
+            </div>
+
+            <div class="card-item">
+              <label>Consignor</label>
+              <span>{{oDrsDetail.LrConsignor}}</span>
+            </div>
+
+            <div class="card-item">
+              <label>Consignee</label>
+              <span>{{oDrsDetail.LrConsignee}}</span>
+            </div>
+
+            <div class="card-item">
+              <label>Pay Type</label>
+              <span>{{oDrsDetail.LrPaymentType?.Text}}</span>
+            </div>
+
+            <div class="card-item">
+              <label>From Branch</label>
+              <span>{{oDrsDetail.LrFromBranch}}</span>
+            </div>
+
+            <div class="card-item">
+              <label>To Branch</label>
+              <span>{{oDrsDetail.LrToBranch}}</span>
+            </div>
+
+            <div class="card-item">
+              <label>Quantity</label>
+              <span>{{oDrsDetail.LrQuantity}}</span>
+            </div>
+
+
+
+            <div class="card-item">
+              <label>Actual Weight</label>
+              <span>{{oDrsDetail.LrActualWeight}}</span>
+            </div>
+
+            <div class="card-item">
+              <label>Charged Weight</label>
+              <span>{{oDrsDetail.LrChargedWeight}}</span>
+            </div>
+
+            <div class="card-item">
+              <label>Booking</label>
+              <span>₹ {{oDrsDetail.BookingAmount}}</span>
+            </div>
+
+            <div class="card-item">
+              <label>Delivery</label>
+              <span>₹ {{oDrsDetail.AdditionalCharges}}</span>
+            </div>
+            <div class="card-item amount-highlight">
+              <label>Total Amount</label>
+              <span>₹ {{oDrsDetail.CSAmount}}</span>
+            </div>
+          </div>
+        <app-package-quantity [scan]="scan" [row]="oDrsDetail"></app-package-quantity>
+</ng-container>
+      </div>
+    </div>
+
+  </section>
+</div>
+</ion-content>
+
+<app-entry-action-bar [showCancel]="false" cancelRoute="/domain/DRSList" [cancelDisabled]="scan.saving"
+  [saveDisabled]="scan.saving || scan.unconfirmed || scan.busy" (save)="DrsEntrySave()"></app-entry-action-bar>

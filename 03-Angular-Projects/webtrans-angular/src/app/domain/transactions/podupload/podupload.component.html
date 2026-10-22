@@ -1,0 +1,187 @@
+<div class="content-wrapper pb-0">
+	<div class="page-header flex-wrap mb-3">
+		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+			<div>
+				<div class="page-title white mb-2">POD Page</div>
+			</div>
+			<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+				<div class="form-group mb-0 custom-search-input popup">
+
+				</div>
+				<button type="button" id="Cancel" class="btn btn-outline-primary btn-icon-text btn-fw"
+					data-bs-toggle="modal" data-bs-target="#BulkPOD" (click)="onOpenBulkPODModel()">Bulk POD</button>
+			</div>
+		</div>
+	</div>
+	<div class="row">
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+				<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+					<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode_head === 'Error',
+									  'warning-message-data': sUxMsgMode_head === 'Warning', 
+									'info-message-data ': sUxMsgMode_head === 'Info'}" data-xtype={{sUxMsgMode_head}}>
+						<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_head === 'Error',
+											'fa-exclamation-circle': sUxMsgMode_head === 'Warning',
+											'fa-info-circle': sUxMsgMode_head === 'Info'}" aria-hidden="true"></i>
+						{{ sUxMsgHead }}
+					</div>
+				</div>
+
+				<div class="card-body">
+					<div class="title-with-right-data mt-0">
+						<div class="d-flex flex-wrap justify-content-between">
+							<ul class="nav nav-tabs custom-tab d-flex flex-nowrap"
+								style="margin-right: 10px; white-space: nowrap;">
+								<li class="nav-item">
+									<a [class.active]="selectedTab === 'PENDING'" (click)="onTabChange('PENDING')"
+										class="nav-link active" data-bs-toggle="tab">
+										<!-- <i class="mdi mdi-eye"></i>  -->
+										OPEN
+									</a>
+								</li>
+								<li class="nav-item">
+									<a [class.active]="selectedTab === 'RESOLVED'" (click)="onTabChange('RESOLVED')"
+										class="nav-link" data-bs-toggle="tab">
+										<!-- <i class="mdi mdi-eye-off"></i> -->
+										CLOSE
+									</a>
+								</li>
+							</ul>
+						</div>
+
+						<div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+							<div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+								<div class="d-flex flex-wrap">
+									<!-- <div class="form-group me-3" style="width: 138px;">
+									<label id="Lr">CN No</label>
+									<div class="position-relative">
+										<input [(ngModel)]="LrId" type="text" name="LrId" placeholder="CN No"
+											class="form-control" id="LrId">
+									</div>
+								</div> -->
+								<div class="form-group me-3" style="width: 138px;">
+									<label id="lhsno">Search</label>
+									<div class="position-relative">
+										<input id="lhs" [(ngModel)]="searchTerm"
+											(keyup.enter)="getList()" type="text" class="form-control"
+											placeholder="Search CN" />
+									</div>
+								</div>
+									<div class="form-group me-3" style="width: 138px;">
+										<label id="FromDate">From Date</label>
+										<div class="position-relative">
+											<input [(ngModel)]="FromDate" type="date" name="FromDate"
+												class="form-control" id="FromDate">
+										</div>
+									</div>
+									<div class="form-group me-3" style="width: 138px;" >
+										<label id="ToDate">To Date</label>
+										<div class="position-relative">
+											<input [(ngModel)]="ToDate" type="date" name="ToDate" class="form-control"
+												id="ToDate">
+										</div>
+									</div>
+									<!-- <div class="form-group me-3" style="width: 138px;">
+									<label id="consignor" #Consignor for='Consignor'
+										class="combo-dialog-label form-label">Customer</label>
+									<input data-xcombo='select_Billing_party' class="form-control inputs" id='Consignor'
+										name='Consignor' type='text' [(ngModel)]="P_Consignor.Text">
+								</div> -->
+									<!--<div class="form-group me-3" style="width: 138px;">
+									<label id="consignee" #Consignee for='Consignee'
+										class="combo-dialog-label form-label">Consignee</label>
+									<input data-xcombo='selectparty_consignee' class="form-control inputs"
+										id='Consignee' name='Consignee' type='text' [(ngModel)]="P_Consignee.Text">
+								</div> -->
+									<div class="d-flex align-items-center">
+										<button type="button" id="btnsearch"
+											class="btn btn-outline-secondary btn-only-icon filter-btn active mx-2"
+											(click)="getList()">
+											<i class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+										</button>
+									</div>
+
+								</div>
+							</div>
+							<!-- Right Side: Buttons -->
+
+						</div>
+
+
+						<div class="modal fade" id="BulkPOD" tabindex="-1" aria-labelledby="BulkPODLabel"
+							aria-hidden="true">
+							<div class="modal-dialog modal-xl modal-dialog-centered">
+								<div class="modal-content">
+									<div class="modal-header">
+										<h4 class="modal-title" id="BulkPODLabel">Bulk POD Upload</h4>
+										<button type="button" class="btn-close" data-bs-dismiss="modal"
+											aria-label="Close"></button>
+									</div>
+
+									<div class="modal-body">
+										<!-- Message Box -->
+										<div id="dvMessage" class="general-error-message-section mt-1 mb-3"
+											id="dvMessage" runat="server">
+											<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode_bulk === 'Error',
+													  'warning-message-data': sUxMsgMode_bulk === 'Warning', 
+													'info-message-data ': sUxMsgMode_bulk === 'Info'}" data-xtype={{sUxMsgMode_bulk}}>
+												<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_bulk === 'Error',
+															'fa-exclamation-circle': sUxMsgMode_bulk === 'Warning',
+															'fa-info-circle': sUxMsgMode_bulk === 'Info'}" aria-hidden="true"></i>
+												{{ sUxMsgbulk }}
+											</div>
+										</div>
+
+										<div class="row">
+											<!-- Upload Section -->
+											<div class="col-md-6 mb-4">
+												<h5 class="mb-3">Upload Details</h5>
+
+												<div class="mb-3">
+													<label for="fileInputBulk" class="form-label">Choose Files:</label>
+													<input type="file" multiple accept=".pdf,image/*" id="fileInputBulk"
+														class="form-control" (change)="onFilesSelected($event)"
+														#fileInputBulk>
+												</div>
+
+												<!-- Selected Files -->
+												<div *ngIf="selectedFiles?.length > 0" class="mb-3">
+													<label class="form-label">Selected Files:</label>
+													<div class="border rounded p-2"
+														style="max-height: 150px; overflow-y: auto;">
+														<div *ngFor="let file of selectedFiles" class="py-1">
+															📄 {{ file.name }}
+														</div>
+													</div>
+												</div>
+
+
+											</div>
+
+										</div>
+									</div>
+
+									<div class="modal-footer">
+										<button type="button" class="btn btn-outline-secondary"
+											data-bs-dismiss="modal">Close</button>
+										<button class="btn btn-primary " (click)="onUploadBulkPOD()">Upload POD</button>
+									</div>
+								</div>
+							</div>
+						</div>
+
+					</div>
+					<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom" style="width: 100%; height: 380px;"
+						[rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef"
+						[pagination]="true" [enableRangeSelection]="true" [enableCellTextSelection]="true"
+						[clipboard]="true" [suppressClipboardPaste]="true" [suppressCopyRowsToClipboard]="false"
+						[paginationPageSize]="35" [animateRows]="true">
+					</ag-grid-angular>
+
+				</div>
+			</div>
+		</div>
+	</div>
+
+</div>

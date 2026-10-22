@@ -1,0 +1,167 @@
+<div class="container-scroller header-background-image-section">
+	<!-- partial:partials/_horizontal-navbar.html -->
+
+	<!-- partial -->
+	<div class="container-fluid page-body-wrapper">
+
+		 <div class="main-panel">
+			  <div class="content-wrapper pb-0">
+					<div class="page-header flex-wrap mb-3">
+						 <div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+							  <div>
+									<div class="page-title white mb-2">Service Entry List</div>
+									
+							  </div>
+							 
+							  <div class="d-flex flex-wrap justify-content-between btn-wrapper">				
+
+									<div class="d-flex flex-wrap justify-content-between btn-wrapper">									
+										<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="GoToServiceEntry('-1')">
+											<i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New</button>									
+								  </div>
+						  </div>
+						 </div>
+					</div>
+
+					<!-- first row starts here -->
+					<div class="row">
+						 <div class="col-xl-12 stretch-card grid-margin">
+							  <div class="card">
+									<div class="card-body">
+										 <div class="title-with-right-data mt-0">										 
+											<div class="d-flex flex-wrap justify-content-between">
+												<ul class="nav nav-tabs custom-tab d-flex flex-nowrap"
+								style="margin-right: 10px; white-space: nowrap;">
+								<li class="nav-item">
+									<a [class.active]="selectedTab === 'Open'" (click)="onTabChange('Open')"
+										class="nav-link active" data-bs-toggle="tab">
+										<i class="mdi mdi-eye"></i> Open
+									</a>
+								</li>
+								<li class="nav-item">
+									<a [class.active]="selectedTab === 'Closed'" (click)="onTabChange('Closed')"
+										class="nav-link" data-bs-toggle="tab">
+										<i class="mdi mdi-eye-off"></i> Closed
+									</a>
+								</li>
+							</ul>			  
+										  </div>
+										  <div class="d-flex align-items-end flex-wrap filter-container" style="gap: 8px; margin: 5px;">
+											<div class="form-group" style="width: 160px;">
+											  <label for="ServiceId" class="form-label">DOC Search</label>
+											  <input [(ngModel)]="sUmbrellaSearchText" (keyup.enter)="onSearchEntries($event)" type="text" name="sUmbrellaSearchText" class="form-control" id="sUmbrellaSearchText" placeholder="Search ..">
+											</div>
+										  
+											<div class="form-group" style="width: 180px;">
+											  <label for="CreatedDate" class="form-label">Created Date (>=)</label>
+											  <input [(ngModel)]="CreatedDate" type="date" name="CreatedDate" class="form-control" id="CreatedDate">
+											</div>
+										  
+											<div class="form-group d-flex align-items-end">
+											  <button type="button" id="btnsearch" 
+												class="btn btn-outline-secondary btn-only-icon filter-btn active mx-2"
+												style="height: 38px; min-width: 38px;" 
+												(click)="getServiceEntryListData()">
+												<i class="fa fa-search"></i>
+											  </button>
+											</div>
+										  </div>
+										  
+											  <!-- <div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+												
+													<!-- <button type="button" class="btn btn-outline-secondary btn-only-icon" title="Export">
+														 <i class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"> </i>
+													</button> -->
+													<!-- <button type="button" class="btn btn-outline-secondary btn-only-icon filter-btn active">
+
+														 <i class="fa fa-sliders mx-0 secondaryoutline-btn-icon-prepend" aria-hidden="true"></i>
+													</button>
+													<div class="form-group mb-0 custom-search-input popup">
+														 <span class="fa fa-search search-icon"></span>
+														 <input [(ngModel)]="sUmbrellaSearchText" (keyup.enter)="onSearchEntries($event)" type="text" 
+														 class="form-control search-lg" placeholder="Search .." />
+
+														 
+													</div>
+											  </div> -->
+										 </div>
+
+										 <div class="tab-content">
+											  <div class="tab-pane fade show active" id="openmanifesto">
+												<ag-grid-angular
+					#agGrid
+					class="ag-theme-alpine ag-theme-custom"
+					style="width: 100%; height: 380px;"
+					[rowData]="rowData"
+					[columnDefs]="columnDefs"
+					[defaultColDef]="defaultColDef"
+					[pagination]="true"
+					[paginationPageSize]="35"
+					[enableRangeSelection]="true"
+					[enableCellTextSelection]="true"
+					[clipboard]="true"
+					[suppressClipboardPaste]="true"
+					[suppressCopyRowsToClipboard]="false"
+					[animateRows]="true">
+				  </ag-grid-angular>
+													<!-- <div class="table-responsive fixTableHead fix-table-full-screen mt-4">
+														 <table class="table primary-table primary-table">
+															  <thead class="table-dark">
+																	<tr>
+																		 <th>Edit</th>
+																		 <th>ServiceId</th>
+																		 <th>Date</th>
+																		 <th>Vehicle</th>
+																		 <th>Driver</th>
+																		 <th>Assignee</th>
+																		 
+																								
+																	</tr>
+															  </thead>
+															  <tbody>
+																<tr *ngFor="let oList of oServiceEntryList">
+																		 <td>
+																			  <span  (click)="GoToServiceEntry($event, oList.row_id)">
+																				<i class="mdi mdi-pencil text-primary action-icon-table action-btn-table" title="View / Edit" aria-hidden="true"></i>
+																			  </span>
+																		 </td>
+																		 <td>{{oList.service_id}}</td>
+																		 <td>{{oList.created_date| date: 'dd-MMM-yyyy'}}</td>
+																		  <td>{{oList.Vehicle_Text}}</td>
+																		 <td>{{oList.Driver_Text}}</td>
+																		 <td>{{oList?.AssignedTo}}</td>
+																																			
+																
+																	</tr>
+															  </tbody>
+														 </table>
+													</div>
+													<label style="background-color: #e6f7ff;  width: 100%; padding: 7px;  font-size: 13px; color: #8c8c8c;">
+														Number of entries fetched:  &nbsp; &nbsp; {{nNoOfEntriesLoaded}}</label> -->
+											  </div>
+
+										 </div>
+									</div>
+							  </div>
+						 </div>
+					</div>
+			  </div>
+			  <!-- content-wrapper ends -->
+			  <!-- partial:partials/_footer.html -->
+			  <footer class="footer">
+					<div class="d-sm-flex justify-content-center justify-content-sm-between">
+						 <span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+						 <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+							  <div class="d-flex text-muted">
+									<a href="#" class="ps-4">About</a>
+									<a href="#" class="ps-4">Help</a>
+									<a href="#" class="ps-4">Support</a>
+							  </div>
+						 </span>
+					</div>
+			  </footer>
+		 </div>
+	</div>
+
+	<p style='white-space: pre-line; max-height: 100px; overflow-x: hidden; overflow-y: auto; display: none;' class="output">{{sDebugInfo}}</p>
+</div>

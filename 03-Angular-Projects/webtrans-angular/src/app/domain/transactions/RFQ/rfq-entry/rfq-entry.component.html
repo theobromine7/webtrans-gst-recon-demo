@@ -1,0 +1,520 @@
+<div *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">RFQ Entry</div>
+				</div>
+
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+					<!-- <a routerLink="/rfq-list" routerLinkActive="active">
+						<button class="btn btn-outline-secondary btn-fw" type="button">View list</button>
+					</a> -->
+					<button type="button" class="btn  btn-outline-primary btn-icon-text" (click)="onClickBackToViewList($event)">
+						View List </button>
+					<a>
+						<button id="btnaddnew" type="button" class="btn btn-primary btn-icon-text btn-fw"
+							(click)="onClickGoToEntry($event, '-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i>
+							Add New</button>
+					</a>
+
+					<button type="button" id="btnrfqcancel" class="btn btn-warning btn-icon-text btn-fw"
+						[disabled]="processcnEnableDisableDataMatrix('btnrfqcancel')" data-bs-toggle="modal"
+						data-bs-target="#CancelReason">
+						<i class="mdi mdi-file-document-box-remove action-btn-icon-prepend"></i>RFQ Cancel</button>
+					<button type="button" id="btnsavemail" class="btn btn-success btn-icon-text btn-fw"
+						[disabled]="processcnEnableDisableDataMatrix('btnsavemail')" (click)="SaveAndMail($event)"><i
+							class="mdi mdi-gmail action-btn-icon-prepend"></i>Save &
+						Mail</button>
+					<button type="button" id="btnsave" class="btn btn-success btn-icon-text btn-fw"
+						[disabled]="processcnEnableDisableDataMatrix('btnsave')" (click)="SaveEntity($event)"><i
+							class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+
+				</div>
+			</div>
+		</div>
+		<!-- first row starts here -->
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body pt-0">
+						<p class="msg-panel">
+							<i aria-hidden="true"></i>{{sUxMsg}}
+						</p>
+						<div class="row consignment-form-ui">
+							<div
+								class="col-lg-9 vertical-divider-ui vertical-divider-right-section verticle-divider-form-right">
+								<div class="title-with-right-data justify-content-start mb-3 mt-0 w-100">
+									<div
+										class="d-flex flex-wrap light-highlight-box-container light-highlight-box-container-consignment">
+										<div class="d-flex read-only-image light-highlight-box">
+											<img src="assets/images/icons/doc.png" width="15px" alt="GDM-No-Icon">
+											<strong>RFQ
+												ID:</strong>
+											<div>
+												<span> {{oDataEntity.rfqHead?.rfq_Id}}</span>
+											</div>
+										</div>
+
+
+										<div class="d-flex read-only-image light-highlight-box">
+											<img src="assets/images/icons/status-1.png" width="15px" alt="Status-Icon">
+											<strong>Status:</strong>
+											<div>
+												<span>{{oDataEntity.rfqHead?.RfqStatus.Text}}</span>
+											</div>
+										</div>
+										<div class="d-flex read-only-image light-highlight-box">
+											<img src="assets/images/icons/round.png" width="15px" alt="Round-Icon">
+											<strong>Round:</strong>
+											<div>
+												<span>{{oDataEntity.rfqHead?.rfqround}}</span>
+											</div>
+										</div>
+									</div>
+									<!-- <div class="d-flex read-only-image light-highlight-box">
+								<img src="assets/images/icons/doc.png" width="15px" alt="GDM-No-Icon">
+								<strong>Indent
+									No.:</strong>
+								<div>
+									<span>{{oDataEntity.rfqHead?.IndentHead.Text}}</span>
+								</div>
+							</div> -->
+
+
+								</div>
+
+								<div class="form-wrapper mt-4 mb-3">
+									<form>
+										<div class="row mb-3">
+
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label id="indentno" #IndentHead for='IndentHead'
+														class="combo-dialog-label form-label">Indent No<span
+															class="star">*</span></label>
+													<input data-xcombo='SelectIndentForRFQ' class="form-control inputs"
+														id='IndentHead' name='IndentHead' type='text'
+														[(ngModel)]="oDataEntity.rfqHead?.IndentHead.Text">
+												</div>
+											</div>
+
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group ">
+													<div class="label-flex-section">
+														<label id="rfqdate">RFQ Date<span class="star">*</span></label>
+													</div>
+													<input type="date" id="Rfqdate" name="rfqdate" class="form-control"
+														[(ngModel)]="oDataEntity.rfqHead.rfqdate">
+													<!-- <i class="mdi mdi-calendar-clock input-box-right-icon">{{oDataEntity.rfqHead?.rfqdate
+													|
+													date:'dd/MM/yyyy'}}</i> -->
+												</div>
+											</div>
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label id="fromcity" #FromCity for='FromCity'
+														class="combo-dialog-label form-label">Origin
+														City<span class="star">*</span></label>
+													<input data-xcombo='SelectFromCityForRfq' class="form-control inputs"
+														id='FromCity' name='FromCity' type='text'
+														[(ngModel)]="oDataEntity.rfqHead?.FromCity.Text">
+												</div>
+											</div>
+
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label id="tocity" #ToCity for='ToCity'
+														class="combo-dialog-label form-label">Destination City<span
+															class="star">*</span></label>
+													<input data-xcombo='SelectToCityForRfq' class="form-control inputs" id='ToCity'
+														name='ToCity' type='text' [(ngModel)]="oDataEntity.rfqHead?.ToCity.Text">
+												</div>
+											</div>
+
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label id="vehicletype" #VehicleType for='VehicleType'
+														class="combo-dialog-label form-label">Vehicle Type<span
+															class="star">*</span></label>
+													<input data-xcombo='SelectCommonVehicleType' class="form-control inputs"
+														id='VehicleType' name='VehicleType' type='text'
+														[(ngModel)]="oDataEntity.rfqHead?.VehicleType.Text">
+												</div>
+											</div>
+
+
+
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label id="servicetype" #ServiceType for='ServiceType'
+														class="combo-dialog-label form-label">Service Type<span
+															class="star">*</span></label>
+													<input data-xcombo='SelectServiceTypeForRFQ' class="form-control inputs"
+														id='ServiceType' name='ServiceType' type='text'
+														[(ngModel)]="oDataEntity.rfqHead?.ServiceType.Text">
+												</div>
+											</div>
+
+											<div class="col-xl-3 col-lg-6 col-md-6">
+
+												<div class="form-group">
+													<div class="label-flex-section">
+														<div>
+															<label id="cargodimension">Cargo Dimension</label>
+														</div>
+													</div>
+													<input [(ngModel)]="oDataEntity.rfqHead.cargodiamention" id="cargodiamention"
+														name="cargodiamention" class="form-control form-control-sm"
+														placeholder="Enter Cargo Diamention">
+												</div>
+											</div>
+											<div class="col-xl-3 col-lg-6 col-md-6">
+												<div class="form-group">
+													<div class="label-flex-section">
+														<div>
+															<label id="cargoweight">Cargo Weight</label>
+														</div>
+													</div>
+													<input [(ngModel)]="oDataEntity.rfqHead.cargoweight" id="cargoweight"
+														name="cargoweight" class="form-control form-control-sm"
+														placeholder="Enter Cargo Weight">
+												</div>
+											</div>
+										</div>
+									</form>
+								</div>
+							</div>
+							<div class="col-lg-3 vertical-divider-ui verticle-divider-form-left">
+								<div class="title-with-right-data extra-mb mt-0">
+									<div class="page-title mb-0">Expense Details</div>
+								</div>
+								<div class="row right-expense-container right-expense-container-consignment"
+									style="height: auto;">
+									<div class="right-expense-section">
+										<div>
+											Base Freight Revenue
+										</div>
+
+										<div>
+											<input type="text" class="form-control form-control-sm" required=""
+												[(ngModel)]="oDataEntity.rfqHead.CustomerBillingBaseFreight" disabled>
+										</div>
+									</div>
+									<div class="right-expense-section">
+										<div>
+											Fuel surcharges
+										</div>
+
+										<div>
+											<input type="text" class="form-control form-control-sm" required=""
+												[(ngModel)]="oDataEntity.rfqHead.FuelSurcharges" disabled>
+										</div>
+									</div>
+									<div class="right-expense-section">
+										<div>
+											Vendor Charges
+										</div>
+
+										<div>
+											<input type="text" class="form-control form-control-sm" required=""
+												[(ngModel)]="oDataEntity.rfqHead.VendorPaymentCharges" disabled>
+										</div>
+									</div>
+								</div>
+								<div class="row right-expense-footer pt-1 pb-1 mb-3">
+									<div class="right-expense-section">
+										<div>
+											Profit ({{oDataEntity.rfqHead.ProfitPercentage}}%)
+										</div>
+
+										<div>
+											<span class="total-amount expense-no-scroll">{{oDataEntity.rfqHead.ProfitInINR}}</span>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<div class="custom-divider pt-0"></div>
+
+						<div class="title-with-right-data mb-3">
+							<div class="page-title">Transporter RFQ Details</div>
+
+							<div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+
+								<!-- <button type="button" id="btnaddnew" (click)="getTransporterData()"
+								class="btn btn-outline-primary btn-icon-text btn-fw" data-bs-toggle="modal"
+								data-bs-target="#NewRfqRequest">
+								<i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Add New
+							</button> -->
+								<div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+									<button type="button" class="btn btn-outline-primary btn-icon-text btn-fw"
+										#btnSelectRfqDetailBtnAdd id='btnSelectRfqDetailBtnAdd'
+										data-xcombo='SelectRfqDetailBtnAdd' id="addnew"
+										[disabled]="processcnEnableDisableDataMatrix('addnew')">
+										<i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Add Transporter</button>
+								</div>
+
+							</div>
+						</div>
+
+						<div class="table-responsive mt-3">
+							<table class="table primary-table">
+								<thead class="table-dark">
+									<tr>
+										<th>Action</th>
+										<!-- Iterate over the headers using the getHeaders function -->
+										<!-- <th *ngFor="let header of getHeaders(oDataEntity.rfqEntry)">
+										{{ header }}
+									</th> -->
+										<th>Transporter</th>
+										<th>Round</th>
+										<th>Status</th>
+										<th>Tran. Status</th>
+										<th>Approved By</th>
+										<th>Remark</th>
+										<th>Total Amount</th>
+										<!-- <th>Total Amount</th> -->
+										<th>BaseFreight</th>
+										<th>LRCharges</th>
+										<th>StopoverCharges</th>
+										<th>VehicleDeviationCharges</th>
+										<th>ExpediteCharges</th>
+										<th>UnionAreaCharges</th>
+										<th>DetentionCharges</th>
+										<th>MathadiCharges</th>
+										<th>WaraiCharges</th>
+										<th>CrossdockCharges</th>
+										<th>Others </th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr *ngFor="let row of oDataEntity.rfqEntry; let i =index">
+										<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(row)">
+											<!-- <td>
+									
+										 
+										<input *ngIf="isCheckBoxHide(row)"  type="checkbox" [(ngModel)]="row.ApproveStatus" (change)="onApproveChange(row)"    />
+									</td> -->
+											<td>
+												<ng-container>
+													<a id="{{row.RowId}}"
+														[ngClass]="{'disabled-link':processcnEnableDisableDataMatrix('{{row.RowId}}')}"
+														(click)="!processcnEnableDisableDataMatrix('delete') && onRemoveRFQDetail(i)"
+														style="display: inline-block; vertical-align: middle;">
+														<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+															aria-hidden="true"></i>
+													</a>
+												</ng-container>
+												<i *ngIf="row.SubmitStatus?.Text === 'Submited' && row.round === (oDataEntity.rfqHead.rfqround - 1) && this.isApproveAccess"
+													class="mdi mdi-thumb-up action-icon-table text-success" title="Approve"
+													id="approvebtn"
+													[ngClass]="{ 'disabled': processcnEnableDisableDataMatrix('approvebtn') }"
+													(click)="!processcnEnableDisableDataMatrix('approvebtn') && onApproveClick(row.RowId, 'Approve')">
+												</i>
+												<i *ngIf="row.OpsStatus?.Text === 'Approved'"
+													class="mdi mdi-check-circle action-icon-table text-primary" title="Approved">
+												</i>
+
+											</td>
+
+											<td>{{row.BusCust.Text}} <br>
+												<spam class="small text-secondary">{{row.VendorEmail}}</spam>
+											</td>
+											<td>{{row.round}}</td>
+											<td>{{row.OpsStatus.Text}} </td>
+											<td>{{row.SubmitStatus.Text}} </td>
+											<td>{{row.approveuser.Text || ''}} </td>
+											<td>{{row.TransRemark }}</td>
+											<td>{{row.TotalAmount}}</td>
+											<td>{{row.BaseFreight}}</td>
+											<td>{{row.LRCharges}}</td>
+											<td>{{row.StopoverCharges}}</td>
+											<td>{{row.VehicleDeviationCharges}}</td>
+											<td>{{row.ExpediteCharges}}</td>
+											<td>{{row.UnionAreaCharges}}</td>
+											<td>{{row.DetentionCharges}}</td>
+											<td>{{row.MathadiCharges}}</td>
+											<td>{{row.WaraiCharges}}</td>
+											<td>{{row.CrossdockCharges}}</td>
+											<td>{{row.Others}}</td>
+										</ng-container>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+
+
+						<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+							<a routerLink="/App/rfq-list">
+								<button id="btnclosepage" class="btn  btn-outline-primary btn-icon-text">Close Page</button>
+							</a>
+							<button type="button" id="btncancel" class="btn btn-warning btn-fw"
+								[disabled]="processcnEnableDisableDataMatrix('btncancel')" data-bs-toggle="modal"
+								data-bs-target="#CancelReason">
+								<i class="mdi mdi-file-document-box-remove action-btn-icon-prepend"></i>Cancel</button>
+							<!-- <button type="button" id="btnsavemail" class="btn btn-success btn-icon-text btn-fw" (click)="SaveAndMail($event)"><i
+								class="mdi mdi-gmail action-btn-icon-prepend"></i>Save & Mail</button> -->
+							<button type="button" id="btnsavemail2" class="btn btn-success btn-icon-text btn-fw"
+								[disabled]="processcnEnableDisableDataMatrix('btnsavemail2')" (click)="SaveAndMail($event)"><i
+									class="mdi mdi-gmail action-btn-icon-prepend"></i>Save &
+								Mail</button>
+							<button type="button" id="btnsave" [disabled]="processcnEnableDisableDataMatrix('btnsave')"
+								(click)="SaveEntity($event)" class="btn btn-success btn-icon-text btn-fw"><i
+									class="mdi mdi-content-save action-btn-icon-prepend"></i> Save</button>
+						</div>
+						<!-- <div class="modal" id="RfqReason">
+						<div class="modal-dialog modal-xl"
+							style="position: absolute; top: 0; left: 50%; transform: translateX(-50%);">
+							<div class="modal-content" style="width: 100%;">
+								
+								<div class="modal-header">
+									<div class="title-with-right-data mt-2 mb-0 w-50">
+										
+									</div>
+								</div>
+							
+
+								<div class="modal-body pt-0">
+									<div class="form-group">
+										<label id="rfqcancel" for="cancelReason">RFQ Cancel Reason</label>
+										<textarea id="cancelReason" class="form-control"
+											placeholder="Enter your reason here..."></textarea>
+									</div>
+									<button type="button" class="btn btn-primary" id="submitReason" (click)="onApproveClick(-1, 'Cancel')" >Submit
+										Reason</button>
+								</div>
+								
+							</div>
+						</div>
+
+					</div> -->
+
+						<!-- <div class="modal fade" id="RfqReason" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true" >
+					<div class="modal-dialog modal-lg">
+						 <div class="modal-content">
+							  <div class="modal-header">
+									
+								  
+									<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+							  </div>
+							  <div class="modal-body">
+								<div class="form-group">
+									<label for="cancelReason">RFQ Cancel Reason</label>
+									<textarea id="cancelReason" class="form-control" placeholder="Enter your reason here..."></textarea>
+							  </div>
+							  <button type="button" class="btn btn-primary" id="submitReason">Submit Reason</button>
+							  </div>
+						 </div>
+					</div>
+			  </div> -->
+						<div class="modal" id="NewRfqRequest">
+							<div class="modal-dialog modal-xl modal-dialog-centered">
+								<div class="modal-content">
+									<!-- Modal Header -->
+
+									<div class="modal-header">
+										<div class="title-with-right-data mt-2 mb-0 w-100">
+											<h4 class="modal-title">Add New Transporter</h4>
+											<div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+												<div class="form-group mb-0 custom-search-input popup">
+													<span class="fa fa-search search-icon"></span>
+													<input type="text" class="form-control" placeholder="Search">
+												</div>
+
+												<button type="button" id="btnaddtransporter"
+													class="btn btn-primary btn-icon-text btn-fw" data-bs-dismiss="modal"
+													(click)="pushTransportersToRfqEntry()">
+													Add Transporter </button>
+
+											</div>
+										</div>
+
+										<button type="button" id="btnclosemodal" class="btn-close" data-bs-dismiss="modal"><span
+												class="material-symbols-outlined"></span></button>
+									</div>
+
+									<div class="table-responsive fixTableHead fix-table-full-screen">
+										<table class="table primary-table primary-table">
+											<thead class="table-dark">
+												<tr>
+													<th></th>
+													<th>Name</th>
+													<th>Email</th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr *ngFor="let row of oTransporterInfo">
+													<td><input type="checkbox" [(ngModel)]="row.Checks"></td>
+													<td>{{row.Transporter}}</td>
+													<td>{{row.Email}}</td>
+
+												</tr>
+											</tbody>
+										</table>
+									</div>
+
+								</div>
+							</div>
+						</div>
+
+						<div class="modal" id="CancelReason">
+							<div class="modal-dialog modal-dialog-centered">
+								<div class="modal-content">
+									<!-- Modal Header -->
+									<div class="modal-header d-block">
+										<div>
+											<div>
+												<h4 class="modal-title">Cancel RFQ</h4>
+											</div>
+											<div class="modal-text-light mt-2">Please enter cancel RFQ reason</div>
+										</div>
+										<button type="button" id="btnclosee" class="btn-close" data-bs-dismiss="modal"><i
+												class="fa fa-times" aria-hidden="true"></i></button>
+									</div>
+									<div class="modal-body">
+										<div class="form-group mb-0">
+											<div class="label-flex-section">
+												<div>
+													<label id="reason">Reason <span class="star">*</span></label>
+												</div>
+											</div>
+											<textarea id="Reason" class="form-control custom-remark-area big-area"
+												rows="3"></textarea>
+										</div>
+									</div>
+
+									<div class="modal-footer border-0 mb-0 pb-0">
+										<div class="d-flex justify-content-end flex-wrap btn-wrapper">
+											<button type="button" id="closebtn" class="btn btn-outline-secondary btn-fw"
+												data-bs-dismiss="modal">Close</button>
+
+											<button type="button" id="btncancelrfq" class="btn btn-primary btn-icon-text btn-fw"
+												(click)="onApproveClick(-1, 'Cancel')"><i
+													class="mdi mdi-close action-btn-icon-prepend"></i> Cancel RFQ</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+			<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+					<div class="d-flex text-muted">
+						<a href="#" class="ps-4">About</a>
+						<a href="#" class="ps-4">Help</a>
+						<a href="#" class="ps-4">Support</a>
+					</div>
+				</span> -->
+		</div>
+	</footer>
+</div>

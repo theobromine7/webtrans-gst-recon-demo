@@ -1,0 +1,6 @@
+.title-with-right-data .main-btn-wrapper {
+	margin-left: auto;          /* Push the whole group to the right */
+	margin-right: 0;
+	justify-content: flex-end;  /* Align inner items to the right */
+	width: 100%;                /* Make the flex container span full width */
+}

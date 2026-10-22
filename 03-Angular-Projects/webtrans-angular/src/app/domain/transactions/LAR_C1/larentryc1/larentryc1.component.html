@@ -1,0 +1,318 @@
+<div class="content-wrapper pb-0" *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+	<div class="page-header flex-wrap mb-3">
+		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+			<div>
+				<div class="page-title white mb-2">Update Arrival</div>
+			</div>
+
+			<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+				<button id="btnviewlist" type="button" class="btn  btn-outline-primary btn-icon-text"
+					(click)="onClickBackToViewList($event)">View List</button>
+
+				<button type="button" id="btnSave" class="btn btn-primary btn-icon-text btn-fw"
+					(click)="onSubmitForm($event)" [disabled]="processcnEnableDisableDataMatrix('btnSave')"><i
+						class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+			</div>
+		</div>
+	</div>
+	<!-- first row starts here -->
+	<div class="row">
+
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+				<div class="card-body tab-card-section pb-0 ">
+					<p class="msg-panel">
+						<i class="fa fa-times-circle" aria-hidden="true"></i> {{sUxMsg}}
+
+					</p>
+					<div class="title-with-right-data extra-mb mt-0">
+						<div class="page-title mb-0">Update Arrival Entry Page</div>
+						<div class="d-flex flex-wrap light-highlight-box-container">
+
+
+							<div class="d-flex read-only-image light-highlight-box">
+								<img src="assets/images/icons/doc.png" width="22px" alt="GDM-No-Icon" />
+								<strong>Mainfeist No:</strong>
+								<div>
+									<span>{{oDataEntity.larhead.LhsNo.Text}}</span>
+								</div>
+							</div>
+							<div class="d-flex read-only-image light-highlight-box">
+								<img src="assets/images/icons/doc.png" width="22px" alt="GDM-No-Icon" />
+								<strong>Airway Bill No:</strong>
+								<div>
+									<span>{{oDataEntity.larhead.AirWayBillNo}}</span>
+								</div>
+							</div>
+							<div class="d-flex read-only-image light-highlight-box">
+								<img src="assets/images/icons/doc.png" width="22px" alt="GDM-No-Icon" />
+								<strong>Arrival No:</strong>
+								<div>
+									<span>{{oDataEntity.larhead.LARNo}}</span>
+								</div>
+							</div>
+							<div class="d-flex read-only-image light-highlight-box">
+								<img src="assets/images/icons/calendar.png" width="22px" alt="Booking-Date-Icon" />
+								<strong>Entry Date:</strong>
+								<div>
+									<span class="">{{oDataEntity.larhead.CreateDate | date: 'dd-MM-yyyy hh:mm
+										a'}}</span>
+								</div>
+							</div>
+
+						</div>
+					</div>
+					<div class="custom-divider"></div>
+					<div class="row consignment-form-ui">
+						<div class="form-wrapper mt-3 mb-3">
+							<div class="row mb-3">
+
+
+								<div class="col-xxl-2 col-xl-3 col-lg-4 col-md-4">
+									<div class="form-group ">
+										<div class="label-flex-section">
+
+											<label id="lblEntrydate">Arrival Date</label>
+
+										</div>
+
+										<input type="datetime-local" id="EntryDate" name="EntryDate"
+											[(ngModel)]="oDataEntity.larhead.CreateDate		" name="date" class="form-control "
+											[disabled]="processcnEnableDisableDataMatrix('EntryDate')">
+
+									</div>
+								</div>
+								<div class="col-sm-3">
+									<input tabindex='14' type="checkbox" class="form-check-input m-auto" id="finalclose"
+										style="vertical-align: middle;" [(ngModel)]="oDataEntity.larhead.IsFinal"
+										[disabled]="processcnEnableDisableDataMatrix('finalclose')">
+									<label #Final&Close for='Final&Close'
+										class="combo-dialog-label form-label form-check-label mb-auto" for="finalclose"
+										style="margin-left: 5px;margin-right: 5px ;margin-top: 0px;">Finalize
+									</label>
+
+								</div>
+
+							</div>
+
+
+
+						</div>
+						<div class="custom-divider"></div>
+						<div class="title-with-right-data mb-2">
+							<div class="d-flex flex-wrap">
+								<div class="d-flex read-only-image me-4">
+									<strong>Update Arrival Detail:</strong>
+									<div>
+										<span></span>
+									</div>
+								</div>
+							</div>
+							<div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+								<button type="button" class="btn btn-outline-primary btn-icon-text btn-fw"
+									#btnSelectRecieptBtnAdd id='btnSelectRecieptBtnAdd' (click)="addDOItems()"
+									[disabled]="processcnEnableDisableDataMatrix('btnSelectRecieptBtnAdd')">
+									<i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Add DO </button>
+
+							</div>
+						</div>
+
+
+
+						<div *ngFor="let doBlock of AllDOs; let i = index" class="mb-5">
+
+							<ng-container *ngIf="doBlock.LineItemList && doBlock.LineItemList.length > 0;">
+								<div class="form-wrapper mt-4 mb-3">
+									<div class="row">
+										<div class="col-md-2">
+											<label>DO Number</label>
+											<input type="text" class="form-control" [(ngModel)]="doBlock.DoNumber"
+												(ngModelChange)="onHeaderChange(i, 'DoNumber', $event)" />
+										</div>
+										<div class="col-md-2">
+											<label>DO Date</label>
+											<input type="datetime-local" class="form-control" [(ngModel)]="doBlock.DoDateTime"
+												(ngModelChange)="onHeaderChange(i, 'DoDateTime', $event)" />
+										</div>
+										<div class="col-md-2">
+											<label>Receiver Name</label>
+											<input type="text" class="form-control" [(ngModel)]="doBlock.ReceiverName"
+												(ngModelChange)="onHeaderChange(i, 'ReceiverName', $event)" />
+										</div>
+										<div class="col-md-2 mt-4" *ngIf="doBlock.IsGridDisabled">
+											<button class="btn btn-danger" (click)="removeDOBlock(i)">Remove</button>
+										</div>
+									</div>
+								</div>
+								<div class="table-responsive mt-4">
+									<h5>DO List {{ i + 1 }}</h5>
+
+									<table class="table table-bordered">
+										<thead class="table-light">
+											<tr>
+												<th>LR NO</th>
+												<th>Date</th>
+												<th>Billing Party</th>
+												<th>Part No</th>
+												<th>No Of Box</th>
+												<th>Balance Box Qty</th>
+												<th>Received Qty</th>
+												<th>Short Qty</th>
+												<th>Damaged Qty</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr *ngFor="let item of doBlock.LineItemList">
+												<td>{{ item.LRNO }}</td>
+												<td>{{ item.LHSDEPARTUREDATE }}</td>
+												<td>{{ item.BillingParty?.Text }}</td>
+												<td>{{ item.PartNo }}</td>
+												<td>{{ item.QuantityDisplay }}</td>
+												<td>{{ item.BalanceQty }}</td>
+												<td>
+													<input type="number" [(ngModel)]="item.GoodQtyrec"
+														(focus)="item._prevGood = item.GoodQtyrec" (change)="updateBalanceQty(item)"
+														class="form-control"
+														[disabled]="doBlock.IsGridDisabled !== currentSequence" />
+												</td>
+												<td>
+													<input type="number" [(ngModel)]="item.ShortQTY" class="form-control"
+														[disabled]="doBlock.IsGridDisabled !== currentSequence" />
+												</td>
+												<td>
+													<input type="number" [(ngModel)]="item.BadQty" class="form-control"
+														[disabled]="doBlock.IsGridDisabled !== currentSequence" />
+												</td>
+											</tr>
+										</tbody>
+									</table>
+
+								</div>
+
+							</ng-container>
+
+						</div>
+
+
+						<div *ngFor="let entry of filteredGroupedLARDetailsArray | keyvalue ; let idx = index">
+							<div class="form-wrapper mt-4 mb-2">
+
+
+								<div class="row mb-2">
+									<div class="col-md-2">
+										<label>DO NO</label>
+										<input type="text" class="form-control" id="dono" [(ngModel)]="entry.value.DoNumber"
+											(ngModelChange)="onDOFieldChange(entry)"
+											[disabled]="processcnEnableDisableDataMatrix('dono')" />
+									</div>
+									<div class="col-md-2">
+										<label>DO Date</label>
+										<input type="datetime-local" class="form-control" id="dodate"
+											[(ngModel)]="entry.value.DoDateTime" (ngModelChange)="onDOFieldChange(entry)"
+											[disabled]="processcnEnableDisableDataMatrix('dodate')" />
+									</div>
+									<div class="col-md-2">
+										<label>Receiver</label>
+										<input type="text" class="form-control" [(ngModel)]="entry.value.ReceiverName"
+											id="receivername" (ngModelChange)="onDOFieldChange(entry)"
+											[disabled]="processcnEnableDisableDataMatrix('receivername')" />
+									</div>
+
+									<div class="col-md-2 d-flex align-items-end"
+										*ngIf="entry.value.IsEditable && !processcnEnableDisableDataMatrix('removebtn') && this.AllDOs.length <= 0">
+										<button type="button" class="btn btn-outline-danger btn-sm w-100"
+											(click)="removeGroupedDO(entry.value.DoNumber)"
+											[disabled]="processcnEnableDisableDataMatrix('cleargrouped')">
+											<i class="mdi mdi-delete-outline me-1"></i> Remove
+										</button>
+									</div>
+								</div>
+
+
+							</div>
+
+							<div class="table-responsive mb-4">
+								<table class="table primary-table LREntries">
+									<thead class="table-dark">
+										<tr>
+											<th>LR NO</th>
+											<th>Date</th>
+											<th>Billing Party</th>
+											<th>Part No</th>
+											<th>No Of Box</th>
+											<th>Balance Box Qty</th>
+											<th>Received Qty</th>
+											<th>Short Qty</th>
+											<th>Damaged Qty</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr *ngFor="let lardet of entry.value.items; let i = index">
+											<td>{{ lardet.LRNO }}</td>
+											<td>{{ lardet.LHSDEPARTUREDATE }}</td>
+											<td>{{ lardet.BillingParty?.Text }}</td>
+											<td>{{ lardet.PartNo }}</td>
+											<td>{{ lardet.QuantityDisplay }}</td>
+											<td>{{ lardet.BalanceQty }}</td>
+											<!-- <td>
+														<input type="number" id="goodqty" [(ngModel)]="lardet.GoodQtyrec"
+															(ngModelChange)="updateBalanceQty(lardet)" class="form-control"
+															name="GoodQtyrec{{i}}"  [disabled]="!entry.value.IsEditable  || processcnEnableDisableDataMatrix('goodqty') || this.AllDOs.length>0" />
+													</td> -->
+											<td>
+												<input type="number" id="goodqty" [(ngModel)]="lardet.GoodQtyrec"
+													(change)="updateBalanceQty(lardet)" class="form-control" name="GoodQtyrec{{i}}"
+													[disabled]="!entry.value.IsEditable  
+																				 || processcnEnableDisableDataMatrix('goodqty') 
+																				 || this.AllDOs.length>0" />
+											</td>
+
+											<td>
+												<input type="number" id="shortqty" [(ngModel)]="lardet.ShortQuantity"
+													class="form-control" name="shortQty{{i}}"
+													[disabled]="!entry.value.IsEditable  ||processcnEnableDisableDataMatrix('shortqty') || this.AllDOs.length>0" />
+											</td>
+											<td>
+												<input type="number" id="badqty" [(ngModel)]="lardet.BadQty" class="form-control"
+													name="badQty{{i}}"
+													[disabled]="!entry.value.IsEditable || processcnEnableDisableDataMatrix('badqty') || this.AllDOs.length>0" />
+											</td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
+
+
+						<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+							<button type="button" class="btn btn-outline-secondary btn-fw"
+								(click)="onClickBackToViewList($event)">Cancel</button>
+
+							<button type="button" id="btnSave2" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="onSubmitForm($event)" [disabled]="processcnEnableDisableDataMatrix('btnSave2')"><i
+									class="mdi mdi-content-save action-btn-icon-prepend"></i> Save</button>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</div>
+		<!-- content-wrapper ends -->
+		<!-- partial:partials/_footer.html -->
+		<footer class="footer">
+			<div class="d-sm-flex justify-content-center justify-content-sm-between">
+				<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+						target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+				<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+					<div class="d-flex text-muted">
+						<a href="#" class="ps-4">About</a>
+						<a href="#" class="ps-4">Help</a>
+						<a href="#" class="ps-4">Support</a>
+					</div>
+				</span> -->
+			</div>
+		</footer>
+		<!-- End partial footer -->
+	</div>
+
+</div>

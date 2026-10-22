@@ -1,0 +1,17 @@
+/* Header, status tabs, cards, table view, empty state and floating button come
+   from the shared list scaffold (app-list-header, global.scss). */
+
+/* LAR card: the extra two-column meta strip under the route. */
+.entry-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: var(--app-muted-bg);
+
+  span { min-width: 0; }
+  small { display: block; color: var(--ion-color-medium); font-size: 10.5px; }
+  strong { display: block; overflow: hidden; color: var(--ion-text-color); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+}

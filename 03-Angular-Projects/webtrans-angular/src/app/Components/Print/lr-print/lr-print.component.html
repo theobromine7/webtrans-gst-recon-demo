@@ -1,0 +1,157 @@
+<div class="dialog-body">
+  <div>
+    <button class="btn  btn-outline-primary btn-icon-text" (click)="downloadPDF()">Download PDF</button>
+  </div>
+
+
+  <div class="copies">
+    <label><input type="checkbox"> Consignor copy</label>
+    <label><input type="checkbox"> Consignee copy</label>
+    <label><input type="checkbox"> Driver copy</label>
+    <label><input type="checkbox"> Accounts copy</label>
+  </div>
+
+  <div class="print-area">
+    <div class="container">
+
+      <div class="header">
+        <div class="left-box">
+          <div class="logo">
+            <img src="assets/images/bgfcLogo.png" alt="BGFC Logo">
+          </div>
+          <div class="company-details">
+            <h2>{{oLrHead.TransporterName}}</h2>
+            <p>{{oLrHead.TransporterAddress}}</p>
+            <p>
+              <a href="https://www.bgfcindia.com" target="_blank" class="contact-link">{{oLrHead.Transporterweblink}}</a>
+              <a href="mailto:info@bgfcindia.com" class="contact-link">info&#64;bgfcindia.com</a>
+            </p>
+            <p><strong>Ph No:</strong> {{oLrHead.TransporterPhoneNo}}</p> 
+            <p><strong>GSTIN:</strong> {{oLrHead.GSTIN}}<br>
+              <strong>PAN:</strong> {{oLrHead.PAN}}</p>
+          </div>
+        </div>
+        <div class="right-box">
+          <div class="shipment-details">
+            <div class="field-row"><span class="label">LR Num:</span><span class="value">{{oLrHead.LRNumber}}</span>
+            </div>
+            <div class="field-row"><span class="label">Date:</span><span class="value">{{ formatDisplayDate(oLrHead.Date) }}</span></div>
+            <div class="field-row"><span class="label">Vehicle Num:</span><span
+                class="value">{{oLrHead.VehicleNumber}}</span></div>
+            <div class="field-row"><span class="label">Vehicle Type:</span><span
+                class="value">{{oLrHead.VehicleType}}</span></div>
+            <div class="field-row"><span class="label">CIN Num:</span><span class="value">{{oLrHead.CINNum}}</span>
+            </div>
+            <div class="field-row"><span class="label">Indent Num:</span><span
+                class="value">{{oLrHead.IndentNumber}}</span></div>
+            <div class="field-row"><span class="label">E-way Bill Num:</span><span
+                class="value">{{oLrHead.EwayBillNumber}}</span></div>
+            <div class="field-row"><span class="label">Loading Reach:</span><span
+                class="value">{{oLrHead.LoadingReach}}</span></div>
+            <div class="field-row"><span class="label">Unloading Reach:</span><span
+                class="value">{{oLrHead.UnloadingReach}}</span></div>
+            <div class="field-row"><span class="label">Delivery Location:</span><span
+                class="value">{{oLrHead.DeliveryLocation}}</span></div>
+            <div class="field-row"><span class="label">From:</span>
+              <span class="value">
+                {{oLrHead.ConsignorLine1}} {{oLrHead.ConsignorLine2}}
+                {{oLrHead.ConsignorArea}} {{oLrHead.ConsignorState}} {{oLrHead.ConsignorPincode}}
+              </span>
+            </div>
+            <div class="field-row"><span class="label">To:</span>
+              <span class="value">
+                {{oLrHead.ConsigneeLine1}} {{oLrHead.ConsigneeLine2}}
+              {{oLrHead.ConsigneeArea}} {{oLrHead.ConsigneeState}} {{oLrHead.ConsigneePincode}}
+              </span>
+            </div>
+            <div class="field-row"><span class="label">Insurance:</span><span class="value"></span></div>
+            <div class="field-row"><span class="label">Letter of Credit No.:</span><span class="value"></span></div>
+          </div>
+        </div>
+
+
+      </div>
+
+      <table class="three-col-table">
+        <thead>
+          <tr>
+            <th style="color: #2A276F;">Consignor Details</th>
+            <th style="color: #2A276F;">Consignee Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <strong>{{oLrHead.ConsignorName}}</strong><br>
+              {{oLrHead.ConsignorLine1}} 
+              {{oLrHead.ConsignorLine2}}<br>
+              {{oLrHead.ConsignorArea}} {{oLrHead.ConsignorState}} {{oLrHead.ConsignorPincode}}<br>
+              Ph No:{{oLrHead.ConsignorPhone}}<br>
+              GSTIN: {{oLrHead.ConsignorGSTIN}}
+            </td>
+            <td>
+              <strong>{{oLrHead.ConsigneeName}}</strong><br>
+              {{oLrHead.ConsigneeLine1}}
+              {{oLrHead.ConsigneeLine2}}<br>
+              {{oLrHead.ConsigneeArea}} {{oLrHead.ConsigneeState}} {{oLrHead.ConsigneePincode}}<br>
+              Ph No:{{oLrHead.ConsigneePhone}}<br>
+              GSTIN: {{oLrHead.ConsigneeGSTIN}}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 style="color: #2A276F;">Material Dispatched</h2>
+
+      <table class="material-table">
+        <thead>
+          <tr>
+            <th>Invoice No</th>
+            <th>E-way Bill Number</th>
+            <th>Description</th>
+            <th>Net Quantity</th>
+            <th>Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr  >
+            <td>{{oLrDetail[0]?.InvoiceNo}}</td>
+            <td>{{oLrDetail[0]?.EwaybillNo}}</td>
+            <td>{{oLrDetail[0]?.ItemDescription}}</td>
+            <td>{{oLrDetail[0]?.Quantity}}</td>
+            <td>{{oLrDetail[0]?.InvoiceValue}}</td>
+          </tr>
+          <tr>
+            <td colspan="3" class="right"><strong>Total</strong></td>
+            <td><strong>{{oLrHead.TotalQuantity}}</strong></td>
+            <td><strong>{{oLrHead.TotalInvoiceValue}}</strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="summary-and-terms">
+        <table class="summary-table">
+          <tr>
+            <td><strong style="color: #2A276F;">Shortage:</strong> {{oLrHead.Shortage}}</td>
+            <td><strong style="color: #2A276F;">Detention:</strong> {{oLrHead.Detention}}</td>
+            <td><strong style="color: #2A276F;">Carton Damage:</strong> {{oLrHead.CartonDamage}}</td>
+            <td><strong style="color: #2A276F;">Other:</strong> {{oLrHead.Other}}</td>
+          </tr>
+          <tr>
+            <td colspan="4"><strong style="color: #2A276F;">Total Amount:</strong> {{oLrHead.TotalAmount}}</td>
+          </tr>
+          <tr>
+            <td><strong style="color: #2A276F;">Chartage:</strong> {{oLrHead.Chartage}}</td>
+            <td><strong style="color: #2A276F;">Detention:</strong> {{oLrHead.Detention}}</td>
+            <td colspan="2" style="color: #2A276F;"></td>
+          </tr>
+        </table>
+
+        <div class="terms" [innerHTML]="oLrHead.TermsConditions">
+        </div>
+      </div>
+
+
+    </div>
+  </div>
+</div>

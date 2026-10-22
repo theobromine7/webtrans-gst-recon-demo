@@ -1,0 +1,180 @@
+body {
+  font-family: Arial, sans-serif;
+  background: #fff;
+  margin: 20px;
+  color: #000;
+}
+
+.container {
+  max-width: 900px;
+  margin-top: 40px;
+  border: 2px solid #660066;
+  padding: 20px;
+  background-color: #ffffff;
+  box-sizing: border-box;
+  border: 1px solid black;
+}
+
+.custom-address {
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: right;
+}
+
+.custom-address p {
+  margin: 4px 0;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+  border: 1px solid #660066;
+  padding: 20px;
+}
+
+.copies {
+  text-align: center;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.copies label {
+  margin-right: 15px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.left-box {
+  width: 50%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  flex-direction: column;
+}
+
+.right-box {
+  width: 48%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.logo img {
+  width: 170px;
+  margin-bottom: 5px;
+}
+
+.company-details h2 {
+  color: #660066;
+  margin: 0 0 5px 0;
+}
+
+.info-table,
+.three-col-table,
+.material-table,
+.summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+.info-table td,
+.material-table th,
+.material-table td,
+.summary-table td,
+.three-col-table th,
+.three-col-table td {
+  border: 1px solid #660066;
+  padding: 8px;
+  vertical-align: top;
+}
+
+.info-table td {
+  width: 50%;
+}
+
+.three-col-table th {
+  background: #f5e6fa;
+  text-align: center;
+}
+
+.material-table th {
+  background: #f5e6fa;
+}
+
+.right {
+  text-align: right;
+}
+
+.terms {
+  font-size: 13px;
+  margin-top: 20px;
+  border: 1px solid #660066;
+  padding: 10px;
+  background: #f9f6fb;
+}
+
+.shipment-details {
+  font-size: 14px;
+  line-height: 1.4;
+  padding: 0;
+  background: transparent;
+}
+
+.field-row {
+  display: flex;
+  gap: 10px;
+  margin: 2px 0;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.label {
+  width: 180px;
+  font-weight: bold;
+}
+
+.value {
+  flex: 1;
+}
+
+.transport-wrapper {
+  position: relative;
+  margin-top: 20px;
+}
+
+.transport-info {
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 12px;
+  background-color: #fdf5ff;
+  border-radius: 4px;
+}
+
+.transport-info p {
+  margin: 6px 0;
+}
+
+.transport-date {
+  position: absolute;
+  top: -10px;
+  right: 0;
+  font-size: 14px;
+  font-weight: bold;
+  color: #000;
+}
+
+hr {
+  margin-bottom: 20px;
+}

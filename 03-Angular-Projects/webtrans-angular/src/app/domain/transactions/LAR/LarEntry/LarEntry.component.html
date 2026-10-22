@@ -1,0 +1,926 @@
+<loading *ngIf="isLoading">{{ isLoading }}</loading>
+
+<div *ngIf="lPageDataLoaded | async">
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">Add or Edit LAR</div>
+					<!-- <nav aria-label="breadcrumb">
+						<ol class="breadcrumb">
+							<li class="breadcrumb-item active" aria-current="page"><a>LAR List</a></li>
+							<li class="breadcrumb-item active" aria-current="page">Add or Edit LAR</li>
+						</ol>
+					</nav> -->
+				</div>
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+					<button type="button" class="btn  btn-outline-primary btn-icon-text"
+						(click)="onClickBackToLarViewList($event)">View List</button>
+					<button type="button" class="btn btn-outline-secondary btn-fw">Print LAR</button>
+					<button type="button" class="btn btn-outline-secondary btn-fw" (click)="LARPrint()">Print Unloading
+						Sheet</button>
+					<button type="button" class="btn btn-outline-secondary btn-fw" data-bs-toggle="modal"
+						data-bs-target="#CancelReason">Cancel</button>
+					<button type="button" class="btn btn-success btn-icon-text btn-fw" (click)="LAREntrySave()"
+						[disabled]="processLarEnableDisableDataMatrix('Save')"><i
+							class="mdi mdi-content-save action-btn-icon-prepend"></i> Save</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- first row starts here -->
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body">
+						<p class="msg-panel" data-xtype={{sUxMsgMode}} #stickyMenu [class.sticky]="sticky">
+							<i aria-hidden="true"></i> {{sUxMsg}}
+						</p>
+
+						<div class="form-wrapper mt-3 mb-3">
+							<form #frmlarhead id="frmlarhead" (change)="onFormChangeEvent($event)">
+								<div class="container-fluid">
+									<div class="row light-highlight-box-container">
+										<div class="col-sm-6">
+											<div class="page-title mb-0">LAR Entry</div>
+										</div>
+										<div class="col-sm-6">
+											<div class="d-flex flex-wrap light-highlight-box-container"
+												style="float: right; margin-right: -14px;">
+												<div class="d-flex read-only-image light-highlight-box">
+													<img src="assets/images/icons/doc.png" width="22px" alt="GDM-No-Icon" />
+													<strong>LAR No.:</strong>
+													<div>
+														<span class="">{{oLARDataEntity.larhead.LARNo}}</span>
+													</div>
+												</div>
+												<div class="d-flex read-only-image light-highlight-box">
+													<img src="assets/images/icons/calendar.png" width="22px"
+														alt="Booking-Date-Icon" /> <strong>LAR Date:</strong>
+													<div>
+														<span class="">{{oLARDataEntity.larhead.CreateDate | date:'dd/MM/yyyy
+															HH:mm'}}</span>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-sm-12 LARForm">
+											<div class="row">
+												<div class="col-sm-12">
+													<div class="row">
+														<div class="col-sm-3">
+															<div>
+																<label #Loader for='Loader'
+																	class="combo-dialog-label form-label mt-2">Unloader: </label>
+																<input tabindex='1' data-xcombo='SelectCommonContactLoader'
+																	class="form-control inputs" id='Loader' name='Loader' type='text'
+																	[disabled]="processLarEnableDisableDataMatrix('Save')"
+																	[(ngModel)]="oLARDataEntity.larhead.Unloader.Text">
+															</div>
+														</div>
+														<div class="col-sm-3">
+															<div>
+																<label #Supervisor for='Supervisor'
+																	class="combo-dialog-label form-label mt-2">Supervisor: </label>
+																<input tabindex='2' data-xcombo='SelectCommonContactSupervisor'
+																	class="form-control inputs" id='Supervisor' name='Supervisor'
+																	type='text' [disabled]="processLarEnableDisableDataMatrix('Save')"
+																	[(ngModel)]="oLARDataEntity.larhead.Supervisor.Text">
+															</div>
+														</div>
+														<div class="col-sm-3">
+															<div>
+																<label #Godown for='Godown'
+																	class="combo-dialog-label form-label mt-2">Godown: </label>
+																<input tabindex='3' data-xcombo='SelectBranchGodown'
+																	class="form-control inputs" id='Godown' name='Godown' type='text'
+																	[disabled]="processLarEnableDisableDataMatrix('Save')"
+																	[(ngModel)]="oLARDataEntity.larhead.lar_godown2branch.Text">
+															</div>
+														</div>
+													</div>
+												</div>
+											</div>
+
+											<div class="row">
+												<div class="col-sm-12 LARForm">
+													<div class="row">
+														<div class="col-sm-3">
+															<label #GDMNo for='GDMNo' class="combo-dialog-label form-label mt-2">GDM
+																No.: </label>
+															<input tabindex='4' data-xcombo='SelectGDMForLAR'
+																class="form-control inputs" id='GDMNo' name='GDMNo' type='text'
+																[(ngModel)]="oLARDataEntity.larhead.Lar_gdm2gdm.Text"
+																[disabled]="processLarEnableDisableDataMatrix('GDMNO')">
+														</div>
+														<div class="col-sm-3">
+															<label #UnloadingStartDate for='UnloadingStartDate'
+																class="combo-dialog-label form-label mt-2">Unloading Start Date:</label>
+															<input tabindex='5' class="form-control inputs" id='UnloadingStartDate'
+																name='UnloadingStartDate'
+																[disabled]="processLarEnableDisableDataMatrix('Save')" type='date'
+																maxlength='10' [(ngModel)]="oLARDataEntity.larhead.UnloadDate"
+																(change)="LARUnloadChange($event)">
+														</div>
+														<div class="col-sm-3">
+															<label #UnloadingCompleteDate for='UnloadingCompleteDate'
+																class="combo-dialog-label form-label mt-2">Unloading Complete
+																Date:</label>
+															<input tabindex='6' class="form-control inputs" id='UnloadingCompleteDate'
+																name='UnloadingCompleteDate'
+																[disabled]="processLarEnableDisableDataMatrix('Save')" type='date'
+																maxlength='10' [(ngModel)]="oLARDataEntity.larhead.UnloadingComplete">
+														</div>
+														<div class="col-sm-3">
+															<label #PenaltyAmt for='PenaltyAmt'
+																class="combo-dialog-label form-label mt-2">Penalty Amt.(Day/Hr):
+															</label>
+															<input tabindex='7' class="form-control inputs" id='PenaltyAmt'
+																name='PenaltyAmt' type='text'
+																[disabled]="processLarEnableDisableDataMatrix('Save')"
+																(blur)="defaultFilter($event)" (keypress)="decimalFilter($event)"
+																[min]="0" [(ngModel)]="oLARDataEntity.larhead.PenalityAmt">
+														</div>
+														<div class="col-sm-3">
+															<label #Remark for='Remark'
+																class="combo-dialog-label form-label mt-2">Remark: </label>
+															<input tabindex='8' class="form-control inputs" id='Remark' name='Remark'
+																type='text' [disabled]="processLarEnableDisableDataMatrix('Save')"
+																[(ngModel)]="oLARDataEntity.larhead.remarks">
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+									<div class="row light-highlight-box-container">
+										<div class="col-sm-12">
+											<div class="col-sm-9 light-highlight-box-container"
+												style="margin-top: 20px;display: inline-flex;">
+												<div class="d-flex read-only-image light-highlight-box">
+													<strong>Gdm Expected Del Date:</strong>
+													<div>
+														<span class="">{{oLARDataEntity.larhead.gdm_eta | date:'dd/MM/yyyy'}}</span>
+													</div>
+												</div>
+												<div class="d-flex read-only-image light-highlight-box">
+													<strong>Planned Transit Days:</strong>
+													<div>
+														<span class="">{{oLARDataEntity.larhead.PlannedTransitDays }}</span>
+													</div>
+												</div>
+												<div class="d-flex read-only-image light-highlight-box">
+													<strong>Actual Transit Days:</strong>
+													<div>
+														<span class="">{{oLARDataEntity.larhead.transit_days }}</span>
+													</div>
+												</div>
+												<div class="d-flex read-only-image light-highlight-box">
+													<strong>Transit Delay (Days):</strong>
+													<div>
+														<span class="">{{oLARDataEntity.larhead.TransitDelay }}</span>
+													</div>
+												</div>
+											</div>
+											<div class="col-sm-3 read-only-image mt-4"
+												style="text-align: right;display: inline-block;">
+
+												<!-- <label #LARNotOk for='LARNotOk' class="combo-dialog-label form-label form-check-label mb-auto" for="exampleCheck1" style="margin-right:20px ;" (change)="LAROKChange($event)" [checked]="ISLAROK" [disabled]="processLarEnableDisableDataMatrix('Save')">LAR Not Ok </label> -->
+												<input tabindex='10' type="checkbox" class="form-check-input m-auto" id="ISLAROK"
+													style="vertical-align: middle;" (change)="LAROKChange($event)"
+													[checked]="ISLAROK" [disabled]="processLarEnableDisableDataMatrix('Save')">
+												<label #LARNotOk for='LARNotOk'
+													class="combo-dialog-label form-label form-check-label mb-auto ">LAR Not Ok
+												</label>
+												<input tabindex='10' type="checkbox" class="form-check-input m-auto"
+													id="FinalandPrint" style="vertical-align: middle;"
+													(change)="LARFinalChange($event)" [checked]="ISVarFinal"
+													[disabled]="processLarEnableDisableDataMatrix('Save')">
+												<label #FinalandPrint for='FinalandPrint'
+													class="combo-dialog-label form-label form-check-label mb-auto">Final and Print
+												</label>
+											</div>
+										</div>
+									</div>
+
+
+
+
+
+									<!--<div class="row">
+														<div class="col-sm-12 LARForm">
+															<div class="row">
+																<div class="col-sm-3">
+																	<label #TransitDelayDays for='TransitDelayDays' class="combo-dialog-label form-label mt-2">Transit Delay (Days): </label>
+																	<input tabindex='9' class="form-control inputs" id='TransitDelayDays' name='TransitDelayDays' type='text' > 
+																</div>	
+																
+																<div class="col-sm-3">
+																	<label #GdmExpectDelDate for='GdmExpectDelDate' class="combo-dialog-label form-label mt-2">Gdm Expected Del Date:</label>
+																	<input tabindex='7' class="form-control inputs" id='GdmExpectDelDate' name='GdmExpectDelDate' type='date' [(ngModel)]="oLARDataEntity.larhead.gdm_eta">
+																	
+																</div>
+																<div class="col-sm-3">
+																	<label #PlannedTransitDays for='PlannedTransitDays' class="combo-dialog-label form-label mt-2">Planned Transit Days: </label>
+																	<input tabindex='4' class="form-control inputs" id='PlannedTransitDays' name='PlannedTransitDays' type='text' > 
+
+																	<label #ActualTransitDays for='ActualTransitDays' class="combo-dialog-label form-label mt-2">Actual Transit Days: </label>
+																	<input tabindex='8' class="form-control inputs" id='ActualTransitDays' name='ActualTransitDays' type='text' > 
+																</div>
+															</div>
+															
+													
+														</div>
+													</div> -->
+								</div>
+							</form>
+						</div>
+
+						<div class="custom-divider"></div>
+						<div class="col-sm-6">
+							<div class="page-title mb-0 mt-2">LAR Details</div>
+						</div>
+						<ul class="nav nav-tabs custom-tab tab-border-bottom mt-4" id="LAREntry">
+							<li class="nav-item">
+								<a href="#lardetails" class="nav-link active" data-bs-toggle="tab">LAR Details</a>
+							</li>
+							<li class="nav-item">
+								<a href="#extraitems" class="nav-link" data-bs-toggle="tab">Extra Items</a>
+							</li>
+						</ul>
+						<div class="tab-content">
+							<div class="tab-pane fade show active" id="lardetails">
+								<div class="table-responsive mt-4">
+									<table class="table primary-table LAREntries">
+										<thead class="table-dark">
+											<tr>
+												<th></th>
+												<th>LR No</th>
+												<th>Invoice No</th>
+												<th  *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">Consinee</th>
+												<th  *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">Consinee Route</th>
+												<th>Item</th>
+												<th>Pakg type</th>
+												<th>Dispatch Qty</th>
+												<th>Received Qty</th>
+												<th>Damage Qty</th>
+												<th>Short Qty (Calculated)</th>
+												<th>Delivery Type</th>
+												<th [hidden]="processLarEnableDisableDataMatrix('LARImage')">Action</th>
+												<th [hidden]="processLarEnableDisableDataMatrix('LARImage')">Image Upload</th>
+												<th>Status (Open/In-Progress/resolved)</th>
+												<th>Remark</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr *ngFor="let olardetails of oLARDataEntity.lardetails">
+												<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(olardetails)">
+													<td>
+														<!-- <ng-container>
+																				<a ><i  (click)="onClickRemovedGcNo($event)"  id="{{olardetails.GDMNO}}" class="mdi mdi-close-circle text-danger action-icon-table" aria-hidden="true"></i></a>
+																			</ng-container> -->
+													</td>
+													<td>{{olardetails.LRNO}}</td>
+													<td>{{olardetails.InvoiceNo}}</td>
+													<td  *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">
+														{{olardetails.LrConsinee}}
+													</td>
+														<td  *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">
+														{{olardetails.LrConsinee_Route}}
+													</td>
+													<td>{{olardetails.Item.Text}}</td>
+													<td>{{olardetails.PackageType.Text}}</td>
+													<td>{{olardetails.qty_disp}}</td>
+													<td><input tabindex='11' class="form-control inputs" id='ReceivedQty'
+															name='ReceivedQty' type='text' style="width: 100px;"
+															[(ngModel)]="olardetails.good_qty_rec" (change)="ValChange(olardetails)">
+													</td>
+													<td><input tabindex='12' class="form-control inputs" id='DamageQty'
+															name='DamageQty' type='text' style="width: 100px;"
+															[(ngModel)]="olardetails.bad_qty_rec" (change)="DamageChange(olardetails)">
+													</td>
+													<td><input tabindex='13' class="form-control inputs" id='ShortQty'
+															name='ShortQty' disabled type='text' style="width: 100px;"
+															[(ngModel)]="olardetails.ShortQuantity"></td>
+													<td>
+														<select tabindex='14' id='DeliveryType' name='DeliveryType'
+															class="form-select inputs" style="width: 150px;"
+															[(ngModel)]="olardetails.lar_details_del_type2app_elm.Code">
+															<option *ngFor="let oOption of filterDelOfType()" [value]="oOption.Code">
+																{{oOption.Text}}
+															</option>
+														</select>
+													</td>
+													<td [hidden]="processLarEnableDisableDataMatrix('LARImage')"><button
+															type="button" class="btn btn-outline-primary btn-icon-text btn-fw"
+															data-bs-toggle="modal" (click)="callGetPODUploadImageData(olardetails)"
+															data-bs-target="#LARPodUpload"><i
+																class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> POD
+															Upload</button></td>
+													<td [hidden]="processLarEnableDisableDataMatrix('LARImage')"><button
+															type="button" class="btn btn-outline-primary btn-icon-text btn-fw"
+															data-bs-toggle="modal" (click)="callGetUploadImageData(olardetails)"
+															data-bs-target="#LARimageUpload"><i
+																class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Image
+															Upload</button></td>
+													<td>
+														<!-- <select tabindex='1' id='LARStatus' name='LARStatus' class="form-select inputs" style="width: 150px;"  >
+																			<option *ngFor="let oOption of oAppDataLists.LAR_ITEM_STATUS" [value]="oOption.Code" >
+																				{{oOption.Text}}
+																			</option>
+																		</select> -->
+														{{olardetails.lar_item_status2app_elm.Text}}
+													</td>
+													<td><input tabindex='15' class="form-control inputs" id='Remark' name='Remark'
+															type='text' style="width: 100px;" [(ngModel)]="olardetails.Remark"></td>
+												</ng-container>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+
+							<div class="tab-pane fade" id="extraitems">
+
+								<div class="row">
+									<div class="col-sm-12 LARForm">
+
+
+										<div class="row">
+											<div class="col-sm-12 LARForm">
+												<div class="row">
+													<div class="col-sm-3">
+														<label #LRNo for='LRNo' class="combo-dialog-label form-label mt-2">LRNo:
+														</label>
+														<input tabindex='15' class="form-control inputs" id='LRNo' name='LRNo'
+															type='text' [(ngModel)]="oELRNO"
+															[disabled]="processLarEnableDisableDataMatrix('Save')">
+													</div>
+													<div class="col-sm-3">
+														<label #InvoiceNo for='InvoiceNo'
+															class="combo-dialog-label form-label mt-2">InvoiceNo: </label>
+														<input tabindex='16' class="form-control inputs" id='InvoiceNo'
+															name='InvoiceNo' type='text' [(ngModel)]="oEInvoice"
+															[disabled]="processLarEnableDisableDataMatrix('Save')">
+													</div>
+													<div class="col-sm-3">
+														<label #Remark for='Remark' class="combo-dialog-label form-label mt-2">Remark:
+														</label>
+														<input tabindex='17' class="form-control inputs" id='Remark' name='Remark'
+															type='text' [(ngModel)]="oERemark"
+															[disabled]="processLarEnableDisableDataMatrix('Save')">
+													</div>
+													<div class="col-sm-3">
+														<label #Item for='Item' class="combo-dialog-label form-label mt-2">Item.:
+														</label>
+														<input tabindex='18' data-xcombo='SelectCommonItemList'
+															class="form-control inputs" id='Item' name='Item' type='text'
+															[disabled]="processLarEnableDisableDataMatrix('Save')">
+													</div>
+													<div class="col-sm-3">
+														<label #Pkgtype for='Pkgtype' class="combo-dialog-label form-label mt-2">Pkg
+															Type: </label>
+														<input tabindex='19' data-xcombo='SelectCommonPkgList'
+															class="form-control inputs" id='Pkgtype' name='Pkgtype' type='text'
+															[disabled]="processLarEnableDisableDataMatrix('Save')">
+													</div>
+													<div class="col-sm-3">
+
+														<label #Rqty for='Rqty' class="combo-dialog-label form-label mt-2">Recieved
+															Qty: </label>
+														<input tabindex='20' class="form-control inputs" id='Rqty' name='Rqty'
+															type='text' (paste)="IntFilter($event)" (keypress)="IntFilter($event)"
+															[(ngModel)]="oERQty"
+															[disabled]="processLarEnableDisableDataMatrix('Save')">
+													</div>
+													<div class="col-sm-3">
+														<label #Dqty for='Dqty' class="combo-dialog-label form-label mt-2">Damage Qty:
+														</label>
+														<input tabindex='21' class="form-control inputs" id='Dqty' name='Dqty'
+															type='text' (paste)="IntFilter($event)" (keypress)="IntFilter($event)"
+															[(ngModel)]="oEDQty"
+															[disabled]="processLarEnableDisableDataMatrix('Save')">
+													</div>
+
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+
+
+								<div class="btn-wrapper main-btn-wrapper mt-4" style="text-align: right;">
+									<button tabindex='22' type="button" class="btn btn-outline-primary btn-icon-text"
+										[disabled]="processLarEnableDisableDataMatrix('Save')" (click)="onAddClick($event)"><i
+											class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Add New</button>
+								</div>
+								<div class="table-responsive mt-4">
+									<table class="table primary-table LAREntries">
+										<thead class="table-dark">
+											<tr>
+												<th></th>
+												<th>LR No</th>
+												
+												<th>Invoice No</th>
+												<th  *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">Consinee</th>
+												<th  *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">Consinee Route</th>
+												<th>Remark</th>
+												<th>Item</th>
+												<th>Pakg type</th>
+												<th>Received Qty</th>
+												<th>Damage Qty</th>
+												<th [hidden]="processLarEnableDisableDataMatrix('LARImage')">Image Upload</th>
+												<th>Status (Open/In-Progress/resolved)</th>
+												<th>Remark</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr *ngFor="let olarEdetails of oLARDataEntity.larextradetails">
+												<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(olarEdetails)">
+													<td>
+														<!-- <ng-container>
+																			<a ><i  (click)="onClickRemovedGcNo($event)"  id="{{olardetails.GDMNO}}" class="mdi mdi-close-circle text-danger action-icon-table" aria-hidden="true"></i></a>
+																		</ng-container> -->
+													</td>
+													<td>
+														{{olarEdetails.LRNO}}
+														<!-- <input tabindex='' class="form-control inputs" id='ExtraLRNo' name='ExtraLRNo' type='text' style="width: 100px;"  [(ngModel)]="olarEdetails.LRNO" > -->
+													</td>
+													
+														
+													<td>
+														{{olarEdetails.invoice_no}}
+													</td>
+													<td  *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">
+														{{olarEdetails.consinee}}
+													</td>
+														<td  *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">
+														{{olarEdetails.consinee_route}}
+													</td>
+													<td>
+														{{olarEdetails.remarks}}
+													</td>
+													<td>
+														<!-- <select tabindex='' id='ExtraItem' name='ExtraItem' class="form-select inputs" style="width: 150px;" [(ngModel)]="olarEdetails.lar_extraitem2app_elm.Code">
+																			<option *ngFor="let oOption of oAppDataLists.ITEM_LIST" [value]="oOption.Code">
+																				{{oOption.Text}}
+																			</option>
+																			</select> -->
+														{{olarEdetails.lar_extraitem2app_elm.Text}}
+
+													</td>
+													<td>
+														<!-- <select tabindex='' id='ExtraPackage' name='ExtraPackage' class="form-select inputs" style="width: 150px;" [(ngModel)]="olarEdetails.lar_extrapkgtype2app_elm.Code" >
+																			<option *ngFor="let oOption of oAppDataLists.PACKAGING_TYPES" [value]="oOption.Code">
+																				{{oOption.Text}}
+																			</option>
+																			</select> -->
+														{{olarEdetails.lar_extrapkgtype2app_elm.Text}}
+
+													</td>
+													<td>
+														<!-- <input tabindex='' class="form-control inputs" id='ExtraRecievedQty' name='ExtraRecievedQty' type='text' style="width: 100px;"  [(ngModel)]="olarEdetails.extra_qty" > -->
+														{{olarEdetails.extra_qty}}
+													</td>
+													<td>
+														<!-- <input tabindex='' class="form-control inputs" id='ExtraDamage' name='ExtraDamage' type='text' style="width: 100px;"   [(ngModel)]="olarEdetails.extra_damqty"> -->
+														{{olarEdetails.extra_damqty}}
+													</td>
+													<!-- <td [hidden]="processLarEnableDisableDataMatrix('LARImage')"><button type="button" class="btn btn-outline-primary btn-icon-text btn-fw" #btnSelectGcListAvailableForGdm id='btnSelectGcListAvailableForGdm' data-xcombo='SelectGcListAvailableForGdm' data-bs-toggle="modal" data-bs-target="#ExtraimageUpload"><i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Image Upload</button></td> -->
+													<td [hidden]="processLarEnableDisableDataMatrix('LARImage')"><button
+															type="button" class="btn btn-outline-primary btn-icon-text btn-fw"
+															data-bs-toggle="modal" (click)="callGetExtraUploadImageData(olarEdetails)"
+															data-bs-target="#ExtraimageUpload"><i
+																class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Image
+															Upload</button></td>
+													<td>{{olarEdetails.lar_extraitem_status2app_elm.Text}}</td>
+												</ng-container>
+											</tr>
+										</tbody>
+										<!-- <tbody>
+																<tr *ngFor="let oLARDetail of oLARDataEntity.CashScreenDetail">
+																	<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oLARDetail)">
+																		<td>
+																			<ng-container>
+																				<a><i (click)="onClickRemovedGcNo($event)" id="{{oLARDetail.LrID}}-{{oLARDetail.RowId}}" class="mdi mdi-close-circle text-danger action-icon-table" aria-hidden="true"></i></a>
+																			</ng-container>
+																		</td>
+																		<td>{{oLARDetail.LrID}}</td>
+																		<td>{{oLARDetail.LrDate}}</td>
+																		<td>{{oLARDetail.LrConsignor}}</td>
+																		<td>{{oLARDetail.LrConsignee}}</td>
+																		<td>{{oLARDetail.LrPaymentType.Text}}</td>
+																		<td>{{oLARDetail.LrFromBranch}}</td>
+																		<td>{{oLARDetail.LrToBranch}}</td>
+																		<td>{{oLARDetail.LrQuantity}}</td>		
+																		<td>{{oLARDetail.LrActualWeight}}</td>
+																		<td>{{oLARDetail.LrChargedWeight}}</td>
+																		<td>{{oLARDetail.BookingAmount}}</td>
+																		<td>{{oLARDetail.AdditionalCharges}}</td>
+																		<td>{{oLARDetail.CSAmount}}</td>
+																	</ng-container>
+																</tr>										
+															</tbody> -->
+									</table>
+								</div>
+							</div>
+						</div>
+
+						<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+							<button type="button" class="btn  btn-outline-primary btn-icon-text"
+								(click)="onClickBackToLarViewList($event)">Close page</button>
+							<button type="button" class="btn btn-outline-secondary btn-fw">Print LAR</button>
+							<button type="button" class="btn btn-outline-secondary btn-fw" (click)="LARPrint()">Print Unloading
+								Sheet</button>
+							<button type="button" class="btn btn-outline-secondary btn-fw" data-bs-toggle="modal"
+								data-bs-target="#CancelReason">Cancel</button>
+							<button type="button" class="btn btn-success btn-icon-text btn-fw" (click)="LAREntrySave()"
+								[disabled]="processLarEnableDisableDataMatrix('Save')"><i
+									class="mdi mdi-content-save action-btn-icon-prepend"></i> Save</button>
+						</div>
+
+						<div class="modal" id="CancelReason">
+							<div class="modal-dialog modal-dialog-centered">
+								<div class="modal-content">
+									<!-- Modal Header -->
+									<div class="modal-header d-block">
+										<div>
+											<div>
+												<h4 class="modal-title">Confiramtion Title</h4>
+											</div>
+											<div class="modal-text-light mt-2">Are you sure you want to save this LAR ?</div>
+										</div>
+										<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+									</div>
+									<div class="modal-body">
+										<div class="form-group mb-0">
+											<div class="label-flex-section">
+												<div>
+													<label>Remarks <span class="star">*</span></label>
+												</div>
+											</div>
+											<textarea class="form-control custom-remark-area big-area" rows="3"></textarea>
+										</div>
+									</div>
+
+									<div class="modal-footer border-0 mb-0 pb-0">
+										<div class="d-flex justify-content-end flex-wrap btn-wrapper">
+											<button type="button" class="btn btn-outline-secondary btn-fw"
+												data-bs-dismiss="modal">Close</button>
+											<button type="button" class="btn btn-primary btn-icon-text btn-fw"><i
+													class="mdi mdi-close action-btn-icon-prepend"></i> Cancel LAR</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+
+
+						<div class="modal" id="ExtraimageUpload">
+							<div class="modal-dialog custom-modal-medium modal-dialog-centered">
+								<div class="modal-content">
+									<!-- Modal Header -->
+									<div class="modal-header">
+										<h4 class="modal-title">Image Upload</h4>
+										<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+									</div>
+									<!-- End Modal Header -->
+									<!-- Modal body -->
+									<div class="modal-body">
+										<ul class="nav nav-tabs custom-tab tab-border-bottom" id="LAREntry">
+											<li class="nav-item">
+												<a href="#ExtraShort" class="nav-link active" data-bs-toggle="tab">Short</a>
+											</li>
+											<li class="nav-item">
+												<a href="#ExtraDamage" class="nav-link" data-bs-toggle="tab">Damage</a>
+											</li>
+											<li class="nav-item">
+												<a href="#Extrarepacking" class="nav-link" data-bs-toggle="tab">Repacking</a>
+											</li>
+										</ul>
+										<div class="tab-content">
+											<div class="tab-pane mt-2 fade show active" id="ExtraShort">
+												<div class="container slider">
+													<div [@slideAnimation]="currentIndex1" class="sliderContainer">
+														<ng-template ngFor [ngForOf]="Extrashortslides" let-slide let-i="index">
+															<a (click)="openImage(slide.image)" href="javascript:void(0);"><img
+																	class="slide slide-animation nonDraggableImage"
+																	*ngIf="isCurrentSlideIndex1(i)" (swiperight)="nextSlide1()"
+																	(swipeleft)="prevSlide1()" [src]="slide.image">
+															</a>
+														</ng-template>
+													</div>
+													<i class="fa fa-chevron-left arrow prev" aria-hidden="true"
+														(click)="nextSlide1()"></i>
+													<i class="fa fa-chevron-right arrow next" aria-hidden="true"
+														(click)="prevSlide1()"></i>
+													<nav class="navslider">
+														<div class="wrapper">
+															<ul class="dots">
+																<li class="dot" *ngFor="let slide of Extrashortslides; let i = index;">
+																	<span [ngClass]="{'active':isCurrentSlideIndex1(i)}"
+																		(click)="setCurrentSlideIndex1(i);">{{slide.description}}</span>
+																</li>
+															</ul>
+														</div>
+													</nav>
+												</div>
+												<!-- <img class="my-2" *ngFor="let url of url1" [src]="url" height="200"> <br/> -->
+												<input #ImageExtraShort type='file' accept=".jpg,.jpeg,.png"
+													(change)="onSelectExtraShort($event)" multiple>
+												<button type="button" class="btn btn-outline-primary btn-icon-text"
+													#btnUploadImageShort id='btnUploadImageShort'
+													(click)="UploadIamgeExtraShort()">Upload</button>
+											</div>
+
+											<div class="tab-pane mt-2 fade" id="ExtraDamage">
+												<div class="container slider">
+													<div [@slideAnimation]="currentIndex2" class="sliderContainer">
+														<ng-template ngFor [ngForOf]="Extradamageslides" let-slide let-i="index">
+															<a (click)="openImage(slide.image)" href="javascript:void(0);"><img
+																	class="slide slide-animation nonDraggableImage"
+																	*ngIf="isCurrentSlideIndex2(i)" (swiperight)="nextSlide2()"
+																	(swipeleft)="prevSlide2()" [src]="slide.image">
+															</a>
+														</ng-template>
+													</div>
+													<i class="fa fa-chevron-left arrow prev" aria-hidden="true"
+														(click)="nextSlide2()"></i>
+													<i class="fa fa-chevron-right arrow next" aria-hidden="true"
+														(click)="prevSlide2()"></i>
+													<nav class="navslider">
+														<div class="wrapper">
+															<ul class="dots">
+																<li class="dot" *ngFor="let slide of Extradamageslides; let i = index;">
+																	<span [ngClass]="{'active':isCurrentSlideIndex2(i)}"
+																		(click)="setCurrentSlideIndex2(i);">{{slide.description}}</span>
+																</li>
+															</ul>
+														</div>
+													</nav>
+												</div>
+												<!-- <img class="my-2" *ngFor="let url of url2" [src]="url" height="200"> <br/> -->
+												<input #ImageExtraDamage type='file' accept=".jpg,.jpeg,.png"
+													(change)="onSelectExtraDamage($event)" multiple>
+												<button type="button" class="btn btn-outline-primary btn-icon-text"
+													#btnUploadImageDamage id='btnUploadImageDamage'
+													(click)="UploadIamgeExtraDamage()">Upload</button>
+											</div>
+
+											<div class="tab-pane mt-2 fade" id="Extrarepacking">
+												<div class="container slider">
+													<div [@slideAnimation]="currentIndex3" class="sliderContainer">
+														<ng-template ngFor [ngForOf]="Extrarepackingslides" let-slide let-i="index">
+															<a (click)="openImage(slide.image)" href="javascript:void(0);"><img
+																	class="slide slide-animation nonDraggableImage"
+																	*ngIf="isCurrentSlideIndex3(i)" (swiperight)="nextSlide3()"
+																	(swipeleft)="prevSlide3()" [src]="slide.image" />
+															</a>
+														</ng-template>
+													</div>
+													<i class="fa fa-chevron-left arrow prev" aria-hidden="true"
+														(click)="nextSlide3()"></i>
+													<i class="fa fa-chevron-right arrow next" aria-hidden="true"
+														(click)="prevSlide3()"></i>
+													<nav class="navslider">
+														<div class="wrapper">
+															<ul class="dots">
+																<li class="dot"
+																	*ngFor="let slide of Extrarepackingslides; let i = index;">
+																	<span [ngClass]="{'active':isCurrentSlideIndex3(i)}"
+																		(click)="setCurrentSlideIndex3(i);">{{slide.description}}</span>
+																</li>
+															</ul>
+														</div>
+													</nav>
+												</div>
+												<!-- <img class="my-2" *ngFor="let url of url3" [src]="url" height="200"> <br/> -->
+												<input #ImageExtraRepacking type='file' accept=".jpg,.jpeg,.png"
+													(change)="onSelectExtraRepacking($event)" multiple>
+												<button type="button" class="btn btn-outline-primary btn-icon-text"
+													#btnUploadImageRepacking id='btnUploadImageRepacking'
+													(click)="UploadIamgeExtraRepacking()">Upload</button>
+											</div>
+										</div>
+										<!-- End Modal Body -->
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<div class="modal" id="LARimageUpload">
+							<div class="modal-dialog custom-modal-medium modal-dialog-centered">
+								<div class="modal-content">
+									<!-- Modal Header -->
+									<div class="modal-header">
+										<h4 class="modal-title">Image Upload</h4>
+										<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+									</div>
+									<!-- End Modal Header -->
+									<!-- Modal body -->
+									<div class="modal-body">
+										<ul class="nav nav-tabs custom-tab tab-border-bottom" id="LAREntry">
+											<li class="nav-item">
+												<a href="#LarShort" class="nav-link active" data-bs-toggle="tab">Short</a>
+											</li>
+											<li class="nav-item">
+												<a href="#LarDamage" class="nav-link" data-bs-toggle="tab">Damage</a>
+											</li>
+											<li class="nav-item">
+												<a href="#Larrepacking" class="nav-link" data-bs-toggle="tab">Repacking</a>
+											</li>
+										</ul>
+										<div class="tab-content">
+											<div class="tab-pane mt-2 fade show active" id="LarShort">
+												<div class="container slider">
+													<div [@slideAnimation]="currentIndex4" class="sliderContainer">
+														<ng-template ngFor [ngForOf]="Larshortslides" let-slide let-i="index">
+															<a (click)="openImage(slide.image)" href="javascript:void(0);"><img
+																	class="slide slide-animation nonDraggableImage"
+																	*ngIf="isCurrentSlideIndex4(i)" (swiperight)="nextSlide4()"
+																	(swipeleft)="prevSlide4()" [src]="slide.image" />
+															</a>
+														</ng-template>
+													</div>
+													<i class="fa fa-chevron-left arrow prev" aria-hidden="true"
+														(click)="nextSlide4()"></i>
+													<i class="fa fa-chevron-right arrow next" aria-hidden="true"
+														(click)="prevSlide4()"></i>
+													<nav class="navslider">
+														<div class="wrapper">
+															<ul class="dots">
+																<li class="dot" *ngFor="let slide of Larshortslides; let i = index;">
+																	<span [ngClass]="{'active':isCurrentSlideIndex4(i)}"
+																		(click)="setCurrentSlideIndex4(i);">{{slide.description}}</span>
+																</li>
+															</ul>
+														</div>
+													</nav>
+												</div>
+												<!-- <img class="my-2" *ngFor="let url of url4" [src]="url" height="200"> <br/> -->
+												<input #ImageLarShort type='file' accept=".jpg,.jpeg,.png"
+													(change)="onSelectLarShort($event)" multiple>
+												<button type="button" class="btn btn-outline-primary btn-icon-text"
+													#btnUploadImageShort id='btnUploadImageShort'
+													(click)="UploadIamgeLarShort()">Upload</button>
+											</div>
+
+											<div class="tab-pane mt-2 fade" id="LarDamage">
+												<div class="container slider">
+													<div [@slideAnimation]="currentIndex5" class="sliderContainer">
+														<ng-template ngFor [ngForOf]="Lardamageslides" let-slide let-i="index">
+															<a (click)="openImage(slide.image)" href="javascript:void(0);"><img
+																	class="slide slide-animation nonDraggableImage"
+																	*ngIf="isCurrentSlideIndex5(i)" (swiperight)="nextSlide5()"
+																	(swipeleft)="prevSlide5()" [src]="slide.image">
+															</a>
+														</ng-template>
+													</div>
+													<i class="fa fa-chevron-left arrow prev" aria-hidden="true"
+														(click)="nextSlide5()"></i>
+													<i class="fa fa-chevron-right arrow next" aria-hidden="true"
+														(click)="prevSlide5()"></i>
+													<nav class="navslider">
+														<div class="wrapper">
+															<ul class="dots">
+																<li class="dot" *ngFor="let slide of Lardamageslides; let i = index;">
+																	<span [ngClass]="{'active':isCurrentSlideIndex5(i)}"
+																		(click)="setCurrentSlideIndex5(i);">{{slide.description}}</span>
+																</li>
+															</ul>
+														</div>
+													</nav>
+												</div>
+												<!-- <img class="my-2" *ngFor="let url of url5" [src]="url" height="200"> <br/> -->
+												<input #ImageLarDamage type='file' accept=".jpg,.jpeg,.png"
+													(change)="onSelectLarDamage($event)" multiple>
+												<button type="button" class="btn btn-outline-primary btn-icon-text"
+													#btnUploadImageDamage id='btnUploadImageDamage'
+													(click)="UploadIamgeLarDamage()">Upload</button>
+											</div>
+
+											<div class="tab-pane mt-2 fade" id="Larrepacking">
+												<div class="container slider">
+													<div [@slideAnimation]="currentIndex6" class="sliderContainer">
+														<ng-template ngFor [ngForOf]="Larrepackingslides" let-slide let-i="index">
+															<a (click)="openImage(slide.image)" href="javascript:void(0);"><img
+																	class="slide slide-animation nonDraggableImage"
+																	*ngIf="isCurrentSlideIndex6(i)" (swiperight)="nextSlide6()"
+																	(swipeleft)="prevSlide6()" [src]="slide.image">
+															</a>
+														</ng-template>
+													</div>
+													<i class="fa fa-chevron-left arrow prev" aria-hidden="true"
+														(click)="nextSlide6()"></i>
+													<i class="fa fa-chevron-right arrow next" aria-hidden="true"
+														(click)="prevSlide6()"></i>
+													<nav class="navslider">
+														<div class="wrapper">
+															<ul class="dots">
+																<li class="dot"
+																	*ngFor="let slide of Larrepackingslides; let i = index;">
+																	<span [ngClass]="{'active':isCurrentSlideIndex6(i)}"
+																		(click)="setCurrentSlideIndex6(i);">{{slide.description}}</span>
+																</li>
+															</ul>
+														</div>
+													</nav>
+												</div>
+												<!-- <img class="my-2" *ngFor="let url of url6" [src]="url" height="200"> <br/> -->
+												<input #ImageLarRepacking type='file' accept=".jpg,.jpeg,.png"
+													(change)="onSelectLarRepacking($event)" multiple>
+												<button type="button" class="btn btn-outline-primary btn-icon-text"
+													#btnUploadImageRepacking id='btnUploadImageRepacking'
+													(click)="UploadIamgeLarRepacking()">Upload</button>
+											</div>
+										</div>
+										<!-- End Modal Body -->
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<div class="modal" id="LARPodUpload">
+							<div class="modal-dialog custom-modal-medium modal-dialog-centered">
+								<div class="modal-content">
+									<!-- Modal Header -->
+									<div class="modal-header">
+										<h4 class="modal-title">POD Upload</h4>
+										<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+									</div>
+									<!-- End Modal Header -->
+									<!-- Modal body -->
+									<div class="modal-body">
+										<div class="tab-content">
+											<div class="tab-pane mt-2 fade show active" id="PodLar">
+												<div class="container slider">
+													<div [@slideAnimation]="currentIndex4" class="sliderContainer">
+														<ng-template ngFor [ngForOf]="PodLarslides" let-slide let-i="index">
+															<a (click)="openImagePDF(slide.image,slide.description)"
+																href="javascript:void(0);">
+																<img class="slide slide-animation nonDraggableImage"
+																	*ngIf="isCurrentSlideIndex7(i)" (swiperight)="nextSlide7()"
+																	(swipeleft)="prevSlide7()"
+																	[src]="DisplayImagePDF(slide.image,slide.description)" />
+
+															</a>
+														</ng-template>
+													</div>
+													<i class="fa fa-chevron-left arrow prev" aria-hidden="true"
+														(click)="nextSlide7()"></i>
+													<i class="fa fa-chevron-right arrow next" aria-hidden="true"
+														(click)="prevSlide7()"></i>
+													<nav class="navslider">
+														<div class="wrapper">
+															<ul class="dots">
+																<li class="dot" *ngFor="let slide of PodLarslides; let i = index;">
+																	<span [ngClass]="{'active':isCurrentSlideIndex7(i)}"
+																		(click)="setCurrentSlideIndex7(i);">{{slide.description}}</span>
+																</li>
+															</ul>
+														</div>
+													</nav>
+												</div>
+												<!-- <img class="my-2" *ngFor="let url of url4" [src]="url" height="200"> <br/> -->
+												<input #ImagePodLar accept=".jpg,.jpeg,.png,.pdf" type='file'
+													(change)="onSelectPodLar($event)" multiple>
+												<button type="button" class="btn btn-outline-primary btn-icon-text"
+													#btnUploadPodImage id='btnUploadPodImage'
+													(click)="UploadImagePodLar()">Upload</button>
+											</div>
+										</div>
+										<!-- End Modal Body -->
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+
+		<!-- content-wrapper ends -->
+		<!-- partial:partials/_footer.html -->
+		<footer class="footer">
+			<div class="d-sm-flex justify-content-center justify-content-sm-between">
+				<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+						target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+				<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+					<div class="d-flex text-muted">
+						<a href="#" class="ps-4">About</a>
+						<a href="#" class="ps-4">Help</a>
+						<a href="#" class="ps-4">Support</a>
+					</div>
+				</span> -->
+			</div>
+		</footer>
+		<!-- End partial footer -->
+	</div>
+	<!-- main-panel ends -->
+
+	<p style='white-space: pre-line; max-height: 100px; overflow-x: hidden; overflow-y: auto; display: none;'
+		class="output">{{sDebugInfo}}</p>
+	<!-- container-scroller -->

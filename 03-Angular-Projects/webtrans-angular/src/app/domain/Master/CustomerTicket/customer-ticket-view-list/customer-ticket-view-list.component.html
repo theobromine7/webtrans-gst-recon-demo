@@ -1,0 +1,145 @@
+<div class="content-wrapper pb-0">
+	<div class="page-header flex-wrap mb-3">
+		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+			<div>
+				<div class="page-title white mb-2">Ticket List</div>
+			</div>
+			<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+				<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+					(click)="onClickGoToTicketEntry('-1')" id="addnewbtn"><i
+						class="mdi mdi-plus action-btn-icon-prepend"></i>
+					Add New</button>
+			</div>
+		</div>
+	</div>
+
+	<!-- Status counts: every configured status, zero counts included -->
+	<div class="status-count-wrapper" *ngIf="aStatusCounts.length > 0">
+		<div class="status-count-card" *ngFor="let oStatus of aStatusCounts"
+			[class.closed-status]="oStatus.IsClosed"
+			[class.zero-count]="!oStatus.StatusCount"
+			[class.active-status]="sSelectedStatus === oStatus.StatusCode?.toString()"
+			(click)="onClickStatusChip(oStatus)">
+			<span class="status-count-name">{{ oStatus.StatusName }}</span>
+			<span class="status-count-value">{{ oStatus.StatusCount }}</span>
+		</div>
+	</div>
+
+	<div class="row">
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+				<div class="card-body">
+
+					<!-- Tabs on the left, filters on the right (same row) -->
+					<div class="ticket-toolbar">
+
+						<!-- Open / Closed tabs -->
+						<div class="ticket-tab-group" role="tablist">
+							<button type="button" id="tabopen" role="tab" class="ticket-tab"
+								[class.active]="sActiveTab === 'OPEN'"
+								[attr.aria-selected]="sActiveTab === 'OPEN'"
+								(click)="onClickTab('OPEN')">
+								<i class="mdi mdi-eye ticket-tab-icon"></i>
+								<span>Open</span>
+								<span class="ticket-tab-count">{{ nOpenCount }}</span>
+							</button>
+							<button type="button" id="tabclosed" role="tab" class="ticket-tab"
+								[class.active]="sActiveTab === 'CLOSED'"
+								[attr.aria-selected]="sActiveTab === 'CLOSED'"
+								(click)="onClickTab('CLOSED')">
+								<i class="mdi mdi-eye-off ticket-tab-icon"></i>
+								<span>Closed</span>
+								<span class="ticket-tab-count">{{ nClosedCount }}</span>
+							</button>
+						</div>
+
+						<!-- Filters -->
+						<div class="ticket-filters">
+							<div class="filter-item filter-search">
+								<label class="label form-label" for="Search">Search</label>
+								<div class="search-input-wrapper">
+									
+									<input class="form-control inputs search-input" id="Search" name="Search"
+										type="text" [(ngModel)]="sSearchText"
+										placeholder="Search Title / Description / Ticket ID"
+										(keyup.enter)="getTicketListData()">
+								</div>
+							</div>
+
+							<div class="filter-item">
+								<label class="label form-label" for="Category">Category</label>
+								<select class="form-select inputs" id="Category" name="Category"
+									[(ngModel)]="sSelectedCategory">
+									<option value="">Select Category</option>
+									<option *ngFor="let oCategory of aCategories"
+										[value]="oCategory.CategoryCode">{{ oCategory.CategoryName }}</option>
+								</select>
+							</div>
+
+							<div class="filter-item">
+								<label class="label form-label" for="Status">Status</label>
+								<select class="form-select inputs" id="Status" name="Status"
+									[(ngModel)]="sSelectedStatus">
+									<option value="">Select Status</option>
+									<option *ngFor="let oStatus of aStatusCounts"
+										[value]="oStatus.StatusCode">{{ oStatus.StatusName }}</option>
+								</select>
+							</div>
+
+							<div class="filter-item">
+								<label id="customer" #Customer for='Customer'
+									class="combo-dialog-label form-label">Customer Name</label>
+								<input data-xcombo='SelectCustomerForCRM_Ticket' class="form-control inputs" id='Customer'
+									name='Customer' type='text' placeholder="Search Customer"
+									[(ngModel)]="P_Customer.Text">
+							</div>
+
+							<div class="filter-buttons">
+								<button type="button" id="btnsearch"
+									(click)="getTicketListData()" title="Search"
+									class="btn btn-outline-secondary btn-only-icon filter-btn active mx-1">
+									<i class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+								</button>
+								<button type="button" id="btnclear"
+									(click)="onClickClear()" title="Clear"
+									class="btn btn-outline-secondary btn-only-icon mx-1">
+									<i class="mdi mdi-close secondaryoutline-btn-icon-prepend mx-0"></i>
+								</button>
+								<button type="button" id="btnexport"
+									class="btn btn-outline-secondary btn-only-icon mx-1" title="Export"
+									(click)="handleExportTicketList()">
+									<i
+										class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i>
+								</button>
+							</div>
+						</div>
+
+					</div>
+
+					<ag-grid-angular
+					#agGrid
+					class="ag-theme-alpine ag-theme-custom"
+					style="width: 100%; height: 380px;"
+					[rowData]="rowData"
+					[columnDefs]="columnDefs"
+					[defaultColDef]="defaultColDef"
+					[pagination]="true"
+					[paginationPageSize]="35"
+					[enableRangeSelection]="true"
+					[enableCellTextSelection]="true"
+					[clipboard]="true"
+					[suppressClipboardPaste]="true"
+					[suppressCopyRowsToClipboard]="false"
+					[animateRows]="true">
+				  </ag-grid-angular>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<footer class="footer">
+	<div class="d-sm-flex justify-content-center justify-content-sm-between">
+		<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+				target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+	</div>
+</footer>

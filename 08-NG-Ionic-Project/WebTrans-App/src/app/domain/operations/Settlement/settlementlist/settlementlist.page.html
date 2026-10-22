@@ -1,0 +1,71 @@
+<app-list-header title="Settlement List" [count]="oSettlementList.length"
+  searchPlaceholder="Search settlement or DRS No" [searchValue]="sUmbrellaSearchText" (search)="applySearch($event)"
+  [tabs]="statusTabs" [activeTab]="lIsShowOpenSettlementList ? 'open' : 'closed'" (tabChange)="onStatusTab($event)">
+  <ion-button listActions (click)="isCardView = !isCardView" [attr.aria-label]="isCardView ? 'Switch to card view' : 'Switch to table view'">
+    <ion-icon slot="icon-only" [name]="isCardView ? 'albums-outline' : 'grid-outline'"></ion-icon>
+  </ion-button>
+</app-list-header>
+
+<ion-content class="has-list-fab">
+  <ion-refresher slot="fixed" (ionRefresh)="refreshData($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="list-wrap" *ngIf="!isCardView">
+    <div class="entry-card" *ngFor="let oSettlement of oSettlementList" role="button" tabindex="0" (click)="onClickGoToSettlementEntry(oSettlement.RowId)" (keydown.enter)="$event.target === $event.currentTarget && onClickGoToSettlementEntry(oSettlement.RowId)">
+      <div class="entry-top">
+        <div><span class="entry-kicker">Settlement No.</span><h3>{{ oSettlement['SettlementNo'] }}</h3></div>
+        <span class="pill" *ngIf="oSettlement.isfinal">{{ oSettlement.isfinal }}</span>
+      </div>
+      <div class="route">
+        <div class="route-point"><span class="dot from"></span><div><small>Settlement by</small><strong>{{ oSettlement.SettlementBy || '—' }}</strong></div></div>
+        <div class="route-line"></div>
+        <div class="route-point"><span class="dot to"></span><div><small>DRS No.</small><strong>{{ oSettlement.drsno || '—' }}</strong></div></div>
+      </div>
+      <div class="entry-foot">
+        <span>{{ formatDisplayDate(oSettlement['CreateDate']) }}</span>
+        <span class="icon-action"><ion-icon name="create-outline"></ion-icon>Edit</span>
+      </div>
+    </div>
+    <app-list-empty *ngIf="!oSettlementList.length" icon="cash-outline" title="No settlements found"></app-list-empty>
+  </div>
+  <div class="table-container" *ngIf="isCardView">
+    <div class="scrollable-table">
+      <table class="table">
+        <thead class="">
+          <tr>
+            <th></th>
+            <th>Settlement No.</th>
+            <th>Create Date</th>
+            <th>Settlement Type</th>
+            <th>DRS No</th>
+            <th>Godown Name</th>
+            <th>Drs Godown Name</th>
+            <th>Is Final</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let oCIL of oSettlementList">
+            <td style="width:8%;">
+              <div style="display: inline-flex; gap: 5px; align-items: center;">
+                <span (click)="onClickGoToSettlementEntry( oCIL.RowId)"><i
+                    class="mdi mdi-pencil text-primary action-icon-table " title="View / Edit" aria-hidden="true"></i>
+                </span>
+              </div>
+            </td>
+            <td>{{oCIL.SettlementNo }}</td>
+            <td>{{ formatDisplayDate(oCIL.CreateDate) }}</td>
+            <td>{{oCIL.SettlementBy }}</td>
+            <td>{{oCIL.drsno }}</td>
+            <td>{{oCIL.GodownName }}</td>
+            <td>{{oCIL.DrsGodownName }}</td>
+            <td>{{oCIL.isfinal }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <label class="entries-label">Number
+      of entries fetched: &nbsp; &nbsp; {{nNoOfSettlementEntriedLoaded}}</label>
+  </div>
+  <app-list-create-fab slot="fixed" route="/domain/SettlementEntry" label="New Settlement"></app-list-create-fab>
+</ion-content>

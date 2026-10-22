@@ -1,0 +1,470 @@
+<div class="jobcard-wrapper">
+
+  <!-- TOOLBAR -->
+  <div class="jobcard-toolbar no-print">
+
+    <!-- <button class="download-btn" (click)="downloadPDF()" title="Download PDF">
+      <span class="mdi mdi-download"></span>
+    </button>
+
+    <button class="print-btn" (click)="printPage()" title="Print">
+      <span class="material-icons">print</span>
+    </button>
+
+    <button class="close-btn" (click)="closepage()" title="Close Page">
+      <span class="material-icons">close</span>
+    </button> -->
+
+     <button class="download-btn" (click)="downloadPDF()" title="Download PDF">
+            <span
+                class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn">
+            </span>
+        </button>
+        <button class="print-btn" (click)="printPage()" title="Print">
+            <span class="material-icons">print</span>
+        </button>
+        <button class="close-btn" (click)="closepage()" title="Close Page">
+            <span class="material-icons">close</span>
+        </button>
+
+  </div>
+
+
+  <!-- SCROLL -->
+  <div class="jobcard-scroll-container">
+
+    <div class="jobcard-format">
+
+      <div class="jobcard-container print-area">
+
+        <!-- ================= HEADER ================= -->
+
+        <div class="jobcard-title">
+          <h3>FIRST CHOICE LOGISTICS</h3>
+          <h4>JOB CARD</h4>
+        </div>
+
+
+        <table class="header-table">
+
+          <tr>
+            <td><b>JOB CARD REF #</b></td>
+            <td>{{oJobCardHead?.JobNo}}</td>
+
+            <td><b>JOB CARD DATE</b></td>
+            <td>
+              {{ formatDisplayDateTime(oJobCardHead?.CreatedDate) }}
+            </td>
+          </tr>
+
+          <tr>
+            <td><b>TYPE OF SERVICE</b></td>
+            <td>{{oJobCardHead?.ServiceJobTypes_Text}}</td>
+
+            <td><b>VEHICLE OWNER</b></td>
+            <td>{{oJobCardHead?.Customer_Text}}</td>
+          </tr>
+
+          <tr>
+            <td><b>TRUCK #</b></td>
+            <td>{{oJobCardHead?.VehicleNo_Text}}</td>
+
+            <td><b>TRAILOR #</b></td>
+            <td>{{oJobCardHead?.TrailerNo_Text}}</td>
+          </tr>
+
+          <tr>
+            <td><b>MAKE</b></td>
+            <td>{{oJobCardHead?.VehicleMake_Text}}</td>
+
+            <td><b>MODEL</b></td>
+            <td>{{oJobCardHead?.VehicleModel_Text}}</td>
+          </tr>
+
+          <tr>
+            <td><b>ENTRY DATE & TIME</b></td>
+            <td>
+              {{formatDisplayDateTime(oJobCardHead?.EntryDatetime)}}
+            </td>
+
+            <td><b>OUT DATE & TIME</b></td>
+            <td>
+              {{formatDisplayDateTime(oJobCardHead?.OutDatetime)}}
+            </td>
+          </tr>
+
+          <tr>
+            <td><b>RUNNING KMS</b></td>
+            <td>{{oJobCardHead?.Running_Kms}}</td>
+
+            <td><b>NEXT SERVICE DUE</b></td>
+            <td>{{oJobCardHead?.NextServiceDue}}</td>
+          </tr>
+
+          <tr>
+            <td><b>NEXT SERVICE DATE & TIME</b></td>
+            <td>
+              {{formatDisplayDateTime(oJobCardHead?.NextServiceDateTime)}}
+            </td>
+
+            <td><b>TECHNICIAN NAME</b></td>
+            <td>{{oJobCardHead?.AssignedTo_Text}}</td>
+          </tr>
+
+          <tr>
+            <td><b>BAY</b></td>
+            <td>{{oJobCardHead?.ParkSlotType_Text}}</td>
+
+            <td></td>
+            <td></td>
+          </tr>
+
+        </table>
+
+
+        <!-- ================================================= -->
+        <!-- TASK DETAILS -->
+        <!-- ================================================= -->
+
+        <div class="section-title">
+          TASK DETAILS:
+        </div>
+
+        <table class="task-table">
+
+          <thead>
+            <tr>
+              <th>Sl.no</th>
+              <th>Nature of complaint</th>
+              <th>Service sub jobs</th>
+              <th>Action taken</th>
+              <th>Technician Name</th>
+              <th>Hours</th>
+              <th>Labour charges</th>
+              <th>Billable</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let item of oJobCardDetail; let i=index">
+
+              <td>{{i + 1}}</td>
+
+              <td>
+                {{item?.ServiceJobType_Text}}
+              </td>
+
+              <td>
+                {{item?.ServiceSubJobs_Text}}
+              </td>
+
+              <td>
+                {{item?.Remarks}}
+              </td>
+
+              <td>
+                {{item?.TechnicianName_Text || oJobCardHead?.AssignedTo_Text}}
+              </td>
+
+              <td>
+                {{item?.Hours}}
+              </td>
+
+              <td>
+                {{item?.LabourCharge}}
+              </td>
+
+              <td>
+                {{item?.IsBillable ? 'Yes' : 'No'}}
+              </td>
+
+            </tr>
+
+            <tr *ngIf="!oJobCardDetail?.length">
+              <td colspan="8" class="no-data">
+                No task details available
+              </td>
+            </tr>
+
+          </tbody>
+
+        </table>
+
+
+        <!-- ================================================= -->
+        <!-- PART DETAILS -->
+        <!-- ================================================= -->
+
+        <div class="section-title">
+          PART DETAILS:
+        </div>
+
+        <table class="part-table">
+
+          <thead>
+            <tr>
+              <th>Sl.no</th>
+              <th>Part no.</th>
+              <th>Part name</th>
+              <th>Quantity</th>
+              <th>Remarks</th>
+              <th>Status</th>
+              <th>Rate</th>
+              <th>Amount</th>
+              <th>Billable</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let part of oJobCardParts; let i=index">
+
+              <td>{{i + 1}}</td>
+
+              <td>{{part?.PartNo_Text}}</td>
+
+              <td>
+                {{part?.PartName_Text || part?.ItemDescription}}
+              </td>
+
+              <td>{{part?.Qty || part?.Quantity}}</td>
+
+              <td>{{part?.Remark || part?.DetailRemarks}}</td>
+
+              <td>{{part?.ReqDetailStatus_Text}}</td>
+
+              <td>{{part?.Rate}}</td>
+
+              <td>{{part?.Amount || part?.DetailAmount}}</td>
+
+              <td>
+                {{part?.IsBillable ? 'Yes' : 'No'}}
+              </td>
+
+            </tr>
+
+            <tr *ngIf="!oJobCardParts?.length">
+              <td colspan="9" class="no-data">
+                No part details available
+              </td>
+            </tr>
+
+          </tbody>
+
+        </table>
+
+
+        <!-- ================================================= -->
+        <!-- SERVICE REPAIR ORDER -->
+        <!-- ================================================= -->
+
+        <div class="section-title">
+          SERVICE REPAIR ORDER:
+        </div>
+
+        <table class="sro-table">
+
+          <thead>
+            <tr>
+              <th>Sl.no</th>
+              <th>Repair Category</th>
+              <th>Repair Description</th>
+              <th>Quantity</th>
+              <th>Unit Price</th>
+              <th>Tax Amt</th>
+              <th>Discount</th>
+              <th>Total amt</th>
+              <th>Remarks</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let sro of oServiceRepairOrder; let i = index">
+
+              <td>{{ i + 1 }}</td>
+
+              <td>{{ sro?.Category_Text }}</td>
+
+              <td>
+                {{ sro?.ItemDescription }}
+              </td>
+
+              <td>{{ sro?.Quantity }}</td>
+
+              <td>{{ sro?.Rate }}</td>
+
+              <!-- <td>{{ sro?.TaxableAmount }}</td> -->
+
+              <td>
+                {{ sro?.TaxAmount | number:'1.2-2' }}
+              </td>
+
+              <td>{{ sro?.Discount }}</td>
+
+              <td>{{ sro?.GrandAmount }}</td>
+
+              <td>{{ sro?.Remarks || '' }}</td>
+
+            </tr>
+
+            <tr *ngIf="!oServiceRepairOrder?.length">
+              <td colspan="9" class="no-data">
+                No service repair order available
+              </td>
+            </tr>
+
+          </tbody>
+
+        </table>
+
+
+        <!-- ================================================= -->
+        <!-- JOBCARD CHARGE DETAILS -->
+        <!-- ================================================= -->
+
+        <div class="section-title">
+          JOBCARD CHARGE DETAILS:
+        </div>
+
+        <table class="charge-table">
+
+          <thead>
+            <tr>
+              <th></th>
+              <th>Amount</th>
+              <th>Tax Amount</th>
+              <th>Amount Inclusive of Tax</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+
+            <!-- TASK DETAILS -->
+            <tr>
+              <td>TASK DETAILS</td>
+
+              <td>
+                {{getTaskCharge() | number:'1.2-2'}}
+              </td>
+
+              <td>
+                {{getTaskTax() | number:'1.2-2'}}
+              </td>
+
+              <td>
+                {{getTaskTotal() | number:'1.2-2'}}
+              </td>
+            </tr>
+
+            <tr>
+              <td>PART DETAILS</td>
+
+              <td>
+                {{getPartsCharge() | number:'1.2-2'}}
+              </td>
+
+              <td>
+                {{getPartsTax() | number:'1.2-2'}}
+              </td>
+
+              <td>
+                {{getPartsTotal() | number:'1.2-2'}}
+              </td>
+            </tr>
+
+
+            <tr>
+              <td>SERVICE REPAIR ORDER</td>
+
+              <td>
+                {{getSroAmount() | number:'1.2-2'}}
+              </td>
+
+              <td>
+                {{getSroTax() | number:'1.2-2'}}
+              </td>
+
+              <td>
+                {{getSroTotal() | number:'1.2-2'}}
+              </td>
+            </tr>
+
+
+            <tr>
+              <td><b>TOTAL</b></td>
+
+              <td>
+                <b>
+                  {{getTotalChargeAmount() | number:'1.2-2'}}
+                </b>
+              </td>
+
+              <td>
+                <b>
+                  {{getTotalTaxAmount() | number:'1.2-2'}}
+                </b>
+              </td>
+
+              <td>
+                <b>
+                  {{getGrandTotal() | number:'1.2-2'}}
+                </b>
+              </td>
+            </tr>
+
+          </tbody>
+
+        </table>
+
+
+        <!-- ================================================= -->
+        <!-- FOOTER -->
+        <!-- ================================================= -->
+
+        <div class="footer">
+
+          <div class="footer-row">
+
+            <div class="footer-col">
+              <b>TECHNICIAN:</b>
+              {{oJobCardHead?.AssignedTo_Text}}
+            </div>
+
+          </div>
+
+
+          <div class="print-info-line">
+
+            <span>
+              Created User:
+              {{oJobCardHead?.CreatedBy_Text}}
+            </span>
+
+            <span>|</span>
+
+            <span>
+              Login User:
+              {{printedBy}}
+            </span>
+
+            <span>|</span>
+
+            <span>
+              Printed On:
+              {{printedDateTime}}
+            </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

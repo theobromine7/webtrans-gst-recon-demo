@@ -1,0 +1,110 @@
+<nav class="navbar default-layout-navbar col-lg-12 col-12 p-0 fixed-top d-flex flex-row">
+	<div class="navbar-menu-wrapper d-flex align-items-stretch">
+		<div class="nav-item nav-logo-section text-center" (click)="onLogoClick()">
+			<img [src]="logoPath" (error)="onLogoError()" alt="logo" class="nav-logo-sidebar" />
+		</div>
+		<button class="navbar-toggler align-self-center" type="button" data-toggle="minimize"
+			(click)="onToggleSidebar()">
+			<span class="mdi mdi-menu nav-menu-toggler"></span>
+		</button>
+
+
+		<div class="d-flex ms-auto nav-right-btn-section">
+			<div class="dropdown position-relative">
+				<button
+					class="btn header-btn headerdropdown-toggle branchdropdown wrap-header-btn department  d-flex align-items-center justify-content-between w-100"
+					style="background: rgb(255 255 255 / 20%); color: white;" type="button"
+					id="dropdownMenuOutlineButton5" aria-haspopup="true" aria-expanded="false">
+
+					<span class="wrap-dropdown-btn-text text-start" >
+						{{ oLogisticSessionData?.LoginAccount?.Text }}
+					</span>
+
+				</button>
+
+			</div>
+			<div class="dropdown position-relative">
+
+				<button
+					class="btn header-btn headerdropdown-toggle  wrap-header-btn   d-flex align-items-center justify-content-between w-100"
+					style="background: rgb(255 255 255 / 20%); color: white;" type="button"
+					id="dropdownMenuOutlineButton5" aria-haspopup="true" aria-expanded="false">
+					<i style=" color: white;margin-right: 5px;" class="mdi mdi-account"></i>
+					<span class="wrap-dropdown-btn-text text-start" >Hello.
+						{{oLogisticSessionData?.LoginUser?.Text}}
+					</span>
+
+				</button>
+			</div>
+			<!-- <div class="dropdown">
+					<button class="btn header-btn headerdropdown-toggle branchdropdown wrap-header-btn branch"  style="background: rgb(255 255 255 / 20%); color: white;"
+					type="button" id="dropdownMenuOutlineButton5" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+						 <span class="wrap-dropdown-btn-text" title="Rafai Private Limeited"> </span>
+					</button>
+					<div class="dropdown-menu right-side-dropdown" aria-labelledby="dropdownMenuOutlineButton5">
+						 <h6 class="dropdown-header select-branch-text">Select Branch</h6>
+						 <a class="dropdown-item" href="#">HR Department</a>
+						 <a class="dropdown-item" href="#">HR Department</a>
+						 <a class="dropdown-item" href="#">HR Department</a>
+					</div>
+			  </div> -->
+			<div class="dropdown" (click)="redirectToLogin($event)">
+				<button
+					class="btn header-btn headerdropdown-toggle branchdropdown branchlocationdropdown wrap-header-btn location"
+					style="background: rgb(255 255 255 / 20%); color: white;" type="button"
+					id="dropdownMenuOutlineButton6" data-bs-toggle="dropdown" aria-haspopup="true"
+					aria-expanded="false">
+					<span class="wrap-dropdown-btn-text" >
+						{{oLogisticSessionData?.LoginBranch?.Text}}
+					</span>
+				</button>
+				<!-- <div class="dropdown-menu right-side-dropdown" aria-labelledby="dropdownMenuOutlineButton5">
+					<h6 class="dropdown-header select-branch-text mb-1">Select Location</h6>
+					<a class="dropdown-item" href="#">Kolhapur</a>
+					<a class="dropdown-item" href="#">Pune</a>
+					<a class="dropdown-item" href="#">Mumbai</a>
+				</div> -->
+			</div>
+
+			<button type="button" (click)="onClickGoToTrackingEntry()" class="btn header-btn-icon" style="background: rgb(255 255 255 / 20%);" title="Tracking">
+				<i class="fa fa-truck header-icon" aria-hidden="true"></i>
+			</button>
+			<button type="button" class="btn header-btn-icon heart-active">
+				<i class="fa fa-heart header-icon" aria-hidden="true"></i>
+			</button>
+			<div class="dropdown custom-profile mt-avatar">
+				<!-- <a class="avtardropdown-toggle d-flex align-items-center justify-content-center bg-danger-subtle rounded-circle p-2 shadow" 
+					(click)="logout()" id="navbarDropdownMenuAvatar" role="button" data-bs-toggle="dropdown" aria-expanded="false"
+   					style="width: 40px; height: 40px; text-decoration: none; background-color: #f8d7da;">
+   					 <i class="mdi mdi-logout-variant text-danger fs-5"></i></a> -->
+				<a class="avtardropdown-toggle d-flex align-items-center" href="#" id="navbarDropdownMenuAvatar"
+					role="button" data-bs-toggle="dropdown" aria-expanded="false">
+					<img [src]="userIconPath" class="avatar-rounded-circle" alt="User-icon" />
+				</a>
+				<ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdownMenuAvatar">
+					<li class="profile-menu-header">
+						<img [src]="userIconPath" class="profile-menu-avatar" alt="User-icon" />
+						<div class="profile-menu-user">
+							<div class="profile-menu-name">{{ oLogisticSessionData?.LoginUser?.Text }}</div>
+							<div class="profile-menu-company">{{ oLogisticSessionData?.LoginAccount?.Text }}</div>
+						</div>
+					</li>
+					<li>
+						<a class="dropdown-item" (click)="openProfile()"><i class="mdi mdi-account"></i>My profile</a>
+					</li>
+					<li>
+						<a class="dropdown-item muted-item" href="#"><i class="mdi mdi-settings"></i>Settings</a>
+					</li>
+					<li>
+						<a routerLinkActive="active" class="dropdown-item" (click)="logout()"><i
+								class="mdi mdi-logout"></i>Logout</a>
+					</li>
+				</ul>
+			</div>
+		</div>
+		
+		<!-- <button [ngClass]="{'sidebar-hidden': isSidebarHidden}" class="navbar-toggler navbar-toggler-right d-lg-none align-self-center" type="button" data-toggle="offcanvas">
+			  <span class="mdi mdi-menu nav-menu-toggler"></span>
+		 </button> -->
+	</div>
+</nav>

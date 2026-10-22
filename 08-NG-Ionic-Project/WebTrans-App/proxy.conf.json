@@ -1,0 +1,8 @@
+{
+  "/IONIC": {
+    "target": "http://www.webtransmobileapp.in",
+    "changeOrigin": true,
+    "secure": false,
+    "logLevel": "warn"
+  }
+}

@@ -1,0 +1,31 @@
+
+  <!-- Alert Icon Section -->
+  
+
+  <!-- Table to Display Data -->
+  <div class="alert-header">
+    <ion-icon name="alert-circle-sharp" color="danger" class="alert-icon"></ion-icon>
+    <ion-icon name="close-circle-outline" color="danger" class="close-icon" (click)="dismissModal()"></ion-icon>
+
+
+  </div>
+  <ion-grid>
+    
+    <ion-row>
+      <ion-col size="4"><strong>Organization</strong></ion-col>
+      <ion-col size="4"><strong>Remark</strong></ion-col>
+      <ion-col size="4"><strong>Scheduled</strong></ion-col>
+    </ion-row>
+
+    <!-- Loop through model data to display each record -->
+    <ion-row *ngFor="let alert of model">
+      <ion-col size="4">{{ alert.organizationText }}</ion-col>
+      <ion-col size="4">{{ alert.remark }}</ion-col>
+      <ion-col size="4">{{ alert.scheduledDate | appDateTime }}</ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <!-- <div class="button-container">
+    <ion-button color=" #007bff;" (click)="dismissModal()">OK</ion-button>
+  </div> -->
+

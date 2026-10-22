@@ -1,0 +1,8 @@
+.SettViewList tbody tr td {
+	padding: 0.4rem 1.3rem 0.4rem 1.3rem !important;
+}
+
+.SettViewList tbody tr td:first-child span {
+		justify-content: center;
+		display: flex;
+}

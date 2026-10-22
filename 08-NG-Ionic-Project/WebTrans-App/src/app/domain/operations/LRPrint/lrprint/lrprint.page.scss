@@ -1,0 +1,354 @@
+﻿.user-info {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 12px;
+  max-width: 130px;
+  font-size: 12px;
+}
+
+.user-info span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lrprint-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.form-section,
+.preview-section,
+.printer-panel {
+  width: 100%;
+  background: #fff;
+  border: 1px solid #d8dce2;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.form-section {
+  padding: 12px;
+}
+
+.printer-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+}
+
+.printer-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #111827;
+}
+
+.printer-status ion-icon {
+  flex: 0 0 auto;
+  color: #0c9dfe;
+  font-size: 28px;
+}
+
+.printer-status div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.printer-status strong,
+.printer-status span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.printer-status strong {
+  font-size: 14px;
+}
+
+.printer-status span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.printer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.form-title,
+.preview-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 12px;
+  color: #172554;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+ion-item {
+  --background: #fff;
+  --border-color: #cbd5e1;
+  --border-radius: 6px;
+  margin-bottom: 8px;
+}
+
+.action-row {
+  flex-wrap: wrap;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 6px 4px 0;
+}
+
+.preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  padding: 0 12px 12px;
+}
+
+.preview-item {
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #f8fafc;
+  overflow: hidden;
+}
+
+.print-button-wrapper {
+  padding: 12px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.sticker {
+  display: grid;
+  box-sizing: border-box;
+  grid-template-columns: 53% 47%;
+  grid-template-rows: 36mm 20mm 18mm;
+  width: 100mm;
+  height: 74mm;
+  border: 1.5px solid #111;
+  background: #fff;
+  color: #111;
+  font-family: Arial, Helvetica, sans-serif;
+  overflow: hidden;
+}
+
+.sticker-cell {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 4mm;
+  border-right: 1px solid #111;
+  border-bottom: 1px solid #111;
+}
+
+.logo-cell {
+  align-items: center;
+  padding: 3mm;
+}
+
+.sticker-logo {
+  display: block;
+  width: 100%;
+  max-width: 48mm;
+  max-height: 26mm;
+  object-fit: contain;
+}
+
+.lr-cell {
+  align-items: center;
+  padding: 2mm 3mm;
+  text-align: center;
+}
+
+.lr-cell,
+.destination-cell {
+  border-right: 0;
+}
+
+.origin-cell,
+.destination-cell {
+  align-items: center;
+  padding: 2mm;
+  text-align: center;
+}
+
+.box-cell {
+  grid-column: 1 / 3;
+  border-right: 0;
+  border-bottom: 0;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 12mm;
+  padding: 6mm 2mm 2mm;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 1mm;
+  color: #111;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: none;
+}
+
+.field-value {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: #111;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.lr-title {
+  color: #111;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.lr-number {
+  margin: 1mm 0 2mm;
+  color: #111;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 1px;
+}
+
+.barcode-box {
+  width: 100%;
+}
+
+.barcode-lines {
+  height: 13mm;
+  border: 1px solid #111;
+  background: repeating-linear-gradient(
+    90deg,
+    #111 0,
+    #111 1px,
+    #fff 1px,
+    #fff 3px,
+    #111 3px,
+    #111 5px,
+    #fff 5px,
+    #fff 8px
+  );
+}
+
+.barcode-text {
+  margin-top: 1mm;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+.box-value,
+.date-value {
+  display: inline-block;
+  margin-left: 0;
+  font-size: 14px;
+}
+
+@media (max-width: 430px) {
+  .printer-actions ion-button,
+  .action-row ion-button {
+    flex: 1 1 calc(50% - 8px);
+    min-width: 0;
+  }
+
+  .sticker {
+    width: 100%;
+    max-width: 100mm;
+    height: auto;
+    aspect-ratio: 100 / 74;
+  }
+
+  .field-value {
+    font-size: 13px;
+  }
+
+  .box-value,
+  .date-value {
+    font-size: 13px;
+  }
+}
+
+.copy-label {
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 700;
+  align-self: center;
+}
+
+.print-root {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .printer-actions ion-button,
+  .action-row ion-button,
+  .preview-card-header ion-button {
+    flex: 1 1 calc(50% - 8px);
+    min-width: 0;
+  }
+}
+
+@media print {
+  @page {
+    size: 100mm 74mm;
+    margin: 0;
+  }
+
+  html,
+  body {
+    width: 100mm;
+    height: 74mm;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  .screen-only,
+  ion-app > *:not(app-lrprint),
+  app-lrprint > *:not(.print-root) {
+    display: none !important;
+  }
+
+  .print-root {
+    display: block !important;
+    box-sizing: border-box;
+    width: 100mm;
+    min-height: 74mm;
+    padding: 1mm;
+  }
+
+  .sticker {
+    width: 98mm;
+    height: 72mm;
+    border: 1.5px solid #111;
+    box-shadow: none;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+}

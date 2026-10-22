@@ -1,0 +1,433 @@
+<main class="operation-dashboard">
+  <section class="command-shell">
+
+    <!-- ── STICKY HEADER ─────────────────────────────────────── -->
+    <header class="command-header">
+      <div class="identity-block">
+        <span class="screen-kicker">TMS Operations</span>
+        <h1>Operation Dashboard</h1>
+        <div class="context-line" *ngIf="dashboard">
+          <span><i class="mdi mdi-source-branch"></i>{{ selectedBranchLabel() }}</span>
+          <span><i class="mdi mdi-calendar-clock"></i>{{ formatDate(dashboard.businessDate) }}</span>
+          <span><i class="mdi mdi-sync"></i>{{ formatDateTime(dashboard.lastRefreshUtc) }}</span>
+        </div>
+      </div>
+
+      <div class="command-actions">
+        <div class="branch-combobox" *ngIf="dashboard">
+          <button type="button" class="branch-trigger" (click)="toggleBranchDropdown()">
+            <i class="mdi mdi-map-marker-radius"></i>
+            <span>Branch</span>
+            <strong>{{ selectedBranchLabel() }}</strong>
+            <i class="mdi mdi-chevron-down chev"></i>
+          </button>
+          <div class="branch-menu" *ngIf="branchDropdownOpen">
+            <input type="search" class="branch-search" placeholder="Search branch…"
+              [(ngModel)]="branchSearch" (click)="$event.stopPropagation()" />
+            <label *ngFor="let branch of filteredBranches(); trackBy: trackBranch">
+              <input type="checkbox"
+                [checked]="branchSelected(branch.rowId)"
+                [disabled]="branchSelectionDisabled(branch)"
+                (change)="toggleBranch(branch.rowId)" />
+              <span>{{ branch.name }}</span>
+            </label>
+            <div class="branch-empty" *ngIf="filteredBranches().length === 0">No branch found</div>
+          </div>
+        </div>
+
+        <button type="button" class="icon-action" (click)="loadDashboard()" [disabled]="loading" title="Refresh">
+          <i class="mdi mdi-refresh" [class.mdi-spin]="loading"></i>
+        </button>
+        <button type="button" class="icon-action" (click)="exportDashboard()" title="Export CSV">
+          <i class="mdi mdi-download"></i>
+        </button>
+
+        <div class="live-chip" [class.is-loading]="loading">
+          <i></i>
+          <span>{{ loading ? 'Syncing…' : 'Live' }}</span>
+          <b>{{ filter.branchRowIds.length || 1 }} branch</b>
+        </div>
+      </div>
+    </header>
+
+    <!-- ── STATES ─────────────────────────────────────────────── -->
+    <p *ngIf="error" class="error-banner">
+      <i class="mdi mdi-alert-circle-outline"></i> {{ error }}
+    </p>
+    <div *ngIf="loading" class="loading-state">
+      <i class="mdi mdi-loading mdi-spin"></i>
+      <span>Loading operation data…</span>
+    </div>
+
+    <ng-container *ngIf="dashboard && !loading">
+
+      <!-- ── COMBINED ACTIVITY + ACTION STRIP ──────────────────── -->
+      <section class="compact-strip">
+
+        <div class="cs-today">
+          <span class="cs-label"><i class="mdi mdi-calendar-today"></i> Today</span>
+          <div class="cs-stats">
+            <ng-container *ngFor="let kpi of todayKpis(); let i = index">
+              <button type="button"
+                [class]="'cs-stat cs-stat-' + i"
+                (click)="openKpi(kpi)">
+                <i [class]="'mdi ' + (i === 0 ? 'mdi-truck-fast-outline' : 'mdi-check-decagram-outline')"></i>
+                <strong>{{ formatCompact(kpi.count) }}</strong>
+                <span>{{ kpi.title }}</span>
+              </button>
+            </ng-container>
+            <div class="cs-rate" *ngIf="todayKpis().length >= 2">
+              <div class="rate-track">
+                <div class="rate-fill"
+                  [style.width.%]="(kpiById('lr-delivered')?.count || 0) / ((kpiById('lr-booked')?.count || 0) || 1) * 100">
+                </div>
+              </div>
+              <b>{{ ((kpiById('lr-delivered')?.count || 0) / ((kpiById('lr-booked')?.count || 0) || 1) * 100) | number:'1.0-0' }}%</b>
+            </div>
+          </div>
+        </div>
+
+        <div class="cs-actions" *ngIf="attentionKpis().length">
+          <span class="cs-label cs-label-alert">
+            <i class="mdi mdi-alert-circle"></i> Action required
+            <b class="action-count">{{ attentionKpis().length }}</b>
+          </span>
+          <div class="cs-chips">
+            <button type="button"
+              *ngFor="let kpi of attentionKpis()"
+              [class]="'cs-chip tone-' + kpi.tone"
+              (click)="openKpi(kpi)">
+              <div class="chip-dot"></div>
+              <strong>{{ formatCompact(kpi.count) }}</strong>
+              <span>{{ kpi.title }}</span>
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ── PIPELINE KPI BOARD ─────────────────────────────── -->
+      <div class="section-head">
+        <i class="mdi mdi-transit-connection-variant"></i>
+        <span>Pipeline overview</span>
+        <div class="sh-line"></div>
+      </div>
+      <section class="metric-board">
+        <button type="button"
+          *ngFor="let kpi of heroKpis()"
+          [class]="'metric-tile tone-' + kpi.tone"
+          (click)="openKpi(kpi)">
+          <div class="tile-tone-bar"></div>
+          <i [class]="'mdi tile-icon ' + kpiIconClass(kpi)"></i>
+          <span class="tile-label">{{ kpi.title }}</span>
+          <strong class="tile-count">{{ formatCompact(kpi.count) }}</strong>
+          <small class="tile-sub">{{ kpi.subtitle }}</small>
+          <div class="tile-foot">
+            <b><i class="mdi mdi-weight-kilogram"></i>{{ formatCompact(kpi.weight) }}</b>
+            <b><i class="mdi mdi-package-variant-closed"></i>{{ formatCompact(kpi.packages) }}</b>
+            <span class="tile-trend trend-up" *ngIf="kpi.changePercent > 0">
+              <i class="mdi mdi-trending-up"></i>{{ kpi.changePercent | number:'1.0-1' }}%
+            </span>
+            <span class="tile-trend trend-dn" *ngIf="kpi.changePercent < 0">
+              <i class="mdi mdi-trending-down"></i>{{ kpi.changePercent | number:'1.0-1' }}%
+            </span>
+          </div>
+        </button>
+      </section>
+
+      <!-- ── CONTENT GRID: Godown + Trend ──────────────────── -->
+      <div class="section-head">
+        <i class="mdi mdi-warehouse"></i>
+        <span>Inventory &amp; booking trends</span>
+        <div class="sh-line"></div>
+      </div>
+      <section class="content-grid">
+
+        <article class="panel godown-panel">
+          <div class="panel-title">
+            <div>
+              <span>Godown stock</span>
+              <strong>{{ dashboard.selectedBranches.length === 1 ? 'Stock flow by status' : 'Branch-wise stock flow' }}</strong>
+            </div>
+            <small>LR / weight / quantity / value</small>
+          </div>
+
+          <ng-container *ngIf="dashboard.selectedBranches.length === 1; else branchGodown">
+            <div class="stock-showcase">
+              <button type="button" class="total-stock"
+                [disabled]="godownTotals(singleBranchGodownStatuses()).lrCount === 0"
+                (click)="openGodownDrilldown(undefined, undefined, dashboard.selectedBranches[0])">
+                <span>Total in branch</span>
+                <strong>{{ formatCompact(godownTotals(singleBranchGodownStatuses()).lrCount) }} LR</strong>
+                <small>{{ formatCompact(godownTotals(singleBranchGodownStatuses()).weight) }} kg / {{ formatCompact(godownTotals(singleBranchGodownStatuses()).quantity) }} qty</small>
+                <b>{{ formatCurrency(godownTotals(singleBranchGodownStatuses()).amount) }}</b>
+              </button>
+              <div class="payment-capsules">
+                <button type="button"
+                  *ngFor="let payment of godownPaymentTotals(singleBranchGodownStatuses())"
+                  [disabled]="payment.lrCount === 0"
+                  (click)="openGodownDrilldown(undefined, payment.paymentType, dashboard.selectedBranches[0])">
+                  <span>{{ payment.paymentType }}</span>
+                  <strong>{{ formatCompact(payment.lrCount) }}</strong>
+                  <small>{{ formatCurrency(payment.amount) }}</small>
+                </button>
+              </div>
+            </div>
+
+            <div class="status-river">
+              <article *ngFor="let status of singleBranchGodownStatuses()">
+                <button type="button" class="status-head"
+                  [disabled]="status.lrCount === 0"
+                  (click)="openGodownDrilldown(status.status, undefined, dashboard.selectedBranches[0])">
+                  <span>{{ status.status }}</span>
+                  <strong>{{ formatCompact(status.lrCount) }} LR</strong>
+                  <small>{{ formatCompact(status.weight) }} kg / {{ formatCompact(status.quantity) }} qty</small>
+                  <b>{{ formatCurrency(status.amount) }}</b>
+                </button>
+                <div class="status-payments">
+                  <button type="button"
+                    *ngFor="let payment of status.payments"
+                    [disabled]="payment.lrCount === 0"
+                    (click)="openGodownDrilldown(status.status, payment.paymentType, dashboard.selectedBranches[0])">
+                    <span>{{ payment.paymentType }}</span>
+                    <b>{{ formatCompact(payment.lrCount) }}</b>
+                    <small>{{ formatCurrency(payment.amount) }}</small>
+                  </button>
+                </div>
+              </article>
+            </div>
+          </ng-container>
+
+          <ng-template #branchGodown>
+            <div class="branch-stock-grid">
+              <article *ngFor="let branch of godownBranchSummaries()">
+                <button type="button" class="branch-stock-head"
+                  [disabled]="godownTotals(branch.statuses).lrCount === 0"
+                  (click)="openGodownDrilldown(undefined, undefined, branch)">
+                  <span>{{ branch.branchCode }}</span>
+                  <strong>{{ branch.branchName }}</strong>
+                  <small>{{ formatCompact(godownTotals(branch.statuses).lrCount) }} LR / {{ formatCurrency(godownTotals(branch.statuses).amount) }}</small>
+                </button>
+                <div class="branch-stock-cells">
+                  <button type="button"
+                    *ngFor="let status of branch.statuses"
+                    [disabled]="status.lrCount === 0"
+                    (click)="openGodownDrilldown(status.status, undefined, branch)">
+                    <span>{{ status.status }}</span>
+                    <b>{{ formatCompact(status.lrCount) }}</b>
+                    <small>{{ formatCurrency(status.amount) }}</small>
+                  </button>
+                </div>
+              </article>
+            </div>
+          </ng-template>
+        </article>
+
+        <article class="panel trend-wrap">
+          <app-trend-panel
+            [trends]="dashboard.trends"
+            [selectedMetric]="selectedTrendMetric"
+            (metricChange)="setTrendMetric($event)"
+            (dateSelected)="openTrendPoint($event)"
+          ></app-trend-panel>
+        </article>
+
+      </section>
+
+      <!-- ── OPERATION LANES ────────────────────────────────── -->
+      <div class="section-head" *ngIf="operationLanes().length">
+        <i class="mdi mdi-highway"></i>
+        <span>Operational lanes</span>
+        <div class="sh-line"></div>
+      </div>
+      <section class="lane-grid" *ngIf="operationLanes().length">
+        <article class="lane-card" *ngFor="let lane of operationLanes()">
+          <header>
+            <div>
+              <span>{{ lane.title }}</span>
+              <strong>{{ formatCompact(totalLaneCount(lane.tiles)) }}</strong>
+            </div>
+            <small>{{ lane.subtitle }}</small>
+          </header>
+          <button type="button" class="lane-row"
+            *ngFor="let tile of lane.tiles"
+            [class]="'lane-row tone-' + tile.tone"
+            (click)="loadDrilldown(tile.drilldownType, tile.label)">
+            <span>{{ tile.label }}</span>
+            <strong>{{ formatCompact(tile.count) }}</strong>
+            <small>{{ formatCompact(tile.weight) }} kg / {{ formatCompact(tile.packages) }} pkg</small>
+          </button>
+        </article>
+      </section>
+
+      <!-- ── ARRIVALS + EXCEPTIONS ──────────────────────────── -->
+      <div class="section-head">
+        <i class="mdi mdi-clipboard-list-outline"></i>
+        <span>Arrivals &amp; exceptions</span>
+        <div class="sh-line"></div>
+      </div>
+      <section class="ops-lower-grid">
+
+        <article class="panel table-panel">
+          <div class="panel-title">
+            <div>
+              <span>Arrival forecast</span>
+              <strong>Expected LHS from park dispatch</strong>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>LHS</th>
+                  <th>Vehicle</th>
+                  <th>Route</th>
+                  <th>Current / ETA</th>
+                  <th>Status</th>
+                  <th>Load</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of dashboard.arrivals" [class.is-delayed]="row.delayStatus === 'Delayed'">
+                  <th>{{ row.manifestNo }}<small>{{ row.gdmIds || '—' }}</small></th>
+                  <td>{{ row.vehicleNo || '—' }}<small>{{ row.vehicleType || '—' }}</small></td>
+                  <td>{{ row.originBranch }} <i class="mdi mdi-arrow-right"></i> {{ row.destinationBranch }}</td>
+                  <td>{{ row.currentBranch }}<small>{{ formatDateTime(row.eta) }}</small></td>
+                  <td><b class="status-badge">{{ row.delayStatus }}</b></td>
+                  <td>{{ formatCompact(row.currentLoad || row.weight) }} kg<small>{{ formatCompact(row.lrCount) }} LR</small></td>
+                </tr>
+                <tr *ngIf="dashboard.arrivals.length === 0">
+                  <td colspan="6" class="empty-row">No expected arrivals for current selection.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="panel exception-panel">
+          <div class="panel-title">
+            <div>
+              <span>Exceptions</span>
+              <strong>Operational alerts</strong>
+            </div>
+            <span class="badge-count" *ngIf="dashboard.alerts.length">{{ dashboard.alerts.length }}</span>
+          </div>
+          <button type="button" class="alert-row"
+            *ngFor="let alert of dashboard.alerts"
+            [class]="'alert-row severity-' + alert.severity.toLowerCase()"
+            (click)="loadDrilldown(alert.drilldownType, alert.title)">
+            <i [class]="'mdi ' + (alert.severity === 'Critical' ? 'mdi-alert-circle' : alert.severity === 'Warning' ? 'mdi-alert' : 'mdi-information-outline')"></i>
+            <div class="alert-body">
+              <strong>{{ alert.title }}</strong>
+              <small>{{ alert.message }}</small>
+            </div>
+            <div class="alert-meta">
+              <b>{{ formatCompact(alert.count) }}</b>
+              <small>{{ alert.ageLabel }}</small>
+            </div>
+          </button>
+          <div class="empty-row" *ngIf="dashboard.alerts.length === 0">No active alerts.</div>
+        </article>
+
+      </section>
+
+      <!-- ── INSIGHTS: Aging + Parked + Leaderboard ─────────── -->
+      <div class="section-head">
+        <i class="mdi mdi-chart-line"></i>
+        <span>Intelligence</span>
+        <div class="sh-line"></div>
+      </div>
+      <section class="insight-grid">
+
+        <article class="panel aging-panel" *ngIf="dashboard.aging.length">
+          <div class="panel-title">
+            <div>
+              <span>Godown aging</span>
+              <strong>Stock by waiting time</strong>
+            </div>
+          </div>
+          <div *ngFor="let row of dashboard.aging; let ai = index"
+            [class]="'aging-row age-' + ai">
+            <span class="aging-bucket">{{ row.bucket }}</span>
+            <div class="aging-bars">
+              <button type="button" (click)="openGodownAging(row.bucket, 'Booking', row.bookingStock)" [disabled]="!row.bookingStock">
+                <i [style.width.%]="agingHeat(row.bookingStock)"></i>
+                <b>Booking &nbsp;{{ formatCompact(row.bookingStock) }}</b>
+              </button>
+              <button type="button" (click)="openGodownAging(row.bucket, 'Crossing', row.crossingStock)" [disabled]="!row.crossingStock">
+                <i [style.width.%]="agingHeat(row.crossingStock)"></i>
+                <b>Crossing &nbsp;{{ formatCompact(row.crossingStock) }}</b>
+              </button>
+              <button type="button" (click)="openGodownAging(row.bucket, 'Unloaded', row.unloadedStock)" [disabled]="!row.unloadedStock">
+                <i [style.width.%]="agingHeat(row.unloadedStock)"></i>
+                <b>Unloaded &nbsp;{{ formatCompact(row.unloadedStock) }}</b>
+              </button>
+              <button type="button" (click)="openGodownAging(row.bucket, 'Returned', row.returnedStock)" [disabled]="!row.returnedStock">
+                <i [style.width.%]="agingHeat(row.returnedStock)"></i>
+                <b>Returned &nbsp;{{ formatCompact(row.returnedStock) }}</b>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel parked-focus">
+          <div class="panel-title">
+            <div>
+              <span>Parked watch</span>
+              <strong>Priority manifests</strong>
+            </div>
+          </div>
+          <button type="button" class="manifest-row"
+            *ngFor="let manifest of parkedCritical()"
+            [class]="'manifest-row priority-' + manifest.priority.toLowerCase()"
+            (click)="openManifest(manifest)">
+            <div class="manifest-pri-dot"></div>
+            <div class="manifest-body">
+              <strong>{{ manifest.manifestId }}</strong>
+              <small>{{ manifest.fromBranch }} → {{ manifest.toBranch }}</small>
+            </div>
+            <div class="manifest-meta">
+              <b>{{ formatCompact(manifest.lrCount) }} LR</b>
+              <small>{{ manifest.aging }}</small>
+            </div>
+          </button>
+          <div class="empty-row" *ngIf="parkedCritical().length === 0">No priority parked manifests.</div>
+        </article>
+
+        <article class="panel leaderboard-panel" *ngIf="dashboard.leaderboards.length">
+          <div class="panel-title">
+            <div>
+              <span>Leaders</span>
+              <strong>Top operational contributors</strong>
+            </div>
+          </div>
+          <div class="leader-group" *ngFor="let group of dashboard.leaderboards">
+            <h3>{{ group.title }}</h3>
+            <div *ngFor="let row of group.rows | slice:0:4; let i = index"
+              [class]="'leader-row tone-' + row.tone + (i === 0 ? ' rank-gold' : i === 1 ? ' rank-silver' : i === 2 ? ' rank-bronze' : '')">
+              <span class="rank-badge">{{ i + 1 }}</span>
+              <div class="leader-body">
+                <span>{{ row.name }}</span>
+                <small>{{ formatCurrency(row.revenue) }} / {{ formatCompact(row.weight) }} kg</small>
+              </div>
+              <strong>{{ formatCompact(row.lrCount) }} LR</strong>
+            </div>
+          </div>
+        </article>
+
+      </section>
+
+    </ng-container>
+  </section>
+
+  <!-- ── DRILLDOWN DRAWER ───────────────────────────────────── -->
+  <app-drilldown-drawer
+    [open]="drawerOpen"
+    [loading]="drawerLoading"
+    [title]="drawerTitle"
+    [rows]="drawerRows"
+    [lrEntryUrlBuilder]="lrEntryUrl"
+    (closed)="drawerOpen = false"
+    (exportRequested)="exportDrawer()"
+  ></app-drilldown-drawer>
+</main>

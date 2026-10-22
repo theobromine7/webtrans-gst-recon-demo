@@ -1,0 +1,126 @@
+<app-list-header title="Indent List" [count]="oIndentList?.length"
+  searchPlaceholder="Search indent ID or party" [searchValue]="LrId" (search)="applySearch($event)"
+  [tabs]="statusTabs" [activeTab]="selectedTab === 'Closed' ? 'closed' : 'open'" (tabChange)="onStatusTab($event)">
+  <ion-button listActions (click)="toggleViewMode()"
+        [attr.aria-label]="isCardView ? 'Switch to card view' : 'Switch to table view'">
+        <ion-icon slot="icon-only" [name]="isCardView ? 'albums-outline' : 'grid-outline'"></ion-icon>
+      </ion-button>
+</app-list-header>
+
+<ion-content class="has-list-fab">
+  <ion-refresher slot="fixed" (ionRefresh)="refreshData($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="list-wrap" *ngIf="!isCardView">
+    <div class="entry-card" *ngFor="let oIndent of oIndentList" role="button" tabindex="0" (click)="onClickGoToIndentEntry(oIndent.RowId)" (keydown.enter)="$event.target === $event.currentTarget && onClickGoToIndentEntry(oIndent.RowId)">
+      <div class="entry-top">
+        <div>
+          <span class="entry-kicker">Indent No.</span>
+          <h3>{{ oIndent['Indent ID'] }}</h3>
+        </div>
+        <span class="pill" *ngIf="oIndent.Status">{{ oIndent.Status }}</span>
+      </div>
+
+      <div class="route">
+        <div class="route-point">
+          <span class="dot from"></span>
+          <div><small>Consignor</small><strong>{{ oIndent.Consignor || '—' }}</strong></div>
+        </div>
+        <div class="route-line"></div>
+        <div class="route-point">
+          <span class="dot to"></span>
+          <div><small>Consignee</small><strong>{{ oIndent.Consignee || '—' }}</strong></div>
+        </div>
+      </div>
+
+      <div class="entry-foot">
+        <span>{{ formatDisplayDate(oIndent['Create Date']) }}</span>
+        <span class="icon-action" *ngIf="oIndent.Action && oIndent.url"
+          (click)="$event.stopPropagation(); goToCnPage(oIndent)">
+          <ion-icon name="arrow-forward"></ion-icon>{{ oIndent.Action }}
+        </span>
+      </div>
+    </div>
+
+    <app-list-empty *ngIf="!oIndentList?.length" icon="document-text-outline" title="No indents found"></app-list-empty>
+  </div>
+  <div class="table-container" *ngIf="isCardView">
+    <div class="scrollable-table">
+      <table class="table">
+        <thead>
+          <tr>
+            <th style="width:120px;">Action</th>
+            <th>Indent ID</th>
+            <!-- <th>RFQ ID</th> -->
+            <th>Load ID</th>
+            <th>Shipment No.</th>
+            <th>Indent Receive Date</th>
+            <th>Create Date</th>
+            <th>Expected Collection Date</th>
+            <th>Status</th>
+
+            <th>Customer Location</th>
+            <th>Business Unit</th>
+            <th>Consignor</th>
+            <th>Consignee</th>
+            <th>Tarrif Type</th>
+
+            <th>LR No.</th>
+            <th>LHS/LAR</th>
+            <th>Actual Arrival Date at Origin</th>
+            <th>Actual Arrival Date at Destination</th>
+            <th>Unloading Date &amp; Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let oIndent of oIndentList " style="background-color: #fff;">
+            <td style="width:120px;">
+              <span (click)="onClickGoToIndentEntry( oIndent.RowId)"><i
+                  class="mdi mdi-pencil text-primary action-icon-table " title="View / Edit" aria-hidden="true"></i>
+              </span>
+              |
+              <a style="display: inline-block; vertical-align: middle;" (click)="goToCnPage(oIndent)">{{oIndent.Action}}
+              </a>
+            </td>
+            <td><a [href]="'/domain/IndentEntry?EntityRowId=' + oIndent.RowId">{{oIndent['Indent ID']}}</a></td>
+            <!-- <td><a [href]="'App/rfq-entry?EntityRowId=' + oIndent.Rfq_Code">{{oIndent['RFQ ID']}}</a>
+            </td> -->
+            <td>{{oIndent.LoadId}}</td>
+            <td>{{oIndent.ShipmentNo}}</td>
+
+            <td>{{formatDisplayDate(oIndent['Indent Receive Date'])}}</td>
+            <td>{{formatDisplayDate(oIndent['Create Date'])}} </td>
+
+
+            <td>{{formatDisplayDate(oIndent.ExpectedCollectionDate)}}</td>
+            <td>{{oIndent.Status}}</td>
+
+            <td>{{oIndent['Customer Location']}}</td>
+            <td>{{oIndent.BusinessUnit}}</td>
+            <td>{{oIndent.Consignor}}</td>
+            <td>{{oIndent.Consignee}}</td>
+            <td>{{oIndent.TarrifType}}</td>
+            <td>{{oIndent.LrNo}}</td>
+            <td>{{oIndent['LHS/LAR']}}</td>
+            <td>{{formatDisplayDate(oIndent['Actual Arrival Date at Origin'])}}</td>
+            <td>{{formatDisplayDate(oIndent['Actual Arrival Date at Destination'])}}</td>
+            <td>{{formatDisplayDate(oIndent['Unloading Date & Time'])}}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- <ion-title class="no-data-message">
+       {{nNoOfIndentEntriedLoaded}}
+      </ion-title> -->
+    </div>
+    <label class="entries-label">Number
+      of entries fetched: &nbsp; &nbsp; {{nNoOfIndentEntriedLoaded}}</label>
+    <!-- <ion-title class="no-data-message">
+       {{nNoOfIndentEntriedLoaded}}
+      </ion-title> -->
+
+  </div>
+
+  <app-list-create-fab slot="fixed" route="/domain/IndentEntry" label="New Indent"></app-list-create-fab>
+</ion-content>

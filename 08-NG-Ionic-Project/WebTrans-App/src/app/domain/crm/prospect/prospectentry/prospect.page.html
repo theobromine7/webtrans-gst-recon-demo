@@ -1,0 +1,385 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Prospect</ion-title>
+    <div class="user-info" slot="end">
+      <span>Hi {{ Username }}!</span>
+      <div class="branch-info">
+        <ion-icon name="business-outline"></ion-icon>
+        <span>{{ LoginBranch?.Text }}</span>
+      </div>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="content-container">
+  <div id="container" class="form-container" *ngIf="lPageDataLoaded|async;">
+    <div class="input-container">
+      <form #prospectFormRef="ngForm" (ngSubmit)="onSubmit(prospectFormRef.form.value)">
+        <!-- Lead Entry Fields -->
+        <!-- Lead No -->
+      
+        <div class="info-row">
+
+          <ion-item class="custom-item half-width">
+            <ion-input type="text" id="LeadNumber" [(ngModel)]="oProspectDataEntity.prospect.LeadNumber" name="LeadNumber"
+              placeholder="Enter Lead Number" [disabled]="!isEnabled" label="Lead Number:" labelPlacement="floating">
+            </ion-input>
+          </ion-item>
+
+
+          <ion-item class="custom-item half-width ">
+            <ion-label class="date-label" position="floating">Date:</ion-label>
+            <ion-datetime-button [disabled]="!isEnabled" datetime="prospectdatetime"></ion-datetime-button>
+            <ion-modal [keepContentsMounted]="true">
+              <ng-template>
+                <ion-datetime id="prospectdatetime" label="Prospect Date:" labelPlacement="floating"
+                  [(ngModel)]="oProspectDataEntity.prospect.ProspectDate" name="ProspectDate" presentation="date"
+                  [value]="oProspectDataEntity.prospect.ProspectDate" (ionChange)="onDateChange($event,'ProspectDate')"
+                  [formatOptions]="{
+                      date: {
+                        month: 'numeric',
+                        year: 'numeric',
+                        day: '2-digit'
+                      }
+                    }">
+                </ion-datetime>
+              </ng-template>
+            </ion-modal>
+            <!-- <ion-icon slot="end" name="calendar-outline" class="date-icon"></ion-icon> -->
+          </ion-item>
+        </div>
+        <div class="info-row">
+          <ion-item class="custom-item">
+            <ion-input type="text" [disabled]="!isEnabled" [(ngModel)]="oProspectDataEntity.prospect.Organization_Text" name="Organization_Text"
+              placeholder="Enter Organization" label="Organization:"
+              labelPlacement="floating" (ionInput)="onInputChange($event, 'GetOrganizationMaster', 'Organization')">
+            </ion-input>
+          </ion-item>
+        </div>
+        <ion-list *ngIf="filteredOrganizations.length > 0" class="suggestion-list">
+          <ion-item *ngFor="let suggestion of filteredOrganizations" (click)="selectSuggestion(suggestion, 'Organization')">
+            {{ suggestion.Text }}
+          </ion-item>
+        </ion-list>
+  
+        
+        <div>
+        <!-- Potential -->
+        <div class="info-row">
+          <ion-item class="custom-item">
+            <ion-input type="number" id="BusinessPotential" [(ngModel)]="oProspectDataEntity.prospect.BusinessPotential" name="BusinessPotential"
+              placeholder="Enter Potential" label="Potential (in Lac):" labelPlacement="floating">
+            </ion-input>
+          </ion-item>
+        </div>
+
+        <!-- ExpectedRevenue -->
+        <div class="info-row">
+          <ion-item class="custom-item">
+            <ion-input type="number" id="ExpectedAnnualRevenue" [(ngModel)]="oProspectDataEntity.prospect.ExpectedAnnualRevenue" name="ExpectedAnnualRevenue"
+               placeholder="Enter Expected Revenue" label="Expected Revenue:"
+              labelPlacement="floating">
+            </ion-input>
+          </ion-item>
+        </div>
+
+        <!-- MarginPercent -->
+        <div class="info-row">
+          <ion-item class="custom-item">
+            <ion-input type="number" id="ProfitMarginPercentage" [(ngModel)]="oProspectDataEntity.prospect.ProfitMarginPercentage" name="ProfitMarginPercentage"
+              placeholder="Enter Margin Percent" label="Margin Percent:" labelPlacement="floating">
+            </ion-input>
+          </ion-item>
+        </div>
+
+        <!-- MarginAmount -->
+        <div class="info-row">
+          <ion-item class="custom-item">
+            <ion-input type="text" id="CompetitorNames" [(ngModel)]="oProspectDataEntity.prospect.CompetitorNames" name="CompetitorNames"
+              placeholder="Enter Competitors" label="Competitors:" labelPlacement="floating">
+            </ion-input>
+          </ion-item>
+        </div>
+
+        <!-- BusLocations -->
+        <div class="info-row">
+          <ion-item class="custom-item">
+            <ion-input type="text" id="BusinessLocations" [(ngModel)]="oProspectDataEntity.prospect.BusinessLocations" name="BusinessLocations"
+              placeholder="Enter Bus Locations" label="Bus Locations:" labelPlacement="floating">
+            </ion-input>
+          </ion-item>
+        </div>
+
+        <!-- Destinations -->
+        <div class="info-row">
+          <ion-item class="custom-item">
+            <ion-input type="text" id="DestinationLocations" [(ngModel)]="oProspectDataEntity.prospect.DestinationLocations" name="DestinationLocations"
+              placeholder="Enter Destinations" label="Destinations:" labelPlacement="floating">
+            </ion-input>
+          </ion-item>
+        </div>
+
+        <!-- Remarks -->
+        <div class="info-row">
+          <ion-item class="custom-item">
+            <ion-input type="text" id="Notes" [(ngModel)]="oProspectDataEntity.prospect.Notes" name="Notes"
+              placeholder="Enter Remarks" label="Remarks:" labelPlacement="floating">
+            </ion-input>
+          </ion-item>
+        </div>
+         <!-- Grand Total -->
+         <div class="info-row">
+          <ion-item class="custom-item">
+            <ion-input type="number" id="GrandTotal"  [value]="calculateOverallGrandTotal()"  [(ngModel)]="oProspectDataEntity.prospect.GrandTotal" name="GrandTotal" readonly
+            label="Total Expected Revenue:"  labelPlacement="floating">
+            </ion-input>
+          </ion-item>
+        </div>
+       </div>
+       
+      <ion-card class="full-width-card" *ngIf="IsTSPVisible">
+        <ion-card-header>
+          <ion-card-title>Prospect Detail TSP </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <!-- Container with horizontal scrolling -->
+          <div class="table-container horizontal-scroll">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th style="width: 7%; text-align: center;">
+                    <ion-icon 
+                      name="add-circle-outline" 
+                      class="add-icon" 
+                      (click)="onAddProspectDataTSP()" 
+                      style="cursor: pointer; font-size: 20px; color: var(--ion-color-primary);">
+                    </ion-icon>
+                  </th>
+                  <th style="width: 40%;">Type</th>
+                  <th>Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of oProspectDetailTSPDataEntity; let i = index">
+                  <td>
+                    <ion-icon 
+                      name="close-circle-outline" 
+                      class="remove-icon" 
+                      (click)="onRemoveProspectDataTSP(i, item)" 
+                      style="cursor: pointer; font-size: 20px; color: var(--ion-color-danger);">
+                    </ion-icon>
+                  </td>
+                  <td>
+                    <select [(ngModel)]="item.Type" 
+                            (change)="onTypeChange(item)" 
+                            name="type-{{ i }}" 
+                            class="input-fieldf">
+                      <option value="" disabled>Select</option>
+                      <option *ngFor="let type of filteredTSPLeadServices" [value]="type.Code">{{ type.Text }}</option>
+                    </select>
+                  </td>
+                  <td>
+                    <input type="number" [(ngModel)]="item.Cost" 
+                           name="Cost-{{ item.Type }}" class="input-fieldf" placeholder="Enter Amount" />
+                  </td>
+                </tr>
+              </tbody>
+              
+            </table>
+          </div>
+            <!-- Grand Total Label -->
+          <div class="grand-total">
+          <ion-label class="custom-label">Grand Total: {{ calculateTSPGrandTotal() | number: '1.2-2' }}</ion-label>
+          </div>
+      </ion-card-content>
+      </ion-card>
+        <ion-card class="full-width-card" *ngIf="IsCHAVisible">
+          <ion-card-header>
+            <ion-card-title>Prospect Detail CHA</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <!-- Container with horizontal scrolling -->
+            <div class="table-container">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="text-align: center;">
+                      <ion-icon 
+                        name="add-circle-outline" 
+                        class="add-icon" 
+                        (click)="onAddProspectDetailCHA()" 
+                        style="cursor: pointer; font-size: 20px; color: var(--ion-color-primary);">
+                      </ion-icon>
+                    </th>
+                    <th>Type</th>
+                    <th>Unit</th>
+                    <th>Qty</th>
+                    <th>Buy Rate</th>
+                    <th>Sale Rate</th>
+                    <th>Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of oProspectDetailCHADataEntity; let i = index">
+                    <!-- Remove Icon -->
+                    <td>
+                      <ion-icon 
+                        name="close-circle-outline" 
+                        class="remove-icon" 
+                        (click)="onRemoveItem(i, item)" 
+                        style="cursor: pointer; font-size: 20px; color: var(--ion-color-danger);">
+                      </ion-icon>
+                    </td>
+                    
+                    <!-- Type -->
+                    <td style="text-align: left;">
+                      <select [(ngModel)]="item.Type" (change)="onTypeChange(item)" name="unit-{{ item.Type }}"
+                              class="input-fieldb">
+                        <option value="" disabled>Select</option>
+                        <option *ngFor="let type of filteredCHALeadServices" [value]="type.Code">{{ type.Text }}</option>
+                      </select>
+                    </td>
+                    
+                    <!-- Unit -->
+                    <td>
+                      <select [(ngModel)]="item.Unit" (change)="onUnitChange(item)" name="unit-{{ item.Unit }}"
+                              class="input-fieldb">
+                        <option value="" disabled>Select</option>
+                        <option *ngFor="let unit of oAppDataLists.UNIT_TYPE" [value]="unit.Code">{{ unit.Text }}</option>
+                      </select>
+                    </td>
+                
+                    <!-- Quantity -->
+                    <td>
+                      <input type="number" [(ngModel)]="item.Quantity" (input)="calculateAmount1(item)"
+                             name="quantity-{{ item.Type }}" class="input-field" placeholder="Enter Quantity" />
+                    </td>
+                
+                    <!-- Buy Rate -->
+                    <td>
+                      <input type="number" [(ngModel)]="item.BuyRate" (input)="calculateAmount1(item)"
+                             name="buyRate-{{ item.Type }}" class="input-field" placeholder="Enter Buy Rate" />
+                    </td>
+                
+                    <!-- Sale Rate -->
+                    <td>
+                      <input type="number" [(ngModel)]="item.SaleRate" (input)="calculateAmount1(item)"
+                             name="saleRate-{{ item.Type }}" class="input-field" placeholder="Enter Sale Rate" />
+                    </td>
+                
+                    <!-- Calculated Amount -->
+                    <td style="text-align: right;">
+                      {{ item.Cost | number: '1.2-2' }}
+                    </td>
+                  </tr>
+                </tbody>
+                
+              </table>
+            </div>
+              <!-- Grand Total Label -->
+    <div class="grand-total">
+      <ion-label class="custom-label">Grand Total: {{ calculateGrandTotal() | number: '1.2-2' }}</ion-label>
+    </div>
+          </ion-card-content>
+        </ion-card>
+
+
+        <ion-card class="full-width-card" *ngIf="IsCLVisible">
+          <ion-card-header>
+            <ion-card-title>Prospect Detail CL</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <!-- Container with horizontal scrolling -->
+            <div class="table-container horizontal-scroll">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 7%; text-align: center;">
+                      <ion-icon 
+                        name="add-circle-outline" 
+                        class="add-icon" 
+                        (click)="onAddProspectDataCL()" 
+                        style="cursor: pointer; font-size: 20px; color: var(--ion-color-primary);">
+                      </ion-icon>
+                    </th>
+                    <th>Type</th>
+                    <th>Unit</th>
+                    <th>Rate</th>
+                    <th>Quantity</th>
+                    <th>Amount</th>
+                    
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of oProspectDetailCLDataEntity; let i = index">
+                    <td>
+                      <ion-icon 
+                        name="close-circle-outline" 
+                        class="remove-icon" 
+                        (click)="onRemovePospectDataCL(i, item)" 
+                        style="cursor: pointer; font-size: 20px; color: var(--ion-color-danger);">
+                      </ion-icon>
+                    </td>
+                    
+                    <td style="text-align: left;">
+                      <select [(ngModel)]="item.Type" 
+                              (change)="onTypeChange(item)" 
+                              name="unit-{{ item.Type }}" 
+                              class="input-fieldb">
+                        <option value="" disabled>Select</option>
+                        <option *ngFor="let type of filteredCLLeadServices" [value]="type.Code">{{ type.Text }}</option>
+                      </select>
+                    </td>
+                  
+                    <td>
+                      <select [(ngModel)]="item.Unit" 
+                              (change)="onUnitChange(item)" 
+                              name="unit-{{ item.Unit }}" 
+                              class="input-fieldb">
+                        <option value="" disabled>Select</option>
+                        <option *ngFor="let unit of oAppDataLists.UNIT_TYPE" [value]="unit.Code">{{ unit.Text }}</option>
+                      </select>
+                    </td>
+                  
+                    <td>
+                      <input type="number" 
+                             [(ngModel)]="item.Rate" 
+                             (input)="calculateAmount(item)" 
+                             name="rate-{{ item.Type }}" 
+                             class="input-fieldc" 
+                             placeholder="Enter rate" />
+                    </td>
+                  
+                    <td>
+                      <input type="number" 
+                             [(ngModel)]="item.Quantity" 
+                             (input)="calculateAmount(item)" 
+                             name="quantity-{{ item.Type }}" 
+                             class="input-fieldc" 
+                             placeholder="Enter quantity" />
+                    </td>
+                  
+                    <td style="text-align: right;">
+                      {{ item.Cost | number: '1.2-2' }}
+                    </td>
+                  </tr>
+                  
+                </tbody>
+              </table>
+            </div>
+              <!-- Grand Total Label -->
+            <div class="grand-total">
+            <ion-label class="custom-label">Grand Total: {{ calculateCLGrandTotal() | number: '1.2-2' }}</ion-label>
+            </div>
+        </ion-card-content>
+        </ion-card>
+        <ion-button expand="block" class="custom-btn" type="submit">
+          Save
+        </ion-button>
+      </form>
+    </div>
+  </div>
+</ion-content>

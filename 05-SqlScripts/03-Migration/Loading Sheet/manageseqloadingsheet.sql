@@ -1,0 +1,2 @@
+ exec rwf_sp_create_seq_for_table @sTableName='TBL_LOADINGSHEET_HEAD', @sSeqName='seq_LOADINGSHEET_HEAD';
+ exec rwf_sp_create_seq_for_table @sTableName='TBL_LOADINGSHEET_DETAILS', @sSeqName='seq_LOADINGSHEET_DETAILS';

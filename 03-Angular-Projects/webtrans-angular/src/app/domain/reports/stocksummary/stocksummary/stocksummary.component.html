@@ -1,0 +1,203 @@
+<div class="content-wrapper pb-0" *ngIf="lPageDataLoaded | async">
+	<div class="page-header flex-wrap mb-3">
+		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+			<div>
+				<div class="page-title white mb-2">Stock Summary Report</div>
+				<!-- <nav aria-label="breadcrumb"> -->
+				<!-- <ol class="breadcrumb"> -->
+				<!-- <li class="breadcrumb-item"><a href="#">Dashboard</a></li> -->
+				<!-- <li class="breadcrumb-item active" aria-current="page">LHS List</li> -->
+				<!-- </ol> -->
+				<!-- </nav> -->
+			</div>
+
+		</div>
+	</div>
+	<div class="row">
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+				<div class="card-body">
+					<!-- <div class="title-with-right-data mt-0">
+						<div class="d-flex flex-wrap align-items-center justify-content-between flex-nowrap w-100 overflow-auto">
+							
+
+							<div class="d-flex align-items-center flex-nowrap filter-container" style=" margin: 2px 2px 2px 5px;">
+								<div class="form-group me-3" style="width: 138px;margin-bottom: 0px;">
+									<label id="fromdate">From Date</label>
+									<div class="position-relative">
+									  <input id="Fromdate" [(ngModel)]="FromDate" type="date" name="FromDate" class="form-control" />
+									</div>
+								 </div>
+								 
+								 <div class="form-group me-3" style="width: 138px;margin-bottom: 0px;">
+									<label id="todate">To Date</label>
+									<div class="position-relative">
+									  <input id="ToDate" [(ngModel)]="ToDate" type="date" name="ToDate" class="form-control" />
+									</div>
+								 </div>
+								 
+							
+							</div>
+							<div class="d-flex">
+								<button type="button" id="btnsearch"
+									class="btn btn-outline-secondary btn-only-icon filter-btn active mx-2"
+									(click)="getTripReportData()">
+									<i class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+								</button>
+								<button type="button" id="btnexport" class="btn btn-outline-secondary btn-only-icon mx-2"
+									title="Export" (click)="handleExportIndentList()">
+									<i
+										class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i>
+								</button>
+							</div>
+
+						</div>
+					</div> -->
+					<div class="form-wrapper mt-3 mb-3">
+						<div class="row mb-3">
+							<div class="col-xl-2 col-lg-6 col-md-6">
+								<label id="fromdate">From Date</label>
+								<div class="position-relative">
+									<input id="Fromdate" [(ngModel)]="FromDate" type="date" name="FromDate"
+										class="form-control" />
+
+								</div>
+							</div>
+							<div class="col-xl-2 col-lg-6 col-md-6">
+								<label id="todate">To Date</label>
+								<div class="position-relative">
+									<input id="ToDate" [(ngModel)]="ToDate" type="date" name="ToDate" class="form-control" />
+								</div>
+							</div>
+							<div class="col-xl-2 col-lg-6 col-md-6">
+								<label id="customer" #Customer for='Customer'
+									class="combo-dialog-label form-label">Customer<span
+									class="star">*</span></label>
+									<div class="position-relative">
+									<input data-xcombo='selectparty_customer' class="form-control form-control-sm" id='Customer'
+									name='Customer' type='text' [(ngModel)]="customer.Text">
+								</div>
+							</div>
+							<div class="col-xl-2 col-lg-6 col-md-6">
+								<label id="buissunit" #Branch for='Branch' class="combo-dialog-label form-label">Branch
+								</label>
+								<div style="text-align: right; margin-top: -20px; margin-bottom: 0px; margin-left: 15px;">
+									<i class="fa fa-times" style="cursor: pointer; color: black; font-size: 1.0rem;"
+										title="Clear Selected Business Unit" (click)="clearselectedBranch()"></i>
+								</div>
+								<select class="form-select form-control-sm inputs" [(ngModel)]="selectedBranch[0]">
+									<option value="" disabled selected hidden>Select All</option>
+									<option *ngFor="let bui of branchList" [value]="bui.Code">
+										{{ bui.Text }}
+									</option>
+								</select>
+								<input data-xcombo='SelectBranchMultiSelect'
+									style="height: 0; border: none; padding: 0; visibility: hidden;"
+									class="form-control form-control-sm" id='Branch' name='Branch' type='text'
+									[(ngModel)]="branch.Text">
+							</div>
+							<!-- <div class="col-xl-2 col-lg-6 col-md-6">
+								<div class="form-group mb-0 custom-search-input popup">
+									<label>Docket No.</label>
+									<span class="fa fa-search search-icon"></span>
+									<input id="larsearch" [(ngModel)]="SearchText" (keyup.enter)="onSearchEntries($event)"
+										type="text" class="form-control search " placeholder=" Docket No,From Branch" />
+								</div>
+							</div> -->
+							<div class="col-xl-2 col-lg-6 col-md-6 ms-auto">
+								<div class="form-group">
+									<div class="label-flex-section">
+										<div>
+											<label></label>
+										</div>
+									</div>
+									<div class="d-flex justify-content-end align-items-center btn-wrapper">
+										<button type="button" id="btnsearch"
+											class="btn btn-outline-secondary btn-only-icon filter-btn active mx-2"
+											(click)="onSearchEntries()">
+											<i class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+										</button>
+										<button type="button" id="btnexport" class="btn btn-outline-secondary btn-only-icon mx-2"
+											title="Export" (click)="handleExportIndentList()">
+											<i
+												class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i>
+										</button>
+									</div>
+								</div>
+							</div>
+
+						</div>
+					</div>
+					<!-- <div class="custom-divider pt-0"></div> -->
+					<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom" style="width: 100%; height: 380px;"
+						[rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef" [pagination]="true"
+						[paginationPageSize]="35" [enableRangeSelection]="true" [enableCellTextSelection]="true"
+						[clipboard]="true" [suppressClipboardPaste]="true" [suppressCopyRowsToClipboard]="false"
+						[animateRows]="true">
+					</ag-grid-angular>
+					<!-- <div class="table-responsive fix-table-full-screen">
+						<table class="table ">
+							<thead class="table-dark fixTableHead">
+								<tr>
+									<th>Action</th>
+									<th>CN ID</th> 
+									<th>Manual CN ID</th>
+									<th>Indent Id</th>
+									<th>Date</th>
+									<th>Expected Collection Date</th>
+									<th>Customer Location</th>
+									<th>Business Unit</th>
+									<th>Consignor</th>
+									<th>Consignee</th>
+									<th>Transporter</th>
+									<th>Status Source</th>
+									<th>Status Date Time</th>
+									<th>Status</th>
+									<th>Actual Collection Date</th>
+									<th>Actual Delivery Date</th>
+									<th>Action</th>
+									<th>Show POD</th>
+
+								</tr>
+							</thead>
+							<tbody>
+
+								<tr *ngFor="let item of oCNList">
+									<td>
+										<span (click)="onClickGoToCNEntry($event, item.RowId)"><i
+												class="mdi mdi-pencil text-primary action-icon-table action-btn-table"
+												title="View / Edit" aria-hidden="true"></i>
+										</span>
+										<a href="#" style="display: inline-block; vertical-align: middle;">
+										</a>
+									</td>
+									<td>{{item.LrId}}</td> 
+									<td>{{item.FranchiseRefNo}}</td>
+									<td>{{item.IndentId}}</td>
+									<td>{{formatDisplayDate(item.CreatedDate)}}</td>
+									<td>{{formatDisplayDate(item.ExpectedCollectionDate)}}</td>
+									<td>{{item.Location}}</td>
+									<td>{{item.BusinessUnit}}</td>
+									<td>{{item.Consignor}}</td>
+									<td>{{item.Consignee}}</td>
+									<td>{{item.Transporter}}</td>
+									<td>{{item.LocationSource}}</td>
+									<td>{{formatDisplayDate(item.GPSDate)}}</td>
+									<td>{{item.LrOpsStatus}}</td>
+									<td>{{formatDisplayDate(item.ActualCollection)}}</td>
+									<td>{{formatDisplayDate(item.ActualDelivery)}}</td>
+									<td>{{item.Action}}</td>
+									<td>{{item.Action}}</td>
+
+								</tr>
+							</tbody>
+						</table>
+					</div>
+					<label
+						style="background-color: #e6f7ff;  width: 100%; padding: 7px;  font-size: 13px; color: #8c8c8c;">Number
+						of entries fetched: &nbsp; &nbsp; {{nNoOfcNLoaded}}</label> -->
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

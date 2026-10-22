@@ -1,0 +1,490 @@
+<div class="container-scroller header-background-image-section">
+	<!-- Page Header -->
+	<div class="container-fluid page-body-wrapper" *ngIf="lPageDataLoaded | async">
+		<div class="main-panel">
+			<div class="content-wrapper pb-0">
+				<div class="page-header flex-wrap mb-3">
+					<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+						<div>
+							<div class="page-title white mb-2">Voucher Entry</div>
+
+							<nav aria-label="breadcrumb">
+								<ol class="breadcrumb">
+									<li class="breadcrumb-item active">Dashboard</li>
+									<li class="breadcrumb-item active" aria-current="page">ADD NEW VOUCHER</li>
+								</ol>
+							</nav>
+						</div>
+						<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+						</div>
+						<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+							<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="onClickGoToNewEntry($event,'-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i>
+								Add New</button>
+
+							<button id="btnviewlist" type="button" class="btn btn-outline-secondary btn-fw"
+								(click)="onClickGoToRouteList($event)">Back to View List Page</button>
+
+							<button type="button" class="btn btn-outline-secondary btn-fw">CANCEL ROUTE</button>
+							<button type="button" id="Print" class="btn  btn-outline-primary btn-icon-text" title="Print"
+								(click)="openVoucherPrint(oDataEntity.voucherMaster.RowId)">Print
+								<i
+									class="mdi mdi-printer secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn">
+								</i>
+							</button>
+							<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="onSubmitVoucher($event)">
+								<i class="mdi mdi-content-save action-btn-icon-prepend"></i> SAVE
+							</button>
+						</div>
+
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-xl-12 stretch-card grid-margin">
+						<div class="card">
+							<p class="msg-panel">
+								<i class="fa fa-times-circle" aria-hidden="true"></i> {{sUxMsg}}
+								<!-- <i aria-hidden="true"></i>	{{sUxMsg}}  -->
+							</p>
+
+							<div class="card-body">
+								<div class="row light-highlight-box-container">
+									<div class="col-sm-3">
+										<div class="page-title mb-0">Voucher Entry</div>
+									</div>
+									<div class="col-sm-9">
+										<div class="d-flex flex-wrap light-highlight-box-container"
+											style="float: right; margin-right: -14px;">
+
+											<div class="d-flex read-only-image light-highlight-box">
+												<img src="assets/images/icons/doc.png" width="22px" alt="Booking-Date-Icon" />
+												<strong>Voucher No:</strong>
+												<div>
+													<span class="">{{ oDataEntity.voucherMaster.DocumentNumber || ''}}</span>
+												</div>
+											</div>
+
+											<div class="d-flex read-only-image light-highlight-box">
+												<img src="assets/images/icons/branch.png" width="22px" alt="Booking-Date-Icon" />
+												<strong>Created Branch:</strong>
+												<div>
+													<span class="">{{ oDataEntity.voucherMaster.Branch.Text }}</span>
+												</div>
+											</div>
+											<div class="d-flex read-only-image light-highlight-box">
+												<img src="assets/images/icons/loginicon.png" width="22px" alt="Booking-Date-Icon" />
+												<strong>Created By:</strong>
+												<div>
+													<span class="">{{ oDataEntity.voucherMaster.CreatedByUser.Text }}</span>
+												</div>
+											</div>
+
+
+											<div class="d-flex read-only-image light-highlight-box">
+												<img src="assets/images/icons/calendar.png" width="22px" alt="Booking-Date-Icon" />
+												<strong>Entry Date:</strong>
+												<div>
+													<span class="">{{ oDataEntity.voucherMaster.CreatedDate | date:'dd/MM/yyyy'
+														}}</span>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div><br></div>
+								<div class="row">
+									<div class="col-xl-13 col-lg-6 col-md-6">
+										<div class="form-group ">
+											<label id="indentno" #VoucherType for='VoucherType'
+												class="combo-dialog-label form-label">Voucher Type<span
+													class="star">*</span></label>
+											<select tabindex='1' id='LhsType' name='LhsType' class="form-select inputs"
+												[(ngModel)]="oDataEntity.voucherMaster.VoucherType.Code"
+												(change)="onMainVoucherTypeChange()">
+												<option *ngFor="let oOption of oAppDataLists.VOUVHER_TYPE" [value]="oOption.Code">
+													{{oOption.Text}}
+												</option>
+											</select>
+										</div>
+									</div>
+									<div class="col-xl-13 col-lg-6 col-md-6">
+										<div class="form-group ">
+											<label for="VoucherDate">Voucher Date</label>
+											<input [(ngModel)]="oDataEntity.voucherMaster.VoucherDate" id="VoucherDate"
+												name="VoucherDate" class="form-control" type="datetime-local">
+										</div>
+									</div>
+									<div class="col-xl-13 col-lg-6 col-md-6">
+										<div class="form-group ">
+											<label for="VoucherDate">Chq No</label>
+											<input [(ngModel)]="oDataEntity.voucherMaster.ChequeNumber" id="VoucherDate"
+												name="VoucherDate" class="form-control" type="text">
+										</div>
+									</div>
+									<div class="col-xl-13 col-lg-6 col-md-6">
+										<div class="form-group ">
+											<label for="VoucherDate">Chq Date</label>
+											<input [(ngModel)]="oDataEntity.voucherMaster.ChequeDate" id="VoucherDate"
+												name="VoucherDate" class="form-control" type="datetime-local">
+										</div>
+									</div>
+									<div class="col-xl-13 col-lg-6 col-md-6">
+										<div class="form-group ">
+											<label for="VoucherDate">In Favour</label>
+											<input [(ngModel)]="oDataEntity.voucherMaster.InFavour" id="VoucherDate"
+												name="VoucherDate" class="form-control" type="text">
+										</div>
+									</div>
+								</div>
+
+								<hr class="my-4">
+								<div class="page-title mb-3">Voucher Details</div>
+
+								<!-- <div class="row align-items-end">
+
+									<div class="col-xl-3 col-lg-4 col-md-6">
+										<div class="form-group">
+											<label class="combo-dialog-label form-label">Amount Type<span
+													class="star">*</span></label>
+											<select class="form-select inputs" tabindex="1"
+												[(ngModel)]="DetailEmptyRecord.AmountType.Code"
+												(change)="onVoucherTypeChange($event)" [disabled]="isAmountTypeDisabled">
+												<option *ngFor="let oOption of oAppDataLists.VOUVHER_TYPE_Account"
+													[value]="oOption.Code">{{oOption.Text}}</option>
+											</select>
+										</div>
+									</div>
+
+									<div class="col-xl-13 col-lg-6 col-md-6">
+									 <label for='Ledger' class="combo-dialog-label form-label">Ledger</label>
+										<mat-form-field appearance="outline" class="w-100 dense-mat">
+
+											<input matInput type="text" placeholder="Search Ledger" [formControl]="myControl"
+												[matAutocomplete]="autoLedger">
+
+											<mat-autocomplete #autoLedger="matAutocomplete"
+												(optionSelected)="onLedgerSelected($event)">
+												<mat-option *ngFor="let item of filteredOptions | async" [value]="item.text">
+													{{ item.Text }} ({{ item.Code }})
+												</mat-option>
+											</mat-autocomplete>
+										</mat-form-field>
+
+									</div>
+
+									<div class="col-xl-2 col-lg-2 col-md-6">
+										<div class="form-group">
+											<label>Credit</label>
+											<input tabindex="3" class="form-control" type="number" [disabled]="!isCredit"
+												[ngModel]="isCredit ? DetailEmptyRecord.Amount : 0"
+												(ngModelChange)="DetailEmptyRecord.Amount = $event" />
+										</div>
+									</div>
+
+									<div class="col-xl-2 col-lg-2 col-md-6">
+										<div class="form-group">
+											<label>Debit</label>
+											<input tabindex="4" class="form-control" type="number" [disabled]="!isDebit"
+												[ngModel]="isDebit ? DetailEmptyRecord.Amount : 0"
+												(ngModelChange)="DetailEmptyRecord.Amount = $event" />
+										</div>
+									</div>
+
+									<div class="col-xl-13 col-lg-6 col-md-6">
+										<div class="form-group">
+											<button class="btn btn-outline-primary mt-2" (click)="onAddVoucherDetail($event)"
+												tabindex="5">
+												<i class="mdi mdi-plus"></i> Add New
+											</button>
+										</div>
+									</div>
+
+								</div> -->
+
+								<!-- SUMMARY -->
+								<div class="d-flex flex-wrap mt-3 summary-section">
+									<div class="d-flex align-items-center me-4 summary-item">
+										<img src="assets/images/icons/rupee.png" width="18" class="me-1" alt="rupee" />
+										<strong class="me-1">Debit:</strong>
+										<span>{{ totalDebit }}</span>
+									</div>
+									<div class="d-flex align-items-center me-4 summary-item">
+										<img src="assets/images/icons/rupee.png" width="18" class="me-1" alt="rupee" />
+										<strong class="me-1">Credit:</strong>
+										<span>{{ totalCredit }}</span>
+									</div>
+								</div>
+
+								<!-- DETAILS TABLE -->
+								<div class="table-responsive fix-table-full-screen mt-3">
+
+									<table class="table table-sm">
+
+										<thead class="table-dark">
+											<tr>
+
+											<tr>
+												<th style="width:50px">Actions</th>
+												<th style="width:20px">Ref</th>
+												<th style="width:110px">Type</th>
+												<th style="width:260px">Ledger</th>
+												<th style="width:120px">Credit</th>
+												<th style="width:120px">Debit</th>
+
+											</tr>
+										</thead>
+
+										<tbody>
+
+											<ng-container *ngFor="let vd of oDataEntity.voucherDetail; let i = index">
+
+												<tr *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(vd)">
+
+													<!--Actions -->
+													<td>
+														<a (click)="onEditVoucherDetail(i)" class="action-icon-table action-btn-table"
+															style="display: inline-block; margin-right: 10px; vertical-align: middle;">
+															<i class="mdi mdi-pencil text-primary" style="cursor: pointer;"
+																title="Edit"></i>
+														</a>
+
+														<a (click)="onRemoveVoucherDetail(i)">
+															<i class="mdi mdi-close-circle text-danger action-icon-table"
+																title="Remove"></i>
+														</a>
+
+													</td>
+
+													<!--Ref (Bill wise toggle OR empty) -->
+													<td>
+
+														<i *ngIf="vd.IsBillWise == 1 || (vd.references && vd.references.length > 0)"
+															class="mdi" [ngClass]="{
+															  'mdi-chevron-down text-primary': vd.showReferences,
+															  'mdi-chevron-right text-primary': !vd.showReferences
+															}" style="cursor:pointer; font-size:18px" (click)="toggleReferences(vd, i)">
+														</i>
+
+													</td>
+
+													<!--Amount Type -->
+													<td>
+														<select class="form-select" [(ngModel)]="vd.AmountType.Code"
+															(change)="onAmountTypeChanged(vd, i)" [disabled]="i === 0">
+
+															<option *ngFor="let t of oAppDataLists.VOUVHER_TYPE_Account"
+																[value]="t.Code">
+																{{ t.Text }}
+															</option>
+														</select>
+													</td>
+
+													<!--Ledger Autocomplete -->
+													<td>
+														<mat-form-field appearance="outline" class="w-100 dense-mat">
+															<input matInput type="text" placeholder="Search Ledger"
+																[(ngModel)]="vd.Ledger.Text" (focus)="loadInitialLedger(i)"
+																(ngModelChange)="searchLedgerList($event, i)"
+																[matAutocomplete]="autoLedger">
+
+															<mat-autocomplete #autoLedger="matAutocomplete"
+																(optionSelected)="onLedgerSelectedGrid($event, i)">
+																<mat-option *ngFor="let item of vd.filteredLedgerList"
+																	[value]="item.Text">
+																	{{ item.Text }} ({{item.Code}})
+																</mat-option>
+															</mat-autocomplete>
+														</mat-form-field>
+
+													</td>
+
+													<!--Credit -->
+													<td>
+														<input class="form-control" type="number"
+															[disabled]="vd.AmountType.Text?.toLowerCase() !== 'credit'"
+															[ngModel]="vd.AmountType.Text?.toLowerCase() === 'credit' ? vd.Amount : 0"
+															(ngModelChange)="vd.AmountType.Text?.toLowerCase() === 'credit' ? vd.Amount = $event : null"
+															(keydown.tab)="onAmountTab(vd, i)" />
+													</td>
+
+
+
+													<!--Debit -->
+
+													<td>
+														<input class="form-control" type="number"
+															[disabled]="vd.AmountType.Text?.toLowerCase() !== 'debit'"
+															[ngModel]="vd.AmountType.Text?.toLowerCase() === 'debit' ? vd.Amount : 0"
+															(ngModelChange)="vd.AmountType.Text?.toLowerCase() === 'debit' ? vd.Amount = $event : null"
+															(keydown.tab)="onAmountTab(vd, i)" />
+													</td>
+
+
+												</tr>
+
+												<!-- Reference Row -->
+												<tr *ngIf="vd.showReferences">
+													<td colspan="6" class="p-2 bg-light">
+
+														<!-- refrence detail remove from here available in wp -->
+														<!-- Existing Reference List -->
+														<div class="mt-3">
+															<table class="table table-sm">
+																<thead>
+																	<tr class="table-secondary">
+																		<th></th>
+																		<th>Type</th>
+																		<th>Name</th>
+																		<th>Amount Type</th>
+																		<th>Amount</th>
+
+																	</tr>
+																</thead>
+
+																<tbody>
+																	<tr *ngFor="let r of (vd.references || []); let ridx = index">
+
+																		<td>
+																			<i class="mdi mdi-close-circle text-danger"
+																				style="cursor:pointer" (click)="removeReference(vd, ridx)">
+																			</i>
+																		</td>
+
+																		<!-- Reference Type -->
+																		<td>
+																			<select class="form-select" [(ngModel)]="r.RefType2AppElm.Code"
+																				(change)="onRefTypeChangeInRow(r, vd)">
+																				<option *ngFor="let o of oAppDataLists.REFERNCE_TYPE"
+																					[value]="o.Code">{{ o.Text }}</option>
+																			</select>
+																		</td>
+
+																		<td>
+
+																			<!-- Dropdown when AgainstReference -->
+																			<select *ngIf="r.isAgainstReference" class="form-select"
+																				[(ngModel)]="r.ReferenceId"
+																				(change)="onSelectReferenceInRow($event, r, vd)">
+																				<option *ngFor="let ref of AgainstRefList"
+																					[value]="ref.referenceid">
+																					{{ ref.referenceid }}
+																				</option>
+																			</select>
+
+																			<!-- Normal textbox when not AgainstReference -->
+																			<input *ngIf="!r.isAgainstReference" class="form-control"
+																				type="text" [(ngModel)]="r.ReferenceId" />
+
+																		</td>
+																		<!-- Amount Type -->
+																		<td>
+																			<select class="form-select" [(ngModel)]="r.AmtType2AppElm.Code"
+																				(change)="onRefAmtTypeChange(r)">
+																				<option *ngFor="let o of oAppDataLists.VOUVHER_TYPE_Account"
+																					[value]="o.Code">{{ o.Text }}</option>
+																			</select>
+																		</td>
+																		<!-- Amount  (input)="onRefAmountInputRow(r, vd,i)" -->
+																		<td>
+																			<input class="form-control" type="number"
+																				[(ngModel)]="r.TotalReceivedAmount"
+																				(keydown.tab)="onRefAmountCommit(r, vd, i)"
+																				(keydown.enter)="onRefAmountCommit(r, vd, i)" />
+																		</td>
+
+
+																	</tr>
+																</tbody>
+
+																<tfoot>
+																	<!-- <tr>
+																		<td colspan="3" class="text-end"><strong>Total:</strong></td>
+																		<td colspan="2">
+																			{{ getReferenceTotal(vd) | number:'1.2-2' }}
+																		</td>
+																	</tr> -->
+																</tfoot>
+
+															</table>
+														</div>
+
+													</td>
+												</tr>
+
+
+											</ng-container>
+
+										</tbody>
+
+									</table>
+
+								</div>
+
+								<!-- MASTER REFERENCE -->
+								<!-- <div class="page-title mb-3">Voucher Reference</div>
+ 
+ <div class="table-responsive">
+ 
+	<table class="table table-sm">
+ 
+	  <thead class="table-dark">
+		 <tr><th>Actions</th><th>Type</th><th>Name</th><th>Amount</th><th>AmountType</th></tr>
+	  </thead>
+ 
+	  <tbody>
+ 
+		 <tr *ngFor="let r of oDataEntity.voucherRefrence; let i = index">
+			<td>
+			  <i class="mdi mdi-close-circle text-danger"
+				  (click)="onRemoveVoucherRefrence(i)"></i>
+			</td>
+			<td>{{ r.RefType2AppElm?.Text }}</td>
+			<td>{{ r.ReferenceId }}</td>
+			<td>{{ r.TotalReceivedAmount | number:'1.2-2' }}</td>
+			<td>{{ r.AmountType.Text }}</td>
+		 </tr>
+ 
+	  </tbody>
+ 
+	</table>
+ 
+ </div> -->
+
+								<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+									<!-- <button type="button" class="btn btn-primary btn-icon-text btn-fw"
+		(click)="onClickGoToNewEntry($event,'-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i>
+		Add New</button> -->
+
+									<button id="btnviewlist" type="button" class="btn btn-outline-secondary btn-fw"
+										(click)="onClickGoToRouteList($event)">Back to View List Page</button>
+
+									<button type="button" class="btn btn-outline-secondary btn-fw">CANCEL</button>
+									<button type="button" class="btn btn-outline-secondary btn-fw">PRINT</button>
+									<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+										(click)="onSubmitVoucher($event)">
+										<i class="mdi mdi-content-save action-btn-icon-prepend"></i> SAVE
+									</button>
+								</div>
+
+
+							</div> <!-- card-body -->
+						</div> <!-- card -->
+					</div> <!-- col -->
+				</div> <!-- row -->
+
+				<!-- Fixed Footer Outside of Main Content -->
+				<footer class="footer mt-auto py-3 bg-light">
+					<div class="container-fluid d-sm-flex justify-content-between">
+						<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">
+							© 2023 <a href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.
+						</span>
+						<span class="d-block mt-1 mt-sm-0">
+							<a href="#" class="text-muted ps-4">About</a>
+							<a href="#" class="text-muted ps-4">Help</a>
+							<a href="#" class="text-muted ps-4">Support</a>
+						</span>
+					</div>
+				</footer>

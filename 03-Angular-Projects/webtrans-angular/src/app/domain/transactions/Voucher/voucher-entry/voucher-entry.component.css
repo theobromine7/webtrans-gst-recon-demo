@@ -1,0 +1,43 @@
+/* .msg-panel {
+	font-size: 16px;
+	font-weight: 500;
+	color: #333;
+	padding: 15px;
+	border-left: 4px solid #4e73df;
+	background: rgba(255, 255, 255, 0.7);
+	border-radius: 10px;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+ } */
+
+ /* 🔹 Compact table inputs */
+.table-sm .form-control,
+.table-sm .form-select {
+  height: 32px;
+  padding: 2px 6px;
+  font-size: 13px;
+}
+
+/* 🔹 Compact mat form field inside table */
+.table-sm .mat-form-field {
+  font-size: 13px;
+  width: 100%;
+}
+
+.table-sm .mat-form-field-wrapper {
+  padding-bottom: 0 !important;
+}
+
+.table-sm .mat-form-field-infix {
+  padding: 6px 6px !important;
+  border-top: 0;
+}
+
+.table-sm .mat-input-element {
+  height: 20px;
+  font-size: 13px;
+}
+
+/* Remove extra outline spacing */
+.table-sm .mat-form-field-appearance-outline .mat-form-field-outline {
+  top: 0;
+}

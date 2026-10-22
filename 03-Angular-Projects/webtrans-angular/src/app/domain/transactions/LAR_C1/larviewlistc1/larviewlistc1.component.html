@@ -1,0 +1,208 @@
+<div class="content-wrapper pb-0">
+	<div class="page-header flex-wrap mb-3">
+		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+			<div>
+				<div class="page-title white mb-2">Update Arrival List</div>
+
+			</div>
+
+			<!-- <div class="d-flex flex-wrap justify-content-between btn-wrapper">
+							<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="onClickGoToReceiptEntry($event,'-1')"><i
+									class="mdi mdi-plus action-btn-icon-prepend"></i> Add New</button>
+						</div> -->
+		</div>
+	</div>
+
+
+	<div class="row">
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+				<div class="card-body">
+					<div class="title-with-right-data mt-0">
+						<div class="d-flex flex-wrap justify-content-between">
+							<ul class="nav nav-tabs custom-tab" id="ManifestoTab">
+								<li class="nav-item">
+									<a class="nav-link" [class.active]="activeTab === 'inward'" (click)="setActiveTab('inward')">
+										INWARD VEHICLE
+									</a>
+								</li>
+								<li class="nav-item">
+									<a class="nav-link" [class.active]="activeTab === 'open'" (click)="setActiveTab('open')">
+										<i class="mdi mdi-eye"></i> OPEN LAR
+									</a>
+								</li>
+								<li class="nav-item">
+									<a class="nav-link" [class.active]="activeTab === 'closed'" (click)="setActiveTab('closed')">
+										<i class="mdi mdi-eye-off"></i> CLOSED LAR
+									</a>
+								</li>
+							</ul>
+						</div>
+
+						<div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+							<a href="manifesto-expand.html">
+								<button type="button" class="btn btn-outline-secondary btn-only-icon" title="Expand View">
+									<i
+										class="mdi mdi-arrow-expand-all secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"></i>
+								</button>
+							</a>
+							<button type="button" class="btn btn-outline-secondary btn-only-icon" title="Export">
+								<i
+									class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn">
+								</i>
+							</button>
+							<button type="button" class="btn btn-outline-secondary btn-only-icon filter-btn active">
+
+								<i class="fa fa-sliders mx-0 secondaryoutline-btn-icon-prepend" aria-hidden="true"></i>
+							</button>
+							<div class="form-group mb-0 custom-search-input popup">
+								<span class="fa fa-search search-icon"></span>
+								<input [(ngModel)]="recSearchText" (keyup.enter)="onSearchReceiptEntries($event)" type="text"
+									class="form-control search-lg" placeholder="Search Lhs,Lar No" />
+							</div>
+						</div>
+					</div>
+
+
+					<div class="tab-content">
+
+						<!-- INWARD LHS TAB -->
+						<div class="tab-pane fade show active" *ngIf="activeTab === 'inward'" id="inwardLHS">
+							<div class="table-responsive fixTableHead fix-table-full-screen mt-4">
+								<table class="table primary-table primary-table">
+									<thead class="table-dark">
+										<tr>
+											<th>Update Arrival</th>
+											<th>Mainfeist Number</th>
+											<th>Flight No</th>
+											<th>Flight Type</th>
+											<th>Billing Party</th>
+
+										</tr>
+									</thead>
+									<tbody>
+										<tr *ngFor="let oReceipt of oInwardList">
+											<!-- <td>
+													<span (click)="onClickGoToReceiptEntry($event, oReceipt.RowId)">
+													  <i class="mdi mdi-pencil text-primary action-icon-table action-btn-table" title="View / Edit" aria-hidden="true"></i>
+													</span>
+												 </td> -->
+											<td>
+												<a href="javascript:void(0);"
+													(click)="onClickUpdateArrival($event, oReceipt.RowId)">
+													<i class="fas fa-plane-arrival flight-icon"></i>
+												</a>
+											</td>
+											<td>{{ oReceipt.LHSNumber }}</td>
+											<td>{{ oReceipt.FlightNumber }}</td>
+											<td>{{ oReceipt.vehicletype }}</td>
+											<td>{{ oReceipt.BillingParty }}</td>
+
+
+										</tr>
+									</tbody>
+								</table>
+							</div>
+							<label
+								style="background-color: #e6f7ff; width: 100%; padding: 7px; font-size: 13px; color: #8c8c8c;">
+								Number of INWARD LHS entries fetched: {{ oInwardList.length }}
+							</label>
+						</div>
+
+						<!-- OPEN RECEIPTS TAB -->
+						<div class="tab-pane fade show active" *ngIf="activeTab === 'open'" id="openReceipts">
+							<div class="table-responsive fixTableHead fix-table-full-screen mt-4">
+								<table class="table primary-table primary-table">
+									<thead class="table-dark">
+										<tr>
+											<th></th>
+											<th>LAR Number</th>
+											<th>Mainfeist Number</th>
+											<th>Flight No</th>
+											<th>Billing Party</th>
+											<th>LAR Status</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr *ngFor="let oLar of oOpenLarList">
+											<td>
+												<span (click)="onClickEntrypage($event, oLar.RowID)">
+													<i class="mdi mdi-pencil text-primary action-icon-table action-btn-table"
+														title="View / Edit" aria-hidden="true"></i>
+												</span>
+											</td>
+											<td>{{ oLar.LarNumber }}</td>
+											<td>{{ oLar.LHSNumber }}</td>
+											<td>{{ oLar.FlightNumber }}</td>
+											<td>{{ oLar.BillingParty }}</td>
+											<td>{{ oLar.LarStatus }}</td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+							<label
+								style="background-color: #e6f7ff; width: 100%; padding: 7px; font-size: 13px; color: #8c8c8c;">
+								Number of OPEN RECEIPTS fetched: {{ oOpenLarList.length }}
+							</label>
+						</div>
+
+						<!-- CLOSED RECEIPTS TAB -->
+						<div class="tab-pane fade show active" *ngIf="activeTab === 'closed'" id="closedReceipts">
+							<div class="table-responsive fixTableHead fix-table-full-screen mt-4">
+								<table class="table primary-table primary-table">
+									<thead class="table-dark">
+										<tr>
+											<th></th>
+											<th>LAR Number</th>
+											<th>Mainfeist Number</th>
+											<th>Flight No</th>
+											<th>Billing Party</th>
+											<th>LAR Status</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr *ngFor="let oLar of oClosedLarList">
+											<td>
+												<span (click)="onClickEntrypage($event, oLar.RowID)">
+													<i class="mdi mdi-pencil text-primary action-icon-table action-btn-table"
+														title="View / Edit" aria-hidden="true"></i>
+												</span>
+											</td>
+											<td>{{ oLar.LarNumber }}</td>
+											<td>{{ oLar.LHSNumber }}</td>
+											<td>{{ oLar.FlightNumber }}</td>
+											<td>{{ oLar.BillingParty }}</td>
+											<td>{{ oLar.LarStatus }}</td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+							<label
+								style="background-color: #e6f7ff; width: 100%; padding: 7px; font-size: 13px; color: #8c8c8c;">
+								Number of CLOSED RECEIPTS fetched: {{ oClosedLarList.length }}
+							</label>
+						</div>
+
+					</div>
+
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<!-- content-wrapper ends -->
+<!-- partial:partials/_footer.html -->
+<footer class="footer">
+	<div class="d-sm-flex justify-content-center justify-content-sm-between">
+		<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+				target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+		<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+						<div class="d-flex text-muted">
+							<a href="#" class="ps-4">About</a>
+							<a href="#" class="ps-4">Help</a>
+							<a href="#" class="ps-4">Support</a>
+						</div>
+					</span> -->
+	</div>
+</footer>

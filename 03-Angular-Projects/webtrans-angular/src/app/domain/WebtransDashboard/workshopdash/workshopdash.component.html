@@ -1,0 +1,233 @@
+<div class="content-wrapper pb-0" style="padding: 1px 0.937rem !important;">
+    <div class="row">
+
+        <div class="col-xl-12 stretch-card grid-margin">
+            <div class="card">
+                <div class="card-body ">
+                    <!-- <div class="form-wrapper mt-4 mb-3"> -->
+                    <div class="row mb-3">
+                        <div class="left-column">
+
+                            <!-- <div class="dashboard-header-section">
+                                <label class="dashboard-main-label">
+                                    Vehicle Service Station Dashboard
+                                </label>
+                            </div> -->
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="top-summary-cards row g-2">
+                                        <div class="col-md-3 col-sm-6">
+                                            <div class="summary-card">
+
+                                                <div class="card2 summary-soft-card danger"
+                                                    [ngClass]="{'selected-card': selectedCard === 'AllCards'}"
+                                                    (click)="onOpenAllCardsClick()">
+                                                    <div class="card-body1 center-content">
+                                                        <h5 class="card-title1">Open All Cards</h5>
+                                                        <p class="card-number1">{{ allCards }}</p>
+
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-3 col-sm-6">
+                                            <div class="summary-card">
+
+                                                <div class="card2 summary-soft-card primary"
+                                                    [ngClass]="{'selected-card': selectedCard === 'MechanicAssigned'}"
+                                                    (click)="onMechanicAssignedClick()">
+                                                    <div class="card-body1 center-content">
+                                                        <h5 class="card-title1">Mechanic Assigned</h5>
+                                                        <p class="card-number1">{{ mechanicAssigned }}</p>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-3 col-sm-6">
+                                            <div class="summary-card">
+
+                                                <div class="card2 summary-soft-card dark"
+                                                    [ngClass]="{'selected-card': selectedCard === 'WaitingForParts'}"
+                                                    (click)="onWaitingPartsClick()">
+                                                    <div class="card-body1 center-content">
+                                                        <h5 class="card-title1">Waiting For Parts</h5>
+                                                        <p class="card-number1">{{ waitingForParts }}</p>
+
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 col-sm-6">
+                                            <div class="summary-card">
+
+                                                <div class="card2 summary-soft-card secondary"
+                                                    [ngClass]="{'selected-card': selectedCard === 'ActiveInProgress'}"
+                                                    (click)="onActiveProgressClick()">
+                                                    <div class="card-body1 center-content">
+                                                        <h5 class="card-title1">Active In Progress</h5>
+                                                        <p class="card-number1">{{ activeInProgress }}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 col-sm-6">
+                                            <div class="summary-card">
+
+                                                <div class="card2 summary-soft-card secondary3"
+                                                    [ngClass]="{'selected-card': selectedCard === 'OpenRequisition'}"
+                                                    (click)="onOpenRequisitionClick()">
+                                                    <div class="card-body1 center-content">
+                                                        <h5 class="card-title1">Open Requisitions</h5>
+                                                        <p class="card-number1">{{ OpenRequisitions }}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 col-sm-6">
+                                            <div class="summary-card">
+
+                                                <div class="card2 summary-soft-card secondary2"
+                                                    [ngClass]="{'selected-card': selectedCard === 'PartsRequested'}"
+                                                    (click)="onPartsRequestedClick()">
+                                                    <div class="card-body1 center-content">
+                                                        <h5 class="card-title1">Part Requested</h5>
+                                                        <p class="card-number1">{{ PartsRequested }}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 col-sm-6">
+                                            <div class="summary-card">
+                                                <div class="card2 summary-soft-card secondary3" [ngClass]="{
+                                                 'selected-card': selectedCard === 'StockOfPart'
+                                                         }" (click)="onStockOfPartClick()">
+
+                                                    <div class="card-body1 center-content">
+                                                        <h5 class="card-title1">Low Stock </h5>
+                                                        <p class="card-number1">{{ stockOfPart }}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 col-sm-6">
+                                            <div class="summary-card">
+                                                <div class="card2 summary-soft-card secondary4"
+                                                    [ngClass]="{'selected-card': selectedCard === 'Under Maintenance'}"
+                                                    (click)="onFleetStatusClick('Under Maintenance')">
+                                                    <div class="card-body1 center-content">
+                                                        <h5 class="card-title1">Under Maintenance</h5>
+                                                        <p class="card-number1">{{ underMaintenance }}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 col-sm-6">
+                                            <div class="summary-card">
+                                                <div class="card2 summary-soft-card secondary5"
+                                                    [ngClass]="{'selected-card': selectedCard === 'Pending For Inspection'}"
+                                                    (click)="onFleetStatusClick('Pending For Inspection')">
+                                                    <div class="card-body1 center-content">
+                                                        <h5 class="card-title1">Pending For Inspection</h5>
+                                                        <p class="card-number1">{{ pendingForInspection }}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+
+                                <div class="operational-alerts">
+
+                                    <div class="alerts-container">
+
+                                        <div class="alert-card clickable" *ngFor="let card of vehicleExpiryCards"
+                                            [ngClass]="{'selected-card': selectedCard === card.FilterType}"
+                                            (click)="onVehicleExpiryCardClick(card)">
+
+                                            <div class="alert-label">{{ card.title }}</div>
+                                            <div class="alert-count">{{ card.count }} Vehicles</div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+                            <!-- MODAL -->
+                            <div class="custom-modal" *ngIf="showGridModal">
+                                <div class="modal-content">
+
+                                    <div class="modal-header">
+                                        <h4>{{ modalTitle }}</h4>
+                                        <div class="modal-actions">
+                                            <button type="button" class="icon-action-btn" title="Export"
+                                                (click)="exportModalData()" [disabled]="!gridRowData?.length">
+                                                <i class="mdi mdi-download"></i>
+                                            </button>
+                                            <button type="button" class="icon-action-btn close-action" title="Close"
+                                                (click)="closeModal()">X</button>
+                                        </div>
+                                    </div>
+
+                                    <ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom"
+                                        style="width: 100%; height: 400px;" [rowData]="gridRowData"
+                                        [columnDefs]="gridColumnDefs" [defaultColDef]="defaultColDef"
+                                        [pagination]="true" [paginationPageSize]="35" [animateRows]="true"
+                                        [enableCellTextSelection]="true" [ensureDomOrder]="true">
+                                    </ag-grid-angular>
+
+                                </div>
+                            </div>
+                            <!-- <div class="row dashboard-cards">
+
+                                <div class="cardb bar-chart-card">
+                                    <h3>Parts Issued Today</h3>
+                                    <canvas id="barChart"></canvas>
+                                </div>
+                            </div> -->
+                            <div class="row dashboard-cards">
+
+                                <!-- LEFT -->
+                                <div class="cardb bar-chart-card">
+                                    <div class="panel-header">
+                                        <h3>Parts Issued Today</h3>
+                                    </div>
+                                    <canvas id="barChart"></canvas>
+                                </div>
+
+                                <!-- RIGHT -->
+                                <div class="cardb parts-grid-card">
+                                    <div class="panel-header">
+                                        <h3>Parts Requested</h3>
+                                        <button type="button" class="icon-action-btn" title="Export Parts Requested"
+                                            (click)="exportPartsRequestedData()" [disabled]="!partsGridRowData?.length">
+                                            <i class="mdi mdi-download"></i>
+                                        </button>
+                                    </div>
+
+                                    <ag-grid-angular class="ag-theme-alpine ag-theme-custom small-grid"
+                                        style="width: 100%; height: 260px;" [rowData]="partsGridRowData"
+                                        [columnDefs]="partsGridColumnDefs" [defaultColDef]="partsDefaultColDef"
+                                        [pagination]="true" [paginationPageSize]="10" [enableCellTextSelection]="true"
+                                        [ensureDomOrder]="true">
+                                    </ag-grid-angular>
+
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    <!-- </div> -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

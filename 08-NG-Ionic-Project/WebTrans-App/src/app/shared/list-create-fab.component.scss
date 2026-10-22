@@ -1,0 +1,23 @@
+:host {
+  position: absolute;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 20;
+  display: block;
+  width: 60px;
+  height: 60px;
+}
+
+:host(.keyboard-open) { display: none; }
+
+ion-fab-button {
+  margin: 0;
+  width: 60px;
+  height: 60px;
+}
+
+ion-icon { font-size: 26px; color: var(--ion-color-secondary-contrast); }
+
+@media (max-height: 420px) {
+  :host { display: none; }
+}

@@ -1,0 +1,6 @@
+.table td.upload-result-message {
+  min-width: 320px;
+  max-width: 480px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

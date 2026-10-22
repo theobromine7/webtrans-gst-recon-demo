@@ -1,0 +1,334 @@
+<div *ngIf='!isModal'>
+	<!-- Page Body -->
+	<div *ngIf="lPageDataLoaded | async">
+	
+			<div class="content-wrapper pb-0 flex-grow-1">
+
+				<!-- Page Header -->
+				<div class="page-header flex-wrap mb-3">
+					<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+						<div>
+							<div class="page-title white mb-2">Add New Toll-Tax Detail</div>
+							<!-- <nav aria-label="breadcrumb">
+								<ol class="breadcrumb">
+									<li class="breadcrumb-item active">Dashboard</li>
+									<li class="breadcrumb-item active" aria-current="page">ADD NEW TOLL-TAX DETAIL</li>
+								</ol>
+							</nav> -->
+						</div>
+
+						<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+							<button type="button" class="btn  btn-outline-primary btn-icon-text"
+								(click)="onClickBackToTollTaxDetailViewList($event)">
+								View List
+							</button>
+
+							<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="GoToEntry('-1')">
+								<i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New</button>
+								
+							<button type="button" class="btn btn-outline-secondary btn-fw">CANCEL</button>
+							<button type="button" class="btn btn-outline-secondary btn-fw">PRINT</button>
+							<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="onSubmitForm($event)">
+								<i class="mdi mdi-content-save action-btn-icon-prepend"></i> SAVE 
+							</button>
+						</div>
+					</div>
+				</div>
+
+				<!-- Form Card -->
+				<div class="row">
+					<div class="col-xl-12 stretch-card grid-margin">
+						<div class="card">
+							<!-- <p class="msg-panel">
+								<i class="fa fa-times-circle" aria-hidden="true"></i> {{sUxMsg}}
+							</p> -->
+							<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+								<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode_Head === 'Error',
+													'warning-message-data': sUxMsgMode_Head === 'Warning', 
+												  'info-message-data': sUxMsgMode_Head === 'Info'}" data-xtype={{sUxMsgMode_Head}}>
+									<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_Head === 'Error',
+														'fa-exclamation-circle': sUxMsgMode_Head === 'Warning',
+														'fa-info-circle': sUxMsgMode_Head === 'Info'}" aria-hidden="true"></i>
+									{{ sUxMsgHead }}
+								</div>
+							</div>
+							<div class="card-body">
+								<form class="formclass" (ngSubmit)="onSubmitForm($event)">
+									<div class="row">
+										<!-- Reference No -->
+										<div class="form-group col-md-3">
+											<label>Reference No</label>
+											<input type="text" class="form-control" [(ngModel)]="oDataEntity.ReferenceNo"
+												name="ReferenceNo" placeholder="Enter reference no">
+										</div>
+										<!-- <div  class="form-group col-md-3">
+											<label for="DocumentNumber" #DocumentNumber class="combo-dialog-label form-label">
+												Document Number<span class="text-danger">*</span>
+											</label>
+											<input type="text" id="DocumentNumber" name="DocumentNumber" class="form-control inputs"
+												placeholder="Select Document Number" data-xcombo="SelectDocumentType"
+												[(ngModel)]="oDataEntity.DocNo.Text" required>
+										</div> -->
+
+										<!-- Vehicle -->
+										<div class="form-group col-md-3">
+											<label for="VehicleId" #VehicleId class="combo-dialog-label form-label">
+												Vehicle<span class="text-danger">*</span>
+											</label>
+											<input type="text" id="VehicleId" name="VehicleId" class="form-control inputs"
+												placeholder="Select Vehicle" data-xcombo="SelectTripWithVehicle"
+												[ngModel]="oDataEntity.Vehicle2VehicleMaster?.Text"
+												(ngModelChange)="setComboText('Vehicle2VehicleMaster', $event)" required>
+										</div>
+
+										<!-- LHS -->
+										<div class="form-group col-md-3">
+											<label for="LhsId" #LhsId class="combo-dialog-label form-label">
+												LHS Id<span class="text-danger">*</span>
+											</label>
+											<input type="text" id="LhsId" name="LhsId" class="form-control inputs"
+												placeholder="Select LHS Id" data-xcombo="SelectLHSForTollTax"
+												[ngModel]="oDataEntity.LhsId2LhsHead?.Text"
+												(ngModelChange)="setComboText('LhsId2LhsHead', $event)" required>
+										</div>
+
+
+										<!-- Trip -->
+										<div class="form-group col-md-3">
+											<label>Trip Id</label>
+											<input type="text" class="form-control" [ngModel]="oDataEntity.TripId2TripHead?.Text"
+												name="TripId2TripHead" placeholder="Trip Id" readonly>
+											<!-- read-only so user cannot edit -->
+										</div>
+
+									</div>
+
+									<div class="row">
+										<!-- FASTag Date -->
+										<div class="form-group col-md-3">
+											<label>Fastag Date</label>
+											<input type="date" class="form-control" [(ngModel)]="oDataEntity.FastagDate"
+												name="FastagDate">
+										</div>
+
+										<!-- Amount -->
+										<div class="form-group col-md-3">
+											<label>Amount</label>
+											<input type="number" step="0.01" class="form-control" [(ngModel)]="oDataEntity.Amount"
+												name="Amount" placeholder="Enter amount">
+										</div>
+
+										<!-- Place -->
+										<div class="form-group col-md-3">
+											<label for="Place" #Place class="combo-dialog-label form-label">Place</label>
+											<input type="text" id="Place" name="Place" class="form-control inputs"
+												data-xcombo="SelectPlaceForToll" [ngModel]="oDataEntity.Place?.Text"
+												(ngModelChange)="setComboText('Place', $event)"
+												placeholder="Enter place pincode">
+										</div>
+
+										<!-- Remark -->
+										
+									
+										<div class="form-group col-md-3">
+											<label>Remark</label>
+											<textarea class="form-control" [(ngModel)]="oDataEntity.Remark" name="Remark"
+												placeholder="Enter remark"></textarea>
+										</div>
+									</div>
+
+									<!-- Action Buttons -->
+									<!-- <div class="mt-4 d-flex justify-content-end gap-2">
+										<button type="button" class="btn btn-light"
+											(click)="onClickBackToTollTaxDetailViewList($event)">
+											Cancel
+										</button>
+										<button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+											Save
+										</button>
+									</div> -->
+								</form>
+							</div>
+						</div>
+					</div>
+				</div>
+
+			</div>
+
+			<!-- Sticky Footer -->
+			<footer class="footer">
+				<div class="d-sm-flex justify-content-center justify-content-sm-between">
+					<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">
+						Copyright © 2023 <a href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.
+					</span>
+					<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+						<div class="d-flex text-muted">
+							<a href="#" class="ps-4">About</a>
+							<a href="#" class="ps-4">Help</a>
+							<a href="#" class="ps-4">Support</a>
+						</div>
+					</span> -->
+				</div>
+			</footer>
+
+	</div>
+</div>
+<div *ngIf="isModal && (lPageDataLoaded | async)">
+
+	<div class="row">
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+				<!-- <p class="msg-panel">
+					<i class="fa fa-times-circle" aria-hidden="true"></i> {{sUxMsg}}
+				</p> -->
+				<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+					<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode_Head  === 'Error',
+										'warning-message-data': sUxMsgMode_Head  === 'Warning', 
+									  'info-message-data': sUxMsgMode_Head  === 'Info'}" data-xtype={{sUxMsgMode_Head }}>
+						<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_Head  === 'Error',
+											'fa-exclamation-circle': sUxMsgMode_Head  === 'Warning',
+											'fa-info-circle': sUxMsgMode_Head === 'Info'}" aria-hidden="true"></i>
+						{{ sUxMsgHead }}
+					</div>
+				</div>
+				<div class="card-body">
+					<form class="formclass" (ngSubmit)="onSubmitForm($event)">
+						<div class="row">
+							<!-- Reference No -->
+							<div class="form-group col-md-3">
+								<label>Reference No</label>
+								<input type="text" class="form-control" [(ngModel)]="oDataEntity.ReferenceNo" name="ReferenceNo"
+									placeholder="Enter reference no">
+							</div>
+
+							<!-- Vehicle -->
+							<div class="form-group col-md-3">
+								<label for="VehicleId" #VehicleId
+									[class.combo-dialog-label]="!isModal" class="form-label">
+									Vehicle<span class="text-danger">*</span>
+								</label>
+								<input type="text" id="VehicleId" name="VehicleId" class="form-control inputs"
+									placeholder="Select Vehicle" [attr.data-xcombo]="isModal ? null : 'SelectTripWithVehicle'"
+									[disabled]="isModal" [ngModel]="oDataEntity.Vehicle2VehicleMaster?.Text"
+									(ngModelChange)="setComboText('Vehicle2VehicleMaster', $event)" required>
+							</div>
+
+							<!-- LHS -->
+							
+							<div class="form-group col-md-3">
+								<label>Fastag Date</label>
+								<input type="date" class="form-control" [(ngModel)]="oDataEntity.FastagDate" name="FastagDate">
+							</div>
+
+							<!-- Trip -->
+							<div class="form-group col-md-3">
+								<label>Trip Id</label>
+								<input type="text" class="form-control" [ngModel]="oDataEntity.TripId2TripHead?.Text"
+									name="TripId2TripHead" placeholder="Trip Id" readonly> <!-- read-only so user cannot edit -->
+							</div>
+
+						</div>
+
+						<div class="row">
+							<!-- FASTag Date -->
+						
+
+							<!-- Amount -->
+							<div class="form-group col-md-3">
+								<label>Amount</label>
+								<input type="number" step="0.01" class="form-control" [(ngModel)]="oDataEntity.Amount"
+									name="Amount" placeholder="Enter amount">
+							</div>
+
+							<!-- Place -->
+							<div class="form-group col-md-3">
+								<label for="Place" #Place class="combo-dialog-label form-label">Place</label>
+								<input type="text" id="Place" name="Place" class="form-control inputs"
+									data-xcombo="SelectPlaceForToll" [ngModel]="oDataEntity.Place?.Text"
+									(ngModelChange)="setComboText('Place', $event)"
+									placeholder="Enter place pincode">
+							</div>
+
+							<!-- Remark -->
+							<div class="form-group col-md-3">
+								<label #DocType for='DocType' class="form-label">Document Type</label>
+								<select tabindex='26' id='DocType' name='DocType' class="form-select"
+									[ngModel]="oDataEntity.DocType?.Code"
+									(ngModelChange)="setComboCode('DocType', $event)"
+									(change)="onDocTypeChange($event)">
+									<option *ngFor="let oOption of oAppDataLists.DOCUMENT_TYPE" [value]="oOption.Code">
+										{{oOption.Text}}
+									</option>
+								</select>
+
+							</div>
+							<div class="form-group col-md-3">
+								<label for="DocumentNumber" #DocumentNumber class="combo-dialog-label form-label">
+									Document Number<span class="text-danger">*</span>
+								</label>
+								<input type="text" id="DocumentNumber" name="DocumentNumber" class="form-control inputs"
+									placeholder="Select Document Number" data-xcombo="SelectDocumentType"
+									[ngModel]="oDataEntity.DocNo?.Text"
+									(ngModelChange)="setComboText('DocNo', $event)" required>
+							</div>
+							<div class="form-group col-md-3">
+								<label>Remark</label>
+								<textarea class="form-control" [(ngModel)]="oDataEntity.Remark" name="Remark"
+									placeholder="Enter remark"></textarea>
+							</div>
+
+							  <div class="col-xl-13 col-lg-6 col-md-6">
+                  <div class="form-group">
+                    <label for="ddlPaymentMode" class="form-label">Payment Mode <span class="star">*</span></label>
+                    <select tabindex='7' id="ddlPaymentMode" class="form-select form-control-sm inputs"
+                      [ngModel]="oDataEntity.PaymentMode?.Code?.toString()"
+                      (ngModelChange)="onPaymentModeChange($event)"
+                      name="PaymentMode">
+                     
+                      <option *ngFor="let oOption of getPaymentModeOptions()" [value]="getOptionCode(oOption)">
+                        {{ getOptionText(oOption) }}
+                      </option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="col-xl-13 col-lg-6 col-md-6">
+                  <div class="form-group">
+                    <label #BankName for="BankName" class="combo-dialog-label form-label">Bank Name<span
+                        class="star">*</span></label>
+                    <input tabindex='2' class="form-control inputs" data-xcombo="SelectCommonBankName" id="BankName" name="BankName"
+                      type="text" [ngModel]="oDataEntity.BankName?.Text"
+                      (ngModelChange)="setComboText('BankName', $event)">
+                  </div>
+                </div>
+                <div class="col-xl-13 col-lg-6 col-md-6">
+                  <div class="form-group">
+                    <label for="txtTransactionId" class="form-label">Transaction Id/Cheque <span class="star">*</span></label>
+                    <input tabindex='8' id="TransactionId" class="form-control inputs" type="text"
+                      [(ngModel)]="oDataEntity.TransactionId">
+                  </div>
+                </div>
+                <div class="col-xl-13 col-lg-6 col-md-6">
+                  <div class="form-group">
+                    <label for="txtTransactionDate" class="form-label">Transaction Date <span class="star">*</span></label>
+                    <input tabindex='9' class="form-control inputs" id="TransactionDate"
+                      [(ngModel)]="oDataEntity.TransactionDate" name="TransactionDate" type="date">
+                  </div>
+                </div>
+						</div>
+
+						<!-- Action Buttons -->
+						<div class="mt-4 d-flex justify-content-end gap-2">
+							<button type="button" class="btn btn-light" (click)="onClickCancel($event)">
+								Cancel
+							</button>
+							<button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+								Save
+							</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

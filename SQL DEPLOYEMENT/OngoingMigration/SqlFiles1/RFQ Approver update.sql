@@ -1,0 +1,1 @@
+update TBL_APP_CONFIG_VAR set def_value='268436515,268436516,268436597' where var_name='RFQ_APPROVE_CONTROL'

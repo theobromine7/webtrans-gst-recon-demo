@@ -1,0 +1,323 @@
+.vendor-report-header {
+	margin-bottom: 12px !important;
+}
+
+.content-wrapper {
+	background: #f5f7fb;
+}
+
+.report-subtitle {
+	color: rgba(255, 255, 255, 0.88);
+	font-size: 12px;
+	font-weight: 400;
+}
+
+.card {
+	border: 1px solid #dde5ef;
+	border-radius: 8px;
+	box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+}
+
+.card .card-body {
+	padding: 14px 18px 18px;
+}
+
+.report-toolbar {
+	align-items: center;
+	background: linear-gradient(180deg, #fbfdff 0%, #f5f8fc 100%);
+	border: 1px solid #dce6f2;
+	border-radius: 6px;
+	display: flex;
+	justify-content: space-between;
+	margin-bottom: 12px;
+	padding: 10px 12px;
+}
+
+.toolbar-title {
+	color: #1f2937;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 18px;
+}
+
+.toolbar-period {
+	color: #64748b;
+	font-size: 12px;
+	line-height: 16px;
+}
+
+.toolbar-actions {
+	display: flex;
+	gap: 8px;
+}
+
+.toolbar-actions .btn-only-icon {
+	align-items: center;
+	border-radius: 4px;
+	display: inline-flex;
+	height: 34px;
+	justify-content: center;
+	width: 36px;
+}
+
+.toolbar-actions #btnsearch {
+	background: #eaf2ff;
+	border-color: #9fc4ff;
+	color: #0f4c9c;
+}
+
+.toolbar-actions #btnsearch:hover {
+	background: #d9eaff;
+	border-color: #6ea8fe;
+}
+
+.toolbar-actions #btnclear {
+	background: #f8fafc;
+	border-color: #cbd5e1;
+	color: #475569;
+}
+
+.toolbar-actions #btnexport {
+	background: #ecfdf5;
+	border-color: #8fd6b4;
+	color: #0f766e;
+}
+
+.toolbar-actions #btnexport:hover {
+	background: #d9fbe8;
+}
+
+.report-filter-panel {
+	border-bottom: 1px solid #edf2f7;
+	margin-bottom: 12px;
+	padding-bottom: 4px;
+}
+
+.vendor-filter-row {
+	align-items: flex-end;
+	row-gap: 10px;
+}
+
+.vendor-filter-row .col-xl-2 {
+	flex: 0 0 auto;
+	width: 16%;
+}
+
+.vendor-filter-row .col-xl-3 {
+	flex: 0 0 auto;
+	width: 32%;
+}
+
+.vendor-filter-row label {
+	color: #475569;
+	font-size: 12px;
+	font-weight: 600;
+	margin-bottom: 4px;
+}
+
+.form-control:not(select) {
+	background: #ffffff;
+	border-color: #ced8e5;
+	border-radius: 4px;
+	box-shadow: none;
+	height: 36px !important;
+	min-height: 36px !important;
+}
+
+.form-control:focus {
+	border-color: #6b8afd;
+	box-shadow: 0 0 0 2px rgba(79, 112, 255, 0.12);
+}
+
+.summary-section {
+	display: grid;
+	gap: 10px;
+	grid-template-columns: repeat(6, minmax(130px, 1fr));
+	margin: 12px 0 14px;
+}
+
+.summary-item {
+	background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+	border: 1px solid #dfe7f1;
+	border-left: 4px solid #4f46e5;
+	border-radius: 6px;
+	box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+	min-height: 62px;
+	padding: 9px 10px;
+}
+
+.summary-item:hover {
+	border-color: #c8d7ea;
+	box-shadow: 0 7px 16px rgba(15, 23, 42, 0.08);
+	transform: translateY(-1px);
+	transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.vendor-count-summary {
+	border-left-color: #2563eb;
+}
+
+.trip-count-summary {
+	border-left-color: #7c3aed;
+}
+
+.docket-count-summary {
+	border-left-color: #0891b2;
+}
+
+.vendor-cost-summary {
+	border-left-color: #0f766e;
+}
+
+.revenue-summary {
+	border-left-color: #16a34a;
+}
+
+.profit-summary {
+	border-left-color: #dc2626;
+}
+
+.summary-label {
+	color: #64748b;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 15px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.summary-value {
+	color: #111827;
+	font-size: 15px;
+	font-weight: 700;
+	line-height: 22px;
+	margin-top: 4px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.vendor-costing-grid {
+	border: 1px solid #cbd7e6;
+	border-radius: 6px;
+	height: calc(100vh - 335px);
+	min-height: 430px;
+	overflow: hidden;
+	width: 100%;
+}
+
+:host ::ng-deep .ag-theme-custom .ag-header {
+	background: linear-gradient(180deg, #f0f7ff 0%, #e7f0fb 100%);
+	border-bottom: 1px solid #bfd1e7;
+}
+
+:host ::ng-deep .ag-theme-custom .ag-header-cell-label {
+	color: #334155;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+:host ::ng-deep .ag-theme-custom .ag-row {
+	border-bottom-color: #edf2f7;
+}
+
+:host ::ng-deep .ag-theme-custom .ag-row:hover .ag-cell {
+	background: #fffdf0;
+}
+
+:host ::ng-deep .ag-theme-custom .vendor-start-row {
+	background: #ffffff;
+}
+
+:host ::ng-deep .ag-theme-custom .vendor-start-row .vendor-name-cell {
+	color: #0f172a;
+	font-weight: 700;
+}
+
+:host ::ng-deep .ag-theme-custom .vendor-continuation-row .ag-cell:first-child {
+	background: #f7faff;
+}
+
+:host ::ng-deep .ag-theme-custom .trip-number-cell {
+	color: #1d4ed8;
+	font-weight: 600;
+}
+
+:host ::ng-deep .ag-theme-custom .amount-cell,
+:host ::ng-deep .ag-theme-custom .vendor-total-cell,
+:host ::ng-deep .ag-theme-custom .profit-margin-cell {
+	font-variant-numeric: tabular-nums;
+}
+
+:host ::ng-deep .ag-theme-custom .vendor-total-cell {
+	background: #f0fdfa;
+	border-left: 1px solid #b7e4da;
+	color: #0f172a;
+	font-weight: 700;
+}
+
+:host ::ng-deep .ag-theme-custom .active-total-cell {
+	background: linear-gradient(180deg, #ecfdf5 0%, #dff8ec 100%);
+	box-shadow: inset 0 0 0 1px rgba(15, 118, 110, 0.12);
+}
+
+:host ::ng-deep .ag-theme-custom .empty-total-cell {
+	background: #f7fcfb;
+	color: transparent;
+}
+
+:host ::ng-deep .ag-theme-custom .vendor-total-header {
+	background: linear-gradient(180deg, #c9f3e7 0%, #a9e4d4 100%);
+	border-left: 1px solid #7bcbb9;
+}
+
+:host ::ng-deep .ag-theme-custom .profit-margin-header {
+	background: linear-gradient(180deg, #fff1d6 0%, #ffe3a8 100%);
+	border-left: 1px solid #e8bd5f;
+}
+
+:host ::ng-deep .ag-theme-custom .profit-margin-cell {
+	background: #fffaf0;
+	border-left: 1px solid #f1d79a;
+}
+
+:host ::ng-deep .ag-theme-custom .profit-margin-cell.active-total-cell {
+	background: linear-gradient(180deg, #fff8e6 0%, #ffefc5 100%);
+}
+
+:host ::ng-deep .ag-theme-custom .dockets-cell {
+	color: #475569;
+}
+
+@media (max-width: 1200px) {
+	.summary-section {
+		grid-template-columns: repeat(3, minmax(150px, 1fr));
+	}
+
+	.vendor-filter-row .col-xl-2,
+	.vendor-filter-row .col-xl-3 {
+		width: 33.3333%;
+	}
+}
+
+@media (max-width: 768px) {
+	.report-toolbar {
+		align-items: flex-start;
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.summary-section {
+		grid-template-columns: repeat(2, minmax(140px, 1fr));
+	}
+
+	.vendor-filter-row .col-xl-2,
+	.vendor-filter-row .col-xl-3 {
+		width: 100%;
+	}
+
+	.vendor-costing-grid {
+		height: 480px;
+	}
+}

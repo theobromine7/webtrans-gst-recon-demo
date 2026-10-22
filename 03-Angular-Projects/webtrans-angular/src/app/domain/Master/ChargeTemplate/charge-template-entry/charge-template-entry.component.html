@@ -1,0 +1,186 @@
+<div *ngIf="lPageDataLoaded | async">
+	<div class="content-wrapper pb-0">
+
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">Charge Template Entry</div>
+				</div>
+
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+					<button type="button" class="btn  btn-outline-primary btn-icon-text"
+						(click)="onClickBackToViewList($event)">
+						View List
+					</button>
+
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="onClickGoToNewEntry($event, '-1')">
+						<i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New
+					</button>
+
+
+
+
+					<button id="btnsave" type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="SaveEntity($event)">
+						<i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+					</button>
+
+				</div>
+			</div>
+		</div>
+
+		<div id="dvMessage" class="general-error-message-section mt-1 mb-3" *ngIf="sUxMsg">
+			<div class="col-12" [ngClass]="{
+						 'error-message-data': sUxMsgMode === 'error',
+						 'warning-message-data': sUxMsgMode === 'warning',
+						 'info-message-data': sUxMsgMode === 'info'
+					 }">
+				<i class="fa" [ngClass]="{
+							 'fa-times-circle': sUxMsgMode === 'error',
+							 'fa-exclamation-circle': sUxMsgMode === 'warning',
+							 'fa-info-circle': sUxMsgMode === 'info'
+						 }"></i>
+				{{ sUxMsg }}
+			</div>
+		</div>
+
+		<div class="form-wrapper mt-3 mb-3">
+			<div class="row gx-4 gy-3">
+				<div class="col-xl-3 col-md-6">
+					<label>Template Name <span class="star">*</span></label>
+					<input class="form-control form-control-sm" [(ngModel)]="oDataEntity.tmplHead.TmlId">
+				</div>
+
+				<div class="col-xl-3 col-md-6">
+					<label>Date </label>
+					<input type="date" class="form-control form-control-sm" [(ngModel)]="oDataEntity.tmplHead.CreateDate"
+						[disabled]="isEditMode">
+				</div>
+
+				<div class="col-xl-3 col-md-6">
+					<label>Round Type <span class="star">*</span></label>
+					<select class="form-select form-control-sm"
+						[(ngModel)]="oDataEntity.tmplHead.ChargeTemplateDefRoundType.Code">
+						<option *ngFor="let o of oAppDataLists.ROUNDING_TYPE" [value]="o.Code">
+							{{ o.Text }}
+						</option>
+					</select>
+				</div>
+			</div>
+		</div>
+
+		<div class="custom-divider"></div>
+		<div class="page-title mb-3 mt-4">Charge Template Details :</div>
+
+		<div class="row mb-3">
+			<div class="col-xl-3 col-md-4">
+				<div class="form-check">
+					<input class="form-check-input" type="checkbox" id="NeedToSettle" name="NeedToSettle"
+						[(ngModel)]="oDetailEmptyRecord.NeedToSettle">
+					<label class="form-check-label" for="NeedToSettle" style="margin:0;">
+						Need To Settle
+					</label>
+				</div>
+			</div>
+		</div>
+
+		<div class="row align-items-end gx-4 gy-3 mb-4">
+			<div class="col-xl-3 col-md-4">
+				<label for="ChargeTemlToChargeHead" #ChargeTemlToChargeHead class="combo-dialog-label form-label">Charge
+					Head<span class="star">*</span></label>
+				<input class="form-control inputs" id="ChargeTemlToChargeHead" name="ChargeTemlToChargeHead" type="text"
+					[(ngModel)]="oDetailEmptyRecord.ChargeTemlToChargeHead.Text"
+					data-xcombo="SelectChargeHeadForChargeTemplate">
+			</div>
+
+			<div class="col-xl-2 col-md-3">
+				<label>Entry Type<span class="star">*</span></label>
+				<select class="form-select form-coACCCntrol-sm" [(ngModel)]="oDetailEmptyRecord.EntryType">
+					<option value="Manual">Manual</option>
+					<option value="Formula">Formula</option>
+				</select>
+			</div>
+
+			<div class="col-xl-3 col-md-4">
+				<label>Formula</label>
+				<input class="form-control form-control-sm" [(ngModel)]="oDetailEmptyRecord.Formula"
+					[disabled]="oDetailEmptyRecord.EntryType !== 'Formula'">
+			</div>
+
+			<div class="col-xl-1 col-md-2">
+				<label>Rank<span class="star">*</span></label>
+				<input type="number" class="form-control form-control-sm bg-warning-light"
+					[(ngModel)]="oDetailEmptyRecord.Rank" min="0">
+			</div>
+
+			<div class="col-xl-2 col-md-3 d-flex align-items-end">
+				<button type="button" class="btn btn-info btn-lg px-4"
+					(click)="isEditModeDetails ? onUpdateDetails() : onAddDetails()">
+					{{ isEditModeDetails ? 'Update' : 'Add' }}
+				</button>
+				<button type="button" class="btn btn-secondary btn-lg ms-2 px-3" *ngIf="isEditModeDetails"
+					(click)="resetEntryForm()">
+					Cancel
+				</button>
+			</div>
+		</div>
+
+		<div class="table-responsive mt-4">
+			<table class="table">
+				<thead class="table-dark">
+					<tr>
+						<th>Actions</th>
+						<th>Title</th>
+						<th>Charge Code</th>
+						<th>Type</th>
+						<th>Formula</th>
+						<th>Rank</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr *ngFor="let item of oDataEntity.tmplDetails; let i = index"
+						[hidden]="item?.DataState?.DBAction === 3">
+						<td>
+							<i class="mdi mdi-pencil text-primary me-2" style="cursor:pointer"
+								(click)="onEditDetail(item, i)"></i>
+							<i class="mdi mdi-close-circle text-danger" style="cursor:pointer" (click)="removeItem(i)"></i>
+						</td>
+						<td>{{ item.ChargeTemlToChargeHead?.Text }}</td>
+						<td>{{ item.ChargeCode?.Text }}</td>
+						<td>{{ item.EntryType }}</td>
+						<td>{{ item.Formula }}</td>
+						<td>{{ item.Rank }}</td>
+					</tr>
+				</tbody>
+			</table>
+
+			<!-- <div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+			<button type="button" class="btn btn-outline-secondary btn-fw" (click)="onClickBackToViewList($event)"
+				id="viewlist">
+				View List
+			</button>
+
+			<button #btnSaveExchange id="btnSaveExchange" type="button" class="btn btn-primary btn-icon-text btn-fw"
+				(click)="SaveEntity($event)">
+				<i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+			</button>
+		</div> -->
+
+		</div>
+
+	</div>
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+			<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+						<div class="d-flex text-muted">
+							<a href="#" class="ps-4">About</a>
+							<a href="#" class="ps-4">Help</a>
+							<a href="#" class="ps-4">Support</a>
+						</div>
+					</span> -->
+		</div>
+	</footer>
+</div>

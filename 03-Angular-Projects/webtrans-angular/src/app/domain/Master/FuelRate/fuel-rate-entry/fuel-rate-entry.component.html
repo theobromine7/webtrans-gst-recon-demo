@@ -1,0 +1,143 @@
+<div  class="container-scroller header-background-image-section">
+	<!-- Page Header -->
+	<div class="container-fluid page-body-wrapper" *ngIf="lPageDataLoaded | async">
+		<div class="main-panel">
+			<div class="content-wrapper pb-0">
+				<div class="page-header flex-wrap mb-3">
+					<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+						<div>
+							<div class="page-title white mb-2">Add New Fuel Rate Entry</div>
+
+							<nav aria-label="breadcrumb">
+								<ol class="breadcrumb">
+									<li class="breadcrumb-item active">Dashboard</li>
+									<li class="breadcrumb-item active" aria-current="page">ADD NEW </li>
+								</ol>
+							</nav>
+						</div>
+						<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+						</div>
+						<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+							<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="onClickGoToNewEntry($event,'-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i>
+								Add New</button>
+
+							<button id="btnviewlist" type="button" class="btn btn-outline-secondary btn-fw"
+								(click)="onClickGoToList($event)">View List</button>
+
+							<button type="button" class="btn btn-outline-secondary btn-fw">CANCEL </button>
+							<button type="button" class="btn btn-outline-secondary btn-fw">PRINT</button>
+							<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="onSubmitRouteForm($event)">
+								<i class="mdi mdi-content-save action-btn-icon-prepend"></i> SAVE
+							</button>
+						</div>
+
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-xl-12 stretch-card grid-margin">
+						<div class="card">
+							<p class="msg-panel">
+								<i class="fa fa-times-circle" aria-hidden="true"></i> {{sUxMsg}}
+								<!-- <i aria-hidden="true"></i>	{{sUxMsg}}  -->
+							</p>
+							<div class="card-body">
+								<!-- Route Header Info -->
+								<form #routeForm="ngForm" (ngSubmit)="onSubmitRouteForm($event)" novalidate>
+									<div class="row">
+
+										<div class="col-xl-2 col-lg-6 col-md-6">
+											<label for="FuelType">Fuel Type<span class="star">*</span></label>
+
+											<select tabindex='1' id='FuelType' name='FuelType'
+												class="form-select form-select w-100 inputs"
+												[(ngModel)]="oDataEntity.fuelRateDataModel.FuelType.Code">
+												<option *ngFor="let oOption of oAppDataLists.VEHICLE_FUEL_TYPE"
+													[value]="oOption.Code">
+													{{oOption.Text}}
+												</option>
+											</select>
+										</div>
+										<!-- <div class="col-xl-2 col-lg-6 col-md-6">
+											<div class="form-group">
+												<div>
+													<div>
+														<label id="yearmonth">Year-Month</label>
+													</div>
+												</div>
+												<input type="Month" class="form-control form-control-sm"
+													name="YearMonth" id="YearMonth"
+													[(ngModel)]="YearMonth"
+													(input)="closeDatePicker($event)" class="form-control w-100" />
+											</div>
+										</div> -->
+										<div class="col-xl-2 col-lg-6 col-md-6">
+											<div class="form-group">
+											  <label for="YearMonth">Year-Month</label>
+										 
+											  <input
+												 type="month" class="form-control form-control-sm w-100"
+												 id="YearMonth" name="YearMonth"
+												 [(ngModel)]="YearMonth"
+												 (change)="onYearMonthChange($event)"
+											  />
+											</div>
+										 </div>
+										 
+										<div class="col-xl-2 col-lg-6 col-md-6">
+											<label for="Rate"> Price/Lit<span class="star">*</span></label>
+											<input [(ngModel)]="oDataEntity.fuelRateDataModel.Rate" id="Rate" name="Rate"
+												class="form-control" type="number" >
+										</div>
+
+										<div class="col-xl-2 col-lg-6 col-md-6">
+											<label for="lblFromDate">From Date<span class="star">*</span></label>
+											<input [(ngModel)]="oDataEntity.fuelRateDataModel.FromDate" id="txtFromDate" name="txtFromDate"
+												class="form-control" type='datetime-local'>
+										</div>
+
+										<div class="col-xl-2 col-lg-6 col-md-6">
+											<label for="lblToDate">To Date<span class="star">*</span></label>
+											<input [(ngModel)]="oDataEntity.fuelRateDataModel.ToDate" id="txtToDate" name="txtToDate"
+												class="form-control" type='datetime-local'>
+										</div>
+
+										
+
+									</div>
+
+									<hr class="my-4">
+
+									<!-- Route Details Form -->
+
+								</form>
+
+								<!-- Route Details Table -->
+
+
+							</div> <!-- card-body -->
+						</div> <!-- card -->
+					</div> <!-- col -->
+				</div> <!-- row -->
+
+				<!-- Fixed Footer Outside of Main Content -->
+				<footer class="footer mt-auto py-3 bg-light">
+					<div class="container-fluid d-sm-flex justify-content-between">
+						<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">
+							© 2023 <a href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.
+						</span>
+						<span class="d-block mt-1 mt-sm-0">
+							<a href="#" class="text-muted ps-4">About</a>
+							<a href="#" class="text-muted ps-4">Help</a>
+							<a href="#" class="text-muted ps-4">Support</a>
+						</span>
+					</div>
+				</footer>
+			</div>
+		</div>
+	</div>
+</div>
+

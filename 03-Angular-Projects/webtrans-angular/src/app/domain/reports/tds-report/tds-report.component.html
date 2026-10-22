@@ -1,0 +1,59 @@
+<div *ngIf="lPageDataLoaded | async">
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">{{oReportConfigMetaData.Title}}</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body">
+						<div class="tds-filter-bar">
+							<div class="tds-field">
+								<label for="FromDate">From Date</label>
+								<input type="date" name="FromDate" placeholder="From Date" class="form-control form-control-sm"
+									id="FromDate" [(ngModel)]="sFromDate">
+							</div>
+							<div class="tds-field">
+								<label for="ToDate">To Date</label>
+								<input type="date" name="ToDate" placeholder="To Date" class="form-control form-control-sm"
+									id="ToDate" [(ngModel)]="sToDate">
+							</div>
+							<div class="tds-actions">
+								<button type="button" class="btn btn-outline-secondary btn-only-icon filter-btn active"
+									title="Search" (click)="onClickRunReport(1)">
+									<i class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+								</button>
+								<button type="button" class="btn btn-outline-secondary btn-only-icon" title="Export"
+									(click)="onClickRunReport(2)">
+									<i
+										class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i>
+								</button>
+							</div>
+						</div>
+
+						<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom tds-grid"
+							[rowData]="aReportDataResult" [columnDefs]="aColumnDefs" [pagination]="true"
+							[paginationPageSize]="200" [enableRangeSelection]="true" [enableCellTextSelection]="true"
+							[clipboard]="true" [suppressClipboardPaste]="true" [suppressCopyRowsToClipboard]="false"
+							[animateRows]="true" [defaultColDef]="oDefaultColDef">
+						</ag-grid-angular>
+
+						<div *ngIf="lReportRunOnce && sNoRecordsMsg" class="tds-no-records">{{sNoRecordsMsg}}</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+		</div>
+	</footer>
+</div>

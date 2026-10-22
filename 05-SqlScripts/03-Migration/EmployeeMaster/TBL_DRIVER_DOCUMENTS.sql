@@ -1,0 +1,1 @@
+CREATE TABLE [dbo].[tbl_driver_documents] (    [row_id] int NOT NULL,    [doctype2applist] int NULL,    [rowid2drivermstr] int NULL,    [validfrom] datetime NULL,    [validupto] datetime NULL,    [renueamt] float NULL,    [filename] nvarchar(510) NULL,    [created_date] datetime NULL,    [modified_date] datetime NULL,    [docpath] varchar(1000) NULL,);

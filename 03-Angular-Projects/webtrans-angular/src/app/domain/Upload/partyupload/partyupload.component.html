@@ -1,0 +1,88 @@
+<div class="content-wrapper pb-0">
+	<div class="page-header flex-wrap mb-3">
+		 <div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+			  <div>
+					<div class="page-title white mb-2">Party Upload</div>
+			  </div>
+		 </div>
+	</div>
+	<div class="row">
+		 <div class="col-xl-12 stretch-card grid-margin">
+			  <div class="card">
+					<div id="dvMessage" class="general-error-message-section mt-1 mb-3" *ngIf="sUxMsgHead" [ngClass]="{
+					  'error-message-data': sUxMsgMode_head === 'Error',
+					  'warning-message-data': sUxMsgMode_head === 'Warning',
+					  'info-message-data': sUxMsgMode_head === 'Info'
+					  }" data-xtype="{{sUxMsgMode_head}}">
+						 <div class="col-12" style="overflow-x: auto; overflow-y: auto;">
+							  <i class="fa" [ngClass]="{
+							  'fa-times-circle': sUxMsgMode_head === 'Error',
+							  'fa-exclamation-circle': sUxMsgMode_head === 'Warning',
+							 'fa-info-circle': sUxMsgMode_head === 'Info'
+							  }" aria-hidden="true"></i>
+							  {{ sUxMsgHead }}
+						 </div>
+					</div>
+
+					<div class="card-body pt-0">
+						 <div class="d-flex align-items-center mb-3">
+							  <div class="form-group me-3" style="width: 238px;">
+									<label for="party-upload" id="upload">Upload File<span class="star">*</span></label>
+									<div class="position-relative">
+										 <input type="file" id="party-upload" class="form-control" accept=".xlsx, .xls"
+											  (change)="onFileSelected($event)">
+									</div>
+							  </div>
+
+							  <div class="form-group align-self-end d-flex">
+									<button class="btn btn-primary me-3" [disabled]="!Jsondata || isSubmitting" (click)="onPartyUpload()">
+										 <i class="fa fa-cloud-upload" aria-hidden="true"></i> Upload
+									</button>
+
+									<button class="btn btn-info" (click)="onDownloadTemplate()">
+										 <i class="fa fa-download me-1" aria-hidden="true"></i>Template Download
+									</button>
+							  </div>
+						 </div>
+
+						 <p><strong style="color: red;">Note:</strong> Add only Excel files (.xls, .xlsx)</p>
+
+						 <div class="table-responsive fix-table-full-screen">
+							  <table class="table">
+									<thead class="table-dark fixTableHead">
+										 <tr>
+											  <th *ngFor="let header of tableHeaders">{{ header }}</th>
+										 </tr>
+									</thead>
+									<tbody>
+										 <tr *ngFor="let row of oData">
+											  <td *ngFor="let header of tableHeaders">
+													{{ isDate(row[header]) ? formatDisplayDate(row[header]) : row[header] }}
+											  </td>
+										 </tr>
+									</tbody>
+							  </table>
+						 </div>
+						 
+						 <label style="background-color: #e6f7ff; width: 100%; padding: 7px; font-size: 13px; color: #8c8c8c;"
+							  id="entries">Number
+							  of entries fetched: &nbsp; &nbsp; {{nNoOfEntriesLoaded}}</label>
+					</div>
+			  </div>
+		 </div>
+	</div>
+</div>
+
+<footer class="footer">
+	<div class="d-sm-flex justify-content-center justify-content-sm-between">
+		<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+				target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+		<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+					<div class="d-flex text-muted">
+						<a href="#" class="ps-4">About</a>
+						<a href="#" class="ps-4">Help</a>
+						<a href="#" class="ps-4">Support</a>
+					</div>
+				</span> -->
+	</div>
+</footer>

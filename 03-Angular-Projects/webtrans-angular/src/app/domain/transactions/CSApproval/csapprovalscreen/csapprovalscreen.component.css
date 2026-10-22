@@ -1,0 +1,195 @@
+/* Neutral style button (not green) */
+.btn-approve-neutral {
+	background: linear-gradient(135deg, #f8f9fa, #e9ecef); /* light gray gradient */
+	color: #333;
+	border: 1px solid #ccc;
+	padding: 10px 20px;
+	font-weight: 600;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	border-radius: 8px;
+	transition: all 0.3s ease-in-out;
+ }
+ 
+ .btn-approve-neutral:hover {
+	background: linear-gradient(135deg, #e9ecef, #dee2e6);
+	transform: scale(1.02);
+	box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+ }
+ 
+ /* Thumb icon bounce animation only */
+ .thumb-icon {
+	font-size: 1.3rem;
+	transition: transform 0.3s ease-in-out;
+ }
+ 
+.btn-approve-neutral:hover .thumb-icon {
+	animation: bounce 0.6s infinite alternate;
+ }
+ 
+ @keyframes bounce {
+	from { transform: translateY(0); }
+	to { transform: translateY(-5px); }
+ }
+
+.cs-approval-card {
+	border: 1px solid #dce7f3;
+	border-radius: 8px;
+	box-shadow: 0 8px 18px rgba(21, 48, 82, 0.08);
+	overflow: hidden;
+}
+
+.cs-filter-panel {
+	align-items: flex-end;
+	padding: 12px;
+	margin: 12px 0;
+	border: 1px solid #dce7f3;
+	border-radius: 8px;
+	background: #f8fbff;
+}
+
+.cs-filter-fields {
+	align-items: flex-end;
+	row-gap: 8px;
+}
+
+.cs-filter-panel .form-group {
+	margin-bottom: 0;
+}
+
+.cs-filter-panel label {
+	display: block;
+	min-height: 18px;
+	margin-bottom: 6px;
+	font-weight: 600;
+	color: #344054;
+}
+
+.cs-filter-actions {
+	align-items: flex-end;
+	gap: 8px;
+	padding-bottom: 0;
+}
+
+.cs-filter-actions .btn-only-icon {
+	width: 38px;
+	height: 38px;
+	margin: 0 !important;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.cs-approval-grid {
+	border: 1px solid #d6e2ef;
+	border-radius: 8px;
+	overflow: hidden;
+}
+
+:host ::ng-deep .cs-approval-grid .ag-pinned-left-cols-container .ag-cell,
+:host ::ng-deep .cs-approval-grid .ag-pinned-left-header .ag-header-cell {
+	padding-left: 6px !important;
+	padding-right: 6px !important;
+}
+
+:host ::ng-deep .cs-approval-grid .cs-action-cell {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+:host ::ng-deep .cs-approval-grid .ag-header {
+	background: #eef6ff;
+	border-bottom: 1px solid #cfe0f3;
+}
+
+.cs-receipt-edit-modal {
+	border: 0;
+	border-radius: 8px;
+	overflow: hidden;
+	box-shadow: 0 18px 45px rgba(15, 40, 70, 0.22);
+}
+
+.cs-receipt-edit-modal .modal-header {
+	background: #eef6ff;
+	border-bottom: 1px solid #d7e7fa;
+	padding: 18px 22px;
+}
+
+.cs-receipt-edit-modal .combo-dialog-label.form-label {
+	margin: 12px 0 6px 0;
+	font-weight: 600;
+	color: #263746;
+}
+
+.cs-receipt-edit-modal .modal-body {
+	padding: 18px 22px 8px 22px;
+}
+
+.cs-receipt-amount-strip {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 10px;
+	margin-bottom: 8px;
+}
+
+.cs-receipt-amount-card {
+	border: 1px solid #d8e6f5;
+	border-left: 4px solid #1f6feb;
+	border-radius: 8px;
+	background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+	padding: 10px 12px;
+	box-shadow: 0 8px 20px rgba(15, 40, 70, 0.06);
+}
+
+.cs-receipt-amount-card label {
+	display: block;
+	margin-bottom: 6px;
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	color: #40566d;
+}
+
+.cs-receipt-amount-card .form-control {
+	height: 34px;
+	font-weight: 700;
+	text-align: right;
+}
+
+.cs-receipt-amount-card.is-readonly {
+	border-left-color: #64748b;
+}
+
+.cs-receipt-amount-card.is-service {
+	border-left-color: #d97706;
+	background: linear-gradient(180deg, #ffffff 0%, #fff8ed 100%);
+}
+
+.cs-receipt-amount-card.is-total {
+	border-left-color: #168a55;
+	background: linear-gradient(180deg, #f8fffb 0%, #eefaf3 100%);
+}
+
+.cs-receipt-amount-card.is-total .form-control {
+	color: #12834d;
+}
+
+.cs-receipt-edit-modal .form-control,
+.cs-receipt-edit-modal .form-select {
+	border-color: #cfdcec;
+	border-radius: 6px;
+}
+
+.cs-receipt-edit-modal .inputs:disabled {
+	background: #f3f5f7;
+	color: #6c757d;
+}
+
+@media (max-width: 767px) {
+	.cs-receipt-amount-strip {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+ 

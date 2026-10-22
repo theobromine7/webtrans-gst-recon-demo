@@ -1,0 +1,172 @@
+<!-- <div class="modal-content">
+	  -->
+
+	<div class="content-wrapper pb-0" *ngIf="lPageDataLoaded ">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">User Profile</div>
+				</div>
+
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+					<button type="button" class="btn-close" data-bs-dismiss="modal" (click)="closepage()">
+						<span class="material-symbols-outlined"></span>
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- User Info Section -->
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body pt-0">
+						<div class="row consignment-form-ui">
+
+							<!-- Profile Details Section -->
+							<div class="col-lg-9 vertical-divider-ui vertical-divider-right-section">
+								<div class="title-with-right-data justify-content-start mb-3 mt-0 w-100">
+									<div class="d-flex flex-wrap light-highlight-box-container">
+
+										<div class="d-flex read-only-image light-highlight-box">
+											<img src="assets/images/icons/user.png" width="30px" alt="User Icon"
+												class="rounded-circle">
+											<strong class="ms-2">User ID:</strong>
+											<div>
+												<span>{{oLogisticSessionData.LoginUser.Text}}</span>
+											</div>
+										</div>
+
+										<div class="d-flex read-only-image light-highlight-box">
+											<!-- <img src="assets/images/icons/role.png" width="30px" alt="Role Icon"> -->
+											<strong class="ms-2">Role:</strong>
+											<div>
+												<span>{{oLogisticSessionData.LoginUserAccessClass.Text}}</span>
+											</div>
+										</div>
+
+										<div class="d-flex read-only-image light-highlight-box">
+											<img src="assets/images/icons/calendar.png" width="30px"
+												alt="Joining Date Icon">
+											<strong class="ms-2">Joining Date:</strong>
+											<div>
+												<span>{{oDataEntity.user.CreateDate | date:'dd/MM/yyyy'}}</span>
+
+											</div>
+										</div>
+
+									</div>
+								</div>
+
+								<div class="form-wrapper mt-4 mb-3">
+									<form>
+										<div class="row mb-3">
+
+											<div class="col-xl-4 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label for="firstName" class="form-label">First Name</label>
+													<input id="firstName" name="firstName" type="text"
+														[(ngModel)]="oDataEntity.user.FirstName"
+														class="form-control inputs" disabled>
+												</div>
+											</div>
+
+											<div class="col-xl-4 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label for="lastName" class="form-label">Last Name</label>
+													<input id="lastName" [(ngModel)]="oDataEntity.user.LastName"
+														name="lastName" type="text" class="form-control inputs"
+														disabled>
+												</div>
+											</div>
+
+											<div class="col-xl-4 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label for="email" class="form-label">Email</label>
+													<input id="email" name="email" type="email"
+														[(ngModel)]="oDataEntity.user.Email" class="form-control inputs"
+														disabled>
+												</div>
+											</div>
+
+											<div class="col-xl-4 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label for="phone" class="form-label">Phone Number</label>
+													<input id="phone" name="phone" type="text"
+														[(ngModel)]="oDataEntity.user.MobileNumber"
+														class="form-control inputs" disabled>
+												</div>
+											</div>
+
+											<div class="col-xl-4 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label for="department" class="form-label">Department</label>
+													<input id="department" name="department" type="text"
+														[(ngModel)]="oLogisticSessionData.LoginDept.Text"
+														class="form-control inputs" disabled>
+												</div>
+											</div>
+
+											<div class="col-xl-4 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label for="address" class="form-label">Address</label>
+													<input id="address" name="address" type="text"
+														class="form-control inputs" disabled>
+												</div>
+											</div>
+
+										</div>
+									</form>
+								</div>
+							</div>
+
+
+							<div class="col-lg-3 vertical-divider-ui">
+								<div class="password-change-section" *ngIf="showPasswordGrid">
+									<h2 class="btn-outline-primary btn-icon-text">Change Password</h2>
+									<div class="form-group">
+										<label>Old Password</label>
+										<input type="password" [(ngModel)]="oldPassword" [disabled]="passwordDisabled"
+											class="form-control" placeholder="Enter Old Password" />
+									</div>
+									<div class="form-group">
+										<label>New Password</label>
+
+										<input type="password" [(ngModel)]="newPassword" [disabled]="passwordDisabled"
+											class="form-control" placeholder="Enter New Password" />
+									</div>
+									<div class="form-group">
+										<label>Confirm Password</label>
+										<input type="password" [(ngModel)]="confirmPassword"
+											[disabled]="passwordDisabled" class="form-control"
+											placeholder="Confirm New Password" />
+									</div>
+								</div>
+							</div>
+
+						</div>
+
+						<div class="custom-divider pt-0"></div>
+
+						<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+							<!-- <button type="button" class="btn btn-success btn-icon-text btn-fw" (click)="togglePasswordGrid()">
+							<i [ngClass]="passwordDisabled ? 'fa fa-unlock-alt' : 'fa fa-lock'" class="action-btn-icon-prepend"></i>
+							{{ passwordDisabled ? 'Change Password' : 'Lock Password' }}
+						</button> -->
+							<button class="btn  btn-outline-primary btn-icon-text" (click)="togglePasswordGrid()"
+								type="button">Change Password</button>
+							<button type="button" class="btn btn-success btn-icon-text btn-fw"
+								(click)="changePassword()">
+								<i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+							</button>
+							<!-- <button type="button" class="btn btn-danger btn-icon-text btn-fw" >
+							<i class="mdi mdi-delete action-btn-icon-prepend"></i> CLose 
+						</button> -->
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+<!-- </div> -->

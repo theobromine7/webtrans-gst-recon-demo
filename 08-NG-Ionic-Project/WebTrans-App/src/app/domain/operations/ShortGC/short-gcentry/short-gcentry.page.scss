@@ -1,0 +1,1203 @@
+.cn-entry-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+  align-items: flex-start;
+  /* allow form to start from top */
+  overflow: visible;
+  margin-bottom: 0;
+
+  /* Force the textarea to remain white in dark mode */
+  textarea.custom-remark-area {
+    background-color: #fff !important;
+    //color: #000 !important;
+    border: 1px solid #000 !important;
+    border-radius: 4px;
+    padding: 0.5rem;
+    font-size: 1rem;
+    width: 100%;
+    resize: vertical;
+    /* optional: allow vertical resize */
+  }
+
+  .label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    /* pushes icon to right */
+    width: 100%;
+  }
+
+  .add-icon {
+    cursor: pointer;
+    margin-left: 8px;
+    color: #06921b;
+    font-size: 18px;
+  }
+
+  .form-section {
+    width: 100%;
+    max-width: 500px;
+    background-color: #fff;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+
+    .qty-weight-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .qty-weight-row .form-group {
+      flex: 1;
+      margin-bottom: 0.8rem;
+    }
+
+    .form-title {
+      text-align: center;
+      color: #0d6efd;
+      margin-bottom: 1.5rem;
+      font-size: 1.5rem;
+    }
+
+    .label-value-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      /* spacing between label and value */
+      padding: 6px 0;
+    }
+
+    .calendar-icon {
+      color: blue;
+    }
+
+    .icon {
+      font-size: 22px;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+
+      label {
+        display: block;
+        margin-bottom: 0.3rem;
+        font-weight: 500;
+      }
+
+      input,
+      select {
+        width: 100%;
+        padding: 0.5rem;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        font-size: 1rem;
+      }
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+
+      .btn {
+        flex: 1;
+        padding: 0.5rem;
+        font-size: 1rem;
+        border-radius: 4px;
+      }
+    }
+  }
+}
+
+/* Responsive */
+@media (max-width: 576px) {
+  .cn-entry-container {
+    padding: 1rem;
+
+    .form-section {
+      padding: 1rem;
+
+      .form-actions {
+        flex-direction: column;
+
+        .btn {
+          width: 100%;
+        }
+      }
+    }
+  }
+}
+
+/* In your component SCSS file */
+.custom-date-item {
+  width: 300px;
+  /* Increase width as needed */
+  --padding-start: 0.5rem;
+  /* Optional: adjust padding */
+  --padding-end: 0.5rem;
+}
+
+ion-datetime-button {
+  width: 100%;
+  /* Make the button fill the ion-item */
+}
+
+.label-flex-section {
+  display: flex;
+  justify-content: space-between;
+  /* pushes label left, checkbox right */
+  align-items: center;
+  /* vertically centers them */
+}
+
+.table-container {
+  border: 1px solid #9582fd;
+  border-radius: 10px;
+  margin-top: 5px;
+}
+
+.fixed-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #8c7edb;
+  border-radius: 10px;
+  color: #fff;
+  padding: 10px;
+  position: sticky;
+  /* Optional: Keeps the header in view even if the page scrolls */
+  top: 0;
+  z-index: 100;
+}
+
+.scrollable-table {
+  max-height: 400px;
+  /* Limit height for scrolling */
+  overflow-y: auto;
+  /* Enable vertical scrolling */
+}
+
+.table {
+  width: 100%;
+  margin-top: 5px;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 12px 15px;
+  /* Add padding for readability */
+  text-align: left;
+  white-space: nowrap;
+  /* Prevent text wrapping */
+}
+
+.table th {
+  background-color: #f4f4f4;
+  /* Header background color */
+  font-weight: bold;
+  position: sticky;
+  /* Make table headers sticky */
+  top: 0;
+  /* Stick headers to the top of the scrollable area */
+  z-index: 10;
+  /* Ensure headers stay above table rows */
+}
+
+.table td {
+  border-bottom: 1px solid #ddd;
+}
+
+.table tr:nth-child(even) {
+  background-color: #f9f9f9;
+  /* Alternate row colors */
+}
+
+.modal-popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  z-index: 9999;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid var(--ion-color-medium, #ccc) !important;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  max-width: 90%;
+  width: 400px;
+  max-height: 80vh;
+  /* Restrict height */
+  overflow-y: auto;
+  /* Enable vertical scrolling */
+}
+
+.modal-popup::-webkit-scrollbar {
+  width: 8px;
+  /* Customize scrollbar width */
+}
+
+.modal-popup::-webkit-scrollbar-thumb {
+  background: #888;
+  /* Customize scrollbar color */
+  border-radius: 4px;
+}
+
+.modal-popup::-webkit-scrollbar-thumb:hover {
+  background: #555;
+  /* Darker on hover */
+}
+
+.active-tab {
+  background-color: #c2b2d2 !important;
+  font-weight: bold;
+}
+
+/* Example: change ion-select border inside modal */
+.modal-popup ion-select {
+  --border-width: 2px !important;
+  --border-color: var(--ion-color-step-300, var(--ion-background-color-step-300, #b3b3b3)) !important;
+  --highlight-height: 2px !important;
+}
+
+ion-select {
+  --border-width: 2px !important;
+  --border-color: var(--ion-color-step-300, var(--ion-background-color-step-300, #b3b3b3)) !important;
+  --highlight-height: 2px !important;
+}
+
+/* wrapper behaves like input */
+.ion-datetime-wrapper {
+  display: block;
+  border: 1px solid #ccc;
+  /* same as input */
+  border-radius: 4px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+input.form-control,
+select.form-control,
+.input-wrapper input {
+  background-color: #fff !important;
+  color: #000 !important;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+}
+
+/* Force normal checkbox look in both light and dark */
+input[type="checkbox"],
+input[type="radio"] {
+  appearance: auto !important;
+  -webkit-appearance: auto !important;
+  background-color: #fff !important;
+  /* keep white box */
+  background-image: none !important;
+  /* remove Ionic dark SVG */
+  border: 1px solid #666 !important;
+  color: #000 !important;
+}
+
+.clear-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  color: #000 !important;
+  transform: translateY(-50%);
+  border: none;
+  background: #f1f1f1;
+  /* light gray box */
+  padding: 4px;
+  border-radius: 50%;
+  /* round button */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.clear-btn:hover {
+  background: #ddd;
+}
+
+.clear-icon {
+  font-size: 26px;
+  color: #444;
+}
+
+.charges-table {
+  width: 100%;
+}
+
+.charges-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.charges-row.header {
+  font-weight: 600;
+  border-bottom: 2px solid #ccc;
+  padding-bottom: 6px;
+}
+
+.charges-row div {
+  flex: 1;
+}
+
+.charges-row input {
+  width: 100%;
+}
+
+.total-amount-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 2px solid #dcdcdc;
+}
+
+.total-label {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.total-input {
+  width: 120px;
+}
+
+.total-input input {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  background-color: #f5f5f5;
+  font-weight: 600;
+}
+
+.cn-date-wrapper {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.ion-datetime-wrapper {
+  width: 100%;
+  max-width: 140px;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  background: #fff;
+  overflow: hidden;
+  padding: 0;
+}
+
+ion-datetime-button {
+  width: 100%;
+}
+
+ion-datetime-button::part(native) {
+  width: 100%;
+  min-height: 28px;
+  height: 28px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #fff;
+  border: none;
+  border-radius: 0;
+
+  font-size: 12px;
+  padding: 0 6px;
+}
+
+.label-flex-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+ion-checkbox {
+    margin: 0;
+}
+
+.cn-entry-container .form-section.form-section--entry-header {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Keep the shared header and the Short GC form in the same vertical rhythm as
+   CN Entry. The legacy desktop rule turns sibling form sections into columns. */
+.short-gc-page .cn-entry-container {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  width: 100%;
+  max-width: 500px;
+  margin-inline: auto;
+}
+
+.short-gc-page .cn-entry-container > .form-section {
+  width: 100%;
+  margin: 0;
+}
+
+.sticker-print-btn {
+  --background: #6f42c1;
+  --background-hover: #5a32a3;
+  --background-activated: #4e2c91;
+  --color: #ffffff;
+  --border-radius: 8px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: none;
+  box-shadow: 0 4px 10px rgba(111, 66, 193, 0.25);
+  transition: all 0.3s ease;
+}
+
+.sticker-print-btn:hover {
+  transform: translateY(-1px);
+}
+
+.sticker-print-btn i {
+  margin-right: 6px;
+  font-size: 16px;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 9998;
+}
+
+.sticker-print-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  z-index: 9999;
+  border-radius: 10px;
+  border: 1px solid #9582fd;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+  width: 92%;
+  max-width: 520px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.fixed-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #8c7edb;
+  border-radius: 10px;
+  color: #fff;
+  padding: 10px;
+  position: sticky;
+  /* Optional: Keeps the header in view even if the page scrolls */
+  top: 0;
+  z-index: 100;
+}
+
+.sticker-modal-body {
+  padding: 14px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.printer-panel-cn {
+  background: #f4f0ff;
+  border: 1px solid #c9b8f5;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+
+.printer-status-cn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+
+  .bt-icon {
+    font-size: 26px;
+    color: #6f42c1;
+    flex-shrink: 0;
+  }
+
+  .printer-status-text {
+    display: flex;
+    flex-direction: column;
+
+    strong {
+      font-size: 13px;
+      color: #333;
+    }
+
+    span {
+      font-size: 11px;
+      color: #666;
+    }
+  }
+}
+
+.range-print-panel {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #fff8e1;
+  border: 1px solid #ffe082;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+
+.range-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #555;
+  white-space: nowrap;
+}
+
+.range-input {
+  width: 70px;
+  padding: 5px 8px;
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  font-size: 13px;
+  text-align: center;
+  background: #fff;
+  color: #000;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    opacity: 1;
+  }
+}
+
+.sticker-list-cn {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sticker-item-cn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fafafa;
+  border: 1px solid #e0d8fa;
+  border-radius: 8px;
+  padding: 12px;
+  gap: 14px;
+}
+
+.sticker-card-cn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+
+  qrcode {
+    display: block;
+  }
+}
+
+.sticker-qr-label-cn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  color: #333;
+  text-align: center;
+  word-break: break-all;
+}
+
+.box-badge-cn {
+  font-weight: 700;
+  color: #6f42c1;
+  font-size: 12px;
+}
+
+.sticker-action-cn {
+  flex-shrink: 0;
+}
+
+.no-stickers-msg {
+  text-align: center;
+  color: #888;
+  font-size: 13px;
+  padding: 20px 0;
+}
+
+.entry-action-buttons {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(82px, 1fr));
+  gap: 7px;
+  padding: 8px;
+  width: 100%;
+
+  ion-button {
+    width: 100%;
+    height: 42px;
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    --padding-start: 6px;
+    --padding-end: 6px;
+  }
+}
+
+@media (max-width: 700px) {
+  .entry-action-buttons {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+
+    ion-button {
+      min-width: 0;
+      height: 40px;
+      font-size: 10px;
+      letter-spacing: 0;
+    }
+  }
+}
+
+.copy-sections {
+  display: grid;
+  gap: 16px;
+}
+
+.copy-section {
+  border: 1px solid #d8dce6;
+  border-radius: 10px;
+  padding: 10px;
+  background: #fff;
+}
+
+.invoice-section { border-top: 4px solid #3880ff; }
+.lr-section { border-top: 4px solid #6f42c1; }
+
+.copy-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+
+  div { display: flex; flex-direction: column; }
+  strong { font-size: 15px; color: #222; }
+  span { font-size: 11px; color: #777; }
+}
+
+.dwb-preview-modal { max-width: 620px; }
+
+.dwb-preview-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.dwb-preview-col {
+  flex: 1 1 220px;
+  max-width: 260px;
+
+  h4 {
+    margin: 0 0 6px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: #333;
+  }
+}
+
+.dwb-copy-label {
+  justify-self: end;
+  font-weight: 800;
+  font-size: clamp(13px, 3.6vw, 18px);
+  color: #000;
+  border: 2px solid #b22525;
+  border-radius: 4px;
+  padding: 3px 10px;
+  white-space: nowrap;
+  letter-spacing: 0.3px;
+}
+
+.dwb-preview-sheet.is-cover .dwb-number { height: 78%; }
+
+.dwb-preview-sheet {
+  width: min(100%, 520px);
+  aspect-ratio: 70 / 65;
+  margin: 0 auto;
+  border: 2px solid #a92727;
+  color: #b22525;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  font-family: Arial, sans-serif;
+  overflow: hidden;
+}
+
+.dwb-brand {
+  height: 22%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+
+  strong { font-size: clamp(22px, 6vw, 38px); }
+  strong span { color: #202020; }
+  small, b { font-size: clamp(8px, 2.2vw, 13px); }
+}
+
+.dwb-number {
+  height: 32%;
+  border-top: 2px solid #b22525;
+  padding: 12px 12px 7px 8px;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: center;
+
+  b { font-size: clamp(15px, 4vw, 24px); line-height: 1; }
+  strong { color: #111; font-size: clamp(14px, 3.5vw, 21px); letter-spacing: 0.5px; }
+  qrcode { align-self: center; justify-self: end; margin-top: -2px; }
+}
+
+.barcode-preview {
+  grid-column: 1 / -1;
+  height: 44px;
+  width: 230px;
+  max-width: 68%;
+  justify-self: center;
+  margin-top: 5px;
+  display: flex;
+  justify-content: center;
+  gap: 1px;
+
+  span { display: block; width: 2px; background: #111; }
+  span:nth-child(3n) { width: 4px; }
+  span:nth-child(4n) { margin-right: 2px; }
+}
+
+.dwb-grid {
+  height: 46%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+
+  div {
+    padding: 9px 12px;
+    display: grid;
+    grid-template-columns: minmax(72px, 36%) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 8px;
+    border-top: 2px solid #b22525;
+    min-width: 0;
+  }
+  div:nth-child(odd) { border-right: 2px solid #b22525; }
+  b { font-size: clamp(12px, 3vw, 19px); line-height: 1; }
+  span { color: #111; font-weight: 700; text-align: center; overflow-wrap: anywhere; font-size: clamp(10px, 2.7vw, 16px); line-height: 1.15; }
+  div:nth-child(-n + 2) span { text-align: left; font-size: clamp(7px, 1.4vw, 9px); line-height: 1.2; }
+}
+
+@media (max-width: 480px) {
+  .dwb-preview-modal { width: 96%; max-height: 92vh; }
+  .sticker-modal-body { padding: 10px; }
+  .dwb-preview-sheet { width: 100%; }
+  .dwb-preview-col { max-width: 100%; flex-basis: 100%; }
+  .dwb-brand strong { font-size: 24px; }
+  .dwb-number { padding: 4px 7px; }
+  .dwb-number b { font-size: 16px; }
+  .dwb-number strong { font-size: 15px; }
+  .dwb-grid div { padding: 6px 7px; grid-template-columns: minmax(58px, 36%) minmax(0, 1fr); gap: 4px; }
+  .dwb-grid b { font-size: 12px; }
+  .dwb-grid span { font-size: 11px; }
+  .copy-section-header { align-items: flex-start; flex-direction: column; }
+}
+
+.preview-note { text-align: center; color: #666; font-size: 12px; margin: 10px 0; }
+
+.dwb-package-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.button-container,
+.entry-action-buttons {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.button-container::-webkit-scrollbar,
+.entry-action-buttons::-webkit-scrollbar {
+  display: none;
+}
+
+.button-container ion-button,
+.entry-action-buttons ion-button {
+  flex: 0 0 auto;
+  width: auto;
+  height: 36px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 650;
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: nowrap;
+  --padding-start: 12px;
+  --padding-end: 12px;
+  --border-radius: var(--app-radius-sm);
+  --box-shadow: none;
+}
+/* CN-style field rhythm for the legacy Short GC form. */
+.short-gc-page {
+  .form-section .form-group {
+    position: relative;
+    margin-bottom: 9px !important;
+  }
+
+  .form-section .form-group > .label-flex-section,
+  .form-section .form-group > label.form-label,
+  .form-section .form-group > label.combo-dialog-label {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    left: 12px;
+    max-width: calc(100% - 28px);
+    margin: 0;
+    color: var(--ion-color-medium);
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 18px;
+    transform: translateY(-50%);
+    transform-origin: left center;
+    transition: top 160ms ease, transform 160ms ease, font-size 160ms ease, color 160ms ease;
+    pointer-events: none;
+  }
+
+  .form-section .form-group > .label-flex-section {
+    right: 12px;
+    max-width: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: auto;
+  }
+
+  .form-section .form-group:focus-within > label.form-label,
+  .form-section .form-group:focus-within > label.combo-dialog-label,
+  .form-section .form-group:has(input:not(:placeholder-shown)) > label.form-label,
+  .form-section .form-group:has(input:not(:placeholder-shown)) > label.combo-dialog-label {
+    top: 6px;
+    color: var(--ion-color-primary);
+    font-size: 10.5px;
+    line-height: 13px;
+    transform: none;
+  }
+
+  .short-gc-scan-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+    min-height: 27px;
+    margin: -2px 2px 7px;
+
+  }
+
+  .short-gc-icon-action {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid var(--app-border);
+    border-radius: 12px;
+    background: var(--app-surface);
+    color: var(--ion-color-primary);
+    box-shadow: none;
+
+    ion-icon { font-size: 21px; }
+  }
+
+  .form-section .form-group .input-wrapper input,
+  .form-section .form-group > input,
+  .form-section .form-group > select {
+    height: var(--field-h) !important;
+    min-height: var(--field-h) !important;
+    padding: 15px 12px 2px !important;
+    border: 1.5px solid var(--app-border) !important;
+    border-radius: var(--app-radius-sm) !important;
+    font-size: 14.5px !important;
+    line-height: 20px;
+  }
+
+  .form-section .form-group .input-wrapper input:focus,
+  .form-section .form-group > input:focus {
+    border-color: var(--ion-color-primary) !important;
+    box-shadow: 0 0 0 3px rgba(var(--ion-color-primary-rgb), .14) !important;
+  }
+}
+
+/* Two-level action dock: secondary tools stay compact; Cancel and Save keep
+   the same stable hierarchy and placement as CN Entry. */
+.short-gc-actions {
+  display: block !important;
+  width: 100% !important;
+  padding: 7px 10px calc(7px + env(safe-area-inset-bottom)) !important;
+
+  > .entry-action-buttons {
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 6px !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  &__tools {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+    width: 100%;
+
+    ion-button {
+      width: 100% !important;
+      min-width: 0 !important;
+      height: 32px !important;
+      min-height: 32px !important;
+      --padding-start: 3px;
+      --padding-end: 3px;
+      color: var(--ion-color-medium);
+      font-size: clamp(8.5px, 2.5vw, 11.5px);
+    }
+  }
+
+  &__primary {
+    display: grid;
+    grid-template-columns: minmax(82px, .28fr) minmax(0, 1fr);
+    gap: 8px;
+
+    ion-button {
+      width: 100%;
+      height: 44px !important;
+      min-height: 44px !important;
+      --border-radius: 12px;
+      font-size: 13.5px;
+    }
+  }
+}
+
+/* Its own card after the fields card, with the same surface as CN Entry's
+   charges card (.items-section in cnentry.page.scss). */
+.short-gc-charge-card {
+  width: 100%;
+  max-width: 500px;
+  margin: 14px auto 0;
+  padding: 14px 16px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--app-surface);
+  color: var(--ion-text-color);
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+
+  &--empty { padding-bottom: 12px; }
+
+  /* The fields card above already ends with a 14px margin; together they
+     would leave twice CN Entry's gap. */
+  .form-section + & { margin-top: 0; }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    h2 { margin: 0; font-size: 14.5px; font-weight: 700; }
+    p { margin: 2px 0 0; color: var(--ion-color-medium); font-size: 12px; }
+    ion-button { margin: 0; --border-radius: 12px; text-transform: none; font-weight: 700; }
+  }
+
+  &__total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: var(--app-radius-sm, 14px);
+    background: var(--app-muted-bg);
+
+    span { color: var(--ion-color-medium); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    strong { color: var(--ion-color-primary); font-size: 17px; font-weight: 800; }
+  }
+
+  &__empty {
+    padding-top: 6px;
+
+    h3 { margin: 0; font-size: 13.5px; }
+    p { margin: 3px 0 0; color: var(--ion-color-medium); font-size: 11.5px; }
+  }
+}
+
+/* Same compact charge sheet used by CN Entry. */
+#Chargescontainer.modal-popup {
+  display: flex;
+  flex-direction: column;
+  width: min(420px, 92vw);
+  max-height: min(72vh, 620px);
+  padding: 12px;
+  overflow: hidden;
+  background: var(--app-surface);
+  color: var(--ion-text-color);
+
+  > .input-container {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-top: 1px solid var(--app-border);
+    border-bottom: 1px solid var(--app-border);
+  }
+}
+
+.sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+
+  h3 { margin: 0; font-size: 17px; font-weight: 750; }
+  p { margin: 2px 0 0; color: var(--ion-color-medium); font-size: 12px; }
+
+  &__close {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ion-color-medium);
+    ion-icon { font-size: 25px; }
+  }
+}
+
+.charge-list { display: flex; flex-direction: column; }
+
+.charge-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 108px;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 3px 2px;
+  border-bottom: 1px solid var(--app-border);
+
+  &:last-child { border-bottom: 0; }
+  &__name { color: var(--ion-color-medium); font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+  &.has-amount &__name { color: var(--ion-text-color); }
+
+  &__amount.app-input {
+    height: 34px;
+    min-height: 34px;
+    --padding-start: 9px;
+    --padding-end: 9px;
+    --padding-top: 7px;
+    --padding-bottom: 7px;
+    font-size: 13px;
+
+    &::part(native) {
+      box-sizing: border-box;
+      height: 34px;
+      min-height: 34px;
+      padding-top: 7px !important;
+      padding-bottom: 7px !important;
+      line-height: 20px !important;
+    }
+  }
+}
+
+.charge-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--app-radius-sm);
+  background: var(--app-muted-bg);
+
+  span { color: var(--ion-color-medium); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  strong { color: var(--ion-color-primary); font-size: 17px; font-weight: 800; }
+  &--sheet { flex: 0 0 auto; margin-top: 7px; }
+}
+
+.sheet-actions {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px solid var(--app-border);
+
+  ion-button { height: 38px; margin: 0; --border-radius: 12px; text-transform: none; font-weight: 700; }
+}
+
+@media (max-width: 390px) {
+  .charge-row { grid-template-columns: minmax(0, 1fr) 100px; }
+}
+
+.short-gc-actions ~ ion-content {
+  --padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important;
+}
+
+/* The container spaces its sections with gap, so the header card adds no margin of its own. */
+.cn-entry-container > .form-section--entry-header { margin-bottom: 0 !important; }
+.dwb-printer-settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+  label { display: grid; gap: 5px; font-size: 12px; color: var(--ion-text-color); }
+  input, select { width: 100%; min-width: 0; padding: 9px; border: 1px solid var(--ion-color-medium); border-radius: 8px; background: var(--ion-background-color); color: var(--ion-text-color); }
+}

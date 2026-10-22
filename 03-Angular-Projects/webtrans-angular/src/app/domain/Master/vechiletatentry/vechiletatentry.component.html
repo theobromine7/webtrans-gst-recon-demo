@@ -1,0 +1,208 @@
+<div *ngIf="lPageDataLoaded | async">
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">Add New Vehicle Docket TAT</div>
+					<!-- <nav aria-label="breadcrumb">
+					  <ol class="breadcrumb">
+						 <li class="breadcrumb-item active">Dashboard</li>
+						 <li class="breadcrumb-item active" aria-current="page">Add New Vehicle Docket TAT</li>
+					  </ol>
+					</nav> -->
+				</div>
+				<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+					<button type="button" class="btn  btn-outline-primary btn-icon-text"
+						(click)="onClickBackToVechileTATViewList($event)">View List</button>
+
+					<button type="button" id="btnaddnew" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="onClickGoToVechileEntry('-1')">
+						<i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New</button>
+
+					<button type="submit" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="vehicleTATEntrySave($event)"><i class="mdi mdi-content-save action-btn-icon-prepend"></i>
+						Save</button>
+					<!-- <button type="button" class="btn btn-outline-secondary btn-fw">Cancel  Vechile Docket TAT</button> 
+					<button type="button" class="btn btn-outline-secondary btn-fw">Print</button> -->
+				</div>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body">
+
+						<!--Validation Message Variable Start-->
+						<!-- <p class="msg-panel" data-xtype={{sUxMsgMode}}>
+								<i aria-hidden="true"></i> {{sUxMsg}}
+							</p> -->
+						<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+							<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode_head === 'Error',
+													'warning-message-data': sUxMsgMode_head === 'Warning', 
+												  'info-message-data': sUxMsgMode_head === 'Info'}" data-xtype={{sUxMsgMode_head}}>
+								<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_head === 'Error',
+														'fa-exclamation-circle': sUxMsgMode_head === 'Warning',
+														'fa-info-circle': sUxMsgMode_head === 'Info'}" aria-hidden="true"></i>
+								{{ sUxMsgHead }}
+							</div>
+						</div>
+						<!--Validation Message Variable End-->
+
+						<!--Radio Button Based Code Starts-->
+						<div class="title-with-right-data mt-0">
+							<div class="d-flex flex-wrap justify-content-between">
+								<div class="form-check form-check-inline">
+									<input type="radio" class="form-check-input" id="BranchToBranch" name="routeType"
+										[(ngModel)]="selectedType" value="BranchToBranch"
+										(change)="onRadioSelect('BranchToBranch')">
+									<label class="form-check-label" for="BranchToBranch">Branch To Branch</label>
+								</div>
+
+								<div class="form-check form-check-inline">
+									<input type="radio" class="form-check-input" id="CityToCity" name="routeType"
+										[(ngModel)]="selectedType" value="CityToCity" (change)="onRadioSelect('CityToCity')">
+									<label class="form-check-label" for="CityToCity">City To City</label>
+								</div>
+
+								<div class="form-check form-check-inline">
+									<input type="radio" class="form-check-input" id="kmTokm" name="routeType"
+										[(ngModel)]="selectedType" value="kmTokm" (change)="onRadioSelect('kmTokm')">
+									<label class="form-check-label" for="kmTokm">KM To KM</label>
+								</div>
+							</div>
+						</div>
+						<!--Radio Button Based Code End-->
+
+						<!--Show Hidden Logic Starts-->
+						<div class="tab-content">
+							<div class="tab-pane fade show active" id="openmanifesto">
+
+								<!-- ONE ROW FOR ALL HIDDEN TYPES -->
+								<div class="row g-3 flex-wrap">
+
+									<!-- BranchToBranch -->
+									<div class="col-md-2" [hidden]="selectedType != 'BranchToBranch'">
+										<div class="form-group">
+											<label for="FromBranch" #FromBranch class="combo-dialog-label form-label">From
+												Branch:</label>
+											<input type="text" id="FromBranch" name="FromBranch" class="form-control inputs"
+												placeholder="Please Enter Form Branch" data-xcombo='SelectFromBranchForRoute'
+												[(ngModel)]="oVehicleDataEntity.FromBranch.Text">
+										</div>
+									</div>
+
+									<div class="col-md-2" [hidden]="selectedType != 'BranchToBranch'">
+										<div class="form-group">
+											<label for="ToBranch" #ToBranch class="combo-dialog-label form-label">To
+												Branch:</label>
+											<input type="text" id="ToBranch" name="ToBranch" class="form-control inputs"
+												placeholder="Please Enter To Branch" data-xcombo='SelectToBranchForRoute'
+												[(ngModel)]="oVehicleDataEntity.ToBranch.Text">
+										</div>
+									</div>
+
+									<!-- CityToCity -->
+									<div class="col-md-2" [hidden]="selectedType !== 'CityToCity'">
+										<div class="form-group">
+											<label for="FromCity" #FromCity class="combo-dialog-label form-label">From
+												City:</label>
+											<input type="text" id="FromCity" placeholder="Enter your From City" name="FromCity"
+												class="form-control" data-xcombo='SelectFromCityForVehicleTat'
+												[(ngModel)]="oVehicleDataEntity.FromCity.Text">
+										</div>
+									</div>
+
+									<div class="col-md-2" [hidden]="selectedType !== 'CityToCity'">
+										<div class="form-group">
+											<label for="ToCity" #ToCity class="combo-dialog-label form-label">To City:</label>
+											<input type="text" id="ToCity" placeholder="Enter your To City" name="ToCity"
+												class="form-control" data-xcombo='SelectToCityForVehicleTat'
+												[(ngModel)]="oVehicleDataEntity.ToCity.Text">
+										</div>
+									</div>
+
+									<!-- kmTokm -->
+									<div class="col-md-2" [hidden]="selectedType !== 'kmTokm'">
+										<div class="form-group">
+											<label for="fromKM">From KM:</label>
+											<input type="number" id="fromKM" placeholder="Enter your From KM" name="FromKM"
+												class="form-control" [(ngModel)]="oVehicleDataEntity.FromKM">
+										</div>
+									</div>
+
+									<div class="col-md-2" [hidden]="selectedType !== 'kmTokm'">
+										<div class="form-group">
+											<label for="toKM">To KM:</label>
+											<input type="number" id="toKM" placeholder="Enter your To KM" name="ToKM"
+												class="form-control" [(ngModel)]="oVehicleDataEntity.ToKM">
+										</div>
+									</div>
+
+									<!-- STATIC FIELDS (same row) -->
+									<div class="col-md-2">
+										<div class="form-group">
+											<label for="Customer" #Customer class="combo-dialog-label form-label">Customer:</label>
+											<input type="text" id="Customer" placeholder="Enter Customer Name" name="Customer"
+												class="form-control inputs" [(ngModel)]="oVehicleDataEntity.Customer.Text"
+												data-xcombo='SelectFromCustomerForVehicleTat'>
+										</div>
+									</div>
+
+									<div class="col-md-2">
+										<div class="form-group">
+											<label for="tatdays_Internal">TAT Days Internal:</label>
+											<input type="number" id="tatdays_Internal" placeholder="Enter TATDays_Internal"
+												name="TATDaysInternal" class="form-control"
+												[(ngModel)]="oVehicleDataEntity.TatDaysInternal">
+										</div>
+									</div>
+
+									<div class="col-md-2">
+										<div class="form-group">
+											<label for="tatdays_customer">TAT Days Customer:</label>
+											<input type="number" id="tatdays_customer" placeholder="Enter TATDays_Customer"
+												name="TATDaysCustomer" class="form-control"
+												[(ngModel)]="oVehicleDataEntity.TatDaysCustomer">
+										</div>
+									</div>
+
+									<div class="col-md-2">
+										<div class="form-group">
+											<label for="VehicleType" #VehicleType class="combo-dialog-label form-label">Vehicle
+												Type:</label>
+											<input type="text" id="VehicleType" placeholder="Enter Vechile Type" name="VehicleType"
+												class="form-control inputs" [(ngModel)]="oVehicleDataEntity.VehicleType.Text"
+												data-xcombo='SelectVehicleTypeForVehicleTat'>
+										</div>
+									</div>
+
+								</div>
+							</div>
+						</div>
+
+						<!-- 4 Static Fields End-->
+
+						<!-- <div class="d-flex justify-content-end flex-wrap mt-3 btn-wrapper">
+							<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="vehicleTATEntrySave($event)"><i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save</button>
+						 </div> -->
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</div>
+
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+			<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+				<div class="d-flex text-muted">
+					<a href="#" class="ps-4">About</a>
+					<a href="#" class="ps-4">Help</a>
+					<a href="#" class="ps-4">Support</a>
+				</div>
+			</span> -->
+		</div>
+	</footer>
+</div>

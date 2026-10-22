@@ -1,0 +1,231 @@
+<div *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">Wallet Recharge</div>
+					<nav aria-label="breadcrumb"></nav>
+				</div>
+
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+					<button type="button" class="btn  btn-outline-primary btn-icon-text"
+						(click)="onClickBackToViewList($event)">
+						View List
+					</button>
+
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="onClickGoToNewEntry($event, '-1')">
+						<i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New
+					</button>
+
+
+
+					<button id="btnsave" type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="SaveEntity($event)">
+						<i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body pt-0">
+						<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+							<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode === 'error',
+															'warning-message-data': sUxMsgMode === 'warning', 
+															'info-message-data ': sUxMsgMode === 'info'}" data-xtype={{sUxMsgMode}}>
+
+								<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode === 'error',
+																					'fa-exclamation-circle': sUxMsgMode === 'warning',
+																					'fa-info-circle': sUxMsgMode === 'info'}" aria-hidden="true"></i>{{ sUxMsg }}
+							</div>
+						</div>
+						<div class="title-with-right-data title-with-right-data-read-only-icon extra-mb mt-0">
+							<div class="page-title mb-0"></div>
+							<!-- <div class="d-flex flex-wrap justify-content-between btn-wrapper"></div> -->
+
+						</div>
+						<!-- <div class="d-flex flex-wrap light-highlight-box-container"
+							style="float: right; margin-right: -14px;">
+							<div class="d-flex read-only-image light-highlight-box">
+								<img [src]="getPaymentStatusIcon(paymentStatus)" alt="Payment Status" width="24" height="24"
+									class="me-2" />
+
+								<strong>Payment Status:&nbsp;</strong>
+								<span>{{ paymentStatus | titlecase }}</span>
+							</div>
+						</div> -->
+						<div class="custom-divider pt-0 pb-0" style="height: 3px;">&nbsp;</div>
+
+						<div class="form-wrapper mt-3 mb-3">
+
+							<div class="row">
+
+								<!-- LEFT SIDE : FORM FIELDS -->
+								<div class="col-xl-8 col-lg-8 col-md-12">
+
+									<div class="row">
+
+										<div class="col-xl-6 col-lg-6 col-md-6">
+											<div class="form-group"> <label id="lblParty" class="combo-dialog-label form-label"
+													#Party id="party" for='Party'> Party<span class="star">*</span> </label> <input
+													type="text" data-xcombo='select_Party_Wallet_Recharge'
+													class="form-control inputs" id='Party' name='Party' type='text'
+													[(ngModel)]="oDataEntity.walletRechargeHead.Agentparty.Text" /> </div>
+										</div>
+
+										<div class="col-xl-6 col-lg-6 col-md-6">
+											<div class="form-group">
+												<label>Date</label>
+												<input type="date" [(ngModel)]="oDataEntity.walletRechargeHead.CreateOn"
+													class="form-control" disabled>
+											</div>
+										</div>
+
+										<div class="col-xl-6 col-lg-6 col-md-6">
+											<div class="form-group">
+												<label>Mode<span class="star">*</span></label>
+												<select class="form-select inputs"
+													[(ngModel)]="oDataEntity.walletRechargeHead.PaymentMode.Code" disabled>
+
+													<option *ngFor="let oOption of oAppDataLists.BILL_RECEIPT_TYPES"
+														[value]="oOption.Code">
+														{{oOption.Text}}
+													</option>
+
+												</select>
+											</div>
+										</div>
+
+										<div class="col-xl-6 col-lg-6 col-md-6">
+											<div class="form-group">
+												<label>Amount<span class="star">*</span></label>
+												<input type="text" class="form-control"
+													[(ngModel)]="oDataEntity.walletRechargeHead.Amount" [disabled]="isQRVisible">
+											</div>
+										</div>
+
+										<div class="col-xl-6 col-lg-6 col-md-6">
+											<div class="form-group">
+												<label>Transaction Id</label>
+												<input type="text" class="form-control"
+													[(ngModel)]="oDataEntity.walletRechargeHead.TransactionId" readonly>
+											</div>
+										</div>
+										
+										<div class="col-xl-6 col-lg-6 col-md-6">
+											<div class="form-group">
+												<div class="d-flex flex-wrap light-highlight-box-container"
+							style="float: left; margin-right: -14px;margin-top:15px;">
+							<div class="d-flex read-only-image light-highlight-box">
+								<img [src]="getPaymentStatusIcon(paymentStatus)" alt="Payment Status" width="24" height="24"
+									class="me-2" />
+
+								<strong>Payment Status:&nbsp;</strong>
+								<span>{{ paymentStatus | titlecase }}</span>
+							</div>
+						</div>
+												</div>
+												</div>
+
+									</div>
+
+								</div>
+
+
+								<!-- RIGHT SIDE : QR SECTION -->
+								<!-- <div class="col-xl-4 col-lg-4 col-md-12">
+
+									<div class="card p-3 text-center shadow-sm">
+
+										<button class="btn btn-success mb-3" (click)="toggleQR()"  [disabled]="isQRVisible">
+											Generate QR
+										</button>
+
+										<div *ngIf="isQRVisible">
+
+											<img [src]="finalQRImage" width="200" height="200" class="border rounded mb-2">
+
+											<button class="btn btn-primary btn-sm" (click)="getPaymentStatus()">
+												Check Payment Status
+											</button>
+
+											<div class="mt-2">
+
+												<i class="fa" [ngClass]="getPaymentStatusIcon(paymentStatus)">
+												</i>
+
+												<span class="ms-2">
+													{{paymentStatus}}
+												</span>
+
+											</div>
+
+										</div>
+
+									</div>
+
+								</div> -->
+								<div class="col-xl-4 col-lg-4 col-md-12">
+
+									<div class="card p-3 text-center shadow-sm">
+
+										<!-- Generate QR Button -->
+										<button class="btn btn-success mb-3" (click)="toggleQR()"
+											*ngIf="paymentStatus.toUpperCase() !== 'COMPLETED'" [disabled]="isQRVisible">
+
+											Generate QR
+
+										</button>
+
+
+										<!-- QR IMAGE -->
+										<div *ngIf="isQRVisible">
+
+											<img [src]="finalQRImage" width="200" height="200" class="border rounded mb-2">
+
+										</div>
+
+
+										<!-- Check Payment Button (ALWAYS VISIBLE) -->
+										<button class="btn btn-primary btn-sm mt-2" (click)="getPaymentStatus()">
+											Check Payment Status
+										</button>
+
+
+										<!-- STATUS DISPLAY -->
+										<div class="mt-2">
+
+											<img [src]="getPaymentStatusIcon(paymentStatus)" width="30" height="30">
+
+											<span class="ms-2 fw-bold">
+												{{paymentStatus}}
+											</span>
+
+										</div>
+
+									</div>
+
+								</div>
+
+							</div>
+
+						</div>
+
+					</div>
+				</div>
+			</div>
+
+		</div>
+	</div>
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+
+		</div>
+	</footer>
+</div>

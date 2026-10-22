@@ -1,0 +1,221 @@
+{
+  "identicalMetrics": true,
+  "results": [
+    {
+      "page": "cn-new",
+      "theme": "light",
+      "viewport": "360x800",
+      "pass": false,
+      "loaded": false,
+      "url": "http://127.0.0.1:8200/domain/CNEntry?EntityRowId=-1",
+      "consoleErrors": []
+    },
+    {
+      "page": "cn-saved",
+      "theme": "light",
+      "viewport": "360x800",
+      "pass": false,
+      "loaded": false,
+      "url": "http://127.0.0.1:8200/domain/CNEntry?EntityRowId=806087511",
+      "consoleErrors": []
+    },
+    {
+      "page": "short-gc-new",
+      "theme": "light",
+      "viewport": "360x800",
+      "pass": false,
+      "loaded": false,
+      "url": "http://127.0.0.1:8200/domain/short-gcentry?EntityRowId=-1",
+      "consoleErrors": []
+    },
+    {
+      "page": "short-gc-saved",
+      "theme": "light",
+      "viewport": "360x800",
+      "pass": false,
+      "loaded": false,
+      "url": "http://127.0.0.1:8200/domain/short-gcentry?EntityRowId=806087511",
+      "consoleErrors": []
+    },
+    {
+      "page": "cn-new",
+      "theme": "light",
+      "viewport": "412x915",
+      "pass": false,
+      "loaded": false,
+      "url": "http://127.0.0.1:8200/domain/CNEntry?EntityRowId=-1",
+      "consoleErrors": []
+    },
+    {
+      "page": "cn-saved",
+      "theme": "light",
+      "viewport": "412x915",
+      "pass": false,
+      "loaded": false,
+      "url": "http://127.0.0.1:8200/domain/CNEntry?EntityRowId=806087511",
+      "consoleErrors": []
+    },
+    {
+      "page": "short-gc-new",
+      "theme": "light",
+      "viewport": "412x915",
+      "pass": false,
+      "loaded": false,
+      "url": "http://127.0.0.1:8200/domain/short-gcentry?EntityRowId=-1",
+      "consoleErrors": []
+    },
+    {
+      "page": "short-gc-saved",
+      "theme": "light",
+      "viewport": "412x915",
+      "pass": false,
+      "loaded": false,
+      "url": "http://127.0.0.1:8200/domain/short-gcentry?EntityRowId=806087511",
+      "consoleErrors": []
+    },
+    {
+      "page": "cn-new",
+      "theme": "light",
+      "viewport": "1280x800",
+      "pass": false,
+      "loaded": false,
+      "url": "http://127.0.0.1:8200/domain/CNEntry?EntityRowId=-1",
+      "consoleErrors": []
+    },
+    {
+      "page": "cn-saved",
+      "theme": "light",
+      "viewport": "1280x800",
+      "pass": false,
+      "loaded": false,
+      "url": "http://127.0.0.1:8200/domain/CNEntry?EntityRowId=806087511",
+      "consoleErrors": []
+    },
+    {
+      "page": "short-gc-new",
+      "theme": "light",
+      "viewport": "1280x800",
+      "pass": false,
+      "loaded": false,
+      "url": "http://127.0.0.1:8200/domain/short-gcentry?EntityRowId=-1",
+      "consoleErrors": []
+    },
+    {
+      "page": "short-gc-saved",
+      "theme": "light",
+      "viewport": "1280x800",
+      "pass": false,
+      "loaded": false,
+      "url": "http://127.0.0.1:8200/domain/short-gcentry?EntityRowId=806087511",
+      "consoleErrors": []
+    },
+    {
+      "page": "cn-new",
+      "theme": "dark",
+      "viewport": "360x800",
+      "pass": false,
+      "loaded": false,
+      "url": "http://127.0.0.1:8200/domain/CNEntry?EntityRowId=-1",
+      "consoleErrors": []
+    },
+    {
+      "page": "cn-saved",
+      "theme": "dark",
+      "viewport": "360x800",
+      "pass": false,
+      "loaded": false,
+      "url": "http://127.0.0.1:8200/domain/CNEntry?EntityRowId=806087511",
+      "consoleErrors": []
+    },
+    {
+      "page": "short-gc-new",
+      "theme": "dark",
+      "viewport": "360x800",
+      "pass": false,
+      "loaded": false,
+      "url": "http://127.0.0.1:8200/domain/short-gcentry?EntityRowId=-1",
+      "consoleErrors": []
+    },
+    {
+      "page": "short-gc-saved",
+      "theme": "dark",
+      "viewport": "360x800",
+      "pass": false,
+      "loaded": false,
+      "url": "http://127.0.0.1:8200/domain/short-gcentry?EntityRowId=806087511",
+      "consoleErrors": []
+    },
+    {
+      "page": "cn-new",
+      "theme": "dark",
+      "viewport": "412x915",
+      "pass": false,
+      "loaded": false,
+      "url": "http://127.0.0.1:8200/domain/CNEntry?EntityRowId=-1",
+      "consoleErrors": []
+    },
+    {
+      "page": "cn-saved",
+      "theme": "dark",
+      "viewport": "412x915",
+      "pass": false,
+      "loaded": false,
+      "url": "http://127.0.0.1:8200/domain/CNEntry?EntityRowId=806087511",
+      "consoleErrors": []
+    },
+    {
+      "page": "short-gc-new",
+      "theme": "dark",
+      "viewport": "412x915",
+      "pass": false,
+      "loaded": false,
+      "url": "http://127.0.0.1:8200/domain/short-gcentry?EntityRowId=-1",
+      "consoleErrors": []
+    },
+    {
+      "page": "short-gc-saved",
+      "theme": "dark",
+      "viewport": "412x915",
+      "pass": false,
+      "loaded": false,
+      "url": "http://127.0.0.1:8200/domain/short-gcentry?EntityRowId=806087511",
+      "consoleErrors": []
+    },
+    {
+      "page": "cn-new",
+      "theme": "dark",
+      "viewport": "1280x800",
+      "pass": false,
+      "loaded": false,
+      "url": "http://127.0.0.1:8200/domain/CNEntry?EntityRowId=-1",
+      "consoleErrors": []
+    },
+    {
+      "page": "cn-saved",
+      "theme": "dark",
+      "viewport": "1280x800",
+      "pass": false,
+      "loaded": false,
+      "url": "http://127.0.0.1:8200/domain/CNEntry?EntityRowId=806087511",
+      "consoleErrors": []
+    },
+    {
+      "page": "short-gc-new",
+      "theme": "dark",
+      "viewport": "1280x800",
+      "pass": false,
+      "loaded": false,
+      "url": "http://127.0.0.1:8200/domain/short-gcentry?EntityRowId=-1",
+      "consoleErrors": []
+    },
+    {
+      "page": "short-gc-saved",
+      "theme": "dark",
+      "viewport": "1280x800",
+      "pass": false,
+      "loaded": false,
+      "url": "http://127.0.0.1:8200/domain/short-gcentry?EntityRowId=806087511",
+      "consoleErrors": []
+    }
+  ]
+}

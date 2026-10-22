@@ -1,0 +1,76 @@
+.fixed-search-bar {
+    position: relative; /* Relative positioning for layout control */
+    padding: 0 10px;
+    height: 56px; /* Match the height of the ion-searchbar */
+    z-index: 1;
+  }
+  
+  .list-container {
+    height: calc(100vh - 112px); /* Full height minus header and search bar (56px each) */
+    overflow-y: auto; /* Scroll only the list container */
+  }
+  
+  /* Optional: Add padding to ion-list for better spacing */
+  ion-list {
+    padding: 0 10px;
+  }
+  
+
+  ///// for dropdown
+
+ion-content {
+  width: 104%;
+}
+
+.background_input {
+  --background: var(--ion-color-break-layer);
+}
+
+form {
+  max-width: 90%;
+  margin: 10px;
+
+  .input-item {
+      border-radius: 12px;
+      --background: var(--ion-color-break-layer);
+
+      ion-icon {
+          color: #fff;
+      }
+
+      ion-input {
+          color: #fff;
+          padding-left: 12px !important;
+          height: 48px;
+      }
+  }
+}
+
+.icon_color {
+  stroke: var(--icon-grey);
+}
+
+.background_popover {
+  background: var(--ion-color-break-layer);
+}
+
+.popover_size {
+  max-height: 150px;
+  overflow-y: scroll;
+  position: absolute;
+  width: 77%;
+  margin-left: 3%;
+  z-index: 2;
+}
+
+.item_popover {
+  --background: #3d3d3d;
+}
+
+.input_pop {
+  margin: 16px 0px 2px 0px;
+}
+
+.simple_input{
+  margin: 8px 0px;
+}

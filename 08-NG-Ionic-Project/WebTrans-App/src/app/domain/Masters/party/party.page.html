@@ -1,0 +1,164 @@
+<ion-header *ngIf="!isModal" [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/domain"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Party</ion-title>
+    <div class="user-info" slot="end">
+      <ion-icon name="person-outline" style="margin-right: 5px;"></ion-icon>
+      <span *ngIf="oLogisticSessionData">{{ oLogisticSessionData.LoginUser?.Text }}</span>
+      <div class="branch-info" *ngIf="oLogisticSessionData">
+        <ion-icon name="business-outline" style="margin-right: 5px;"></ion-icon>
+        <span>{{ oLogisticSessionData.LoginBranch?.Text }}</span>
+      </div>
+    </div>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+  <div class="cn-entry-container" *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+    <div class="form-section">
+      <div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{
+        'error-message-data': sUxMsgMode_head === 'error',
+        'warning-message-data': sUxMsgMode_head === 'warning',
+        'info-message-data': sUxMsgMode_head === 'info'
+      }" [attr.data-xtype]="sUxMsgMode_head">
+        <i class="fa" [ngClass]="{
+          'fa-times-circle': sUxMsgMode_head === 'error',
+          'fa-exclamation-circle': sUxMsgMode_head === 'warning',
+          'fa-info-circle': sUxMsgMode_head === 'info'
+        }" aria-hidden="true">
+        </i>
+        {{ sUxMsgHead }}
+      </div>
+      <!-- <div class="form-group">
+        <label id="BcType"> Party Type<span class="star">*</span></label>
+        <select class="form-select" [(ngModel)]="oDataEntity.partyMaster.BcType.Code">
+          <option *ngFor="let oOption of oAppDataLists.ACCOUNT_TYPES" [value]="oOption.Code">
+            {{ oOption.Text }}
+          </option>
+        </select>
+      </div> -->
+
+
+
+      <!-- <div class="form-group">
+        <label id="transportmode">Party Type</label>
+        <ion-select label-placement="floating" fill="outline" id='BcType' name='BcType'
+          class="form-select form-control-sm inputs " [(ngModel)]="oDataEntity.partyMaster.BcType.Code">
+          <ion-select-option *ngFor="let oOption of oAppDataLists.ACCOUNT_TYPES" [value]="oOption.Code">
+            {{oOption.Text}}</ion-select-option>
+        </ion-select>
+      </div> -->
+
+
+      <div class="form-group input-with-clear" [ngClass]="isModal ? 'modal-class' : ''">
+        <div class="label-row">
+          <label id="gstno">GST No.</label>
+          <!-- <i class="fa fa-plus add-icon" style="cursor: pointer;" title="Add New" (click)="getPartyDetailsByGst()"></i> -->
+          <i class="fa fa-refresh add-icon" style="cursor: pointer;" title="Refresh"
+            (click)="getPartyDetailsByGst()"></i>
+        </div>
+        <input type="text" class="form-control inputs" id="Gst" name="Gst" placeholder="eg : 27ABCDE1234F1Z5"
+          [(ngModel)]="oAddressDetailEmptyRecord.GstCustWise">
+      </div>
+
+      <div class="form-group input-with-clear" [ngClass]="isModal ? 'modal-class' : ''">
+        <label id="partyname" #PartyName for="PartyName">Party Name<span class="star">*</span></label>
+        <input type="text" class="form-control form-control-sm" name="VehicleNo" id="VehicleNo"
+          [(ngModel)]="oDataEntity.partyMaster.CustName" />
+      </div>
+      <!-- <div class="form-group input-with-clear" [ngClass]="isModal ? 'modal-class' : ''">
+        <label id="partyname" #PartyName for="PartyName">Email<span class="star">*</span></label>
+        <input type="text" class="form-control form-control-sm" name="VehicleNo" id="VehicleNo"
+          [(ngModel)]="oDataEntity.partyMaster.EmailId" />
+      </div> -->
+      <div class="form-group input-with-clear" [ngClass]="isModal ? 'modal-class' : ''">
+        <label id="partyname" #PartyName for="PartyName">Phone<span class="star">*</span></label>
+        <input type="text" class="form-control form-control-sm" name="VehicleNo" id="VehicleNo"
+          [(ngModel)]="oDataEntity.partyMaster.PhoneNo" />
+      </div>
+
+
+
+      <div class="form-group input-with-clear">
+        <label id="area" #AddressAreaId for='AddressAreaId' class="combo-dialog-label form-label">Area<span
+            class="star">*</span></label>
+        <div class="input-wrapper">
+          <input class="form-control inputs" id='AddressAreaId' name='AddressAreaId' type='text'
+            [(ngModel)]="oAddressDetailEmptyRecord.AddressAreaId.Text" (input)="onInputChange($event, 'AddressAreaId')">
+          <button *ngIf="oAddressDetailEmptyRecord.AddressAreaId.Text" type="button" class="clear-btn"
+            (click)="clearField('AddressAreaId')">
+            <ion-icon name="close-circle"></ion-icon>
+          </button>
+        </div>
+        <ul *ngIf="filteredAddressAreaId.length" class="suggestion-list">
+          <li *ngFor="let item of filteredAddressAreaId" (click)="selectSuggestion(item, 'AddressAreaId')">
+            {{ item.Text }}
+          </li>
+        </ul>
+      </div>
+      <div class="form-group input-with-clear" [ngClass]="isModal ? 'modal-class' : ''">
+        <label id="line1" #Line1 for="Line1">Address Line 1<span class="star">*</span></label>
+        <input type="text" class="form-control form-control-sm" name="Line1" id="Line1"
+          [(ngModel)]="oAddressDetailEmptyRecord.Line1" />
+      </div>
+
+
+      <div class="form-group input-with-clear">
+        <label id="area" #CityId for='CityId' class="combo-dialog-label form-label">City<span
+            class="star">*</span></label>
+        <div class="input-wrapper">
+          <input class="form-control inputs" id='CityId' name='CityId' type='text'
+            [(ngModel)]="oAddressDetailEmptyRecord.CityId.Text" (input)="onInputChange($event, 'CityId')">
+          <button *ngIf="oAddressDetailEmptyRecord.CityId.Text" type="button" class="clear-btn"
+            (click)="clearField('CityId')">
+            <ion-icon name="close-circle"></ion-icon>
+          </button>
+        </div>
+        <ul *ngIf="filteredCityId.length" class="suggestion-list">
+          <li *ngFor="let item of filteredCityId" (click)="selectSuggestion(item, 'CityId')">
+            {{ item.Text }}
+          </li>
+        </ul>
+      </div>
+
+      <div class="form-group input-with-clear">
+        <label id="area" #AddressStateId for='AddressStateId' class="combo-dialog-label form-label">State<span
+            class="star">*</span></label>
+        <div class="input-wrapper">
+          <input class="form-control inputs" id='AddressStateId' name='AddressStateId' type='text'
+            [(ngModel)]="oAddressDetailEmptyRecord.AddressStateId.Text"
+            (input)="onInputChange($event, 'AddressStateId')">
+          <button *ngIf="oAddressDetailEmptyRecord.AddressStateId.Text" type="button" class="clear-btn"
+            (click)="clearField('AddressStateId')">
+            <ion-icon name="close-circle"></ion-icon>
+          </button>
+        </div>
+        <ul *ngIf="filteredAddressStateId.length" class="suggestion-list">
+          <li *ngFor="let item of filteredAddressStateId" (click)="selectSuggestion(item, 'AddressStateId')">
+            {{ item.Text }}
+          </li>
+        </ul>
+      </div>
+
+
+      <ion-row style="margin-top: 5px;">
+        <!-- First Button and Label -->
+        <ion-col size="8">
+          <ion-button class="btn btn-primary btn-icon-text btn-fw" (click)="SaveEntity($event)">
+            Save
+          </ion-button>
+        </ion-col>
+        <ion-col size="4">
+          <ion-button *ngIf="isModal" type="button" id="btnclose" class="btn btn-outline-secondary btn-fw"
+            data-bs-dismiss="modal" (click)="onCloseClickVehicle()">
+            Cancel
+          </ion-button>
+        </ion-col>
+      </ion-row>
+    </div>
+  </div>
+</ion-content>

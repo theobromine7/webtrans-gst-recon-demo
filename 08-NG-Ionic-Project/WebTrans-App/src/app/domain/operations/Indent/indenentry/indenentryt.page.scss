@@ -1,0 +1,552 @@
+.cn-entry-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+  align-items: flex-start;
+  /* allow form to start from top */
+  overflow-y: auto;
+  textarea.custom-remark-area {
+    background-color: #fff !important;
+    //color: #000 !important;
+    border: 1px solid #000 !important;
+    border-radius: 4px;
+    padding: 0.5rem;
+    font-size: 1rem;
+    width: 100%;
+    resize: vertical; /* optional: allow vertical resize */
+  }
+  .label-value-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;        /* spacing between label and value */
+    padding: 6px 0;
+  }
+  .calendar-icon { color: blue; }
+  .icon {
+    font-size: 28px;
+  }
+  .label { white-space: nowrap; } /* prevents label wrapping */
+  
+  .form-section:not(.form-section--entry-header) {
+    width: 100%;
+    max-width: 500px;
+    background-color: #fff;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+
+    .form-title {
+      text-align: center;
+      color: #0d6efd;
+      margin-bottom: 1.5rem;
+      font-size: 1.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+
+      label {
+        display: block;
+        margin-bottom: 0.3rem;
+        font-weight: 500;
+      }
+
+      input,
+      select {
+        width: 100%;
+        padding: 0.5rem;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        font-size: 1rem;
+      }
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+
+      .btn {
+        flex: 1;
+        padding: 0.5rem;
+        font-size: 1rem;
+        border-radius: 4px;
+      }
+    }
+  }
+}
+
+/* CN Entry visual system for Indent Entry. */
+:host {
+  --indent-max-width: 500px;
+}
+
+.indent-entry-page {
+  --padding-bottom: calc(82px + env(safe-area-inset-bottom));
+}
+
+.cn-entry-container {
+  display: block;
+  width: 100%;
+  max-width: var(--indent-max-width);
+  margin: 0 auto;
+  padding: 8px 0 16px;
+  overflow: visible;
+}
+
+.form-section:not(.form-section--entry-header) {
+  width: 100% !important;
+  max-width: none !important;
+  padding: 14px !important;
+  border: 1px solid rgba(var(--ion-text-color-rgb), .05);
+  border-radius: var(--app-radius-sm) !important;
+  background: var(--app-surface) !important;
+  color: var(--ion-text-color);
+  box-shadow: var(--app-shadow) !important;
+}
+
+.form-section > .form-group {
+  position: relative;
+  margin-bottom: 9px !important;
+
+  > label,
+  > .label-flex-section label,
+  > .label-flex-section .form-label {
+    position: relative;
+    z-index: 2;
+    display: block;
+    margin: 0 0 -14px 12px !important;
+    width: max-content;
+    max-width: calc(100% - 30px);
+    padding: 0 3px;
+    background: var(--app-surface);
+    color: var(--ion-color-medium);
+    font-size: 10.5px;
+    font-weight: 650;
+    line-height: 14px;
+  }
+
+  input.form-control,
+  select.form-control,
+  .form-control.inputs,
+  ion-select {
+    width: 100%;
+    min-height: var(--field-h) !important;
+    border: 1.5px solid var(--app-border) !important;
+    border-radius: var(--app-radius-sm) !important;
+    background: var(--app-surface) !important;
+    color: var(--ion-text-color) !important;
+    font-size: 14.5px !important;
+    box-shadow: none !important;
+  }
+
+  input.form-control,
+  select.form-control {
+    height: var(--field-h) !important;
+    padding: 13px 12px 3px !important;
+  }
+
+  input:focus,
+  select:focus,
+  ion-select.select-expanded {
+    border-color: var(--ion-color-primary) !important;
+    box-shadow: 0 0 0 3px rgba(var(--ion-color-primary-rgb), .14) !important;
+    outline: 0;
+  }
+}
+
+.ion-datetime-wrapper {
+  display: flex !important;
+  align-items: center;
+  min-height: var(--field-h) !important;
+  padding: 5px 10px !important;
+  box-shadow: none !important;
+}
+
+.table-container {
+  margin-top: 14px;
+  overflow: hidden;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface);
+}
+
+.table-container > .fixed-header {
+  position: static;
+  padding: 10px 12px;
+  border-radius: 0;
+  background: var(--app-muted-bg);
+  color: var(--ion-text-color);
+  font-size: 14px;
+  font-weight: 700;
+
+  ion-button { color: var(--ion-color-primary) !important; }
+}
+
+.scrollable-table {
+  max-height: 48vh;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table {
+  margin: 0;
+  color: var(--ion-text-color);
+  font-size: 12px;
+
+  th {
+    padding: 9px 10px;
+    background: var(--app-muted-bg);
+    color: var(--ion-color-medium);
+    font-size: 10.5px;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+
+  td {
+    padding: 9px 10px;
+    border-color: var(--app-border);
+  }
+
+  tr:nth-child(even) { background: var(--app-muted-bg); }
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgba(15, 23, 42, .52);
+  backdrop-filter: blur(5px);
+}
+
+.modal-popup {
+  top: 50% !important;
+  left: 50% !important;
+  width: min(500px, calc(100vw - 28px)) !important;
+  max-height: min(78vh, 680px) !important;
+  padding: 14px !important;
+  transform: translate(-50%, -50%) !important;
+  overflow-y: auto;
+  border: 1px solid var(--app-border) !important;
+  border-radius: 18px !important;
+  background: var(--app-surface) !important;
+  color: var(--ion-text-color);
+  box-shadow: 0 20px 60px rgba(15, 23, 42, .3) !important;
+}
+
+@media (max-width: 430px) {
+  .cn-entry-container { padding-top: 4px; }
+  .form-section:not(.form-section--entry-header) { padding: 11px !important; }
+}
+
+/* Responsive */
+@media (max-width: 576px) {
+  .cn-entry-container {
+    padding: 1rem;
+
+    .form-section:not(.form-section--entry-header) {
+      padding: 1rem;
+
+      .form-actions {
+        flex-direction: column;
+
+        .btn {
+          width: 100%;
+        }
+      }
+    }
+  }
+}
+
+.table-container {
+  border: 1px solid #9582fd;
+  border-radius: 10px;
+  margin-top: 5px;
+}
+
+.fixed-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #8c7edb;
+  border-radius: 10px;
+  color: #fff;
+  padding: 10px;
+  position: sticky;
+  /* Optional: Keeps the header in view even if the page scrolls */
+  top: 0;
+  z-index: 100;
+}
+
+.scrollable-table {
+  max-height: 65vh;
+  overflow-y: auto;
+}
+
+.table {
+  width: 100%;
+  margin-top: 5px;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 12px 15px;
+  /* Add padding for readability */
+  text-align: left;
+  white-space: nowrap;
+  /* Prevent text wrapping */
+}
+
+.table th {
+  background-color: #f4f4f4;
+  /* Header background color */
+  font-weight: bold;
+  position: sticky;
+  /* Make table headers sticky */
+  top: 0;
+  /* Stick headers to the top of the scrollable area */
+  z-index: 10;
+  /* Ensure headers stay above table rows */
+}
+
+.table td {
+  border-bottom: 1px solid #ddd;
+}
+
+.table tr:nth-child(even) {
+  background-color: #f9f9f9;
+  /* Alternate row colors */
+}
+
+.modal-popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  z-index: 9999;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid var(--ion-color-medium, #ccc) !important;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  max-width: 90%;
+  width: 400px;
+  max-height: 80vh;
+  /* Restrict height */
+  overflow-y: auto;
+  /* Enable vertical scrolling */
+}
+
+.modal-popup::-webkit-scrollbar {
+  width: 8px;
+  /* Customize scrollbar width */
+}
+
+.modal-popup::-webkit-scrollbar-thumb {
+  background: #888;
+  /* Customize scrollbar color */
+  border-radius: 4px;
+}
+
+.modal-popup::-webkit-scrollbar-thumb:hover {
+  background: #555;
+  /* Darker on hover */
+}
+
+.active-tab {
+  background-color: #c2b2d2 !important;
+  font-weight: bold;
+}
+
+/* Example: change ion-select border inside modal */
+.modal-popup ion-select {
+  --border-width: 2px !important;
+  --border-color: var(--ion-color-step-300, var(--ion-background-color-step-300, #b3b3b3)) !important;
+  --highlight-height: 2px !important;
+}
+
+ion-select {
+  --border-width: 2px !important;
+  --border-color: var(--ion-color-step-300, var(--ion-background-color-step-300, #b3b3b3)) !important;
+  --highlight-height: 2px !important;
+}
+
+
+
+/* custom validation alert */
+.custom-validation-alert {
+  --backdrop-opacity: 0.6;
+  --background: #1e1e2f; /* dark background */
+  --border-radius: 16px;
+  --color: #fff;
+  text-align: center;
+
+  .alert-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #ffcc00;
+  }
+
+  .custom-alert-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .export-btn {
+    width: 40px;                 /* control width */
+    height: 40px;                 /* control height */
+    --background: transparent;    /* remove bg */
+    --box-shadow: none;           /* remove shadow */
+    --padding-start: 0px;         /* reduce left padding */
+    --padding-end: 0px;           /* reduce right padding */
+    --padding-top: 0px;           /* optional: reduce top padding */
+    --padding-bottom: 0px;        /* optional: reduce bottom padding */
+  }
+  
+  .custom-alert-icon {
+    font-size: 48px;
+    color: #ffcc00;
+    margin-bottom: 10px;
+  }
+
+  .alert-message {
+    font-size: 1rem;
+    line-height: 1.4;
+    color: #ddd;
+  }
+
+  .custom-alert-button {
+    color: #1e1e2f !important;
+    background: #ffcc00 !important;
+    border-radius: 10px;
+    font-weight: bold;
+  }
+}
+/* wrapper behaves like input */
+.ion-datetime-wrapper {
+  display: block;
+  border: 1px solid #ccc;   /* same as input */
+  border-radius: 4px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+input.form-control,
+select.form-control,
+.input-wrapper input {
+  background-color: #fff !important;
+  color: #000 !important;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+}
+/* Force normal checkbox look in both light and dark */
+input[type="checkbox"],
+input[type="radio"] {
+  appearance: auto !important;
+  -webkit-appearance: auto !important;
+  background-color: #fff !important;   /* keep white box */
+  background-image: none !important;   /* remove Ionic dark SVG */
+  border: 1px solid #666 !important;
+  color: #000 !important;
+}
+.label-flex-section {
+  display: flex;
+  justify-content: space-between; /* pushes label left, checkbox right */
+  align-items: center;           /* vertically centers them */
+}
+.clear-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  color: #000 !important;
+  transform: translateY(-50%);
+  border: none;
+  background: #f1f1f1; /* light gray box */
+  padding: 4px;
+  border-radius: 50%; /* round button */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.clear-btn:hover {
+  background: #ddd; /* darker on hover */
+}
+
+.clear-icon {
+  font-size: 26px;
+  color: #444;
+}
+
+/* Final specificity layer: legacy declarations above must not undo the
+   shared CN Entry sizing and theme treatment. */
+:host .indent-entry-page .cn-entry-container {
+  display: block;
+  width: 100%;
+  max-width: var(--indent-max-width);
+  margin: 0 auto;
+  padding: 8px 0 16px;
+  overflow: visible;
+}
+
+:host .indent-entry-page .cn-entry-container .form-section:not(.form-section--entry-header) {
+  width: 100%;
+  max-width: none;
+  padding: 14px;
+  border: 1px solid rgba(var(--ion-text-color-rgb), .05);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface);
+  color: var(--ion-text-color);
+  box-shadow: var(--app-shadow);
+}
+
+:host .indent-entry-page .form-section > .form-group {
+  position: relative;
+  margin-bottom: 9px;
+}
+
+:host .indent-entry-page .form-section > .form-group input.form-control,
+:host .indent-entry-page .form-section > .form-group select.form-control,
+:host .indent-entry-page .form-section > .form-group .form-control.inputs,
+:host .indent-entry-page .form-section > .form-group ion-select {
+  min-height: var(--field-h);
+  border: 1.5px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface);
+  color: var(--ion-text-color);
+  box-shadow: none;
+}
+
+:host .indent-entry-page .table-container {
+  margin-top: 14px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface);
+}
+
+:host .indent-entry-page .table-container > .fixed-header {
+  position: static;
+  background: var(--app-muted-bg);
+  color: var(--ion-text-color);
+}
+
+:host .modal-popup {
+  top: 50%;
+  left: 50%;
+  width: min(500px, calc(100vw - 28px));
+  max-height: min(78vh, 680px);
+  padding: 14px;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--app-border) !important;
+  border-radius: 18px;
+  background: var(--app-surface);
+  color: var(--ion-text-color);
+}

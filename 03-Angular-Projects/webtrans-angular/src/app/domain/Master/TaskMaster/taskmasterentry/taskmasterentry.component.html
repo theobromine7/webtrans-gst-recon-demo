@@ -1,0 +1,196 @@
+<div *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">Add New Task Master</div>
+					<!-- <nav aria-label="breadcrumb">
+					<ol class="breadcrumb">
+						<li class="breadcrumb-item active">Dashboard</li>
+						<li class="breadcrumb-item active" aria-current="page">Add New Task Master</li>
+					</ol>
+				</nav> -->
+				</div>
+				<div class="page-header flex-wrap mb-3">
+					<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+						<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+							<button type="button" class="btn btn-outline-primary btn-icon-text btn-fw"
+								(click)="onClickBackToTaskMasterViewList($event)">
+								View List </button>
+							<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="GoToTaskMasterEntry($event,'-1')">
+								<i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New</button>
+
+							<button id="btnsave" type="button" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="SaveTaskMasterEntity($event)">
+								<i class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body">
+
+						<!--Validation Message Variable Start-->
+						<p class="msg-panel">
+							<i aria-hidden="true"></i>{{sUxMsg}}
+						</p>
+
+
+
+						<div class="lhs-top-flex-container">
+							<div class="lhs-top-left">
+								<div class="tab-content">
+									<!-- 4 Static Fields Start-->
+									<div class="row">
+										<div class="form-group col-md-3">
+											<label id="lblTitle" for="txtTitle" #txtTitle
+												class="combo-dialog-label form-label">Title<span class="star">*</span>
+											</label>
+											<input class="form-control inputs" id="txtTitle" name="txtTitle" type="text"
+												[(ngModel)]="oTaskMasterDataEntity.taskMasterDataModel.Title">
+										</div>
+
+										<div class="form-group col-md-3">
+											<label id="lblDescription" for="txtDescription" #txtDescription
+												class="combo-dialog-label form-label">Description
+											</label>
+											<input class="form-control inputs" id="txtDescription" name="txtDescription"
+												type="text" [(ngModel)]="oTaskMasterDataEntity.taskMasterDataModel.Description">
+										</div>
+
+										<div class="form-group col-md-3">
+											<label id="lblHours" for="txtHours" #txtHours
+												class="combo-dialog-label form-label">Hours<span class="star">*</span>
+											</label>
+											<input class="form-control inputs" id="txtHours" name="txtHours" type="number"
+												[(ngModel)]="oTaskMasterDataEntity.taskMasterDataModel.Hours"
+												[disabled]="processEnableDisableDataMatrix('TaskHours')">
+										</div>
+										<div class="form-group col-md-3">
+											<label id="lblCost" for="txtCost" #txtCost
+												class="combo-dialog-label form-label">Cost<span class="star">*</span>
+											</label>
+											<input class="form-control inputs" id="txtCost" name="txtCost" type="number"
+												[(ngModel)]="oTaskMasterDataEntity.taskMasterDataModel.Cost"
+												[disabled]="processEnableDisableDataMatrix('TaskCost')">
+										</div>
+
+									</div>
+								</div>
+							</div>
+
+
+						</div><!-- "lhs-top-flex-container ends -->
+
+						<div class="custom-divider pt-0 pb-0"></div>
+
+						<div class="title-with-right-data" style="margin-top:10px !important;">
+
+							<div class="page-title">Sub Task</div>
+
+							<button #btnSaveGrnEntry id="btnSaveEntry" type="button"
+								class="btn btn-primary btn-icon-text btn-fw" (click)="onAddAndClearItem()">
+								{{ isEditMode ? 'Update Details' : 'Add Details' }}
+							</button>
+						</div>
+
+						<div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+							<div style="flex: 1;">
+								<label #txtSubDescription for='txtSubDescription' id="lblSubDescription">Description</label>
+								<input class="form-control inputs" id='txtSubDescription' name='txtSubDescription' type='text'
+									[(ngModel)]="oSubTaskEmptyRecord.Description">
+							</div>
+							<div style="flex: 1;">
+								<label #txtSubHours for='txtSubHours' id="lblSubHours">Hours</label>
+								<input class="form-control inputs" id='txtSubHours' name='txtSubHours' type='number'
+									[(ngModel)]="oSubTaskEmptyRecord.Hours">
+							</div>
+							<div style="flex: 1;">
+								<label #txtSubCost for='txtSubCost' id="lblSubCost">Cost</label>
+								<input class="form-control inputs" id='txtSubCost' name='txtSubCost' type='number'
+									[(ngModel)]="oSubTaskEmptyRecord.Cost">
+							</div>
+
+						</div>
+
+						<div class="table-responsive mt-4">
+							<table class="table primary-table">
+								<thead class="table-dark">
+									<tr>
+										<th>Action</th>
+										<th>Description</th>
+										<th>Hours</th>
+										<th>Cost</th>
+
+									</tr>
+								</thead>
+								<tbody>
+									<tr *ngFor="let oSubtaskDeatailList of oTaskMasterDataEntity.subTask; let i = index">
+										<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oSubtaskDeatailList)">
+											<td>
+												<!-- <span><i class="mdi mdi-pencil text-primary action-icon-table action-btn-table"
+																title="View / Edit" aria-hidden="true"></i>
+														</span> -->
+												<a (click)="openEditRecord(oSubtaskDeatailList.RowId || i)"
+													class="action-icon-table action-btn-table"
+													style="display: inline-block; margin-right: 10px; vertical-align: middle;">
+													<i class="mdi mdi-pencil text-primary" title="View / Edit"
+														aria-hidden="true"></i>
+												</a>
+
+												<a style="display: inline-block; vertical-align: middle;" id="delete"
+													[ngClass]="{'disabled-link': processEnableDisableDataMatrix('delete')}"
+													(click)="!processEnableDisableDataMatrix('delete') && deletedetailrecord(i)">
+													<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+														aria-hidden="true"></i>
+												</a>
+
+											</td>
+
+											<td>{{oSubtaskDeatailList.Description}}</td>
+											<td>{{oSubtaskDeatailList.Hours}}</td>
+											<td>{{oSubtaskDeatailList.Cost}}</td>
+										</ng-container>
+
+									</tr>
+								</tbody>
+							</table>
+						</div>
+
+
+						<!-- 4 Static Fields End-->
+						<div class="d-flex justify-content-end flex-wrap mt-3 btn-wrapper">
+							<button type="button" class="btn btn-outline-primary btn-icon-text btn-fw"
+								(click)="onClickBackToTaskMasterViewList($event)">Close Page</button>
+
+							<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="SaveTaskMasterEntity($event)"><i
+									class="mdi mdi-content-save action-btn-icon-prepend"></i>
+								Save</button>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright ©
+				2023 <a href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights
+				Reserved.</span>
+			<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+				<div class="d-flex text-muted">
+					<a href="#" class="ps-4">About</a>
+					<a href="#" class="ps-4">Help</a>
+					<a href="#" class="ps-4">Support</a>
+				</div>
+			</span> -->
+		</div>
+	</footer>
+</div>

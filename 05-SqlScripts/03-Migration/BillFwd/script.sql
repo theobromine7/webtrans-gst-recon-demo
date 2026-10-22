@@ -1,0 +1,2 @@
+alter table TBL_BILL_FORWARDED_HEAD add created_branch int
+alter table TBL_BILL_FORWARDED_HEAD add updated_branch int

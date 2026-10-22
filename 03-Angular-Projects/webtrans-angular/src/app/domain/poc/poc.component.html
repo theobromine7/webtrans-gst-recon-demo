@@ -1,0 +1,49 @@
+<h3>
+	Asp.Net Core v6 Webtrans Migration POC Page for Unexplored Or Complex Technical Items in Small Chunks.
+</h3>
+<p class="debug">Debug Text: {{sDebugText}}</p>
+<table id='tblFlowContexts'>
+	<tr>
+		<td width=50%>
+			<label>UI Contexts as Examples for E2E Code Structure Walk Thru</label><br>
+			<select [(ngModel)]="oDataRecord.FromBranch.Code" (change)="onUxOptionSelection($event)" id="selectUxOption">
+				<option *ngFor="let oOption of aSelectData" [value]="oOption.OptionValue">
+					{{oOption.OptionText}}
+				</option>
+			</select>
+		</td>
+		<td width=50%><br><button class="button" (click)="handleUiEventsOrDispatchToApi($event)">Invoke API to see E2E Code Structure Walk Thru</button></td>
+	</tr>	
+	<tr>
+		<td width=50%>
+			<label>Input data as needed for CRUD call</label><br />
+			<input style="height: 35px !important;" id="inputValue" [(ngModel)]="sInputValue" (change)="onUxOptionSelection($event)" type="text">
+		</td>
+		<td width=50%>
+			<label #ComboPoc for='ComboPoc' class='combo-dialog-label'>Combo POC Text Box [ Dialog click linked to customer query ]</label><br />
+			<input data-xcombo='ComboPoc' placeholder="" class="form-control" name="ComboPoc" id="ComboPoc" 
+			    type="text" [(ngModel)]="oComboPocData.Text">
+		</td>
+	</tr>	
+	<tr>
+		<td width=50%>
+			<label>Input date and values to generate tbl_lhs_head SQL save script</label><br />
+			<input id="RowId" [(ngModel)]="oLhsDates.RowId" type="number" (change)="onUxOptionSelection($event)" style="margin: 4px; padding: 5px; width: 20%;">
+			<input maxlength="10"  id="CreateDate" [(ngModel)]="oLhsDates.CreatedDate.EntryValue" placeholder="{{oLhsDates.CreatedDate.EntryFormat}}" type="text" (change)="onUxOptionSelection($event)" style="margin: 4px; padding: 5px; width: 30%;">
+			<input maxlength="16" id="EntryDateTime" [(ngModel)]="oLhsDates.EntryDateTime.EntryValue" placeholder="{{oLhsDates.EntryDateTime.EntryFormat}}" type="text" (change)="onUxOptionSelection($event)" style="margin: 4px;  padding: 5px; width: 30%;">
+		</td>
+		<td width=50%>
+			<p style="text-align: right; margin: 3px;"><button #btnSelectGcListAvailableForGdm id='btnSelectGcListAvailableForGdm' data-xcombo='SelectGcListAvailableForGdm' class="button">Add New GC to GDM</button></p> 			
+		</td>
+	</tr>	
+
+</table>
+
+<!--<button class="button" data-xcombo='AddLrIdsToMovement' id="AddLrIdsToMovement" #AddLrIdsToMovement>Add LRs to GDM</button>-->
+
+<div id="divDataContainer">	
+	<label>Input data as sent to API being Invoked</label><br>
+	<p style="min-height: 50px;" class="output" id="inputShow">{{sInputShow}}</p>
+	<label>Result or output data received from API</label>
+	<p style="min-height: 120px; max-height: 120px;" id="output" class="output">{{sOutputShow}}</p>
+</div>

@@ -1,0 +1,29 @@
+/* Align checkbox with input fields */
+.self-contract-wrapper {
+	display: flex;
+	align-items: center;
+	padding-top: -3px; /* same visual baseline as input */
+ }
+ 
+ /* Remove default checkbox spacing */
+ .self-contract-check {
+	margin-left: 41px;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+ }
+ 
+ /* Normalize checkbox */
+ .self-contract-check .form-check-input {
+	margin: 0;
+	position: relative;
+	top: 0;
+ }
+ 
+ /* Normalize label */
+ .self-contract-check .form-check-label {
+	margin: 0;
+	font-weight: 500;
+	cursor: pointer;
+ }
+ 

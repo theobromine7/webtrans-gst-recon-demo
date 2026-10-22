@@ -1,0 +1,176 @@
+.title-with-right-data.extra-mb {
+	margin-bottom: 0px;
+}
+.pamtSummry table {
+	width: 30%;
+}
+.pamtSummry {
+	width: 40%;
+}
+
+.PartyCS[hidden]  {
+	display: block !important;
+}
+
+
+.submissionEntryForm .combo-dialog-label.form-label {
+	margin: 10px 0px 5px 0px ;
+}
+
+.flex-container > .pamtSummry, .flex-container > div {
+	max-height: inherit !important;
+	width: 30% !important;
+}
+
+.PartyCS {
+	position: relative;
+}
+
+.PartyCS .form-check-input {
+	position: absolute;
+	top: 10px;
+	left: 42%;
+}
+.flex{
+	display: flex;
+	left: 42%;
+	gap: 20px;
+}
+.paymtsummry tbody td {
+	padding: 0.3rem 0.5rem 0.3rem 0.5rem !important;
+	width: 40%;
+}
+
+.paymtsummry tbody td input {
+	text-align: right !important;
+
+}
+
+.paymtsummry .page-title {
+	font-weight: 400;
+}
+
+.paymtsummry th {
+	font-weight: 400;
+}
+
+.paymtsummry tbody tr:last-child th, .paymtsummry tbody tr:last-child td input#TotalRecvdAmt {
+	font-weight: 600;
+}
+
+.paymtsummry > form {
+	padding-top: 2rem!important;
+}
+
+#TaxableAmount, #CGST, #SGST, #IGST, #UGST, #TDS, #Deduction, #TotalRecvdAmt {
+	height: 33px !important;
+  min-height: 33px !important;
+  max-height: 33px !important;
+  float: right;
+  background-color: #fff;
+  
+}
+
+.LREntries tbody tr td {
+	padding: 0.4rem 1.3rem 0.4rem 1.3rem !important;
+}
+
+.LREntries tbody tr td:first-child {
+	text-align: center;
+	
+}
+.sticky{
+	position: fixed;
+	top: 0;
+	overflow: hidden;
+	z-index: 10;
+	width: 90%;
+ }
+
+ .summrydetails .page-title {
+	font-weight: 500;
+}
+
+ /* .CustName .combo-dialog-label,#Bank_label,#LRNo_label 
+{
+pointer-events: none !important;
+} */
+
+.title-with-right-data.extra-mb {
+	margin-bottom: 15px;
+}
+.dvFinalClose {
+	display: inline;
+	float: left;
+}
+
+.dvFinalClose #finalclose {
+	vertical-align: middle;
+}
+
+.input-container {
+	display: flex; 
+	gap: 10px; 
+}
+
+.subMargin{
+margin-left: 5px;
+margin-top: 10px;
+}
+
+.addNewBtn {
+	margin-top: 2rem;
+ }
+ 
+.rcolor{
+	color:red;
+	white-space: nowrap;
+}
+
+.file-not-selected {
+	color: red;
+ }
+ 
+ .file-selected {
+	color: black; 
+ }
+ 
+ .input-group-btn {
+	display: flex;
+	align-items: center;
+ }
+ 
+ .SubAddNew {
+	width: auto;
+	padding-top: 0.4rem;
+	margin-left: 1rem;
+}
+
+.SubAddInvoice {
+	width: auto;
+	padding-top: 0.3rem;
+	margin-left: 1rem;
+}
+
+
+.deleteaction{
+	font-size: 1.6rem;
+	color: red;
+
+}
+
+.downloadaction{
+	font-size: 1.6rem;
+	margin-left: 0.8rem;
+}
+
+.uploadimg{
+	margin-left: 1.5rem;
+	margin-right: 7rem;
+}
+
+.tblimgaction{
+	margin-left: 2rem;
+
+}
+

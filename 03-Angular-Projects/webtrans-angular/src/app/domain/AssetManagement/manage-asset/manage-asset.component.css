@@ -1,0 +1,21 @@
+
+
+.dashboard-card {
+  background: #f5f3eb;
+  border: 2px solid #c9c3a5;
+  border-radius: 20px;
+  padding: 15px 10px;
+  transition: 0.3s;
+  height: 100%;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+.dashboard-number {
+  font-size: 18px;
+  font-weight: 600;
+}
+

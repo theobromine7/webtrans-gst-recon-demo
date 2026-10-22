@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net6.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+  <ItemGroup>
+    <Reference Include="LogisticsCoreApi"><HintPath>C:\Users\admin\Desktop\Migration App\04-DevProjects\04-DevProjects\LogisticsCoreApi\bin\Debug\net6.0\LogisticsCoreApi.dll</HintPath></Reference>
+    <Reference Include="RafaiWFOrm"><HintPath>C:\Users\admin\Desktop\Migration App\04-DevProjects\04-DevProjects-DLLs\RafaiWFOrm.dll</HintPath></Reference>
+    <Reference Include="RafaiWFCore"><HintPath>C:\Users\admin\Desktop\Migration App\04-DevProjects\04-DevProjects-DLLs\RafaiWFCore.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

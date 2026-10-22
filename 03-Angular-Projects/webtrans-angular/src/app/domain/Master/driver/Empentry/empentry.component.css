@@ -1,0 +1,5 @@
+.tab-content {
+	margin-top: 10px;   /* pushes card body slightly down */
+	position: relative;
+	z-index: 2;        /* card sits below tabs */
+ }

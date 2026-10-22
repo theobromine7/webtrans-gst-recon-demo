@@ -1,0 +1,942 @@
+<div class="container-scroller header-background-image-section">
+	<div class="content-wrapper pb-0" *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">Requisition</div>
+				</div>
+
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+
+					<button class="btn  btn-outline-primary btn-icon-text" type="button" *ngIf="!isModal"
+						(click)="onClickGoToRequisitionList($event)">View List</button>
+
+
+
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw" *ngIf="!isModal"
+						(click)="onClickGoToRequisition('-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i>
+						Add New
+					</button>
+
+					<button type="button" class="btn btn-primary" (click)="onApproveClick($event)"
+						[disabled]="processcnEnableDisableDataMatrix('Approved')" [disabled]="isApproved()"
+						*ngIf="oDataEntity?.Requisition?.RowId > 0">
+						Approved
+					</button>
+					<button type="button" id="Print" class="btn  btn-outline-primary btn-icon-text" title="Print"
+						(click)="openRequisitionPrint(oDataEntity?.Requisition.RowId)"
+						*ngIf="oDataEntity?.Requisition?.RowId > 0">Print
+						<i
+							class="mdi mdi-printer secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn">
+						</i>
+					</button>
+					<button type="button" id="Save" class="btn btn-success btn-icon-text btn-fw"
+						(click)="onSubmitRequisitionForm($event,'NORMAL')"
+						[disabled]="isRequisitionClosed() ||processcnEnableDisableDataMatrix('save')">
+						<i class="mdi mdi-content-save action-btn-icon-prepend" [title]="oDataEntity?.Requisition?.ReqStatusId?.Text === 'Close'
+                 ? 'Requisition is completed and cannot be modified'
+                 : ''"></i>Save</button>
+
+
+
+				</div>
+			</div>
+
+
+		</div>
+		<!-- first row starts here -->
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin ">
+				<div class="card">
+					<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+						<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode_head === 'Error',
+										  'warning-message-data': sUxMsgMode_head === 'Warning', 
+										 'info-message-data': sUxMsgMode_head === 'Info'}" data-xtype={{sUxMsgMode_head}}>
+							<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_head === 'Error',
+											  'fa-exclamation-circle': sUxMsgMode_head === 'Warning',
+											  'fa-info-circle': sUxMsgMode_head === 'Info'}" aria-hidden="true"></i>
+							{{ sUxMsgHead }}
+						</div>
+					</div>
+					<div class="card-body " style="margin-top: -30px;">
+						<fieldset [disabled]="isApproved()">
+
+
+							<div class="tab-pane fade show active" id="MainEntry">
+								<div class="row consignment-form-ui">
+									<div
+										class="col-lg-12 vertical-divider-ui vertical-divider-right-section verticle-divider-form-right">
+										<div class="title-with-right-data justify-content-start mb-3 mt-0 w-100">
+											<div
+												class="d-flex flex-wrap light-highlight-box-container light-highlight-box-container-consignment">
+												<div class="d-flex read-only-image light-highlight-box">
+													<img src="assets/images/icons/doc.png" width="22px"
+														alt="JobCard-No-Icon" />
+													<strong>Requisition
+														No:</strong>
+													<div>
+														<span class="">{{oDataEntity?.Requisition.RequisitionNo}}</span>
+													</div>
+												</div>
+
+												<div class="d-flex read-only-image light-highlight-box">
+													<img src="assets/images/icons/calendar.png" width="22px"
+														alt="GDM-No-Icon" />
+													<strong>Requisition Date:</strong>
+
+													<div>
+														<input type="date"
+															class="form-control form-control-sm no-border"
+															[(ngModel)]="oDataEntity.Requisition.RequisitionDate" />
+													</div>
+												</div>
+
+
+												<div class="d-flex read-only-image light-highlight-box">
+													<img src="assets/images/icons/status-1.png" width="23px"
+														alt="Status-Icon" />
+													<strong>Status:</strong>
+													<div>
+														<span>{{oDataEntity.Requisition?.ReqStatusId.Text}}</span>
+													</div>
+												</div>
+												<div class="d-flex read-only-image light-highlight-box">
+													<i class="fa fa-user text-info me-2"></i>
+													<strong>Created By:</strong>
+													<div>
+														<span>{{oDataEntity.Requisition?.CreatedByUser.Text}}</span>
+													</div>
+												</div>
+												<div class="d-flex read-only-image light-highlight-box">
+													<i class="fa fa-user-edit text-warning me-2"></i>
+													<strong>Modified By:</strong>
+													<div>
+														<span>{{oDataEntity.Requisition?.UpdatedByUser.Text}}</span>
+													</div>
+												</div>
+												<div class="d-flex read-only-image light-highlight-box">
+													<i class="fa fa-clock text-primary me-2"></i>
+													<strong>Modified Date:</strong>
+													<div>
+														<span>{{oDataEntity.Requisition?.UpdatedDate}}</span>
+													</div>
+												</div>
+												<div class="d-flex read-only-image light-highlight-box">
+													<i class="fa fa-user-edit text-warning me-2"></i>
+													<strong>Approved By:</strong>
+													<div>
+														<span>{{oDataEntity.Requisition?.ApprovedByUser?.Text}}</span>
+													</div>
+												</div>
+												<div class="d-flex read-only-image light-highlight-box">
+													<i class="fa fa-clock text-primary me-2"></i>
+													<strong>Approved Date:</strong>
+													<div>
+														<span>{{oDataEntity.Requisition?.ApprovedDate}}</span>
+													</div>
+												</div>
+												<!-- <div class="d-flex read-only-image light-highlight-box">
+												<img src="assets/images/icons/doc.png" width="22px"
+													alt="JobCard-No-Icon" />
+												<strong>Po Number
+													No:</strong>
+												<div>
+													<span class="">{{oDataEntity?.Requisition?.PoNumber?.Text}}</span>
+												</div>
+											</div>
+											<div class="d-flex read-only-image light-highlight-box">
+												<img src="assets/images/icons/status-1.png" width="23px"
+													alt="Status-Icon" />
+												<strong>PO Status:</strong>
+												<div>
+													<span>{{oDataEntity.Requisition?.POStatusId?.Text}}</span>
+												</div>
+											</div> -->
+											</div>
+										</div>
+
+
+										<div class="form-wrapper mt-3 mb-3">
+											<div class="row mb-3">
+												<ng-container>
+
+													<div class="col-xl-13 col-lg-6 col-md-6">
+														<div class="form-group">
+															<div class="label-flex-section">
+																<div>
+																	<label #VehicleNo for='VehicleNo'
+																		class="combo-dialog-label form-label">Vehicle
+																		No</label>
+																</div>
+
+															</div>
+															<!-- <input class="form-control inputs" id='VehicleNo'
+															name='VehicleNo' type='text'
+															[(ngModel)]="oDataEntity.Requisition.VehicleNo.Text"
+															readonly> -->
+															<input data-xcombo='SelectVehiclesForJobCard'
+																class="form-control inputs" id='VehicleNo'
+																name='VehicleNo' type='text'
+																[disabled]="processcnEnableDisableDataMatrix('SelectVehiclesForJobCard')"
+																[(ngModel)]="oDataEntity.Requisition.VehicleNo.Text">
+														</div>
+													</div>
+													<!-- <div class="col-xl-13 col-lg-6 col-md-6"
+														*ngIf="oDataEntity?.Requisition?.ParentRowId != 0">
+														<div class="form-group">
+															<div class="label-flex-section">
+																<div>
+																	<label #JobCardNo for='JobCardNo'
+																		class=" form-label">JobCard</label>
+																</div>
+
+															</div>
+															<input class="form-control inputs" id='JobCardNo'
+																name='JobCardNo' type='text'
+																[(ngModel)]="oDataEntity.Requisition.JobCardNo.Text"
+																readonly /> -->
+													<!-- <input data-xcombo='SelectJobCardNo' class="form-control inputs"
+													id='JobCardNo' name='JobCardNo' type='text'
+													[disabled]="processcnEnableDisableDataMatrix('SelectJobCardNo')"
+													[(ngModel)]="oDataEntity.Requisition.JobCardNo.Text"> -->
+
+													<!-- </div>
+													</div> -->
+
+													<div class="col-xl-3 col-lg-6 col-md-6">
+														<div class="form-group">
+															<div class="label-flex-section">
+																<label id="lblRepairIssVendor" for="JobCard" #JobCardNo
+																	class="combo-dialog-label form-label">Job Card No
+																</label>
+															</div>
+															<div>
+																<input class="form-control inputs" id="JobCard"
+																	name="JobCardNo" type="text"
+																	[(ngModel)]="oDataEntity.Requisition.JobCard.Text"
+																	[disabled]="isModal"
+																	data-xcombo="SelectJobCardForAssetRepair">
+															</div>
+														</div>
+													</div>
+												</ng-container>
+												<!-- <div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group">
+													<div class="label-flex-section">
+														<div>
+															<label for="PoNumber" class="form-label">PO No </label>
+														</div>
+
+													</div>
+													<input class="form-control inputs" id='PoNumber' name='PoNumber' type='text'
+														[(ngModel)]="oDataEntity.Requisition.PoNumber" readonly>
+												</div>
+
+											</div>
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group">
+													<div class="label-flex-section">
+														<div>
+															<label for="POStatusId" #POStatusId
+																class="combo-dialog-label form-label">PO status</label>
+														</div>
+													</div>
+													
+													<select class="form-select"
+														[(ngModel)]="oDataEntity.Requisition?.POStatusId.Code">
+														<option *ngFor="let o of oAppDataLists.PO_STATUS" [value]="o.Code">
+															{{ o.Text }}
+														</option>
+													</select>
+												</div>
+
+											</div> -->
+
+												<!-- <div class="col-xl-13 col-lg-6 col-md-6">
+												<button type="button" class="btn btn-primary mt-4" (click)="onClickGeneratePO()">
+													GeneratePO
+												</button>
+											</div> -->
+											</div>
+										</div>
+
+									</div>
+
+
+								</div>
+
+
+								<div class="custom-divider pt-0"></div>
+								<div class="part-details-section d-flex align-items-center flex-wrap gap-3">
+									<label class="fw-bold mb-0 fs-5">Part Details</label>
+								</div>
+
+
+								<div class="row align-items-end mb-2"
+									*ngIf="oDataEntity?.Requisition?.ParentRowId == 0">
+
+									<div class="col-xl-2">
+
+										<label for="PartNo" #PartNo class="combo-dialog-label form-label">PartNo<span
+												class="star">*</span></label>
+										<input class="form-control inputs " name="PartNo" id="PartNo"
+											data-xcombo="SelectPartsForRequisition"
+											[disabled]="processcnEnableDisableDataMatrix('PartNo')"
+											[(ngModel)]="oRequisionDetailEmptyRecord?.PartNo.Text" />
+
+									</div>
+									<!-- <div class="col-xl-2">
+									<label class="form-label">Description</label>
+									<input type="text" class="form-control"
+										[(ngModel)]="oRequisionDetailEmptyRecord.ItemDescription" />
+								</div> -->
+
+									<div class="col-xl-1">
+										<label class="form-label">Req Qty <span class="star">*</span></label>
+										<input type="number" class="form-control"
+											[(ngModel)]="oRequisionDetailEmptyRecord.Quantity" />
+									</div>
+									<!-- <div class="col-xl-1">
+									<label class="form-label">Issue Qty <span class="star">*</span></label>
+									<input type="number" class="form-control" 
+										[(ngModel)]="oRequisionDetailEmptyRecord.IssueQuantity" />
+								</div>  -->
+									<div class="col-xl-2">
+										<label class="form-label">Remarks</label>
+										<input type="text" class="form-control"
+											[(ngModel)]="oRequisionDetailEmptyRecord.Remarks" />
+									</div>
+									<div class="col-xl-2">
+										<label class="form-label">Specifications</label>
+										<input type="text" class="form-control"
+											[(ngModel)]="oRequisionDetailEmptyRecord.Specifications" />
+									</div>
+
+
+
+									<div class="col-xl-1">
+										<div class="form-check" style="margin-top: -10px;">
+											<input type="checkbox" class="form-check-input"
+												[(ngModel)]="oRequisionDetailEmptyRecord.IsBillable" />
+											<label class="form-label">IsBillable</label>
+										</div>
+									</div>
+									<!-- <div class="col-xl-1">
+									<label class="form-label">Status <span class="star">*</span></label>
+									<select class="form-select" [(ngModel)]="oRequisionDetailEmptyRecord?.ReqDetailStatus.Code">
+										<option *ngFor="let o of oAppDataLists.REQUISION_STATUS" [value]="o.Code">
+											{{ o.Text }}
+										</option>
+									</select>
+								</div> -->
+
+									<!-- <div class="col-xl-1">
+									<label class="form-label">Rate <span class="star">*</span></label>
+									<input type="number" class="form-control" [(ngModel)]="oRequisionDetailEmptyRecord.Rate" />
+								</div>
+
+								<div class="col-xl-1">
+									<label class="form-label">Amount</label>
+									<input type="number" class="form-control" [(ngModel)]="oRequisionDetailEmptyRecord.Amount" />
+								</div> -->
+
+
+									<div class="row col-xl-1">
+										<label class="form-label">Image</label>
+
+										<input #fileInput type="file" class="form-control" accept="image/*" multiple
+											(change)="onPartImageSelected($event)" />
+
+										<!-- Uploaded status + delete -->
+										<div class="mt-1 d-flex align-items-center justify-content-between"
+											*ngIf="selectedPartImageFiles?.length">
+											<!-- <small class="text-success">Uploaded!</small> -->
+
+											<i class="mdi mdi-delete text-danger" style="cursor:pointer"
+												title="Remove images" (click)="clearSelectedImages()"></i>
+										</div>
+									</div>
+
+									<div class="col-xl-1 text-end">
+										<button type="button" class="btn btn-primary mt-4"
+											[disabled]="isRequisitionClosed()" (click)="onClickAddPartItems()">
+											<i class="bi bi-plus-circle"></i>
+											{{ ispartEditMode ? 'Update' : 'Add' }}
+										</button>
+									</div>
+
+								</div>
+
+								<div class="table-responsive mt-4">
+									<table class="table primary-table">
+										<thead class="table-dark">
+											<tr>
+
+												<th>Action</th>
+
+												<th>Part Number</th>
+												<th>Part Name</th>
+												<th>Req Qty</th>
+												<th>Issue Qty</th>
+												<th>Assign</th>
+												<th>Remark</th>
+												<th>Status</th>
+												<th>Rate</th>
+												<th>Amount</th>
+												<th>StockStatus</th>
+												<th>PO Number</th>
+												<th>Upload Image</th>
+												<th>Specifications</th>
+												<th>Billable</th>
+
+											</tr>
+										</thead>
+										<tbody>
+											<tr
+												*ngFor="let  oDetailsList of oDataEntity.RequisitionDetails; let i = index ">
+												<ng-container
+													*ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oDetailsList)">
+													<td>
+														<a (click)="PartEditRecord(oDetailsList.RowId || i)"
+															class="action-icon-table action-btn-table" [ngClass]="{
+															'disabled-link': isActionDisabledByStatus(oDetailsList,'edit') 
+														  }" style="display: inline-block; margin-right: 10px; vertical-align: middle;">
+															<i class="mdi mdi-pencil text-primary" title="View / Edit"
+																aria-hidden="true"></i>
+														</a>
+														<a id="delete" [ngClass]="{
+														'disabled-link':isActionDisabledByStatus(oDetailsList,'delete') 
+													  }" style="display: inline-block; vertical-align: middle;"
+															(click)="!processcnEnableDisableDataMatrix('delete') && deletepartdetailrecord(i)">
+															<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 text-danger"
+																aria-hidden="true"></i>
+														</a>
+
+														<!-- ISSUE BUTTON -->
+														<!-- <button
+														*ngIf="oDetailsList.ActionText === 'ISSUE' && oDetailsList?.ReqDetailStatus?.Text !== 'IssueInitiated'"
+														class="btn btn-success btn-sm ms-2"
+														(click)="onClickIssue(oDetailsList)">
+														Issue
+													</button> -->
+
+														<!-- ADD TO PO BUTTON -->
+														<button *ngIf="isAddToPOVisible(oDetailsList)"
+															class="btn btn-warning btn-sm ms-2"
+															(click)="onClickAddToPO(oDetailsList)">
+															Add to PO
+														</button>
+													</td>
+
+
+													<td>{{ oDetailsList.PartNo?.Text }}</td>
+													<td>{{ oDetailsList.ItemDescription }}</td>
+													<td>{{ oDetailsList.Quantity}}</td>
+													<!-- <td class="tbl-col-sm">
+													<input type="number" class="form-control tbl-input-sm"
+														[(ngModel)]="oDetailsList.Quantity"
+														[disabled]="processcnEnableDisableDataMatrix('Quantity')"
+														(ngModelChange)="recalculateAmount(oDetailsList)"
+														[disabled]="true" />
+												</td> -->
+													<!-- <td>{{ oDetailsList.IssueQuantity }}</td> -->
+													<td class="tbl-col-sm">
+														<input type="number" class="form-control tbl-input-sm"
+															[(ngModel)]="oDetailsList.IssueQuantity"
+															[max]="oDetailsList.Quantity"
+															(input)="onIssueQtyInput($event, oDetailsList)"
+															[attr.max]="oDetailsList.Quantity" min="0"
+															[disabled]="isIssueQtyDisabled(oDetailsList)" />
+
+													</td>
+													<td>
+														<button
+															style=" margin-bottom: 5px;margin-left: -5px; height: 30px; line-height: 1;"
+															*ngIf="isAssetCategoryVisible(oDetailsList)" type="button"
+															class="btn btn-warning btn-sm "
+															(click)="getInventoryItemsData(oDetailsList)">
+
+															<i class="mdi mdi-plus-circle me-1"></i>
+															Assign
+
+														</button>
+
+														<!-- Assigned items display -->
+														<!-- <div *ngIf="oDetailsList?.AssignedItemNames"
+															class="mt-1 text-muted small">
+
+															{{ oDetailsList.AssignedItemNames }}
+
+														</div>  -->
+													</td>
+													<td>{{ oDetailsList.Remarks }}</td>
+													<td>{{ oDetailsList.ReqDetailStatus?.Text }}</td>
+													<td class="tbl-col-sm">
+														<input type="number" class="form-control tbl-input-sm"
+															[(ngModel)]="oDetailsList.Rate"
+															[disabled]="processcnEnableDisableDataMatrix('Rate')"
+															(ngModelChange)="recalculateAmount(oDetailsList)"
+															[disabled]="true" />
+													</td>
+													<td class="tbl-col-sm">
+														<input type="number" class="form-control tbl-input-sm"
+															[(ngModel)]="oDetailsList.Amount" [disabled]="true" />
+													</td>
+													<td
+														[ngClass]="getStockClass(oDetailsList?.ReqDetailStockStatus?.Text)">
+														{{
+														oDetailsList.ReqDetailStockStatus?.Text }}</td>
+													<td>
+														<a *ngIf="oDetailsList.PoNumber?.Code"
+															(click)="onClickGoToPurchaseOrder(oDetailsList.PoNumber.Code)"
+															style="cursor:pointer; color:blue; text-decoration:underline;">
+
+															{{ oDetailsList.PoNumber?.Text }}
+														</a>
+
+														<span *ngIf="!oDetailsList.PoNumber?.Code">
+															{{ oDetailsList.PoNumber?.Text || '-' }}
+														</span>
+													</td>
+													<td>
+														<ng-container
+															*ngIf="oDetailsList.ImagePaths?.length; else noImage">
+
+															<i *ngFor="let img of oDetailsList.ImagePaths; let j = index"
+																class="mdi mdi-image text-success me-2"
+																style="cursor:pointer" title="Image {{ j + 1 }}"
+																(click)="openImagePreview(img)">
+															</i>
+
+															<span class="text-muted">
+																({{ oDetailsList.ImagePaths.length }})
+															</span>
+
+														</ng-container>
+
+														<ng-template #noImage>—</ng-template>
+													</td>
+													<td>{{ oDetailsList.Specifications }}</td>
+													<!-- <td>
+													<img *ngIf="oDetailsList.ImagePath"
+														  [src]="oDetailsList.ImagePath"
+														  alt="Part Image"
+														  class="table-image"
+														  (click)="openImagePreview(oDetailsList.ImagePath)" />
+												 
+													<span *ngIf="!oDetailsList.ImagePath">—</span>
+												 </td> -->
+
+													<td>{{ oDetailsList.IsBillable ? 'Yes' : 'No' }}</td>
+
+												</ng-container>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+
+								<!-- ============================= -->
+								<!-- ADD TO PO ITEMS TABLE -->
+								<!-- ============================= -->
+								<div class="table-responsive mt-4" *ngIf="hasAddToPOItems()">
+
+									<h6 class="mb-2 text-warning d-flex align-items-center justify-content-between">
+										<span>
+											<i class="mdi mdi-cart-outline me-1"></i>
+											Parts Added / Pending for Purchase Order
+										</span>
+
+										<button type="button" class="btn btn-warning btn-sm btn-icon-text"
+											(click)="onClickGeneratePO()">
+											<i class="mdi mdi-file-document-outline me-1"></i>
+											Generate PO
+										</button>
+									</h6>
+
+
+									<table class="table table-bordered table-sm">
+										<thead class="table-light">
+											<tr>
+												<th class="text-center">Action</th>
+												<th>Part No</th>
+												<th>Part Name</th>
+												<th>Req Qty</th>
+												<th>Rate</th>
+												<th>Amount</th>
+												<th>Status</th>
+											</tr>
+										</thead>
+
+										<tbody>
+											<tr *ngFor="let item of oDataEntity.RequisitionDetails">
+												<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(item) &&
+			                                      (item.IsAddedToPO)">
+													<td class="text-center">
+														<a id="delete"
+															style="display: inline-block; vertical-align: middle;"
+															(click)="removeFromPO(item)">
+															<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 text-danger"
+																aria-hidden="true"></i>
+														</a>
+
+													</td>
+													<td>{{ item.PartNo?.Text }}</td>
+													<td>{{ item.ItemDescription }}</td>
+													<td>{{ item.Quantity }}</td>
+													<td>{{ item.Rate }}</td>
+													<td>{{ item.Amount }}</td>
+													<td>
+														<span class="badge bg-warning">
+															{{ item.IsAddedToPO ? 'Requested' : 'Pending PO' }}
+														</span>
+													</td>
+												</ng-container>
+											</tr>
+										</tbody>
+
+									</table>
+								</div>
+
+								<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+
+									<a routerLink="/App/partrequisitionlist" routerLinkActive="active" *ngIf="!isModal">
+										<button class="btn  btn-outline-primary btn-icon-text" type="button">Close
+											Page</button>
+									</a>
+
+									<button type="button" id="Save" class="btn btn-success btn-icon-text btn-fw"
+										(click)="onSubmitRequisitionForm($event,'NORMAL')"
+										[disabled]="processcnEnableDisableDataMatrix('save')">
+										<i class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+								</div>
+
+
+
+							</div>
+						</fieldset>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- ===========================
+     ADD CARD MODAL
+=========================== -->
+<!-- ===========================
+     ADD CARD MODAL
+=========================== -->
+<div *ngIf="lPageDataLoaded | async" class="modal fade" id="AssetSubTypeModal" tabindex="-1" aria-hidden="true">
+
+	<div class="modal-dialog modal-dialog-centered modal-xl">
+
+		<div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+
+			<!-- Header -->
+			<div class="modal-header inventory-header border-0">
+
+				<div class="d-flex align-items-center">
+
+					<div class="header-icon">
+						<i class="fa fa-boxes"></i>
+					</div>
+
+					<div class="ms-3">
+						<h4 class="mb-1 fw-bold">
+							Assign Inventory Items
+						</h4>
+
+						<small>
+							Select inventory items to allocate to vehicle
+						</small>
+					</div>
+
+				</div>
+
+				<button class="btn-close" data-bs-dismiss="modal">
+				</button>
+
+			</div>
+
+			<!-- Body -->
+			<div class="modal-body p-4">
+
+				<!-- Summary -->
+				<div class="row g-3 mb-4">
+
+					<div class="col-md-6">
+
+						<div class="summary-card available">
+
+							<div>
+
+								<small>Total Available</small>
+
+								<h3 class="mb-0">
+									{{ getFilteredInventoryItems().length }}
+								</h3>
+
+							</div>
+
+							<i class="fa fa-box-open"></i>
+
+						</div>
+
+					</div>
+
+					<div class="col-md-6">
+
+						<div class="summary-card selected">
+
+							<div>
+
+								<small>Total Selected</small>
+
+								<h3 class="mb-0">
+									{{ getSelectedItems().length }}
+								</h3>
+
+							</div>
+
+							<i class="fa fa-check-circle"></i>
+
+						</div>
+
+					</div>
+
+				</div>
+
+				<!-- Search -->
+				<!-- <div class="search-box mb-4">
+
+                    <i class="fa fa-search"></i>
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        placeholder="Search by Item Name, Part No, Serial No..."
+                        [(ngModel)]="sItemSearchText">
+
+                </div> -->
+				<div class="search-box mb-4">
+					<i class="fa fa-search search-icon"></i>
+
+					<input type="text" class="form-control search-input"
+						placeholder="Search by Item Name, Part No, Serial No..." [(ngModel)]="sItemSearchText">
+				</div>
+
+				<!-- Tabs -->
+				<ul class="nav nav-pills inventory-tabs mb-4">
+
+					<li class="nav-item">
+
+						<button class="nav-link" [class.active]="selectedInventoryTab=='available'"
+							(click)="selectedInventoryTab='available'">
+
+							<i class="fa fa-list me-2"></i>
+
+							Available
+
+							<span class="badge bg-light text-dark ms-2">
+
+								{{ getFilteredInventoryItems().length }}
+
+							</span>
+
+						</button>
+
+					</li>
+
+					<li class="nav-item ms-2">
+
+						<button class="nav-link" [class.active]="selectedInventoryTab=='selected'"
+							(click)="selectedInventoryTab='selected'">
+
+							<i class="fa fa-check-circle me-2"></i>
+
+							Selected
+
+							<span class="badge bg-light text-dark ms-2">
+
+								{{ getSelectedItems().length }}
+
+							</span>
+
+						</button>
+
+					</li>
+
+				</ul>
+
+				<!-- AVAILABLE -->
+
+				<div *ngIf="selectedInventoryTab=='available'" class="table-responsive rounded-3 border"
+					style="max-height:430px;overflow:auto;">
+
+					<table class="table table-hover align-middle mb-0">
+
+						<thead class="sticky-top">
+
+							<tr>
+
+								<th width="60">
+
+									<input type="checkbox" (change)="toggleAllItems($event)">
+
+								</th>
+
+								<th>Category</th>
+
+								<th>Item Name</th>
+
+								<th>Part No</th>
+
+								<th>Serial No</th>
+
+								<th>Model No</th>
+
+							</tr>
+
+						</thead>
+
+						<tbody>
+
+							<tr *ngFor="let item of getFilteredInventoryItems()">
+
+								<td>
+
+									<input type="checkbox" [(ngModel)]="item.IsSelected">
+
+								</td>
+
+								<td>{{item.CategoryName_Text}}</td>
+
+								<td class="fw-semibold">
+
+									{{item.ITEM_NAME}}
+
+								</td>
+
+								<td>{{item.Part_no}}</td>
+
+								<td>{{item.SerialNo}}</td>
+
+								<td>{{item.ModelNo}}</td>
+
+							</tr>
+
+						</tbody>
+
+					</table>
+
+				</div>
+
+				<!-- SELECTED -->
+
+				<div *ngIf="selectedInventoryTab=='selected'" class="table-responsive rounded-3 border"
+					style="max-height:430px;overflow:auto;">
+
+					<table class="table table-hover align-middle mb-0">
+
+						<thead class="sticky-top">
+
+							<tr>
+
+								<th width="60">#</th>
+
+								<th>Category</th>
+
+								<th>Item Name</th>
+
+								<th>Part No</th>
+
+								<th>Serial No</th>
+
+								<th>Model No</th>
+
+								<th width="90">Action</th>
+
+							</tr>
+
+						</thead>
+
+						<tbody>
+
+							<tr *ngFor="let item of getSelectedItems();let i=index">
+
+								<td>{{i+1}}</td>
+
+								<td>{{item.CategoryName_Text}}</td>
+
+								<td class="fw-semibold">
+
+									{{item.ITEM_NAME}}
+
+								</td>
+
+								<td>{{item.Part_no}}</td>
+
+								<td>{{item.SerialNo}}</td>
+
+								<td>{{item.ModelNo}}</td>
+
+								<td>
+
+									<button class="btn btn-sm btn-outline-danger rounded-circle"
+										(click)="item.IsSelected=false">
+
+										<i class="fa fa-trash"></i>
+
+									</button>
+
+								</td>
+
+							</tr>
+
+							<tr *ngIf="getSelectedItems().length==0">
+
+								<td colspan="7" class="text-center py-5 text-muted">
+
+									<i class="fa fa-box-open fa-3x mb-3 d-block"></i>
+
+									No inventory items selected.
+
+								</td>
+
+							</tr>
+
+						</tbody>
+
+					</table>
+
+				</div>
+
+			</div>
+
+			<!-- Footer -->
+
+			<div class="modal-footer border-0 bg-white">
+
+				<button class="btn btn-light px-4" data-bs-dismiss="modal">
+
+					Cancel
+
+				</button>
+
+				<button class="btn btn-success px-4" (click)="saveSelectedItems()">
+
+					<i class="fa fa-check me-2"></i>
+
+					Assign Selected
+
+				</button>
+
+			</div>
+
+		</div>
+
+	</div>
+
+</div>

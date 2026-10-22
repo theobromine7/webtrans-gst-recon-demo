@@ -1,0 +1,9 @@
+/* Type-checks only the client-registration unit tests (the full spec build has unrelated errors). Run with:
+   npx ng test --watch=false --browsers=ChromeHeadless --ts-config=tsconfig.registration-spec.json \
+     --include=src/framework/core/client-config.service.spec.ts --include=src/app/auth/register/register.page.spec.ts */
+{
+  "extends": "./tsconfig.spec.json",
+  "compilerOptions": { "lib": ["es2022", "dom"] },
+  "files": ["src/test.ts", "src/polyfills.ts"],
+  "include": ["src/framework/core/menu-model.service.spec.ts", "src/framework/core/page-access.service.spec.ts", "src/framework/core/client-config.service.spec.ts", "src/app/auth/register/register.page.spec.ts"]
+}

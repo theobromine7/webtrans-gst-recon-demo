@@ -1,0 +1,72 @@
+<ion-menu #appMenu side="start" menuId="mainMenu" contentId="main-content" type="overlay" class="app-menu"
+  [disabled]="!isSignedIn" (ionWillOpen)="refreshSessionContext()" (ionDidClose)="handleMenuClose()">
+  <div class="menu-shell" [class.short-header-collapsed]="shortHeaderCollapsed">
+    <header class="menu-head">
+      <div class="menu-orb"></div>
+      <div class="menu-logo"><app-client-logo></app-client-logo></div>
+      <div class="menu-user">
+        <div class="avatar" aria-hidden="true">{{ userInitials }}</div>
+        <div><strong>{{ userName || 'Signed in' }}</strong><span>{{ companyText }}</span></div>
+      </div>
+      <div class="menu-meta">
+        <div *ngIf="branchText"><ion-icon name="git-branch-outline"></ion-icon>{{ branchText }}</div>
+        <div *ngIf="deptText"><ion-icon name="location-outline"></ion-icon>{{ deptText }}</div>
+        <div *ngIf="financialYear"><ion-icon name="calendar-outline"></ion-icon>FY {{ financialYear }}</div>
+      </div>
+    </header>
+
+    <div class="menu-search-area">
+      <div class="menu-search">
+        <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
+        <input type="search" [(ngModel)]="searchText" placeholder="Find a page" aria-label="Search navigation" />
+      </div>
+    </div>
+
+    <ion-content class="menu-scroll" [scrollEvents]="true" (ionScroll)="handleNavScroll($event)">
+      <ion-list lines="none" class="menu-list">
+        <ion-menu-toggle [autoHide]="false">
+          <ion-item button detail="false" class="nav-item home-item" [class.active]="isActive(homeItem)"
+            [attr.aria-current]="isActive(homeItem) ? 'page' : null" (click)="openNavItem(homeItem)">
+            <ion-icon slot="start" [name]="homeItem.icon"></ion-icon><ion-label>Home</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+        <section class="nav-group" *ngFor="let group of filteredGroups" [class.group-active]="isGroupActive(group)">
+          <button type="button" class="group-toggle" (click)="toggleGroup(group)" [attr.aria-expanded]="isExpanded(group)">
+            <span>{{ group.label }}</span>
+            <ion-icon [name]="isExpanded(group) ? 'chevron-down-outline' : 'chevron-forward-outline'"></ion-icon>
+          </button>
+          <div class="group-items" *ngIf="isExpanded(group)">
+            <ion-menu-toggle [autoHide]="false" *ngFor="let item of group.items">
+              <ion-item button detail="false" class="nav-item" [class.active]="isActive(item)"
+                [attr.aria-current]="isActive(item) ? 'page' : null" (click)="openNavItem(item)">
+                <ion-icon slot="start" [name]="item.icon"></ion-icon><ion-label>{{ item.label }}</ion-label>
+              </ion-item>
+            </ion-menu-toggle>
+          </div>
+        </section>
+        <p class="no-results" *ngIf="searchText.trim() && !filteredGroups.length">No pages found</p>
+        <p class="no-results" *ngIf="!searchText.trim() && hasNoPages">No pages are assigned to your role. Ask your administrator.</p>
+      </ion-list>
+    </ion-content>
+
+    <ion-footer class="ion-no-border menu-foot">
+      <div class="foot-row">
+        <button type="button" class="foot-btn" (click)="openWorkspaceSelection()"><ion-icon name="sync-outline"></ion-icon><span>Switch branch</span></button>
+        <button type="button" class="foot-btn" (click)="changeRegistration()"><ion-icon name="swap-vertical-outline"></ion-icon><span><span class="lbl-full">Change registration</span><span class="lbl-short">Registration</span></span></button>
+      </div>
+      <div class="foot-row" *ngIf="isVisibleToUser('CRM') || (canPin && clientConfig.iconDataUrl())">
+        <button type="button" class="foot-btn" *ngIf="isVisibleToUser('CRM')" (click)="getScheduledAlert()"><ion-icon name="notifications-outline"></ion-icon><span>Alerts</span></button>
+        <button type="button" class="foot-btn" *ngIf="canPin && clientConfig.iconDataUrl()" [attr.title]="'Add ' + clientConfig.clientName() + ' to home screen'" (click)="addClientShortcut()"><ion-icon name="home-outline"></ion-icon><span>Home screen icon</span></button>
+      </div>
+      <div class="foot-row">
+        <div class="theme-control" role="radiogroup" aria-label="Color theme">
+          <button type="button" role="radio" aria-label="Light theme" title="Light" [attr.aria-checked]="themeMode === 'light'" [class.selected]="themeMode === 'light'" (click)="setTheme('light')"><ion-icon name="sunny-outline"></ion-icon></button>
+          <button type="button" role="radio" aria-label="Dark theme" title="Dark" [attr.aria-checked]="themeMode === 'dark'" [class.selected]="themeMode === 'dark'" (click)="setTheme('dark')"><ion-icon name="moon-outline"></ion-icon></button>
+          <button type="button" role="radio" aria-label="System theme" title="System" [attr.aria-checked]="themeMode === 'system'" [class.selected]="themeMode === 'system'" (click)="setTheme('system')"><ion-icon name="phone-portrait-outline"></ion-icon></button>
+        </div>
+        <button type="button" class="foot-btn danger" (click)="logout()"><ion-icon name="log-out-outline"></ion-icon><span>Logout</span></button>
+      </div>
+      <div class="version">WebTrans v {{ version }}<ng-container *ngIf="clientConfig.clientName()"> · {{ clientConfig.clientName() }}</ng-container></div>
+    </ion-footer>
+  </div>
+</ion-menu>

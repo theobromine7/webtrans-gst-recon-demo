@@ -1,0 +1,26 @@
+.filter-container {
+	width: 40%;
+	max-width: 100%;
+	overflow-x: auto;
+	display: flex;
+	flex-wrap: wrap; /* Allow wrapping if needed */
+	
+}
+.form-group {
+	min-width: 90px; /* Prevents inputs from shrinking too much */
+	flex: 1; /* Ensures responsiveness */
+}
+.col-xl-2 {
+	flex: 0 0 auto;
+	width: 14%;
+}
+.search{
+	width:140%;
+}
+.form-control:not(select) {
+
+	height: 33px !important;
+	min-height: 38px !important;
+	max-height: 43px !important;
+	
+}

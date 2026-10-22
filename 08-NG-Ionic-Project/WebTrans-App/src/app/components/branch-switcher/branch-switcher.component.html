@@ -1,0 +1,36 @@
+<ion-modal [isOpen]="isOpen" (didDismiss)="close()" cssClass="global-branch-modal">
+  <ng-template>
+    <section class="branch-dialog" aria-label="Change branch">
+      <header>
+        <div>
+          <h2>Change Branch</h2>
+          <p>Select the branch you want to work in</p>
+        </div>
+        <ion-button fill="clear" size="small" aria-label="Close" (click)="close()">
+          <ion-icon name="close-outline"></ion-icon>
+        </ion-button>
+      </header>
+
+      <ion-searchbar placeholder="Search branch name or code" [(ngModel)]="searchText"
+        [ngModelOptions]="{standalone: true}" [debounce]="100">
+      </ion-searchbar>
+
+      <ion-list>
+        <ion-item button detail="false" *ngFor="let branch of filteredBranches"
+          [class.selected]="branch.Code == session?.LoginBranch?.Code" (click)="selectBranch(branch)">
+          <ion-icon name="business-outline" slot="start"></ion-icon>
+          <span>{{ branch.Text }}</span>
+          <small slot="end">{{ branch.Code }}</small>
+        </ion-item>
+        <ion-item lines="none" *ngIf="filteredBranches.length === 0" class="empty-result">
+          No branch found
+        </ion-item>
+      </ion-list>
+    </section>
+  </ng-template>
+</ion-modal>
+
+<div class="global-page-loader" *ngIf="isLoading" role="status" aria-live="polite">
+  <span class="app-wait__spinner" aria-hidden="true"></span>
+  <span>Switching branch…</span>
+</div>

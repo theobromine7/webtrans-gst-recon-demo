@@ -1,0 +1,53 @@
+
+--lgt_sp_SelectHSNforItemMaster 200,'%','','',0,''  
+IF EXISTS (    SELECT 1     FROM sys.objects     WHERE LOWER(name) = 'lgt_sp_SelectHSNforItemMaster'     AND type = 'P'
+)
+BEGIN
+    DROP PROCEDURE lgt_sp_SelectHSNforItemMaster;
+END
+
+
+go
+create procedure lgt_sp_SelectHSNforItemMaster   
+(                    
+    @nTopRows INT ,
+	@sUserSearchText VARCHAR(30) = '%',
+	@sUmbrellaSearchText VARCHAR(30) = '',
+	 @sExcludeRowIds varchar(2000) , 
+	@sLoginBranchRowId INT = 0     
+	, @ExcludeCode VARCHAR(max) = ''
+)    
+as                        
+begin try                        
+ declare @sErrMsg as nvarchar(1000),
+ @nErrServ as smallint,
+ @nErrState as smallint,
+ @sCustomErrMsg varchar(255) = '';                
+         
+ select top (@nTopRows)                
+  row_id as Code,
+  hsn_no as Text
+ from TBL_HSN_HEAD     
+
+  where    
+      (
+            ISNULL(@ExcludeCode, '') = ''
+            OR row_id NOT IN (
+                SELECT TRY_CAST(items AS INT) FROM dbo.Split(@ExcludeCode, ',')
+                WHERE ISNUMERIC(items) = 1
+            )
+        )
+    and  hsn_no like @sUserSearchText      
+  order by hsn_no       
+goto Normal_Exit;     
+                  
+Custom_Error_Exit:                    
+ raiserror (@sCustomErrMsg, 0, 0) with nowait;            
+                     
+Normal_Exit:          
+                  
+end try                        
+begin catch                         
+ select @sErrMsg = error_message(), @nErrServ = error_severity(), @nErrState = error_state();                    
+ raiserror (@sErrMsg, @nErrServ, @nErrState) with nowait;                    
+end catch;

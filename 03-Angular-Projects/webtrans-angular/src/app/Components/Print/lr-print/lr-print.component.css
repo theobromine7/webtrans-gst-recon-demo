@@ -1,0 +1,217 @@
+ 
+/* Disable body scroll when dialog is open */
+.cdk-global-scrollblock {
+  overflow: hidden !important;
+}
+
+/* Dialog container setup */
+.custom-dialog-container .mat-dialog-container {
+  padding: 0 !important;
+  overflow: hidden !important;
+  display: flex;
+  flex-direction: column;
+  max-height: 80vh;
+  width: 100%;
+}
+
+/* Body area inside dialog (scrolls only this) */
+.dialog-body {
+  overflow-y: auto;
+  flex-grow: 1;
+  min-height: 0;
+  max-height: 80vh;
+  padding: 16px;
+}
+
+/* Prevent full page height forcing */
+:host {
+  display: block;
+  height: auto;
+  overflow: hidden;
+}
+
+/* Ensure print-area does not overflow */
+.print-area {
+  height: auto;
+  overflow: visible;
+  box-sizing: border-box;
+  padding: 20px;
+  background: #fff;
+}
+
+/* Optional clean base body styles */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+}
+
+
+h2 {
+  background-color: transparent;
+  text-align: center;
+  margin: 16px 0;
+  font-weight: bold;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+  border: 1px solid #660066;
+  padding: 20px;
+}
+
+.copies {
+  text-align: center;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.copies label {
+  margin-right: 15px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.left-box {
+  width: 50%;
+}
+
+.right-box {
+  width: 48%;
+}
+
+.logo img {
+  width: 375px;
+  margin-bottom: 10px;
+}
+
+.company-details h2 {
+  color: #26246D;
+  margin: 0 0 5px 0;
+  font-size: 24px;
+  text-align: left;
+}
+
+.company-details p {
+  margin: 5px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #333;
+}
+
+.company-details .contact-link {
+  color: #26246D;
+  text-decoration: none;
+  font-weight: bold;
+  display: inline-block;
+  margin-bottom: 3px;
+  margin-right: 10px;
+}
+
+.company-details .contact-link:hover {
+  text-decoration: underline;
+}
+
+
+.info-table,
+.three-col-table,
+.material-table,
+.summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+.info-table td,
+.material-table th,
+.material-table td,
+.summary-table td,
+.three-col-table th,
+.three-col-table td {
+  border: 1px solid #660066;
+  padding: 8px;
+  vertical-align: top;
+}
+
+.info-table td {
+  width: 50%;
+}
+
+.three-col-table th {
+  background: #f5e6fa;
+  text-align: center;
+}
+
+.material-table th {
+  background: #f5e6fa;
+}
+
+.right {
+  text-align: right;
+}
+
+.terms {
+  font-size: 13px;
+  margin-top: 20px;
+  border: 1px solid #660066;
+  padding: 10px;
+  background: #f9f6fb;
+}
+
+.shipment-details {
+  font-size: 14px;
+  line-height: 1.4;
+  padding: 0;
+  background: transparent;
+}
+
+.field-row {
+  display: flex;
+  gap: 10px;
+  margin: 2px 0;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.label {
+  width: 180px;
+  font-weight: bold;
+}
+
+.value {
+  flex: 1;
+}
+
+.shipment-details .label {
+  color: #2A276F;
+}
+
+
+.download-btn-wrapper {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.download-btn-wrapper a button {
+  padding: 10px 20px;
+  background-color: #660066;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+}
+/* @media screen and (max-width: 768px) {
+  .header {
+    flex-direction: column;
+  }
+  .left-box, .right-box {
+    width: 100%;
+  }
+} */

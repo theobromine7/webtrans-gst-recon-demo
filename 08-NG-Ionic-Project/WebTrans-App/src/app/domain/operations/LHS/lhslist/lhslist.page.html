@@ -1,0 +1,120 @@
+<app-list-header title="LHS List" [count]="oLhsList.length"
+  searchPlaceholder="Search LHS No" [searchValue]="sUmbrellaSearchText" (search)="applySearch($event)"
+  [tabs]="statusTabs" [activeTab]="lIsShowOpenLhsList ? 'open' : 'closed'" (tabChange)="onStatusTab($event)">
+  <ion-button listActions (click)="isCardView = !isCardView" [attr.aria-label]="isCardView ? 'Switch to card view' : 'Switch to table view'">
+    <ion-icon slot="icon-only" [name]="isCardView ? 'albums-outline' : 'grid-outline'"></ion-icon>
+  </ion-button>
+</app-list-header>
+
+<ion-content class="has-list-fab">
+  <ion-refresher slot="fixed" (ionRefresh)="refreshData($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="list-wrap" *ngIf="!isCardView">
+    <div class="entry-card" *ngFor="let oLhs of oLhsList" role="button" tabindex="0" (click)="onClickGoToLhsEntry(oLhs.RowId)" (keydown.enter)="$event.target === $event.currentTarget && onClickGoToLhsEntry(oLhs.RowId)">
+      <div class="entry-top">
+        <div><span class="entry-kicker">LHS No.</span><h3>{{ oLhs['LhsNo'] }}</h3></div>
+        <span class="pill" *ngIf="oLhs.Status?.Text">{{ oLhs.Status.Text }}</span>
+      </div>
+      <div class="route">
+        <div class="route-point"><span class="dot from"></span><div><small>Final branch</small><strong>{{ oLhs.FinalBranch?.Text || '—' }}</strong></div></div>
+        <div class="route-line"></div>
+        <div class="route-point"><span class="dot to"></span><div><small>Current branch</small><strong>{{ oLhs.CurrentBranch?.Text || '—' }}</strong></div></div>
+      </div>
+      <div class="entry-foot">
+        <span>{{ formatDisplayDate(oLhs['LhsDate']) }}</span>
+        <span class="icon-action" *ngIf="oLhs.Action && oLhs.url" (click)="$event.stopPropagation(); goToLhsPage(oLhs)">
+          <ion-icon name="arrow-forward"></ion-icon>{{ oLhs.Action }}
+        </span>
+      </div>
+    </div>
+    <app-list-empty *ngIf="!oLhsList.length" icon="git-branch-outline" title="No LHS entries found"></app-list-empty>
+  </div>
+  <div class="table-container" *ngIf="isCardView">
+    <div class="scrollable-table">
+      <table class="table">
+        <thead class="">
+          <tr>
+            <th></th>
+            <th>LHS No</th>
+            <th>LHS Type</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Current Branch</th>
+            <th>Final Branch</th>
+            <th>Vehicle RTO No</th>
+            <th>Vehicle Vendor</th>
+            <th>Vehicle Type</th>
+            <th>Trip Id</th>
+            <th>Tracking Source</th>
+            <th>Longitude</th>
+            <th>Latitude</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let oLhs of oLhsList">
+
+
+            <td style="width:8%;">
+              <div style="display: inline-flex; gap: 5px; align-items: center;">
+                <!-- <span
+                  (click)="onClickGoToLhsEntry($event, oLhs.RowId, oLhs.LhsType.Code)"><i
+                    class="mdi mdi-pencil text-primary action-icon-table action-btn-table" title="View / Edit"
+                    aria-hidden="true"></i>
+                </span> -->
+                <span (click)="onClickGoToLhsEntry( oLhs.RowId)"><i
+                    class="mdi mdi-pencil text-primary action-icon-table " title="View / Edit" aria-hidden="true"></i>
+                </span>
+                <span *ngIf="oLhs.Latitude && oLhs.Longitude" (click)="openMapModal(oLhs.Latitude, oLhs.Longitude)"
+                  style="margin-left:10px; cursor:pointer;">
+                  <i class="mdi mdi-map-marker text-danger" title="View Map"></i>
+                </span>
+              </div>
+            </td>
+            <td>{{oLhs.LhsNo}}</td>
+            <td>{{oLhs.LhsType.Text}}</td>
+            <td>{{ oLhs.LhsDate | appDateTime }}</td>
+            <td>{{oLhs.Status.Text}}</td>
+            <td>{{oLhs.CurrentBranch.Text}}</td>
+            <td>{{oLhs.FinalBranch.Text}}</td>
+            <td>{{oLhs.VehicleRtoNo.Text}}</td>
+            <td>{{oLhs.VehicleVendor.Text}}</td>
+            <td>{{oLhs.VehicleType.Text}}</td>
+            <!-- <td>{{oLhs.TripId}}</td> -->
+            <td>
+              <a *ngIf="oLhs.TripId" [href]="'https://dashboard.traqo.in/share_trip/?q=' + oLhs.TripId" target="_blank"
+                style="color: #007bff; text-decoration: underline; cursor: pointer;">
+                View Trip
+              </a>
+            </td>
+            <td>{{oLhs.TrackingSource}}</td>
+            <td>{{oLhs.Longitude}}</td>
+            <td>{{oLhs.Latitude}}</td>
+
+
+            <!--
+																		 <td>{{oLhs.Status.Text}}</td>																		 
+																		 <td>{{oLhs.OriginalBranch.Text}}</td>
+																		 <td>{{oLhs.FinalBranch.Text}}</td>																		 
+																		 <td>{{oLhs.VehicleRtoNo.Text}}</td>
+																		 <td>{{oLhs.VehicleVendor.Text}}</td>
+																		 <td>{{oLhs.VehicleType.Text}}</td>																		 
+																		 -->
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- <ion-title class="no-data-message">
+       {{nNoOfIndentEntriedLoaded}}
+      </ion-title> -->
+    </div>
+    <label class="entries-label">Number
+      of entries fetched: &nbsp; &nbsp; {{nNoOfLhsEntriedLoaded}}</label>
+    <!-- <ion-title class="no-data-message">
+       {{nNoOfIndentEntriedLoaded}}
+      </ion-title> -->
+
+  </div>
+  <app-list-create-fab slot="fixed" route="/domain/lhsentry" label="New LHS"></app-list-create-fab>
+</ion-content>

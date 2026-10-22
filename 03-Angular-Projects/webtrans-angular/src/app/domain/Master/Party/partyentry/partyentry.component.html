@@ -1,0 +1,1710 @@
+<div *ngIf="lPageDataLoaded | async">
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+
+				<div class="page-title white mb-2">
+					Party Entry
+				</div>
+
+				<div class="d-flex gap-2 justify-content-end flex-wrap mt-1">
+					<button type="button" class="btn btn-outline-primary btn-icon-text btn-fw"
+						(click)="onClickBackToViewList($event)">
+						View List </button>
+
+
+					<button type="button" id="btnaddnew" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="onClickGoToPartyEntry('-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i>
+						Add New</button>
+
+					<button id="btnsave" type="submit" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="SaveEntity($event)">
+						<i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+					</button>
+
+
+				</div>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+
+					<div class="card-body">
+
+						<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+							<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode_head === 'Error',
+														'warning-message-data': sUxMsgMode_head === 'Warning', 
+													  'info-message-data': sUxMsgMode_head === 'Info'}" data-xtype={{sUxMsgMode_head}}>
+								<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_head === 'Error',
+															'fa-exclamation-circle': sUxMsgMode_head === 'Warning',
+															'fa-info-circle': sUxMsgMode_head === 'Info'}" aria-hidden="true"></i>
+								{{ sUxMsgHead }}
+							</div>
+						</div>
+						<div class="title-with-right-data mb-0 mt-0">
+							<div class="d-flex flex-wrap justify-content-between">
+								<ul class="nav nav-tabs custom-tab tab-border-bottom fluent-tabs" role="tablist">
+									<li class="nav-item" role="presentation">
+										<a id="Basic" class="nav-link {{sActiveDataTab === 'Basic' ? 'active' : ''}}"
+											data-bs-toggle="tab" role="tab" (click)="onDataTabClick($event)">Basic</a>
+									</li>
+									<li class="nav-item" role="presentation">
+										<a id="Document" class="nav-link {{sActiveDataTab === 'Document' ? 'active' : ''}}"
+											data-bs-toggle="tab" role="tab" (click)="onDataTabClick($event)">Document</a>
+									</li>
+									<li class="nav-item" role="presentation">
+										<a id="accounts" class="nav-link {{sActiveDataTab === 'accounts' ? 'active' : ''}}"
+											data-bs-toggle="tab" role="tab" (click)="onDataTabClick($event)">Accounts</a>
+									</li>
+									<!-- <li class="nav-item" role="presentation">
+										<a id="additionaladdress"
+											class="nav-link {{sActiveDataTab === 'additionaladdress' ? 'active' : ''}}"
+											data-bs-toggle="tab" role="tab" (click)="onDataTabClick($event)">Additional Address</a>
+									</li> -->
+									<li class="nav-item" role="presentation">
+										<a id="salesexecutive"
+											class="nav-link {{sActiveDataTab === 'salesexecutive' ? 'active' : ''}}"
+											data-bs-toggle="tab" role="tab" (click)="onDataTabClick($event)">Sales Executive</a>
+									</li>
+									<li class="nav-item" role="presentation">
+										<a id="contact" class="nav-link {{sActiveDataTab === 'contact' ? 'active' : ''}}"
+											data-bs-toggle="tab" role="tab" (click)="onDataTabClick($event)">Contact</a>
+									</li>
+									<li class="nav-item" role="presentation">
+										<a id="notification"
+											class="nav-link {{sActiveDataTab === 'notification' ? 'active' : ''}}"
+											data-bs-toggle="tab" role="tab" (click)="onDataTabClick($event)">Notification</a>
+									</li>
+									<li class="nav-item" role="presentation">
+										<a id="billingcycle"
+											class="nav-link {{sActiveDataTab === 'billingcycle' ? 'active' : ''}}"
+											data-bs-toggle="tab" role="tab" (click)="onDataTabClick($event)">Billing Cycle</a>
+									</li>
+									<li class="nav-item" role="presentation">
+										<a id="holidayweek" class="nav-link {{sActiveDataTab === 'holidayweek' ? 'active' : ''}}"
+											data-bs-toggle="tab" role="tab" (click)="onDataTabClick($event)">Holiday</a>
+									</li>
+									<li class="nav-item" role="presentation">
+										<a id="weeklyoff" class="nav-link {{sActiveDataTab === 'weeklyoff' ? 'active' : ''}}"
+											data-bs-toggle="tab" role="tab" (click)="onDataTabClick($event)">Weekly Off</a>
+									</li>
+									<!-- <li class="nav-item" role="presentation">
+										<a id="optional" class="nav-link {{sActiveDataTab === 'optional' ? 'active' : ''}}"
+											data-bs-toggle="tab" role="tab" (click)="onDataTabClick($event)">Optional</a>
+									</li> -->
+								</ul>
+							</div>
+						</div>
+
+						<div class="tab-content">
+							<div class="tab-pane fade {{sActiveDataTab === 'Basic' ? 'show active' : '' }}" id="Basic">
+								<div class="row consignment-form-ui">
+									<div class="col-lg-12 vertical-divider-ui verticle-divider-form-right">
+										<div class="form-wrapper mt-3 mb-3">
+											<div class="row mb-3">
+
+												<!-- <div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group ">
+														<label id="partytype" for="PartyType" #PartyType class="form-label">
+															Party Type<span class="star">*</span>
+														</label>
+
+														<select class="form-select  form-control-sm inputs" id="PartyType"
+															name="PartyType" [disabled]="processcnEnableDisableDataMatrix('PartyType')"
+															[(ngModel)]="oDataEntity.partyMaster.BcType.Code"
+															(ngModelChange)="onApplistDropchange('ACCOUNT_TYPES')">
+															<option *ngFor="let oOption of getFilteredDeviceTypes()"
+																[value]="oOption.Code">
+																{{oOption.Text}}
+															</option>
+														</select>
+
+													</div>
+												</div> -->
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+
+														<div class="d-flex align-items-center justify-content-between">
+															<label id="partytype" for="PartyType" #PartyType class="form-label mb-0">
+																Party Type<span class="star">*</span>
+															</label>
+
+															<!-- PodNotRequired -->
+															<!-- <div class="form-check mb-0">
+																
+																<input type="checkbox" class="form-check-input" id="PodNotRequired"
+																	name="PodNotRequired" [ngModel]="oDataEntity.partyMaster.PodNotRequired == 1"
+																	(ngModelChange)="oDataEntity.partyMaster.PodNotRequired = $event ? 1 : 0">
+																<label class="form-check-label" for="PodNotRequired">
+																	 Pod Not Req
+																</label>
+															</div> -->
+															<div class="form-check mb-0">
+																<input type="checkbox" class="form-check-input" id="PodNotRequired"
+																	name="PodNotRequired"
+																	[(ngModel)]="oDataEntity.partyMaster.PodNotRequired">
+
+																<label class="form-check-label" for="PodNotRequired">
+																	Pod Not Req
+																</label>
+															</div>
+														</div>
+
+														<select class="form-select form-control-sm inputs" id="PartyType"
+															name="PartyType" [disabled]="processcnEnableDisableDataMatrix('PartyType')"
+															[(ngModel)]="oDataEntity.partyMaster.BcType.Code"
+															(ngModelChange)="onApplistDropchange('ACCOUNT_TYPES')">
+
+															<option *ngFor="let oOption of getFilteredDeviceTypes()"
+																[value]="oOption.Code">
+																{{oOption.Text}}
+															</option>
+
+														</select>
+
+													</div>
+												</div>
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group ">
+														<label id="partycode" class="form-label" for="partycode">
+															Party Code
+														</label>
+														<input type="text" name="partycode" id="partycode"
+															class="form-control form-control-sm"
+															[(ngModel)]="oDataEntity.partyMaster.CustId"
+															[disabled]="processcnEnableDisableDataMatrix('PartyCode')" />
+
+													</div>
+												</div>
+
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group ">
+														<label id="partyname" class="form-label" for="custname" #custname>
+															Party Name <span class="star">*</span>
+														</label>
+														<input type="text" name="custname" id="custname"
+															class="form-control form-control-sm"
+															[(ngModel)]="oDataEntity.partyMaster.CustName" />
+													</div>
+												</div>
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group ">
+														<label id="billingname" class="form-label" for="billingname" #billingname>
+															Billing Name
+														</label>
+														<input type="text" name="billingname" id="billingname"
+															class="form-control form-control-sm"
+															[(ngModel)]="oDataEntity.partyMaster.BillingName" />
+													</div>
+												</div>
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group ">
+														<label id="email" class="form-label">
+															Email <span class="star">*</span>
+														</label>
+														<input id="Email" type="email" class="form-control form-control-sm"
+															[(ngModel)]="oDataEntity.partyMaster.EmailId" />
+													</div>
+												</div>
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group ">
+														<label id="phone" class="form-label">
+															Phone <span class="star">*</span>
+														</label>
+														<input id="Phone" type="tel" class="form-control form-control-sm"
+															[(ngModel)]="oDataEntity.partyMaster.PhoneNo" maxlength="10"
+															pattern="\\d{10}" (keypress)="allowOnlyDigits($event)" />
+
+													</div>
+												</div>
+
+
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group ">
+														<label id="controllingbranch" for="BillingStation" #BillingStation
+															class="combo-dialog-label form-label">
+															Billing Station
+														</label>
+														<input type="text" class="form-control form-control-sm" name="BillingStation"
+															id="BillingStation"
+															[(ngModel)]="oDataEntity.partyMaster.BillingStationBranch.Text"
+															data-xcombo="SelectBillingStationForPartyMaster">
+													</div>
+												</div>
+
+												<!-- <div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group ">
+														<label id="contract" for="Contract">Contract</label>
+														<select class="form-select  form-control-sm inputs" id="Contract"
+															name="Contract" [(ngModel)]="oDataEntity.partyMaster.ContractType.Code"
+															(ngModelChange)="onApplistDropchange('CONTRACTTYPEPARTY')">
+															<option *ngFor="let oOption of oAppDataLists.CONTRACTTYPEPARTY"
+																[value]="oOption.Code">
+																{{oOption.Text}}
+															</option>
+														</select>
+													</div>
+												</div> -->
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group ">
+														<label id="custbranch" for="CustBranch" #CustBranch
+															class="combo-dialog-label form-label"> Party
+															Belongs To Branch
+														</label>
+														<input class="form-control form-control-sm " name="CustBranch" id="CustBranch"
+															type="text" [(ngModel)]="oDataEntity.partyMaster.BusCustBranch.Text"
+															data-xcombo="SelectBranchForPartyMaster" />
+													</div>
+												</div>
+
+
+												<!-- <div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group ">
+														<label id="status" for="Currency">Currency<span class="star">*</span></label>
+														<select class="form-select  form-control-sm inputs" id="Currency"
+															name="Currency" [(ngModel)]="oDataEntity.partyMaster.Currency.Code"
+															(ngModelChange)="onApplistDropchange('CURRENCY')">
+															<option *ngFor="let oOption of oAppDataLists.CURRENCY"
+																[value]="oOption.Code">
+																{{oOption.Text}}
+															</option>
+														</select>
+													</div>
+												</div> -->
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group ">
+														<label id="paymentterms" class="form-label">
+															Payment Terms
+														</label>
+														<input id="PaymentTerms" type="text" class="form-control form-control-sm"
+															[(ngModel)]="oDataEntity.partyMaster.PaymentTerms" />
+
+													</div>
+												</div>
+
+
+
+												<!-- <div class="col-xl-13 col-lg-6 col-md-6">
+															<div class="form-group ">
+																<label id="referencecode"> Cat Vender Code </label>
+																<input id="ReferenceCode" type="text"
+																	class="form-control form-control-sm"
+																	[(ngModel)]="oDataEntity.partyMaster.CatVendorCode">
+															</div>
+														</div> -->
+
+
+
+												<!-- <div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group ">
+														<div class="label-flex-section">
+															<div>
+																<label id="gstno">GST No.</label>
+															</div>
+															<div class="flex-btn-setion form-check form-check-inline m-0 mb-1 gap-1">
+																<input class="form-check-input" type="checkbox" id="GstApplicable"
+																	[(ngModel)]="oDataEntity.partyMaster.IsGstApplicable">
+																<label id="isgstapplicable" class="m-0" for="GstApplicable">Is Gst
+																	Applicable
+																</label>
+															</div>
+														</div>
+
+														<input type="text" class="form-control inputs" id="Gst" name="Gst"
+															placeholder="eg : 27ABCDE1234F1Z5"
+															[(ngModel)]="oDataEntity.partyMaster.GstCustWise">
+													</div>
+												</div> -->
+
+												<!-- <div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group ">
+														<label id="customerbelongstobranch" for="CustomerBelongsToBranch" #CustomerBelongsToBranch
+															class="combo-dialog-label form-label">Customer 
+															Belongs To Branch   
+														</label>
+														<input class="form-control form-control-sm " name="CustomerBelongsToBranch" id="CustomerBelongsToBranch"
+															type="text" [(ngModel)]="oDataEntity.partyMaster.BusCustBranch.Text"
+															data-xcombo="SelectBranchForPartyMaster" />
+													</div>
+												</div> -->
+
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group ">
+														<label id="latitude"> Latitude</label>
+														<input id="Latitude" type="number" class="form-control form-control-sm"
+															[(ngModel)]="oDataEntity.partyMaster.Latitude">
+
+													</div>
+												</div>
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group ">
+														<label id="longitude">Longitude </label>
+														<input id="Longitude" type="number" class="form-control form-control-sm"
+															[(ngModel)]="oDataEntity.partyMaster.Longitude" name="longitude" />
+													</div>
+												</div>
+
+												<!-- <div class="row mb-3 align-items-end">
+
+												</div> -->
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group ">
+														<label id="status" for="Status"> Status</label>
+														<select class="form-select  form-control-sm inputs" id="Status" name="Status"
+															[(ngModel)]="oDataEntity.partyMaster.BcStatus.Code">
+															<option *ngFor="let oOption of getFilteredStatusTypes()"
+																[value]="oOption.Code">
+																{{oOption.Text}}
+															</option>
+														</select>
+													</div>
+												</div>
+
+												<div class="col-xl-13 col-lg-6 col-md-6" *ngIf="false">
+													<div class="form-group ">
+														<label id="Route" class="form-label">
+															Route
+														</label>
+														<input id="Route" type="text" class="form-control form-control-sm"
+															[(ngModel)]="oDataEntity.partyMaster.Route" />
+													</div>
+												</div>
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group ">
+														<label id="localroute" for="LocalRoute" #LocalRoute
+															class="combo-dialog-label form-label">
+															Local Route
+														</label>
+														<input type="text" class="form-control form-control-sm" name="LocalRoute"
+															id="LocalRoute" [(ngModel)]="oDataEntity.partyMaster.LocalRoute.Text"
+															data-xcombo="SelecLocalRouteParty">
+													</div>
+												</div>
+
+												<div class="col-xl-13 col-lg-6 col-md-6" style="margin-top: 24px;">
+													<div class="form-group pt-2">
+														<div class="d-flex align-items-center gap-4 flex-nowrap">
+															<div class="form-check d-flex align-items-center m-0">
+																<input class="form-check-input" type="checkbox" id="IsContract"
+																	[(ngModel)]="oDataEntity.partyMaster.IsContract">
+
+																<label class="form-check-label ms-2 mb-0 text-nowrap" for="IsContract">
+																	Is Contract
+																</label>
+															</div>
+
+
+															<div class="form-check d-flex align-items-center m-0">
+																<input class="form-check-input" type="checkbox" id="IsSuperParty"
+																	[(ngModel)]="oDataEntity.partyMaster.IsSuperParty">
+
+																<label class="form-check-label ms-2 mb-0 text-nowrap"
+																	for="IsSuperParty">
+																	Is Super Party
+																</label>
+															</div>
+
+
+															<div class="form-check d-flex align-items-center m-0">
+																<input class="form-check-input" type="checkbox" id="GstApplicable"
+																	[(ngModel)]="oDataEntity.partyMaster.IsGstApplicable">
+
+																<label class="form-check-label ms-2 mb-0 text-nowrap"
+																	for="GstApplicable">
+																	Is GST Applicable
+																</label>
+															</div>
+
+															<div class="form-check d-flex align-items-center m-0">
+																<input class="form-check-input" type="checkbox" id="ExemptGST"
+																	[(ngModel)]="oDataEntity.partyMaster.IsExemptGst">
+
+																<label class="form-check-label ms-2 mb-0 text-nowrap" for="ExemptGST">
+																	Exempt GST
+																</label>
+															</div>
+
+														</div>
+
+													</div>
+												</div>
+
+
+											</div>
+											<!-- <div class="form-check">
+												<input class="form-check-input" type="checkbox" id="notifyEmail"
+													[(ngModel)]="oAddressDetailEmptyRecord.NotifyEmail">
+												<label class="form-check-label" for="notifyEmail">
+													Notification on Email
+												</label>
+											</div> -->
+										</div>
+									</div>
+
+									<!-- <div class="title-with-right-data mt-2">
+										<div class="d-flex align-items-center">
+											<label class="fw-bold mb-0 lh-1" style="margin-top: 10px;">
+												Primary Address
+											</label>
+										</div>
+									</div> -->
+
+									<!-- <div class="row mt-3">
+										<div class="col-xl-13 col-lg-6 col-md-6">
+											<div class="form-group ">
+												<label id="area" for="partyMasterAreas" #partyMasterAreas
+													class="combo-dialog-label form-label">
+													Area
+												</label>
+												<input class="form-control form-control-sm " name="partyMasterAreas"
+													id="partyMasterAreas" [(ngModel)]="oDataEntity.partyMaster.Area.Text"
+													data-xcombo="SelectAreaForPartyMasterBilling" />
+											</div>
+										</div>
+
+										
+										<div class="col-xl-13 col-lg-6 col-md-6">
+											<div class="form-group ">
+												<label id="addressline1" for="Line1" #Line1 class="combo-dialog-label form-label">
+													Address Line 1
+													<span class="star">*</span>
+												</label>
+
+												<input class="form-control form-control-sm " name="Line1" id="Line1"
+													[(ngModel)]="oDataEntity.partyMaster.Line1" />
+											</div>
+										</div>
+
+
+
+										
+										<div class="col-xl-13 col-lg-6 col-md-6">
+											<div class="form-group ">
+												<label id="cityid" for="City" #City class="combo-dialog-label form-label">
+													City
+													<span class="star">*</span>
+												</label>
+												<input class="form-control form-control-sm " name="City" id="City"
+													[(ngModel)]="oDataEntity.partyMaster.City.Text"
+													data-xcombo="SelectFromCityParty" />
+											</div>
+										</div>
+
+										
+										<div class="col-xl-13 col-lg-6 col-md-6">
+											<div class="form-group ">
+												<label id="addressdistrict" for="AddressDistrict" #AddressDistrict
+													class="combo-dialog-label form-label">
+													District
+												</label>
+												<input class="form-control form-control-sm " name="AddressDistrict"
+													id="AddressDistrict" [(ngModel)]="oDataEntity.partyMaster.AddressDistrict.Text"
+													data-xcombo="SelectDistrictForParty_MasterBilling" />
+											</div>
+										</div>
+
+										
+										<div class="col-xl-13 col-lg-6 col-md-6">
+											<div class="form-group ">
+												<label id="addressatate" for="AddressState" #AddressState
+													class="combo-dialog-label form-label">
+													State
+												</label>
+												<input class="form-control form-control-sm " name="AddressState" id="AddressState"
+													[(ngModel)]="oDataEntity.partyMaster.AddressState.Text"
+													data-xcombo="SelectStateLocationPartyMaster" />
+											</div>
+										</div>
+
+										
+										<div class="col-xl-13 col-lg-6 col-md-6">
+											<div class="form-group ">
+												<label id="regionparty" for="RegionParty" #RegionParty
+													class="combo-dialog-label form-label">Region
+												</label>
+												<input class="form-control form-control-sm " name="RegionParty" id="RegionParty"
+													[(ngModel)]="oDataEntity.partyMaster.Region.Text"
+													data-xcombo="SelectRegionForParty_MasterBilling" />
+											</div>
+										</div>
+
+										<div class="col-xl-13 col-lg-6 col-md-6">
+											<div class="form-group ">
+												<label id="addresscountry" for="AddressCountry" #AddressCountry
+													class="combo-dialog-label form-label">
+													Country
+													<span class="star">*</span>
+												</label>
+												<input class="form-control form-control-sm " name="AddressCountry"
+													id="AddressCountry" [(ngModel)]="oDataEntity.partyMaster.AddressCountry.Text"
+													data-xcombo="SelectCountryForParty_MasterBilling" />
+											</div>
+										</div>
+									</div> -->
+
+									<div class="title-with-right-data">
+										<div class="d-flex align-items-center">
+											<label class="fw-bold mb-0">
+												Additional Address
+											</label>
+										</div>
+									</div>
+
+									<div class="row consignment-form-ui">
+										<div class="col-lg-12 vertical-divider-ui verticle-divider-form-right">
+											<div class="form-wrapper">
+												<div class="row">
+
+													<div class="col-xl-13 col-lg-6 col-md-6">
+														<div class="form-group ">
+															<div class="label-flex-section">
+																<div>
+																	<label id="gstno">GST No.</label>
+																</div>
+																<div class="flex-btn-setion">
+																	<i class="fa fa-plus" style="cursor: pointer;" title="Add New"
+																		(click)="getPartyDetailsByGst()"></i>
+																</div>
+															</div>
+															<input type="text" class="form-control inputs" id="Gst" name="Gst"
+																placeholder="eg : 27ABCDE1234F1Z5"
+																[(ngModel)]="oAddressDetailEmptyRecord.GstCustWise">
+														</div>
+													</div>
+
+													<div class="col-lg-2 col-md-6">
+														<div class="form-group ">
+															<label id="alias" class="form-label" for="alias">
+																Alias
+															</label>
+															<input type="text" name="alias" id="alias"
+																class="form-control form-control-sm"
+																[(ngModel)]="oAddressDetailEmptyRecord.Alias" />
+														</div>
+													</div>
+
+													<div class="col-lg-2 col-md-6">
+														<div class="form-group ">
+															<label id="area" for="partyMasterArea" #partyMasterArea
+																class="combo-dialog-label form-label">
+																Area<span class="star">*</span>
+															</label>
+															<input class="form-control form-control-sm " name="partyMasterArea"
+																id="partyMasterArea"
+																[(ngModel)]="oAddressDetailEmptyRecord.AddressAreaId.Text"
+																data-xcombo="selectAreaForPartyMaster" />
+														</div>
+													</div>
+
+													<div class="col-lg-2 col-md-6">
+														<div class="form-group ">
+															<label id="addressline1" for="Line1" #Line1
+																class="combo-dialog-label form-label">
+																Address Line 1<span class="star">*</span>
+															</label>
+															<input class="form-control form-control-sm " name="Line1" id="Line1"
+																[(ngModel)]="oAddressDetailEmptyRecord.Line1" />
+														</div>
+													</div>
+
+													<!-- <div class="col-lg-2 col-md-6">
+														<div class="form-group ">
+															<label id="addressline2" for="Line2" #Line2
+																class="combo-dialog-label form-label">Address
+																Line 2
+															</label>
+															<input class="form-control form-control-sm " name="Line2" id="Line2"
+																[(ngModel)]="oAddressDetailEmptyRecord.Line2" />
+														</div>
+													</div> -->
+
+													<div class="col-lg-2 col-md-6">
+														<div class="form-group">
+															<label id="addressatateid" for="AddressStateId" #AddressStateId
+																class="combo-dialog-label form-label">
+																State<span class="star">*</span>
+															</label>
+															<input class="form-control form-control-sm " name="AddressStateId"
+																id="AddressStateId"
+																[(ngModel)]="oAddressDetailEmptyRecord.AddressStateId.Text"
+																[disabled]="processcnEnableDisableDataMatrix('StateCountry')"
+																data-xcombo="SelectStateLocationMaster" />
+														</div>
+													</div>
+
+													<div class="col-lg-2 col-md-6">
+														<div class="form-group ">
+															<label id="cityid" for="CityId" #CityId
+																class="combo-dialog-label form-label">
+																City<span class="star">*</span>
+															</label>
+															<input class="form-control form-control-sm " name="CityId" id="CityId"
+																[(ngModel)]="oAddressDetailEmptyRecord.CityId.Text"
+																data-xcombo="SelectFromCity" />
+														</div>
+													</div>
+
+													<!-- <div class="col-lg-2 col-md-6">
+														<div class="form-group ">
+															<label id="addressdistrictid" for="AddressDistrictId" #AddressDistrictId
+																class="combo-dialog-label form-label">
+																District
+															</label>
+															<input class="form-control form-control-sm " name="AddressDistrictId"
+																id="AddressDistrictId"
+																[(ngModel)]="oAddressDetailEmptyRecord.AddressDistrictId.Text"
+																data-xcombo="SelectDistrictForParty_Master" />
+														</div>
+													</div> -->
+
+
+
+													<!-- <div class="col-lg-2 col-md-6">
+													<div class="form-group ">
+														<label id="region" for="Region" #Region
+															class="combo-dialog-label form-label">Region
+														</label>
+														<input class="form-control form-control-sm " name="Region" id="Region"
+															[(ngModel)]="oAddressDetailEmptyRecord.RegionId.Text"
+															data-xcombo="SelectRegionForParty_Master" />
+													</div>
+												</div> -->
+
+													<div class="col-lg-2 col-md-6">
+														<div class="form-group ">
+															<label id="countryid" for="CountryId" #CountryId
+																class="combo-dialog-label form-label">
+																Country
+															</label>
+															<input class="form-control form-control-sm" name="CountryId" id="CountryId"
+																[(ngModel)]="oAddressDetailEmptyRecord.AddressCountryId.Text"
+																[disabled]="processcnEnableDisableDataMatrix('StateCountry')"
+																data-xcombo="SelectCountryForParty_Master" />
+														</div>
+													</div>
+
+
+													<div class="col-lg-1 col-md-6">
+														<div class="form-group" style="margin-top: 33px;">
+															<input class="form-check-input m-auto" type="checkbox" id="isprimary"
+																[(ngModel)]="oAddressDetailEmptyRecord.IsPrimary">
+															<label id="isprimary" for="isprimary" class="form-label">
+																Is Primary
+															</label>
+														</div>
+													</div>
+
+													<div class="col-lg-1 col-md-6">
+														<div class="form-group" style="margin-top: 33px;">
+															<input class="form-check-input m-auto" type="checkbox" id="isbilling"
+																[(ngModel)]="oAddressDetailEmptyRecord.IsBilling">
+															<label id="isbilling" for="isbilling" class="form-label">
+																Is Billing
+															</label>
+														</div>
+													</div>
+
+													<div class="col-md-1" style="padding-top: 20px;">
+														<button #btnSelectGdmListAvailableForLhs id='btnSelectGdmListAvailableForLhs'
+															data-xcombo='SelectGdmListAvailableForLhs' type="button"
+															(click)="onNewClick($event)"
+															class="btn btn-primary btn-icon-text btn-fw w-100">
+															<i class="mdi mdi-plus text-white"></i>
+															Add
+														</button>
+													</div>
+
+													<div class="table-responsive mt-4">
+														<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom"
+															style="width: 100%; height: 380px;" [rowData]="rowData"
+															[columnDefs]="columnDefs" [defaultColDef]="defaultColDef"
+															[pagination]="true" [paginationPageSize]="35" [enableRangeSelection]="true"
+															[enableCellTextSelection]="true" [clipboard]="true"
+															[suppressClipboardPaste]="true" [suppressCopyRowsToClipboard]="false"
+															[animateRows]="true">
+														</ag-grid-angular>
+													</div>
+
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+
+								<div class="title-with-right-data">
+									<div class="d-flex flex-wrap">
+										<label id="department" class="me-2 fw-bold">Department <span class="star">*</span></label>
+									</div>
+									<div class="d-flex flex-wrap justify-content-end btn-wrapper main-btn-wrapper">
+										<button id="btndepartment" type="button"
+											class="btn btn-outline-primary btn-icon-text btn-fw" #btnadddepartment
+											id='btnadddepartment' data-xcombo='SelectDepartmentForUser'>
+											<i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Add Department
+										</button>
+									</div>
+								</div>
+
+								<div class="table-responsive mt-3">
+									<table class="table primary-table">
+										<thead class="table-dark">
+											<tr>
+												<th>Action</th>
+												<th>Department Name</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr *ngFor="let udepartment of oDataEntity.busCustDept; let i = index">
+												<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(udepartment)">
+													<td>
+														<a (click)="onRemoveDepartmentDetail(i)" id="{{udepartment.RowId.Code}}"
+															style="display: inline-block; vertical-align: middle;">
+															<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+																aria-hidden="true"></i>
+														</a>
+													</td>
+													<td>{{udepartment.DeptToBusDeptId.Text}}</td>
+												</ng-container>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+
+							<div class="tab-pane fade {{sActiveDataTab === 'Document' ? 'show active' : '' }}" id="Document">
+								<div class="row consignment-form-ui">
+									<div class="col-lg-12 vertical-divider-ui verticle-divider-form-right">
+										<div class="form-wrapper mt-3 mb-3">
+											<div class="row mb-3">
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<label id="DocType2AppList" #DocType2AppList class="form-label"
+															for='DocType2AppList'>
+															Document Type<span class="star">*</span>
+														</label>
+														<select tabindex='1' id='DocType2AppList' name='DocType2AppList'
+															class="form-select form-select w-100 inputs"
+															[(ngModel)]="DetailEmptyRecord.DocType2AppList.Code"
+															(change)="onDocTypeChange($event)">
+															<option *ngFor="let oOption of oAppDataLists.DRIVER_DOCTYPE"
+																[value]="oOption.Code">
+																{{oOption.Text}}
+															</option>
+														</select>
+													</div>
+												</div>
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<label>Upload Document</label>
+													<input type="file" accept=".pdf,image/*" id="fileInputBulk" class="form-control"
+														(change)="onFilesSelected($event)" #fileInputBulk>
+													<div *ngIf="currentFileName" style="font:bold">
+														{{ currentFileName }}
+													</div>
+													<div *ngIf="selectedFiles?.length > 0" class="mb-3">
+														<div class="border rounded p-2">
+															📄 {{ selectedFiles[0].name }}
+														</div>
+													</div>
+												</div>
+
+												<div class="col-xl-2 col-lg-6 col-md-6">
+													<div class="form-group">
+														<div>
+															<label id="docno">Doc No</label>
+														</div>
+														<div>
+															<input type="text" class="form-control form-control-sm" name="docno"
+																id="DocNo" [(ngModel)]="DetailEmptyRecord.DocNo"
+																class="form-control w-100" />
+														</div>
+													</div>
+												</div>
+
+												<div class="col-xl-2 col-lg-6 col-md-6">
+													<div class="form-group">
+														<div>
+															<label id="remark">Remark</label>
+														</div>
+														<div>
+															<input type="text" class="form-control form-control-sm" name="Remark"
+																id="Remark" [(ngModel)]="DetailEmptyRecord.Remark"
+																class="form-control w-100" />
+														</div>
+													</div>
+												</div>
+												<div class="col-xl-2 col-lg-6 col-md-6">
+													<button class="btn btn-primary mt-3" (click)="onUploadBulkPOD()">{{
+														editingIndex !== null ? 'Update' : 'Add'
+														}}</button>
+												</div>
+											</div>
+										</div>
+										<div class="mt-4">
+											<h6>Uploaded Documents</h6>
+											<div class="table-responsive fix-table-full-screen">
+												<table class="table">
+													<thead class="table-dark fixTableHead">
+														<tr>
+															<th>Actions</th>
+															<th>Document Type</th>
+															<th>Document No</th>
+															<th>Remarks</th>
+															<th>File Name</th>
+															<th>Attachment Id</th>
+														</tr>
+													</thead>
+													<tbody>
+														<tr *ngFor="let partyDetail of oDataEntity.partyDocuments; let i = index"
+															[class.table-active]="i === editingIndex">
+															<ng-container
+																*ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(partyDetail)">
+																<td>
+																	<a (click)="showPOD(partyDetail.ImageName)"
+																		class="action-icon-table action-btn-table"
+																		style="display: inline-block; margin-right: 10px; vertical-align: middle;">
+																		<i class="mdi mdi-paperclip me-1 text-primary"
+																			style="cursor: pointer;" title="View Image" aria-hidden="true">
+																		</i>
+																	</a>
+																	<a (click)="onEditDriverDocument(i, partyDetail)"
+																		class="action-icon-table action-btn-table"
+																		style="display: inline-block; margin-right: 10px; vertical-align: middle;">
+																		<i class="mdi mdi-pencil text-primary" style="cursor: pointer;"
+																			title="Edit" aria-hidden="true"></i>
+																	</a>
+																	<a>
+																		<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+																			style="cursor:pointer" title="Remove" (click)="onRemoveAttachDoccuments(
+																				 i,
+																				 partyDetail.ImageName + '.' + partyDetail.ImageExtension
+																			  )">
+																		</i>
+																	</a>
+																</td>
+																<td>{{ partyDetail.DocType2AppList.Text }}</td>
+																<td>{{ partyDetail.DocNo }}</td>
+																<td>{{ partyDetail.Remark }}</td>
+																<td>{{ partyDetail.ActualFileName }}</td>
+																<td>{{ partyDetail.ImageName }}</td>
+															</ng-container>
+														</tr>
+													</tbody>
+												</table>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<div class="tab-pane fade {{sActiveDataTab === 'accounts' ? 'show active' : '' }}" id="accounts">
+								<div class="row consignment-form-ui">
+									<div class="col-lg-12 vertical-divider-ui verticle-divider-form-right">
+										<div class="form-wrapper mt-3 mb-3">
+											<div class="row mb-3">
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<label id="pan/TAN" class="form-label" for="pan/TAN">
+															Pan/TAN
+														</label>
+														<input type="text" name="pan/TAN" id="pan/TAN"
+															class="form-control form-control-sm"
+															[(ngModel)]="oDataEntity.partyMaster.Pan" />
+													</div>
+												</div>
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<label id="customer" #Customer for='Customer'
+															class="combo-dialog-label form-label">Super Billing
+															Party
+														</label>
+														<input data-xcombo='SelectCustomerForPartyMaster' class="form-control inputs"
+															id='Customer' name='Customer' type='text'
+															[(ngModel)]="oDataEntity.partyMaster.PartyBelongsToCustomer.Text"
+															[disabled]="processcnEnableDisableDataMatrix('SuperBillingParty')">
+													</div>
+												</div>
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<div class="label-flex-section">
+															<div>
+																<label id="ledger" for="CustLedger" #CustLedger
+																	class="combo-dialog-label form-label">
+																	Ledger</label>
+															</div>
+															<div class="flex-btn-setion">
+																<i class="fa fa-plus" style="cursor: pointer;" title="Add New"
+																	(click)="openLedgerEntry('Ledger')"></i>
+															</div>
+														</div>
+														<input type="text" class="form-control form-control-sm" name="CustLedger"
+															id="CustLedger" [(ngModel)]="oDataEntity.partyMaster.BusCustLedger.Text"
+															data-xcombo="SelectLedgerForParty_Master">
+													</div>
+												</div>
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<label id="creditperiod" class="form-label" for="creditperiod">
+															Credit period
+														</label>
+														<input type="number" name="creditperiod" id="creditperiod"
+															class="form-control form-control-sm"
+															[(ngModel)]="oDataEntity.partyMaster.CreditPeriod" />
+													</div>
+												</div>
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<label id="creditamount " class="form-label" for="creditamount ">
+															Credit Amount
+														</label>
+														<input type="number" name="creditamount " id="creditamount "
+															class="form-control form-control-sm"
+															[(ngModel)]="oDataEntity.partyMaster.CreditAmount" />
+													</div>
+												</div>
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<label id="recoverybranch" for="RecoveryBranch" #RecoveryBranch
+															class="combo-dialog-label form-label">
+															Recovery Branch </label>
+														<input type="text" class="form-control form-control-sm" name="RecoveryBranch"
+															id="RecoveryBranch"
+															[(ngModel)]="oDataEntity.partyMaster.BcRecoveryBranch.Text"
+															data-xcombo="SelectFromBranchForRoute">
+													</div>
+												</div>
+
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<label id="BankAccNo" class="form-label" for="BankAccNo">
+															Bank Acc No
+														</label>
+														<input type="text" name="BankAccNo" id="BankAccNo"
+															class="form-control form-control-sm"
+															[(ngModel)]="oDataEntity.partyMaster.BankAccNo" />
+													</div>
+												</div>
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<label id="IFSCCode " class="form-label" for="IFSCCode">
+															IFSC Code
+														</label>
+														<input type="text" name="IFSCCode" id="IFSCCode"
+															class="form-control form-control-sm"
+															[(ngModel)]="oDataEntity.partyMaster.IFSCCode" />
+													</div>
+												</div>
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<label for="InsuranceBy" class="form-label">
+															Insurance By
+														</label>
+
+														<select class="form-select form-control-sm inputs" id="InsuranceBy"
+															name="InsuranceBy"
+															[disabled]="processcnEnableDisableDataMatrix('InsuranceBy')"
+															[(ngModel)]="oDataEntity.partyMaster.BusCustInsurance.Code"
+															(ngModelChange)="onApplistDropchange('INSURANCE_BY')">
+
+															<option *ngFor="let oOption of oAppDataLists.INSURANCE_BY"
+																[value]="oOption.Code">
+																{{ oOption.Text }}
+															</option>
+
+														</select>
+													</div>
+												</div>
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<label for="cftvalue" class="form-label">
+															CFT Value
+														</label>
+
+														<input type="number" name="cftvalue" id="cftvalue"
+															class="form-control form-control-sm"
+															[(ngModel)]="oDataEntity.partyMaster.Cft" />
+													</div>
+												</div>
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<label for="DeliveryType" class="form-label">
+															Delivery Type
+														</label>
+														<select class="form-select form-control-sm inputs" id="DeliveryType"
+															name="DeliveryType"
+															[disabled]="processcnEnableDisableDataMatrix('DeliveryType')"
+															[(ngModel)]="oDataEntity.partyMaster.BusCustDelivery.Code"
+															(ngModelChange)="onApplistDropchange('DELIVERY_TYPE')">
+															<option *ngFor="let oOption of oAppDataLists.DELIVERY_TYPE"
+																[value]="oOption.Code">
+																{{ oOption.Text }}
+															</option>
+														</select>
+													</div>
+												</div>
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<label for="CustEntityType" class="form-label">
+															Cust Entity Type
+														</label>
+														<select class="form-select form-control-sm inputs" id="CustEntityType"
+															name="CustEntityType"
+															[disabled]="processcnEnableDisableDataMatrix('CustEntityType')"
+															[(ngModel)]="oDataEntity.partyMaster.CustEntityType.Code"
+															(ngModelChange)="onApplistDropchange('CUST_ENTITY')">
+															<option *ngFor="let oOption of oAppDataLists.CUST_ENTITY"
+																[value]="oOption.Code">
+																{{ oOption.Text }}
+															</option>
+														</select>
+													</div>
+												</div>
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group ">
+														<label id="FOV" for="fov" #fov> FOV</label>
+														<input type="number" class="form-control form-control-sm"
+															[(ngModel)]="oDataEntity.partyMaster.Fov" id="fov" name="fov">
+													</div>
+												</div>
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group ">
+														<label id="TDSPercentage" for="tdspercentage" #fov>TDS Percentage</label>
+														<input type="number" class="form-control form-control-sm"
+															[(ngModel)]="oDataEntity.partyMaster.TdsPercentage" id="tdspercentage"
+															name="tdspercentage">
+													</div>
+												</div>
+
+												<div class="col-md-12 mt-3">
+													<div class="d-flex align-items-center flex-nowrap gap-4">
+
+														<div class="form-check d-flex align-items-center">
+															<input class="form-check-input me-2" type="checkbox"
+																id="DeductionApplicable" [(ngModel)]="oDataEntity.partyMaster.IsDeduct">
+															<label class="form-check-label mb-0" for="DeductionApplicable">
+																Is Deduction Applicable
+															</label>
+														</div>
+
+														<div class="form-check d-flex align-items-center">
+															<input class="form-check-input me-2" type="checkbox" id="TDSAllow"
+																[(ngModel)]="oDataEntity.partyMaster.TdsAllow">
+															<label class="form-check-label mb-0" for="TDSAllow">
+																TDS Allow
+															</label>
+														</div>
+
+														<div class="form-check d-flex align-items-center">
+															<input class="form-check-input me-2" type="checkbox" id="IsCreditAllowed"
+																[(ngModel)]="oDataEntity.partyMaster.IsCreditAllowed">
+															<label class="form-check-label mb-0" for="IsCreditAllowed">
+																Is Credit Allowed
+															</label>
+														</div>
+
+														<div class="form-check d-flex align-items-center">
+															<input class="form-check-input me-2" type="checkbox"
+																id="IsApplyContractInner"
+																[(ngModel)]="oDataEntity.partyMaster.IsApplyContractInner">
+															<label class="form-check-label mb-0" for="IsApplyContractInner">
+																Apply Contract On Inner Qty
+															</label>
+														</div>
+
+														<div class="form-check d-flex align-items-center">
+															<input class="form-check-input me-2" type="checkbox" id="IsPayByCredit"
+																[(ngModel)]="oDataEntity.partyMaster.IsPayByCredit">
+															<label class="form-check-label mb-0" for="IsPayByCredit">
+																Is Pay By Credit
+															</label>
+														</div>
+
+														<div class="form-check d-flex align-items-center">
+															<input class="form-check-input me-2" type="checkbox" id="IsCCType"
+																[(ngModel)]="oDataEntity.partyMaster.IsCCType">
+															<label class="form-check-label mb-0" for="IsCCType">
+																Is CC Type
+															</label>
+														</div>
+
+														<div class="form-check d-flex align-items-center">
+															<input class="form-check-input me-2" type="checkbox" id="IsLogistics"
+																[(ngModel)]="oDataEntity.partyMaster.IsLogistics">
+															<label class="form-check-label mb-0" for="IsLogistics">
+																Is Logistics
+															</label>
+														</div>
+
+														<div class="form-check d-flex align-items-center">
+															<input class="form-check-input me-2" type="checkbox" id="IsAllowAllBranch"
+																[(ngModel)]="oDataEntity.partyMaster.IsAllowAllBranch">
+															<label class="form-check-label mb-0" for="IsAllowAllBranch">
+																Is AllowAll Branch
+															</label>
+														</div>
+
+													</div>
+												</div>
+
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<!-- <div class="tab-pane fade {{sActiveDataTab === 'additionaladdress' ? 'show active' : '' }}"
+								id="additionaladdress">
+							</div> -->
+
+							<div class="tab-pane fade {{sActiveDataTab === 'contact' ? 'show active' : '' }}" id="contact">
+								<div class="row consignment-form-ui mt-5">
+
+									<div class="col-12">
+										<div class="row align-items-end">
+
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label id="Name" class="form-label" for="Name">
+														Name
+													</label>
+													<input type="text" name="Name" id="Name" class="form-control form-control-sm"
+														[(ngModel)]="oContactDetailEmptyRecord.Name" />
+												</div>
+											</div>
+
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label id="Email" class="form-label" for="Email">
+														Email
+													</label>
+													<input type="text" name="Email" id="Email" class="form-control form-control-sm"
+														[(ngModel)]="oContactDetailEmptyRecord.Email" />
+												</div>
+											</div>
+
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label id="Role" class="form-label" for="Role">
+														Role
+													</label>
+													<select class="form-select form-control-sm inputs" id="Role" name="Role"
+														[disabled]="processcnEnableDisableDataMatrix('Role')"
+														[(ngModel)]="oContactDetailEmptyRecord.Role.Code"
+														(ngModelChange)="onApplistDropchange('CONTACT_ROLES')">
+														<option *ngFor="let oOption of oAppDataLists.CONTACT_ROLES"
+															[value]="oOption.Code">
+															{{ oOption.Text }}
+														</option>
+													</select>
+												</div>
+											</div>
+
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label id="PhoneNos" form-label for="PhoneNos">
+														Phone No
+													</label>
+													<input type="text" name="PhoneNos" id="PhoneNos"
+														class="form-control form-control-sm"
+														[(ngModel)]="oContactDetailEmptyRecord.PhoneNo" />
+												</div>
+											</div>
+
+											<div class="col-md-1" style="margin-bottom: 22px;">
+												<button #btnSelectGdmListAvailableForLhs id='btnSelectGdmListAvailableForLhs'
+													data-xcombo='SelectGdmListAvailableForLhs' type="button"
+													(click)="onNewClickContact($event)"
+													class="btn btn-primary btn-icon-text btn-fw w-100">
+													<i class="mdi mdi-plus outlineaction-btn-icon-prepend text-white"></i> Add
+												</button>
+											</div>
+
+										</div>
+									</div>
+									<div class="table-responsive mt-4">
+										<ag-grid-angular #contactGrid class="ag-theme-alpine ag-theme-custom"
+											style="width: 100%; height: 380px;" [rowData]="contactRowData"
+											[columnDefs]="contactColumnDefs" [defaultColDef]="defaultColDef" [pagination]="true"
+											[paginationPageSize]="35" [enableRangeSelection]="true"
+											[enableCellTextSelection]="true" [clipboard]="true" [suppressClipboardPaste]="true"
+											[suppressCopyRowsToClipboard]="false" [animateRows]="true">
+										</ag-grid-angular>
+									</div>
+								</div>
+							</div>
+
+							<div class="tab-pane fade {{sActiveDataTab === 'salesexecutive' ? 'show active' : '' }}"
+								id="salesexecutive">
+								<div class="row consignment-form-ui mt-4">
+									<div class="col-12">
+										<div class="form-wrapper mt-3 mb-3">
+											<div class="row mb-3">
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<label id="employee" #Employee for='Employee'
+															class="combo-dialog-label form-label">
+															Employee Name
+														</label>
+														<input class="form-control inputs" id='Employee' name='Employee' type='text'
+															[(ngModel)]="oSalesExecutiveDetailEmptyRecord.EmployeeName.Text"
+															data-xcombo='SelectEmployeeForPartyMaster'>
+													</div>
+												</div>
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<label id="FromDate" class="form-label" for="FromDate">
+															From Date
+														</label>
+														<input type="date" name="FromDate" id="FromDate"
+															class="form-control form-control-sm"
+															[(ngModel)]="oSalesExecutiveDetailEmptyRecord.FromDate" />
+													</div>
+												</div>
+
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<label id="ToDate" class="form-label" for="ToDate">
+															To Date
+														</label>
+														<input type="date" name="ToDate" id="ToDate"
+															class="form-control form-control-sm"
+															[(ngModel)]="oSalesExecutiveDetailEmptyRecord.ToDate" />
+													</div>
+												</div>
+
+
+
+												<div class="col-xl-13 col-lg-6 col-md-6">
+													<div class="form-group">
+														<label id="Incentive" form-label for="Incentive">
+															Incentive
+														</label>
+														<input type="text" name="Incentive" id="Incentive"
+															class="form-control form-control-sm"
+															[(ngModel)]="oSalesExecutiveDetailEmptyRecord.Incentive" />
+													</div>
+												</div>
+
+												<div class="col-md-1" style="padding-top: 20px;">
+													<button #btnSelectGdmListAvailableForLhs id='btnSelectGdmListAvailableForLhs'
+														data-xcombo='SelectGdmListAvailableForLhs' type="button"
+														(click)="onNewClickSalesExecutive($event)"
+														class="btn btn-primary btn-icon-text btn-fw w-100">
+														<i class="mdi mdi-plus outlineaction-btn-icon-prepend text-white"></i> Add
+													</button>
+												</div>
+
+												<div class="table-responsive mt-4">
+													<ag-grid-angular #salesGrid class="ag-theme-alpine ag-theme-custom"
+														style="width: 100%; height: 380px;" [rowData]="salesRowData"
+														[columnDefs]="salesColumnDefs" [defaultColDef]="defaultColDef"
+														[pagination]="true" [paginationPageSize]="35" [enableRangeSelection]="true"
+														[enableCellTextSelection]="true" [clipboard]="true"
+														[suppressClipboardPaste]="true" [suppressCopyRowsToClipboard]="false"
+														[animateRows]="true">
+													</ag-grid-angular>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+
+
+							<div class="tab-pane fade {{sActiveDataTab === 'billingcycle' ? 'show active' : '' }}"
+								id="billingcycle">
+								<div class="row consignment-form-ui mt-5">
+									<div class="col-12">
+										<div class="d-flex align-items-center gap-5">
+
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label id="DayOftheMonth" class="form-label" for="DayOftheMonth">
+														Day Of The Month
+													</label>
+													<input type="number" name="DayOftheMonth" id="DayOftheMonth"
+														class="form-control form-control-sm"
+														[(ngModel)]="oBillingCycleDetailEmptyRecord.DayOfTheMonth" />
+												</div>
+											</div>
+
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label id="Remark" class="form-label" for="Remark">
+														Remark
+													</label>
+													<input type="text" name="Remark" id="Remark" class="form-control form-control-sm"
+														[(ngModel)]="oBillingCycleDetailEmptyRecord.Remark" />
+												</div>
+											</div>
+
+
+											<div class="col-md-1">
+												<button #btnSelectGdmListAvailableForLhs id='btnSelectGdmListAvailableForLhs'
+													data-xcombo='SelectGdmListAvailableForLhs'
+													(click)="onNewClickbillingcycle($event)" type="button"
+													class="btn btn-primary btn-icon-text btn-fw w-100">
+													<i class="mdi mdi-plus outlineaction-btn-icon-prepend text-white"></i> Add
+												</button>
+											</div>
+
+										</div>
+									</div>
+									<div class="table-responsive mt-4">
+										<ag-grid-angular #billingcycleGrid class="ag-theme-alpine ag-theme-custom"
+											style="width: 100%; height: 380px;" [rowData]="billingcycleRowData"
+											[columnDefs]="billingcycleColumnDefs" [defaultColDef]="defaultColDef"
+											[pagination]="true" [paginationPageSize]="35" [enableRangeSelection]="true"
+											[enableCellTextSelection]="true" [clipboard]="true" [suppressClipboardPaste]="true"
+											[suppressCopyRowsToClipboard]="false" [animateRows]="true">
+										</ag-grid-angular>
+									</div>
+								</div>
+							</div>
+
+							<div class="tab-pane fade {{sActiveDataTab === 'holidayweek' ? 'show active' : '' }}"
+								id="holidayweek">
+								<div class="row consignment-form-ui mt-5">
+
+									<div class="col-12">
+										<div class="row align-items-end">
+
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label id="Name" class="form-label" for="Name">
+														Name
+													</label>
+													<input type="text" name="Name" id="Name" class="form-control form-control-sm"
+														[(ngModel)]="oHolidayDetailEmptyRecord.name" />
+												</div>
+											</div>
+
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label id="Date" class="form-label" for="Date">
+														Date
+													</label>
+													<input type="date" name="Date" id="Date" class="form-control form-control-sm"
+														[(ngModel)]="oHolidayDetailEmptyRecord.Date" />
+												</div>
+											</div>
+
+											<div class="col-md-1" style="margin-bottom: 22px;">
+												<button #btnSelectGdmListAvailableForLhs id='btnSelectGdmListAvailableForLhs'
+													data-xcombo='SelectGdmListAvailableForLhs' type="button"
+													(click)="onNewClickHoliday($event)"
+													class="btn btn-primary btn-icon-text btn-fw w-100">
+													<i class="mdi mdi-plus outlineaction-btn-icon-prepend text-white"></i> Add
+												</button>
+											</div>
+
+										</div>
+									</div>
+									<div class="table-responsive mt-4">
+										<ag-grid-angular #holidayGrid class="ag-theme-alpine ag-theme-custom"
+											style="width: 100%; height: 380px;" [rowData]="holidayRowData"
+											[columnDefs]="holidayColumnDefs" [defaultColDef]="defaultColDef" [pagination]="true"
+											[paginationPageSize]="35" [enableRangeSelection]="true"
+											[enableCellTextSelection]="true" [clipboard]="true" [suppressClipboardPaste]="true"
+											[suppressCopyRowsToClipboard]="false" [animateRows]="true">
+										</ag-grid-angular>
+									</div>
+								</div>
+							</div>
+
+							<div class="tab-pane fade {{sActiveDataTab === 'weeklyoff' ? 'show active' : '' }}" id="weeklyoff">
+								<div class="row consignment-form-ui mt-5">
+									<div class="col-12">
+										<div class="d-flex align-items-center gap-5">
+
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label id="Name" class="form-label" for="Name">
+														Day
+													</label>
+													<input type="text" name="Name" id="Name" class="form-control form-control-sm"
+														[(ngModel)]="oWeeklyOffDetailEmptyRecord.Day" />
+												</div>
+											</div>
+
+											<div class="col-md-1">
+												<button #btnSelectGdmListAvailableForLhs id='btnSelectGdmListAvailableForLhs'
+													data-xcombo='SelectGdmListAvailableForLhs' type="button"
+													(click)="onNewClickweeklyoff($event)"
+													class="btn btn-primary btn-icon-text btn-fw w-100">
+													<i class="mdi mdi-plus outlineaction-btn-icon-prepend text-white"></i> Add
+												</button>
+											</div>
+
+										</div>
+									</div>
+									<div class="table-responsive mt-4">
+										<ag-grid-angular #weeklyoffGrid class="ag-theme-alpine ag-theme-custom"
+											style="width: 100%; height: 380px;" [rowData]="weeklyoffRowData"
+											[columnDefs]="weeklyoffColumnDefs" [defaultColDef]="defaultColDef" [pagination]="true"
+											[paginationPageSize]="35" [enableRangeSelection]="true"
+											[enableCellTextSelection]="true" [clipboard]="true" [suppressClipboardPaste]="true"
+											[suppressCopyRowsToClipboard]="false" [animateRows]="true">
+										</ag-grid-angular>
+									</div>
+								</div>
+							</div>
+
+							<!-- <div class="tab-pane fade {{sActiveDataTab === 'optional' ? 'show active' : '' }}" id="optional">
+								<div class="row consignment-form-ui">
+									<div class="extra-mb mt-0">
+										<div class="form-check form-check-inline">
+											<input class="form-check-input" type="checkbox" id="General" value="General"
+												[(ngModel)]="oDataEntity.partyMaster.IsGeneral">
+											<label id="general" class="form-check-label" for="General">General</label>
+										</div>
+
+
+										<div class="form-check form-check-inline">
+											<input class="form-check-input" type="checkbox" id="Modern" value=" Modern"
+												[(ngModel)]="oDataEntity.partyMaster.IsModern">
+											<label id="modern" class="form-check-label" for="Modern"> Modern </label>
+										</div>
+
+										<div class="form-check form-check-inline">
+											<input class="form-check-input" type="checkbox" id="Mailing"
+												[(ngModel)]="oDataEntity.partyMaster.IsAutomail">
+											<label id="mailing" class="form-check-label" for="Mailing">Mailing</label>
+										</div>
+										<div class="form-check form-check-inline">
+											<input class="form-check-input" type="checkbox" id="SMS"
+												[(ngModel)]="oDataEntity.partyMaster.IsSms">
+											<label id="sms" class="form-check-label" for="SMS">SMS </label>
+										</div>
+										<div class="form-check form-check-inline">
+											<input class="form-check-input" type="checkbox" id="PDFMailing"
+												[(ngModel)]="oDataEntity.partyMaster.IsPdfMail">
+											<label id="pdfmailing" class="form-check-label" for="PDFMailing">PDF
+												Mailing</label>
+										</div>
+									</div>
+
+									<div class="form-wrapper mt-3 mb-3">
+										<div class="row mb-3">
+
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group ">
+
+													<label id="controllingbranch" for="BillingStation" #BillingStation
+														class="combo-dialog-label form-label">
+														Controlling Branch Billing Station
+													</label>
+
+													<input type="text" class="form-control form-control-sm" name="BillingStation"
+														id="BillingStation"
+														[(ngModel)]="oDataEntity.partyMaster.BillingStationBranch.Text"
+														data-xcombo="SelectBillingStationForPartyMaster">
+												</div>
+											</div>
+
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group ">
+													<label id="cft"> CFT </label>
+													<input id="CFT" type="number" class="form-control form-control-sm"
+														[(ngModel)]="oDataEntity.partyMaster.Cft">
+												</div>
+											</div>
+
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group ">
+
+													<label id="routid" for="Rout" #Rout class="combo-dialog-label form-label">Rout
+														Id
+													</label>
+
+													<input type="text" class="form-control form-control-sm " name="Rout" id="Rout"
+														[(ngModel)]="oDataEntity.partyMaster.BusCustRout.Text"
+														data-xcombo="SelectRoutForParty_Master" />
+												</div>
+											</div>
+
+
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group ">
+													<label id="contactpersonname"> Contact Person Name</label>
+													<input id="ContactPerson" type="text" class="form-control form-control-sm"
+														[(ngModel)]="oDataEntity.partyMaster.ContactPersonName">
+												</div>
+											</div>
+
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group ">
+													<label id="bussinesstypeLbl" for="Type" #Type class="form-label">
+														Bussiness Type<span class="star">*</span>
+													</label>
+													<select class="form-select  form-control-sm inputs" id="Type" name="Type"
+														[disabled]="processcnEnableDisableDataMatrix('CUST_BUSSINESS_TYPE')"
+														[(ngModel)]="oDataEntity.partyMaster.BusType.Code"
+														(ngModelChange)="onApplistDropchange('CUST_BUSSINESS_TYPE')">
+														<option *ngFor="let oOption of oAppDataLists.CUST_BUSSINESS_TYPE"
+															[value]="oOption.Code">
+															{{oOption.Text}}
+														</option>
+													</select>
+												</div>
+											</div>
+
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group ">
+													<label id="billingaddress" for="BillAddress" #BillAddress
+														class="combo-dialog-label form-label">Billing
+														Address
+													</label>
+													<input type="text" class="form-control form-control-sm" name="BillAddress"
+														id="BillAddress" [(ngModel)]="oDataEntity.partyMaster.BillingAddress.Text"
+														data-xcombo="SelectBillingAddress_ForPartyMaster">
+												</div>
+											</div>
+
+
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group ">
+													<label id="tanno" for="tan" #tan> Tan No</label>
+													<input type="text" class="form-control form-control-sm" id="tan" name="tan"
+														[(ngModel)]="oDataEntity.partyMaster.Tan">
+												</div>
+											</div>
+
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group ">
+													<label id="deductpercentage" for="tdspercentage" #tdspercentage>
+														Deduction Percentage
+													</label>
+													<input type="text" class="form-control form-control-sm" name="tdspercentage"
+														id="tdspercentage" [(ngModel)]="oDataEntity.partyMaster.TdsPercentage">
+												</div>
+											</div>
+
+
+
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group ">
+													<label id="managementmailid" for="mgemail" #mgemail>Management Mail Id
+													</label>
+													<input type="email" class="form-control form-control-sm" name="mgemail"
+														id="mgemail" [(ngModel)]="oDataEntity.partyMaster.MgmtMailId">
+												</div>
+											</div>
+
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group ">
+													<label id="panno" for="pan" #pan>Pan No. </label>
+													<input type="text" class="form-control form-control-sm" name="pan" id="pan"
+														[(ngModel)]="oDataEntity.partyMaster.Pan">
+												</div>
+											</div>
+
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label id="otherchargeremark"> Other Charge Remark</label>
+													<textarea id="ChargeRemark" class="form-control custom-remark-area" rows="10"
+														[(ngModel)]="oDataEntity.partyMaster.OtherChargeRemarks"></textarea>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div> -->
+
+							<div class="tab-pane fade {{sActiveDataTab === 'notification' ? 'show active' : '' }}"
+								id="notification">
+								<div class="row consignment-form-ui mt-3">
+									<div class="col-12">
+										<div class="d-flex align-items-center gap-5">
+
+											<div class="form-check">
+												<input class="form-check-input" type="checkbox" id="notifyEmail"
+													[(ngModel)]="oDataEntity.partyMaster.IsEmail">
+												<label class="form-check-label" for="notifyEmail">
+													Notification on Email
+												</label>
+											</div>
+
+											<div class="form-check">
+												<input class="form-check-input" type="checkbox" id="notifyWhatsapp"
+													[(ngModel)]="oDataEntity.partyMaster.IsWhatsapp">
+												<label class="form-check-label" for="notifyWhatsapp">
+													Notification on WhatsApp
+												</label>
+											</div>
+
+											<div class="form-check">
+												<input class="form-check-input" type="checkbox" id="notifySms"
+													[(ngModel)]="oDataEntity.partyMaster.IsSms">
+												<label class="form-check-label" for="notifySms">
+													Notification on SMS
+												</label>
+											</div>
+
+										</div>
+									</div>
+								</div>
+							</div>
+
+						</div>
+
+					</div>
+
+					<!-- <div class="d-flex justify-content-end flex-wrap mt-3 btn-wrapper">
+						<a>
+							<button type="button" class="btn btn-outline-primary btn-icon-text btn-fw"
+								(click)="onClickBackToViewList($event)">Close Page</button>
+						</a>
+
+						<button type="submit" id="btnsave" class="btn btn-primary btn-icon-text btn-fw"
+							(click)="SaveEntity($event)">
+							<i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+						</button>
+					</div> -->
+				</div>
+			</div>
+		</div>
+	</div>
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+			<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+										  <div class="d-flex text-muted">
+												<a href="#" class="ps-4">About</a>
+												<a href="#" class="ps-4">Help</a>
+												<a href="#" class="ps-4">Support</a>
+										  </div>
+									 </span> -->
+		</div>
+	</footer>
+</div>

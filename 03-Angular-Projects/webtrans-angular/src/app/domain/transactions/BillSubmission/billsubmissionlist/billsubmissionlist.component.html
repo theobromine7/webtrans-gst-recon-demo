@@ -1,0 +1,91 @@
+<div class="container-scroller header-background-image-section"
+	style="min-height:100vh; display:flex; flex-direction:column;">
+	<div class="container-fluid page-body-wrapper" style="flex:1; display:flex; flex-direction:column;">
+		<div class="main-panel" style="flex:1; display:flex; flex-direction:column;">
+			<div class="content-wrapper pb-0" style="flex:1;"> <!-- Page Header -->
+				<div class="page-header flex-wrap mb-3">
+					<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+						<div>
+							<div class="page-title white mb-2">Bill Submission List</div>
+							
+						</div>
+						<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+							<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+							  (click)="onClickGoToBillSubmissionEntry($event, '-1')">
+							  <i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New
+							</button>
+						 </div>
+						
+					</div>
+				</div> <!-- Main Card -->
+				<div class="row mt-4">
+					<div class="col-xl-12 stretch-card grid-margin">
+						<div class="card">
+							<div class="card-body">
+								<div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+									<!-- Search Input -->
+									<div class="form-group mb-0 custom-search-input popup"> <span
+											class="fa fa-search search-icon" style="margin-left:1100px"></span> <input type="text"
+											class="form-control search-lg" style="margin-left:1100px"
+											placeholder="Search by POD No / LR No / Branch..." [(ngModel)]="searchTerm"
+											(keyup.enter)="onSearchBill($event)" (input)="onSearchChange()" /> </div>
+									<!-- Export Button --> <button type="button" class="btn btn-outline-secondary btn-only-icon"
+										title="Export" (click)="exportBillSubmissionData()"> <i
+											class="mdi mdi-download secondaryoutline-btn-icon-prepend mx-0 export-btn"></i>
+									</button>
+									
+								</div> <!-- Table -->
+								<div class="table-responsive fixTableHead fix-table-full-screen mt-4">
+									<table class="table primary-table">
+										<thead class="table-dark">
+											<tr>
+												<th>POD No</th>
+												<th>Date</th>
+												<th>From Branch</th>
+												<th>To Branch</th>
+												<th>Sent Via</th>
+												<th>Tracking No</th>
+												<th>Status</th>
+												<th>Action</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr *ngFor="let bill of oBillSubmissionList">
+												<td>{{ bill.billfwd_no }}</td>
+												<td>{{ bill.st_date | date: 'dd-MM-yyyy' }}</td>
+												<td>{{ bill.BillFromBranch_Text }}</td>
+												<td>{{ bill.BillToBranch_Text }}</td>
+												<td>{{ bill.BillSentVia }}</td>
+												<td>{{ bill.TrackingNo }}</td>
+												<td>{{ bill.Status_Text }}</td>
+												<td> <a class="action-icon-table action-btn-table"
+														style="display:inline-block; margin-left:10px; vertical-align:middle; cursor:pointer;"
+														(click)="onClickGoToBillSubmissionEntry($event, bill.row_id)"> <i
+															class="mdi mdi-pencil text-primary" title="Receive & close"
+															aria-hidden="true"></i> </a> </td>
+											</tr>
+											<tr *ngIf="oBillSubmissionList.length === 0">
+												<td colspan="8" class="text-center">No POD records found</td>
+											</tr>
+										</tbody>
+									</table>
+								</div> <!-- Footer count --> <label
+									style="background-color:#e6f7ff; width:100%; padding:7px; font-size:13px; color:#8c8c8c;">
+									Number of POD Records: {{ oBillSubmissionList.length }} </label>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div> <!-- Footer -->
+			<footer class="footer" style="margin-top:auto; background:#f9f9f9; padding:10px;">
+				<div class="d-sm-flex justify-content-center justify-content-sm-between"> <span
+						class="text-muted text-center text-sm-left d-block d-sm-inline-block"> Copyright © 2023 <a href="#"
+							target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved. </span> <span
+						class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+						<div class="d-flex text-muted"> <a href="#" class="ps-4">About</a> <a href="#" class="ps-4">Help</a>
+							<a href="#" class="ps-4">Support</a> </div>
+					</span> </div>
+			</footer>
+		</div>
+	</div>
+</div>

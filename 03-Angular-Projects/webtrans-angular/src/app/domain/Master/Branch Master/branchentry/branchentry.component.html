@@ -1,0 +1,1030 @@
+<div class="content-wrapper pb-0" *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+	<div class="page-header flex-wrap mb-3">
+		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+			<div>
+				<div class="page-title white mb-2">Branch Entry</div>
+			</div>
+
+			<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+				<a>
+					<button type="button" id="btnviewlist" class="btn  btn-outline-primary btn-icon-text"
+						(click)="onClickBackToViewList($event)">View List</button>
+				</a>
+
+				<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+					(click)="onClickGoToNewEntry($event, '-1')">
+					<i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New
+				</button>
+
+
+				<button type="button" id="btnsave" class="btn btn-primary btn-icon-text btn-fw"
+					(click)="SaveEntity($event)"><i class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+			</div>
+		</div>
+	</div>
+	<!-- first row starts here -->
+	<div class="row">
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+				<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+					<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode_head === 'Error',
+									  'warning-message-data': sUxMsgMode_head === 'Warning', 
+									'info-message-data ': sUxMsgMode_head === 'Info'}" data-xtype={{sUxMsgMode_head}}>
+						<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_head === 'Error',
+											'fa-exclamation-circle': sUxMsgMode_head === 'Warning',
+											'fa-info-circle': sUxMsgMode_head === 'Info'}" aria-hidden="true"></i>
+						{{ sUxMsgHead }}
+					</div>
+				</div>
+
+										<div class="d-flex flex-wrap light-highlight-box-container light-highlight-box-container-consignment">
+
+							<div class="d-flex read-only-image light-highlight-box">
+								<strong>Created Date:</strong>
+								<div><span>{{ oDataEntity.branchHead.CreatedDateDisplay }}</span></div>
+							</div>
+
+							<div class="d-flex read-only-image light-highlight-box">
+								<strong>Created By:</strong>
+								<div><span>{{ oDataEntity.branchHead.CreatedBy?.Text }}</span></div>
+							</div>
+
+							<div class="d-flex read-only-image light-highlight-box">
+								<strong>Updated By:</strong>
+								<div><span>{{ oDataEntity.branchHead.UpdatedBy?.Text }}</span></div>
+							</div>
+
+							<div class="d-flex read-only-image light-highlight-box">
+								<strong>Updated Date:</strong>
+								<div><span>{{ oDataEntity.branchHead.UpdatedDateDisplay }}</span></div>
+							</div>
+						</div> 
+				<div class="lhs-top-flex-container mt-3">
+					<div class="lhs-top-left">
+						<ul class="nav nav-tabs custom-tab tab-border-bottom">
+							<!-- <li class="nav-item" *ngFor="let tab of ['Main','Stationary']">
+								<a class="nav-link" [class.active]="selectedTab === tab" (click)="toggleTab(tab)">
+									{{ tab === 'Main' ? 'Main' :
+									'Stationary' }}
+								</a>
+							</li> -->
+							<li class="nav-item" *ngFor="let tab of ['Main','Target']">
+								<a class="nav-link" [class.active]="selectedTab === tab" (click)="toggleTab(tab)">
+									{{tab}}
+								</a>
+							</li>
+
+						</ul>
+					</div>
+				</div>
+				<div class="card-body">
+					<div class="tab-content mt-4">
+						<div class="tab-pane fade show" [class.active]="selectedTab === 'Main'">
+
+
+							<div class="form-wrapper mt-3 mb-3">
+								<form style="margin-top: 30px;">
+									<div class="row mb-3">
+
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label id="tblBranchId" for="BranchId">Branch Id<span
+																class="star">*</span></label>
+													</div>
+												</div>
+												<input type="text" name="BranchId" id="BranchId"
+													class="form-control form-control-sm"
+													[(ngModel)]="oDataEntity.branchHead.BranchId" />
+											</div>
+										</div>
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label id="BranchName" for="BranchName">Branch name<span
+																class="star">*</span></label>
+													</div>
+												</div>
+												<input type="text" name="BranchName" id="BranchName"
+													class="form-control form-control-sm"
+													[(ngModel)]="oDataEntity.branchHead.BranchName" />
+											</div>
+										</div>
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group ">
+												<div class="label-flex-section">
+													<div>
+														<label id="company" for="Company" #Company>Company<span
+																class="star">*</span></label>
+													</div>
+												</div>
+												<select class="form-select  form-control-sm inputs" id="Company" name="Company"
+													[disabled]="processcnEnableDisableDataMatrix('Company')"
+													[(ngModel)]="oDataEntity.branchHead.CompanyName.Code"
+													(ngModelChange)="onApplistDropchange('COMPANY')">
+													<option *ngFor="let oOption of oAppDataLists.COMPANY" [value]="oOption.Code">
+														{{oOption.Text}}
+													</option>
+												</select>
+											</div>
+										</div>
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label id="type" for="Type" #Type>Branch Type<span
+																class="star">*</span></label>
+													</div>
+												</div>
+												<select class="form-select  form-control-sm inputs" id='Type' name='Type'
+													[(ngModel)]="oDataEntity.branchHead?.Type.Code"
+													(ngModelChange)="onApplistDropchange('BRANCH_TYPES')">
+													<option *ngFor="let oOption of oAppDataLists.BRANCH_TYPES"
+														[value]="oOption.Code">
+														{{oOption.Text}}
+													</option>
+												</select>
+											</div>
+										</div>
+
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label id="controllingbranch" for="ControllingBranch"
+															#ControllingBranch>Controlling
+															Branch<span class="star">*</span></label>
+													</div>
+												</div>
+												<select class="form-select  form-control-sm inputs" id='ControllingBranch'
+													name='ControllingBranch'
+													[(ngModel)]="oDataEntity.branchHead.ControllingBranch.Code"
+													(ngModelChange)="onApplistDropchange('CONTROLLINGBRANCH')">
+													<option *ngFor="let oOption of oAppDataLists.CONTROLLINGBRANCH"
+														[value]="oOption.Code">
+														{{oOption.Text}}
+													</option>
+												</select>
+											</div>
+										</div>
+
+										<!-- <div class="col-xl-3 col-lg-6 col-md-6">
+									<div class="form-group" style="position: relative;">
+										<label for="BookingAgent" id="lblbookingagent" #BookingAgent
+											class="combo-dialog-label form-label">Booking Agent<span class="star">*</span></label>
+										<input class="form-control inputs" id="BookingAgent" name="BookingAgent" type="text"
+											[(ngModel)]="oDataEntity.branchHead?.BookingAgent.Text"
+											data-xcombo="SelectBooking_Agent_ForBranch_Master">
+									</div>
+								</div> -->
+
+										<!-- <div class="col-xl-3 col-lg-6 col-md-6">
+									<div class="form-group" style="position: relative;">
+										<label for="DeliveryAgent" id="lbldeliveryagent" #DeliveryAgent
+											class="combo-dialog-label form-label">Delivery Agent<span class="star">*</span></label>
+										<input class="form-control inputs" id="DeliveryAgent" name="DeliveryAgent" type="text"
+											[(ngModel)]="oDataEntity.branchHead?.DeliveryAgent.Text"
+											data-xcombo="SelectDelivery_Agent_ForBranch_Master">
+									</div>
+								</div> -->
+
+
+
+
+
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label id="tblBranchStatus" for="BranchStatus" #Status>Status<span
+																class="star">*</span></label>
+													</div>
+												</div>
+												<select class="form-select  form-control-sm inputs" id='BranchStatus'
+													name='BranchStatus' [(ngModel)]="oDataEntity.branchHead.BranchStatus.Code"
+													(ngModelChange)="onApplistDropchange('OBJECT_STATUS')">
+													<option *ngFor="let oOption of oAppDataLists.OBJECT_STATUS"
+														[value]="oOption.Code">
+														{{oOption.Text}}
+													</option>
+												</select>
+											</div>
+										</div>
+
+
+
+
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label id="tblRemark" for="Remark" #Line2>Remark</label>
+													</div>
+												</div>
+												<input type="text" class="form-control form-control-sm" name="Remark" id="Remark"
+													[(ngModel)]="oDataEntity.branchHead.Note" />
+											</div>
+										</div>
+
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group" style="position: relative;">
+												<label for="LinkLedger" id="lbllinkLedger" #LinkLedger
+													class="combo-dialog-label form-label">Link Ledger Cash<span
+														class="star">*</span></label>
+												<input class="form-control inputs" id="LinkLedger" name="LinkLedger" type="text"
+													[(ngModel)]="oDataEntity.branchHead?.LinkLedger.Text"
+													data-xcombo="SelectLedgerForBranchMaster">
+											</div>
+										</div>
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group" style="position: relative;">
+												<label for="LinkLedgerBank" id="lbllinkLedgerbank" #LinkLedgerBank
+													class="combo-dialog-label form-label">Link Ledger Bank<span
+														class="star">*</span></label>
+												<input class="form-control inputs" id="LinkLedgerBank" name="LinkLedgerBank"
+													type="text" [(ngModel)]="oDataEntity.branchHead?.LinkLedgerBank.Text"
+													data-xcombo="SelectLedgerForBankBranchMaster">
+											</div>
+										</div>
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label id="tblBookingPhoneno" for="BookingPhoneNo" #Line2>Booking Phone
+															No.</label>
+													</div>
+												</div>
+												<input type="tel" class="form-control form-control-sm" name="BookingPhoneNo"
+													id="BookingPhoneNo" pattern="\\d{10}" (keypress)="allowOnlyDigits($event)"
+													maxlength="10" [(ngModel)]="oDataEntity.branchHead.BookingPhoneNo" />
+											</div>
+										</div>
+
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label id="tblDeliveryPhoneNo" for="DeliveryPhoneNo" #Line2>Delivery Phone
+															No.</label>
+													</div>
+												</div>
+												<input type="tel" class="form-control form-control-sm" name="DeliveryPhoneNo"
+													id="DeliveryPhoneNo" pattern="\\d{10}" (keypress)="allowOnlyDigits($event)"
+													maxlength="10" [(ngModel)]="oDataEntity.branchHead.DeliveryPhoneNo" />
+											</div>
+										</div>
+
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label id="tblEmailId" for="EmailId" #EmailId>Email ID</label>
+													</div>
+												</div>
+												<input type="email" class="form-control form-control-sm" name="EmailId" id="EmailId"
+													[(ngModel)]="oDataEntity.branchHead.EmailId" />
+											</div>
+										</div>
+
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label id="tblHubOnTime" for="HubOnTime">Hub On Time</label>
+													</div>
+												</div>
+												<input type="text" class="form-control form-control-sm" name="HubOnTime"
+													id="HubOnTime" [(ngModel)]="oDataEntity.branchHead.HubOnTime" />
+											</div>
+										</div>
+
+										<!-- <div class="col-xl-3 col-lg-6 col-md-6">
+									<div class="form-group">
+										<div class="label-flex-section">
+											<div>
+												<label id="laserprint" for="LaserPrint" #LaserPrint>Dot / Laser Print</label>
+											</div>
+										</div>
+										<select class="form-select  form-control-sm inputs" id='LaserPrint' name='LaserPrint'
+											[(ngModel)]="oDataEntity.branchHead.LaserPrint.Code"
+											(ngModelChange)="onApplistDropchange('COMPANY')">
+											<option *ngFor="let oOption of oAppDataLists.COMPANY" [value]="oOption.Code">
+												{{oOption.Text}}
+											</option>
+										</select>
+									</div>
+								</div> -->
+
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label id="tblOdaKm" for="OdaKm" #Line2>Purch. ODA Km</label>
+													</div>
+												</div>
+												<input type="number" class="form-control form-control-sm" name="OdaKm" id="OdaKm"
+													[(ngModel)]="oDataEntity.branchHead.OdaKm" />
+											</div>
+										</div>
+
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label id="tblOdaWeight" for="OdaWeight" #Line2>Purch. Min ODA Weight </label>
+													</div>
+												</div>
+												<input type="text" class="form-control form-control-sm" name="OdaWeight"
+													id="OdaWeight" [(ngModel)]="oDataEntity.branchHead.OdaWeight" />
+											</div>
+										</div>
+
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label id="lblfmMainBranch" for="FmMainBranch" #FmMainBranch>Fm Main
+															Branch</label>
+													</div>
+												</div>
+												<select class="form-select  form-control-sm inputs" id='FmMainBranch'
+													name='FmMainBranch' [(ngModel)]="oDataEntity.branchHead.FmMainBranch.Code"
+													(ngModelChange)="onApplistDropchange('FM_MAIN_BRANCH')">
+													<option *ngFor="let oOption of oAppDataLists.CONTROLLINGBRANCH"
+														[value]="oOption.Code">
+														{{oOption.Text}}
+													</option>
+												</select>
+											</div>
+										</div>
+
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label id="lblsaleOdakm" for="SaleOdakm" #Line2>Sales ODA Km</label>
+													</div>
+												</div>
+												<input type="number" class="form-control form-control-sm" name="SaleOdakm"
+													id="SaleOdakm" [(ngModel)]="oDataEntity.branchHead.SaleOdakm" />
+											</div>
+										</div>
+
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label id="lblsaleOdaWeight" for="SaleOdaWeight" #Line2>Sales ODA Min
+															Weight</label>
+													</div>
+												</div>
+												<input type="text" class="form-control form-control-sm" name="SaleOdaWeight"
+													id="SaleOdaWeight" [(ngModel)]="oDataEntity.branchHead.SaleOdaWeight" />
+											</div>
+										</div>
+
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label id="lblposId" for="PosId" #Line2>Pos Id</label>
+													</div>
+												</div>
+												<input type="text" class="form-control form-control-sm" name="PosId" id="PosId"
+													[(ngModel)]="oDataEntity.branchHead.PosId" />
+											</div>
+										</div>
+
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label id="lblbookingAgencyPer" for="BookingAgencyPer" #Line2>FTL Booking
+															Per</label>
+													</div>
+												</div>
+												<input type="text" class="form-control form-control-sm" name="BookingAgencyPer"
+													id="BookingAgencyPer" [(ngModel)]="oDataEntity.branchHead.BookingAgencyPer" />
+											</div>
+										</div>
+
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label id="lbldeliveryAgencyPer" for="DeliveryAgencyPer" #Line2>FTL Delivery
+															Per</label>
+													</div>
+												</div>
+												<input type="text" class="form-control form-control-sm" name="DeliveryAgencyPer"
+													id="DeliveryAgencyPer" [(ngModel)]="oDataEntity.branchHead.DeliveryAgencyPer" />
+											</div>
+										</div>
+									</div>
+									<div class="title-with-right-data mt-4">
+										<div class="d-flex flex-wrap">
+											<label class="me-2 fw-bold">
+												Address
+											</label>
+										</div>
+									</div>
+									<div class="row mb-3">
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group" style="position: relative;">
+												<label for="Area" id="lblarea" #Area class="combo-dialog-label form-label">Area<span
+														class="star">*</span></label>
+												<input class="form-control inputs" id="Area" name="Area" type="text"
+													[(ngModel)]="oDataEntity.branchAddress[0]?.BranchArea.Text"
+													data-xcombo="SelectAreaForBranchMaster">
+											</div>
+										</div>
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label id="tblPrimaryAddress" for="PrimaryAddress">Primary Address<span
+																class="star">*</span></label>
+													</div>
+												</div>
+												<input type="text" name="PrimaryAddress" id="PrimaryAddress"
+													class="form-control form-control-sm"
+													[(ngModel)]="oDataEntity.branchAddress[0].PrimaryAddress" />
+											</div>
+										</div>
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group" style="position: relative;">
+												<label for="BranchCity" id="lblcity" #BranchCity
+													class="combo-dialog-label form-label">City<span class="star">*</span></label>
+												<input class="form-control inputs" id="BranchCity" name="BranchCity" type="text"
+													[(ngModel)]="oDataEntity.branchAddress[0]?.BranchCity.Text"
+													data-xcombo="SelectFromCity">
+											</div>
+										</div>
+
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group" style="position: relative;">
+												<label for="BranchDistrict" id="lbldistrict" #BranchDistrict
+													class="combo-dialog-label form-label">District<span class="star">*</span></label>
+												<input class="form-control inputs" id="BranchDistrict" name="BranchDistrict"
+													type="text" [(ngModel)]="oDataEntity.branchAddress[0]?.BranchDistrict.Text"
+													data-xcombo="SelectDistrictForBranch_Master">
+											</div>
+										</div>
+
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group" style="position: relative;">
+												<label for="BranchState" id="lblstate" #BranchState
+													class="combo-dialog-label form-label">State<span class="star">*</span></label>
+												<input class="form-control inputs" id="BranchState" name="BranchState" type="text"
+													[(ngModel)]="oDataEntity.branchAddress[0]?.BranchState.Text"
+													data-xcombo="SelectStateLocationMaster">
+											</div>
+										</div>
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group" style="position: relative;">
+												<label for="BranchRegion" id="lblbranchRegion" #BranchRegion
+													class="combo-dialog-label form-label">Region<span class="star">*</span></label>
+												<input class="form-control inputs" id="BranchRegion" name="BranchRegion" type="text"
+													[(ngModel)]="oDataEntity.branchHead?.BranchRegion.Text"
+													data-xcombo="SelectRegionForBranchMaster">
+											</div>
+										</div>
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group" style="position: relative;">
+												<label for="BranchCountry" id="lblcountry" #BranchCountry
+													class="combo-dialog-label form-label">Country<span class="star">*</span></label>
+												<input class="form-control inputs" id="BranchCountry" name="BranchCountry"
+													type="text" [(ngModel)]="oDataEntity.branchAddress[0]?.BranchCountry.Text"
+													data-xcombo="SelectCountryForBranchMaster">
+											</div>
+										</div>
+									</div>
+								</form>
+							</div>
+							<div style="display:flex; align-items:center; gap:25px;">
+
+								<div class="form-check form-check-inline"
+									style="display:flex; align-items:center; gap:6px; margin:0;">
+									<input class="form-check-input" type="checkbox" id="HubStatusCheckbox"
+										name="HubStatusCheckbox" [(ngModel)]="oDataEntity.branchHead.HubStatus">
+									<label class="form-check-label" for="HubStatusCheckbox" style="margin:0;">HUB</label>
+								</div>
+
+								<div class="form-check form-check-inline"
+									style="display:flex; align-items:center; gap:6px; margin:0;">
+									<input class="form-check-input" type="checkbox" id="OnlinePrintCheckbox"
+										name="OnlinePrintCheckbox" [(ngModel)]="oDataEntity.branchHead.IsOnlinePrint">
+									<label class="form-check-label" for="OnlinePrintCheckbox" style="margin:0;">Online
+										Print</label>
+								</div>
+
+								<div class="form-check form-check-inline"
+									style="display:flex; align-items:center; gap:6px; margin:0;">
+									<input class="form-check-input" type="checkbox" id="OfflineCheckbox" name="OfflineCheckbox"
+										[(ngModel)]="oDataEntity.branchHead.Offline">
+									<label class="form-check-label" for="OfflineCheckbox" style="margin:0;">Offline</label>
+								</div>
+
+								<div class="form-check form-check-inline"
+									style="display:flex; align-items:center; gap:6px; margin:0;">
+									<input class="form-check-input" type="checkbox" id="FranchiseLockCheckbox"
+										name="FranchiseLockCheckbox" [(ngModel)]="oDataEntity.branchHead.FranchiseLock">
+									<label class="form-check-label" for="FranchiseLockCheckbox" style="margin:0;">Franchise
+										Lock</label>
+								</div>
+
+								<div class="form-check form-check-inline"
+									style="display:flex; align-items:center; gap:6px; margin:0;">
+									<input class="form-check-input" type="checkbox" id="FmBranch" name="FmBranch"
+										[(ngModel)]="oDataEntity.branchHead.IsFmBranch">
+									<label class="form-check-label" for="FmBranch" style="margin:0;">Fm Branch</label>
+								</div>
+							</div>
+							<!-- <div class="title-with-right-data">
+								<div class="d-flex flex-wrap">
+									<label id="department" class="me-2 fw-bold">Bussiness Department <span
+											class="star">*</span></label>
+								</div>
+								<div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+									<button id="btnbusinessdepartment" type="button"
+										class="btn btn-outline-primary btn-icon-text btn-fw" #btnaddbusinessdepartment
+										id='btnaddbusinessdepartment' data-xcombo='SelectDepartmentForUser'>
+										<i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Add
+										Department</button>
+								</div>
+							</div>
+
+							<div class="table-responsive mt-3">
+								<table class="table primary-table">
+									<thead class="table-dark">
+										<tr>
+											<th>Action</th>
+											<th>Department Name</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr *ngFor="let udepartment of oDataEntity.businessdepartments; let i = index">
+											<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(udepartment)">
+												<td>
+													<a (click)="onRemoveDepartmentDetail(i)" id="{{udepartment.RowId.Code}}"
+														style="display: inline-block; vertical-align: middle;">
+														<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+															aria-hidden="true"></i>
+													</a>
+												</td>
+												<td>{{udepartment.DeptToDept.Text}}</td>
+											</ng-container>
+										</tr>
+									</tbody>
+
+								</table>
+							</div> -->
+
+							<!-- <div class="col-xl-3 col-lg-6 col-md-6">
+									<div class="form-group" style="position: relative;">
+										<label for="BookingAgent" id="lblbookingagent" #BookingAgent
+											class="combo-dialog-label form-label">Booking Agent<span class="star">*</span></label>
+										<input class="form-control inputs" id="BookingAgent" name="BookingAgent" type="text"
+											[(ngModel)]="oDataEntity.branchHead?.BookingAgent.Text"
+											data-xcombo="SelectBooking_Agent_ForBranch_Master">
+									</div>
+								</div> -->
+							<div class="title-with-right-data">
+								<!-- <div class="d-flex flex-wrap">
+							<label id="lblbookingagent" class="me-2 fw-bold">Booking Agent <span class="star">*</span></label>
+						</div>
+						<div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+							<button id="btnbookingagent" type="button" class="btn btn-outline-primary btn-icon-text btn-fw"
+								#BookingAgent id='BookingAgent' data-xcombo='SelectBooking_Agent_ForBranch_Master'>
+								<i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Add
+								Booking Agent</button>
+						</div> -->
+							</div>
+
+							<div class="d-flex justify-content-between gap-2 main-btn-wrapper "
+								style="border: 1px solid lightgrey; padding: 22px;">
+								<div class="form-group mb-0" style="width: 25%;" class="parm-form-section">
+
+									<label for="btnaddbusinessdepartment" class="form-label fw-bold"
+										style="display: inline-block; width: 100%;">
+										<i #btnaddbusinessdepartment id="btnaddbusinessdepartment"
+											data-xcombo='SelectDepartmentForUser'
+											class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend fw-bold"></i>
+										Add Department
+										<!-- <span style="float: right !important;  margin-right: 7px;">
+								<input type="checkbox" id="SelectAllFromBranches" [(ngModel)]="lIsSelectAllFromBranches"
+									(change)="onChangeSelectAllBranchesCheckBox($event)">
+								Select all
+							</span> -->
+										<!-- <span style="float: right !important;  margin-right: 7px;">
+											<input type="checkbox" id="ClearAllBookingAgents"
+												[(ngModel)]="lIsClearAllBookingAgents" (change)="onClearAllBookingAgents()" />
+											Clear all
+										</span> -->
+										<span style="float: right !important; margin-right: 7px; cursor: pointer;"
+											title="Clear all" (click)="onClearAllDepartments()">
+											<i class="fa fa-times-circle clear-icon"></i>
+											Clear all
+										</span>
+
+									</label>
+									<div
+										style="height: 90%; padding: 5px; border: 1px solid lightgrey; max-height: 150px; overflow-y: auto;">
+										<ng-container *ngFor="let udepartment of oDataEntity.businessdepartments; let i = index">
+											<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(udepartment)">
+												<label
+													style="width: 48%; height: 37px; padding: 3px; margin: 3px; background-color:#e6e6e6; font-size: 11px;">
+													<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+														id="{{udepartment.RowId.Code}}" title="Delete"
+														(click)="onRemoveDepartmentDetail(i)"></i>
+													{{udepartment.DeptToDept.Text}}
+												</label>
+											</ng-container>
+										</ng-container>
+									</div>
+									<div class="text-end mt-1" style="font-size: 11px; color: #555;">
+										Total Booking Agents: <b>{{ departmentCount }}</b>
+									</div>
+								</div>
+								<div class="form-group mb-0" style="width: 25%;" class="parm-form-section">
+
+									<label for="btnaddmultiarea" class="form-label fw-bold"
+										style="display: inline-block; width: 100%;">
+										<i #btnaddmultiarea id="btnaddmultiarea" data-xcombo='SelectMultiAreaForBranchMaster'
+											class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend fw-bold"></i>
+										Add Area
+
+										<span style="float: right !important; margin-right: 7px; cursor: pointer;"
+											title="Clear all" (click)="onClearAllMultiArea()">
+											<i class="fa fa-times-circle clear-icon"></i>
+											Clear all
+										</span>
+
+									</label>
+									<div
+										style="height: 90%; padding: 5px; border: 1px solid lightgrey; max-height: 150px; overflow-y: auto;">
+										<ng-container *ngFor="let area of oDataEntity.multiarea; let i = index">
+											<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(area)">
+												<label
+													style="width: 48%; height: 37px; padding: 3px; margin: 3px; background-color:#e6e6e6; font-size: 11px;">
+													<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+														id="{{area.RowId.Code}}" title="Delete" (click)="onRemoveMultiArea(i)"></i>
+													{{area.AreaToArea.Text}}
+												</label>
+											</ng-container>
+										</ng-container>
+									</div>
+									<div class="text-end mt-1" style="font-size: 11px; color: #555;">
+										Total Booking Agents: <b>{{ multiareaCount }}</b>
+									</div>
+								</div>
+								<div class="form-group mb-0" style="width: 25%;" class="parm-form-section">
+
+									<label for="BookingAgent" class="form-label fw-bold"
+										style="display: inline-block; width: 100%;">
+										<i #BookingAgent id="BookingAgent" data-xcombo='SelectBooking_Agent_ForBranch_Master'
+											class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend fw-bold"></i>
+										Booking Agent
+										<!-- <span style="float: right !important;  margin-right: 7px;">
+								<input type="checkbox" id="SelectAllFromBranches" [(ngModel)]="lIsSelectAllFromBranches"
+									(change)="onChangeSelectAllBranchesCheckBox($event)">
+								Select all
+							</span> -->
+										<!-- <span style="float: right !important;  margin-right: 7px;">
+											<input type="checkbox" id="ClearAllBookingAgents"
+												[(ngModel)]="lIsClearAllBookingAgents" (change)="onClearAllBookingAgents()" />
+											Clear all
+										</span> -->
+										<span style="float: right !important; margin-right: 7px; cursor: pointer;"
+											title="Clear all" (click)="onClearAllBookingAgents()">
+											<i class="fa fa-times-circle clear-icon"></i>
+											Clear all
+										</span>
+
+									</label>
+									<div
+										style="height: 90%; padding: 5px; border: 1px solid lightgrey; max-height: 150px; overflow-y: auto;">
+										<ng-container *ngFor="let bagent of oDataEntity.bookingagent; let i = index">
+											<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(bagent)">
+												<label
+													style="width: 48%; height: 37px; padding: 3px; margin: 3px; background-color:#e6e6e6; font-size: 11px;">
+													<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+														id="{{bagent.RowId.Code}}" title="Delete"
+														(click)="onRemoveBookinAgent(i)"></i>
+													{{bagent.PartyToBus.Text}}
+												</label>
+											</ng-container>
+										</ng-container>
+									</div>
+									<div class="text-end mt-1" style="font-size: 11px; color: #555;">
+										Total Booking Agents: <b>{{ bookingAgentCount }}</b>
+									</div>
+								</div>
+								<div class="form-group mb-0" style="width: 25%;" class="parm-form-section">
+
+									<label for="DeliveryAgent" class="form-label fw-bold"
+										style="display: inline-block; width: 100%;">
+										<i #DeliveryAgent id="DeliveryAgent" data-xcombo='SelectDelivery_Agent_ForBranch_Master'
+											class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend fw-bold"></i>
+										Delivery Agent
+										<!-- <span style="float: right !important;  margin-right: 7px;">
+								<input type="checkbox" id="SelectAllFromBranches" [(ngModel)]="lIsSelectAllFromBranches"
+									(change)="onChangeSelectAllBranchesCheckBox($event)">
+								Select all
+							</span> -->
+
+										<!-- <span style="float: right !important;  margin-right: 7px;">
+											<input type="checkbox" id="ClearAllDeliveryAgents"
+												[(ngModel)]="lIsClearAllDeliveryAgents" (change)="onClearAllDeliveryAgents()" />
+											Clear all
+										</span> -->
+										<span style="float: right !important; margin-right: 7px; cursor: pointer;"
+											title="Clear all" (click)="onClearAllDeliveryAgents()">
+											<i class="fa fa-times-circle clear-icon"></i>
+											Clear all
+										</span>
+
+									</label>
+
+
+									<div
+										style="height: 90%; padding: 5px; border: 1px solid lightgrey; max-height: 150px; overflow-y: auto;">
+										<ng-container *ngFor="let delagent of oDataEntity.deliveryagent; let i = index">
+											<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(delagent)">
+												<label
+													style="width: 48%; height: 37px; padding: 3px; margin: 3px; background-color:#e6e6e6; font-size: 11px;">
+													<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+														id="{{delagent.RowId.Code}}" title="Delete"
+														(click)="onRemoveDeliveryAgent(i)"></i>
+													{{delagent.PartyToBus.Text}}
+												</label>
+											</ng-container>
+										</ng-container>
+									</div>
+									<div class="text-end mt-1" style="font-size: 11px; color: #555;">
+										Total Delivery Agents: <b>{{ deliveryAgentCount }}</b>
+									</div>
+
+								</div>
+							</div>
+
+							<!-- <div class="table-responsive mt-3">
+						<table class="table primary-table">
+							<thead class="table-dark">
+								<tr>
+									<th>Action</th>
+									<th>Booking Agent</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr *ngFor="let bagent of oDataEntity.bookingagent; let i = index">
+									<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(bagent)">
+										<td>
+											<a (click)="onRemoveBookinAgent(i)" id="{{bagent.RowId.Code}}"
+												style="display: inline-block; vertical-align: middle;">
+												<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+													aria-hidden="true"></i>
+											</a>
+										</td>
+										<td>{{bagent.PartyToBus.Text}}</td>
+									</ng-container>
+								</tr>
+							</tbody>
+
+						</table>
+					</div> -->
+							<!-- <div class="col-xl-3 col-lg-6 col-md-6">
+									<div class="form-group" style="position: relative;">
+										<label for="DeliveryAgent" id="lbldeliveryagent" #DeliveryAgent
+											class="combo-dialog-label form-label">Delivery Agent<span class="star">*</span></label>
+										<input class="form-control inputs" id="DeliveryAgent" name="DeliveryAgent" type="text"
+											[(ngModel)]="oDataEntity.branchHead?.DeliveryAgent.Text"
+											data-xcombo="SelectDelivery_Agent_ForBranch_Master">
+									</div>
+								</div> -->
+							<!-- <div class="title-with-right-data">
+						<div class="d-flex flex-wrap">
+							<label id="lbldeliveryagent" class="me-2 fw-bold">Delivery Agent <span
+									class="star">*</span></label>
+						</div>
+						<div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+							<button id="btndeliveryagent" type="button" class="btn btn-outline-primary btn-icon-text btn-fw"
+								#DeliveryAgent id='DeliveryAgent' data-xcombo='SelectDelivery_Agent_ForBranch_Master'>
+								<i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Add
+								Delivery Agent</button>
+						</div>
+					</div>
+
+					<div class="table-responsive mt-3">
+						<table class="table primary-table">
+							<thead class="table-dark">
+								<tr>
+									<th>Action</th>
+									<th>Delivery Agent</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr *ngFor="let delagent of oDataEntity.deliveryagent; let i = index">
+									<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(delagent)">
+										<td>
+											<a (click)="onRemoveDeliveryAgent(i)" id="{{delagent.RowId.Code}}"
+												style="display: inline-block; vertical-align: middle;">
+												<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+													aria-hidden="true"></i>
+											</a>
+										</td>
+										<td>{{delagent.PartyToBus.Text}}</td>
+									</ng-container>
+								</tr>
+							</tbody>
+
+						</table>
+					</div> -->
+						</div>
+						<div class="tab-pane fade show" [class.active]="selectedTab === 'Stationary'">
+							<div class="row mb-3">
+
+								<!-- Parent Branch -->
+								<div class="col-xl-3 col-lg-6 col-md-6 mb-3">
+									<div class="form-group">
+										<label for="ParentBranch">Parent Branch<span class="star">*</span></label>
+										<input type="text" id="ParentBranch" name="ParentBranch"
+											class="form-control form-control-sm" placeholder="Enter Parent Branch">
+									</div>
+								</div>
+
+								<!-- Numbering Scheme -->
+								<div class="col-xl-3 col-lg-6 col-md-6 mb-3">
+									<div class="form-group">
+										<label for="NumberingScheme">Numbering Scheme<span class="star">*</span></label>
+										<input type="text" id="NumberingScheme" name="NumberingScheme"
+											class="form-control form-control-sm" placeholder="Enter Numbering Scheme">
+									</div>
+								</div>
+
+								<!-- Document Type -->
+								<div class="col-xl-3 col-lg-6 col-md-6 mb-3">
+									<div class="form-group">
+										<label for="DocumentType">Document Type<span class="star">*</span></label>
+										<input type="text" id="DocumentType" name="DocumentType"
+											class="form-control form-control-sm" placeholder="Enter Document Type">
+									</div>
+								</div>
+
+								<!-- Stationary Alfa Code -->
+								<div class="col-xl-3 col-lg-6 col-md-6 mb-3">
+									<div class="form-group">
+										<label for="StationaryAlfaCode">Stationary Alfa Code</label>
+										<input type="text" id="StationaryAlfaCode" name="StationaryAlfaCode"
+											class="form-control form-control-sm" placeholder="Enter Alfa Code">
+									</div>
+								</div>
+
+								<!-- Start Number -->
+								<div class="col-xl-3 col-lg-6 col-md-6 mb-3">
+									<div class="form-group">
+										<label for="StartNumber">Start Number<span class="star">*</span></label>
+										<input type="number" id="StartNumber" name="StartNumber"
+											class="form-control form-control-sm" placeholder="Enter Start Number">
+									</div>
+								</div>
+
+								<!-- End Number -->
+								<div class="col-xl-3 col-lg-6 col-md-6 mb-3">
+									<div class="form-group">
+										<label for="EndNumber">End Number<span class="star">*</span></label>
+										<input type="number" id="EndNumber" name="EndNumber" class="form-control form-control-sm"
+											placeholder="Enter End Number">
+									</div>
+								</div>
+
+								<!-- Current Number -->
+								<div class="col-xl-3 col-lg-6 col-md-6 mb-3">
+									<div class="form-group">
+										<label for="CurrentNumber">Current Number</label>
+										<input type="number" id="CurrentNumber" name="CurrentNumber"
+											class="form-control form-control-sm" placeholder="Enter Current Number">
+									</div>
+								</div>
+
+								<!-- Effective Date -->
+								<div class="col-xl-3 col-lg-6 col-md-6 mb-3">
+									<div class="form-group">
+										<label for="EffectiveDate">Effective Date<span class="star">*</span></label>
+										<input type="date" id="EffectiveDate" name="EffectiveDate"
+											class="form-control form-control-sm">
+									</div>
+								</div>
+
+							</div>
+						</div>
+
+						<!-- TARGET TAB -->
+						<div class="tab-pane fade show" [class.active]="selectedTab === 'Target'">
+
+							<div class="target-container">
+
+								<!-- INPUT SECTION -->
+								<div class="row">
+
+									<div class="col-md-3">
+										<label>YearMonth</label>
+										<input type="month" class="form-control" [(ngModel)]="BranchTargetRecord.YearMonth"
+											name="YearMonth">
+									</div>
+
+									<div class="col-md-3">
+										<label>Amount</label>
+										<input type="number" class="form-control" [(ngModel)]="BranchTargetRecord.Amount"
+											name="Amount">
+									</div>
+
+									<div class="col-md-3" style="margin-top:18px;">
+										<button type="button" class="btn btn-primary" (click)="addBranchTarget()">
+
+											{{ editingIndexTarget !== null ? 'Update' : 'Add' }}
+
+										</button>
+									</div>
+
+								</div>
+
+								<hr>
+
+								<!-- TABLE -->
+								<div class="table-responsive mt-3">
+
+									<table class="table table-bordered">
+
+										<thead class="table-dark">
+
+											<tr>
+
+												<th>Action</th>
+												<th>YearMonth</th>
+												<th>Amount</th>
+
+											</tr>
+
+										</thead>
+
+										<tbody>
+
+											<tr *ngFor="let item of oDataEntity.branchTarget; let i=index">
+												<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(item)">
+
+												<td>
+													<span class="mdi mdi-pencil text-primary action-icon-table" title="Edit" (click)="onEditBranchTarget(i,item)"></span>
+													<span class="mdi mdi-delete" class="mdi mdi-close-circle text-danger action-icon-table" title="Remove" (click)="onRemoveBranchTarget(i)"></span>
+												</td>
+
+												<td>{{item.Year}}-{{item.Month < 10 ? '0' +item.Month : item.Month}}</td>
+
+												<td>{{item.Amount}}</td>
+
+												</ng-container>
+
+											</tr>
+
+										</tbody>
+
+									</table>
+
+								</div>
+
+							</div>
+
+						</div>
+
+					</div>
+					<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+						<a>
+							<button type="button" class="btn btn-outline-primary btn-icon-text btn-fw"
+								(click)="onClickBackToViewList($event)">Close Page</button>
+						</a>
+
+						<button type="button" id="btnsave" class="btn btn-primary btn-icon-text btn-fw"
+							(click)="SaveEntity($event)"><i class="mdi mdi-content-save action-btn-icon-prepend"></i>
+							Save</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023
+				<a href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a>
+				All Rights Reserved.</span>
+			<span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+				<!-- <div class="d-flex text-muted">
+						<a href="#" class="ps-4">About</a>
+						<a href="#" class="ps-4">Help</a>
+						<a href="#" class="ps-4">Support</a>
+					 </div> -->
+			</span>
+		</div>
+	</footer>
+</div>

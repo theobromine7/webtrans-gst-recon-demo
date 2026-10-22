@@ -1,0 +1,10 @@
+EXEC lgt_sp_AddColumnIfNotExists @TableName  = 'OTC_Inward_head', @ColumnName = 'IsFinal', @DataType   = 'bit', @IsNullable = 1;
+EXEC lgt_sp_AddColumnIfNotExists @TableName  = 'OTC_Inward_head', @ColumnName = 'driver_name', @DataType   = 'varchar(200)', @IsNullable = 1;
+EXEC lgt_sp_AddColumnIfNotExists @TableName  = 'OTC_Inward_head', @ColumnName = 'pending_docket_cnt', @DataType   = 'int', @IsNullable = 1;
+EXEC lgt_sp_AddColumnIfNotExists @TableName  = 'OTC_Inward_head', @ColumnName = 'total_qty', @DataType   = 'float', @IsNullable = 1;
+EXEC lgt_sp_AddColumnIfNotExists @TableName  = 'OTC_Inward_head', @ColumnName = 'total_chrgweight', @DataType   = 'float', @IsNullable = 1;
+EXEC lgt_sp_AddColumnIfNotExists @TableName  = 'OTC_Inward_head', @ColumnName = 'total_actualweight', @DataType   = 'float', @IsNullable = 1;
+EXEC lgt_sp_AddColumnIfNotExists @TableName  = 'OTC_Inward_head', @ColumnName = 'total_topayamt', @DataType   = 'float', @IsNullable = 1;
+EXEC lgt_sp_AddColumnIfNotExists @TableName  = 'OTC_Inward_head', @ColumnName = 'total_paidamt', @DataType   = 'float', @IsNullable = 1;
+EXEC lgt_sp_AddColumnIfNotExists @TableName  = 'OTC_Inward_head', @ColumnName = 'total_tbbamt', @DataType   = 'float', @IsNullable = 1;
+EXEC lgt_sp_AddColumnIfNotExists @TableName  = 'OTC_Inward_head', @ColumnName = 'total_amt', @DataType   = 'float', @IsNullable = 1;

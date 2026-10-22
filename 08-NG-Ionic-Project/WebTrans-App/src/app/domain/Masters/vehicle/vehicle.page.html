@@ -1,0 +1,149 @@
+<ion-header *ngIf="!isModal" [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/domain"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Vehicle</ion-title>
+    <div class="user-info" slot="end">
+      <ion-icon name="person-outline" style="margin-right: 5px;"></ion-icon>
+      <span *ngIf="oLogisticSessionData">{{ oLogisticSessionData.LoginUser?.Text }}</span>
+      <div class="branch-info" *ngIf="oLogisticSessionData">
+        <ion-icon name="business-outline" style="margin-right: 5px;"></ion-icon>
+        <span>{{ oLogisticSessionData.LoginBranch?.Text }}</span>
+      </div>
+    </div>
+  </ion-toolbar>
+</ion-header>
+<!-- Opened as a popup from CN Entry: the routed header is hidden, so give the
+     sheet its own title bar and close button. -->
+<ion-header *ngIf="isModal" class="ion-no-border">
+  <ion-toolbar class="app-toolbar">
+    <ion-title>Add Vehicle</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="onCloseClickVehicle()" aria-label="Close">
+        <ion-icon slot="icon-only" name="close-circle"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+  <div class="cn-entry-container" *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+
+    <div class="form-section">
+      <div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{
+        'error-message-data': sUxMsgMode_head === 'error',
+        'warning-message-data': sUxMsgMode_head === 'warning',
+        'info-message-data': sUxMsgMode_head === 'info'
+      }" [attr.data-xtype]="sUxMsgMode_head">
+
+        <i class="fa" [ngClass]="{
+          'fa-times-circle': sUxMsgMode_head === 'error',
+          'fa-exclamation-circle': sUxMsgMode_head === 'warning',
+          'fa-info-circle': sUxMsgMode_head === 'info'
+        }" aria-hidden="true">
+        </i>
+
+        {{ sUxMsgHead }}
+
+      </div>
+
+      <!-- Same field primitives as CN Entry: .app-input for plain text and
+           app-lookup-field for every combo, so the popup matches the rest of
+           the app instead of the legacy label + bootstrap input pattern. -->
+      <div class="form-group">
+        <ion-input class="app-input" label="Vehicle No *" labelPlacement="floating" type="text"
+          name="VehicleNo" id="VehicleNo" placeholder="Enter vehicle number"
+          [disabled]="processcnEnableDisableDataMatrix('VehicleNo')"
+          [(ngModel)]="oDataEntity.vehicleMasterDataModel!.RtoNumber">
+        </ion-input>
+      </div>
+
+      <div class="form-group">
+        <app-lookup-field
+          label="Vendor"
+          [required]="true"
+          [value]="oDataEntity.vehicleMasterDataModel?.VehicleVendorAccount?.Text"
+          [currentCode]="oDataEntity.vehicleMasterDataModel?.VehicleVendorAccount?.Code"
+          [search]="searchVendor"
+          [clearable]="true"
+          (selected)="selectSuggestion($event, 'VehicleVendor')"
+          (cleared)="clearField('VehicleVendor')">
+        </app-lookup-field>
+      </div>
+
+      <div class="form-group">
+        <app-lookup-field
+          label="Vehicle Type"
+          [required]="true"
+          [value]="oDataEntity.vehicleMasterDataModel?.VehicleType?.Text"
+          [currentCode]="oDataEntity.vehicleMasterDataModel?.VehicleType?.Code"
+          [disabled]="processcnEnableDisableDataMatrix('VehicleType')"
+          [search]="searchVehicleType"
+          [clearable]="true"
+          (selected)="selectSuggestion($event, 'VehicleType')"
+          (cleared)="clearField('VehicleType')">
+        </app-lookup-field>
+      </div>
+
+      <div class="form-group">
+        <app-lookup-field
+          label="Vehicle Owner"
+          [required]="true"
+          [value]="oDataEntity.vehicleMasterDataModel?.VehicleOwnership?.Text"
+          [currentCode]="oDataEntity.vehicleMasterDataModel?.VehicleOwnership?.Code"
+          [search]="searchVehicleOwner"
+          [clearable]="true"
+          (selected)="selectSuggestion($event, 'VehicleOwnership')"
+          (cleared)="clearField('VehicleOwnership')">
+        </app-lookup-field>
+      </div>
+
+      <div class="form-group">
+        <app-lookup-field
+          label="Vehicle Nature"
+          [required]="true"
+          [value]="oDataEntity.vehicleMasterDataModel?.VehicleOwnershipType?.Text"
+          [currentCode]="oDataEntity.vehicleMasterDataModel?.VehicleOwnershipType?.Code"
+          [options]="oAppDataLists.VEHICLE_OWNER_TYPE"
+          (selected)="onDropdownPicked(oDataEntity.vehicleMasterDataModel.VehicleOwnershipType, $event)">
+        </app-lookup-field>
+      </div>
+
+      <!-- <div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+        <button *ngIf="isModal" type="button" id="btnclose" class="btn btn-outline-secondary btn-fw"
+          (click)="onCloseClickVehicle()">
+          Close
+        </button>
+      
+        <a *ngIf="!isModal" routerLink="/App/vehiclelist">
+          <button type="button" id="btncancel" class="btn btn-outline-secondary btn-fw">Cancel</button>
+        </a>
+      
+        <button type="button" id="btnsave" class="btn btn-primary btn-icon-text btn-fw" (click)="SaveEntity($event)">
+          <i class="mdi mdi-content-save action-btn-icon-prepend"></i>Save
+        </button>
+      </div> -->
+    </div>
+  </div>
+</ion-content>
+
+<!-- Sticky action bar, identical to CN Entry's: Cancel quiet, Save primary. -->
+<ion-footer class="ion-no-border save-bar">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="outline" color="medium" (click)="onCloseClickVehicle()">Cancel</ion-button>
+    </ion-buttons>
+    <ion-buttons slot="end">
+      <ion-button expand="block" fill="solid" color="primary" (click)="SaveEntity($event)">
+        <ion-icon name="save-outline" slot="start"></ion-icon>
+        Save
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-footer>

@@ -1,0 +1,215 @@
+<div class="content-wrapper pb-0">
+    <div class="modal-header">
+        <h4 class="modal-title">Party Entry</h4>
+       
+		<div class="modal-close-button" style="font-size: 22px; cursor: pointer;"
+				(click)="onCloseClickParty()">
+				&times;
+			</div>
+    </div>
+
+    <!-- Modal Body - Contains your form fields -->
+    <div class="modal-body">
+        <div class="row">
+            <div class="col-xl-12 stretch-card grid-margin">
+                <div class="card">
+                    <div id="dvMessage" class="general-error-message-section mt-1 mb-3">
+                        <div class="col-12" style="overflow-x: auto; overflow-y: auto;"
+                            [ngClass]="{'error-message-data ': sUxMsgMode_head === 'error',
+                                         'warning-message-data': sUxMsgMode_head === 'warning',
+                                         'info-message-data ': sUxMsgMode_head === 'info'}">
+                            <i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_head === 'error',
+                                             'fa-exclamation-circle': sUxMsgMode_head === 'warning',
+                                             'fa-info-circle': sUxMsgMode_head === 'info'}" aria-hidden="true"></i>
+                            {{ sUxMsgHead }}
+                        </div>
+                    </div>
+
+                    <div class="card-body pt-0">
+                        <div class="tab-content">
+                            <div class="tab-pane fade show active" id="MainEntry">
+                                <div class="row consignment-form-ui">
+                                    <div class="col-lg-12 vertical-divider-ui verticle-divider-form-right">
+                                        <div class="form-wrapper mt-3 mb-3">
+                                            <div class="row mb-3">
+
+                                                <!-- Party Type Field (HIDDEN and default set in TS) -->
+                                                <div class="col-xl-13 col-lg-6 col-md-6" [hidden]=true>
+                                                    <div class="form-group">
+                                                        <label id="partytype" for="PartyType" #PartyType class="form-label">
+                                                            Party Type<span class="star">*</span>
+                                                        </label>
+                                                        <select class="form-select form-control-sm inputs" id="PartyType"
+                                                            name="PartyType"
+                                                            [disabled]="processcnEnableDisableDataMatrix('PartyType')"
+                                                            [(ngModel)]="oDataEntity.partyMaster.BcType.Code"
+                                                            (ngModelChange)="onApplistDropchange('ACCOUNT_TYPES')">
+                                                            <option *ngFor="let oOption of oAppDataLists.ACCOUNT_TYPES"
+                                                                [value]="oOption.Code">
+                                                                {{oOption.Text}}
+                                                            </option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Party Name Field -->
+                                                <div class="col-xl-13 col-lg-6 col-md-6">
+                                                    <div class="form-group ">
+                                                        <label id="partyname" class="form-label" for="custname" #custname>
+                                                            Party Name <span class="star">*</span>
+                                                        </label>
+                                                        <input type="text" name="custname" id="custname"
+                                                            class="form-control form-control-sm"
+                                                            [(ngModel)]="oDataEntity.partyMaster.CustName" />
+                                                    </div>
+                                                </div>
+
+                                                <!-- Party Belongs To Branch (HIDDEN and default set in TS) -->
+
+                                                <div class="col-xl-13 col-lg-6 col-md-6" [hidden]=true>
+                                                    <div class="form-group ">
+                                                        <label id="custbranch" for="CustBranch" #CustBranch
+                                                            class="combo-dialog-label form-label"> Party
+                                                            Belongs To Branch
+                                                            <span class="star">*</span>
+                                                        </label>
+                                                        <input class="form-control form-control-sm " name="CustBranch"
+                                                            id="CustBranch" type="text"
+                                                            [(ngModel)]="oDataEntity.partyMaster.BusCustBranch.Text"
+                                                            data-xcombo="SelectBranchForPartyMaster" />
+                                                    </div>
+                                                </div>
+
+                                                <!-- Area Field -->
+
+                                                <div class="col-xl-13 col-lg-6 col-md-6">
+                                                    <div class="form-group ">
+                                                        <label id="area" for="partyMasterArea" #partyMasterArea
+                                                            class="combo-dialog-label form-label">
+                                                            Area
+                                                            <span class="star">*</span>
+                                                        </label>
+                                                        <input class="form-control form-control-sm " name="partyMasterArea"
+                                                            id="partyMasterArea"
+                                                            [(ngModel)]="oDataEntity.partyAddress[0].AddressAreaId.Text"
+                                                            data-xcombo="SelectAreaForPartyMaster" />
+                                                    </div>
+                                                </div>
+
+                                                <!-- Address Line 1 Field -->
+                                                <div class="col-xl-13 col-lg-6 col-md-6">
+                                                    <div class="form-group ">
+                                                        <label id="addressline1" for="Line1" #Line1
+                                                            class="combo-dialog-label form-label">Address Line 1
+                                                        </label>
+                                                        <input class="form-control form-control-sm " name="Line1" id="Line1"
+                                                            [(ngModel)]="oDataEntity.partyAddress[0].Line1" />
+                                                    </div>
+                                                </div>
+
+                                                <!-- City Field -->
+                                                <div class="col-xl-13 col-lg-6 col-md-6">
+                                                    <div class="form-group ">
+                                                        <label id="cityid" for="CityId" #CityId
+                                                            class="combo-dialog-label form-label">
+                                                            City
+                                                            <span class="star">*</span>
+                                                        </label>
+                                                        <input class="form-control form-control-sm " name="CityId"
+                                                            id="CityId"
+                                                            [(ngModel)]="oDataEntity.partyAddress[0].CityId.Text"
+                                                            data-xcombo="SelectFromCity" />
+                                                    </div>
+                                                </div>
+
+                                                <!-- District (HIDDEN) -->
+                                                <div class="col-xl-13 col-lg-6 col-md-6" [hidden]=true>
+                                                    <div class="form-group ">
+                                                        <label id="addressdistrictid" for="AddressDistrictId"
+                                                            #AddressDistrictId class="combo-dialog-label form-label">
+                                                            District
+                                                            <span class="star">*</span>
+                                                        </label>
+                                                        <input class="form-control form-control-sm "
+                                                            name="AddressDistrictId" id="AddressDistrictId"
+                                                            [(ngModel)]="oDataEntity.partyAddress[0].AddressDistrictId.Text"
+                                                            data-xcombo="SelectDistrictForParty_Master" />
+                                                    </div>
+                                                </div>
+                                                <!-- State Field -->
+                                                <div class="col-xl-13 col-lg-6 col-md-6">
+                                                    <div class="form-group ">
+                                                        <label id="addresstateid" for="AddressStateId" #AddressStateId
+                                                            class="combo-dialog-label form-label">
+                                                            State
+                                                            <span class="star">*</span>
+                                                        </label>
+                                                        <input class="form-control form-control-sm " name="AddressStateId"
+                                                            id="AddressStateId"
+                                                            [(ngModel)]="oDataEntity.partyAddress[0].AddressStateId.Text"
+                                                            data-xcombo="SelectStateLocationMaster" />
+                                                    </div>
+                                                </div>
+
+                                                <!-- Region (HIDDEN and default set in TS) -->
+                                                <div class="col-xl-13 col-lg-6 col-md-6" [hidden]=true>
+                                                    <div class="form-group ">
+                                                        <label id="region" for="Region" #Region
+                                                            class="combo-dialog-label form-label">Region
+                                                            <span class="star">*</span>
+                                                        </label>
+                                                        <input class="form-control form-control-sm " name="Region"
+                                                            id="Region"
+                                                            [(ngModel)]="oDataEntity.partyAddress[0].RegionId.Text"
+                                                            data-xcombo="SelectRegionForParty_Master" />
+                                                    </div>
+                                                </div>
+
+                                                <!-- Country (HIDDEN) -->
+
+                                                <div class="col-xl-13 col-lg-6 col-md-6" [hidden]=true>
+                                                    <div class="form-group ">
+                                                        <label id="addresscountryid" for="AddressCountryId"
+                                                            #AddressCountryId class="combo-dialog-label form-label">
+                                                            Country
+                                                            <span class="star">*</span>
+                                                        </label>
+                                                        <input class="form-control form-control-sm " name="AddressCountryId"
+                                                            id="AddressCountryId"
+                                                            [(ngModel)]="oDataEntity.partyAddress[0].AddressCountryId.Text"
+                                                            data-xcombo="SelectCountryForParty_Master" />
+                                                    </div>
+                                                </div>
+
+                                                <!-- Status (HIDDEN and default set in TS) -->
+                                                <div class="col-xl-13 col-lg-6 col-md-6" [hidden]=true>
+                                                    <div class="form-group ">
+                                                        <label id="status" for="Status"> Status<span
+                                                                class="star">*</span></label>
+                                                        <select class="form-select form-control-sm inputs" id="Status"
+                                                            name="Status"
+                                                            [(ngModel)]="oDataEntity.partyMaster.BcStatus.Code">
+                                                            <option *ngFor="let oOption of oAppDataLists.OBJECT_STATUS"
+                                                                [value]="oOption.Code">
+                                                                {{oOption.Text}}
+                                                            </option>
+                                                        </select>
+                                                    </div>
+                                                </div>												
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="onCloseClickParty()">Close</button>
+        <button type="button" class="btn btn-primary" (click)="SaveEntity()">Save Party</button>
+    </div>
+</div>

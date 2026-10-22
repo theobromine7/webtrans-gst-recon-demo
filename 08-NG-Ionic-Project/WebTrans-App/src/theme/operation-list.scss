@@ -1,0 +1,83 @@
+/* Card list, toolbars, chips, empty state and segment all come from
+   global.scss so this screen matches every other list in the app.
+   Only the CN-specific extras live here. */
+
+.list-wrap .app-segment { margin: 6px 0 14px; }
+
+/* Second line under a consignor / consignee name in the route block. */
+.route-point .addr {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ion-color-medium);
+}
+
+.entry-card .icon-action { cursor: pointer; }
+
+/* ---- wide table view ---- */
+
+.table-container {
+  padding: 12px 16px calc(env(safe-area-inset-bottom) + 96px);
+}
+
+.scrollable-table {
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  overflow: auto;
+  background: var(--app-surface);
+  -webkit-overflow-scrolling: touch;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--app-muted-bg);
+  color: var(--ion-color-medium);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  text-align: left;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.table th,
+.table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.table tbody tr:nth-child(even) { background: var(--app-muted-bg); }
+
+.table a {
+  color: var(--ion-color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.action-icon-table { color: var(--ion-color-primary); font-size: 17px; cursor: pointer; }
+
+.entries-label {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: var(--app-radius-sm);
+  background: var(--app-muted-bg);
+  color: var(--ion-color-medium);
+  font-size: 12px;
+  font-weight: 600;
+}
+.sticker-print-action { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--app-border); border-radius: var(--app-radius-sm); padding: 8px 10px; background: var(--app-muted-bg); color: var(--ion-color-primary); font: inherit; font-size: 12px; cursor: pointer; }
+
+:host {display:flex;flex-direction:column;height:100%;min-height:0} ion-content{flex:1;min-height:0}.entry-route{display:flex;align-items:center;gap:10px;padding:14px 0}.route-branch{margin-left:auto;color:var(--ion-color-medium)}.settlement-tabs{display:flex;gap:8px;padding:8px 16px}.settlement-tab{flex:1;border:1px solid var(--app-border);border-radius:14px;padding:10px;background:var(--app-surface);color:var(--ion-text-color)}.active-tab{background:var(--ion-color-primary);color:var(--ion-color-primary-contrast)}.save-bar{background:var(--app-surface);box-shadow:0 -8px 24px rgba(16,24,40,.08);border-radius:22px 22px 0 0}.save-bar__row{display:flex;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px)}.save-bar__primary{flex:1;min-height:48px;--border-radius:14px;text-transform:none;font-weight:700}

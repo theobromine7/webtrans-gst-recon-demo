@@ -1,0 +1,137 @@
+    
+  if exists(select 1 from sys.objects where lower(name) = lower('usp_cancel_Doc_CS') and type = 'P')
+begin
+   drop procedure usp_cancel_Doc_CS;
+end
+
+go  
+CREATE proc [dbo].[usp_cancel_Doc_CS]        
+@csno as varchar(20),                   
+@login_user int,                                      
+@User_Login_Br nvarchar(20) ,                                      
+@Change_DtTime datetime       
+as      
+begin    
+    
+BEGIN TRY                
+    BEGIN TRANSACTION;     
+    
+declare      
+@docTypeTbl_id int,  --cs = 1001 , Drs = 269        
+@docRowid int      
+    
+if not exists (select 1 from TBL_CHALLEN_HEAD_SALES  s where   s.challen_id = @csno  )         
+          
+begin          
+ select 'Record Not Found'   as message              
+end         
+      
+ select @docRowid = s.row_id, @docTypeTbl_id= s._f_obj_id      
+ from  TBL_CHALLEN_HEAD_SALES s where   s.challen_id = @csno       
+       
+--as         
+--select * from tbl_nms where name like 'temposheet%'        
+--create table  tb_candoc ( docTypeTbl_id int,--cs = 1001 , Drs = 269        
+-- docRowid int,tdate datetime)      
+    
+    
+        
+insert into tb_candoc values ( @docTypeTbl_id  ,--cs = 1001 , Drs = 269        
+@docRowid,getdate()  )       
+       
+  declare @nDeliveredStatusRowId int = dbo.rwf_fn_getAppListElmRowId('LR_OPS_STATUS','DELIVERED');        
+  declare @nUnloadedStatusRowId int = dbo.rwf_fn_getAppListElmRowId('LR_OPS_STATUS','UNLOADED');    
+  declare @topayrowid int =  dbo.rwf_fn_getAppListElmRowId('LR_PAYMENT_TYPES','TO_PAY');   
+  declare @PAIDrowid int =  dbo.rwf_fn_getAppListElmRowId('LR_PAYMENT_TYPES','PAID');   
+  declare @CREDITrowid int =  dbo.rwf_fn_getAppListElmRowId('BILL_RECEIPT_TYPES','CREDIT');    
+  
+  
+--  SELECT @nUnloadedStatusRowId      
+--select * from tbl_app_list where row_id = 268435503_elm where row_id = @nUnloadedStatusRowId      
+      
+--if @docTypeTbl_id =1001 --cs        
+        
+begin          
+ declare @f_objid as int =isnull((select  _f_obj_id        
+ from tbl_challen_head_sales where row_id =@docRowid),0)        
+ declare @DocLRrowid as int=0        
+ if @f_objid =20         
+ begin         
+  select  top 1 @DocLRrowid = chal_for2challr_head from TBL_CHALLEN_CHARGES_SALES where chal_for2chal_head         
+  = @docRowid        
+ end        
+         
+  declare @chlnnote varchar(50);    
+  set @chlnnote = (select chal_note  from TBL_CHALLEN_HEAD_SALES   where row_id in (@docRowid) )    
+    
+  insert into tbl_datachnage_log (Deletedby,doctype,Deletedbyloginbranch,deleteddate,lrstatus_bfr,lr_statusaftr,lr_ops_status_bfr,lr_ops_status_aftr,     
+  setdet_payment_status2app_elmbfr , setdet_payment_status2app_elmaftr,setdet_ops_status2app_elm_bfr, setdet_ops_status2app_elm_aftr ,    
+  transaction_id_bfr , transaction_id_aftr, setdet_challenrowid , setdet_chlnnote ,remark)                            
+      
+  select @login_user,'Cash Invoice',@User_Login_Br,@Change_DtTime,@nDeliveredStatusRowId,@nUnloadedStatusRowId,@nDeliveredStatusRowId,@nUnloadedStatusRowId ,    
+   payment_status2app_elm,805308381,ops_status2app_elm,null,    
+   transaction_id,0,@docRowid,@chlnnote,@csno    
+    from TBL_settlement_detail  where lr2lr_head      
+ in (select chal_for2challr_head  from TBL_CHALLEN_DETAILS_SALES where   chal_for2chal_head in  (@docRowid))       
+        
+        
+  update tbl_lr_head set-- lr_ops_status2app_elm = @nUnloadedStatusRowId ,ops_status= @nUnloadedStatusRowId    
+  ToPayPaymentStatus2App_Elm =null  
+  where row_id in (select chal_for2challr_head         
+  from TBL_CHALLEN_DETAILS_SALES where   chal_for2chal_head in  (@docRowid))        
+  and lr_ops_status2app_elm = @nDeliveredStatusRowId   and lr_payment_type2app_elm =@topayrowid       
+          
+  
+update s  set is_rec = 1,    is_posting_dn=1 , is_final=1  from TBL_settlement_detail s , TBL_CHALLEN_DETAILS_SALES cs  
+   where cs.chal_for2chal_head = @docRowid and cs.chal_for2challr_head = s.lr2lr_head  
+   and cs.chal_for2chal_head = s.challen2challen_head  
+     
+--     
+  update TBL_CHALLEN_HEAD_SALES set chal_note ='cancelled'  where row_id in (@docRowid)        
+   delete from TBL_CHALLEN_CHARGES_SALES where chal_for2chal_head in  (@docRowid)         
+  delete from TBL_CHALLEN_DETAILS_SALES where chal_for2chal_head in  (@docRowid)        
+     
+  if @DocLRrowid >0 begin        
+        
+   delete from TBL_VOUCHER_DETAIL where voucherdetail2vmaster in        
+  (select row_id from TBL_vmaster where _f_row_id =  (@DocLRrowid) and _f_obj_id in (@f_objid))        
+  delete from TBL_vmaster where _f_row_id = @DocLRrowid and _f_obj_id = @f_objid        
+  end        
+  else        
+      
+   if  @f_objid = 269      
+   begin      
+     declare @f_roW_id as int      
+     set @f_roW_id = (select bd.row_id from tbl_challen_head_sales ch  INNER JOIN       
+     TBL_BILL_RECEIPTS BD ON BD._f_row_id = CH.ROW_ID  AND BD._F_OBJ_ID =1001       
+     and ch.row_id = @docRowid and ch._f_obj_id = @f_objid)      
+           
+      
+      delete from    TBL_VOUCHER_DETAIL where voucherdetail2vmaster in        
+     (select row_id from TBL_vmaster where _f_row_id =  (@f_roW_id)   and _f_obj_id in (131))        
+      delete from   TBL_vmaster where _f_row_id = @f_roW_id  and _f_obj_id = 131       
+  end      
+  else      
+       
+      
+    begin        
+     delete from TBL_VOUCHER_DETAIL where voucherdetail2vmaster in        
+    (select row_id from TBL_vmaster where _f_row_id =  (@docRowid) and _f_obj_id in (@f_objid))        
+    delete from TBL_vmaster where _f_row_id = @docRowid and _f_obj_id = @f_objid        
+    end        
+         
+end    
+ select 'Updated Successfully'   as message           
+ COMMIT TRANSACTION;                
+END TRY                
+BEGIN CATCH                
+    -- If any error occurs, rollback                
+    ROLLBACK TRANSACTION;                
+                
+    -- Optional: show error                
+    DECLARE @ErrorMessage NVARCHAR(4000);                
+    SET @ErrorMessage = ERROR_MESSAGE();                
+    RAISERROR(@ErrorMessage, 16, 1);                
+END CATCH;                 
+select @ErrorMessage as message     
+end 

@@ -1,0 +1,854 @@
+.cn-entry-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+  align-items: flex-start;
+  /* allow form to start from top */
+  overflow-y: auto;
+
+  /* enable vertical scroll if content exceeds */
+  .sticky-buttons {
+    position: sticky;
+    top: 56px;
+    /* height of ion-header toolbar; adjust if header taller */
+    z-index: 90;
+    /* less than header if needed */
+    background: #fff;
+    border-bottom: 1px solid #ccc;
+  }
+
+  /* Force the textarea to remain white in dark mode */
+  textarea.custom-remark-area {
+    background-color: #fff !important;
+    //color: #000 !important;
+    border: 1px solid #000 !important;
+    border-radius: 4px;
+    padding: 0.5rem;
+    font-size: 1rem;
+    width: 100%;
+    resize: vertical;
+    /* optional: allow vertical resize */
+  }
+
+  .label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    /* pushes icon to right */
+    width: 100%;
+  }
+
+  .add-icon {
+    cursor: pointer;
+    margin-left: 8px;
+    color: #06921b;
+    font-size: 18px;
+  }
+
+  .form-section {
+    width: 100%;
+    max-width: 500px;
+    background-color: #fff;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+
+    .qty-weight-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .qty-weight-row .form-group {
+      flex: 1;
+      margin-bottom: 0.8rem;
+    }
+
+    .form-title {
+      text-align: center;
+      color: #0d6efd;
+      margin-bottom: 1.5rem;
+      font-size: 1.5rem;
+    }
+
+    .label-value-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      /* spacing between label and value */
+      padding: 6px 0;
+    }
+
+    .calendar-icon {
+      color: blue;
+    }
+
+    .icon {
+      font-size: 22px;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+
+      label {
+        display: block;
+        margin-bottom: 0.3rem;
+        font-weight: 500;
+      }
+
+      input,
+      select {
+        width: 100%;
+        padding: 0.5rem;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        font-size: 1rem;
+      }
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+
+      .btn {
+        flex: 1;
+        padding: 0.5rem;
+        font-size: 1rem;
+        border-radius: 4px;
+      }
+    }
+
+    .cn-edit-input {
+      width: 100%;
+      max-width: 130px;
+      min-width: 90px;
+      padding: 3px 6px;
+      font-size: 12px;
+      height: 28px;
+      border: 1px solid #ced4da;
+      border-radius: 4px;
+    }
+
+    .cn-no-date-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: nowrap;
+      width: 100%;
+    }
+
+    .cn-no-date-row .label-value-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  .cn-no-date-row .label {
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    margin: 0;
+  }
+
+  .cn-no-date-row .icon {
+    font-size: 22px;
+    min-width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* Responsive */
+@media (max-width: 576px) {
+  .cn-entry-container {
+    padding: 1rem;
+
+    .form-section {
+      padding: 1rem;
+
+      .form-actions {
+        flex-direction: column;
+
+        .btn {
+          width: 100%;
+        }
+      }
+    }
+  }
+}
+
+/* In your component SCSS file */
+.custom-date-item {
+  width: 300px;
+  /* Increase width as needed */
+  --padding-start: 0.5rem;
+  /* Optional: adjust padding */
+  --padding-end: 0.5rem;
+}
+
+ion-datetime-button {
+  width: 100%;
+  /* Make the button fill the ion-item */
+}
+
+.label-flex-section {
+  display: flex;
+  justify-content: space-between;
+  /* pushes label left, checkbox right */
+  align-items: center;
+  /* vertically centers them */
+}
+
+.table-container {
+  border: 1px solid #9582fd;
+  border-radius: 10px;
+  margin-top: 5px;
+}
+
+.fixed-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #8c7edb;
+  border-radius: 10px;
+  color: #fff;
+  padding: 10px;
+  position: sticky;
+  /* Optional: Keeps the header in view even if the page scrolls */
+  top: 0;
+  z-index: 100;
+}
+
+.scrollable-table {
+  max-height: 400px;
+  /* Limit height for scrolling */
+  overflow-y: auto;
+  /* Enable vertical scrolling */
+}
+
+.table {
+  width: 100%;
+  margin-top: 5px;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 12px 15px;
+  /* Add padding for readability */
+  text-align: left;
+  white-space: nowrap;
+  /* Prevent text wrapping */
+}
+
+.table th {
+  background-color: #f4f4f4;
+  /* Header background color */
+  font-weight: bold;
+  position: sticky;
+  /* Make table headers sticky */
+  top: 0;
+  /* Stick headers to the top of the scrollable area */
+  z-index: 10;
+  /* Ensure headers stay above table rows */
+}
+
+.table td {
+  border-bottom: 1px solid #ddd;
+}
+
+.table tr:nth-child(even) {
+  background-color: #f9f9f9;
+  /* Alternate row colors */
+}
+
+.modal-popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  z-index: 9999;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid var(--ion-color-medium, #ccc) !important;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  max-width: 90%;
+  width: 400px;
+  max-height: 80vh;
+  /* Restrict height */
+  overflow-y: auto;
+  /* Enable vertical scrolling */
+}
+
+.modal-popup::-webkit-scrollbar {
+  width: 8px;
+  /* Customize scrollbar width */
+}
+
+.modal-popup::-webkit-scrollbar-thumb {
+  background: #888;
+  /* Customize scrollbar color */
+  border-radius: 4px;
+}
+
+.modal-popup::-webkit-scrollbar-thumb:hover {
+  background: #555;
+  /* Darker on hover */
+}
+
+.active-tab {
+  background-color: #c2b2d2 !important;
+  font-weight: bold;
+}
+
+/* Example: change ion-select border inside modal */
+.modal-popup ion-select {
+  --border-width: 2px !important;
+  --border-color: var(--ion-color-step-300, var(--ion-background-color-step-300, #b3b3b3)) !important;
+  --highlight-height: 2px !important;
+}
+
+ion-select {
+  --border-width: 2px !important;
+  --border-color: var(--ion-color-step-300, var(--ion-background-color-step-300, #b3b3b3)) !important;
+  --highlight-height: 2px !important;
+}
+
+
+/* wrapper behaves like input */
+.ion-datetime-wrapper {
+  display: block;
+  border: 1px solid #ccc;
+  /* same as input */
+  border-radius: 4px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.sticky-buttons {
+  display: flex;
+  gap: 6px;
+
+  ion-button {
+    --padding-start: 1px;
+    /* smaller horizontal padding */
+    --padding-end: 1px;
+    --padding-top: 2px;
+    --padding-bottom: 2px;
+    --border-radius: 4px;
+
+    --min-width: 50px;
+    /* smaller minimum width */
+    --width: auto;
+    /* let it shrink to content */
+    --min-height: 28px;
+    /* controls height */
+    --height: 28px;
+    /* explicit button height */
+    font-size: 0.7rem;
+    /* smaller text */
+  }
+}
+
+.button-container {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  width: 100%;
+  padding: 8px;
+}
+
+
+.user-info {
+  /* small spacing between username and branch */
+  margin-right: 12px;
+  /* space from right edge of toolbar */
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+input.form-control,
+select.form-control,
+.input-wrapper input {
+  background-color: #fff !important;
+  color: #000 !important;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+}
+
+/* Force normal checkbox look in both light and dark */
+input[type="checkbox"],
+input[type="radio"] {
+  appearance: auto !important;
+  -webkit-appearance: auto !important;
+  background-color: #fff !important;
+  /* keep white box */
+  background-image: none !important;
+  /* remove Ionic dark SVG */
+  border: 1px solid #666 !important;
+  color: #000 !important;
+}
+
+.clear-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  color: #000 !important;
+  transform: translateY(-50%);
+  border: none;
+  background: #f1f1f1;
+  /* light gray box */
+  padding: 4px;
+  border-radius: 50%;
+  /* round button */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.clear-btn:hover {
+  background: #ddd;
+}
+
+.clear-icon {
+  font-size: 26px;
+  color: #444;
+}
+
+.charges-table {
+  width: 100%;
+}
+
+.charges-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.charges-row.header {
+  font-weight: 600;
+  border-bottom: 2px solid #ccc;
+  padding-bottom: 6px;
+}
+
+.charges-row div {
+  flex: 1;
+}
+
+.charges-row input {
+  width: 100%;
+}
+
+.total-amount-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 2px solid #dcdcdc;
+}
+
+.total-label {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.total-input {
+  width: 120px;
+}
+
+.total-input input {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  background-color: #f5f5f5;
+  font-weight: 600;
+}
+
+.cn-date-wrapper {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.ion-datetime-wrapper {
+  width: 100%;
+  max-width: 140px;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  background: #fff;
+  overflow: hidden;
+  padding: 0;
+}
+
+ion-datetime-button {
+  width: 100%;
+}
+
+ion-datetime-button::part(native) {
+  width: 100%;
+  min-height: 28px;
+  height: 28px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #fff;
+  border: none;
+  border-radius: 0;
+
+  font-size: 12px;
+  padding: 0 6px;
+}
+
+.vehicle-label-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+.vehicle-label {
+  margin: 0 !important;
+  width: auto !important;
+  flex: 1;
+}
+
+.plus-icon {
+  cursor: pointer;
+  font-size: 16px;
+  margin-left: 8px;
+  flex-shrink: 0;
+}
+
+.plus-icon:hover {
+  transform: scale(1.1);
+}
+
+.sticker-print-btn {
+  --background: #6f42c1;
+  --background-hover: #5a32a3;
+  --background-activated: #4e2c91;
+  --color: #ffffff;
+  --border-radius: 8px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: none;
+  box-shadow: 0 4px 10px rgba(111, 66, 193, 0.25);
+  transition: all 0.3s ease;
+}
+
+.sticker-print-btn:hover {
+  transform: translateY(-1px);
+}
+
+.sticker-print-btn i {
+  margin-right: 6px;
+  font-size: 16px;
+}
+
+/* Sticker Print Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 9998;
+}
+
+.sticker-print-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  z-index: 9999;
+  border-radius: 10px;
+  border: 1px solid #9582fd;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+  width: 92%;
+  max-width: 520px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sticker-modal-body {
+  padding: 14px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+/* Printer Panel */
+.printer-panel-cn {
+  background: #f4f0ff;
+  border: 1px solid #c9b8f5;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+
+.printer-status-cn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+
+  .bt-icon {
+    font-size: 26px;
+    color: #6f42c1;
+    flex-shrink: 0;
+  }
+
+  .printer-status-text {
+    display: flex;
+    flex-direction: column;
+
+    strong {
+      font-size: 13px;
+      color: #333;
+    }
+
+    span {
+      font-size: 11px;
+      color: #666;
+    }
+  }
+}
+
+.printer-actions-cn {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+/* Sticker List */
+.sticker-list-cn {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sticker-item-cn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fafafa;
+  border: 1px solid #e0d8fa;
+  border-radius: 8px;
+  padding: 12px;
+  gap: 14px;
+}
+
+.sticker-card-cn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+
+  qrcode {
+    display: block;
+  }
+}
+
+.sticker-qr-label-cn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  color: #333;
+  text-align: center;
+  word-break: break-all;
+}
+
+.box-badge-cn {
+  font-weight: 700;
+  color: #6f42c1;
+  font-size: 12px;
+}
+
+.sticker-action-cn {
+  flex-shrink: 0;
+}
+
+.no-stickers-msg {
+  text-align: center;
+  color: #888;
+  font-size: 13px;
+  padding: 20px 0;
+}
+
+/* Range Print Panel */
+.range-print-panel {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #fff8e1;
+  border: 1px solid #ffe082;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+
+.range-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #555;
+  white-space: nowrap;
+}
+
+.range-input {
+  width: 70px;
+  padding: 5px 8px;
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  font-size: 13px;
+  text-align: center;
+  background: #fff;
+  color: #000;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    opacity: 1;
+  }
+}
+
+.range-sep {
+  font-size: 12px;
+  color: #888;
+}
+/* =========================================================================
+   UI refresh — action row becomes one compact, horizontally scrollable bar
+   instead of a tall wrapped/7-column block. Last in the file so it wins.
+   ========================================================================= */
+
+.sticky-buttons {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: block;
+  background: var(--app-surface);
+  border-bottom: 1px solid var(--app-border);
+}
+
+.button-container,
+.entry-action-buttons {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.button-container::-webkit-scrollbar,
+.entry-action-buttons::-webkit-scrollbar {
+  display: none;
+}
+
+.button-container ion-button,
+.entry-action-buttons ion-button {
+  flex: 0 0 auto;
+  width: auto;
+  height: 36px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 650;
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: nowrap;
+  --padding-start: 12px;
+  --padding-end: 12px;
+  --border-radius: var(--app-radius-sm);
+  --box-shadow: none;
+}
+
+/* =========================================================================
+   Entry shell: bottom save bar + form rhythm.
+   The old layout stacked six buttons in a sticky row above the content.
+   ========================================================================= */
+
+.save-bar {
+  background: var(--app-surface);
+  box-shadow: 0 -8px 24px rgba(16, 24, 40, .08);
+  border-radius: 22px 22px 0 0;
+}
+
+.save-bar__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px calc(env(safe-area-inset-bottom) + 10px);
+
+  ion-button { margin: 0; --border-radius: 14px; min-height: 48px; text-transform: none; font-weight: 700; }
+  .save-bar__primary { flex: 1 1 auto; }
+}
+
+.cn-entry-container { padding-bottom: 12px; }
+
+/* ---- item details: cards instead of a 10-column table ---- */
+.items-section { margin: 14px 10px 0; }
+
+.items-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-bottom: 10px;
+  h2 { margin: 0; font-size: 14.5px; font-weight: 700; }
+  p { margin: 2px 0 0; font-size: 12px; color: var(--ion-color-medium); }
+  ion-button { --border-radius: 12px; text-transform: none; font-weight: 700; margin: 0; }
+}
+
+.item-card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  box-shadow: var(--app-shadow);
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+
+.item-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.item-card__title {
+  min-width: 0;
+  strong { display: block; font-size: 14.5px; font-weight: 700; }
+  small { display: block; margin-top: 2px; font-size: 12px; color: var(--ion-color-medium); }
+}
+.item-card__actions { display: flex; gap: 6px; flex-shrink: 0; }
+.item-card__actions .icon-btn { width: 34px; height: 34px; font-size: 17px; }
+
+.item-card__grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px;
+  margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed var(--app-border);
+  dt { font-size: 11px; color: var(--ion-color-medium); font-weight: 600; }
+  dd { margin: 1px 0 0; font-size: 13.5px; font-weight: 600; word-break: break-word; }
+}

@@ -1,0 +1,16 @@
+
+SVN Commit guidelines (07 July 2025)
+
+1) Take updates weekly periodically
+2) Common files do not overwite (open working file and manually merge to latest 
+   updated/pulled file from svn)
+   
+   Will make textpad available for all users on 137 will tell Pramod, every one is free 
+   to use own method though
+
+3) Click 'None' on commit dialog and manually check changed files only across SVN tree 
+   of folders - little job which need patience, we must know which files we have changed 
+   during course of developement tasks we doing currently
+   
+   
+

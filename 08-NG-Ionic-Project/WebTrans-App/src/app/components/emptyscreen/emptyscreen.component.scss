@@ -1,0 +1,40 @@
+ion-grid {
+    background-color: rgba(159, 155, 155, 0.408);
+    //height: 100vh;              /* Full viewport height */
+    //width: ;
+    display: flex;              /* Enable Flexbox */
+    justify-content: center;    /* Center horizontally */
+    align-items: center;        /* Center vertically */
+    border-radius: 20px;        /* Add curved borders */
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15); /* Optional shadow for better visibility */
+    overflow: hidden;           /* Ensures content doesn't overflow the rounded corners */
+  }
+  
+  .content-container {
+    display: flex;
+    flex-direction: column;     /* Arrange items in a column */
+    align-items: center;        /* Center items horizontally */
+    text-align: center;         /* Align text to center */
+  }
+  
+  ion-icon {
+    font-size: 5rem;            /* Icon size */
+    margin-bottom: 10px;        /* Space below icon */
+  }
+  
+  .gif {
+    width: 60px;                /* Size of the loading GIF */
+    height: auto;
+    margin-bottom: 10px;        /* Space below image (if any) */
+  }
+  
+  .text-message {
+    font-size: 1.2rem;          /* Text size */
+    color: #ffffff;
+  }
+  
+  .text-message p {
+    font-size: 0.9rem; 
+    //color: rgb(255, 255, 255);         /* Subtitle text size */
+  }
+  

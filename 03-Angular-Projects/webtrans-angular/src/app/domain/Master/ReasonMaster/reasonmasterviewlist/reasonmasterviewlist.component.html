@@ -1,0 +1,79 @@
+<div class="content-wrapper pb-0">
+	<div class="page-header flex-wrap mb-3">
+		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+			<div>
+				<div class="page-title white mb-2">Reason Master</div>
+			</div>
+			<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+				<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+					(click)="onClickGoToReasonMasterEntry('-1')">
+					<i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New
+				</button>
+			</div>
+		</div>
+	</div>
+
+	<div class="row">
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+				<div class="card-body">
+					<div class="title-with-right-data mt-0">
+						<div class="d-flex flex-wrap justify-content-between">
+							<ul class="nav nav-tabs custom-tab" id="ManifestoTab">
+							</ul>
+						</div>
+
+						<div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+							<div class="d-flex flex-wrap align-items-end">
+								<div class="form-group me-3 custom-search-input popup">
+									<label></label> <span class="fa fa-search search-icon"></span>
+									<input [(ngModel)]="sUmbrellaSearchText" (keyup.enter)="onSearchHsnMasterEntries($event)"
+										type="text" class="form-control search-lg" placeholder="Search" />
+								</div>
+							</div>
+
+							<div class="d-flex align-items-center">
+								<button type="button" class="btn btn-outline-secondary btn-only-icon filter-btn active mx-2"
+									id="btnsearch" (click)="getReasonMasterListData()">
+									<i class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+								</button>
+								<button type="button" class="btn btn-outline-secondary btn-only-icon" title="Export"
+									id="btnexport" (click)="handleExportList()">
+									<i
+										class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i>
+								</button>
+							</div>
+						</div>
+					</div>
+
+					<div class="tab-content">
+						<div class="tab-pane fade show active" id="openmanifesto">
+							<ag-grid-angular #agGrid style="width: 100%; height: 380px;"
+								class="ag-theme-alpine ag-theme-custom" [rowData]="rowData" [columnDefs]="columnDefs"
+								[defaultColDef]="defaultColDef" [pagination]="true" [paginationPageSize]="35"
+								[enableRangeSelection]="true" [enableCellTextSelection]="true" [clipboard]="true"
+								[suppressClipboardPaste]="true" [suppressCopyRowsToClipboard]="false" [animateRows]="true">
+							</ag-grid-angular>
+							<!-- <label
+								style="background-color: #e6f7ff;          width: 100%; padding: 7px;          font-size: 13px; color: #8c8c8c;">Number
+								of entries fetched: &nbsp; &nbsp; {{nNoOfEntriesLoaded}}</label> -->
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<footer class="footer">
+	<div class="d-sm-flex justify-content-center justify-content-sm-between">
+		<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+				target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+		<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+						<div class="d-flex text-muted">
+							<a href="#" class="ps-4">About</a>
+							<a href="#" class="ps-4">Help</a>
+							<a href="#" class="ps-4">Support</a>
+						</div>
+					</span> -->
+	</div>
+</footer>

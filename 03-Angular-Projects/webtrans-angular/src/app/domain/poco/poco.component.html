@@ -1,0 +1,40 @@
+<p>poco works!</p>
+
+<div >
+	<!-- Existing content of parent div goes here -->
+	<button (click)="moveChildDiv()">Add Child 1</button>
+	<button (click)="moveChildDiv2()">Add Child 2</button>
+	<button (click)="moveChildDiv3()">Add Child 3</button>
+	<button (click)="moveChildDiv4()">Add Child 4</button>
+</div>
+
+
+
+<div class="div">
+	<div>
+	<p>-----------------Primary---------------------------</p>
+</div>
+	<div #parentDiv>
+		<!-- Existing content of parent div goes here -->
+	</div>
+	<p>-----------------Secondary---------------------------</p>
+
+	<div #childDiv1>
+
+		<input type="text" value="Child 1">
+
+	</div>
+	<div #childDiv2>
+
+		<input type="text" value="Child 2">
+	</div>
+
+	<div #childDiv3>
+
+		<input type="text" value="Child 3">
+	</div>
+	<div #childDiv4>
+
+		<input type="text" value="Child 4">
+	</div>
+</div>

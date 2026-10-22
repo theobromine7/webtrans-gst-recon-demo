@@ -1,0 +1,409 @@
+<main class="finance-dashboard">
+  <section class="command-shell">
+
+    <!-- ══ STICKY HEADER ═══════════════════════════════════════════════ -->
+    <header class="command-header">
+      <div class="identity-block">
+        <span class="screen-kicker">
+          <i class="mdi mdi-finance"></i> TMS / Finance
+        </span>
+        <h1>Finance Dashboard</h1>
+      </div>
+
+      <div class="context-line" *ngIf="dashboard">
+        <span><i class="mdi mdi-map-marker-outline"></i>{{ selectedBranchLabel() }}</span>
+        <span><i class="mdi mdi-calendar-today"></i>{{ formatDate(dashboard.businessDate) }}</span>
+        <span><i class="mdi mdi-sync"></i>{{ formatDateTime(dashboard.lastRefreshUtc) }}</span>
+      </div>
+
+      <div class="command-actions">
+        <!-- Customer filter -->
+        <div class="customer-combobox">
+          <label class="customer-filter" title="Filter by customer / billing party">
+            <i class="mdi mdi-account-search-outline"></i>
+            <input type="search" placeholder="Customer"
+                   [(ngModel)]="filter.customerSearch"
+                   (input)="onCustomerSearchChange()"
+                   (focus)="openCustomerLookup()"
+                   (keyup.enter)="applyCustomerFilter()" />
+            <button *ngIf="filter.customerSearch" type="button" class="customer-clear"
+                    title="Clear" (click)="clearCustomerFilter()">
+              <i class="mdi mdi-close-circle"></i>
+            </button>
+          </label>
+          <div class="customer-menu" *ngIf="customerLookupOpen">
+            <div class="customer-loading" *ngIf="customerLookupLoading">
+              <i class="mdi mdi-loading icon-spin"></i> Searching
+            </div>
+            <button type="button" class="customer-option"
+                    *ngFor="let option of customerOptions; trackBy: trackCustomerOption"
+                    (click)="selectCustomer(option)">
+              <span>{{ option.name }}</span>
+              <small>#{{ option.rowId }}</small>
+            </button>
+            <div class="customer-empty" *ngIf="!customerLookupLoading && customerOptions.length === 0">
+              No customer found
+            </div>
+          </div>
+        </div>
+
+        <!-- Branch combobox -->
+        <div class="branch-combobox" *ngIf="dashboard">
+          <button type="button" class="branch-trigger"
+                  (click)="branchDropdownOpen = !branchDropdownOpen">
+            <i class="mdi mdi-office-building-outline"></i>
+            <span>Branch</span>
+            <strong>{{ selectedBranchLabel() }}</strong>
+            <i class="mdi chev"
+               [ngClass]="branchDropdownOpen ? 'mdi-chevron-up' : 'mdi-chevron-down'"></i>
+          </button>
+
+          <div class="branch-menu" *ngIf="branchDropdownOpen">
+            <input type="search" class="branch-search" placeholder="Search branch..."
+                   [(ngModel)]="branchSearch"
+                   (click)="$event.stopPropagation()" />
+            <div class="branch-menu-actions" *ngIf="selectableBranches().length > 1">
+              <button type="button" class="bma-btn"
+                      [disabled]="loading || allBranchesSelected()"
+                      (click)="selectAllBranches()">
+                <i class="mdi mdi-checkbox-multiple-marked-outline"></i> Select all
+              </button>
+              <button type="button" class="bma-btn bma-clear"
+                      [disabled]="loading || filter.branchRowIds.length <= 1"
+                      (click)="clearBranchSelection()">
+                <i class="mdi mdi-close-box-outline"></i> Clear
+              </button>
+              <span class="bma-count">{{ filter.branchRowIds.length }} / {{ selectableBranches().length }}</span>
+            </div>
+            <label *ngFor="let branch of filteredBranches()">
+              <input type="checkbox"
+                     [checked]="branchSelected(branch.rowId)"
+                     [disabled]="branchSelectionDisabled(branch)"
+                     (change)="toggleBranch(branch.rowId)" />
+              <span>{{ branch.name }}</span>
+            </label>
+            <div class="branch-empty" *ngIf="filteredBranches().length === 0">
+              No branch found
+            </div>
+          </div>
+        </div>
+
+        <!-- Icon actions -->
+        <button type="button" class="icon-action" title="Refresh"
+                (click)="loadDashboard()" [disabled]="loading">
+          <i class="mdi mdi-refresh" [class.icon-spin]="loading"></i>
+        </button>
+        <button type="button" class="icon-action" title="Export CSV"
+                (click)="exportDashboard()" [disabled]="!dashboard">
+          <i class="mdi mdi-download-outline"></i>
+        </button>
+
+        <!-- Live chip -->
+        <div class="live-chip" [class.is-loading]="loading">
+          <i></i>
+          {{ loading ? 'Syncing' : (deferredLoading ? 'Hydrating' : 'Live') }}
+          <b>{{ filter.branchRowIds.length || 1 }} branch</b>
+        </div>
+      </div>
+    </header>
+
+    <!-- ══ ERROR / LOADING ════════════════════════════════════════════ -->
+    <div *ngIf="error" class="error-banner">
+      <i class="mdi mdi-alert-circle-outline"></i>
+      {{ error }}
+    </div>
+    <div *ngIf="loading" class="loading-state">
+      <i class="mdi mdi-loading icon-spin"></i>
+      Loading finance dashboard...
+    </div>
+
+    <ng-container *ngIf="dashboard && !loading">
+
+      <!-- ══ FINANCE PULSE RAIL ════════════════════════════════════════ -->
+      <div class="finance-rail">
+        <div class="rail-left">
+          <span class="cs-label"><i class="mdi mdi-pulse"></i> Key Metrics</span>
+          <div class="cs-stats">
+            <button class="cs-stat"
+                    [ngClass]="'cs-stat-' + i"
+                    *ngFor="let card of keyMetricCards(); let i = index"
+                    (click)="openCard(card)">
+              <i class="mdi" [ngClass]="cardIconClass(card)"></i>
+              <strong>{{ formatMetric(card) }}</strong>
+              <span>{{ card.title }}</span>
+            </button>
+          </div>
+        </div>
+        <div class="rail-right" *ngIf="cardById('collection-rate') as cr">
+          <span class="cs-label"><i class="mdi mdi-percent-outline"></i> Collection rate</span>
+          <div class="rail-rates">
+            <div class="rail-rate">
+              <span>{{ cr.subtitle }}</span>
+              <div class="rate-track">
+                <div class="rate-fill"
+                     [style.width.%]="cr.primaryValue <= 100 ? cr.primaryValue : 100"></div>
+              </div>
+              <b [class.good]="cr.tone === 'good'"
+                 [class.warn]="cr.tone === 'watch'"
+                 [class.bad]="cr.tone === 'critical'">{{ formatMetric(cr) }}</b>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SECTION: BILLING ══════════════════════════════════════════ -->
+      <div class="section-head">
+        <i class="mdi mdi-receipt-text-outline"></i>
+        <span>Billing &amp; Revenue</span>
+        <div class="sh-line"></div>
+        <small class="sh-total">{{ formatByUnit(sectionTotal(dashboard.billingSummary), 'currency') }}</small>
+      </div>
+      <div class="metric-board">
+        <button type="button" class="metric-tile"
+                [ngClass]="'tone-' + card.tone"
+                *ngFor="let card of dashboard.billingSummary"
+                (click)="openCard(card)">
+          <div class="tile-tone-bar"></div>
+          <i class="mdi tile-icon" [ngClass]="cardIconClass(card)"></i>
+          <span class="tile-label">{{ card.title }}</span>
+          <strong class="tile-count">{{ formatMetric(card) }}</strong>
+          <p class="tile-sub">{{ cardSubtitle(card) }}</p>
+          <div class="tile-breakdown" *ngIf="cardBreakdown(card).length">
+            <button type="button"
+                    class="breakdown-pill"
+                    *ngFor="let item of cardBreakdown(card)"
+                    (click)="openCardBreakdown($event, card, item)">
+              <span>{{ item.label }}</span>
+              <strong>{{ item.value }}</strong>
+            </button>
+          </div>
+          <div class="tile-foot">
+            <span class="tile-trend" [ngClass]="trendClass(card)">
+              <i class="mdi" [ngClass]="card.trendPercent >= 0 ? 'mdi-trending-up' : 'mdi-trending-down'"></i>
+              {{ card.trendPercent | number:'1.0-1' }}%
+            </span>
+            <b *ngIf="card.secondaryLabel">
+              <i class="mdi mdi-pound"></i>
+              {{ card.secondaryValue | number:'1.0-0' }} {{ card.secondaryLabel }}
+            </b>
+          </div>
+        </button>
+      </div>
+
+      <!-- ══ SECTION: RECOVERY ═════════════════════════════════════════ -->
+      <div class="section-head">
+        <i class="mdi mdi-cash-refund"></i>
+        <span>Recovery &amp; Outstanding</span>
+        <small class="async-chip" *ngIf="deferredLoading">
+          <i class="mdi mdi-loading icon-spin"></i> Loading
+        </small>
+        <div class="sh-line"></div>
+        <small class="sh-total">{{ formatByUnit(sectionTotal(recoverySummaryCards()), 'currency') }}</small>
+      </div>
+      <div class="async-progress" *ngIf="deferredLoading"><span></span></div>
+      <div class="metric-board">
+        <button type="button" class="metric-tile"
+                [ngClass]="'tone-' + card.tone"
+                *ngFor="let card of recoverySummaryCards()"
+                (click)="openCard(card)">
+          <div class="tile-tone-bar"></div>
+          <i class="mdi tile-icon" [ngClass]="cardIconClass(card)"></i>
+          <span class="tile-label">{{ card.title }}</span>
+          <strong class="tile-count">{{ formatMetric(card) }}</strong>
+          <p class="tile-sub">{{ cardSubtitle(card) }}</p>
+          <div class="tile-breakdown" *ngIf="cardBreakdown(card).length">
+            <button type="button"
+                    class="breakdown-pill"
+                    *ngFor="let item of cardBreakdown(card)"
+                    (click)="openCardBreakdown($event, card, item)">
+              <span>{{ item.label }}</span>
+              <strong>{{ item.value }}</strong>
+            </button>
+          </div>
+          <div class="tile-foot">
+            <span class="tile-trend" [ngClass]="trendClass(card)">
+              <i class="mdi" [ngClass]="card.trendPercent >= 0 ? 'mdi-trending-up' : 'mdi-trending-down'"></i>
+              {{ card.trendPercent | number:'1.0-1' }}%
+            </span>
+            <b *ngIf="card.secondaryLabel">
+              <i class="mdi mdi-pound"></i>
+              {{ card.secondaryValue | number:'1.0-0' }} {{ card.secondaryLabel }}
+            </b>
+          </div>
+        </button>
+      </div>
+
+      <!-- ══ SECTION: PAYABLE + COSTING (dual) ═════════════════════════ -->
+      <div class="section-head">
+        <i class="mdi mdi-bank-transfer"></i>
+        <span>Payable &amp; Costing</span>
+        <small class="async-chip" *ngIf="deferredLoading">
+          <i class="mdi mdi-loading icon-spin"></i> Loading
+        </small>
+        <div class="sh-line"></div>
+      </div>
+      <div class="async-progress" *ngIf="deferredLoading"><span></span></div>
+      <div class="dual-metric-grid">
+        <div class="metric-mini-panel">
+          <div class="mini-panel-head">
+            <i class="mdi mdi-bank-transfer-out"></i>
+            <span>Vendor Payable</span>
+            <small>{{ formatByUnit(sectionTotal(dashboard.payableSummary), 'currency') }}</small>
+          </div>
+          <div class="metric-board">
+            <button type="button" class="metric-tile"
+                    [ngClass]="'tone-' + card.tone"
+                    *ngFor="let card of dashboard.payableSummary"
+                    (click)="openCard(card)">
+              <div class="tile-tone-bar"></div>
+              <i class="mdi tile-icon" [ngClass]="cardIconClass(card)"></i>
+              <span class="tile-label">{{ card.title }}</span>
+              <strong class="tile-count">{{ formatMetric(card) }}</strong>
+              <p class="tile-sub">{{ card.subtitle }}</p>
+              <div class="tile-foot">
+                <span class="tile-trend" [ngClass]="trendClass(card)">
+                  <i class="mdi" [ngClass]="card.trendPercent >= 0 ? 'mdi-trending-up' : 'mdi-trending-down'"></i>
+                  {{ card.trendPercent | number:'1.0-1' }}%
+                </span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="metric-mini-panel" *ngIf="showCostControl">
+          <div class="mini-panel-head">
+            <i class="mdi mdi-chart-bar"></i>
+            <span>Cost Control</span>
+          </div>
+          <div class="metric-board">
+            <button type="button" class="metric-tile"
+                    [ngClass]="'tone-' + card.tone"
+                    *ngFor="let card of dashboard.costingSummary"
+                    (click)="openCard(card)">
+              <div class="tile-tone-bar"></div>
+              <i class="mdi tile-icon" [ngClass]="cardIconClass(card)"></i>
+              <span class="tile-label">{{ card.title }}</span>
+              <strong class="tile-count">{{ formatMetric(card) }}</strong>
+              <p class="tile-sub">{{ card.subtitle }}</p>
+              <div class="tile-foot">
+                <span class="tile-trend" [ngClass]="trendClass(card)">
+                  <i class="mdi" [ngClass]="card.trendPercent >= 0 ? 'mdi-trending-up' : 'mdi-trending-down'"></i>
+                  {{ card.trendPercent | number:'1.0-1' }}%
+                </span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SECTION: AGING ════════════════════════════════════════════ -->
+      <div class="section-head">
+        <i class="mdi mdi-timeline-clock-outline"></i>
+        <span>Receivable &amp; Payable Aging</span>
+        <small class="async-chip" *ngIf="deferredLoading">
+          <i class="mdi mdi-loading icon-spin"></i> Loading
+        </small>
+        <div class="sh-line"></div>
+      </div>
+      <div class="async-progress" *ngIf="deferredLoading"><span></span></div>
+      <div class="aging-panel panel">
+        <div class="aging-grid">
+          <article class="aging-row" *ngFor="let bucket of dashboard.agingBuckets; let i = index">
+            <div class="aging-bucket-head">
+              <strong class="aging-bucket-label">{{ bucket.bucket }}</strong>
+              <small>{{ bucket.customerCount }} customers / {{ bucket.vendorCount }} vendors</small>
+            </div>
+            <div class="aging-bars">
+              <button type="button" class="aging-bar-row" (click)="openAgingBucket(bucket.bucket, 'receivable')">
+                <span class="aging-bar-label">Recv</span>
+                <div class="aging-bar-track">
+                  <div class="aging-bar-fill recv"
+                       [style.width.%]="agingWidth(bucket.receivableAmount)"
+                       [class.heat-2]="i === 1"
+                       [class.heat-3]="i === 2"
+                       [class.heat-4]="i >= 3"></div>
+                </div>
+                <strong class="aging-bar-amount">{{ formatByUnit(bucket.receivableAmount, 'currency') }}</strong>
+              </button>
+              <button type="button" class="aging-bar-row" (click)="openAgingBucket(bucket.bucket, 'payable')">
+                <span class="aging-bar-label">Pay</span>
+                <div class="aging-bar-track">
+                  <div class="aging-bar-fill pay"
+                       [style.width.%]="agingWidth(bucket.payableAmount)"
+                       [class.heat-2]="i === 1"
+                       [class.heat-3]="i === 2"
+                       [class.heat-4]="i >= 3"></div>
+                </div>
+                <strong class="aging-bar-amount">{{ formatByUnit(bucket.payableAmount, 'currency') }}</strong>
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- ══ SECTION: INTELLIGENCE (TOP LISTS) ════════════════════════ -->
+      <div class="section-head">
+        <i class="mdi mdi-trophy-outline"></i>
+        <span>Intelligence</span>
+        <small class="async-chip" *ngIf="deferredLoading">
+          <i class="mdi mdi-loading icon-spin"></i> Loading
+        </small>
+        <div class="sh-line"></div>
+      </div>
+      <div class="async-progress" *ngIf="deferredLoading"><span></span></div>
+      <div class="intelligence-grid">
+        <article class="top-panel panel" *ngFor="let panel of topListPanels">
+          <button type="button" class="panel-title panel-title-button" (click)="openTopListPanel(panel)">
+            <div>
+              <span>{{ panel.title }}</span>
+              <strong>{{ panel.subtitle }}</strong>
+            </div>
+          </button>
+
+          <ng-container *ngIf="topRows(panel.id).length; else emptyList">
+            <button type="button" class="top-row"
+                    *ngFor="let row of topRows(panel.id); let i = index"
+                    (click)="openTopList(row)">
+              <span class="rank-badge"
+                    [class.rank-gold]="i === 0"
+                    [class.rank-silver]="i === 1"
+                    [class.rank-bronze]="i === 2">{{ row.rankNo }}</span>
+              <div class="row-info">
+                <span class="row-name">{{ row.name }}</span>
+                <small class="row-meta">
+                  {{ row.countValue | number }} records
+                  <span *ngIf="row.auxiliaryLabel"> · {{ row.auxiliaryLabel }} {{ row.auxiliaryAmount | number:'1.0-2' }}</span>
+                </small>
+              </div>
+              <strong class="row-amount">{{ formatByUnit(row.amount, 'currency') }}</strong>
+            </button>
+          </ng-container>
+          <ng-template #emptyList>
+            <div class="empty-state">
+              <i class="mdi mdi-check-circle-outline"></i> No records
+            </div>
+          </ng-template>
+        </article>
+      </div>
+
+      <!-- ══ NOTES BAND ════════════════════════════════════════════════ -->
+    </ng-container>
+  </section>
+
+  <!-- ══ DRILLDOWN DRAWER ═══════════════════════════════════════════════ -->
+  <app-finance-drilldown-drawer
+    [open]="drawerOpen"
+    [loading]="drawerLoading"
+    [title]="drawerTitle"
+    [cardType]="drawerCardType"
+    [rows]="drawerRows"
+    [totalRecords]="drawerTotalRecords"
+    [pageIndex]="drawerPageIndex"
+    [pageSize]="drawerPageSize"
+    [documentUrlBuilder]="documentUrl"
+    (closed)="drawerOpen = false"
+    (exportRequested)="exportDrawer()"
+    (pageChanged)="onDrawerPageChange($event)"
+    (documentNavigateRequested)="navigateDocument($event)"
+  ></app-finance-drilldown-drawer>
+</main>

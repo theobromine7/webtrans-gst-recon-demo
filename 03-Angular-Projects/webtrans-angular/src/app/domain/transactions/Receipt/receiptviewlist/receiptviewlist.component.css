@@ -1,0 +1,12 @@
+h3 {
+	font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+	font-size: 0.95rem;
+	margin-top: 7px;
+	margin-bottom: 7px;
+	text-align: center;
+	color: #003366;
+}
+
+.add-pointer {
+	cursor: pointer !important;
+}

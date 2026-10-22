@@ -1,0 +1,159 @@
+// import { Component } from '@angular/core';
+// import { Preferences } from '@capacitor/preferences';
+// import { IonApp, IonRouterOutlet } from '@ionic/angular';
+// import { LocalStorageService } from 'src/framework/core/localstorage.service';
+
+
+// let sGbComponentId = 'APP_SERVICES';   
+// let oGlobalData: any = {};
+// let oThis: any = {}
+// let sLegacySessionId: string = '';   
+// let lGotWebtransParms: boolean = false;
+
+// @Component({
+//   selector: 'app-root',
+//   templateUrl: 'app.component.html',
+//   standalone: true,
+//   imports: [IonApp, IonRouterOutlet],
+ 
+// })
+// export class AppComponent {
+
+
+  
+//   public static isGlobalDataValueSet(sGlobalMainKey: string, sGlobalSubKey?: string): any {
+//     let lRetValue: boolean = false;
+
+//     lRetValue = (Object.keys(oGlobalData).indexOf(sGlobalMainKey) > -1) ? true : false;
+//     return  lRetValue;
+//   }
+
+//   public static getGlobalDataValue(sGlobalMainKey: string, sGlobalSubKey?: string): any {
+//     let oRetValue: any = {};
+//     if (sGlobalSubKey) {
+//       oRetValue = oGlobalData[sGlobalMainKey][sGlobalSubKey];
+//       delete oGlobalData[sGlobalMainKey][sGlobalSubKey];
+//     } else {
+//       oRetValue = oGlobalData[sGlobalMainKey];
+//       delete oGlobalData[sGlobalMainKey]
+//     }
+//     return oRetValue;
+//   }
+
+//   public static setGlobalDataValue(sGlobalMainKey: string, oDataValue: any): void {
+//     oGlobalData[sGlobalMainKey] = oDataValue;
+//   }
+
+
+//   constructor(private oLocalStorageService: LocalStorageService) 
+//   { this.initializeApp();
+//   }
+//   async initializeApp() {
+//     //await this.oLocalStorageService.clearOldCacheIfVersionChanged();
+//   }
+// }
+import { Component } from '@angular/core';
+import { Router } from '@angular/router';
+import { Preferences } from '@capacitor/preferences';
+import { IonApp, IonRouterOutlet } from '@ionic/angular';
+import { Platform } from '@ionic/angular';
+import { App } from '@capacitor/app';
+import { LocalStorageService } from 'src/framework/core/localstorage.service';
+import { BranchSwitcherComponent } from './components/branch-switcher/branch-switcher.component';
+import { SidebarComponent } from './sidebar/sidebar.component';
+import { ThemeService } from 'src/framework/core/theme.service';
+import { AppDatePickerService } from './shared/app-date-picker.service';
+import { BrandSplashComponent } from './shared/brand-splash.component';
+
+
+let sGbComponentId = 'APP_SERVICES';   
+let oGlobalData: any = {};
+let oThis: any = {}
+let sLegacySessionId: string = '';   
+let lGotWebtransParms: boolean = false;
+
+@Component({
+  selector: 'app-root',
+  templateUrl: 'app.component.html',
+  standalone: true,
+  imports: [IonApp, IonRouterOutlet, BranchSwitcherComponent, SidebarComponent, BrandSplashComponent],
+ 
+})
+export class AppComponent {
+
+
+  
+  public static isGlobalDataValueSet(sGlobalMainKey: string, sGlobalSubKey?: string): any {
+    let lRetValue: boolean = false;
+
+    lRetValue = (Object.keys(oGlobalData).indexOf(sGlobalMainKey) > -1) ? true : false;
+    return  lRetValue;
+  }
+
+  public static getGlobalDataValue(sGlobalMainKey: string, sGlobalSubKey?: string): any {
+    let oRetValue: any = {};
+    if (sGlobalSubKey) {
+      oRetValue = oGlobalData[sGlobalMainKey][sGlobalSubKey];
+      delete oGlobalData[sGlobalMainKey][sGlobalSubKey];
+    } else {
+      oRetValue = oGlobalData[sGlobalMainKey];
+      delete oGlobalData[sGlobalMainKey]
+    }
+    return oRetValue;
+  }
+
+  public static setGlobalDataValue(sGlobalMainKey: string, oDataValue: any): void {
+    oGlobalData[sGlobalMainKey] = oDataValue;
+  }
+
+
+  constructor(
+    private oLocalStorageService: LocalStorageService,
+    private oThemeService: ThemeService,
+    private appDatePicker: AppDatePickerService,
+    private platform: Platform,
+    private router: Router,
+  ) {
+    this.initializeApp();
+  }
+
+  async initializeApp() {
+    // Palette first, so no screen paints in the wrong theme.
+    this.oThemeService.init();
+    this.appDatePicker.start();
+
+    await this.platform.ready();
+
+    // Single Capacitor native listener — handles Android hardware/swipe back.
+    // Using window.history.back() keeps Angular Router in sync with the browser
+    // history stack. Two listeners (Platform + Capacitor) caused double-navigation
+    // which corrupted the history so repeated back presses stopped working.
+    App.addListener('backButton', ({ canGoBack }) => {
+      if (canGoBack) {
+        window.history.back();
+      } else {
+        App.exitApp();
+      }
+    });
+
+    const restoreAuthenticatedRoute = () => {
+      const session = this.oLocalStorageService.getSessionData();
+      const isOnLogin = this.router.url === '/' || this.router.url.startsWith('/auth');
+      const requestedPath = window.location.pathname.toLowerCase();
+      const hasExplicitDomainRoute = requestedPath.includes('/domain/');
+      // "Switch branch" sends a signed-in user to /auth/login?step=workspace on
+      // purpose; bouncing them to home would make the menu item do nothing.
+      const isWorkspaceStep = this.router.url.includes('step=workspace');
+      if (session && isOnLogin && !hasExplicitDomainRoute && !isWorkspaceStep) {
+        void this.router.navigate(['/domain/home'], { replaceUrl: true });
+      }
+    };
+
+    restoreAuthenticatedRoute();
+    App.addListener('appStateChange', ({ isActive }) => {
+      if (isActive) {
+        restoreAuthenticatedRoute();
+      }
+    });
+  }
+}

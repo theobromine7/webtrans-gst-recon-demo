@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark-theme hero start colour. -->
+    <color name="system_bar_band">#0A1850</color>
+</resources>

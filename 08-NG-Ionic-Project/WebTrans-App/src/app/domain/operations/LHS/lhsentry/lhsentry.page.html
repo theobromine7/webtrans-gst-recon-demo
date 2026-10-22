@@ -1,0 +1,331 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/domain/lhslist"></ion-back-button>
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>LHS Entry</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="refreshData($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+<div class="cn-entry-container" *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+  <div class="form-section form-section--entry-header">
+    <app-entry-header-card
+      [statusLabel]="oLhsDataEntity.lhsHead?.Status?.Text || 'New'" [statusColorKey]="statusColor(oLhsDataEntity.lhsHead?.Status?.Text || 'New')"
+      dateLabel="LHS Date" [dateValue]="oLhsDataEntity.lhsHead?.CreatedDate" datePresentation="date"
+      [dateEditable]="true" (dateChange)="oLhsDataEntity.lhsHead.CreatedDate = $event"
+      numberLabel="LHS No" [numberValue]="oLhsDataEntity.lhsHead?.LhsNo">
+    </app-entry-header-card>
+  </div>
+  <div class="form-section">
+    
+
+    <div class="form-group">
+      <div class="form-group">
+        <label>Lhs Type<span class="star">*</span></label>
+        <ion-select label="Please select" label-placement="floating" fill="outline" id='LhsType' name='LhsType'
+          class="form-select form-control-sm inputs " [(ngModel)]="oLhsDataEntity.lhsHead.LoadType.Code"
+          (ngModelChange)="onApplistDropchange('GDM_TYPE')">
+          <ion-select-option *ngFor="let oOption of oAppDataLists.GDM_TYPE" [value]="oOption.Code">
+            {{oOption.Text}}</ion-select-option>
+        </ion-select>
+      </div>
+
+      <div class="form-group input-with-clear">
+        <label id="finalbranch" #FinalBranch for='FinalBranch' class="combo-dialog-label form-label">Final Branch<span
+            class="star">*</span></label>
+        <div class="input-wrapper">
+          <input data-xcombo='SelectGdmToBranch' class="form-control inputs" id='FinalBranch' name='FinalBranch'
+            type='text' [(ngModel)]="oLhsDataEntity.lhsHead.FinalBranch.Text"
+            (input)="onInputChange($event, 'FinalBranch')">
+          <button *ngIf="oLhsDataEntity.lhsHead.FinalBranch.Text" type="button" class="clear-btn"
+            (click)="clearField('FinalBranch')">
+            <ion-icon name="close-circle"></ion-icon>
+          </button>
+        </div>
+        <ul *ngIf="filteredBranch.length" class="suggestion-list">
+          <li *ngFor="let item of filteredBranch" (click)="selectSuggestion(item, 'FinalBranch')">
+            {{ item.Text }}
+          </li>
+        </ul>
+      </div>
+
+      <div class="form-group input-with-clear">
+        <label id="vehiclertono" #VehicleRtoNo for='VehicleRtoNo' class="combo-dialog-label form-label">Vehicle No<span
+            class="star">*</span></label>
+        <div class="input-wrapper">
+          <input data-xcombo='SelectLhsVehicleWithVendorTds' class="form-control inputs" id='VehicleRtoNo'
+            name='VehicleRtoNo' type='text' [(ngModel)]="oLhsDataEntity.lhsHead.VehicleRtoNo.Text"
+            (input)="onInputChange($event, 'VehicleRtoNo')">
+          <button *ngIf="oLhsDataEntity.lhsHead.VehicleRtoNo.Text" type="button" class="clear-btn"
+            (click)="clearField('VehicleRtoNo')">
+            <ion-icon name="close-circle"></ion-icon>
+          </button>
+        </div>
+        <ul *ngIf="filteredVehicleNo.length" class="suggestion-list">
+          <li *ngFor="let item of filteredVehicleNo" (click)="selectSuggestion(item, 'VehicleRtoNo')">
+            {{ item.Text }}
+          </li>
+        </ul>
+      </div>
+
+      <div class="form-group input-with-clear">
+        <label id="vehiclevendor" #VehicleVendor for='VehicleVendor' class="combo-dialog-label form-label">Vehicle
+          Vendor<span class="star">*</span></label>
+        <div class="input-wrapper">
+          <input data-xcombo='SelectCommonVehicleVendor' class="form-control inputs" id='VehicleVendor'
+            name='VehicleVendor' type='text' [(ngModel)]="oLhsDataEntity.lhsHead.VehicleVendor.Text"
+            (input)="onInputChange($event, 'VehicleVendor')">
+          <button *ngIf="oLhsDataEntity.lhsHead.VehicleVendor.Text" type="button" class="clear-btn"
+            (click)="clearField('VehicleVendor')">
+            <ion-icon name="close-circle"></ion-icon>
+          </button>
+        </div>
+        <ul *ngIf="filteredVehicleNo.length" class="suggestion-list">
+          <li *ngFor="let item of filteredVehicleNo" (click)="selectSuggestion(item, 'VehicleRtoNo')">
+            {{ item.Text }}
+          </li>
+        </ul>
+      </div>
+
+      <div class="form-group input-with-clear">
+        <label id="vehicletype" #VehicleType for='VehicleType' class="combo-dialog-label form-label">Vehicle
+          Type<span class="star">*</span></label>
+        <div class="input-wrapper">
+          <input data-xcombo='SelectCommonVehicleType' class="form-control inputs" id='VehicleType' name='VehicleType'
+            type='text' [(ngModel)]="oLhsDataEntity.lhsHead.VehicleType.Text"
+            (input)="onInputChange($event, 'VehicleType')">
+          <button *ngIf="oLhsDataEntity.lhsHead.VehicleType.Text" type="button" class="clear-btn"
+            (click)="clearField('VehicleType')">
+            <ion-icon name="close-circle"></ion-icon>
+          </button>
+        </div>
+        <ul *ngIf="filteredVehicleType.length" class="suggestion-list">
+          <li *ngFor="let item of filteredVehicleType" (click)="selectSuggestion(item, 'VehicleType')">
+            {{ item.Text }}
+          </li>
+        </ul>
+      </div>
+
+      <div class="form-group" style="display: none;">
+        <label for="VehicleNature" class="form-label">Vehicle Nature</label>
+        <ion-select id="VehicleNature" name="VehicleNature" class="form-select inputs"
+          interface="popover" [(ngModel)]="oLhsDataEntity.lhsHead.VehicleNature.Code" [disabled]="true">
+          <ion-select-option *ngFor="let oOption of oAppDataLists.VEHICLE_OWNER_TYPE" [value]="oOption.Code">
+            {{ oOption.Text }}
+          </ion-select-option>
+        </ion-select>
+      </div>
+
+      <div class="form-group">
+        <div class="label-flex-section">
+          <div>
+            <label id="vehiclecellno">Vehicle Cell No</label>
+          </div>
+        </div>
+        <input type="text" id="VehicleCellNo" name="VehicleCellNo" class="form-control form-control-sm"
+          [(ngModel)]="oLhsDataEntity.lhsHead.VehicleCellNo" />
+      </div>
+    </div>
+
+    <div class="table-container">
+
+      <div class="fixed-header">
+        <span>GDM Details</span>
+        <button type="button" class="outlineaction-btn" (click)="isCardView = !isCardView" [attr.aria-label]="isCardView ? 'Show table view' : 'Show card view'">{{ isCardView ? 'Table view' : 'Card view' }}</button>
+      </div>
+
+      <div class="form-group input-with-clear ion-padding">
+        <label id="gdmforlhs" for="GdmForLhs" class="combo-dialog-label form-label">
+          Search GDM No<span class="star">*</span>
+        </label>
+        <div class="input-wrapper">
+          <input data-xcombo="selectgdmlistavailableforlhsApp" class="form-control inputs" id="GdmForLhs"
+            name="GdmForLhs" type="text" placeholder="Search GDM..." [(ngModel)]="gdmSearchModel.Text"
+            (input)="onInputChange($event, 'GdmForLhs')">
+          <button *ngIf="gdmSearchModel.Text" type="button" class="clear-btn" (click)="clearField('GdmForLhs')">
+            <ion-icon name="close-circle"></ion-icon>
+          </button>
+        </div>
+        <ul *ngIf="filteredGdmForLhs.length" class="suggestion-list">
+          <li *ngFor="let item of filteredGdmForLhs" (click)="selectSuggestion(item, 'GdmForLhs')">
+            {{ item.Text }}
+          </li>
+        </ul>
+      </div>
+
+      <div class="lhs-detail-cards" *ngIf="isCardView">
+        <ng-container *ngFor="let detail of oLhsDataEntity.lhsDetails; let i = index">
+          <article class="lhs-detail-card" *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(detail)">
+            <header><strong>{{ detail.LinkedGdmId.Text }}</strong>
+              <button type="button" *ngIf="oLhsDataEntity.lhsHead.Status.Text?.toLowerCase() === 'initiated'" [id]="detail.LinkedGdmId.Text + '-' + (detail.RowId || i)" (click)="onClickRemovedGdmNo($event)" aria-label="Remove GDM"><span aria-hidden="true">×</span></button>
+            </header>
+            <dl><div><dt>From Branch</dt><dd>{{ detail.GdmFromBranch.Text }}</dd></div><div><dt>To Branch</dt><dd>{{ detail.GdmToBranch.Text }}</dd></div><div><dt>Weight</dt><dd>{{ detail.GdmWeight | number:'1.2-2' }}</dd></div><div><dt>Quantity</dt><dd>{{ detail.GdmQuantity | number:'1.2-2' }}</dd></div><div><dt>Expected Arrival</dt><dd>{{ detail.GdmEta | appDateTime }}</dd></div><div><dt>Linked Date</dt><dd>{{ detail.LinkedDate | appDateTime }}</dd></div></dl>
+          </article>
+        </ng-container>
+      </div>
+      <div class="scrollable-table" *ngIf="!isCardView">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Action</th>
+              <th>Gdm No</th>
+              <th>From Branch</th>
+              <th>To Branch</th>
+              <th>Weight</th>
+              <th>Quantity</th>
+              <th>Expected Arrival</th>
+              <th>Linked Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let  oLhsDetail of oLhsDataEntity.lhsDetails; let i = index "
+              style="background-color: #f0f0f0ae;"
+              [hidden]="oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(oLhsDetail)">
+              <ng-container>
+                <td>
+                  <a *ngIf="oLhsDataEntity.lhsHead.Status.Text?.toLowerCase() === 'initiated'" [id]="oLhsDetail.LinkedGdmId.Text + '-' + (oLhsDetail.RowId || i)" style="display: inline-block; vertical-align: middle;"
+                    (click)="onClickRemovedGdmNo($event)">
+                    <i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+                      aria-hidden="true"></i>
+                  </a>
+                </td>
+                <td>{{oLhsDetail.LinkedGdmId.Text}}</td>
+                <td>{{oLhsDetail.GdmFromBranch.Text}}</td>
+                <td>{{oLhsDetail.GdmToBranch.Text}}</td>
+                <td>{{oLhsDetail.GdmWeight | number: '1.2-2'}}</td>
+                <td>{{oLhsDetail.GdmQuantity | number: '1.2-2'}}</td>
+                <td>{{ oLhsDetail.GdmEta | appDateTime }}</td>
+                <td>{{ oLhsDetail.LinkedDate | appDateTime }}</td>
+              </ng-container>
+            </tr>
+
+          </tbody>
+        </table>
+
+        <!-- <ion-title class="no-data-message">
+          No Activity Records Available..
+        </ion-title> -->
+      </div>
+    </div>
+
+    <div id="Chargescontainer" class="form-container modal-popup" *ngIf="isChargesModalVisible">
+
+      <div class="fixed-header">
+        <span>Charge Details</span>
+        <ion-button fill="clear" style="color: white; padding: 0;" (click)="closeChargesModal()">
+          <!-- <ion-icon name="close-circle-outline" style="font-size: 22px;"></ion-icon> -->
+        </ion-button>
+      </div>
+
+      <div class="input-container">
+
+        <div class="charges-table">
+
+          <div class="charges-row header">
+            <div>Charge Name</div>
+            <div>Amount</div>
+          </div>
+
+          <div class="charges-row" *ngFor="let charge of aDisplayLhsCharges; let i = index">
+
+            <div>
+              {{ charge?.ChargeHead?.Text }}
+            </div>
+
+            <div>
+              <input type="number" class="form-control form-control-sm" [(ngModel)]="charge.Amount"
+                (ngModelChange)="onChangeCharges(charge)" />
+            </div>
+
+          </div>
+        </div>
+
+        <div class="total-amount-section">
+          <div class="total-label">Total Amount</div>
+          <div class="total-input">
+            <input type="number" [(ngModel)]="oLhsDataEntity.lhsHead.TotalExpense" disabled />
+          </div>
+        </div>
+        <div class="total-amount-section">
+          <div class="total-label">Less Amount</div>
+          <div class="total-input">
+            <input type="number" [(ngModel)]="oLhsDataEntity.lhsHead.TotalAdvance" disabled />
+          </div>
+        </div>
+        <div class="total-amount-section">
+          <div class="total-label">Less TDS</div>
+          <div class="total-input">
+            <input type="number" [(ngModel)]="oLhsDataEntity.lhsHead.TdsAmount" disabled />
+          </div>
+        </div>
+
+        <div class="total-amount-section">
+          <div class="total-label">BALANCE</div>
+          <div class="total-input">
+            <input type="number" [(ngModel)]="oLhsDataEntity.lhsHead.BalanceAmount" disabled />
+          </div>
+        </div>
+
+        <ion-row style="margin-top: 10px;">
+          <ion-col size="12" style="text-align: right;">
+            <ion-button color="primary" (click)="closeChargesModal()">
+              Done
+            </ion-button>
+          </ion-col>
+        </ion-row>
+
+      </div>
+    </div>
+
+    <!-- <ion-modal isOpen="isGdmModalOpen" (didDismiss)="isGdmModalOpen = false">
+      <ng-template>
+
+        <ion-header>
+          <ion-toolbar>
+            <ion-title>Select GDM</ion-title>
+            <ion-buttons slot="end">
+              <ion-button (click)="closeGdmPopup()">Close</ion-button>
+            </ion-buttons>
+          </ion-toolbar>
+        </ion-header>
+
+        <ion-content class="ion-padding">
+
+          <div class="form-group input-with-clear">
+            <label>Enter GDM No</label>
+
+            <div class="input-wrapper">
+              <input class="form-control" type="text" [(ngModel)]="gdmSearchText" (input)="onGdmSearch($event)"
+                placeholder="Type minimum 3 characters">
+
+              <button *ngIf="gdmSearchText" type="button" class="clear-btn">
+                <ion-icon name="close-circle"></ion-icon>
+              </button>
+            </div>
+
+            <ul *ngIf="filteredGdmList.length" class="suggestion-list">
+              <li *ngFor="let item of filteredGdmList" (click)="selectGdmFromPopup(item)">
+                {{ item.Text }}
+              </li>
+            </ul>
+
+          </div>
+
+        </ion-content>
+
+      </ng-template>
+    </ion-modal> -->
+  </div>
+</div>
+</ion-content>
+
+<app-entry-action-bar cancelLabel="View list" cancelRoute="/domain/lhslist" (save)="lhsEntryInvokeSaveApi(null)">
+  <ion-button extraAction id="AddCharges" fill="outline" color="tertiary" (click)="openChargesModal()">Charges</ion-button>
+</app-entry-action-bar>

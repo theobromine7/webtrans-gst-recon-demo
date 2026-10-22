@@ -1,0 +1,69 @@
+<div>
+<div class="content-wrapper pb-0">
+	<div class="page-header flex-wrap mb-3">
+		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+			<div>
+				<div class="page-title white mb-2">Vehicle List</div>
+			</div>
+			<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+				<button type="button" id="btnaddnew" class="btn btn-primary btn-icon-text btn-fw"
+					(click)="onClickGoToVechileEntry('-1')">
+					<i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New</button>
+
+			</div>
+		</div>
+	</div>
+	<div class="row">
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+				<div class="card-body">
+					<div class="title-with-right-data mt-0">
+						<div
+							class="d-flex flex-wrap align-items-center justify-content-between flex-nowrap w-100 overflow-auto">
+							<div class="d-flex justify-content-end align-items-center w-100 flex-nowrap overflow-auto">
+								<!-- <button type="button" id="btnsearch"
+									class="btn btn-outline-secondary btn-only-icon filter-btn active mx-2"
+									(click)="getVechileTATListData()">
+									<i class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+								</button> -->
+								<div class="form-group mb-0 custom-search-input popup">
+									<span class="fa fa-search search-icon"></span>
+									<input [(ngModel)]="searchText" (input)="onSearchVechileDocketchanges()" type="text"
+										class="form-control search-lg" placeholder="Search Manifesto" />
+								</div>
+								<button type="button" id="btnexport" class="btn btn-outline-secondary btn-only-icon mx-2"
+									title="Export" (click)="handleExportVehicleList()">
+									<i
+										class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i>
+								</button>
+							</div>
+
+						</div>
+					</div>
+					<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom" style="width: 100%; height: 380px;"
+						[rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef" [pagination]="true"
+						[paginationPageSize]="35" [enableRangeSelection]="true" [enableCellTextSelection]="true"
+						[clipboard]="true" [suppressClipboardPaste]="true" [suppressCopyRowsToClipboard]="false"
+						[animateRows]="true">
+					</ag-grid-angular>
+				</div>
+			</div>
+		</div>
+	</div>
+
+</div>
+<footer class="footer">
+	<div class="d-sm-flex justify-content-center justify-content-sm-between">
+		<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+				target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+		<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+			<div class="d-flex text-muted">
+				<a href="#" class="ps-4">About</a>
+				<a href="#" class="ps-4">Help</a>
+				<a href="#" class="ps-4">Support</a>
+			</div>
+		</span> -->
+	</div>
+</footer>
+</div>

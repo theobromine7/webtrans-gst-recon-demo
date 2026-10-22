@@ -1,0 +1,200 @@
+<div *ngIf="lPageDataLoaded | async">
+
+	<div class="content-wrapper pb-0">
+
+		<!-- PAGE HEADER -->
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+
+				<div>
+					<div class="page-title white mb-2">
+						Mathadi Entry
+					</div>
+				</div>
+
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+					<button class="btn btn-outline-primary btn-icon-text" (click)="onClickBackToViewList($event)">
+						View List
+					</button>
+
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="onClickGoToNewEntry($event, '-1')">
+						<i class="mdi mdi-plus action-btn-icon-prepend"></i>
+						Add New
+					</button>
+					<button *ngIf="!isEditMode || !oDataEntity?.mathadiEntryHead?.IsFinal || isFinalJustChecked"
+						class="btn btn-success btn-icon-text btn-fw" (click)="SaveEntity($event)">
+						Save
+					</button>
+				</div>
+
+			</div>
+		</div>
+
+
+		<!-- CARD -->
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+
+				<div class="card">
+
+					<!-- MESSAGE SECTION -->
+					<div id="dvMessage" class="general-error-message-section mt-1 mb-3" *ngIf="sUxMsg">
+
+						<div class="col-12" [ngClass]="{
+                'error-message-data': sUxMsgMode === 'error',
+                'warning-message-data': sUxMsgMode === 'warning',
+                'info-message-data': sUxMsgMode === 'info'
+              }">
+
+							<i class="fa" [ngClass]="{
+                'fa-times-circle': sUxMsgMode === 'error',
+                'fa-exclamation-circle': sUxMsgMode === 'warning',
+                'fa-info-circle': sUxMsgMode === 'info'
+              }"></i>
+
+							{{ sUxMsg }}
+
+						</div>
+					</div>
+
+
+					<div class="card-body">
+
+						<!-- TOP HEADER INFO -->
+						<div class="title-with-right-data justify-content-start mb-3 mt-0 w-100">
+							<div class="d-flex flex-wrap light-highlight-box-container">
+
+								<div class="d-flex read-only-image light-highlight-box">
+									<img src="assets/images/icons/doc.png" width="22px" />
+									<strong>Mathadi No:</strong>
+									<div> <span>{{ oDataEntity.mathadiEntryHead.MathadiId }}</span> </div>
+								</div>
+
+								<!-- <div class="d-flex read-only-image light-highlight-box">
+									<img src="assets/images/icons/calendar.png" width="22px" />
+									<strong>Create Date:</strong>
+									<div>
+										<input type="date" class="form-control form-control-sm no-border"
+											[(ngModel)]="oDataEntity.mathadiEntryHead.CreateDate" readonly>
+									</div>
+								</div> -->
+
+								<div class="d-flex read-only-image light-highlight-box">
+									<img src="assets/images/icons/calendar.png" width="22px" alt="Doc Date Icon" />
+									<div class="read-only-field-title">
+										<strong>Create Date:</strong>
+										<span>&nbsp;{{oDataEntity.mathadiEntryHead.CreateDate | date : 'dd/MM/yyyy' }}</span>
+									</div>
+								</div>
+
+
+								<div class="d-flex read-only-image light-highlight-box">
+									<i class="mdi mdi-weight text-primary mr-2" style="font-size: 20px;"></i>
+									<strong>Total Weight:</strong>
+									<div>
+										<span>{{ oDataEntity.mathadiEntryHead.ExtraWeight || 0 }}</span>
+									</div>
+								</div>
+
+								<div class="d-flex read-only-image light-highlight-box">
+									<i class="mdi mdi-currency-inr text-success mr-2" style="font-size: 20px;"></i>
+									<strong>Total Amount:</strong>
+									<div>
+										<span>{{ oDataEntity.mathadiEntryHead.ExtraDelAmount || 0 }}</span>
+									</div>
+								</div>
+
+								<div class="d-flex read-only-image light-highlight-box align-items-center">
+									<input type="checkbox" class="form-check-input me-2"
+										[(ngModel)]="oDataEntity.mathadiEntryHead.IsFinal" (change)="onFinalChange()"
+										[disabled]="isEditMode && oDataEntity?.mathadiEntryHead?.IsFinal" id="isfinal">
+
+									<strong style="margin:0;">Is Final</strong>
+								</div>
+
+							</div>
+						</div>
+
+
+						<!-- FORM FIELDS -->
+						<div class="row mb-3">
+
+							<!-- Transaction Date -->
+							<div class="col-md-3">
+								<label>
+									Transaction Date <span class="star">*</span>
+								</label>
+
+								<input type="date" class="form-control form-control-sm"
+									[(ngModel)]="oDataEntity.mathadiEntryHead.FromDate"
+									[readonly]="isEditMode || oDataEntity?.mathadiEntryHead?.IsFinal"
+									(change)="onTransactionDateChange()">
+							</div>
+
+
+
+							<!-- Vendor -->
+							<div class="col-xl-3 col-md-4">
+								<label for="Vendor" #Vendor class="combo-dialog-label form-label">
+									Vendor <span class="star">*</span>
+								</label>
+
+								<input class="form-control inputs" id="Vendor" name="Vendor" type="text"
+									[(ngModel)]="oDataEntity.mathadiEntryHead.Vendor.Text"
+									data-xcombo="Select_Vendor_MathadiEntry"
+									[disabled]="isEditMode || oDataEntity?.mathadiEntryHead?.IsFinal">
+							</div>
+
+
+							<!-- HEADER EDIT CHECKBOX -->
+							<!-- <div class="col-md-2 d-flex align-items-end">
+								<div class="form-check d-flex align-items-center">
+
+									<input type="checkbox" class="form-check-input me-2"
+										[(ngModel)]="oDataEntity.mathadiEntryHead.IsFinal" (change)="onFinalChange()"
+										[disabled]="isEditMode && oDataEntity?.mathadiEntryHead?.IsFinal" id="isfinal">
+
+									<label class="form-check-label ms-1" for="isfinal">
+										Is Final
+									</label>
+
+								</div>
+							</div> -->
+
+							<div class="col-md-2 d-flex align-items-end">
+
+								<button type="button" class="btn btn-primary" (click)="onFetchData()"
+									*ngIf="!(isEditMode && oDataEntity?.mathadiEntryHead?.IsFinal)">
+									Fetch Data
+								</button>
+
+							</div>
+
+						</div>
+
+
+						<!-- AG GRID -->
+						<div class="mt-4">
+
+							<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom" style="width:100%; height:380px"
+								[rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef"
+								[pagination]="true" [paginationPageSize]="35" [enableRangeSelection]="true"
+								[enableCellTextSelection]="true" [animateRows]="true"
+								(cellValueChanged)="onCellValueChanged($event)" (gridReady)="onGridReady($event)">
+
+							</ag-grid-angular>
+
+						</div>
+
+					</div>
+
+				</div>
+
+			</div>
+		</div>
+
+	</div>
+
+</div>

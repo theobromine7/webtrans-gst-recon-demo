@@ -1,0 +1,110 @@
+<div class="content-wrapper pb-0" *ngIf="lPageDataLoaded | async">
+	<div class="page-header flex-wrap mb-3">
+		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+			<div>
+				<div class="page-title white mb-2">Add New Cost Center</div>
+
+				<!-- <nav aria-label="breadcrumb">
+								<ol class="breadcrumb">
+									<li class="breadcrumb-item active">Dashboard</li>
+									<li class="breadcrumb-item active" aria-current="page">Add New Cost Center</li>
+								</ol>
+							</nav> -->
+			</div>
+			<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+			</div>
+			<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+				<!-- <button type="button" class="btn btn-outline-secondary btn-fw"
+								(click)="onClickGoToRouteList($event, '-1')">
+								<i class="mdi mdi-plus action-btn-icon-prepend"></i>BACK TO ROUTELIST
+							</button> -->
+				<button id="btnviewlist" type="button" class="btn  btn-outline-primary btn-icon-text"
+					(click)="onClickGoToCostCenterList($event)">View List</button>
+
+				<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+					(click)="onClickGoToNewEntry($event,'-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i>
+
+					Add New</button>
+
+
+				<!-- (click)="onClickGoToRouteList($event)" -->
+
+				<!-- <button type="button" class="btn btn-outline-secondary btn-fw">CANCEL PART</button> -->
+				<!-- <button type="button" class="btn btn-outline-secondary btn-fw">PRINT</button> -->
+				<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="onSubmitCostForm($event)">
+
+					<i class="mdi mdi-content-save action-btn-icon-prepend"></i> SAVE
+				</button>
+			</div>
+
+		</div>
+	</div><!-- Form for adding a new route -->
+	<!-- Form for adding a new route -->
+	<div class="row">
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+				<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+					<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode_head === 'Error',
+                                       'warning-message-data': sUxMsgMode_head === 'Warning', 
+                                      'info-message-data': sUxMsgMode_head === 'Info'}" data-xtype={{sUxMsgMode_head}}>
+						<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_head === 'Error',
+                                          'fa-exclamation-circle': sUxMsgMode_head === 'Warning',
+                                          'fa-info-circle': sUxMsgMode_head === 'Info'}" aria-hidden="true"></i>
+						{{ sUxMsgHead }}
+					</div>
+				</div>
+				<div class="card-body">
+					<!-- Route Header Info -->
+					<form #routeForm="ngForm" (ngSubmit)="onSubmitCostForm($event)" novalidate>
+
+						<div class="row">
+							<div class="form-group col-md-3">
+								<label for="routeName"> name
+									<span class="star">*</span>
+								</label>
+								<input [(ngModel)]="oDataEntity.CostCentermaster.Name" id="Itemname" name="Itemname"
+									class="form-control" placeholder="Enter  name">
+
+							</div>
+							<div class="form-group col-md-3">
+								<label #Category_name for='Category_name' class="combo-dialog-label form-label">Category Name
+									<span class="star">*</span></label>
+								<input id='Category_name' name='Category_name' data-xcombo='SelecCategoryForCostCenter'
+									class="form-control inputs" type='text'
+									[(ngModel)]="oDataEntity.CostCentermaster.CostCategory.Text">
+							</div>
+							<div class="form-group col-md-3">
+							</div>
+
+
+
+
+
+							<div class="form-group col-md-3">
+								<!-- <label #FromBranch for='FromBranch' class="combo-dialog-label form-label">From
+						Branch<span class="star">*</span></label> -->
+								<!-- <input tabindex='3' data-xcombo='SelectFromBranchForRoute'
+						class="form-control inputs" id='FromBranch' name='FromBranch' type='text'
+						[(ngModel)]="oDataEntity.routeMaster.FromBranch.Text"> -->
+							</div>
+
+							<div class="form-group col-md-3">
+							</div>
+						</div>
+
+
+
+						<!-- Route Details Form -->
+
+					</form>
+
+					<!-- Route Details Table -->
+
+
+				</div> <!-- card-body -->
+			</div> <!-- card -->
+		</div> <!-- col -->
+	</div> <!-- row -->
+
+	<!-- Fixed Footer Outside of Main Content -->

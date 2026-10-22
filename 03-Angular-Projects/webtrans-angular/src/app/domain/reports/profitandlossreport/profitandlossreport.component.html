@@ -1,0 +1,156 @@
+
+<div>
+	<div class="content-wrapper pb-0" *ngIf="lPageDataLoaded | async">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">{{oReportConfigMetaData.Title}}</div>
+				</div>
+
+			</div>
+		</div>
+
+				<div class="row">
+					<div class="col-xl-12 stretch-card grid-margin">
+						<div class="card">
+							<div class="card-body">
+								
+								<div class="d-flex flex-wrap align-items-end justify-content-Start gap-2 main-btn-wrapper" style="border: 1px solid lightgrey; margin: auto; padding: 3px; margin-bottom: 0px;  height: 110px;">
+									<div class="form-group mb-0 parm-form-flex-extn" style="width: 12%;">
+										
+										
+										<label for="sFromDate" class="form-label">From Date</label><br style="clear: both;">
+										<input type="date" name="FromDate" placeholder="From Date"
+											class="form-control form-control-sm" id="sFromDate" [(ngModel)]="sFromDate">
+																				
+										
+								</div>
+								<div class="form-group mb-0 parm-form-flex-extn" style="width: 14%;">
+										
+										
+									<label for="sToDate" class="form-label">To Date</label><br style="clear: both;">
+									<input type="date" name="FromDate" placeholder="To Date"
+										class="form-control form-control-sm" id="sToDate" [(ngModel)]="sToDate">
+																			
+									
+							</div>
+									
+									<div class="form-group mb-0 parm-form-flex-extn" style="width: 20%;">
+									
+										<label for="iconSelectAllLedgers" class="form-label label-branches">
+											<i #iconSelectAllBranches id="iconSelectAllBranches" data-xcombo='SelectAllBranchesForReports' class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+											Select Branch
+											<!-- <span class="span-select-all">												
+												<input type="checkbox" id="SelectAllBranches" [(ngModel)]="lIsSelectAllBranches" (change)="onChangeSelectAllBranchesCheckBox($event)">
+												Select all												
+											</span> -->
+										</label>
+										<div class="div-branch-list !important;">
+											<ng-container *ngFor="let oBranchData of aSelectedBranches">
+													  <label class="label-as-branch-item !important;">
+														<i class="fa-solid fa-circle-xmark rwf-delete-icon"
+															id="{{oBranchData.Code}}" title="Delete" (click)="removeClickedBranches(oBranchData.Code,'Branches')"></i>
+														{{oBranchData.Text}}
+													</label>												
+											</ng-container>
+										</div>
+									</div>
+										
+																	
+									
+										
+																	
+									<div class="form-group mb-0 parm-form-flex-extn" style="width: 10%;">
+										<br>
+										<button type="button" class="btn btn-outline-secondary btn-only-icon filter-btn active mx-2" (click)="onClickRunReport(1)">
+											<i class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+										</button>
+										<button type="button" class="btn btn-outline-secondary btn-only-icon" title="Export" (click)="onClickRunReport(2)">
+											<i	class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i>
+										</button>
+										{{sDebugInfo}}		
+									</div>
+								</div>
+								<br>
+								<div class="row">
+
+  <!-- LEFT GRID : INCOME -->
+  <div class="col-md-6">
+
+   <h5 style="font-weight:600; margin-bottom:10px;">
+  
+  <span style="color:#c62828;">
+    Expenses : {{ totalExpenses }}
+  </span>
+
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+
+  <span [style.color]="FinalColor">
+    {{ FinalOutPut }}
+  </span>
+
+</h5>
+
+    <ag-grid-angular
+      class="ag-theme-alpine ag-theme-custom"
+      style="width:100%;"
+      domLayout="autoHeight"
+      [rowData]="aReportDataResultRight"
+      [columnDefs]="aColumnDefsRight"
+      [defaultColDef]="oDefaultColDefRight"
+      [groupDisplayType]="'singleColumn'"
+      [groupDefaultExpanded]="-1"
+      [animateRows]="true"
+      [getRowHeight]="getRowHeight"
+      [getRowStyle]="getRowStyle"
+      (gridReady)="onGridReadyRight($event)">
+    </ag-grid-angular>
+
+  </div>
+
+  <!-- RIGHT GRID : EXPENSES -->
+  <div class="col-md-6">
+
+    <h5 style="font-weight:600; margin-bottom:10px; color:#2e7d32;">
+  Income : {{ totalIncome }}
+</h5>
+<ag-grid-angular
+      class="ag-theme-alpine ag-theme-custom"
+      style="width:100%;"
+      domLayout="autoHeight"
+      [rowData]="aReportDataResultLeft"
+      [columnDefs]="aColumnDefsLeft"
+      [defaultColDef]="oDefaultColDefLeft"
+      [groupDisplayType]="'singleColumn'"
+      [groupDefaultExpanded]="-1"
+      [animateRows]="true"
+      [getRowHeight]="getRowHeight"
+      [getRowStyle]="getRowStyle"
+      (gridReady)="onGridReadyLeft($event)">
+    </ag-grid-angular>
+    
+
+  </div>
+
+</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<footer class="footer">
+				<div class="d-sm-flex justify-content-center justify-content-sm-between">
+					<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+							target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+					<span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+						<div class="d-flex text-muted">
+							<a href="#" class="ps-4">About</a>
+							<a href="#" class="ps-4">Help</a>
+							<a href="#" class="ps-4">Support</a>
+						</div>
+					</span>
+				</div>
+			</footer>
+		</div>
+	

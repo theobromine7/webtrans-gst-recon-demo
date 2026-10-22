@@ -1,0 +1,139 @@
+<div *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">Add New TDS</div>
+					<!-- <nav aria-label="breadcrumb">
+					<ol class="breadcrumb">
+						<li class="breadcrumb-item active">Dashboard</li>
+						<li class="breadcrumb-item active" aria-current="page">Add New TDS</li>
+					</ol>
+				</nav> -->
+				</div>
+				<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+
+					<button type="button" class="btn  btn-outline-primary btn-icon-text"
+						(click)="onClickBackToTDSViewList($event)">
+						View List </button>
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="GoToTDSEntry($event,'-1')">
+						<i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New</button>
+
+					<button id="btnsave" type="button" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="SaveTDSEntity($event)">
+						<i class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+				</div>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body">
+						<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+							<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode_head === 'Error',
+														'warning-message-data': sUxMsgMode_head === 'Warning', 
+													  'info-message-data': sUxMsgMode_head === 'Info'}" data-xtype={{sUxMsgMode_head}}>
+								<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_head === 'Error',
+															'fa-exclamation-circle': sUxMsgMode_head === 'Warning',
+															'fa-info-circle': sUxMsgMode_head === 'Info'}" aria-hidden="true"></i>
+								{{ sUxMsgHead }}
+							</div>
+						</div>
+						<!-- 4 Static Fields Start-->
+						<div class="row">
+							<div class="col-md-4 col-lg-3">
+								<div class="form-group">
+									<label for="txtTitle" id="lbltitle" #txtTitle>Title<span class="star">*</span></label>
+									<input class="form-control inputs" id="txtTitle" name="txtTitle" type="text"
+										[(ngModel)]="oTDSMasterDataEntity.tdsDataModel.Title">
+								</div>
+							</div>
+
+							<div class="col-md-4 col-lg-3">
+								<div class="form-group">
+									<label for="txtEfDate" id="lblEfDate" #txtEfDate>Effective Date<span
+											class="star">*</span></label>
+									<input class="form-control inputs" id="txtEfDate" name="txtEfDate" type="datetime-local"
+										[(ngModel)]="oTDSMasterDataEntity.tdsDataModel.EffectiveDate">
+								</div>
+							</div>
+							<div class="col-md-4 col-lg-3">
+								<div class="form-group">
+									<label for="txtTaxRate" id="lblTaxRate" #txtTaxRate>Tax Rate<span
+											class="star">*</span></label>
+									<input class="form-control inputs" id="txtTaxRate" name="txtTaxRate" type="number"
+										[(ngModel)]="oTDSMasterDataEntity.tdsDataModel.TaxRate">
+								</div>
+							</div>
+							<div class="col-md-4 col-lg-3">
+								<div class="form-group">
+									<label for="txtSThr" id="lblSThr" #txtSThr>Single Threshold</label>
+									<input class="form-control inputs" id="txtSThr" name="txtSThr" type="number"
+										[(ngModel)]="oTDSMasterDataEntity.tdsDataModel.SingleThreshold">
+								</div>
+							</div>
+							<div class="col-md-4 col-lg-3">
+								<div class="form-group">
+									<label for="txtCumThre" id="lblCumThre" #txtCumThre>Cumulative Threshold</label>
+									<input class="form-control inputs" id="txtCumThre" name="txtCumThre" type="number"
+										[(ngModel)]="oTDSMasterDataEntity.tdsDataModel.CumulativeThreshold">
+								</div>
+							</div>
+
+							<div class="form-group col-md-3">
+								<label for="lblAssignee" id="txtStatus" #txtStatus>Status<span class="star">*</span>
+								</label>
+
+								<select [(ngModel)]="oTDSMasterDataEntity.tdsDataModel.Status.Code"
+									(ngModelChange)="onApplistDropchange($event)" class="form-select inputs" id="txtStatus"
+									name="txtStatus">
+									<option *ngFor="let oOption of oAppDataLists.OBJECT_STATUS" [value]="oOption.Code">
+										{{ oOption.Text }}
+									</option>
+								</select>
+							</div>
+							<div class="form-group col-md-3">
+								<label for="CategoryId" id="lblCategory" #CategoryId
+									class="combo-dialog-label form-label">Category
+									<span class="star">*</span></label>
+								<input class="form-control inputs" id="CategoryId" name="CategoryId" type="text"
+									[(ngModel)]="oTDSMasterDataEntity.tdsDataModel.CategoryId.Text"
+									data-xcombo="SelectItemCategoryForTDS">
+							</div>
+							<div class="form-group col-md-3">
+								<label id="lblTDSNature" for="TdsNature" #TdsNature class="combo-dialog-label form-label">TDS
+									Nature
+								</label>
+								<input class="form-control inputs" id="TdsNature" name="TdsNature" type="text"
+									[(ngModel)]="oTDSMasterDataEntity.tdsDataModel.TdsNature.Text"
+									data-xcombo="SelectTDSNatureForTDS">
+							</div>
+
+						</div>
+						<!-- 4 Static Fields End-->
+
+						<div class="d-flex justify-content-end flex-wrap mt-3 btn-wrapper">
+							<!-- <button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="SaveTDSEntity($event)"><i
+								class="mdi mdi-content-save action-btn-icon-prepend"></i>
+							Save</button> -->
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</div>
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+			<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+			<div class="d-flex text-muted">
+				<a href="#" class="ps-4">About</a>
+				<a href="#" class="ps-4">Help</a>
+				<a href="#" class="ps-4">Support</a>
+			</div>
+		</span> -->
+		</div>
+	</footer>
+</div>

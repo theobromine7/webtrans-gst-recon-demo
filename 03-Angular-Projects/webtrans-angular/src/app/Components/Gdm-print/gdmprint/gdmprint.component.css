@@ -1,0 +1,87 @@
+.manifest-container {
+	font-family: Arial, sans-serif;
+	max-width: 1100px;
+	margin: 0 auto;
+	padding: 25px 30px;
+	color: #000;
+	font-size: 14px;
+	line-height: 1.5;
+ }
+ 
+ .company-header {
+	text-align: center;
+	margin-bottom: 10px;
+ }
+ .company-header h2 {
+	margin: 0;
+	font-size: 20px;
+ }
+ .company-header .website {
+	font-size: 13px;
+ }
+ 
+ .manifest-info {
+	display: flex;
+	justify-content: space-between;
+	margin: 25px 0 10px;
+ }
+ .manifest-info .left,
+ .manifest-info .right {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+ }
+ 
+ .table-section {
+	margin-top: 20px;
+ }
+ 
+ .table-header,
+ .table-row {
+	display: grid;
+	grid-template-columns: repeat(13, auto);
+	gap: 10px;
+	padding: 4px 0;
+ }
+ 
+ .table-header {
+	font-weight: bold;
+	padding-bottom: 6px;
+	margin-bottom: 4px;
+	border-bottom: 1px solid #000;
+ }
+ 
+ .table-row span {
+	white-space: nowrap;
+ }
+ 
+ .totals-row {
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+	margin-top: 30px;
+	font-weight: bold;
+ }
+ 
+ .remark-section {
+	margin-top: 20px;
+ }
+ 
+ .footer-bar {
+	margin-top: 10px;
+	border-top: 1px solid #000;
+ }
+ 
+ .footer-signatures {
+	display: flex;
+	justify-content: space-between;
+	margin-top: 20px;
+	font-size: 13px;
+ }
+ 
+ .footer-signatures > div {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+ }
+ 

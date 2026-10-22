@@ -1,0 +1,133 @@
+<div class="content-wrapper pb-0">
+	<div class="page-header flex-wrap mb-3">
+		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+			<div>
+				<div class="page-title white mb-2">RFQ List</div>
+
+			</div>
+			<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+				<a>
+					<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="GoToRFQEntry($event,'-1')"><i
+							class="mdi mdi-plus action-btn-icon-prepend"></i>
+						Add New</button>
+				</a>
+			</div>
+		</div>
+	</div>
+	<div class="row">
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+				<div class="card-body">
+
+					<div class="title-with-right-data mt-0">
+						<div class="d-flex flex-wrap justify-content-between">
+
+							<ul class="nav nav-tabs custom-tab d-flex flex-nowrap"
+								style="margin-right: 10px; white-space: nowrap;">
+								<li class="nav-item">
+									<a [class.active]="selectedTab === 'Open'" (click)="onTabChange('Open')"
+										class="nav-link active" data-bs-toggle="tab">
+										<i class="mdi mdi-eye"></i> Open
+									</a>
+								</li>
+								<li class="nav-item">
+									<a [class.active]="selectedTab === 'Closed'" (click)="onTabChange('Closed')" class="nav-link"
+										data-bs-toggle="tab">
+										<i class="mdi mdi-eye-off"></i> Closed
+									</a>
+								</li>
+							</ul>
+						</div>
+
+						<div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+							<div class="d-flex flex-wrap">
+								<div class="form-group me-3" style="width: 138px;">
+									<label>RFQ Id</label>
+									<div class="position-relative">
+										<input [(ngModel)]="searchTerm" (keyup.enter)="onSearchEntries($event)" type="text"
+											class="form-control" placeholder="Search RFQ Id" />
+									</div>
+								</div>
+
+								<div class="d-flex align-items-center">
+									<!-- Filter Fields -->
+
+									<button type="button" class="btn btn-outline-secondary btn-only-icon" title="Export"
+										(click)="handleExportRfqList()">
+										<i
+											class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i></button>
+
+									<!-- <button type="button" class="btn btn-outline-secondary btn-only-icon filter-btn active me-2">
+									 <i class="fa fa-sliders mx-0 secondaryoutline-btn-icon-prepend" aria-hidden="true"></i>
+								</button> -->
+									<button type="button" class="btn btn-outline-secondary btn-only-icon filter-btn active mx-2"
+										(click)="onSearchChange()">
+										<i class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+									</button>
+								</div>
+							</div>
+
+						</div>
+
+					</div>
+
+
+
+					<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom" style="width: 100%; height: 380px;"
+						[rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef" [pagination]="true"
+						[paginationPageSize]="35" [enableRangeSelection]="true" [enableCellTextSelection]="true"
+						[clipboard]="true" [suppressClipboardPaste]="true" [suppressCopyRowsToClipboard]="false"
+						[animateRows]="true">
+					</ag-grid-angular>
+
+					<!-- <div class="table-responsive fix-table-full-screen">
+						<table class="table ">
+							<thead class="table-dark fixTableHead">
+								<tr>
+									<th></th>
+									<th *ngFor="let header of filteredTableHeaders">{{ header }}</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr *ngFor="let row of oData">
+									<td>
+										<span (click)="onClickGoToEntry($event, row.row_id)"><i
+												class="mdi mdi-pencil text-primary action-icon-table action-btn-table"
+												title="View / Edit" aria-hidden="true"></i>
+										</span>
+									</td>
+									<td style=" text-align: center;" *ngFor="let header of filteredTableHeaders">
+
+										{{ isDateColumn(header) ? formatDisplayDate(row[header]) : row[header] }}
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+					<label
+						style="background-color: #e6f7ff;  width: 100%; padding: 7px;  font-size: 13px; color: #8c8c8c;">Number
+						of entries fetched: &nbsp; &nbsp; {{nNoOfEntriesLoaded}}</label> -->
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<!-- partial:partials/_footer.html -->
+<footer class="footer">
+	<div class="d-sm-flex justify-content-center justify-content-sm-between">
+		<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+				target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+		<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+					<div class="d-flex text-muted">
+						<a href="#" class="ps-4">About</a>
+						<a href="#" class="ps-4">Help</a>
+						<a href="#" class="ps-4">Support</a>
+					</div>
+				</span> -->
+	</div>
+</footer>
+<!-- End partial footer -->
+
+<!-- page-body-wrapper ends -->
+<p style='white-space: pre-line; max-height: 100px; overflow-x: hidden; overflow-y: auto; display: none;'
+	class="output">{{sDebugInfo}}</p>

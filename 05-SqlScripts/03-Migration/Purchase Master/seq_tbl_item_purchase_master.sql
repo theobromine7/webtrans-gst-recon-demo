@@ -1,0 +1,1 @@
+exec rwf_sp_create_seq_for_table @sTableName='TBL_ITEM_PURCHASE', @sSeqName='seq_tbl_item_purchase_master';

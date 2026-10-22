@@ -1,0 +1,273 @@
+.title-with-right-data.extra-mb {
+	margin-bottom: 0px;
+}
+.pamtSummry table {
+	width: 30%;
+}
+.pamtSummry {
+	width: 40%;
+}
+
+.PartName[hidden]  {
+	display: block !important;
+}
+
+
+.creditBillForm .combo-dialog-label.form-label {
+	margin: 10px 0px 5px 0px ;
+}
+
+.flex-container > .pamtSummry, .flex-container > div {
+	max-height: inherit !important;
+	width: 30% !important;
+}
+
+.PartName {
+	position: relative;
+}
+
+.PartName .form-check-input {
+	position: absolute;
+	top: 10px;
+	left: 42%;
+}
+
+.paymtsummry tbody td {
+	padding: 0.3rem 0.5rem 0.3rem 0.5rem !important;
+	width: 40%;
+}
+
+.paymtsummry tbody td input {
+	text-align: right !important;
+
+}
+
+.paymtsummry .page-title {
+	font-weight: 400;
+}
+
+.paymtsummry th {
+	font-weight: 400;
+}
+
+.paymtsummry tbody tr:last-child th, .paymtsummry tbody tr:last-child td input#TotalRecvdAmt {
+	font-weight: 600;
+}
+
+.paymtsummry > form {
+	padding-top: 2rem!important;
+}
+
+#TaxableAmount, #CGST, #SGST, #IGST, #UGST, #TDS, #Deduction, #TotalRecvdAmt {
+	height: 33px !important;
+  min-height: 33px !important;
+  max-height: 33px !important;
+  float: right;
+  background-color: #fff;
+  
+}
+
+.LREntries tbody tr td {
+	padding: 0.4rem 1.3rem 0.4rem 1.3rem !important;
+}
+
+.LREntries tbody tr td:first-child {
+	text-align: center;
+}
+.sticky{
+	position: fixed;
+	top: 0;
+	overflow: hidden;
+	z-index: 10;
+	width: 90%;
+ }
+
+ .summrydetails .page-title {
+	font-weight: 500;
+}
+
+ /* .CustName .combo-dialog-label,#Bank_label,#LRNo_label 
+{
+pointer-events: none !important;
+} */
+
+.title-with-right-data.extra-mb {
+	margin-bottom: 15px;
+}
+.dvFinalClose {
+	display: inline;
+	float: left;
+}
+
+.dvFinalClose #finalclose {
+	vertical-align: middle;
+}
+
+.Partwse[hidden]  {
+	display: block !important;
+}
+ .Partwse {
+	position: relative;
+	display: flex; 
+	align-items: center;
+}
+
+.Partwse{
+	font-size: 14px !important;
+	font-weight: 600 !important;
+}
+
+.rightmarg {
+	margin-right: 20px;
+  }
+
+
+  .PendingBill button {
+		margin-top: 2rem;
+  }
+   
+	.tid-detail-row > td {
+	  padding: 0;
+	  border: 0;
+	}
+	.tid-detail-row > td > div {
+		 width: 100%;
+		 box-sizing: border-box;
+		 max-height: 0;
+		 transition: max-height 0.5s cubic-bezier(0, 1, 0, 1);
+		 overflow: hidden;
+	}
+	
+	  
+	
+  .tid-detail-row.show > td > div {
+	max-height: 1000px;
+	transition: max-height 1s ease-in-out;
+ }
+
+ .ChargesView {
+	height: 25px;
+	padding: .1rem .75rem;
+}
+
+.searchbtn{
+	margin-top: 2rem;
+	margin-right: .6rem !important;
+	margin-left: .6rem !important;
+}
+
+
+
+.col-sm-13 {
+	flex: 0 0 auto;
+	width: 14.28%;
+}
+
+.pending-bill-grid-toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 10px;
+}
+
+.pending-bill-select-all {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	font-size: 13px;
+	font-weight: 600;
+	color: #343a40;
+}
+
+.pending-bill-grid-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 16px;
+	min-height: 32px;
+}
+
+.pending-bill-lr-count {
+	font-size: 13px;
+	font-weight: 600;
+	color: #495057;
+	white-space: nowrap;
+}
+
+.pending-bill-grid-search {
+	width: min(320px, 100%);
+	margin: 0;
+}
+
+.pending-bill-grid {
+	width: 100%;
+	min-height: 430px;
+}
+
+.pending-bill-grid ::ng-deep .ag-header-cell-label {
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.pending-bill-grid ::ng-deep .ag-cell {
+	font-size: 12px;
+	display: flex;
+	align-items: center;
+}
+
+.pending-bill-grid ::ng-deep .pending-bill-lr-link {
+	color: #0d6efd;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.pending-bill-grid ::ng-deep .pending-bill-lr-link:hover {
+	text-decoration: underline;
+}
+
+.pending-bill-charge-panel {
+	margin-top: 12px;
+	padding: 12px;
+	border: 1px solid #dee2e6;
+	background: #f8fafc;
+}
+
+.pending-bill-charge-panel-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 10px;
+}
+
+.pending-bill-charge-subtitle {
+	margin-top: 2px;
+	font-size: 12px;
+	color: #6c757d;
+}
+
+.pending-bill-charge-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+	gap: 10px;
+}
+
+.pending-bill-charge-field .form-label {
+	display: block;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+@media (max-width: 768px) {
+	.pending-bill-grid-toolbar,
+	.pending-bill-charge-panel-header {
+		align-items: stretch;
+		flex-direction: column;
+	}
+
+	.pending-bill-grid-search {
+		width: 100%;
+	}
+}

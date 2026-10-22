@@ -1,0 +1,74 @@
+<app-list-header title="GDM List" [count]="oGdmList?.length"
+  searchPlaceholder="Search GDM ID or vehicle" [searchValue]="sUmbrellaSearchText" (search)="applySearch($event)"
+  [tabs]="statusTabs" [activeTab]="lIsShowOpenGdmList ? 'open' : 'closed'" (tabChange)="onStatusTab($event)">
+  <ion-button listActions (click)="isCardView = !isCardView" [attr.aria-label]="isCardView ? 'Switch to card view' : 'Switch to table view'"><ion-icon slot="icon-only" [name]="isCardView ? 'albums-outline' : 'grid-outline'"></ion-icon></ion-button>
+</app-list-header>
+<ion-content class="has-list-fab">
+
+  <ion-refresher slot="fixed" (ionRefresh)="refreshData($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+  <div class="list-wrap" *ngIf="!isCardView">
+    <div class="entry-card" *ngFor="let oCn of oGdmList" role="button" tabindex="0" (click)="onClickGoToGdmEntry(oCn.RowId)" (keydown.enter)="onClickGoToGdmEntry(oCn.RowId)">
+      <div class="entry-top">
+        <div><span class="entry-kicker">GDM No.</span><h3>{{ oCn.GdmId }}</h3></div>
+        <span class="pill" *ngIf="oCn.GdmStatus">{{ oCn.GdmStatus }}</span>
+      </div>
+      <div class="route">
+        <div class="route-point"><span class="dot from"></span><div><small>Vehicle</small><strong>{{ oCn.GdmVehicleNo || '—' }}</strong></div></div>
+        <div class="route-line"></div>
+        <div class="route-point"><span class="dot to"></span><div><small>To Branch</small><strong>{{ oCn.ToBranch || '—' }}</strong></div></div>
+      </div>
+      <div class="entry-foot">
+        <span>{{ formatDisplayDate(oCn['CreateDate']) }}</span>
+        <span class="icon-action"><ion-icon name="create-outline"></ion-icon>Edit</span>
+      </div>
+    </div>
+    <app-list-empty *ngIf="!oGdmList.length" icon="layers-outline" title="No GDM entries found"></app-list-empty>
+  </div>
+<div class="table-container" *ngIf="isCardView">
+    <div class="scrollable-table">
+      <table class="table">
+        <thead>
+          <tr>
+            <th style="width:120px;">Action</th>
+            <th>GDM ID</th>
+            <th>Date</th>
+            <th>To Branch</th>
+            <th>Type</th>
+            <th>Status</th>
+            <th>Vehicle RTO No</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let oCn of oGdmList" style="background-color: #fff;">
+
+
+            <td style="width:120px;">
+              <span (click)="onClickGoToGdmEntry(oCn.RowId)">
+                <i class="mdi mdi-pencil text-primary action-icon-table" title="View / Edit" aria-hidden="true"></i>
+              </span>
+            </td>
+
+
+            <td>{{ oCn.GdmId }}</td>
+            <td>{{ oCn.CreateDate | appDateTime }}</td>
+            <td>{{ oCn.ToBranch }}</td>
+            <td>{{ oCn.GdmType }}</td>
+            <td>{{ oCn.GdmStatus }}</td>
+            <td>{{ oCn.GdmVehicleNo }}</td>
+
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <label class="entries-label">
+      Number of GDM entries fetched:
+      &nbsp;&nbsp; {{ nNoOfGdmEntriedLoaded }}
+    </label>
+  </div>
+  <app-list-create-fab slot="fixed" label="New GDM" (create)="createEntry()"></app-list-create-fab>
+</ion-content>
+

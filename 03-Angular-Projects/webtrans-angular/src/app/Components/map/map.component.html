@@ -1,0 +1,40 @@
+<!-- 
+<google-map
+  #googleMap
+  height="666px"
+  width="100%"
+  [center]="center"
+  [zoom]="zoom"
+  map-id="9a471b2d6a42ca2c"
+>
+  <map-advanced-marker
+    *ngFor="let marker of markers"
+    [position]="marker.position"
+    [title]="marker.info"
+    [options]="{gmpDraggable: false}"
+    (gmp-click)="onMarkerClick(marker)">
+    <div>
+      <strong>{{ marker.label }}</strong>
+      <br>
+      {{ marker.info }}
+    </div>
+  </map-advanced-marker>
+
+  <map-info-window 
+    *ngIf="selectedMarker" 
+    [position]="selectedMarker.position" 
+    (closeclick)="selectedMarker = null">
+    <strong>Type:</strong> {{ selectedMarker.label }} <br> 
+    <strong>Info:</strong> {{ selectedMarker.info }}
+  </map-info-window>
+</google-map> -->
+<div class="map-container" style="width: 100%; height:500px;">  <iframe
+  width="100%"
+  height="100%"
+  style="border: 0;"
+  loading="lazy"
+  allowfullscreen
+  referrerpolicy="no-referrer-when-downgrade"
+  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d121058.93187209066!2d73.78056648605136!3d18.524761373730705!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bc2bf2e67461101%3A0x828d43bf9d9ee343!2sPune%2C%20Maharashtra!5e0!3m2!1sen!2sin!4v1697610390232!5m2!1sen!2sin">
+</iframe>
+</div>

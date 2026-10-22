@@ -1,0 +1,113 @@
+<ion-content [fullscreen]="true" class="home-content">
+  <ion-refresher slot="fixed" (ionRefresh)="loadDashboard($event)"><ion-refresher-content></ion-refresher-content></ion-refresher>
+
+  <section class="home-hero" [class.enter]="animate">
+    <div class="hero-nav"><ion-menu-button [autoHide]="false" aria-label="Open menu"></ion-menu-button></div>
+    <div class="client-logo" aria-label="Client logo">
+      <app-client-logo></app-client-logo>
+    </div>
+    <div class="orb"></div>
+    <div class="hero-top">
+      <div class="avatar" aria-hidden="true">{{ userInitials }}</div>
+      <div class="identity"><p>{{ greeting }},</p><h1>{{ userName }}</h1></div>
+      <div class="work-status" [class.error]="seedState === 'error'">
+        <span class="status-dot"></span><span>{{ seedState === 'ready' ? 'Ready to work' : seedState === 'loading' ? 'Syncing' : 'Offline' }}</span>
+      </div>
+    </div>
+    <div class="ctx-chips">
+      <span *ngIf="branchText"><ion-icon name="git-branch-outline"></ion-icon>{{ branchText }}</span>
+      <span *ngIf="deptText"><ion-icon name="location-outline"></ion-icon>{{ deptText }}</span>
+      <span *ngIf="financialYear"><ion-icon name="calendar-outline"></ion-icon>FY {{ financialYear }}</span>
+    </div>
+    <form class="hero-search" *ngIf="canSearch" (submit)="$event.preventDefault(); runSearch()">
+      <ion-icon name="search-outline"></ion-icon>
+      <input name="homeSearch" [(ngModel)]="searchText" placeholder="Search CN, LR, vehicle or party" aria-label="Search records" />
+      <button type="button" class="scan-button" appScan [scanFormats]="lrScanFormats" (scanned)="onLrScanned($event.value)" aria-label="Scan LR" title="Scan LR"><ion-icon name="qr-code-outline"></ion-icon></button>
+    </form>
+  </section>
+
+  <main class="home-body" [class.enter]="animate">
+    <section class="kpi-grid" *ngIf="visibleKpis.length" aria-label="Operations summary" [class.is-refreshing]="dashboardState === 'loading' && updatedAt">
+      <button class="kpi-card" *ngFor="let kpi of visibleKpis" [class]="'kpi-card ' + kpi.tone" (click)="go(kpi.route)">
+        <ng-container *ngIf="dashboardState !== 'loading' || updatedAt; else kpiSkeleton">
+          <span class="kpi-label"><i></i>{{ kpi.label }}</span><strong>{{ kpi.value === null ? '--' : kpi.value }}</strong>
+          <small [class.negative]="kpi.key === 'active' && (kpi.changePercent || 0) < 0">
+            <ion-icon *ngIf="kpi.key === 'active' && kpi.changePercent !== null && kpi.changePercent !== undefined" [name]="(kpi.changePercent || 0) < 0 ? 'trending-down-outline' : 'trending-up-outline'"></ion-icon>
+            {{ dashboardState === 'error' ? 'Tap to open list' : kpi.detail }}
+          </small>
+        </ng-container>
+        <ng-template #kpiSkeleton><span class="skeleton line"></span><span class="skeleton value"></span><span class="skeleton foot"></span></ng-template>
+      </button>
+    </section>
+
+    <section class="operations-section">
+      <div class="section-head" *ngIf="permittedTiles.length"><div><h2>Operations</h2><span>{{ showAll ? 'All' : 'Core' }}</span></div><button *ngIf="hasMoreTiles" (click)="showAll = !showAll" [attr.aria-expanded]="showAll">{{ showAll ? 'Show Core' : 'View All' }}</button></div>
+      <p class="section-note" *ngIf="permittedTiles.length">Badges show records created {{ rangePhrase }} at this branch. Pending badges show work awaiting action.</p>
+      <div class="list-empty" *ngIf="!permittedTiles.length"><ion-icon name="lock-closed-outline"></ion-icon><strong>No pages assigned</strong><span>Ask your administrator to assign pages to your role.</span></div>
+      <div class="module-grid">
+        <article class="module-card" *ngFor="let tile of visibleTiles" [attr.data-tone]="tile.tone">
+          <button class="module-main" (click)="go(tile.url)">
+            <span class="module-icon"><ion-icon [name]="tile.icon"></ion-icon></span>
+            <span class="module-copy"><strong>{{ tile.label || tile.title }}</strong><small>{{ tile.subtitle }}</small></span>
+            <span class="module-count" *ngIf="tile.count !== null && tile.count !== undefined"
+              [attr.aria-label]="tile.countFull + ' ' + (tile.label || tile.title) + ' ' + (tile.countLabel || 'new') + ' ' + rangePhrase"
+              [title]="tile.countFull + ' ' + (tile.label || tile.title) + ' ' + (tile.countLabel || 'new') + ' ' + rangePhrase"><b>{{ tile.countText }}</b> {{ tile.countLabel || 'new' }}</span>
+            <span class="module-count" *ngIf="tile.count == null && updatedAt" title="This module count is not available from the database">Unavailable</span>
+          </button>
+          <button class="module-new" *ngIf="canNew(tile)" (click)="goNew(tile.newUrl)"><ion-icon name="add-outline"></ion-icon>{{ tile.newLabel }}</button>
+        </article>
+      </div>
+    </section>
+
+    <section class="dashboard-section">
+      <div class="visual-harness" *ngIf="visualScenario"><strong>Development visual checks — {{ visualScenario === 'real' ? 'real data' : 'test fixtures, not live data' }}</strong><label>Scenario <select aria-label="Visual scenario" [ngModel]="visualScenario" (ngModelChange)="setVisualScenario($event)"><option *ngFor="let scenario of visualScenarios" [value]="scenario">{{ scenario }}</option></select></label></div>
+      <div class="section-head dashboard-head"><div><h2>Dashboard</h2><span class="live-badge"><i></i>{{ dashboardState === 'loading' && updatedAt ? 'Updating' : 'Live' }}</span><small class="updated-at" *ngIf="updatedAt">{{ updatedLabel }}</small></div>
+        <div class="range-switch" role="group" aria-label="Dashboard period">
+          <button [class.active]="range === 'TODAY'" (click)="setRange('TODAY')">Today</button>
+          <button [class.active]="range === '7_DAYS'" (click)="setRange('7_DAYS')">7 days</button>
+          <button [class.active]="range === 'MONTH'" (click)="setRange('MONTH')">Month</button>
+        </div>
+      </div>
+      <div class="dashboard-grid" [class.is-refreshing]="dashboardState === 'loading' && updatedAt" [attr.aria-busy]="dashboardState === 'loading'">
+        <article class="widget-card chart-card">
+          <header><div><ion-icon name="stats-chart-outline"></ion-icon><h3>Bookings trend</h3></div><small>{{ rangeTitle }}</small></header>
+          <div class="widget-body booking-body">
+          <div class="widget-skeleton" *ngIf="widgetStates['trend'] === 'loading'"><i *ngFor="let x of [1,2,3,4,5,6,7]"></i></div>
+          <app-home-charts class="chart-shell booking-chart" kind="booking" [data]="bookingChartData" *ngIf="widgetStates['trend'] === 'ready'"></app-home-charts>
+          <div class="chart-empty" *ngIf="widgetStates['trend'] === 'ready' && trend.length && trendTotal === 0"><ion-icon name="stats-chart-outline"></ion-icon><span>No bookings in this period</span></div>
+          <div class="widget-error" *ngIf="widgetStates['trend'] === 'error'"><span>Trend unavailable</span><button (click)="loadDashboard()">Retry</button></div>
+          </div>
+        </article>
+
+        <article class="widget-card chart-card">
+          <header><div><ion-icon name="checkmark-done-outline"></ion-icon><h3>Delivery status</h3></div></header>
+          <div class="widget-body">
+          <app-home-charts class="chart-shell delivery-chart" kind="delivery" [data]="deliveryChartData" [colors]="deliveryCustomColors" *ngIf="widgetStates['delivery'] === 'ready'"></app-home-charts>
+          <div class="widget-skeleton wide" *ngIf="widgetStates['delivery'] === 'loading'"></div>
+          <div class="widget-error" *ngIf="widgetStates['delivery'] === 'error'"><span>Status unavailable</span><button (click)="loadDashboard()">Retry</button></div>
+          </div>
+        </article>
+
+        <article class="widget-card list-widget">
+          <header><div><ion-icon name="alert-circle-outline"></ion-icon><h3>Pending actions</h3></div><small>Top 5</small></header>
+          <div class="widget-body">
+          <button class="activity-row" *ngFor="let item of pendingActions" (click)="go(item.targetRoute)"><span><strong>{{ item.id }}</strong><small>{{ item.actionType }} · {{ item.party }}</small></span><em>{{ item.ageDays }}d</em><ion-icon name="chevron-forward"></ion-icon></button>
+          <div class="list-empty" *ngIf="widgetStates['actions'] === 'ready' && pendingActions.length === 0"><ion-icon name="checkmark-circle"></ion-icon><strong>No pending actions</strong><span>You're all caught up.</span></div>
+          <div class="widget-skeleton rows" *ngIf="widgetStates['actions'] === 'loading'"></div>
+          <div class="widget-error" *ngIf="widgetStates['actions'] === 'error'"><span>Actions unavailable</span><button (click)="loadDashboard()">Retry</button></div>
+          </div>
+        </article>
+
+        <article class="widget-card list-widget">
+          <header><div><ion-icon name="time-outline"></ion-icon><h3>Recent activity</h3></div><small>Latest 5</small></header>
+          <div class="widget-body">
+          <button class="activity-row" *ngFor="let item of recentActivity" (click)="go(item.targetRoute)"><span><strong>{{ item.id }}</strong><small>{{ item.module }} · {{ item.party }}</small></span><em>{{ item.createdAt | appDateTime }}</em><ion-icon name="chevron-forward"></ion-icon></button>
+          <div class="list-empty" *ngIf="widgetStates['recent'] === 'ready' && recentActivity.length === 0"><ion-icon name="time-outline"></ion-icon><strong>No recent activity</strong><span>No records were created in this period.</span></div>
+          <div class="widget-skeleton rows" *ngIf="widgetStates['recent'] === 'loading'"></div>
+          <div class="widget-error" *ngIf="widgetStates['recent'] === 'error'"><span>Activity unavailable</span><button (click)="loadDashboard()">Retry</button></div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+</ion-content>

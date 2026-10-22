@@ -1,0 +1,197 @@
+<div *ngIf="lPageDataLoaded | async">
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">Consignment List</div>
+					<!-- <nav aria-label="breadcrumb"> -->
+					<!-- <ol class="breadcrumb"> -->
+					<!-- <li class="breadcrumb-item"><a href="#">Dashboard</a></li> -->
+					<!-- <li class="breadcrumb-item active" aria-current="page">LHS List</li> -->
+					<!-- </ol> -->
+					<!-- </nav> -->
+				</div>
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+					<button type="button" id="btnaddnew" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="onClickGoToCNEntry('-1')">
+						<i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New</button>
+
+				</div>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body">
+						<div class="title-with-right-data mt-0">
+							<div
+								class="d-flex flex-wrap align-items-center justify-content-between flex-nowrap w-100 overflow-auto">
+								<ul class="nav nav-tabs custom-tab d-flex flex-nowrap"
+									style="margin-right: 10px; white-space: nowrap;">
+									<li class="nav-item">
+										<a [class.active]="selectedTab === 'Open'" (click)="onTabChange('Open')"
+											class="nav-link active" data-bs-toggle="tab">
+											<i class="mdi mdi-eye"></i> Open
+										</a>
+									</li>
+									<li class="nav-item">
+										<a [class.active]="selectedTab === 'Closed'" (click)="onTabChange('Closed')"
+											class="nav-link" data-bs-toggle="tab">
+											<i class="mdi mdi-eye-off"></i> Closed
+										</a>
+									</li>
+								</ul>
+
+								<div class="d-flex align-items-center flex-nowrap filter-container"
+									style=" margin: 2px 2px 2px 5px;">
+									<div class="form-group me-3" style="width: 120px;margin-bottom: 0px;">
+										<label id="cnid">DOC Search</label>
+										<div class="position-relative">
+											<input [(ngModel)]="LrId" type="text" name="LrId" class="form-control" id="LrId"
+												placeholder="CN Id,Vehicle No, Manual CN Id">
+											<!-- (ngModelChange)="getCNListData()" -->
+										</div>
+									</div>
+									<div class="form-group me-3" style="width: 120px;margin-bottom: 0px;">
+										<label id="createddate">Created Date (>=)</label>
+										<div class="position-relative">
+											<input [(ngModel)]="CreatedDate" type="date" name="CreatedDate" class="form-control"
+												id="CreatedDate">
+										</div>
+									</div>
+									<div class="form-group me-3" style="width: 120px;margin-bottom: 0px;">
+										<label id="consignor" #Consignor for='Consignor'
+											class="combo-dialog-label form-label">Consignor</label>
+										<input data-xcombo='selectparty_consignor' class="form-control inputs" id='Consignor'
+											name='Consignor' type='text' [(ngModel)]="P_Consignor.Text">
+									</div>
+									<div class="form-group me-3" style="width: 120px;margin-bottom: 0px;">
+										<label id="consignee" #Consignee for='Consignee'
+											class="combo-dialog-label form-label">Consignee</label>
+										<input data-xcombo='selectparty_consignee' class="form-control inputs" id='Consignee'
+											name='Consignee' type='text' [(ngModel)]="P_Consignee.Text">
+									</div>
+									<div class="form-group me-3" style="width: 120px;margin-bottom: 0px;">
+										<label id="status" class="form-label">Status</label>
+										<select id='OperationalStatus' name='OperationalStatus'
+											class="form-select form-control-sm inputs"
+											(ngModelChange)="onApplistDropchange('LR_OPS_STATUS')" [(ngModel)]="LrOpStatus.Code">
+											<option *ngFor="let oOption of oAppDataLists.LR_OPS_STATUS" [value]="oOption.Code">
+												{{oOption.Text}}
+											</option>
+										</select>
+									</div>
+									<div class="me-3" style="width: 120px;">
+										<label id="fromdate">From date</label>
+										<input id="Fromdate" [(ngModel)]="fromdate"
+											(keyup.enter)="onSearchAdditionalEntries($event)" type="date" class="form-control" />
+									</div>
+									<div class="me-3" style="width: 120px;">
+										<label id="todate">To date</label>
+										<input id="Todate" [(ngModel)]="todate" (keyup.enter)="onSearchAdditionalEntries($event)"
+											type="date" class="form-control" />
+									</div>
+								</div>
+								<div class="d-flex">
+									<button type="button" id="btnsearch"
+										class="btn btn-outline-secondary btn-only-icon filter-btn active mx-2"
+										(click)="getCNListData()">
+										<i class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+									</button>
+									<button type="button" id="btnexport" class="btn btn-outline-secondary btn-only-icon mx-2"
+										title="Export" (click)="handleExportIndentList()">
+										<i
+											class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i>
+									</button>
+								</div>
+
+							</div>
+						</div>
+						<!-- <div class="custom-divider pt-0"></div> -->
+						<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom" style="width: 100%; height: 380px;"
+							[rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef" [pagination]="true"
+							[paginationPageSize]="35" [enableRangeSelection]="true" [enableCellTextSelection]="true"
+							[clipboard]="true" [suppressClipboardPaste]="true" [suppressCopyRowsToClipboard]="false"
+							[animateRows]="true">
+						</ag-grid-angular>
+						<!-- <div class="table-responsive fix-table-full-screen">
+						<table class="table ">
+							<thead class="table-dark fixTableHead">
+								<tr>
+									<th>Action</th>
+									<th>CN ID</th> 
+									<th>Manual CN ID</th>
+									<th>Indent Id</th>
+									<th>Date</th>
+									<th>Expected Collection Date</th>
+									<th>Customer Location</th>
+									<th>Business Unit</th>
+									<th>Consignor</th>
+									<th>Consignee</th>
+									<th>Transporter</th>
+									<th>Status Source</th>
+									<th>Status Date Time</th>
+									<th>Status</th>
+									<th>Actual Collection Date</th>
+									<th>Actual Delivery Date</th>
+									<th>Action</th>
+									<th>Show POD</th>
+
+								</tr>
+							</thead>
+							<tbody>
+
+								<tr *ngFor="let item of oCNList">
+									<td>
+										<span (click)="onClickGoToCNEntry($event, item.RowId)"><i
+												class="mdi mdi-pencil text-primary action-icon-table action-btn-table"
+												title="View / Edit" aria-hidden="true"></i>
+										</span>
+										<a href="#" style="display: inline-block; vertical-align: middle;">
+										</a>
+									</td>
+									<td>{{item.LrId}}</td> 
+									<td>{{item.FranchiseRefNo}}</td>
+									<td>{{item.IndentId}}</td>
+									<td>{{formatDisplayDate(item.CreatedDate)}}</td>
+									<td>{{formatDisplayDate(item.ExpectedCollectionDate)}}</td>
+									<td>{{item.Location}}</td>
+									<td>{{item.BusinessUnit}}</td>
+									<td>{{item.Consignor}}</td>
+									<td>{{item.Consignee}}</td>
+									<td>{{item.Transporter}}</td>
+									<td>{{item.LocationSource}}</td>
+									<td>{{formatDisplayDate(item.GPSDate)}}</td>
+									<td>{{item.LrOpsStatus}}</td>
+									<td>{{formatDisplayDate(item.ActualCollection)}}</td>
+									<td>{{formatDisplayDate(item.ActualDelivery)}}</td>
+									<td>{{item.Action}}</td>
+									<td>{{item.Action}}</td>
+
+								</tr>
+							</tbody>
+						</table>
+					</div>
+					<label
+						style="background-color: #e6f7ff;  width: 100%; padding: 7px;  font-size: 13px; color: #8c8c8c;">Number
+						of entries fetched: &nbsp; &nbsp; {{nNoOfcNLoaded}}</label> -->
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+			<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+			  <div class="d-flex text-muted">
+					<a href="#" class="ps-4">About</a>
+					<a href="#" class="ps-4">Help</a>
+					<a href="#" class="ps-4">Support</a>
+			  </div>
+		 </span> -->
+		</div>
+	</footer>
+</div>

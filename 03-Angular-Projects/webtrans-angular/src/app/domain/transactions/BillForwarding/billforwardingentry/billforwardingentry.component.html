@@ -1,0 +1,310 @@
+<!-- Page Body -->
+
+
+<div class="content-wrapper pb-0 flex-grow-1" *ngIf="lPageDataLoaded | async">
+
+	<!-- Page Header -->
+	<div class="page-header flex-wrap mb-3">
+		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+			<div>
+				<div class="page-title white mb-2">Bill Forwarding</div>
+				<!-- <nav aria-label="breadcrumb">
+					  <ol class="breadcrumb">
+						 <li class="breadcrumb-item active">Dashboard</li>
+						 <li class="breadcrumb-item active" aria-current="page">ADD NEW BILL FORWARDING</li>
+					  </ol>
+					</nav> -->
+			</div>
+
+			<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+				<button type="button" class="btn  btn-outline-primary btn-icon-text"
+					(click)="onClickBackToBillForwardingList($event)">
+					View List
+				</button>
+				<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+					(click)="onClickGoToNewEntry($event,'-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i>
+					Add New</button>
+				<!-- <button type="button" class="btn btn-outline-secondary btn-fw">CANCEL</button>
+				<button type="button" class="btn btn-outline-secondary btn-fw">PRINT</button> -->
+
+				<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="onSubmitForm($event)"
+					[disabled]="lIsRecordLocked">
+					<i class="mdi mdi-content-save action-btn-icon-prepend"></i> SAVE
+				</button>
+			</div>
+		</div>
+	</div>
+	<div class="row">
+
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card-body">
+				<div class="title-with-right-data title-with-right-data-read-only-icon extra-mb mt-0">
+					<div class="page-title mb-0"> </div>
+					<div class="d-flex justify-content-end gap-3">
+
+						<!-- <div class="d-flex inline-checkbox-div mr10" *ngIf="isEditMode">
+								<input type="checkbox" id="IsFinal" [(ngModel)]="oDataEntity.grnHead.IsFinal"
+									[disabled]="processIsFinalEnableDisableDataMatrix('IsFinal')">
+								<label for="IsFinal"><strong>Is Final</strong> </label>
+							</div> -->
+						<div class="d-flex read-only-image light-highlight-box">
+							<img src="assets/images/icons/doc.png" width="22px" alt="GDM-No-Icon" /> <strong>Bill Forwarding
+								Number
+								:</strong>
+							<div>
+								<span class="">{{oDataEntity.BillForwardedHead.BillFwdNumber}}</span>
+							</div>
+						</div>
+						<div class="d-flex read-only-image light-highlight-box">
+							<img src="assets/images/icons/calendar.png" width="22px" alt="Booking-Date-Icon" />
+							<strong>Date:</strong>
+							<div>
+								<span class="">{{oDataEntity.BillForwardedHead.StartDate |
+									date:'dd/MM/yyyy'}}</span>
+							</div>
+						</div>
+
+
+
+
+					</div>
+
+					<!-- Form Card -->
+					<div class="row">
+						<div class="col-xl-12 stretch-card grid-margin">
+							<div class="card">
+								<p class="msg-panel">
+									<i class="fa fa-times-circle" aria-hidden="true"></i> {{sUxMsg}}
+								</p>
+								<div class="card-body">
+
+									<div class="row">
+
+										<!-- Bill Number -->
+										<!-- <div class="form-group col-md-3">
+							  <label>Bill Number</label>
+							  <input type="text" class="form-control" [(ngModel)]="oDataEntity.BillForwardedHead.BillFwdNumber"
+										name="BillFwdNumber" placeholder="Enter Bill number">
+							</div> -->
+
+										<!-- Forwarded Date -->
+										<div class="form-group col-md-3">
+											<label>Forwarded Date</label>
+											<input type="date" class="form-control"
+												[(ngModel)]="oDataEntity.BillForwardedHead.StartDate" name="ForwardedDate"
+												[disabled]="lIsRecordLocked">
+										</div>
+
+										<!-- Received Date -->
+										<!-- <div class="form-group col-md-4">
+							  <label>Received Date</label>
+							  <input type="date" class="form-control" [(ngModel)]="oDataEntity.BillForwardedHead.ReceivedEntryDate"
+										name="ReceivedDate">
+							</div> -->
+
+										<!-- Bill From Branch -->
+										<div class="form-group col-md-3">
+											<label for="BillFromBranch" #BillFromBranch class="combo-dialog-label form-label">
+												Bill From Branch<span class="text-danger">*</span>
+											</label>
+											<input type="text" id="BillFromBranch" name="BillFromBranch"
+												class="form-control inputs" placeholder="Select BillFromBranch"
+												data-xcombo="SelectBillFromBr"
+												[(ngModel)]="oDataEntity.BillForwardedHead.BillFromBranch.Text"
+												[disabled]="lIsRecordLocked" required>
+										</div>
+
+										<div class="form-group col-md-3">
+											<label for="BillToBranch" #BillToBranch class="combo-dialog-label form-label">
+												Bill To Branch<span class="text-danger">*</span>
+											</label>
+											<input type="text" id="BillToBranch" name="BillToBranch" class="form-control inputs"
+												placeholder="Select BillToBranch" data-xcombo="SelectBillToBr"
+												[(ngModel)]="oDataEntity.BillForwardedHead.BillToBranch.Text"
+												[disabled]="lIsRecordLocked" required>
+										</div>
+										<div class="form-group col-md-3">
+											<label for="Sender" #Sender class="combo-dialog-label form-label">Sender</label>
+											<input type="text" id="Sender" class="form-control inputs" data-xcombo="SelectSender"
+												[(ngModel)]="oDataEntity.BillForwardedHead.SenderContact.Text" name="Sender"
+												placeholder="Select sender" [disabled]="lIsRecordLocked">
+										</div>
+
+										<div class="form-group col-md-3">
+											<label for="Receiver" #Receiver class="combo-dialog-label form-label">Receiver</label>
+											<input type="text" id="Receiver" class="form-control inputs"
+												data-xcombo="SelectReceiver"
+												[(ngModel)]="oDataEntity.BillForwardedHead.ReceiverContact.Text" name="Receiver"
+												placeholder="Select Receiver" [disabled]="lIsRecordLocked">
+										</div>
+
+										<div class="form-group col-md-3">
+											<label>Remark</label>
+											<textarea class="form-control" [(ngModel)]="billforwardeddetailemptyrecord.Remarks"
+												name="Remarks" placeholder="Enter remark" [disabled]="lIsRecordLocked"></textarea>
+										</div>
+
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label id="lblTransMode" for="TransMode" #Status>Mode</label>
+													</div>
+												</div>
+												<select class="form-select  form-control-sm inputs" id='TransMode' name='TransMode'
+													[(ngModel)]="oDataEntity.BillForwardedHead.TransportMode.Code"
+													(ngModelChange)="onApplistDropchange('DOCUMENT_SENT')" [disabled]="lIsRecordLocked">
+													<option *ngFor="let oOption of oAppDataLists.DOCUMENT_SENT"
+														[value]="oOption.Code">
+														{{oOption.Text}}
+													</option>
+												</select>
+											</div>
+										</div>
+
+										<div class="col-xl-3 col-lg-6 col-md-6">
+											<div class="form-group">
+												<div class="label-flex-section">
+													<div>
+														<label id="FlightNo" for="FlightNo">Flight No /Bus No /Vehicle No</label>
+													</div>
+												</div>
+												<input type="text" name="FlightNo" id="FlightNo"
+													class="form-control form-control-sm"
+													[(ngModel)]="oDataEntity.BillForwardedHead.FlightNo" [disabled]="lIsRecordLocked">
+											</div>
+										</div>
+
+									</div>
+
+									<div class="row">
+
+									</div>
+
+									<div class="form-group col-md-3 form-check">
+										<input class="form-check-input" type="checkbox" id="physicallyForwarded"
+											[(ngModel)]="oDataEntity.BillForwardedHead.Forwarded"
+											(change)="onCheckboxChange($event)" [disabled]="lIsRecordLocked">
+										<label class="form-check-label" for="physicallyForwarded">
+											Physically Forwarded
+										</label>
+									</div>
+
+
+									<div class="custom-divider pt-0 pb-0"></div>
+									<br>
+									<div class="row align-items-end">
+										<!-- <div class="form-group col-md-4">
+											<label for="ChallenNo" class="combo-dialog-label form-label">
+												ChallenNo <span class="text-danger">*</span>
+											</label>
+											<input type="text" id="ChallenNo" name="ChallenNo" class="form-control inputs"
+												placeholder="Select ChallenNo" data-xcombo="SelectChallenNo"
+												[(ngModel)]="billforwardeddetailemptyrecord.BillToChallenHeadSales.Text" required>
+										</div>
+										<div class="form-group col-md-4"></div>
+										<div class="form-group col-md-4">
+											<button type="button" class="btn btn-outline-primary" (click)="addDetail()">
+												<i class="mdi mdi-plus"></i> Add Challen Detail
+											</button>
+										</div> -->
+
+										<div class="form-group col-md-3">
+											<label for="ChallenNo" #ChallenNo class="combo-dialog-label form-label">
+												ChallenNo<span class="text-danger">*</span>
+											</label>
+											<input type="text" id="ChallenNo" name="ChallenNo" class="form-control inputs"
+												placeholder="Select ChallenNo" data-xcombo="SelectChallenNo"
+												[(ngModel)]="billforwardeddetailemptyrecord.BillToChallenHeadSales.Text"
+												[disabled]="lIsRecordLocked" required>
+										</div>
+
+										<div class="form-group col-md-6 ">
+
+
+										</div>
+
+										<div class="form-group  col-md-3 d-flex align-items-end">
+											<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+												<label></label>
+												<button type="button" class="btn btn-outline-primary" (click)="addDetail()"
+													[disabled]="lIsRecordLocked">
+													<i class="mdi mdi-plus"></i> Add Challen Detail
+												</button>
+											</div>
+										</div>
+									</div>
+									<!-- Child Entries Table for LR Details -->
+									<div class="table-responsive mt-4">
+										<table class="table primary-table">
+
+											<thead class="table-dark">
+												<tr>
+													<th>Actions</th>
+													<th>Challen Number</th>
+													<th>Invoice Date</th>
+													<th>Billing Party</th>
+													<th>Invoice Value</th>
+
+													<th>From Branch</th>
+													<th>To Branch</th>
+													<th>Remarks</th>
+
+												</tr>
+											</thead>
+											<tbody>
+												<tr *ngFor="let detail of oDataEntity.BillForwardedDetails; let i = index">
+													<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(detail)">
+
+														<td>
+															<button type="button" class="btn btn-sm" (click)="removeDetail(i)"
+																[disabled]="lIsRecordLocked">
+																<i class="mdi mdi-delete text-primary"></i>
+															</button>
+															<button type="button" class="btn btn-sm" (click)="editDetail(detail,i)"
+																[disabled]="lIsRecordLocked">
+																<i class="mdi mdi-pencil text-primary"></i>
+															</button>
+														</td>
+
+														<td>{{detail.BillToChallenHeadSales.Text}}</td>
+														<td>{{detail.InvoiceDate | date}}</td>
+														<td>{{detail.BillingParty.Text}}</td>
+														<td>{{detail.InvoiceValue | currency}}</td>
+														<td>{{oDataEntity.BillForwardedHead.BillFromBranch.Text}}</td>
+														<td>{{oDataEntity.BillForwardedHead.BillToBranch.Text}}</td>
+														<td>{{detail.Remarks}}</td>
+
+													</ng-container>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+				</div>
+			</div>
+		</div>
+	</div>
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">
+				Copyright © 2025 <a href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a> All
+				Rights
+				Reserved.
+			</span>
+			<span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+				<div class="d-flex text-muted">
+					<a href="#" class="ps-4">About</a>
+					<a href="#" class="ps-4">Help</a>
+					<a href="#" class="ps-4">Support</a>
+				</div>
+			</span>
+		</div>
+	</footer>
+
+</div>

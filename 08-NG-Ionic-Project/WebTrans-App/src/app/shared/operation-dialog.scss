@@ -1,0 +1,19 @@
+:host{display:block;color:var(--ion-text-color);background:var(--app-surface)}
+.operation-dialog{--dialog-tone:var(--ion-color-primary);position:relative;padding:26px;overflow:hidden}
+.operation-dialog[data-tone=success]{--dialog-tone:var(--ion-color-success)}
+.operation-dialog[data-tone=warning]{--dialog-tone:var(--ion-color-warning-shade,#b87900)}
+.operation-dialog[data-tone=error]{--dialog-tone:var(--ion-color-danger)}
+.operation-dialog__accent{position:absolute;inset:0 0 auto;height:5px;background:var(--dialog-tone)}
+header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px}
+.operation-dialog__symbol{display:grid;place-items:center;width:56px;height:56px;border-radius:18px;background:color-mix(in srgb,var(--dialog-tone) 12%,var(--app-surface));border:1px solid color-mix(in srgb,var(--dialog-tone) 25%,var(--app-border));color:var(--dialog-tone);font-size:30px;font-weight:750}
+.operation-dialog__close{display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid var(--app-border);border-radius:11px;background:var(--app-muted-bg);color:var(--ion-text-color);font-size:24px;cursor:pointer}
+.operation-dialog__eyebrow{color:var(--dialog-tone);font-size:10px;font-weight:750;letter-spacing:.1em;text-transform:uppercase}
+h2{margin:7px 0 12px;color:var(--ion-text-color);font-size:22px;line-height:1.25;font-weight:750}
+.operation-dialog__subtitle{margin:0 0 10px;font-size:13px;color:var(--ion-color-medium)}
+.operation-dialog__body{max-height:48vh;overflow:auto;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--app-muted-bg);border:1px solid var(--app-border);border-radius:14px;font-size:14px;line-height:1.65}
+.operation-dialog__error{color:var(--ion-color-danger);font-size:13px}
+footer{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:22px}
+footer button{min-width:96px;min-height:44px;padding:10px 18px;border:1px solid transparent;border-radius:12px;background:var(--ion-color-primary);color:var(--ion-color-primary-contrast);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+footer button.secondary{background:var(--app-surface);color:var(--ion-text-color);border-color:var(--app-border)}
+button:disabled{opacity:.55;cursor:wait}button:focus-visible{outline:3px solid color-mix(in srgb,var(--ion-color-primary) 45%,transparent);outline-offset:3px}
+@media(max-width:480px){.operation-dialog{padding:22px 18px}h2{font-size:20px}footer button{flex:1}}

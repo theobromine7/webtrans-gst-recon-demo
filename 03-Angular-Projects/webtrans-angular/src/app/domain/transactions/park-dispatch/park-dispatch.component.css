@@ -1,0 +1,61 @@
+.parkdis tbody tr td {
+	padding: 0.4rem 1.3rem 0.4rem 1.3rem !important;
+}
+
+.parkdis tbody tr td:first-child span {
+		justify-content: center;
+		display: flex;
+}
+
+.ParkdisptchForm .parkedradio {
+	margin-left: 20px;
+}
+
+.ParkdisptchForm [type="radio"] {
+	vertical-align: sub;
+	margin-left: 5px;
+	margin-bottom: 2px;
+	width: 16px !important;
+	height: 16px !important;
+}
+
+.ParkdisptchForm label.combo-dialog-label {
+	font-weight: 700;
+	font-size: var(--main-heading);
+}
+
+.badgeGreen {
+	color: #fff;
+	background-color: #28a745;
+}
+
+.parkBadge {
+	display: inline-block;
+	padding: 0.45em .55em;
+	font-size: 80%;
+	text-align: center;
+	white-space: nowrap;
+	vertical-align: super;
+	border-radius: .25rem;
+	text-decoration: none;
+	margin: 2px;
+}
+
+.dvbadge {
+	min-width: 200px;
+	word-wrap: break-word;
+	white-space: normal;	
+}
+
+.badgeOrange {
+	color: #212529;
+	background-color: #ff9c07;
+}
+
+.sticky{
+	position: fixed;
+	top: 0;
+	overflow: hidden;
+	z-index: 10;
+	width: 90%;
+ }

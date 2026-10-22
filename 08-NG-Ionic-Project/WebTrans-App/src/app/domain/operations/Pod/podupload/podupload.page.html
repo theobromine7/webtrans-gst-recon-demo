@@ -1,0 +1,414 @@
+<!-- <ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Lhslist</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Lhslist</ion-title>
+    </ion-toolbar>
+  </ion-header>
+</ion-content> -->
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/domain/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>POD Page</ion-title>
+    <div class="user-info" slot="end">
+      <ion-icon name="person-outline" style="margin-right: 5px;"></ion-icon>
+      <span *ngIf="oLogisticSessionData">{{ oLogisticSessionData.LoginUser?.Text }}</span>
+      <div class="branch-info" *ngIf="oLogisticSessionData">
+        <ion-icon name="business-outline" style="margin-right: 5px;"></ion-icon>
+        <span>{{ oLogisticSessionData.LoginBranch?.Text }}</span>
+      </div>
+    </div>
+  </ion-toolbar>
+</ion-header>
+<div class="sticky-buttons">
+  <div class="toolbar-row">
+
+    <!-- Left side -->
+    <div class="left-side">
+      <div class="entry-count" style="padding: 8px; font-size: 14px; color: #555;font-weight:bold;">
+        Count: {{ rowData.length }}
+      </div>
+      <!-- <ion-button fill="outline" (click)="onOpenExportModel()" class="export-btn">
+        <i class="mdi mdi-download"></i>
+      </ion-button> -->
+    </div>
+
+    <!-- Right side -->
+    <div class="right-side">
+      <!-- Toggle with dynamic label -->
+      <div style="display: flex; align-items: center; gap: 8px; margin-right: 12px;">
+        <span>{{ isCardView ? 'Table View' : 'Card View' }}</span>
+        <ion-toggle aria-label="View toggle" color="primary" [checked]="isCardView" (ionChange)="toggleView($event)"
+          class="big-toggle">
+        </ion-toggle>
+      </div>
+
+      <!-- Add CN Entry Button -->
+      <!-- <ion-button (click)="onClickGoToLhsEntry('-1')" color="primary">
+        Add LHS
+      </ion-button> -->
+    </div>
+
+  </div>
+</div>
+<div class="sticky-buttons1">
+  <div class="search-row">
+    <!-- Date Filters -->
+    <div class="date-filter-container">
+
+
+
+      <div class="date-box">
+        <label>From Date</label>
+
+        <div class="date-picker-btn">
+          <ion-datetime-button datetime="fromDatePicker"></ion-datetime-button>
+        </div>
+
+        <ion-modal [keepContentsMounted]="true">
+          <ng-template>
+            <ion-datetime id="fromDatePicker" presentation="date" [(ngModel)]="FromDate">
+            </ion-datetime>
+          </ng-template>
+        </ion-modal>
+      </div>
+
+      <div class="date-box">
+        <label>To Date</label>
+
+        <div class="date-picker-btn">
+          <ion-datetime-button datetime="toDate"></ion-datetime-button>
+        </div>
+
+        <ion-modal [keepContentsMounted]="true">
+          <ng-template>
+            <ion-datetime id="toDate" presentation="date" [(ngModel)]="ToDate">
+            </ion-datetime>
+          </ng-template>
+        </ion-modal>
+      </div>
+
+      <!-- Search Button -->
+      <ion-button class="search-main-btn" (click)="getList()">
+        <ion-icon name="search-outline"></ion-icon>
+      </ion-button>
+
+    </div>
+
+    <!-- Tabs -->
+    <div class="tab-container">
+      <ul class="nav nav-tabs custom-tab">
+
+        <li class="nav-item">
+          <a [class.active]="selectedTab === 'PENDING'" (click)="onTabChange('PENDING')" class="nav-link">
+            OPEN
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [class.active]="selectedTab === 'RESOLVED'" (click)="onTabChange('RESOLVED')" class="nav-link">
+            CLOSE
+          </a>
+        </li>
+        <!-- <li class="nav-item">
+          <a class="nav-link bulk-upload-btn" href="javascript:void(0)" (click)="onOpenBulkPODModel()">
+            BULK UPLOAD
+          </a>
+        </li> -->
+        <li class="nav-item">
+          <input [(ngModel)]="searchTerm" type="text" name="LrId" placeholder="CN" class="form-control" />
+
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="refreshData($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- <div class="card-container" *ngIf="!isCardView">
+
+    <ion-card class="status-card" *ngFor="let row of rowData">
+
+      <ion-card-content>
+
+       
+
+      </ion-card-content>
+
+    </ion-card>
+
+    <div *ngIf="paginatedData.length === 0" style="text-align:center; padding:20px;">
+      No Data Found
+    </div>
+
+  </div> -->
+  <div class="card-container" *ngIf="!isCardView">
+
+    <ion-card class="status-card" *ngFor="let row of rowData">
+
+      <ion-card-content>
+
+        <!-- Header -->
+        <div class="info-row" style="display:flex; justify-content:space-between;">
+
+          <ion-card-title class="small-title">
+            {{ row['CN ID'] || '-' }}
+          </ion-card-title>
+
+          <span [ngClass]="{
+            'completed': row['Is POD Uploaded'] === 'TRUE',
+            'pending': row['Is POD Uploaded'] !== 'TRUE'
+          }">
+
+            {{ row['Is POD Uploaded'] === 'TRUE' ? 'Uploaded' : 'Pending' }}
+
+          </span>
+
+        </div>
+
+
+        <ion-row>
+          <div class="info-row">
+
+            <ion-icon name="person-outline" class="consignor-icon"></ion-icon>
+
+            <ion-col>
+              <ion-row class="origin-col">
+                {{ row['Consignor'] || '-' }}
+              </ion-row>
+            </ion-col>
+
+            <span>➔</span>
+
+            <ion-icon name="person-outline" class="consignee-icon"></ion-icon>
+            <ion-col>
+              <ion-row class="destination-col">
+                {{ row['Consignee'] || '-' }}
+              </ion-row>
+            </ion-col>
+
+          </div>
+        </ion-row>
+        <ion-row>
+          <div class="info-row">
+
+            <ion-icon name="briefcase-outline" class="consignor-icon"></ion-icon>
+
+            <ion-col>
+              <ion-row class="origin-col">
+                POD Date
+              </ion-row>
+            </ion-col>
+
+            <span>➔</span>
+
+            <ion-col>
+              <ion-row class="destination-col">
+                {{ formatDisplayDate(row['PodDate'] ) }}
+              </ion-row>
+            </ion-col>
+
+          </div>
+        </ion-row>
+
+
+        <!-- Actions -->
+        <ion-row style="margin-top:14px;">
+
+          <div class="info-row" style="justify-content:space-between; width:100%;">
+
+            <!-- Upload -->
+            <label class="upload-icon-box">
+
+              <ion-icon name="cloud-upload-outline"></ion-icon>
+
+              <input type="file" multiple accept=".pdf,image/*" (change)="onRowFileSelected($event, row)" hidden>
+
+            </label>
+            <div class="upload-icon-box" (click)="openUploadOptions(row)">
+
+              <ion-icon name="camera-outline"></ion-icon>
+
+            </div>
+
+            <input #fileInput type="file" multiple accept=".pdf,image/*" hidden
+              (change)="onRowFileSelected($event, row)">
+            <!-- View -->
+            <div class="action-buttons">
+
+              <span class="icon-box" *ngIf="row['Is POD Uploaded'] === 'TRUE'" (click)="showPOD(row)">
+
+                <i class="fa fa-eye"></i>
+              </span>
+
+            </div>
+
+          </div>
+
+        </ion-row>
+
+      </ion-card-content>
+
+    </ion-card>
+
+    <!-- No Data -->
+    <div *ngIf="rowData.length === 0" style="text-align:center; padding:20px;">
+      No Data Found
+    </div>
+
+  </div>
+
+  <div class="table-container" *ngIf="isCardView">
+    <div class="scrollable-table">
+      <table class="table">
+
+        <thead>
+          <tr>
+            <th>Action</th>
+            <th *ngFor="let col of dynamicColumns">
+              {{ col }}
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let row of rowData" style="background-color: #fff;">
+
+
+            <td class="action-cell">
+
+
+
+              <!-- FILE INPUT -->
+              <input type="file" multiple accept=".pdf,image/*" (change)="onRowFileSelected($event, row)"
+                style="margin-left:10px;" />
+
+              <!-- SHOW POD BUTTON (IF UPLOADED) -->
+              <button *ngIf="row['Is POD Uploaded'] === 'TRUE'" (click)="showPOD(row)"
+                class="btn btn-sm btn-outline-primary" style="margin-left:5px;">
+                View
+              </button>
+
+            </td>
+
+            <!-- Dynamic columns -->
+            <td *ngFor="let col of dynamicColumns">
+              {{ isDateColumn(col)
+              ? formatDisplayDate(row[col])
+              : formatCellValue(row[col])
+              }} </td>
+
+          </tr>
+        </tbody>
+      </table>
+
+
+    </div>
+    <!-- <label class="entries-label">Number
+      of entries fetched: &nbsp; &nbsp; {{nNoOfLhsEntriedLoaded}}</label> -->
+
+  </div>
+
+</ion-content>
+<div class="custom-modal-backdrop" *ngIf="isBulkModalOpen">
+  <div class="custom-modal">
+    <div class="modal-dialog modal-dialog-centered modal-xl modal-fullscreen-sm-down">
+
+      <div class="modal-content bulk-pod-modal">
+
+        <div class="modal-header">
+          <h4 class="modal-title" id="BulkPODLabel">Bulk POD Upload</h4>
+
+          <button type="button" class="custom-close-btn" aria-label="Close" (click)="closeBulkModal()"> ✕
+          </button>
+        </div>
+
+        <div class="modal-body">
+
+          <!-- Message Box -->
+          <div id="dvMessage" class="general-error-message-section mt-1 mb-3" runat="server">
+
+            <div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{
+              'error-message-data ': sUxMsgMode_bulk === 'Error',
+              'warning-message-data': sUxMsgMode_bulk === 'Warning',
+              'info-message-data ': sUxMsgMode_bulk === 'Info'
+            }" [attr.data-xtype]="sUxMsgMode_bulk">
+
+              <i class="fa" [ngClass]="{
+                'fa-times-circle': sUxMsgMode_bulk === 'Error',
+                'fa-exclamation-circle': sUxMsgMode_bulk === 'Warning',
+                'fa-info-circle': sUxMsgMode_bulk === 'Info'
+              }" aria-hidden="true">
+              </i>
+
+              {{ sUxMsgbulk }}
+
+            </div>
+
+          </div>
+
+          <div class="row">
+
+            <!-- Upload Section -->
+            <div class="col-12 col-md-6 mb-4">
+
+              <h5 class="mb-3">Upload Details</h5>
+
+              <div class="mb-3">
+                <label for="fileInputBulk" class="form-label">
+                  Choose Files:
+                </label>
+
+                <input type="file" multiple accept=".pdf,image/*" id="fileInputBulk" class="form-control"
+                  (change)="onFilesSelected($event)" #fileInputBulk>
+              </div>
+
+              <!-- Selected Files -->
+              <div *ngIf="selectedFiles && selectedFiles.length > 0" class="mb-3">
+                <label class="form-label">Selected Files:</label>
+
+                <div class="border rounded p-2 selected-files-box">
+
+                  <div *ngFor="let file of selectedFiles" class="py-1">
+                    📄 {{ file.name }}
+                  </div>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+
+          <button type="button" class="btn btn-outline-secondary" (click)="closeBulkModal()">
+            Close
+          </button>
+
+          <button class="btn btn-primary" (click)="onUploadBulkPOD()">
+            Upload POD
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
