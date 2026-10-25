@@ -18,18 +18,38 @@ begin
  declare @bIsCallNewRefinedNumScheme bit = isnull(
 			(select cast(def_value as bit) from tbl_app_config_var where upper(var_name) = 'RWF_REFINED_MIGRATED_NUM_SCHEME'),
 		0);
-  
+
   declare @chalnote varchar(200)='';
-  select @chalnote= isnull(chal_note,'') from TBL_CHALLEN_HEAD_SALES where row_id=@ChHDID
- 
-  if(@chalnote='cancelled')
+  select @chalnote = isnull(chal_note,'')
+  from TBL_CHALLEN_HEAD_SALES
+  where row_id = @ChHDID;
+
+  if (@chalnote = 'cancelled')
   begin
-  throw 50001, 'Selected Challen is cancel ', 1;  
+    throw 50001, 'Selected Challen is cancel ', 1;
   end
+  
+
   ---Approve challenapprovestatus start logic-------
  declare @ApprovechallenRowId int = dbo.rwf_fn_getAppListElmRowId('CS_APPROVE_STATUS','APPROVE');           
   declare @InitiatedchallenRowId int = dbo.rwf_fn_getAppListElmRowId('CS_APPROVE_STATUS','INITIATE');  
+  declare @CashReceiptModeRowId int = dbo.rwf_fn_getAppListElmRowId('BILL_RECEIPT_TYPES','CASH');
+  declare @CreditReceiptModeRowId int = dbo.rwf_fn_getAppListElmRowId('BILL_RECEIPT_TYPES','CREDIT');
 
+-- The CS approval page may be open while settlement is changed in another tab.
+-- Do not allow a stale approval request to post a CS that is now Cash/Credit.
+IF (@ApproveRowid > 0
+    AND EXISTS
+    (
+        SELECT 1
+        FROM TBL_CHALLEN_HEAD_SALES WITH (UPDLOCK, HOLDLOCK)
+        WHERE row_id = @ApproveRowid
+          AND ISNULL(receiptmode2AppElm, 0) IN (@CashReceiptModeRowId, @CreditReceiptModeRowId)
+    ))
+BEGIN
+    RAISERROR('CS approval cannot be posted because the settlement payment mode is now Cash or Credit. Refresh the CS Approval list.', 16, 1);
+    RETURN;
+END
 
 IF (@ApproveRowid > 0 )
 BEGIN
@@ -232,7 +252,7 @@ if(@MOP <> 'CREDIT')
 begin                                      
              
  --Is Final Start            
-          exec lgt_sp_account_posting_cash_invoice
+		  exec lgt_sp_account_posting_cash_invoice
 		  @ChHDID =@ChHDID,
 		  @LoginBranchID =@LoginBranchID,
 		  @LoginAccountID =@LoginAccountID,

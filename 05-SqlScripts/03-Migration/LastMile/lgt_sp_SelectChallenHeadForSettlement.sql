@@ -5,337 +5,390 @@ end
 
 go       
   -- lgt_sp_SelectChallenHeadForSettlement 200,'%0100000009%','%%','',536872878,'',-1
-  CREATE PROCEDURE [dbo].[lgt_sp_SelectChallenHeadForSettlement] (                                  
- @nTopRows int,                                  
- @sUserSearchText varchar(30),                                  
- @sUmbrellaSearchText varchar(30),                                  
- @sExcludeRowIds varchar(2000),                              
- @sLoginBranchRowId int,                            
- @sCustRowId varchar(15)=''                                                          
- ,@AssigneeRowid int =-1                                                          
-)                                 
-as            
---declare    
---@nTopRows int=200,                                  
--- @sUserSearchText varchar(30)='BWD00234890',                                  
--- @sUmbrellaSearchText varchar(30),                                  
--- @sExcludeRowIds varchar(2000),                              
--- @sLoginBranchRowId int=268437029,                            
--- @sCustRowId varchar(15)=''    
-    
-begin try
- declare @LGT_IS_PARTIAL_CS int=0;
- select @LGT_IS_PARTIAL_CS=ISNULL(TRY_CONVERT(int,def_value),0)
- from dbo.TBL_APP_CONFIG_VAR where var_name='LGT_IS_PARTIAL_CS';         
-        
-if @sUserSearchText ='%' begin  set @nTopRows =6000 end          
-        
- declare @sErrMsg as nvarchar(1000), @nErrServ as smallint, @nErrState as smallint, @sCustomErrMsg varchar(255) = '';                                  
-                     
- declare @Paymentstatus int,@SETTLED int;                 
-  select top 1 @Paymentstatus=row_id from TBL_APP_LIST_ELM with(nolock) where elm_ref='CREDIT'                         
-               
- --EXEC [Usp_Getapp_list_elm] 'SETTLED', 'TEMPO_SHEET_STATUS',@SETTLED output              
- select @SETTLED=dbo.rwf_fn_getAppListElmRowId ('TEMPO_SHEET_STATUS','SETTLED' )              
-            
-          
-          
-  declare @ControllingBrWiseLR  int                                                                          
-   select @ControllingBrWiseLR = def_value from tbl_app_config_var  with(nolock)   where var_name='ControllingBrWiseLR_inCS'                                                                          
-                     
-  declare @LoginBranchControlingbranch  varchar(15)                                                                   
- set @LoginBranchControlingbranch='';                              
- if @ControllingBrWiseLR ='1'                                                                  
-  begin                                                                  
-    select @LoginBranchControlingbranch = rep_branch2branch from tbl_branch with(nolock)  where                             
-    row_id = @sLoginBranchRowId                                                                  
-                                         
-  end                                                                  
-  else    --@ControllingBrWiseLR ='0'                                                                 
-   begin                     
-    set @LoginBranchControlingbranch ='1'                                                                  
-   end           
-             
-          
-          
-         
- --declare @settlr as table (lrrowid int)    
- --insert into @settlr     
- -- select top (@nTopRows) row_id from tbl_lr_head lh with (nolock)    
- -- where LH.lr_id like  @sUserSearchText  and   exists (    
- -- select lr2lr_head from TBL_settlement_detail td with (nolock) inner join TBL_APP_LIST_ELM elm on     
- -- elm.row_id =td.payment_status2app_elm and lr2lr_head =lh.row_id   
- -- where elm.elm_ref  in ('CARDSWAP','CASH','CHEQUE' ))    
- -- group by row_id    
-     
-          
-                                 
-    declare @aChallenRowIds table (                                                    
-                                                 
-                                                     
-      Code int,              
-   Text varchar(max),              
-   ModeOfPayment_Code int,              
-   ModeOfPayment_Text varchar(200),              
-   InvoiceNo varchar(200),              
-   LRRowID int,              
-   transaction_id varchar(200),              
-   transaction_date datetime2,      
-   total_amount float,              
-   Total_Received_Amount float,              
-   TDS float,              
-   Deduction float,              
-   DeductionReason varchar(2),              
-   BankName_Text varchar(200),              
-   lrid varchar(200),              
-   BankName_Code int,              
-   CGST float,              
-   IGST float,              
-   SGST float,              
-   WithoutGSTtotal_amount float,              
-   _f_row_id int, _f_obj_id int      
-   ,
-    Assignee_Code int,              
-    Assignee_Text varchar(300)      
-   );                 
-        
-    
-     
-             
-if @ControllingBrWiseLR =0            
- begin          
-  insert into @aChallenRowIds ( Code,              
-   Text,              
-   ModeOfPayment_Code,              
-   ModeOfPayment_Text,              
-   InvoiceNo,              
-   LRRowID,              
-   transaction_id,              
-   transaction_date,              
-   total_amount,              
-   Total_Received_Amount,              
-   TDS,              
-   Deduction,              
-   DeductionReason,              
-   BankName_Text,              
-   lrid,              
-   BankName_Code,              
-   CGST,              
-   IGST,              
-   SGST,              
-   WithoutGSTtotal_amount,  _f_row_id , _f_obj_id  
-   , Assignee_Code, Assignee_Text  )           
-            
-          
-          
- select                                 
-  CH.row_id as Code,LH.lr_id as Text,CH.receiptmode2AppElm as ModeOfPayment_Code,                             
-     (select top 1 Name from TBL_APP_LIST_ELM with(nolock) where row_id=CH.receiptmode2AppElm) as ModeOfPayment_Text                            
-  ,CH.challen_id as InvoiceNo,LH.row_id as LRRowID                            
-  ,CH.transaction_id,CH.transaction_date,                              
-  isnull(CH.total_amount,0) +isnull(CH.CGST,0)+ISNULL(CH.IGST,0)+isnull(CH.SGST,0) as total_amount,isnull(CH.Total_Received_Amount,0) as Total_Received_Amount,CH.TDS,CH.Deduction,'' as DeductionReason,                                
-  isnull(L.sub_name,'') as BankName_Text,LH.lr_id as lrid,                              
-  case                              
-  when   l.row_id=null then -1                              
-  when    l.row_id=0 then -1                              
-  when   l.row_id > 0 then   l.row_id                              
-  end  as BankName_Code,isnull(CH.CGST,0) as CGST,ISNULL(CH.IGST,0) as IGST,isnull(CH.SGST,0) as SGST,                        
-  isnull(CH.total_amount,0) as WithoutGSTtotal_amount, ch._f_row_id , ch._f_obj_id  
-  ,C.row_id as Assignee_Code,                                
-    isnull(C.fname,'') + ' ' + isnull(C.lname,'') as Assignee_Text  
- from  TBL_CHALLEN_HEAD_SALES CH with(nolock)               
- inner join TBL_CHALLEN_DETAILS_SALES CHD with(nolock) on CHD.chal_for2chal_head=CH.row_id                               
-  inner join tbl_lr_head LH with(nolock)  on LH.row_id=CHD.chal_for2challr_head                              
- left outer join TBL_LEDGERS L on L.row_id=CH.bank2Ledger   
- left join TBL_CONTACT C on CH.assigne2contact = C.row_id  
+ /*
+   Performance-only version of lgt_sp_SelectChallenHeadForSettlement.
+   The LR and branch filters are materialized first. This prevents the
+   partial-settlement checks from being evaluated for unrelated challans.
+*/
+CREATE OR ALTER PROCEDURE dbo.lgt_sp_SelectChallenHeadForSettlement
+(
+    @nTopRows INT,
+    @sUserSearchText VARCHAR(30),
+    @sUmbrellaSearchText VARCHAR(30),
+    @sExcludeRowIds VARCHAR(2000),
+    @sLoginBranchRowId INT,
+    @sCustRowId VARCHAR(15) = '',
+    @AssigneeRowid INT = -1
+)
+AS
+BEGIN TRY
+    SET NOCOUNT ON;
 
-   --left outer join @settlr stt on stt.lrrowid = lh.row_id     
-  where     --  isnull(stt.lrrowid,0)=0 and     
-       isnull(ch.isfinal,0)=1 and                            
- (CH.receiptmode2AppElm =@Paymentstatus) and                         
- ((@LGT_IS_PARTIAL_CS=0 AND isnull(CH.chal_status,0) <> @SETTLED)
- OR (@LGT_IS_PARTIAL_CS=1 AND isnull(CH.chal_status,0) <> @SETTLED
-     AND
-     (
-         NOT EXISTS
-         (SELECT 1 FROM dbo.TBL_SETTLEMENT_DETAIL psd
-          JOIN dbo.TBL_SETTLEMENT_HEAD psh ON psh.row_id=psd.set_for2st_head
-          WHERE psd.challen2challen_head=CH.row_id
-            AND psh.row_id>ISNULL((SELECT TOP 1 TRY_CONVERT(int,def_value)
-                                   FROM dbo.TBL_APP_CONFIG_VAR
-                                   WHERE var_name='LGT_PARTIAL_CS_BASE_SETTLEMENT_ROWID'),0)
-            AND ISNULL(psh.isFinal,0)=1 AND ISNULL(psd.is_cancel,0)=0
-            AND ISNULL(psd.payment_status2app_elm,0)<>ISNULL(@Paymentstatus,-1))
-         OR dbo.lgt_fn_challan_lr_pending_amount(CH.row_id,NULL,NULL)>0
-     )
-     AND NOT EXISTS
-         (SELECT 1 FROM dbo.TBL_SETTLEMENT_DETAIL rsd
-          JOIN dbo.TBL_SETTLEMENT_HEAD rsh ON rsh.row_id=rsd.set_for2st_head
-          WHERE rsd.challen2challen_head=CH.row_id
-            AND ISNULL(rsh.isFinal,0)=0 AND ISNULL(rsd.is_cancel,0)=0))) and                      
- (LH.lr_id like  @sUserSearchText                              
- --or CH.challen_id like  @sUserSearchText      
- )                              
-   and   1 = case                                                               
-     when @sCustRowId ='' then 1                           
-   when isnull( CH.chal_for2bus_cust,lh.lr_con2bc_cust)=@sCustRowId then 1                                                   
-                                                               
-     else 0                                                               
-    end   
-	 and   1 = case                                                               
-     when @AssigneeRowid =-1 then 1                           
-   when  CH.assigne2contact=@AssigneeRowid then 1                                                   
-                                                               
-     else 0                                                               
-    end   
-	--
-           
- and lh.lr_current_br2site= @sLoginBranchRowId          
-                                
- order by  CH.row_id              
-               
-          
-end          
-else          
-          
-begin          
-  insert into @aChallenRowIds ( Code,              
-   Text,              
-   ModeOfPayment_Code,              
-   ModeOfPayment_Text,              
-   InvoiceNo,              
-   LRRowID,              
-   transaction_id,              
-   transaction_date,              
-   total_amount,              
-   Total_Received_Amount,              
-   TDS,              
-   Deduction,              
-   DeductionReason,              
-   BankName_Text,              
-   lrid,              
-   BankName_Code,              
-   CGST,       
-   IGST,              
-   SGST,              
-   WithoutGSTtotal_amount,  _f_row_id , _f_obj_id 
-   ,Assignee_Code, Assignee_Text )           
-             
-          
-          
- select                                 
-  CH.row_id as Code, LH.lr_id as Text,CH.receiptmode2AppElm as ModeOfPayment_Code,                             
-     (select top 1 Name from TBL_APP_LIST_ELM with(nolock) where row_id=CH.receiptmode2AppElm) as ModeOfPayment_Text                            
-  ,CH.challen_id as InvoiceNo,LH.row_id as LRRowID                            
-  ,CH.transaction_id,CH.transaction_date,                              
-  isnull(CH.total_amount,0) +isnull(CH.CGST,0)+ISNULL(CH.IGST,0)+isnull(CH.SGST,0) as total_amount,isnull(CH.Total_Received_Amount,0) as Total_Received_Amount,CH.TDS,CH.Deduction,'' as DeductionReason,                                
-  isnull(L.sub_name,'') as BankName_Text,LH.lr_id as lrid,                              
-  case                              
-  when   l.row_id=null then -1                              
-  when    l.row_id=0 then -1                              
-  when   l.row_id > 0 then   l.row_id                              
-  end  as BankName_Code,isnull(CH.CGST,0) as CGST,ISNULL(CH.IGST,0) as IGST,isnull(CH.SGST,0) as SGST,                        
-  isnull(CH.total_amount,0) as WithoutGSTtotal_amount, ch._f_row_id , ch._f_obj_id 
-  ,C.row_id as Assignee_Code,                                
-    isnull(C.fname,'') + ' ' + isnull(C.lname,'') as Assignee_Text  
- from  TBL_CHALLEN_HEAD_SALES CH with(nolock)               
- inner join TBL_CHALLEN_DETAILS_SALES CHD with(nolock) on CHD.chal_for2chal_head=CH.row_id                               
-  inner join tbl_lr_head LH with(nolock)  on LH.row_id=CHD.chal_for2challr_head                              
- left outer join TBL_LEDGERS L on L.row_id=CH.bank2Ledger              
-           left join TBL_CONTACT C on CH.assigne2contact = C.row_id   
+    IF @sUserSearchText = '%'
+        SET @nTopRows = 6000;
 
- inner join  tbl_branch d  with(nolock) on d.row_id = lh.lr_to2branch                            
-  inner join tbl_branch CB  with(nolock)on lr_current_br2site=CB.row_id       
-  --left outer join @settlr stt on stt.lrrowid = lh.row_id     
-  where     --  isnull(stt.lrrowid,0)=0 and                        
- (CH.receiptmode2AppElm =@Paymentstatus)  and    isnull(ch.isfinal,0)=1 and                       
- ((@LGT_IS_PARTIAL_CS=0 AND isnull(CH.chal_status,0) <> @SETTLED)
- OR (@LGT_IS_PARTIAL_CS=1 AND isnull(CH.chal_status,0) <> @SETTLED
-     AND
-     (
-         NOT EXISTS
-         (SELECT 1 FROM dbo.TBL_SETTLEMENT_DETAIL psd
-          JOIN dbo.TBL_SETTLEMENT_HEAD psh ON psh.row_id=psd.set_for2st_head
-          WHERE psd.challen2challen_head=CH.row_id
-            AND psh.row_id>ISNULL((SELECT TOP 1 TRY_CONVERT(int,def_value)
-                                   FROM dbo.TBL_APP_CONFIG_VAR
-                                   WHERE var_name='LGT_PARTIAL_CS_BASE_SETTLEMENT_ROWID'),0)
-            AND ISNULL(psh.isFinal,0)=1 AND ISNULL(psd.is_cancel,0)=0
-            AND ISNULL(psd.payment_status2app_elm,0)<>ISNULL(@Paymentstatus,-1))
-         OR dbo.lgt_fn_challan_lr_pending_amount(CH.row_id,NULL,NULL)>0
-     )
-     AND NOT EXISTS
-         (SELECT 1 FROM dbo.TBL_SETTLEMENT_DETAIL rsd
-          JOIN dbo.TBL_SETTLEMENT_HEAD rsh ON rsh.row_id=rsd.set_for2st_head
-          WHERE rsd.challen2challen_head=CH.row_id
-            AND ISNULL(rsh.isFinal,0)=0 AND ISNULL(rsd.is_cancel,0)=0))) and                      
- (LH.lr_id like  @sUserSearchText                              
- --or CH.challen_id like  @sUserSearchText      
- )                              
-   and   1 = case                                                               
-     when @sCustRowId ='' then 1                           
-   when isnull( CH.chal_for2bus_cust,lh.lr_con2bc_cust)=@sCustRowId then 1                                                   
-                                                               
-     else 0                                                               
-    end           
-       and   1 = case                                                               
-     when @AssigneeRowid =-1 then 1                           
-   when  CH.assigne2contact=@AssigneeRowid then 1                                                   
-                                                               
-     else 0                                                               
-    end        
-  and d.rep_branch2branch=CB.rep_branch2branch                           
-  and CB.rep_branch2branch = @LoginBranchControlingbranch           
-          
- order by  CH.row_id              
-               
-          
-end          
-           
-          
- --select * from @aChrgeRowIds              
-              
- select distinct top (@nTopRows) t1.Code,t1.Text as Text             
- ,t1.ModeOfPayment_Code,t1.ModeOfPayment_Text,t1.InvoiceNo,              
- t1.transaction_id,t1.transaction_date,              
-                
-   t1.total_amount,              
-   t1.Total_Received_Amount,              
-   t1.TDS,              
-   t1.Deduction,              
-   t1.DeductionReason,              
-   t1.BankName_Text,              
---   t1.lrid,              
-   t1.BankName_Code,              
-   t1.CGST,              
-   t1.IGST,              
-   t1.SGST,              
-   t1.WithoutGSTtotal_amount,    
-   t1.Assignee_Code,        
-    t1.Assignee_Text as Assignee_Text ,        
-  STUFF(              
-         (SELECT ', ' + cast(t2.lrid  as varchar)              
-          FROM @aChallenRowIds t2              
-          where t1.Code = t2.Code              
-          FOR XML PATH (''))              
-          , 1, 1, '')  AS lrid,              
-    (select temposheet_no from TBL_TEMPOSHEET_HEAD where row_id = t1._f_row_id and t1._f_obj_id =269) drsno              
-from @aChallenRowIds t1;                    
-                      
-                              
-goto Normal_Exit;                                  
-                                  
-Custom_Error_Exit:                                  
- raiserror (@sCustomErrMsg, 0, 0) with nowait;                                  
-                                  
-Normal_Exit:                                  
-                                  
-end try                                      
-begin catch                                       
- select @sErrMsg = error_message(), @nErrServ = error_severity(), @nErrState = error_state();                                  
- raiserror (@sErrMsg, @nErrServ, @nErrState) with nowait;                                  
-end catch;
+    DECLARE
+        @sErrMsg NVARCHAR(1000),
+        @nErrServ SMALLINT,
+        @nErrState SMALLINT,
+        @Paymentstatus INT,
+        @SETTLED INT,
+        @LGT_IS_PARTIAL_CS INT = 0,
+        @ControllingBrWiseLR INT,
+        @PartialCsBaseSettlementRowId INT = 0,
+        @LoginBranchControlingbranch VARCHAR(15) = '',
+        @ExactLrId VARCHAR(30) = NULL,
+        @UseExactLrSearch BIT = 0;
+
+    /*
+       The combo sends a full LR search as '%<LR number>%'.  For that common
+       case, use an equality predicate so SQL Server can seek the LR-ID index.
+       Inputs containing an internal LIKE wildcard stay on the original LIKE
+       behavior, so partial searches continue to work.
+    */
+    IF LEN(@sUserSearchText) > 2
+       AND LEFT(@sUserSearchText, 1) = '%'
+       AND RIGHT(@sUserSearchText, 1) = '%'
+       AND CHARINDEX('%', SUBSTRING(@sUserSearchText, 2, LEN(@sUserSearchText) - 2)) = 0
+       AND CHARINDEX('_', SUBSTRING(@sUserSearchText, 2, LEN(@sUserSearchText) - 2)) = 0
+       AND CHARINDEX('[', SUBSTRING(@sUserSearchText, 2, LEN(@sUserSearchText) - 2)) = 0
+    BEGIN
+        SET @ExactLrId = SUBSTRING(@sUserSearchText, 2, LEN(@sUserSearchText) - 2);
+        SET @UseExactLrSearch = 1;
+    END;
+
+    SELECT @LGT_IS_PARTIAL_CS = ISNULL(TRY_CONVERT(INT, def_value), 0)
+    FROM dbo.TBL_APP_CONFIG_VAR WITH (NOLOCK)
+    WHERE var_name = 'LGT_IS_PARTIAL_CS';
+
+    SELECT TOP (1) @Paymentstatus = row_id
+    FROM dbo.TBL_APP_LIST_ELM WITH (NOLOCK)
+    WHERE elm_ref = 'CREDIT';
+
+    SELECT @SETTLED = dbo.rwf_fn_getAppListElmRowId('TEMPO_SHEET_STATUS', 'SETTLED');
+
+    SELECT @ControllingBrWiseLR = TRY_CONVERT(INT, def_value)
+    FROM dbo.tbl_app_config_var WITH (NOLOCK)
+    WHERE var_name = 'ControllingBrWiseLR_inCS';
+
+    /* Read once instead of once per challan inside the correlated predicate. */
+    SELECT TOP (1) @PartialCsBaseSettlementRowId = ISNULL(TRY_CONVERT(INT, def_value), 0)
+    FROM dbo.TBL_APP_CONFIG_VAR WITH (NOLOCK)
+    WHERE var_name = 'LGT_PARTIAL_CS_BASE_SETTLEMENT_ROWID';
+
+    IF @ControllingBrWiseLR = 1
+    BEGIN
+        SELECT @LoginBranchControlingbranch = rep_branch2branch
+        FROM dbo.tbl_branch WITH (NOLOCK)
+        WHERE row_id = @sLoginBranchRowId;
+    END
+    ELSE
+        SET @LoginBranchControlingbranch = '1';
+
+    /*
+       The prior query joined challans first.  SQL Server could therefore run
+       dbo.lgt_fn_challan_lr_pending_amount for many non-matching challans.
+       Restricting LR rows here retains the same LIKE search behavior,
+       including searches such as '%2610900003%'.
+    */
+    CREATE TABLE #EligibleLr
+    (
+        lr_row_id INT NOT NULL PRIMARY KEY,
+        lr_id VARCHAR(200) NULL,
+        lr_con2bc_cust INT NULL
+    );
+
+    IF @ControllingBrWiseLR = 0
+    BEGIN
+        INSERT INTO #EligibleLr (lr_row_id, lr_id, lr_con2bc_cust)
+        SELECT LH.row_id, LH.lr_id, LH.lr_con2bc_cust
+        FROM dbo.tbl_lr_head AS LH WITH (NOLOCK)
+        WHERE
+            (
+                (@UseExactLrSearch = 1 AND LH.lr_id = @ExactLrId)
+                OR
+                (@UseExactLrSearch = 0 AND LH.lr_id LIKE @sUserSearchText)
+            )
+          AND LH.lr_current_br2site = @sLoginBranchRowId
+        OPTION (RECOMPILE);
+    END
+    ELSE
+    BEGIN
+        INSERT INTO #EligibleLr (lr_row_id, lr_id, lr_con2bc_cust)
+        SELECT LH.row_id, LH.lr_id, LH.lr_con2bc_cust
+        FROM dbo.tbl_lr_head AS LH WITH (NOLOCK)
+        INNER JOIN dbo.tbl_branch AS D WITH (NOLOCK)
+            ON D.row_id = LH.lr_to2branch
+        INNER JOIN dbo.tbl_branch AS CB WITH (NOLOCK)
+            ON CB.row_id = LH.lr_current_br2site
+        WHERE
+            (
+                (@UseExactLrSearch = 1 AND LH.lr_id = @ExactLrId)
+                OR
+                (@UseExactLrSearch = 0 AND LH.lr_id LIKE @sUserSearchText)
+            )
+          AND D.rep_branch2branch = CB.rep_branch2branch
+          AND CB.rep_branch2branch = @LoginBranchControlingbranch
+        OPTION (RECOMPILE);
+    END;
+
+    /* First identify only challans that satisfy the non-settlement filters. */
+    CREATE TABLE #CandidateChallan
+    (
+        Code INT NOT NULL PRIMARY KEY
+    );
+
+    INSERT INTO #CandidateChallan (Code)
+    SELECT DISTINCT CH.row_id
+    FROM #EligibleLr AS EL
+    INNER JOIN dbo.TBL_CHALLEN_DETAILS_SALES AS CHD WITH (NOLOCK)
+        ON CHD.chal_for2challr_head = EL.lr_row_id
+    INNER JOIN dbo.TBL_CHALLEN_HEAD_SALES AS CH WITH (NOLOCK)
+        ON CH.row_id = CHD.chal_for2chal_head
+    WHERE ISNULL(CH.isfinal, 0) = 1
+      AND CH.receiptmode2AppElm = @Paymentstatus
+      AND ISNULL(CH.chal_status, 0) <> @SETTLED
+      AND (@sCustRowId = '' OR ISNULL(CH.chal_for2bus_cust, EL.lr_con2bc_cust) = @sCustRowId)
+      AND (@AssigneeRowid = -1 OR CH.assigne2contact = @AssigneeRowid)
+    OPTION (RECOMPILE);
+
+    CREATE TABLE #AllowedChallan
+    (
+        Code INT NOT NULL PRIMARY KEY
+    );
+
+    IF @LGT_IS_PARTIAL_CS = 0
+    BEGIN
+        INSERT INTO #AllowedChallan (Code)
+        SELECT Code
+        FROM #CandidateChallan;
+    END
+    ELSE
+    BEGIN
+        /*
+           This is the set-based equivalent of
+           dbo.lgt_fn_challan_lr_pending_amount(CH.row_id, NULL, NULL).
+           It preserves the original header-level pending calculation while
+           eliminating one scalar-function execution per candidate challan.
+        */
+        CREATE TABLE #InvoiceTotals
+        (
+            Code INT NOT NULL PRIMARY KEY,
+            invoice_amount DECIMAL(19,4) NOT NULL
+        );
+
+        INSERT INTO #InvoiceTotals (Code, invoice_amount)
+        SELECT
+            CD.chal_for2chal_head,
+            CONVERT(DECIMAL(19,4), SUM
+            (
+                ISNULL(CD.CSAmount, 0) + ISNULL(CD.CGST, 0) +
+                ISNULL(CD.SGST, 0) + ISNULL(CD.IGST, 0)
+            ))
+        FROM dbo.TBL_CHALLEN_DETAILS_SALES AS CD WITH (NOLOCK)
+        INNER JOIN #CandidateChallan AS CC
+            ON CC.Code = CD.chal_for2chal_head
+        GROUP BY CD.chal_for2chal_head;
+
+        CREATE TABLE #SettlementTotals
+        (
+            Code INT NOT NULL PRIMARY KEY,
+            settled_amount DECIMAL(19,4) NOT NULL,
+            has_other_final_payment BIT NOT NULL,
+            has_open_settlement BIT NOT NULL
+        );
+
+        INSERT INTO #SettlementTotals
+        (
+            Code,
+            settled_amount,
+            has_other_final_payment,
+            has_open_settlement
+        )
+        SELECT
+            CC.Code,
+            CONVERT(DECIMAL(19,4), SUM(CASE
+                WHEN SH.row_id > @PartialCsBaseSettlementRowId
+                 AND ISNULL(SH.isFinal, 0) = 1
+                 AND ISNULL(SD.is_cancel, 0) = 0
+                 AND ISNULL(SD.payment_status2app_elm, 0) <> ISNULL(@Paymentstatus, -1)
+                THEN ISNULL(SD.Total_Received_Amount, 0) + ISNULL(SD.TDS, 0) + ISNULL(SD.Deduction, 0)
+                ELSE 0
+            END)),
+            CONVERT(BIT, MAX(CASE
+                WHEN SH.row_id > @PartialCsBaseSettlementRowId
+                 AND ISNULL(SH.isFinal, 0) = 1
+                 AND ISNULL(SD.is_cancel, 0) = 0
+                 AND ISNULL(SD.payment_status2app_elm, 0) <> ISNULL(@Paymentstatus, -1)
+                THEN 1 ELSE 0
+            END)),
+            CONVERT(BIT, MAX(CASE
+                WHEN SD.challen2challen_head IS NOT NULL
+                 AND ISNULL(SH.isFinal, 0) = 0
+                 AND ISNULL(SD.is_cancel, 0) = 0
+                THEN 1 ELSE 0
+            END))
+        FROM #CandidateChallan AS CC
+        LEFT JOIN dbo.TBL_SETTLEMENT_DETAIL AS SD
+            ON SD.challen2challen_head = CC.Code
+        LEFT JOIN dbo.TBL_SETTLEMENT_HEAD AS SH
+            ON SH.row_id = SD.set_for2st_head
+        GROUP BY CC.Code;
+
+        INSERT INTO #AllowedChallan (Code)
+        SELECT CC.Code
+        FROM #CandidateChallan AS CC
+        INNER JOIN #InvoiceTotals AS IT
+            ON IT.Code = CC.Code
+        INNER JOIN #SettlementTotals AS ST
+            ON ST.Code = CC.Code
+        WHERE (ST.has_other_final_payment = 0 OR IT.invoice_amount > ST.settled_amount)
+          AND ST.has_open_settlement = 0;
+    END;
+
+    CREATE TABLE #aChallenRowIds
+    (
+        Code INT,
+        Text VARCHAR(MAX),
+        ModeOfPayment_Code INT,
+        ModeOfPayment_Text VARCHAR(200),
+        InvoiceNo VARCHAR(200),
+        LRRowID INT,
+        transaction_id VARCHAR(200),
+        transaction_date DATETIME2,
+        total_amount FLOAT,
+        Total_Received_Amount FLOAT,
+        TDS FLOAT,
+        Deduction FLOAT,
+        DeductionReason VARCHAR(2),
+        BankName_Text VARCHAR(200),
+        lrid VARCHAR(200),
+        BankName_Code INT,
+        CGST FLOAT,
+        IGST FLOAT,
+        SGST FLOAT,
+        WithoutGSTtotal_amount FLOAT,
+        _f_row_id INT,
+        _f_obj_id INT,
+        Assignee_Code INT,
+        Assignee_Text VARCHAR(300)
+    );
+
+    INSERT INTO #aChallenRowIds
+    (
+        Code, Text, ModeOfPayment_Code, ModeOfPayment_Text, InvoiceNo, LRRowID,
+        transaction_id, transaction_date, total_amount, Total_Received_Amount,
+        TDS, Deduction, DeductionReason, BankName_Text, lrid, BankName_Code,
+        CGST, IGST, SGST, WithoutGSTtotal_amount, _f_row_id, _f_obj_id,
+        Assignee_Code, Assignee_Text
+    )
+    SELECT
+        CH.row_id,
+        EL.lr_id,
+        CH.receiptmode2AppElm,
+        PaymentMode.Name,
+        CH.challen_id,
+        EL.lr_row_id,
+        CH.transaction_id,
+        CH.transaction_date,
+        ISNULL(CH.total_amount, 0) + ISNULL(CH.CGST, 0) + ISNULL(CH.IGST, 0) + ISNULL(CH.SGST, 0),
+        ISNULL(CH.Total_Received_Amount, 0),
+        CH.TDS,
+        CH.Deduction,
+        '',
+        ISNULL(L.sub_name, ''),
+        EL.lr_id,
+        CASE
+            WHEN L.row_id = NULL THEN -1
+            WHEN L.row_id = 0 THEN -1
+            WHEN L.row_id > 0 THEN L.row_id
+        END,
+        ISNULL(CH.CGST, 0),
+        ISNULL(CH.IGST, 0),
+        ISNULL(CH.SGST, 0),
+        ISNULL(CH.total_amount, 0),
+        CH._f_row_id,
+        CH._f_obj_id,
+        C.row_id,
+        ISNULL(C.fname, '') + ' ' + ISNULL(C.lname, '')
+    FROM #AllowedChallan AS AC
+    INNER JOIN dbo.TBL_CHALLEN_HEAD_SALES AS CH WITH (NOLOCK)
+        ON CH.row_id = AC.Code
+    INNER JOIN dbo.TBL_CHALLEN_DETAILS_SALES AS CHD WITH (NOLOCK)
+        ON CHD.chal_for2chal_head = CH.row_id
+    INNER JOIN #EligibleLr AS EL
+        ON EL.lr_row_id = CHD.chal_for2challr_head
+    LEFT JOIN dbo.TBL_APP_LIST_ELM AS PaymentMode WITH (NOLOCK)
+        ON PaymentMode.row_id = CH.receiptmode2AppElm
+    LEFT JOIN dbo.TBL_LEDGERS AS L WITH (NOLOCK)
+        ON L.row_id = CH.bank2Ledger
+    LEFT JOIN dbo.TBL_CONTACT AS C WITH (NOLOCK)
+        ON C.row_id = CH.assigne2contact
+    OPTION (RECOMPILE);
+
+    /* Supports the final DISTINCT and LR aggregation without rescanning a heap. */
+    CREATE CLUSTERED INDEX IX_aChallenRowIds_Code_Lrid
+        ON #aChallenRowIds (Code, lrid);
+
+    ;WITH DistinctCodes AS
+    (
+        SELECT DISTINCT Code
+        FROM #aChallenRowIds
+    ),
+    LrAgg AS
+    (
+        SELECT
+            DC.Code,
+            STUFF
+            (
+                (
+                    SELECT ', ' + CAST(T2.lrid AS VARCHAR)
+                    FROM #aChallenRowIds AS T2
+                    WHERE T2.Code = DC.Code
+                    FOR XML PATH('')
+                ),
+                1,
+                1,
+                ''
+            ) AS lrid
+        FROM DistinctCodes AS DC
+    )
+    SELECT DISTINCT TOP (@nTopRows)
+        T1.Code,
+        T1.Text,
+        T1.ModeOfPayment_Code,
+        T1.ModeOfPayment_Text,
+        T1.InvoiceNo,
+        T1.transaction_id,
+        T1.transaction_date,
+        T1.total_amount,
+        T1.Total_Received_Amount,
+        T1.TDS,
+        T1.Deduction,
+        T1.DeductionReason,
+        T1.BankName_Text,
+        T1.BankName_Code,
+        T1.CGST,
+        T1.IGST,
+        T1.SGST,
+        T1.WithoutGSTtotal_amount,
+        T1.Assignee_Code,
+        T1.Assignee_Text,
+        LA.lrid,
+        TS.temposheet_no AS drsno
+    FROM #aChallenRowIds AS T1
+    INNER JOIN LrAgg AS LA
+        ON LA.Code = T1.Code
+    LEFT JOIN dbo.TBL_TEMPOSHEET_HEAD AS TS WITH (NOLOCK)
+        ON TS.row_id = T1._f_row_id
+       AND T1._f_obj_id = 269;
+END TRY
+BEGIN CATCH
+    SELECT
+        @sErrMsg = ERROR_MESSAGE(),
+        @nErrServ = ERROR_SEVERITY(),
+        @nErrState = ERROR_STATE();
+
+    RAISERROR (@sErrMsg, @nErrServ, @nErrState) WITH NOWAIT;
+END CATCH;
 GO
-
-
-

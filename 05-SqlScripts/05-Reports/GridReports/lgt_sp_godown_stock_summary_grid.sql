@@ -3,14 +3,7 @@
    SP Name       : lgt_sp_godown_stock_grid
    Description   : This SP will get godown stock data to display on grid on Angular screen
 */
-if exists(select 1 from sys.objects where lower(name) = 'lgt_sp_godown_stock_summary_grid' and type = 'P')
-begin
-   drop procedure lgt_sp_godown_stock_summary_grid;
-end
-
-go
-
-create procedure lgt_sp_godown_stock_summary_grid(
+alter procedure lgt_sp_godown_stock_summary_grid(
 	
 	@sPayType varchar(200),
 	@sFromBranches varchar(max), 

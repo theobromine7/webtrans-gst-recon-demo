@@ -154,7 +154,7 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.SalesContract
         public Double MinAmt { get; set; }
 
         [DBColumn("is_club_charges")]
-        public Boolean? IsClubCharges { get; set; }
+        public Boolean IsClubCharges { get; set; } = false;
     }
 
 

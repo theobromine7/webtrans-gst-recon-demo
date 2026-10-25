@@ -722,13 +722,27 @@ export class CreditInvoiceEntryComponent implements OnInit {
     switch (sSearchDataConfigId) {
 
       case 'SelectCreditInvoicePartyList':
-        console.log('aSelectedRecords[0].Code;' + aSelectedRecords[0].Code);
-        oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenHead.Customer.Code = aSelectedRecords[0].Code;
-        oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenHead.Customer.Text = aSelectedRecords[0].Text;
-        oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenHead.PrintPath = aSelectedRecords[0].PrintPath;
-        oGbThis.BillReportPath = aSelectedRecords[0].BillReportPath;
+        const oSelectedParty = aSelectedRecords[0];
+        console.log('aSelectedRecords[0].Code;' + oSelectedParty.Code);
+        oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenHead.Customer.Code = oSelectedParty.Code;
+        oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenHead.Customer.Text = oSelectedParty.Text;
+        oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenHead.PrintPath = oSelectedParty.PrintPath;
+        oGbThis.BillReportPath = oSelectedParty.BillReportPath;
+
+        // Default the party's primary/first address and its linked state.
+        // Both combos remain enabled so the user can select another address if required.
+        oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenHead.PartyAdress.Code = oSelectedParty.AddressCode || -1;
+        oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenHead.PartyAdress.Text = oSelectedParty.AddressText || '';
+        oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenHead.PartyState.Code = oSelectedParty.SCode || -1;
+        oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenHead.PartyState.Text = oSelectedParty.SText || '';
+        oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenHead.PartGstNo = oSelectedParty.GSTNO || '';
+        oGbThis.oComboDialogService.autoPopulateComboTexts(
+          oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenHead,
+          'PartyAdress,PartyState',
+          'PartyAdress,PartyState'
+        );
         sShowInDebug = JSON.stringify(oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenHead.Customer);
-        console.log(JSON.stringify(aSelectedRecords[0].Text))
+        console.log(JSON.stringify(oSelectedParty.Text))
         break;
       case 'SelectCreditInvoiceBillingStateList':
         oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenHead.BillingState.Code = aSelectedRecords[0].Code;

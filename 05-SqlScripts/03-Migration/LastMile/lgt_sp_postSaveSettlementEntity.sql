@@ -4,6 +4,7 @@ begin
 end
 
 go 
+
 CREATE  PROC [dbo].[lgt_sp_postSaveSettlementEntity]                                     
 
 (@settHead int,@sDeletedGcRowIds varchar(max),@sAddedGCRowIds varchar(max),@LoginBranchID int,                                    
@@ -27,6 +28,7 @@ begin
           select @IsStopCashCheckPosting=isnull(def_value,0) from TBL_APP_CONFIG_VAR where var_name='LGT_IS_STOP_CHECK_POSTING_FROM_DS'
 
         
+	 DECLARE @ApprovechallenRowId INT = dbo.rwf_fn_getAppListElmRowId('CS_APPROVE_STATUS','APPROVE');             
 
 		declare @Debit_RowID int = dbo.rwf_fn_getAppListElmRowId('VOUVHER_TYPE','DEBIT');             
 
@@ -98,145 +100,105 @@ begin
 
 		-- additional amount logic start
 
-		DECLARE @challenheadRowId INT;
+	-- Additional amount logic START
 
+DECLARE @challenheadRowId INT;
 DECLARE @ADCHeadId INT;
-
 DECLARE @rowId_challen_chargesale INT;
+DECLARE @AdditionalCharge DECIMAL(19,4);
 
-declare @AdditionalCharge int;
+-- Get @ADC charge head
+SELECT TOP (1)
+    @ADCHeadId = row_id
+FROM dbo.TBL_CHRG_HEAD
+WHERE chrg_code = '@ADC'
+ORDER BY row_id;
 
+IF ISNULL(@ADCHeadId, 0) = 0
+    THROW 51202, 'Charge head @ADC was not found.', 1;
 
+-- Process all challans for this settlement, including NULL and zero amounts
+DECLARE additional_charge_cursor CURSOR LOCAL FAST_FORWARD FOR
+    SELECT
+        sd.challen2challen_head,
+        CONVERT(DECIMAL(19,4), ISNULL(sd.additionalcharge, 0))
+    FROM dbo.TBL_settlement_detail AS sd
+    WHERE sd.set_for2st_head = @settHead
+      AND sd.challen2challen_head IS NOT NULL
+    ORDER BY sd.row_id;
 
-select @AdditionalCharge=additionalcharge from TBL_settlement_detail where  set_for2st_head=@settHead
+OPEN additional_charge_cursor;
 
+FETCH NEXT FROM additional_charge_cursor
+INTO @challenheadRowId, @AdditionalCharge;
 
-
--- Step 1: Get challenhead
-
-SELECT @challenheadRowId = challen2challen_head
-
-FROM TBL_settlement_detail
-
-WHERE set_for2st_head = @settHead;
-
-
-
--- Step 2: Get chal_charges2charg_head for ADC
-
-SELECT @ADCHeadId = row_id
-
-FROM TBL_CHRG_HEAD
-
-WHERE chrg_code = '@ADC';
-
-
-
--- Step 3: Check if record already exists in TBL_CHALLEN_CHARGES_SALES
-
-IF EXISTS (
-
-    SELECT 1
-
-    FROM TBL_CHALLEN_CHARGES_SALES
-
-    WHERE chal_for2chal_head = @challenheadRowId
-
-      AND chal_charges2charg_head = @ADCHeadId
-
-)
-
+WHILE @@FETCH_STATUS = 0
 BEGIN
-
-    -- If record exists  Update charges_amount
-
-    UPDATE TBL_CHALLEN_CHARGES_SALES
-
-    SET charges_amount = @AdditionalCharge
-
-    WHERE chal_for2chal_head = @challenheadRowId
-
-      AND chal_charges2charg_head = @ADCHeadId;
-
-END
-
-ELSE
-
-BEGIN
-
-    -- Step 4: Get new row_id = max+1
-
-       SELECT @rowId_challen_chargesale = NEXT VALUE FOR dbo.seq_CHALLEN_CHARGES_SALES;  
-
-
-
-
-
-    -- Step 5: Insert new record (reusing other values from any existing row for same challenhead)
-
-    INSERT INTO TBL_CHALLEN_CHARGES_SALES
-
+    -- If @ADC charge already exists, update it even when amount is NULL or zero
+    IF EXISTS
     (
-
-        row_id,
-
-        chal_for2chal_head,
-
-        chal_charges2charg_head,
-
-        charges_amount,
-
-        _f_row_id,
-
-        _f_obj_id,
-
-        createdate,
-
-		chal_for2challr_head
-
-		,chal_chrg_bp2app_elm
-
-		
-
-
-
-
-
+        SELECT 1
+        FROM dbo.TBL_CHALLEN_CHARGES_SALES
+        WHERE chal_for2chal_head = @challenheadRowId
+          AND chal_charges2charg_head = @ADCHeadId
     )
+    BEGIN
+        UPDATE dbo.TBL_CHALLEN_CHARGES_SALES
+        SET charges_amount = @AdditionalCharge,
+            updatedate = GETDATE()
+        WHERE chal_for2chal_head = @challenheadRowId
+          AND chal_charges2charg_head = @ADCHeadId;
+    END
+    ELSE
+    BEGIN
+        -- Insert only when the amount is greater than zero
+        IF @AdditionalCharge > 0
+        BEGIN
+            SELECT
+                @rowId_challen_chargesale =
+                    NEXT VALUE FOR dbo.seq_CHALLEN_CHARGES_SALES;
 
-    SELECT 
+            INSERT INTO dbo.TBL_CHALLEN_CHARGES_SALES
+            (
+                row_id,
+                chal_for2chal_head,
+                chal_charges2charg_head,
+                charges_amount,
+                _f_row_id,
+                _f_obj_id,
+                createdate,
+                chal_for2challr_head,
+                chal_chrg_bp2app_elm
+            )
+            SELECT TOP (1)
+                @rowId_challen_chargesale,
+                @challenheadRowId,
+                @ADCHeadId,
+                @AdditionalCharge,
+                ccs._f_row_id,
+                ccs._f_obj_id,
+                GETDATE(),
+                ccs.chal_for2challr_head,
+                ccs.chal_chrg_bp2app_elm
+            FROM dbo.TBL_CHALLEN_CHARGES_SALES AS ccs
+            WHERE ccs.chal_for2chal_head = @challenheadRowId
+            ORDER BY ccs.row_id;
 
-        @rowId_challen_chargesale,
+            IF @@ROWCOUNT = 0
+                THROW 51203,
+                    'Cannot create @ADC charge because the challan has no charge-template row.',
+                    1;
+        END;
+    END;
 
-        @challenheadRowId,
-
-        @ADCHeadId,
-
-        @AdditionalCharge,
-
-        _f_row_id,
-
-        _f_obj_id,
-
-        GETDATE()
-
-		,chal_for2challr_head
-
-		,chal_chrg_bp2app_elm
-
-		
-
-
-
-    FROM TBL_CHALLEN_CHARGES_SALES
-
-    WHERE chal_for2chal_head = @challenheadRowId
-
-    -- just take one record for template
-
-    ORDER BY row_id ASC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;
-
+    FETCH NEXT FROM additional_charge_cursor
+    INTO @challenheadRowId, @AdditionalCharge;
 END;
+
+CLOSE additional_charge_cursor;
+DEALLOCATE additional_charge_cursor;
+
+-- Additional amount logic END
 
 
 
@@ -294,15 +256,15 @@ END;
                        where set_for2st_head=@settHead and ISNULL(additionalcharge,0)<>0)
                 throw 51110,'Additional Charge is not allowed with partial settlement.',1;
 
-            if @isNew=0 and exists
-            (
-                select 1 from dbo.TBL_SETTLEMENT_DETAIL sd
-                join dbo.TBL_CHALLEN_HEAD_SALES ch on ch.row_id=sd.challen2challen_head
-                where sd.set_for2st_head=@settHead
-                  and NULLIF(ch.latest_settlement_no,'') is not null
-                  and ch.latest_settlement_no<>@settlement_no
-            )
-                throw 51111,'This CS belongs to a newer settlement. Refresh the page; the older settlement cannot be changed.',1;
+            --if @isNew=0 and exists
+            --(
+            --    select 1 from dbo.TBL_SETTLEMENT_DETAIL sd
+            --    join dbo.TBL_CHALLEN_HEAD_SALES ch on ch.row_id=sd.challen2challen_head
+            --    where sd.set_for2st_head=@settHead
+            --      and NULLIF(ch.latest_settlement_no,'') is not null
+            --      and ch.latest_settlement_no<>@settlement_no
+            --)
+            --    throw 51111,'This CS belongs to a newer settlement. Refresh the page; the older settlement cannot be changed.',1;
 
             if @isNew=1 and exists
             (
@@ -321,13 +283,21 @@ END;
                 select 1
                 from dbo.TBL_SETTLEMENT_DETAIL sd
                 where sd.set_for2st_head=@settHead and ISNULL(sd.is_cancel,0)=0
-                  and ISNULL(sd.payment_status2app_elm,0)<>@CREDIT
+                  and ISNULL(sd.payment_status2app_elm,0) not in (select row_id
+        FROM dbo.TBL_APP_LIST_ELM
+          WHERE elm_ref = 'CREDIT')
+		  and isnull(sd.challen2challen_head,0) <> 0
                 group by sd.challen2challen_head,sd.lr2lr_head
-                having SUM(ISNULL(sd.Total_Received_Amount,0)+ISNULL(sd.TDS,0)+ISNULL(sd.Deduction,0))<=0
+                having SUM(ISNULL(sd.Total_Received_Amount,0)+ISNULL(sd.TDS,0)+ISNULL(sd.Deduction,0))<0
+                    or
+                    (
+                        dbo.lgt_fn_challan_lr_pending_amount(sd.challen2challen_head,sd.lr2lr_head,@settHead)>0
+                        and SUM(ISNULL(sd.Total_Received_Amount,0)+ISNULL(sd.TDS,0)+ISNULL(sd.Deduction,0))<=0
+                    )
                     or SUM(ISNULL(sd.Total_Received_Amount,0)+ISNULL(sd.TDS,0)+ISNULL(sd.Deduction,0))>
                        dbo.lgt_fn_challan_lr_pending_amount(sd.challen2challen_head,sd.lr2lr_head,@settHead)+0.01
             )
-                throw 51113,'Settlement amount must be positive and cannot exceed the pending CS amount.',1;
+                throw 51113,'Settlement amount must be positive when pending amount exists and cannot exceed the pending CS amount.',1;
 
             update sd
                set total_pending_amount=dbo.lgt_fn_challan_lr_pending_amount(sd.challen2challen_head,sd.lr2lr_head,@settHead)
@@ -583,6 +553,36 @@ END;
 
 		begin                  
 
+		IF EXISTS
+(
+    SELECT 1
+    FROM TBL_SETTLEMENT_DETAIL sd
+    INNER JOIN TBL_CHALLEN_HEAD_SALES ch
+        ON ch.row_id = sd.challen2challen_head
+    WHERE ch.approvestatus2applist = @ApprovechallenRowId
+      AND sd.payment_status2app_elm IN (268435632, 268435634)
+      AND sd.set_for2st_head = @settHead
+)
+BEGIN
+    DECLARE @ChallenId NVARCHAR(MAX);
+
+    SELECT @ChallenId = STRING_AGG(CONVERT(NVARCHAR(MAX), ch.challen_id), ', ')
+    FROM TBL_SETTLEMENT_DETAIL sd
+    INNER JOIN TBL_CHALLEN_HEAD_SALES ch
+        ON ch.row_id = sd.challen2challen_head
+    WHERE ch.approvestatus2applist = @ApprovechallenRowId
+      AND sd.payment_status2app_elm IN (268435632, 268435634)
+      AND sd.set_for2st_head = @settHead;
+
+    DECLARE @ErrorMessage NVARCHAR(2048);
+
+    SET @ErrorMessage =
+        'Challan ' + ISNULL(@ChallenId, '') +
+        ' is already finalized from the CS Approve screen. You cannot modify or change it.';
+
+    THROW 51110, @ErrorMessage, 1;
+END;
+
            declare @cash_mode int,@credit_mode int;
 
  SET @return_t     = dbo.rwf_fn_getAppListElmRowId('SETTLEMENT_STATUS','RETURN_T');  
@@ -679,6 +679,9 @@ END;
 
 
         if @LGT_IS_PARTIAL_CS=1
+
+		
+   
         begin
             update ch
                set chal_status=case when dbo.lgt_fn_challan_lr_pending_amount(ch.row_id,NULL,NULL)<=0
@@ -704,5 +707,8 @@ END;
   --$$$$$$$$$$$ FINAL  $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$                             
 
 end
+Go
+
+
 GO
 

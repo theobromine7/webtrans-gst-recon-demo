@@ -114,7 +114,7 @@ export class IndentComponent implements OnInit {
       oGbThis.oAppDataLists = JSON.parse(oApiResponse.DataOutPackets["DropdownList"]);
       oGbThis.oDataEntity = JSON.parse(oApiResponse.DataOutPackets["DataEntity"]);
       if (sGbEntityRowId != '-1') {
-        if (oGbThis.oDataEntity.indentHead.OperationalStatus.Text === 'Indent Initiated' || oGbThis.oDataEntity.indentHead.OperationalStatus.Text === 'Rejected') {
+        if (oGbThis.oDataEntity.indentHead.OperationalStatus.Text === 'Initiated' || oGbThis.oDataEntity.indentHead.OperationalStatus.Text === 'Rejected') {
           oGbThis.isshowaccept = true;
           oGbThis.isReject = true;
         }
@@ -233,45 +233,146 @@ export class IndentComponent implements OnInit {
     const display = `Are you sure you want to Cancel Indent Id: ${oGbThis.oDataEntity.indentHead.LrId} ?.`
     ManageMsgPanel.showScreenMessage(MsgType.Warning, display, 'CancelIndent');
   }
-  onClickAddItems() {
+
+  onClickAddItems(): void {
+    // 1. Validate the detail fields first.
     const invalidField = oGbThis.ValidationsForDetails();
+
     if (invalidField) {
       oGbThis.isSubmitting = false;
-      ManageMsgPanel.showScreenMessage(MsgType.Error, `Please select ${invalidField}.`, 'detail');
-      // oGbThis.oUxMsgService.showUxMessage(MsgType.Error, `${invalidField}. `, oGbThis);
 
-      return;
-    } else {
-
-      const existingIndex = oGbThis.oDataEntity.IndentDetails.findIndex(
-        (record) => record.RowId === oGbThis.oIndentDetailEmptyRecord.RowId
+      ManageMsgPanel.showScreenMessage(
+        MsgType.Error,
+        `Please select ${invalidField}.`,
+        'detail'
       );
 
-      if (existingIndex === -1) {
-        const newRecord = { ...oGbThis.oIndentDetailEmptyRecord };
-        newRecord.RowId = newRecord.RowId || oGbThis.oDataEntity.IndentDetails.length + 1;
-        //newRecord.CreatedDate = new Date().toISOString(); // Set current date and time
-        console.log('newRecord', newRecord);
-        oGbThis.oDataEntity.IndentDetails.push(newRecord);
-        console.log('inside onclick add item IndentDetails :', oGbThis.oDataEntity.IndentDetails);
+      return;
+    }
 
-      } else {
-        // Update the existing record
-        oGbThis.oRafaiOrmWrapper.markDataRecordAsUpdated(oGbThis.oIndentDetailEmptyRecord)
-        oGbThis.oDataEntity.IndentDetails[existingIndex] = { ...oGbThis.oIndentDetailEmptyRecord };
-        console.log('Record updated', oGbThis.oDataEntity.IndentDetails[existingIndex]);
+    // 2. Safely verify the entity and initialize IndentDetails.
+    if (!oGbThis.oDataEntity) {
+      console.error('Cannot add indent detail: oDataEntity is null.');
+
+      oGbThis.isSubmitting = false;
+
+      ManageMsgPanel.showScreenMessage(
+        MsgType.Error,
+        'Unable to add the detail because the indent record is not initialized. Please reopen the record and try again.',
+        'detail'
+      );
+
+      return;
+    }
+
+    if (!Array.isArray(oGbThis.oDataEntity.IndentDetails)) {
+      console.warn(
+        'IndentDetails was null or was not an array. Initializing it.',
+        oGbThis.oDataEntity.IndentDetails
+      );
+
+      oGbThis.oDataEntity.IndentDetails = [];
+    }
+
+    // 3. Verify the detail template before using it.
+    if (
+      !oGbThis.oIndentDetailEmptyRecord ||
+      typeof oGbThis.oIndentDetailEmptyRecord !== 'object'
+    ) {
+      console.error('Indent detail template is not initialized.');
+
+      oGbThis.isSubmitting = false;
+
+      ManageMsgPanel.showScreenMessage(
+        MsgType.Error,
+        'Unable to add the detail because the detail form is not initialized. Please reopen the detail form and try again.',
+        'detail'
+      );
+
+      return;
+    }
+
+    const details = oGbThis.oDataEntity.IndentDetails;
+    const template = oGbThis.oIndentDetailEmptyRecord;
+
+    // 4. Find the existing detail, if any.
+    const existingIndex = details.findIndex(
+      (record: any) =>
+        record &&
+        record.RowId === template.RowId
+    );
+
+    if (existingIndex === -1) {
+      // Add a new detail.
+      const newRecord = { ...template };
+
+      // Assign a RowId only when the template does not already have one.
+      if (
+        newRecord.RowId === null ||
+        newRecord.RowId === undefined ||
+        newRecord.RowId === ''
+      ) {
+        const numericRowIds = details
+          .map((record: any) => Number(record?.RowId))
+          .filter((rowId: number) =>
+            Number.isFinite(rowId) && rowId > 0
+          );
+
+        newRecord.RowId =
+          numericRowIds.length > 0
+            ? Math.max(...numericRowIds) + 1
+            : 1;
       }
 
-      oGbThis.calculateTotalsAndInvoiceNos();
-      oGbThis.oIndentDetailEmptyRecord = JSON.parse(oGbThis.sIndentDetailEmptyRecord);
-      // oGbThis.oComboDialogService.autoPopulateComboTexts(oGbThis.oIndentDetailEmptyRecord, 'Part', 'Part');
+      console.log('New indent detail:', newRecord);
 
-      const modalCloseButton = document.querySelector('[data-bs-dismiss="modal"]') as HTMLButtonElement;
-      if (modalCloseButton) {
-        modalCloseButton.click(); // Trigger the click event on the close button
-      }
+      details.push(newRecord);
+
+      console.log('Updated IndentDetails:', details);
+    } else {
+      // Update the existing detail.
+      oGbThis.oRafaiOrmWrapper.markDataRecordAsUpdated(template);
+
+      details[existingIndex] = { ...template };
+
+      console.log(
+        'Updated indent detail:',
+        details[existingIndex]
+      );
+    }
+
+    // 5. Recalculate totals using the updated detail list.
+    oGbThis.calculateTotalsAndInvoiceNos();
+
+    // 6. Reset the detail form for the next entry.
+    try {
+      oGbThis.oIndentDetailEmptyRecord = JSON.parse(
+        oGbThis.sIndentDetailEmptyRecord
+      );
+    } catch (error) {
+      console.error('Failed to reset the indent detail form:', error);
+
+      oGbThis.isSubmitting = false;
+
+      ManageMsgPanel.showScreenMessage(
+        MsgType.Error,
+        'The detail was processed, but the detail form could not be reset. Please refresh the form before adding another detail.',
+        'detail'
+      );
+
+      return;
+    }
+
+    // 7. Close the modal if its dismiss button exists.
+    const modalCloseButton = document.querySelector(
+      '[data-bs-dismiss="modal"]'
+    ) as HTMLButtonElement | null;
+
+    if (modalCloseButton) {
+      modalCloseButton.click();
     }
   }
+
   openEditRecord(RowId: number) {
     let sLoadMsg: string = '';
     const recordToEdit = oGbThis.oDataEntity.IndentDetails.find(
@@ -788,6 +889,7 @@ export class IndentComponent implements OnInit {
   }
   onSubmitIndentForm(status: string): void {
     if (status == 'Accept') {
+      oGbThis.oDataEntity.indentHead.OperationalStatus.Code = 999539275;
       oGbThis.oDataEntity.indentHead.OperationalStatus.Text = 'Indent Approved';
     }
     else if (status == 'Reject') {
@@ -904,7 +1006,7 @@ export class IndentComponent implements OnInit {
       //{ textValue: oGbThis.oDataEntity?.indentHead?.pod_station.Text, codeValue: oGbThis.oDataEntity?.indentHead?.pod_station.Code, name: 'POD Station' },
       { textValue: oGbThis.oDataEntity?.indentHead?.LrType?.Text, codeValue: oGbThis.oDataEntity?.indentHead?.LrType?.Code, name: 'Service Type' },
       { textValue: oGbThis.oDataEntity?.indentHead?.TarrifType?.Text, codeValue: oGbThis.oDataEntity?.indentHead?.TarrifType?.Code, name: 'Tariff Type' },
-      { textValue: oGbThis.oDataEntity?.indentHead?.PaymentType?.Text, codeValue: oGbThis.oDataEntity?.indentHead?.PaymentType?.Code, name: 'Billing Type' },
+      //{ textValue: oGbThis.oDataEntity?.indentHead?.PaymentType?.Text, codeValue: oGbThis.oDataEntity?.indentHead?.PaymentType?.Code, name: 'Billing Type' },
       { textValue: oGbThis.oDataEntity?.indentHead?.ExpectedCollectionDate, codeValue: null, name: 'Expected Collection Date ' },
     ];
 

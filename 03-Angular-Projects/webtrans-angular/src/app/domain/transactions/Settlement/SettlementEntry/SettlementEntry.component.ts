@@ -176,6 +176,9 @@ export class SettlementEntryComponent implements OnInit {
       oGbThis.oAppVariables = JSON.parse(oApiResponse.DataOutPackets["AppVariables"]);
       oGbThis.oAppDataLists = JSON.parse(oApiResponse.DataOutPackets["DropdownList"]);
       oGbThis.oSettlementDataEntity = JSON.parse(oApiResponse.DataOutPackets["SettlementDataEntity"]);
+      if (!Array.isArray(oGbThis.oSettlementDataEntity?.SettlementDetail)) {
+        oGbThis.oSettlementDataEntity.SettlementDetail = [];
+      }
       console.log("oSettlementDataEntity.SettlementHead.EntryDate", oGbThis.oSettlementDataEntity.SettlementHead.EntryDate);
       // ✅ Convert date only when creating a new record
       if (sGbEntityRowId === '-1') {
@@ -284,7 +287,8 @@ export class SettlementEntryComponent implements OnInit {
   isFinalCreditSettlementLocked: boolean = false;
 
   private refreshFinalCreditSettlementLock(): void {
-    const details = oGbThis.oSettlementDataEntity?.SettlementDetail || [];
+    const settlementDetails = oGbThis.oSettlementDataEntity?.SettlementDetail;
+    const details = Array.isArray(settlementDetails) ? settlementDetails : [];
     const paymentTypes = oGbThis.oAppDataLists?.BILL_RECEIPT_TYPES || [];
 
     const containsCreditDetail = details.some((detail: any) => {
@@ -799,8 +803,30 @@ export class SettlementEntryComponent implements OnInit {
     return latestSettlementNo.length > 0 && latestSettlementNo !== currentSettlementNo;
   }
 
+  /**
+   * Pending amount is calculated from saved settlement records; it is not a
+   * value that is stored on the settlement detail. A persisted detail that has
+   * already consumed its balance therefore reloads with pending = 0 while
+   * retaining its historical received amount. It must not be revalidated as a
+   * new payment when another detail is saved.
+   */
+  isPersistedFullySettledDetail(item: any): boolean {
+    const action = Number(item?.DataState?.DBAction);
+    const isPersisted = !Number.isNaN(action) && action !== 0;
+    const pendingAmount = item?.total_pending_amount != null && item.total_pending_amount !== ''
+      ? Number(item.total_pending_amount) || 0
+      : Number(item?.TotalAmount) || 0;
+    const appliedAmount = (Number(item?.Total_Received_Amount) || 0) +
+      (Number(item?.TDS) || 0) +
+      (Number(item?.Deduction) || 0);
+
+    return isPersisted && pendingAmount <= 0 && appliedAmount > 0;
+  }
+
   hasSettlementDetailsLockedByAnotherSettlement(): boolean {
     const details = oGbThis.oSettlementDataEntity?.SettlementDetail || [];
+    if (!Array.isArray(details)) return false;
+
     return details.some((item: any) =>
       !oGbThis.oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(item) &&
       oGbThis.isSettlementDetailLockedByAnotherSettlement(item));
@@ -2116,7 +2142,8 @@ ManageSettlementClientValidations = {
         // A detail locked by a newer settlement cannot be changed from this
         // screen. Do not validate its already-posted amount while saving
         // changes made to the remaining editable details.
-        if (oGbThis.isSettlementDetailLockedByAnotherSettlement(element)) {
+        if (oGbThis.isSettlementDetailLockedByAnotherSettlement(element) ||
+          oGbThis.isPersistedFullySettledDetail(element)) {
           return;
         }
 

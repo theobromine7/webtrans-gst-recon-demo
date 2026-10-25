@@ -8,7 +8,7 @@ go
 --		[lgt_sp_indent_getSearchBrowseResult]  @TabChoice ='Closed',@nLoginUser= '268436597'
 --{"sLoadId":"","sLrId":"","dCreatedDate":null,"sConsignor":null,"sConsignee":null,"sLrOpsStatus":"-1","TabChoice":"Open","nLoginUser":"268435552"}
 
--- lgt_sp_indent_getSearchBrowseResult null,null,null,null,null,'-1','Open',268435552,268437317,'7f22da30-efa4-4f25-9a9f-53c3d98e1ebd'
+-- lgt_sp_indent_getSearchBrowseResult null,null,null,null,null,'-1','Open',268436231,268436325,'765A7FF0-6DF0-4DBF-8A98-1E1CCD80FB5A'
 CREATE procedure [dbo].[lgt_sp_indent_getSearchBrowseResult](           
  @sLoadId varchar(50) = null,           
  @sLrId varchar(50) = null,              
@@ -132,13 +132,9 @@ left outer join tbl_branch fb  WITH (NOLOCK)  on a.lr_frm2branch = fb.row_id
 left outer join tbl_branch tb  WITH (NOLOCK)  on a.lr_to2branch = tb.row_id    
 where 
 (
-        (@TabChoice = 'Closed' 
-            and  (a.lr_ops_status2app_elm IN ( 268435478, 268435477,999436000,898435923) )--  and lrh.lr_ops_status2app_elm IN ( 268435478, 268435477,999436000 )) 
-        )
+        (@TabChoice = 'Closed'  and  (a.lr_ops_status2app_elm IN ( 268435478, 268435477,999436000,898435923) )--  and lrh.lr_ops_status2app_elm IN ( 268435478, 268435477,999436000 )) )
         OR 
-        (@TabChoice = 'Open' 
-           and  (a.lr_ops_status2app_elm  NOT IN ( 268435478,268435477,999436000,898435923 ))-- and   lrh.lr_ops_status2app_elm  not IN ( 268435478, 268435477,999436000 ))
-        )
+        (@TabChoice = 'Open'  and  (a.lr_ops_status2app_elm  NOT IN ( 268435478,268435477,999436000,898435923 ))-- and   lrh.lr_ops_status2app_elm  not IN ( 268435478, 268435477,999436000 )))
 	 )
 and	 a.creation_dt >= @creation_start
 and a.creation_dt < @creation_end

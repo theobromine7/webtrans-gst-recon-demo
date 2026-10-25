@@ -1,0 +1,42 @@
+/* ============================================================
+   POD Forwarding Entry
+   Layout follows the standard entry page structure (header,
+   document info band, filter-row forms, primary-table grid).
+   Only small helpers are kept here - no page specific theme.
+   ============================================================ */
+
+:host {
+	display: block;
+}
+
+/* Hint line under the LR entry row / below the grid */
+.podfwd-date-hint {
+	margin: 8px 0 0;
+	font-size: 12.5px;
+	color: #6b7a90;
+}
+
+.podfwd-date-hint i {
+	margin-right: 4px;
+}
+
+/* Keep the POD creation date and its validity icon on one line */
+.podfwd-pod-date {
+	white-space: nowrap;
+}
+
+.podfwd-pod-date i {
+	margin-left: 4px;
+	font-size: 15px;
+	vertical-align: middle;
+}
+
+/* Row/date warning marker must remain visible on the striped table */
+table.primary-table tbody tr.table-danger > td {
+	background-color: #fdf1f1;
+}
+
+.disabled-link {
+	pointer-events: none;
+	opacity: 0.45;
+}

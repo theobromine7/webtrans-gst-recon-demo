@@ -34,6 +34,8 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Lr
         public Double? GrandTotal { get; set; }
         [DBColumn("iscnManual")]
         public Boolean IsManualCN { get; set; } = false;
+        [DBColumn("IsFromApp")]
+        public int? IsFromApp { get; set; }
         [DBColumn("lr_stationary_id")]
         public string? StationaryId { get; set; }
         [DBColumn("cust_lr_id")]
