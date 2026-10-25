@@ -402,6 +402,19 @@ namespace LogisticsCoreApi.DataServices.Transactions.Lr
             return oRetResponse;
         }
 
+        /* True when a CN with this lr_id already exists (manual CN duplicate check). */
+        private static Boolean isLrIdInUse(string? sLrId)
+        {
+            if (String.IsNullOrWhiteSpace(sLrId)) { return false; }
+            using (SqlConnection oDBConnection = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn))
+            using (SqlCommand oSqlCmd = new SqlCommand("select count(*) from tbl_lr_head with (nolock) where lr_id = @sLrId", oDBConnection))
+            {
+                oSqlCmd.Parameters.AddWithValue("@sLrId", sLrId.Trim());
+                oDBConnection.Open();
+                return Convert.ToInt32(oSqlCmd.ExecuteScalar()) > 0;
+            }
+        }
+
         private static ApiOutputWrap managePreSaveValidations(LrEntity oUserEntryEntity, Boolean lIsNewEntity, LogisticSessionData oLogisticSessionData)
         {
             Dictionary<string, string> oParms = new Dictionary<string, string>();
@@ -417,6 +430,14 @@ namespace LogisticsCoreApi.DataServices.Transactions.Lr
                     oRetResponse.Result = -1;
                     oRetResponse.ErrorMsg = "Future Date is not Allowed";
                 }
+               // else if (oUserEntryEntity.lrHead.IsManualCN && isLrIdInUse(oUserEntryEntity.lrHead.LrId))
+                //{
+                    // tbl_lr_head.lr_id is UNIQUE, so the insert would fail anyway with a raw SQL
+                    // error; tell the user which typed CN number is already taken instead.
+                  //  oRetResponse.Result = -1;
+                  //  oRetResponse.ErrorMsg = String.Format("CN No {0} already exists. Enter a different CN number.", oUserEntryEntity.lrHead.LrId?.Trim());
+               // }
+
                 //else if (oUserEntryEntity.LrHead.CargoReadyDate < oUserEntryEntity.LrHead.CreationDate)
                 //{
                 //    oRetResponse.Result = -1;
@@ -614,9 +635,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.Lr
                     oPreProcessedEntity.lrHead.RowId, (lIsNewEntry ? "1" : "0"),
                     oLogisticSessionData.LoginBranch.Code, sFinancialYear,
                     oPreSaveData["AddedRowIds"], oPreSaveData["DeletedRowIds"],
-                    JsonConvert.SerializeObject(oPreProcessedEntity), oPreProcessedEntity.lrHead.IsManualCN
-
-                );
+                      JsonConvert.SerializeObject(oPreProcessedEntity), oPreProcessedEntity.lrHead.IsManualCN );
 
             sSaveBlock = sSaveBlock.Replace("%CUSTOM-POST-SQL%", sPostSaveSql);
             sSaveBlock = sSaveBlock.Replace("%SAVE-SQL%", sSaveSql);

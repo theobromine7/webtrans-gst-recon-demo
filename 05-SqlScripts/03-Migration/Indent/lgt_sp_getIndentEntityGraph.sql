@@ -3,8 +3,8 @@ begin
    drop procedure lgt_sp_getIndentEntityGraph;
 end
 go    
-          --    lgt_sp_getIndentEntityGraph 268477535,'',268437317,268435482,268435552 
-		  --    lgt_sp_getIndentEntityGraph -1,'',268437317,268435482,268435552
+          --    lgt_sp_getIndentEntityGraph 2004,null,268436325,268435457,'RCPL' 
+		  --    lgt_sp_getIndentEntityGraph -1,null,268436325,268435457,'RCPL'
 CREATE procedure [dbo].[lgt_sp_getIndentEntityGraph](                      
  @nEntityRowId int = null,                      
  @sEntityId varchar(100) = null,                      

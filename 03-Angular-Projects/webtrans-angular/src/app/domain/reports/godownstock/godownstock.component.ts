@@ -441,8 +441,10 @@ ManageStandard = {
         oGbThis.aReportDataResult = aLocalResult;
         nResultSize = aLocalResult.length;
 
-        const allCols = oGbThis.agGrid.columnApi.getAllColumns()?.map(col => col.getColId()) || [];
-        oGbThis.agGrid.columnApi.autoSizeColumns(allCols, false);
+        if (oGbThis.agGrid && oGbThis.agGrid.columnApi) {
+          const allCols = oGbThis.agGrid.columnApi.getAllColumns()?.map(col => col.getColId()) || [];
+          oGbThis.agGrid.columnApi.autoSizeColumns(allCols, false);
+        }
 
         console.log(new Date() + "Debug 04 data is assigned to AG grid control");
       }
@@ -499,7 +501,7 @@ ManageStandard = {
         sFromBranches: '',
         sToBranches: '',
        sRoutes: '',
-       loginuser: oGbThis.oLogisticSessionData.LoginUser.Code
+       loginuser: (oGbThis.oLogisticSessionData && oGbThis.oLogisticSessionData.LoginUser && oGbThis.oLogisticSessionData.LoginUser.Code) ? oGbThis.oLogisticSessionData.LoginUser.Code : 0
 
       };
 

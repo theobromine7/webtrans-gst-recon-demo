@@ -219,26 +219,19 @@ namespace LogisticsCoreApi.DataServices.Transactions.Indent
                            // oEntity.IndentHead.FranchiseChallanDate = now;
                             oEntity.indentHead.ReportingDate = now;
                             oEntity.indentHead.ExpectedCollectionDate = now;
-                            oAppDropdownListElement = UtilityDataAccess.getAppDropdownListElementByRefText(oDropdownListData, "LR_OPS_STATUS", "INDENT_INITIATED");
-                            oEntity.indentHead.OperationalStatus.Code = oAppDropdownListElement.Code;
-                            oEntity.indentHead.OperationalStatus.Text = oAppDropdownListElement.Text;
+                            //oAppDropdownListElement = UtilityDataAccess.getAppDropdownListElementByRefText(oDropdownListData, "LR_OPS_STATUS", "INDENT_INITIATED");
+                            //oEntity.indentHead.OperationalStatus.Code = oAppDropdownListElement.Code;
+                            //oEntity.indentHead.OperationalStatus.Text = oAppDropdownListElement.Text;
                             oEntity.indentHead.DataState.DBAction = DBActionState.Create;
                             // Read 2nd result i.e. lrcharges
 
                             oSqlReader.NextResult();
                             oEntity.IndentDetails = new List<IndentDetail>();
+
                             oSqlReader.NextResult();
                             aDataObjects = new List<object>();
                             aDataObjects = RafaiWFOrmImplementation.getSqlToObject(typeof(LrCharges), typeof(LrCharges).GetProperties(), oSqlReader);
                             oEntity.lrCharges = aDataObjects.Cast<LrCharges>().ToList();
-                            //// Read 3rd result i.e. lrDetails
-                            //oSqlReader.NextResult();
-                            //aDataObjects = new List<object>();
-                            //aDataObjects = RafaiWFOrmImplementation.getSqlToObject(typeof(LrDetail), typeof(LrDetail).GetProperties(), oSqlReader);
-                            //oEntity.LrDetails = aDataObjects.Cast<LrDetail>().ToList();
-                           
-                        
-                            // }
                         }
                     }
 
@@ -549,38 +542,40 @@ namespace LogisticsCoreApi.DataServices.Transactions.Indent
             {
                 oPreProcessedEntity.indentHead.LrId = Path.GetRandomFileName().Replace(".", "");
             }
-            if (oPreProcessedEntity.indentHead.OperationalStatus.Text == "Indent Approved")
-            {
-                string sRefText = "INDENT_APPROVED";
-                oDropdownListData = UtilityDataAccess.getPageDropdownLists("LR_OPS_STATUS");
-                UtilityDataAccess.getAppDropdownListElementByRefText(oDropdownListData, "LR_OPS_STATUS", sRefText);
+            //if (oPreProcessedEntity.indentHead.OperationalStatus.Text == "Indent Approved")
+            //{
+            //    string sRefText = "INDENT_APPROVED";
+            //    oDropdownListData = UtilityDataAccess.getPageDropdownLists("LR_OPS_STATUS");
+            //    UtilityDataAccess.getAppDropdownListElementByRefText(oDropdownListData, "LR_OPS_STATUS", sRefText);
 
-                if (oDropdownListData.ContainsKey("LR_OPS_STATUS"))
-                {
-                    oAppDropdownListElement = oDropdownListData["LR_OPS_STATUS"].FirstOrDefault(x => x.RefText.Equals(sRefText, StringComparison.OrdinalIgnoreCase));
-                    if (oAppDropdownListElement != null)
-                    {
-                        oPreProcessedEntity.indentHead.OperationalStatus.Code =oAppDropdownListElement.Code;
-                        oPreProcessedEntity.indentHead.OperationalStatus.Text =oAppDropdownListElement.Text;
-                    }
-                }
-            }
-            else if (oPreProcessedEntity.indentHead.OperationalStatus.Text == "Rejected")
-            {
-                string sRefText = "INDENT_REJECTED";
-                oDropdownListData = UtilityDataAccess.getPageDropdownLists("LR_OPS_STATUS");
-                UtilityDataAccess.getAppDropdownListElementByRefText(oDropdownListData, "LR_OPS_STATUS",sRefText);
-                if (oDropdownListData.ContainsKey("LR_OPS_STATUS"))
-                {
-                    oAppDropdownListElement = oDropdownListData["LR_OPS_STATUS"].FirstOrDefault(x =>x.RefText.Equals(sRefText, StringComparison.OrdinalIgnoreCase));
+            //    if (oDropdownListData.ContainsKey("LR_OPS_STATUS"))
+            //    {
+            //        oAppDropdownListElement = oDropdownListData["LR_OPS_STATUS"].FirstOrDefault(x => x.RefText.Equals(sRefText, StringComparison.OrdinalIgnoreCase));
+            //        if (oAppDropdownListElement != null)
+            //        {
+            //            oPreProcessedEntity.indentHead.OperationalStatus.Code =oAppDropdownListElement.Code;
+            //            oPreProcessedEntity.indentHead.OperationalStatus.Text =oAppDropdownListElement.Text;
+            //        }
+            //    }
+            //}
+            //else if (oPreProcessedEntity.indentHead.OperationalStatus.Text == "Rejected")
+            //{
+            //    string sRefText = "INDENT_REJECTED";
+            //    oDropdownListData = UtilityDataAccess.getPageDropdownLists("LR_OPS_STATUS");
+            //    UtilityDataAccess.getAppDropdownListElementByRefText(oDropdownListData, "LR_OPS_STATUS",sRefText);
+            //    if (oDropdownListData.ContainsKey("LR_OPS_STATUS"))
+            //    {
+            //        oAppDropdownListElement = oDropdownListData["LR_OPS_STATUS"].FirstOrDefault(x =>x.RefText.Equals(sRefText, StringComparison.OrdinalIgnoreCase));
 
-                    if (oAppDropdownListElement != null)
-                    {
-                        oPreProcessedEntity.indentHead.OperationalStatus.Code = oAppDropdownListElement.Code;
-                        oPreProcessedEntity.indentHead.OperationalStatus.Text =oAppDropdownListElement.Text;
-                    }
-                }
-            }
+            //        if (oAppDropdownListElement != null)
+            //        {
+            //            oPreProcessedEntity.indentHead.OperationalStatus.Code = oAppDropdownListElement.Code;
+            //            oPreProcessedEntity.indentHead.OperationalStatus.Text =oAppDropdownListElement.Text;
+            //        }
+            //    }
+            //}
+            
+            
             aTableObjects = new List<IndentHead>() { oPreProcessedEntity.indentHead! }.ToArray();
             oSaveSqls.Add("IndentHead",
                         RafaiWFOrmImplementation.getSaveSql(
@@ -622,7 +617,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.Indent
 
             sPostSaveSql = String.Format(sPostSaveSql,
                     oPreProcessedEntity.indentHead.RowId, (lIsNewEntry ? "1" : "0"),
-                    oLogisticSessionData.LoginBranch.Code, //sFinancialYear,
+                    oLogisticSessionData.LoginBranch.Code, sFinancialYear,
                     oPreSaveData["AddedRowIds"], oPreSaveData["DeletedRowIds"],
                     JsonConvert.SerializeObject(oPreProcessedEntity)
 

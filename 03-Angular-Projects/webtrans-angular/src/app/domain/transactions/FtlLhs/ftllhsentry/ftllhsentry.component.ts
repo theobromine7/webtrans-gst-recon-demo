@@ -392,7 +392,7 @@ export class FtllhsentryComponent implements OnInit {
         oSearchDataSpec.ExcludeRowIds = ManageLhsGdmDataActions.getExistingGdmGcRowIds();
         break;
 
-      case 'SelectGcListAvailableForGdm':
+      case 'SelectGcListAvailableForFtlLhs':
           const loadTypeCode = oGbThis.oLhsDataEntity.lhsHead.LoadType.Code;
 
         const selectedLoadType = oGbThis.oAppDataLists.GDM_TYPE
@@ -422,6 +422,113 @@ export class FtllhsentryComponent implements OnInit {
     return oSearchDataSpec;
   }
 
+  private hasFtlHeaderDataForLrOverwrite(): boolean {
+    const oHead: any = oGbThis.oLhsDataEntity.lhsHead || {};
+    const lHasComboValue = function(oCombo: any): boolean {
+      if (!oCombo) { return false; }
+      const nCode: number = Number(oCombo.Code);
+      return !!oCombo.Text || (!isNaN(nCode) && nCode > 0);
+    };
+    const oFreight: any = (oGbThis.oLhsDataEntity.lhsCharges || []).find(function(oCharge: any) {
+      return oCharge.ChargeCode === 'FRT' ||
+        (oCharge.ChargeHead && (oCharge.ChargeHead.Text || '').toUpperCase() === 'FREIGHT');
+    });
+
+    return lHasComboValue(oHead.VehicleRtoNo) ||
+      lHasComboValue(oHead.VehicleType) ||
+      lHasComboValue(oHead.VehicleVendor) ||
+      lHasComboValue(oHead.DestinationCity) ||
+      Number(oFreight && oFreight.Amount || 0) !== 0;
+  }
+
+  private setFtlHeaderFromFirstLr(oSelectedLr: any): void {
+    const oHead: any = oGbThis.oLhsDataEntity.lhsHead;
+    const aUpdatedComboProperties: string[] = [];
+    const lHasValidCode = function(oCode: any): boolean {
+      const nCode: number = Number(oCode);
+      return !isNaN(nCode) && nCode > 0;
+    };
+    const lSetCombo = function(sProperty: string, oCode: any, sText: any): boolean {
+      if (!oHead[sProperty] || !lHasValidCode(oCode)) { return false; }
+      oHead[sProperty].Code = oCode;
+      oHead[sProperty].Text = sText || '';
+      aUpdatedComboProperties.push(sProperty);
+      return true;
+    };
+
+    lSetCombo('VehicleRtoNo', oSelectedLr.VehicleRtoNo_Code, oSelectedLr.VehicleRtoNo_Text);
+    lSetCombo('VehicleType', oSelectedLr.VehicleType_Code, oSelectedLr.VehicleType_Text);
+    const lVehicleVendorUpdated: boolean = lSetCombo(
+      'VehicleVendor', oSelectedLr.VehicleVendor_Code, oSelectedLr.VehicleVendor_Text
+    );
+    lSetCombo('VehicleNature', oSelectedLr.VehicleNature_Code, oSelectedLr.VehicleNature_Text);
+    lSetCombo('DestinationCity', oSelectedLr.DestinationCity_Code, oSelectedLr.DestinationCity_Text);
+
+    if (lHasValidCode(oSelectedLr.VehicleNature_Code)) {
+      oHead.IsAttachedVehicle = ((oSelectedLr.VehicleNature_Text || '').toUpperCase() === 'ATTACHED');
+    }
+    if (lVehicleVendorUpdated && oSelectedLr.TdsPercentage !== undefined && oSelectedLr.TdsPercentage !== null) {
+      oHead.TdsPercentage = Number(oSelectedLr.TdsPercentage) || 0;
+    }
+
+    const oFreight: any = (oGbThis.oLhsDataEntity.lhsCharges || []).find(function(oCharge: any) {
+      return oCharge.ChargeCode === 'FRT' ||
+        (oCharge.ChargeHead && (oCharge.ChargeHead.Text || '').toUpperCase() === 'FREIGHT');
+    });
+    const oLrGrandTotal: any = oSelectedLr.LrGrandTotal !== undefined
+      ? oSelectedLr.LrGrandTotal : oSelectedLr.LrAmount;
+    if (oFreight && oLrGrandTotal !== null && oLrGrandTotal !== undefined && oLrGrandTotal !== '') {
+      oFreight.Amount = Number(oLrGrandTotal) || 0;
+    }
+
+    const aAutoPopulateProperties: string[] = aUpdatedComboProperties.filter(function(sProperty: string) {
+      return ['VehicleRtoNo', 'VehicleVendor', 'VehicleType', 'DestinationCity'].indexOf(sProperty) >= 0;
+    });
+    if (aAutoPopulateProperties.length > 0) {
+      const sAutoPopulateProperties: string = aAutoPopulateProperties.join(',');
+      oGbThis.oComboDialogService.autoPopulateComboTexts(
+        oHead, sAutoPopulateProperties, sAutoPopulateProperties
+      );
+    }
+    if (lVehicleVendorUpdated) {
+      ManageGstCalc.getGstCalculationData(1, Number(oSelectedLr.IsGstApplicable || 0) === 1);
+    }
+  }
+
+  private applyFirstSelectedLrToFtlHeader(aSelectedRecords: any[]): void {
+    if (!aSelectedRecords || aSelectedRecords.length < 1) { return; }
+
+    const oFirstLr: any = aSelectedRecords[0];
+    if (!oGbThis.hasFtlHeaderDataForLrOverwrite()) {
+      oGbThis.setFtlHeaderFromFirstLr(oFirstLr);
+      return;
+    }
+
+    const aAvailableFields: string[] = [];
+    if (Number(oFirstLr.VehicleRtoNo_Code) > 0) { aAvailableFields.push('Vehicle No'); }
+    if (Number(oFirstLr.VehicleType_Code) > 0) { aAvailableFields.push('Vehicle Type'); }
+    if (Number(oFirstLr.VehicleVendor_Code) > 0) { aAvailableFields.push('Vehicle Vendor'); }
+    if (Number(oFirstLr.DestinationCity_Code) > 0) { aAvailableFields.push('Destination City'); }
+    if (oFirstLr.LrGrandTotal !== null && oFirstLr.LrGrandTotal !== undefined && oFirstLr.LrGrandTotal !== '') {
+      aAvailableFields.push('FREIGHT');
+    }
+    if (aAvailableFields.length < 1) { return; }
+
+    const sMessage: string = "The header already contains data. First selected LR '" + oFirstLr.Text +
+      "' contains: " + aAvailableFields.join(', ') + ". Replace only these available values?";
+    oGbThis.oComboDialogService.openConfirmDialog(
+      'UseFirstFtlLrHeader',
+      'Use First LR Data',
+      sMessage,
+      ['Use LR Data', 'Keep Current Data'],
+      function(sDialogId: string, sButtonText: string): void {
+        if (sButtonText === 'Use LR Data') {
+          oGbThis.setFtlHeaderFromFirstLr(oFirstLr);
+        }
+      }
+    );
+  }
+
   comboDialogCloseCallBack(sSearchDataConfigId: string, sButton: string, aSelectedRecords: any[],
     oSearchDataMode: SearchDataMode, sCoreElementId: string): void {
     let lIgnoreEvent: boolean = false, lCallGstApi: boolean = false;
@@ -438,7 +545,7 @@ export class FtllhsentryComponent implements OnInit {
       case 'SelectGdmListAvailableForLhs':
         ManageLhsGdmDataActions.addSelectedGdmsToLhsEntity(aSelectedRecords);
         break;
-      case 'SelectGcListAvailableForGdm':
+      case 'SelectGcListAvailableForFtlLhs':
         aSelectedRecords.forEach(oSelectedLr => {
 
           let oNewGdmDetailEmptyRecord: any = JSON.parse(JSON.stringify(oGbThis.GdmDetailEmptyRecord));
@@ -473,6 +580,8 @@ export class FtllhsentryComponent implements OnInit {
 
 
         });
+
+        oGbThis.applyFirstSelectedLrToFtlHeader(aSelectedRecords);
 
 
         break;

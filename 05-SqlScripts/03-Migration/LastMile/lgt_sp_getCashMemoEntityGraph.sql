@@ -18,7 +18,7 @@ begin
   (select name from tbl_app_list_elm where a.receiptmode2AppElm = row_id) as ModeOfPayment_Text,                       
   a.bank2ledger as Bank_Code,                      
   (select sub_name from tbl_ledgers where row_id=a.bank2ledger) as Bank_Text,                      
-  transaction_id,transaction_date,chal_note,total_amount,CGST,SGST,IGST,UGST,TDS,Deduction,Total_Received_Amount,                      
+isnull(transaction_id,trans_no) as transaction_id,  transaction_date,chal_note,total_amount,CGST,SGST,IGST,UGST,TDS,Deduction,Total_Received_Amount,                      
   a.chal_createdby2branch as CreatedByBranch_Code,(select branch_name from tbl_branch where a.chal_createdby2branch = row_id) as CreatedByBranch_Text,                       
     a.chal_createdfor2bus_acc as CreatedForAccount_Code,(select name from tbl_bus_acc where a.chal_createdfor2bus_acc = row_id) as CreatedForAccount_Text,                      
    a.chal_createdfor2bus_dept as CreatedByDept_Code,(select name from tbl_bus_dept where a.chal_createdfor2bus_dept = row_id) as CreatedByDept_Text,                       

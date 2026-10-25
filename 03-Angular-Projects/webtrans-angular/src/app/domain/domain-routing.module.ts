@@ -289,6 +289,7 @@ import { FueluploadComponent } from './Upload/fuelupload/fuelupload.component';
 import { RtochallencomponentComponent } from './reports/rtochallencomponent/rtochallencomponent.component';
 import { BankReconciliationComponent } from './reports/bank-reconciliation/bank-reconciliation.component';
 import { TdsReportComponent } from './reports/tds-report/tds-report.component';
+import { PayableoutstandingBDComponent } from './reports/payableoutstanding-bd/payableoutstanding-bd.component';
 
 const routes: Routes = [
   {
@@ -2460,7 +2461,7 @@ const routes: Routes = [
           integrated: true,
         },
       },
-       {
+      {
         path: 'ConsolidatedReport',
         component: IntegratedComponent,
         data: {
@@ -3120,6 +3121,15 @@ const routes: Routes = [
         },
       },
       {
+        path: 'payableoutstandingbd',
+        component: PayableoutstandingBDComponent,
+        data: {
+          componentName: 'PayableoutstandingBDComponent',
+          route: 'payableoutstandingbd',
+          SideBar: true,
+        },
+      },
+      {
         path: 'PendingGcforBilling',
         component: PendingGcforBillingComponent,
         data: {
@@ -3556,7 +3566,7 @@ const routes: Routes = [
           SideBar: true,
         },
       },
-        {
+      {
         path: 'tdsreport',
         component: TdsReportComponent,
         data: {

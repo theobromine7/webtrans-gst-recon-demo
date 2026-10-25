@@ -1,13 +1,17 @@
-                
-  --lgt_sp_godown_stock_detail_grid '' ,'','',1 ,268436563 ,''                   
-create procedure lgt_sp_godown_stock_detail_grid (                      
+/* 
+   Date          : 05-05-2025, 22-09-2025
+   SP Name       : lgt_sp_godown_stock_grid
+   Description   : This SP will get godown stock data to display on grid on Angular screen
+*/
+
+alter procedure lgt_sp_godown_stock_detail_grid (                      
                        
- @sPayType varchar(200)='',                      
- @sFromBranches varchar(max)='',                       
- @sToBranches varchar(max)='',                      
- @sUseAllData varchar(1) ,            
- @loginuser int ,          
- @sRoutes varchar(max)=''          
+ @sPayType varchar(200),                      
+ @sFromBranches varchar(max),                       
+ @sToBranches varchar(max),                      
+ @sUseAllData varchar(1),            
+ @loginuser int,          
+ @sRoutes varchar(max)          
 )                         
 as                      
 begin                       
@@ -378,10 +382,10 @@ END
  CASE     WHEN hl.consignee_row_id IS NOT NULL THEN 'Hold'     ELSE '' END AS DRS_Status                 
 FROM #godownsotckdata gd               
 LEFT JOIN #HoldLR hl     ON gd.consignee_row_id = hl.consignee_row_id     
-INNER JOIN TBL_USER_BRANCH ON TBL_USER_BRANCH.usr_branch2branch=gd.currunt_branch_row_id     
-INNER JOIN TBL_USER ON TBL_USER.row_id= TBL_USER_BRANCH.branch2user AND TBL_USER.row_id=@loginuser            
-where (@sRoutes = '' OR @sRoutes = '-1'           
-OR EXISTS ( SELECT 1 FROM @aRouteIds tb WHERE tb.route_row_id = gd.LocalRouterowid ))                   
+INNER JOIN  TBL_USER_BRANCH UB ON gd.currunt_branch_row_id=UB.usr_branch2branch                     
+where  UB.branch2user =@loginuser          
+ and (@sRoutes = '' OR @sRoutes = '-1'           
+       OR EXISTS ( SELECT 1 FROM @aRouteIds tb WHERE tb.route_row_id = gd.LocalRouterowid ))                   
 ORDER BY lr_status, lr_create_date;                      
                                                                                       
                          

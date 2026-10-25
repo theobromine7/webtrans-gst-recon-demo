@@ -1,7 +1,33 @@
-.parm-form-section {
-	border: 0px solid grey; 
+.parm-form-flex-extn {
+	border: 0px solid blue; 
 	padding: 3px; 
-	height: 180px;
-	width: 29%;
+	height: 220px;
 	margin: 0px !important;
+}
+
+.label-branches {
+	display: inline-block; 
+	width: 100%;
+}
+
+.span-select-all {
+	float: right !important;  
+	margin-right: 7px;
+}
+
+.div-branch-list {
+	height: 33%; 
+	padding: 5px; 
+	border: 1px solid lightgrey; 
+	max-height: 150px; 
+	overflow-y: auto;
+}
+
+.label-as-branch-item {
+	width: 48%; 
+	height: 25px; 
+	padding: 3px; 
+	margin: 3px; 
+	background-color:#e6e6e6; 
+	font-size: 11px;
 }
