@@ -68,6 +68,8 @@ export class CsapprovalscreenComponent implements OnInit {
     Bank: { Code: '-1', Text: '' }
   };
   recSearchText: string = '';
+  lIsRevertingInvalidSelection: boolean = false;
+  lCsApprovalEligibilityCheckInProgress: boolean = false;
   columnDefs: ColDef[] = [];
   rowData: any[] = [];
   defaultColDef: ColDef = {
@@ -548,26 +550,81 @@ toHostedAppUrl(serializedUrl: string): string {
   return `${window.location.origin}${normalizedUrl}`;
 }
 
+  onCsApprovalSelectionChanged(): void {
+    if (oGbThis.lIsRevertingInvalidSelection || !oGbThis.lIsShowOpenReceiptList) {
+      return;
+    }
+
+    const selectedRowIds = oGbThis.agGrid.api.getSelectedRows().map((row: any) => Number(row.RowId));
+    if (selectedRowIds.length > 0) {
+      oGbThis.validateCsApprovalEligibility(selectedRowIds, () => { });
+    }
+  }
+
+  validateCsApprovalEligibility(selectedRowIds: number[], onEligible: () => void): void {
+    if (oGbThis.lCsApprovalEligibilityCheckInProgress) {
+      return;
+    }
+
+    oGbThis.lCsApprovalEligibilityCheckInProgress = true;
+    const oDataInPackets = {
+      SelectedIds: JSON.stringify(selectedRowIds),
+      SendSessionData: "true"
+    };
+
+    oGbThis.oRestApiService.getPostApiResponse('LGT_CashMemo', 'checkCsApprovalEligibility', oDataInPackets, true, (oApiResponse: any) => {
+      oGbThis.lCsApprovalEligibilityCheckInProgress = false;
+      const oDataOutPackets = oApiResponse.DataOutPackets || oApiResponse.oDataOutPackets || {};
+      const invalidRowIds = JSON.parse(oDataOutPackets.InvalidRowIds || '[]').map((rowId: any) => Number(rowId));
+
+      if (oApiResponse.Result > 0 && invalidRowIds.length === 0) {
+        onEligible();
+        return;
+      }
+
+      if (invalidRowIds.length > 0) {
+        oGbThis.lIsRevertingInvalidSelection = true;
+        oGbThis.agGrid.api.forEachNode((oNode: any) => {
+          if (oNode.isSelected() && invalidRowIds.includes(Number(oNode.data?.RowId))) {
+            oNode.setSelected(false);
+          }
+        });
+        oGbThis.lIsRevertingInvalidSelection = false;
+
+        alert(oDataOutPackets.Message || 'This CS has already been settled by Cash/Credit or changed in another session. It has been removed from approval. Please refresh the list.');
+        oGbThis.getListData();
+        return;
+      }
+
+      alert(oApiResponse.ErrorMsg || 'Unable to recheck the current CS settlement status. Please refresh the CS Approval list and try again.');
+    });
+  }
+
   onClickApprove(): void {
-    const selectedRowIds = this.agGrid.api.getSelectedRows().map((row: any) => row.RowId);
+    const selectedRowIds = this.agGrid.api.getSelectedRows().map((row: any) => Number(row.RowId));
     if (!selectedRowIds.length) {
       alert("Please select at least one record to approve.");
       return;
     }
-  
-    const oDataInPackets = {
-      ProcedureName: "postsavecsapprove",
-      SelectedIds: JSON.stringify(selectedRowIds),
-      SendSessionData: "true"
-    };
-  
-    this.oRestApiService.getPostApiResponse('LGT_CashMemo', 'postsavecsapprove', oDataInPackets, true, (oApiResponse: any) => {
-      if (oApiResponse.Result > 0) {
-        alert(oApiResponse.DataOutPackets.Message || "Records approved successfully.");
-        oGbThis.Onsavepagerefresh(); 
-      } else {
-        alert("Error approving records: " + oApiResponse.ErrorMsg);
-      }
+
+    // Recheck at the final action as well. The server repeats this check inside
+    // the posting transaction, so another browser tab cannot post a stale CS.
+    oGbThis.validateCsApprovalEligibility(selectedRowIds, () => {
+      const oDataInPackets = {
+        ProcedureName: "postsavecsapprove",
+        SelectedIds: JSON.stringify(selectedRowIds),
+        SendSessionData: "true"
+      };
+
+      oGbThis.oRestApiService.getPostApiResponse('LGT_CashMemo', 'postsavecsapprove', oDataInPackets, true, (oApiResponse: any) => {
+        if (oApiResponse.Result > 0) {
+          alert(oApiResponse.DataOutPackets.Message || "Records approved successfully.");
+          oGbThis.Onsavepagerefresh();
+        } else {
+          alert(oApiResponse.ErrorMsg || "Approval was not completed. Please refresh the CS Approval list.");
+          oGbThis.getListData();
+        }
+      });
     });
   }
   

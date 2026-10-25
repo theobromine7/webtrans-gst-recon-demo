@@ -1,11 +1,10 @@
-<div *ngIf="lPageDataLoaded | async">
-	<div class="content-wrapper pb-0">
+<div>
+	<div class="content-wrapper pb-0" *ngIf="lPageDataLoaded | async">
 		<div class="page-header flex-wrap mb-3">
 			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
 				<div>
-					<div class="page-title white mb-2">Booking Register</div>
+					<div class="page-title white mb-2">{{oReportConfigMetaData?.Title || 'Godown Stock Custom'}}</div>
 				</div>
-
 			</div>
 		</div>
 
@@ -13,109 +12,130 @@
 			<div class="col-xl-12 stretch-card grid-margin">
 				<div class="card">
 					<div class="card-body">
-						<div class="d-flex flex-wrap align-items-end justify-content-end gap-2 main-btn-wrapper"
-							style="border: 1px solid lightgrey; margin: auto; padding: 3px; margin-bottom: 0px;">
-							<div class="form-group mb-0" class="parm-form-section">
+						<div class="d-flex flex-wrap align-items-end justify-content-end gap-2 main-btn-wrapper" style="border: 1px solid lightgrey; margin: auto; padding: 3px; margin-bottom: 0px;">
 
-								<div class="form-group mb-0" style="width: 48%; display: inline-block; padding: 3px;">
-									<label for="FromDate" class="form-label">From Date</label><br style="clear: both;">
-									<input [(ngModel)]="sFromDate" type="date" name="FromDate" placeholder="From Date"
-										class="form-control form-control-sm" id="FromDate">
-								</div>
-								<div class="form-group mb-0" style="width: 48%; display: inline-block; padding: 3px;">
-									<label for="sToDate" class="form-label">To Date</label><br>
-									<input [(ngModel)]="sToDate" type="date" name="ToDate" placeholder="To Date"
-										class="form-control form-control-sm" id="ToDate">
-								</div>
+							<!-- Pay Type + Report Mode -->
+							<div class="form-group mb-0 parm-form-flex-extn" style="width: 14%;">
 								<div class="form-group mb-0" style="width: 98%; padding: 3px;">
-									<label for="PayType" class="form-label">Pay Types &nbsp;(Hold Ctrl to select
-										multiple)</label>
-									<select id='PayType' name='PayType' class="form-select inputs"
-										[(ngModel)]="aSelectedPayTypes" multiple>
+									<label for="PayType" class="form-label">Pay Types &nbsp;(Hold Ctrl to select)</label>
+									<select id='PayType' name='PayType' class="form-select inputs" [(ngModel)]="aSelectedPayTypes" multiple>
 										<option *ngFor="let oOption of oAppDataLists.LR_PAYMENT_TYPES" [value]="oOption.RefText">
 											{{oOption.Text}}
 										</option>
 									</select>
 								</div>
-
+								<br>
+								<div>
+									<label style="width: 100%;">Report Mode</label>
+									<label style="margin-right: 8px;">
+										<input type="radio" name="ReportMode" value="detail" [(ngModel)]="sReportMode" (change)="onChangeReportMode($event)"> Detail
+									</label>
+									<label>
+										<input type="radio" name="ReportMode" value="summary" [(ngModel)]="sReportMode" (change)="onChangeReportMode($event)"> Summary
+									</label>
+								</div>
 							</div>
-							<div class="form-group mb-0" class="parm-form-section">
 
-								<label for="FromBranch" class="form-label" style="display: inline-block; width: 100%;">
-									<i #btnFromBranches id="btnFromBranches" data-xcombo='SelectLoginUserBranches1'
-										class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
-									Select from (user assigned) branches
-									<span style="float: right !important;  margin-right: 7px;">
-										<input type="checkbox" id="SelectAllFromBranches" [(ngModel)]="lIsSelectAllFromBranches"
-											(change)="onChangeSelectAllBranchesCheckBox($event)">
-										Select all
-									</span>
+							<!-- FROM branches -->
+							<div class="form-group mb-0 parm-form-flex-extn branch-col" style="width: 24%;">
+								<label for="iconFromCntrBranches" class="form-label label-branches">
+									<i #iconFromCntrBranches id="iconFromCntrBranches" data-xcombo='SelectControllingBranches' class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+									Select current controlling branches
 								</label>
-								<div
-									style="height: 90%; padding: 5px; border: 1px solid lightgrey; max-height: 150px; overflow-y: auto;">
-									<ng-container *ngFor="let oBranchData of aSelectedFromBranches">
-										<label
-											style="width: 48%; height: 27px; padding: 3px; margin: 3px; background-color:#e6e6e6; font-size: 11px;">
-											<i class="fa-solid fa-circle-xmark rwf-delete-icon" id="{{oBranchData.Code}}"
-												title="Delete" (click)="removeClickedBranch(oBranchData.Code,'FROM')"></i>
+								<div class="div-branch-list">
+									<ng-container *ngFor="let oBranchData of aSelectedFromControllingBranches">
+										<label class="label-as-branch-item">
+											<i class="fa-solid fa-circle-xmark rwf-delete-icon"
+											   id="{{oBranchData.Code}}" title="Delete" (click)="removeClickedBranch(oBranchData.Code,'FromCntr')"></i>
 											{{oBranchData.Text}}
 										</label>
 									</ng-container>
 								</div>
 
-							</div>
-							<div class="form-group mb-0" class="parm-form-section">
-
-								<label for="ToBranch" class="form-label" style="display: inline-block; width: 100%;">
-									<i #btnToBranches id="btnToBranches" data-xcombo='SelectLoginUserBranches2'
-										class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
-									Select to branches
-									<span style="float: right !important;  margin-right: 7px;">
-										<input type="checkbox" id="SelectAllToBranches" [(ngModel)]="lIsSelectAllToBranches"
-											(change)="onChangeSelectAllBranchesCheckBox($event)">
-										Select all
-									</span>
+								<label for="iconFromSiteBranches" class="form-label label-branches" style="margin-top: 8px;">
+									<i #iconFromSiteBranches id="iconFromSiteBranches" data-xcombo='SelectSiteBranchesForControllingBranches' class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+									Select current branches
 								</label>
-								<div
-									style="height: 90%; padding: 5px; border: 1px solid lightgrey; max-height: 150px; overflow-y: auto;">
-									<ng-container *ngFor="let oBranchData of aSelectedToBranches">
-										<label
-											style="width: 48%; height: 27px; padding: 3px; margin: 3px; background-color:#e6e6e6; font-size: 11px;">
-											<i class="fa-solid fa-circle-xmark rwf-delete-icon" id="{{oBranchData.Code}}"
-												title="Delete" (click)="removeClickedBranch(oBranchData.Code,'TO')"></i>
+								<div class="div-branch-list">
+									<ng-container *ngFor="let oBranchData of aSelectedFromSiteBranches">
+										<label class="label-as-branch-item">
+											<i class="fa-solid fa-circle-xmark rwf-delete-icon"
+											   id="{{oBranchData.Code}}" title="Delete" (click)="removeClickedBranch(oBranchData.Code,'FromSite')"></i>
 											{{oBranchData.Text}}
 										</label>
 									</ng-container>
 								</div>
 							</div>
-							<div class="form-group mb-0" class="parm-form-section" style="width: 10%;">
-								<label for="UseAllData" class="form-label" style="display: inline-block; width: 100%;">
-									<span style="float: left !important;  margin-left: 7px;">
-										<input type="checkbox" id="UseAllData" [(ngModel)]="lUseAllData">
-										Use all data
-									</span>
+
+							<!-- TO branches -->
+							<div class="form-group mb-0 parm-form-flex-extn branch-col" style="width: 24%;">
+								<label for="iconToCntrBranches" class="form-label label-branches">
+									<i #iconToCntrBranches id="iconToCntrBranches" data-xcombo='SelectControllingBranches1' class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+									Select to controlling branches
 								</label>
-								<br><br>
-								<button type="button" class="btn btn-outline-secondary btn-only-icon filter-btn active mx-2"
-									(click)="onClickFilterData()">
+								<div class="div-branch-list">
+									<ng-container *ngFor="let oBranchData of aSelectedToControllingBranches">
+										<label class="label-as-branch-item">
+											<i class="fa-solid fa-circle-xmark rwf-delete-icon"
+											   id="{{oBranchData.Code}}" title="Delete" (click)="removeClickedBranch(oBranchData.Code,'ToCntr')"></i>
+											{{oBranchData.Text}}
+										</label>
+									</ng-container>
+								</div>
+
+								<label for="iconToSiteBranches" class="form-label label-branches" style="margin-top: 8px;">
+									<i #iconToSiteBranches id="iconToSiteBranches" data-xcombo='SelectSiteBranchesForControllingBranches1'
+									 class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+									Select to site branches
+								</label>
+								<div class="div-branch-list">
+									<ng-container *ngFor="let oBranchData of aSelectedToSiteBranches">
+										<label class="label-as-branch-item">
+											<i class="fa-solid fa-circle-xmark rwf-delete-icon"
+											   id="{{oBranchData.Code}}" title="Delete" (click)="removeClickedBranch(oBranchData.Code,'ToSite')"></i>
+											{{oBranchData.Text}}
+										</label>
+									</ng-container>
+								</div>
+							</div>
+
+							<!-- ROUTE (now its own column, same width and structure as the others) -->
+							<div class="form-group mb-0 parm-form-flex-extn branch-col" style="width: 24%;">
+								<label for="iconRoute" class="form-label label-branches">
+									<i #iconRoute id="iconRoute" data-xcombo='Selectrouteforgodownstock' 
+									class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+									Select Route
+								</label>
+								<div class="div-branch-list">
+									<ng-container *ngFor="let oRouteData of aSelectedRoutes">
+										<label class="label-as-branch-item">
+											<i class="fa-solid fa-circle-xmark rwf-delete-icon"
+											   id="{{oRouteData.Code}}" title="Delete" (click)="removeClickedBranch(oRouteData.Code,'Route')"></i>
+											{{oRouteData.Text}}
+										</label>
+									</ng-container>
+								</div>
+							</div>
+
+							<!-- Buttons -->
+							<div class="form-group mb-0 parm-form-flex-extn" style="width: 10%;">
+								<button type="button" class="btn btn-outline-secondary btn-only-icon filter-btn active mx-2" (click)="onClickRunReport(1)">
 									<i class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
 								</button>
-								<button type="button" class="btn btn-outline-secondary btn-only-icon" title="Export"
-									(click)="handleExportBookingRegisterList()" [disabled]="lExportCsvDisabled">
-									<i
-										class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i>
+								<button type="button" class="btn btn-outline-secondary btn-only-icon" title="Export" (click)="onClickRunReport(2)">
+									<i class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i>
 								</button>
-
+								{{sDebugInfo}}
 							</div>
 						</div>
 						<br>
-						<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom" style="width: 100%; height: 380px;"
-							[rowData]="aReportDataResult" [columnDefs]="aColumnDefs" [pagination]="true"
-							[paginationPageSize]="200" [enableRangeSelection]="true" [enableCellTextSelection]="true"
-							[clipboard]="true" [suppressClipboardPaste]="true" [suppressCopyRowsToClipboard]="false"
-							[animateRows]="true" [defaultColDef]="oDefaultColDef">
+						<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom"
+							style="width: 100%; height: 380px; font-size: 9px; font-family: Verdana, Geneva, Tahoma, sans-serif;" [rowData]="aReportDataResult" [columnDefs]="aColumnDefs"
+							[pagination]="true" [paginationPageSize]="200"
+							[enableRangeSelection]="true" [enableCellTextSelection]="true" [clipboard]="true"
+							[suppressClipboardPaste]="true" [suppressCopyRowsToClipboard]="false" [animateRows]="true"
+							[defaultColDef]="oDefaultColDef">
 						</ag-grid-angular>
-
 					</div>
 				</div>
 			</div>
@@ -124,19 +144,7 @@
 
 	<footer class="footer">
 		<div class="d-sm-flex justify-content-center justify-content-sm-between">
-			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
-					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
-			<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
-						<div class="d-flex text-muted">
-							<a href="#" class="ps-4">About</a>
-							<a href="#" class="ps-4">Help</a>
-							<a href="#" class="ps-4">Support</a>
-						</div>
-					</span> -->
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
 		</div>
 	</footer>
 </div>
-
-
-<p style='font-size: 11px; padding: 5px; white-space: pre-line; max-height: 100px; overflow-x: hidden; overflow-y: auto; display: none; border: 2px solid grey;'
-	class="output">{{sDebugInfo}}</p>

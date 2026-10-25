@@ -1,93 +1,95 @@
-<div *ngIf="lPageDataLoaded | async">
+<div *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
 	<div class="content-wrapper pb-0">
-		<!-- Page Header -->
+
+		<!-- ================= Page header ================= -->
 		<div class="page-header flex-wrap mb-3">
 			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
 				<div>
-					<div class="page-title white mb-2"> POD Forwarding</div>
-					<!-- <nav aria-label="breadcrumb">
-								<ol class="breadcrumb">
-									<li class="breadcrumb-item active">Dashboard</li>
-									<li class="breadcrumb-item active" aria-current="page">ADD NEW POD FORWARDING</li>
-								</ol>
-							</nav> -->
+					<div class="page-title white mb-2">POD Forwarding</div>
 				</div>
 
 				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
-
-					<button type="button" class="btn  btn-outline-primary btn-icon-text"
-						(click)="onClickBackToPodForwardingList($event)">View List
-					</button>
+					<button type="button" class="btn btn-outline-primary btn-icon-text"
+						(click)="onClickBackToPodForwardingList($event)">View List</button>
 
 					<button type="button" class="btn btn-primary btn-icon-text btn-fw"
-						(click)="onClickGoToNewEntry($event,'-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i>
-						Add New</button>
+						(click)="onClickGoToNewEntry($event,'-1')">
+						<i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New
+					</button>
 
-
-					<!-- <button type="button" class="btn btn-outline-secondary btn-fw">PRINT</button> -->
 					<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="onSubmitForm($event)"
 						[disabled]="isSaveDisabled">
-						<i class="mdi mdi-content-save action-btn-icon-prepend"></i> SAVE
+						<i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
 					</button>
 				</div>
 			</div>
 		</div>
 
-
-
-		<div class="d-flex justify-content-end">
-			<div class="d-flex read-only-image light-highlight-box">
-				<img src="assets/images/icons/doc.png" width="22px" alt="Doc No Icon" />
-				<div class="read-only-field-title">
-					<strong>Pod Fwd No:</strong>
-					<span>&nbsp;{{oDataEntity.PodForwardedHead.PodFwdNumber}}</span>
-				</div>
-			</div>
-		</div>
-
-		<!-- Form Card -->
 		<div class="row">
 			<div class="col-xl-12 stretch-card grid-margin">
 				<div class="card">
 					<div class="card-body">
 
 						<p class="msg-panel">
-							<i class="fa fa-times-circle" aria-hidden="true"></i> {{sUxMsg}}
+							<i aria-hidden="true"></i> {{sUxMsg}}
 						</p>
-						<div class="row">
+
+						<!-- ================= Document info band ================= -->
+						<div class="title-with-right-data title-with-right-data-read-only-icon extra-mb mt-0">
+							<div class="page-title mb-0">POD Forwarding Details</div>
+
+							<div class="d-flex flex-wrap light-highlight-box-container light-highlight-box-container-small">
+								<div class="d-flex read-only-image light-highlight-box">
+									<img src="assets/images/icons/doc.png" width="22px" alt="Doc No Icon" />
+									<div class="read-only-field-title">
+										<strong>POD Fwd No:</strong>
+										<span>&nbsp;{{oDataEntity.PodForwardedHead.PodFwdNumber || 'Auto-generated on save'}}</span>
+									</div>
+								</div>
+
+								<div class="d-flex read-only-image light-highlight-box">
+									<img src="assets/images/icons/calendar.png" width="22px" alt="Forwarded Date Icon" />
+									<div class="read-only-field-title">
+										<strong>Forwarded Date:</strong>
+										<span>&nbsp;{{formatDisplayDate(oDataEntity.PodForwardedHead.ForwardedDate) || '—'}}</span>
+									</div>
+								</div>
+
+								<div class="d-flex read-only-image light-highlight-box">
+									<img src="assets/images/icons/status-1.png" width="23px" alt="Status Icon" />
+									<div class="read-only-field-title">
+										<strong>Status:</strong>
+										<span>&nbsp;{{oDataEntity.PodForwardedHead.Forwarded ? 'Forwarded' : 'Pending'}}</span>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<div class="custom-divider pt-0 pb-0" style="height: 3px;">&nbsp;</div>
+
+						<!-- ================= Forwarding details ================= -->
+						<div class="row filter-row mt-0">
 
 							<!-- POD Number -->
 							<div class="form-group col-md-4">
-								<label>POD Number</label>
-								<input type="text" class="form-control" [(ngModel)]="oDataEntity.PodForwardedHead.PodFwdNumber"
-									name="PodFwdNumber" readonly>
+								<label for="PodFwdNumber">POD Number</label>
+								<input type="text" id="PodFwdNumber" class="form-control"
+									[(ngModel)]="oDataEntity.PodForwardedHead.PodFwdNumber" name="PodFwdNumber"
+									readonly>
 							</div>
 
 							<!-- Forwarded Date -->
 							<div class="form-group col-md-4">
-								<label>Forwarded Date</label>
-								<input type="date" class="form-control" [(ngModel)]="oDataEntity.PodForwardedHead.ForwardedDate"
-									name="ForwardedDate">
+								<label for="ForwardedDate">Forwarded Date<span class="text-danger">*</span></label>
+								<input type="date" id="ForwardedDate" class="form-control"
+									[(ngModel)]="oDataEntity.PodForwardedHead.ForwardedDate" name="ForwardedDate"
+									[min]="minimumForwardedDate" (change)="clearScreenMessage()">
+								<small class="text-muted" *ngIf="minimumForwardedDate">
+									Must be on or after {{formatDisplayDate(minimumForwardedDate)}} (POD creation date).
+								</small>
 							</div>
 
-							<!-- Received Date -->
-							<!-- <div class="form-group col-md-4">
-								<label>Received Date</label>
-								<input type="date" class="form-control" [(ngModel)]="oDataEntity.PodForwardedHead.ReceivedDate"
-									name="ReceivedDate" disabled>
-							</div> -->
-
-							<!-- POD From Branch -->
-							<!-- <div class="form-group col-md-4">
-														<label for="PodFromBranch" #PodFromBranch
-															class="combo-dialog-label form-label">
-															POD From Branch<span class="text-danger">*</span>
-														</label>
-														<input type="text" id="PodFromBranch" name="PodFromBranch"
-															class="form-control inputs" placeholder="Select PodFromBranch"
-															data-xcombo="SelectPodFromBr"
-															[(ngModel)]="oDataEntity.PodForwardedHead.PodFromBranch.Text" required>
-													</div> -->
+							<!-- POD To Branch -->
 							<div class="form-group col-md-4">
 								<label for="PodToBranch" #PodToBranch class="combo-dialog-label form-label">
 									POD To Branch<span class="text-danger">*</span>
@@ -96,184 +98,192 @@
 									placeholder="Select PodToBranch" data-xcombo="SelectPodToBr"
 									[(ngModel)]="oDataEntity.PodForwardedHead.PodToBranch.Text" required>
 							</div>
+
+							<!-- Mode -->
+							<div class="form-group col-md-4">
+								<label id="lblTransMode" for="TransMode">Mode</label>
+								<select class="form-select form-control-sm inputs" id='TransMode' name='TransMode'
+									[(ngModel)]="oDataEntity.PodForwardedHead.TransportMode.Code"
+									(ngModelChange)="onApplistDropchange('DOCUMENT_SENT')">
+									<option *ngFor="let oOption of oAppDataLists.DOCUMENT_SENT" [value]="oOption.Code">
+										{{oOption.Text}}
+									</option>
+								</select>
+							</div>
+
+							<!-- Flight / Bus / Vehicle No -->
+							<div class="form-group col-md-4">
+								<label id="FlightNo" for="FlightNo">Flight No / Bus No / Vehicle No</label>
+								<input type="text" name="FlightNo" id="FlightNo" class="form-control form-control-sm"
+									[(ngModel)]="oDataEntity.PodForwardedHead.FlightNo" placeholder="Enter Flight / Bus / Vehicle No" />
+							</div>
+
+							<!-- Sender -->
 							<div class="form-group col-md-4">
 								<label for="Sender" #Sender class="combo-dialog-label form-label">Sender</label>
 								<input type="text" id="Sender" class="form-control inputs" data-xcombo="SelectSender"
 									[(ngModel)]="oDataEntity.PodForwardedHead.SenderContact.Text" name="Sender"
 									placeholder="Select sender">
 							</div>
+
+							<!-- Receiver -->
 							<div class="form-group col-md-4">
 								<label for="Receiver" #Receiver class="combo-dialog-label form-label">Receiver</label>
-								<input type="text" id="Receiver" class="form-control inputs" data-xcombo="SelectReceiver"
+								<input type="text" id="Receiver" class="form-control inputs"
+									data-xcombo="SelectReceiver"
 									[(ngModel)]="oDataEntity.PodForwardedHead.ReceiverContact.Text" name="Receiver"
 									placeholder="Select Receiver">
 							</div>
 
-							<div class="col-xl-3 col-lg-6 col-md-6">
-								<div class="form-group">
-									<div class="label-flex-section">
-										<div>
-											<label id="lblTransMode" for="TransMode" #Status>Mode</label>
-										</div>
-									</div>
-									<select class="form-select  form-control-sm inputs" id='TransMode' name='TransMode'
-										[(ngModel)]="oDataEntity.PodForwardedHead.TransportMode.Code"
-										(ngModelChange)="onApplistDropchange('DOCUMENT_SENT')">
-										<option *ngFor="let oOption of oAppDataLists.DOCUMENT_SENT" [value]="oOption.Code">
-											{{oOption.Text}}
-										</option>
-									</select>
-								</div>
+							<!-- Physically forwarded -->
+							<div class="form-group col-md-4 form-check">
+								<input class="form-check-input" type="checkbox" id="physicallyForwarded"
+									[(ngModel)]="oDataEntity.PodForwardedHead.Forwarded"
+									[disabled]="isForwardedDisabled">
+								<label class="form-check-label" for="physicallyForwarded">
+									<strong>Physically Forwarded</strong>
+								</label>
 							</div>
-
-							<div class="col-xl-3 col-lg-6 col-md-6">
-								<div class="form-group">
-									<div class="label-flex-section">
-										<div>
-											<label id="FlightNo" for="FlightNo">Flight No /Bus No /Vehicle No</label>
-										</div>
-									</div>
-									<input type="text" name="FlightNo" id="FlightNo" class="form-control form-control-sm"
-										[(ngModel)]="oDataEntity.PodForwardedHead.FlightNo" />
-								</div>
-							</div>
-
-
-
 						</div>
-
-						<div class="form-group col-md-4 form-check">
-							<input class="form-check-input" type="checkbox" id="physicallyForwarded"
-								[(ngModel)]="oDataEntity.PodForwardedHead.Forwarded" [disabled]="isForwardedDisabled">
-							<label class="form-check-label" for="physicallyForwarded">
-								<strong>Physical Forwarded</strong>
-							</label>
-						</div>
-
-
-
 
 						<div class="custom-divider pt-0 pb-0"></div>
-
 						<br>
 
-						<!-- Main POD Forwarding Fields -->
+						<!-- ================= LR details ================= -->
 						<div class="row filter-row mt-0">
-
 							<div class="form-group col-md-3">
 								<label for="LrNo" #LrNo class="combo-dialog-label form-label">
-									LrNo<span class="text-danger">*</span>
+									LR No<span class="text-danger">*</span>
 								</label>
-								<input type="text" id="LrNo" name="LrNo" class="form-control inputs" placeholder="Select LrNo"
-									data-xcombo="SelectLRNo" [(ngModel)]="podforwardeddetailemptyrecord.PodToLrHead.Text"
-									required>
-							</div>
-							<div class="form-group col-md-3">
-								<label>Remark</label>
-								<textarea class="form-control" [(ngModel)]="podforwardeddetailemptyrecord.Remarks"
-									name="Remarks" placeholder="Enter remark"></textarea>
+								<input type="text" id="LrNo" name="LrNo" class="form-control inputs"
+									placeholder="Select LrNo" data-xcombo="SelectLRNo"
+									[(ngModel)]="podforwardeddetailemptyrecord.PodToLrHead.Text"
+									(change)="clearScreenMessage()" required>
 							</div>
 
-							<div class="form-group  col-md-3 d-flex align-items-end">
+							<div class="form-group col-md-3">
+								<label for="PodCreationDate">POD Creation Date</label>
+								<input type="text" id="PodCreationDate" name="PodCreationDate" class="form-control"
+									readonly placeholder="Selected from LR No"
+									[value]="podforwardeddetailemptyrecord.PodCreationDate ? formatDisplayDate(podforwardeddetailemptyrecord.PodCreationDate) : ''">
+							</div>
+
+							<div class="form-group col-md-3">
+								<label for="Remarks">Remark</label>
+								<input type="text" id="Remarks" class="form-control"
+									[(ngModel)]="podforwardeddetailemptyrecord.Remarks" name="Remarks" maxlength="150"
+									placeholder="Enter remark">
+							</div>
+
+							<div class="form-group col-md-3 d-flex align-items-end">
 								<div class="d-flex flex-wrap justify-content-between btn-wrapper">
-									<label></label>
 									<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="addDetail()">
-										Add LR Detail
+										<i class="mdi action-btn-icon-prepend"
+											[ngClass]="editingindex == null ? 'mdi-plus' : 'mdi-check'"></i>
+										{{editingindex == null ? 'Add LR Detail' : 'Update LR Detail'}}
 									</button>
+									<button type="button" class="btn btn-outline-secondary btn-fw"
+										*ngIf="editingindex != null" (click)="cancelDetailEdit()">Cancel</button>
 								</div>
 							</div>
-
 						</div>
 
-						<!-- Child Entries Table for LR Details -->
+						<!-- Forward date check for the selected LR -->
+						<p class="podfwd-date-hint" *ngIf="hasSelectedLrForEntry"
+							[class.text-danger]="isForwardedBeforePodCreation(podforwardeddetailemptyrecord)">
+							<i class="mdi mdi-information-outline"></i>
+							<ng-container *ngIf="podforwardeddetailemptyrecord.PodCreationDate; else noSelectedPodDate">
+								POD Creation Date of LR {{podforwardeddetailemptyrecord.PodToLrHead.Text}} is
+								<strong>{{formatDisplayDate(podforwardeddetailemptyrecord.PodCreationDate)}}</strong> —
+								the Forwarded Date must be on or after this date.
+								<strong *ngIf="isForwardedBeforePodCreation(podforwardeddetailemptyrecord)">
+									Selected Forwarded Date is earlier, please change it.
+								</strong>
+							</ng-container>
+							<ng-template #noSelectedPodDate>
+								POD Creation Date is not available for LR {{podforwardeddetailemptyrecord.PodToLrHead.Text}},
+								so the Forwarded Date cannot be verified.
+							</ng-template>
+						</p>
+
+						<!-- LR grid -->
 						<div class="table-responsive mt-4">
 							<table class="table primary-table">
-
 								<thead class="table-dark">
 									<tr>
-										<th>Actions</th>
+										<th style="width: 90px;"></th>
 										<th>LR Number</th>
 										<th>LR Date</th>
+										<th>POD Creation Date</th>
 										<th>Billing Party</th>
 										<th>Consignor</th>
 										<th>Consignee</th>
 										<th>From Branch</th>
 										<th>To Branch</th>
 										<th>Remarks</th>
-
 									</tr>
 								</thead>
 								<tbody>
-									<ng-container *ngFor="let detail of oDataEntity.PodForwardedDetails; let i = index">
-
-										<tr *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(detail)">
-											<td style="width:100px;">
-												<a (click)="editDetail(detail,i)" class="action-icon-table action-btn-table"
-													style="display: inline-block; margin-right: 10px; vertical-align: middle;">
-													<i class="mdi mdi-pencil text-primary" title="View / Edit"
+									<ng-container
+										*ngFor="let detail of oDataEntity.PodForwardedDetails; let i = index">
+										<tr *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(detail)"
+											[class.table-danger]="isForwardedBeforePodCreation(detail)">
+											<td>
+												<a class="action-btn-table" style="display: inline-block; margin-right: 10px; vertical-align: middle;"
+													(click)="editDetail(detail,i)">
+													<i class="mdi mdi-pencil text-primary action-icon-table" title="View / Edit"
 														aria-hidden="true"></i>
 												</a>
 
-												<!-- <a style="display: inline-block; vertical-align: middle;" id="delete"
-													(click)="removeDetail(i)">
-													<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
-														aria-hidden="true"></i>
-												</a> -->
-												<a style="display: inline-block; vertical-align: middle;" id="delete"
+												<a id="delete" style="display: inline-block; vertical-align: middle;"
 													[ngClass]="{'disabled-link': processEnableDisableDataMatrix('delete')}"
 													(click)="!processEnableDisableDataMatrix('delete') && deletedetailrecord(i)">
-													<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+													<i class="mdi mdi-close-circle text-danger action-icon-table" title="Remove"
 														aria-hidden="true"></i>
 												</a>
 											</td>
-											<td>
-												{{detail.PodToLrHead.Text}}
-
+											<td>{{detail.PodToLrHead.Text}}</td>
+											<td>{{formatDisplayDate(detail.LrDate)}}</td>
+											<td class="podfwd-pod-date">
+												<ng-container *ngIf="detail.PodCreationDate; else noPodDate">
+													{{formatDisplayDate(detail.PodCreationDate)}}
+													<i class="mdi" aria-hidden="true"
+														[ngClass]="isForwardedBeforePodCreation(detail) ? 'mdi-alert-circle text-danger' : 'mdi-check-circle text-success'"
+														[title]="isForwardedBeforePodCreation(detail) ? 'Forwarded date is earlier than the POD creation date' : 'Valid for the forwarded date'"></i>
+												</ng-container>
+												<ng-template #noPodDate>
+													<span class="text-muted">Not available</span>
+												</ng-template>
 											</td>
-											 <td>
-												{{detail.LrDate}}
-
-											</td>
-
-											<td>
-												{{detail.BillingParty.Text}}
-
-											</td>
-
-											<td>
-												{{detail.Consignor.Text}}
-
-											</td>
-											<td>
-												{{detail.Consignee.Text}}
-
-											</td>
-
-											<td>
-												{{oDataEntity.PodForwardedHead.PodFromBranch.Text}}
-
-											</td>
-											<td>
-												{{oDataEntity.PodForwardedHead.PodToBranch.Text}}
-
-											</td>
-											<td>
-												{{detail.Remarks}}
-
-											</td>
-
+											<td>{{detail.BillingParty.Text}}</td>
+											<td>{{detail.Consignor.Text}}</td>
+											<td>{{detail.Consignee.Text}}</td>
+											<td>{{oDataEntity.PodForwardedHead.PodFromBranch.Text}}</td>
+											<td>{{oDataEntity.PodForwardedHead.PodToBranch.Text}}</td>
+											<td>{{detail.Remarks}}</td>
 										</tr>
 									</ng-container>
+
+									<tr *ngIf="activeDetailCount === 0">
+										<td colspan="10" class="text-center text-muted py-3">
+											No LR added yet. Select an LR number above and click "Add LR Detail".
+										</td>
+									</tr>
 								</tbody>
 							</table>
 						</div>
-						<!-- Pod Forwarding Form -->
+
+						<p class="podfwd-date-hint mb-0">
+							<i class="mdi mdi-check-circle text-success"></i> Valid for the forwarded date
+							&nbsp;&nbsp;
+							<i class="mdi mdi-alert-circle text-danger"></i> Forwarded date is earlier than the POD creation date
+						</p>
 					</div>
 				</div>
 			</div>
 
-			<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
-				<button type="button" class="btn  btn-outline-primary btn-icon-text"
+			<div class="d-flex justify-content-end flex-wrap mt-2 btn-wrapper">
+				<button type="button" class="btn btn-outline-primary btn-icon-text"
 					(click)="onClickBackToPodForwardingList($event)" id="viewlist">View List</button>
 
 				<button #btnSaveLhsEntry id="btnSavePODfwdEntry" type="button" class="btn btn-primary btn-icon-text btn-fw"
@@ -281,22 +291,13 @@
 					<i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
 				</button>
 			</div>
-
 		</div>
 	</div>
-	<!-- partial:partials/_footer.html -->
+
 	<footer class="footer">
 		<div class="d-sm-flex justify-content-center justify-content-sm-between">
 			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
 					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
-			<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
-					<div class="d-flex text-muted">
-						<a href="#" class="ps-4">About</a>
-						<a href="#" class="ps-4">Help</a>
-						<a href="#" class="ps-4">Support</a>
-					</div>
-				</span> -->
 		</div>
 	</footer>
-
 </div>

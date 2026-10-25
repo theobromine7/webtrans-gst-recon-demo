@@ -366,6 +366,7 @@ import { RtochallencomponentComponent } from './domain/reports/rtochallencompone
 import { BankReconciliationComponent } from './domain/reports/bank-reconciliation/bank-reconciliation.component';
 import { CashstatementprintComponent } from './Components/Print/cashstatementprint/cashstatementprint/cashstatementprint.component';
 import { TdsReportComponent } from './domain/reports/tds-report/tds-report.component';
+import { PayableoutstandingBDComponent } from './domain/reports/payableoutstanding-bd/payableoutstanding-bd.component';
 
 // Create a list of components you want to be available as dialogs
 const DIALOG_COMPONENTS = [
@@ -725,6 +726,7 @@ export function initializeSessionManagement(
     RtochallencomponentComponent,
     BankReconciliationComponent,
     TdsReportComponent,
+    PayableoutstandingBDComponent,
 
     //* dont remove this declare DIALOG_COMPONENTS,
     // it is used to auto add new components to the module which will be used as dialog in the grid,
@@ -733,6 +735,7 @@ export function initializeSessionManagement(
     //  and remaining components will be added above as normal declarations
     ...DIALOG_COMPONENTS,
      CashstatementprintComponent,
+     PayableoutstandingBDComponent,
   ],
   imports: [
     BrowserModule,

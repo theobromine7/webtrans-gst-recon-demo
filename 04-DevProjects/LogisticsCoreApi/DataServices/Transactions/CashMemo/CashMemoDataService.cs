@@ -68,6 +68,10 @@ namespace LogisticsCoreApi.DataServices.Transactions.CashMemo
                         var selectedIds = JsonConvert.DeserializeObject<List<int>>(oPostData.DataInPackets!["SelectedIds"]);
                         oApiOutputWrap = CashMemoDataAccess.PostSaveCsApprove(selectedIds, oPostData.CoreSessionData!);
                         break;
+                    case "checkCsApprovalEligibility":
+                        var selectedIdsForValidation = JsonConvert.DeserializeObject<List<int>>(oPostData.DataInPackets!["SelectedIds"]);
+                        oApiOutputWrap = CashMemoDataAccess.CheckCsApprovalEligibility(selectedIdsForValidation, oPostData.CoreSessionData!);
+                        break;
                     case "checkStatus":
                         //string TransactionId = oPostData.DataInPackets["TransactionId"].ToString();
                         oApiOutputWrap = CashMemoDataAccess.CheckPaymentStatus(oPostData.DataInPackets["SearchParms"], oPostData.CoreSessionData!);

@@ -1050,28 +1050,46 @@ namespace LogisticsCoreApi.DataServices.Transactions.CashMemo
                 {
                     oSqlConn.Open();
 
-                    foreach (var rowId in selectedRowIds)
+                    // A CS approval list can be left open while its settlement is changed in another tab.
+                    // Validate every selected CS again inside the posting transaction so an old screen can
+                    // never post a challan that is now Cash/Credit (or is no longer pending approval).
+                    using (SqlTransaction oSqlTransaction = oSqlConn.BeginTransaction())
                     {
-                        using (SqlCommand oSqlCmd = new SqlCommand("lgt_sp_postSaveCashInvoiceEntity", oSqlConn))
+                        List<int> aInvalidRowIds = GetIneligibleCsApprovalRowIds(oSqlConn, oSqlTransaction, selectedRowIds);
+                        if (aInvalidRowIds.Count > 0)
                         {
-                            oSqlCmd.CommandType = CommandType.StoredProcedure;
-                            oSqlCmd.Parameters.AddWithValue("@ChHDID", rowId);
-                            oSqlCmd.Parameters.AddWithValue("@LoginBranchID", oLogisticSessionData.LoginBranch.Code);
-                            oSqlCmd.Parameters.AddWithValue("@LoginAccountID", oLogisticSessionData.LoginAccount.Code);
-                            oSqlCmd.Parameters.AddWithValue("@LoginUserID", oLogisticSessionData.LoginUser.Code);
-                            oSqlCmd.Parameters.AddWithValue("@LoginDeptID", oLogisticSessionData.LoginDept.Code);
-                            oSqlCmd.Parameters.AddWithValue("@isNew", 0);
-                            oSqlCmd.Parameters.AddWithValue("@sLRLastStatusIDs", "");
-                            oSqlCmd.Parameters.AddWithValue("@sDeletedGcRowIds", "");
-                            oSqlCmd.Parameters.AddWithValue("@sAddedGCRowIds", "");
-                            oSqlCmd.Parameters.AddWithValue("@JsonData", "");
-                            oSqlCmd.Parameters.AddWithValue("@finYearID", 0);
-                            oSqlCmd.Parameters.AddWithValue("@LoginGodownId", DBNull.Value);
-                            oSqlCmd.Parameters.AddWithValue("@ApproveRowid", rowId);
-
-                            oSqlCmd.CommandTimeout = 360;
-                            oSqlCmd.ExecuteNonQuery();
+                            oSqlTransaction.Rollback();
+                            oApiOutputWrap.Result = -1;
+                            oApiOutputWrap.ErrorMsg = "Approval was not completed. One or more selected CS records have been changed to Cash/Credit or are no longer pending approval. Refresh the CS Approval list and select the remaining records again.";
+                            oApiOutputWrap.DataOutPackets.Add("InvalidRowIds", JsonConvert.SerializeObject(aInvalidRowIds));
+                            return oApiOutputWrap;
                         }
+
+                        foreach (var rowId in selectedRowIds.Distinct())
+                        {
+                            using (SqlCommand oSqlCmd = new SqlCommand("lgt_sp_postSaveCashInvoiceEntity", oSqlConn, oSqlTransaction))
+                            {
+                                oSqlCmd.CommandType = CommandType.StoredProcedure;
+                                oSqlCmd.Parameters.AddWithValue("@ChHDID", rowId);
+                                oSqlCmd.Parameters.AddWithValue("@LoginBranchID", oLogisticSessionData.LoginBranch.Code);
+                                oSqlCmd.Parameters.AddWithValue("@LoginAccountID", oLogisticSessionData.LoginAccount.Code);
+                                oSqlCmd.Parameters.AddWithValue("@LoginUserID", oLogisticSessionData.LoginUser.Code);
+                                oSqlCmd.Parameters.AddWithValue("@LoginDeptID", oLogisticSessionData.LoginDept.Code);
+                                oSqlCmd.Parameters.AddWithValue("@isNew", 0);
+                                oSqlCmd.Parameters.AddWithValue("@sLRLastStatusIDs", "");
+                                oSqlCmd.Parameters.AddWithValue("@sDeletedGcRowIds", "");
+                                oSqlCmd.Parameters.AddWithValue("@sAddedGCRowIds", "");
+                                oSqlCmd.Parameters.AddWithValue("@JsonData", "");
+                                oSqlCmd.Parameters.AddWithValue("@finYearID", 0);
+                                oSqlCmd.Parameters.AddWithValue("@LoginGodownId", DBNull.Value);
+                                oSqlCmd.Parameters.AddWithValue("@ApproveRowid", rowId);
+
+                                oSqlCmd.CommandTimeout = 360;
+                                oSqlCmd.ExecuteNonQuery();
+                            }
+                        }
+
+                        oSqlTransaction.Commit();
                     }
                 }
 
@@ -1087,6 +1105,76 @@ namespace LogisticsCoreApi.DataServices.Transactions.CashMemo
             }
 
             return oApiOutputWrap;
+        }
+
+        public static ApiOutputWrap CheckCsApprovalEligibility(List<int> selectedRowIds, CoreSessionData oCoreSessionData)
+        {
+            ApiOutputWrap oApiOutputWrap = new ApiOutputWrap();
+
+            try
+            {
+                using (SqlConnection oSqlConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn))
+                {
+                    oSqlConn.Open();
+                    List<int> aInvalidRowIds = GetIneligibleCsApprovalRowIds(oSqlConn, null, selectedRowIds);
+
+                    oApiOutputWrap.Result = 1;
+                    oApiOutputWrap.DataOutPackets.Add("InvalidRowIds", JsonConvert.SerializeObject(aInvalidRowIds));
+                    oApiOutputWrap.DataOutPackets.Add("Message", aInvalidRowIds.Count > 0
+                        ? "Selected CS record is no longer available for approval because it has been settled by Cash/Credit or changed in another session. The selection has been removed."
+                        : "CS records are available for approval.");
+                }
+            }
+            catch (Exception ex)
+            {
+                string sExceptionMsg = "Error in CheckCsApprovalEligibility: " + ex.Message;
+                ApiLogService.writeExceptionApiLog(sExceptionMsg, ex);
+                oApiOutputWrap.Result = -1;
+                oApiOutputWrap.ErrorMsg = sExceptionMsg;
+            }
+
+            return oApiOutputWrap;
+        }
+
+        private static List<int> GetIneligibleCsApprovalRowIds(SqlConnection oSqlConn, SqlTransaction oSqlTransaction, IEnumerable<int> aSelectedRowIds)
+        {
+            List<int> aInvalidRowIds = new List<int>();
+
+            foreach (int nRowId in aSelectedRowIds.Where(x => x > 0).Distinct())
+            {
+                const string sSql = @"
+DECLARE @ApproveStatusId INT = dbo.rwf_fn_getAppListElmRowId('CS_APPROVE_STATUS', 'INITIATE');
+DECLARE @CashModeId INT = dbo.rwf_fn_getAppListElmRowId('BILL_RECEIPT_TYPES', 'CASH');
+DECLARE @CreditModeId INT = dbo.rwf_fn_getAppListElmRowId('BILL_RECEIPT_TYPES', 'CREDIT');
+
+SELECT CASE WHEN EXISTS
+(
+    SELECT 1
+    FROM TBL_CHALLEN_HEAD_SALES WITH (UPDLOCK, HOLDLOCK)
+    WHERE row_id = @RowId
+      AND chal_sale_sub_type = 'CS'
+      AND ISNULL(isFinal, 0) = 1
+      AND (approvestatus2applist = @ApproveStatusId OR approvestatus2applist IS NULL)
+      AND ISNULL(receiptmode2AppElm, 0) NOT IN (@CashModeId, @CreditModeId)
+) THEN 1 ELSE 0 END;";
+
+                using (SqlCommand oSqlCmd = new SqlCommand(sSql, oSqlConn))
+                {
+                    if (oSqlTransaction != null)
+                    {
+                        oSqlCmd.Transaction = oSqlTransaction;
+                    }
+
+                    oSqlCmd.Parameters.AddWithValue("@RowId", nRowId);
+                    bool lIsEligible = Convert.ToInt32(oSqlCmd.ExecuteScalar()) == 1;
+                    if (!lIsEligible)
+                    {
+                        aInvalidRowIds.Add(nRowId);
+                    }
+                }
+            }
+
+            return aInvalidRowIds;
         }
 
 
