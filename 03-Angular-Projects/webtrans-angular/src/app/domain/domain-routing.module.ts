@@ -290,6 +290,8 @@ import { RtochallencomponentComponent } from './reports/rtochallencomponent/rtoc
 import { BankReconciliationComponent } from './reports/bank-reconciliation/bank-reconciliation.component';
 import { TdsReportComponent } from './reports/tds-report/tds-report.component';
 import { PayableoutstandingBDComponent } from './reports/payableoutstanding-bd/payableoutstanding-bd.component';
+import { LhsRateListComponent } from './Master/LhsRate/lhs-rate-list/lhs-rate-list.component';
+import { LhsRateEntryComponent } from './Master/LhsRate/lhs-rate-entry/lhs-rate-entry.component';
 
 const routes: Routes = [
   {
@@ -3573,6 +3575,24 @@ const routes: Routes = [
           componentName: 'TdsReportComponent',
           route: 'tdsreport',
           SideBar: true,
+        },
+      },
+      {
+        path: 'LhsRateList',
+        component: LhsRateListComponent,
+        data: {
+          componentName: 'LhsRateListComponent',
+          route: 'LhsRateList',
+          SideBar: true,
+        },
+      },
+      {
+        path: 'LhsRateEntry',
+        component: LhsRateEntryComponent,
+        data: {
+          componentName: 'LhsRateEntryComponent',
+          route: 'LhsRateEntry',
+          SideBar: false,
         },
       },
     ],
