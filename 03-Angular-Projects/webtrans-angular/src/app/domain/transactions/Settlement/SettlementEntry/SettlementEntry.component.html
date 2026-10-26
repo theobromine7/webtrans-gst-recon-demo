@@ -356,8 +356,8 @@
 													type='text' disabled style="width: 100px;"
 													[(ngModel)]="oSettlementDetail.TotalAmount" /></td>
 											<td *ngIf="isPartialSettlementEnabled()"><input class="form-control inputs"
-													type="text" disabled style="width: 100px;"
-													[value]="(oSettlementDetail.total_pending_amount ?? oSettlementDetail.TotalAmount) | number:'1.2-2'" /></td>
+												type="text" disabled style="width: 100px;"
+													[value]="getPartialSettlementAllowedAmount(oSettlementDetail) | number:'1.2-2'" /></td>
 											<td><input tabindex='1' class="form-control inputs" id='RecievedAmount'
 													name='RecievedAmount' type='text' (keypress)="decimalFilter($event)"
 													(change)="TDSChange(oSettlementDetail, 'received')"
@@ -457,7 +457,7 @@
 											<td
 												*ngIf="oSelectedSettlementType === 'GCWise' || oSelectedSettlementType === 'PartyWise'">
 												<input tabindex="1" class="form-control inputs" id="AdditionalCharge"
-													(change)="TDSChange(oSettlementDetail)" name="AdditionalCharge" type="text"
+													(change)="TDSChange(oSettlementDetail, 'additional')" name="AdditionalCharge" type="text"
 													style="width: 100px;" [(ngModel)]="oSettlementDetail.AdditionalCharge"
 													(keypress)="decimalFilter($event)"
 													[disabled]="isAdditionalChargeDisabled(oSettlementDetail)" />

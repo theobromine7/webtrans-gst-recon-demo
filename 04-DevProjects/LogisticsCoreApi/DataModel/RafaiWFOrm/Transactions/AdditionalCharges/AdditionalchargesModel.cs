@@ -63,15 +63,15 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.AdditionalCharges
         [DBColumn("remark")]
         public string? Remark { get; set; }
         [DBColumn("charge_amount")]
-        public Double HeadAmount { get; set; }
+        public Double? HeadAmount { get; set; } = 0.0; 
         [DBColumn("total_amount")]
-        public Double Total { get; set; }
+        public Double? Total { get; set; } = 0.0;
         [DBColumn("tds_amount")]
-        public Double TDSAmount { get; set; }
+        public Double? TDSAmount { get; set; } = 0.0;
         [DBColumn("rounding_amount")]
-        public Double RoundingAmount { get; set; }
+        public Double RoundingAmount { get; set; } = 0.0;
         [DBColumn("grand_total")]
-        public Double Grandtotal { get; set; }
+        public Double? Grandtotal { get; set; } = 0.0;
         [DBColumn("branch2branch")]
         public ObjectReference? CreatedByBranch { get; set; }
         [DBColumn("dept2bus_dept")]
@@ -104,7 +104,7 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.AdditionalCharges
         public bool IsDisable { get; set; } = false;
 
         [DBColumn("tdspercent")]
-        public Double? TdsPercentage { get; set; }
+        public Double? TdsPercentage { get; set; } = 0.0;
 
 
     }

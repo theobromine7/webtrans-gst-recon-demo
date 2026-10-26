@@ -151,6 +151,7 @@ namespace LogisticsCoreApi
             new Component() { ComponentId = "LGT_MATHADI_ENTRY", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Masters.MathadiEntry.MathadiEntryDataService", Active = true  },
             new Component() { ComponentId = "LGT_COMPONENT_MASTER", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Masters.ComponentMaster.ComponentMasterDataService", Active = true  },
             new Component() { ComponentId = "LGT_LOCAL_ROUTE", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Masters.LocalRoute.LocalRouteDataService", Active = true  },
+            new Component() { ComponentId = "LGT_LHSRATE", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Masters.LhsRate.LhsRateDataService", Active = true },
 
 
         };

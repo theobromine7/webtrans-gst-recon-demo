@@ -72,6 +72,9 @@ export class SettlementEntryComponent implements OnInit {
   /* Each page will have these data sets by sure just change 'oSettlementDataEntity' to 'o<componentid>DataEntity' */
   oSettlementDataEntity: any = {};
   oSettlementDetailEmptyRecord: any = {};
+  // Keeps the saved/base pending amount outside the entity graph.  The value
+  // must not be posted back as an ORM column when Additional Charge changes.
+  private oPartialSettlementBaseAmounts = new WeakMap<object, number>();
   oAppVariables: any = {};
   oAppDataLists: any = {};
   oDropdownBankList: any = {};
@@ -796,6 +799,34 @@ export class SettlementEntryComponent implements OnInit {
     return Number(oGbThis.oAppVariables?.['LGT_IS_PARTIAL_CS']) === 1;
   }
 
+  getPartialSettlementBaseAmount(item: any): number {
+    const pendingAmount = item?.total_pending_amount != null && item.total_pending_amount !== ''
+      ? Number(item.total_pending_amount) || 0
+      : Number(item?.TotalAmount) || 0;
+
+    if (!item || typeof item !== 'object') {
+      return pendingAmount;
+    }
+
+    let baseAmount = oGbThis.oPartialSettlementBaseAmounts.get(item);
+    if (baseAmount == null) {
+      const isNewDetail = oGbThis.oRafaiOrmWrapper.isDataRecordMarkedAsCreate(item);
+      // Persisted partial details store their allowed amount, which already
+      // includes their saved Additional Charge. New rows contain only the
+      // current outstanding balance.
+      baseAmount = isNewDetail
+        ? pendingAmount
+        : Math.max(pendingAmount - (Number(item.AdditionalCharge) || 0), 0);
+      oGbThis.oPartialSettlementBaseAmounts.set(item, baseAmount);
+    }
+
+    return baseAmount;
+  }
+
+  getPartialSettlementAllowedAmount(item: any): number {
+    return oGbThis.getPartialSettlementBaseAmount(item) + Math.max(Number(item?.AdditionalCharge) || 0, 0);
+  }
+
   isSettlementDetailLockedByAnotherSettlement(item: any): boolean {
     if (sGbEntityRowId === '-1') return false;
     const latestSettlementNo = String(item?.LatestSettlementNo || '').trim();
@@ -884,9 +915,7 @@ export class SettlementEntryComponent implements OnInit {
     // }
     if (String(paymentMode.RefText || '').toUpperCase() !== 'CASH' &&
       String(paymentMode.RefText || '').toUpperCase() !== 'PLEASE SELECT') {
-      const pendingAmount = item.total_pending_amount != null && item.total_pending_amount !== ''
-        ? Number(item.total_pending_amount) || 0
-        : Number(item.TotalAmount) || 0;
+      const pendingAmount = oGbThis.getPartialSettlementAllowedAmount(item);
       const tds = Number(item.TDS) || 0;
       const deduction = Number(item.Deduction) || 0;
       item.Total_Received_Amount = Math.max(pendingAmount - tds - deduction, 0).toFixed(2);
@@ -894,8 +923,7 @@ export class SettlementEntryComponent implements OnInit {
   }
 
   isAdditionalChargeDisabled(item: any): boolean {
-    return oGbThis.isPartialSettlementEnabled() ||
-      oGbThis.processSettlementEnableDisableDataMatrix('ChallencntrlAC') ||
+    return oGbThis.processSettlementEnableDisableDataMatrix('ChallencntrlAC') ||
       oGbThis.DisableforPayment(item?.ops_status2app_elm?.Code) ||
       oGbThis.isSettlementDetailLockedByAnotherSettlement(item);
   }
@@ -1159,10 +1187,15 @@ export class SettlementEntryComponent implements OnInit {
 
 
     if (oGbThis.isPartialSettlementEnabled()) {
-      values.AdditionalCharge = 0;
-      const pendingAmount = values.total_pending_amount != null && values.total_pending_amount !== ''
-        ? Number(values.total_pending_amount) || 0
-        : Number(values.TotalAmount) || 0;
+      let additionalCharge = Number(values.AdditionalCharge) || 0;
+      if (additionalCharge < 0) {
+        oGbThis.oComboDialogService.openConfirmDialog(
+          'dummy', 'Partial Settlement', 'Additional Charge cannot be negative.', ['Ok']
+        );
+        values.AdditionalCharge = 0;
+        additionalCharge = 0;
+      }
+      const pendingAmount = oGbThis.getPartialSettlementBaseAmount(values) + additionalCharge;
       const tdsAmount = Number(values.TDS) || 0;
       const deductionAmount = Number(values.Deduction) || 0;
 
@@ -1194,15 +1227,31 @@ export class SettlementEntryComponent implements OnInit {
       const receivedAmount = Number(values.Total_Received_Amount) || 0;
       const appliedAmount = receivedAmount + tdsAmount + deductionAmount;
 
+      // New partial settlements initially fill Received Amount with the full
+      // pending balance.  When the user subsequently enters TDS/Deduction,
+      // reduce Received Amount by the excess instead of rejecting the entry.
+      // This keeps Received + TDS + Deduction exactly within the pending
+      // amount while preserving the entered TDS/Deduction values.
+      if ((changedField === 'tds' || changedField === 'deduction') &&
+        tdsAmount >= 0 && deductionAmount >= 0 &&
+        (tdsAmount + deductionAmount) <= pendingAmount &&
+        appliedAmount > pendingAmount) {
+        values.Total_Received_Amount = Math.max(pendingAmount - tdsAmount - deductionAmount, 0).toFixed(2);
+        return;
+      }
+
       if (receivedAmount < 0 || tdsAmount < 0 || deductionAmount < 0 || appliedAmount > pendingAmount) {
         oGbThis.oComboDialogService.openConfirmDialog(
           'dummy', 'Partial Settlement',
-          `Received Amount + TDS + Deduction cannot exceed the pending amount (${pendingAmount.toFixed(2)}).`,
+          `Received Amount + TDS + Deduction cannot exceed the pending amount including Additional Charge (${pendingAmount.toFixed(2)}).`,
           ['Ok']
         );
         if (changedField === 'received') values.Total_Received_Amount = 0;
         if (changedField === 'tds') values.TDS = 0;
         if (changedField === 'deduction') values.Deduction = 0;
+        if (changedField === 'additional') {
+          values.AdditionalCharge = Math.max(appliedAmount - oGbThis.getPartialSettlementBaseAmount(values), 0).toFixed(2);
+        }
       }
       return;
     }
@@ -2154,20 +2203,18 @@ ManageSettlementClientValidations = {
           // }
 
           if (sValidationResult.length < 1 && oGbThis.isPartialSettlementEnabled()) {
-            const pendingAmount = element.total_pending_amount != null && element.total_pending_amount !== ''
-              ? Number(element.total_pending_amount) || 0
-              : Number(element.TotalAmount) || 0;
+            const pendingAmount = oGbThis.getPartialSettlementAllowedAmount(element);
             const receivedAmount = Number(element.Total_Received_Amount) || 0;
             const tdsAmount = Number(element.TDS) || 0;
             const deductionAmount = Number(element.Deduction) || 0;
             const appliedAmount = receivedAmount + tdsAmount + deductionAmount;
 
-            if (Number(element.AdditionalCharge) !== 0) {
-              sValidationResult = '{Additional Charge is not allowed with partial settlement.}';
+            if (Number(element.AdditionalCharge) < 0) {
+              sValidationResult = '{Additional Charge cannot be negative.}';
             } else if (pendingAmount > 0 && appliedAmount <= 0) {
               sValidationResult = '{Received Amount, TDS or Deduction must be greater than zero.}';
             } else if (appliedAmount > pendingAmount) {
-              sValidationResult = `{Settlement amount cannot exceed pending amount ${pendingAmount.toFixed(2)}.}`;
+              sValidationResult = `{Settlement amount cannot exceed pending amount including Additional Charge ${pendingAmount.toFixed(2)}.}`;
             }
           }
 

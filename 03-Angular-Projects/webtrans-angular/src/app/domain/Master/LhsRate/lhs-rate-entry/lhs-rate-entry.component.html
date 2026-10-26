@@ -1,0 +1,155 @@
+<div class="content-wrapper pb-0" *ngIf="lPageDataLoaded | async">
+	<div class="page-header flex-wrap mb-3">
+		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+			<div>
+				<div class="page-title white mb-2">LHS Rate Sheet</div>
+			</div>
+			<div class="d-flex flex-wrap justify-content-between btn-wrapper"></div>
+			<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+				<button id="btnviewlist" type="button" class="btn btn-outline-primary btn-icon-text"
+					(click)="onClickGoToRateList()">View List</button>
+
+				<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="onSubmitRateForm($event)">
+					<i class="mdi mdi-content-save action-btn-icon-prepend"></i> SAVE
+				</button>
+			</div>
+		</div>
+	</div>
+
+	<div class="row">
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+				<div class="card-body">
+
+					<div style="margin-top: -10px;">
+						<div id="dvMessage" class="general-error-message-section mt-1 mb-3">
+							<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode === 'error',
+												'warning-message-data': sUxMsgMode === 'warning',
+												'info-message-data ': sUxMsgMode === 'info'}" data-xtype={{sUxMsgMode}}>
+
+								<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode === 'error',
+																		'fa-exclamation-circle': sUxMsgMode === 'warning',
+																		'fa-info-circle': sUxMsgMode === 'info'}" aria-hidden="true"></i>{{ sUxMsg }}
+							</div>
+						</div>
+					</div>
+
+					<form #lhsRateForm="ngForm" (ngSubmit)="onSubmitRateForm($event)" novalidate>
+
+						<!-- ------------------------------------------------------------ head -->
+						<div class="row">
+							<div class="form-group col-md-4">
+								<label #FromBranch for='FromBranch' class="combo-dialog-label form-label">From
+									Branch<span class="star">*</span></label>
+								<input tabindex='1' data-xcombo='SelectFromBranchForRoute' class="form-control inputs"
+									id='FromBranch' name='FromBranch' type='text'
+									[(ngModel)]="oDataEntity.lhsRateMaster.FromBranch.Text">
+							</div>
+
+							<div class="form-group col-md-4">
+								<label #ToCity for='ToCity' class="combo-dialog-label form-label">To City<span
+										class="star">*</span></label>
+								<input tabindex='2' data-xcombo='SelectToCity' class="form-control inputs" id='ToCity'
+									name='ToCity' type='text' [(ngModel)]="oDataEntity.lhsRateMaster.ToCity.Text">
+							</div>
+
+							<div class="form-group col-md-4">
+								<label #VehicleType for='VehicleType' class="combo-dialog-label form-label">Vehicle
+									Type</label>
+								<input tabindex='3' data-xcombo='SelectVehicleTypeForLhs' class="form-control inputs"
+									id='VehicleType' name='VehicleType' type='text'
+									[(ngModel)]="oDataEntity.lhsRateMaster.VehicleType.Text">
+							</div>
+						</div>
+
+						<!-- ------------------------------------------------------------ charges -->
+						<div class="page-title mb-3 mt-3">Charges</div>
+
+						<div class="row align-items-end">
+							<div class="form-group col-md-4">
+								<label #ChargeHead for='ChargeHead' class="combo-dialog-label form-label">Charge
+									Head<span class="star">*</span></label>
+								<input tabindex='4' data-xcombo='SelectChargesForRouteMaster'
+									class="form-control inputs" id='ChargeHead' name='ChargeHead' type='text'
+									[(ngModel)]="ChargeDetailEmptyRecord.RouteChargToChargHead.Text">
+							</div>
+
+							<div class="form-group col-md-4">
+								<label for="Amount1">Amount<span class="star">*</span></label>
+								<input class="form-control" id="Amount1" name="Amount1" type="number" min="0"
+									[(ngModel)]="ChargeDetailEmptyRecord.Amount1">
+							</div>
+
+							<div class="form-group col-md-3">
+								<button *ngIf="!isChargeEditMode" type="button" class="btn btn-primary px-4"
+									(click)="onAddRateCharge($event)">
+									Add
+								</button>
+
+								<div *ngIf="isChargeEditMode" class="d-flex flex-row gap-2">
+									<button type="button" class="btn btn-success btn-sm px-3"
+										(click)="onUpdateRateCharge()">
+										Update
+									</button>
+									<button type="button" class="btn btn-secondary btn-sm px-3"
+										(click)="onCancelChargeEdit()">
+										Cancel
+									</button>
+								</div>
+							</div>
+						</div>
+
+						<div class="table-responsive fix-table-full-screen">
+							<table class="table">
+								<thead class="table-dark fixTableHead">
+									<tr>
+										<th>Actions</th>
+										<th>Charge Head</th>
+										<th class="text-end">Amount</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr *ngFor="let chargeRecord of oDataEntity.lhsRateCharges; let i = index">
+										<ng-container
+											*ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(chargeRecord)">
+											<td>
+												<a (click)="onEditRateCharge(chargeRecord.RowId)" class="me-2">
+													<i class="mdi mdi-pencil text-primary action-icon-table"
+														title="Edit"></i>
+												</a>
+												<a (click)="onDeleteRateCharge(chargeRecord.RowId)">
+													<i class="mdi mdi-delete text-danger action-icon-table"
+														title="Delete"></i>
+												</a>
+											</td>
+											<td>{{ chargeRecord.RouteChargToChargHead?.Text }}</td>
+											<td class="text-end">{{ chargeRecord.Amount1 | number:'1.2-2' }}</td>
+										</ng-container>
+									</tr>
+
+									<tr *ngIf="getLiveCharges().length < 1">
+										<td colspan="3" class="text-center text-muted">No charges added yet.</td>
+									</tr>
+								</tbody>
+								<tfoot *ngIf="getLiveCharges().length > 0">
+									<tr>
+										<th colspan="2" class="text-end">Total</th>
+										<th class="text-end">{{ totalRateAmount | number:'1.2-2' }}</th>
+									</tr>
+								</tfoot>
+							</table>
+						</div>
+
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+		</div>
+	</footer>
+</div>
