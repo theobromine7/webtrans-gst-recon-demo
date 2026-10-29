@@ -900,11 +900,11 @@ export class VendormasterentryComponent implements OnInit {
       return `required fields or invalid format (${messages})`;
     }
 
-    const gstNo = partyMaster.GstCustWise ? partyMaster.GstCustWise.trim() : '';
+    // const gstNo = partyMaster.GstCustWise ? partyMaster.GstCustWise.trim() : '';
 
-    if (gstNo.length > 0 && gstNo.length !== 15) {
-      return `GST No. should be exactly 15`;
-    }
+    // if (gstNo.length > 0 && gstNo.length !== 15) {
+    //   return `GST No. should be exactly 15`;
+    // }
 
 
     const panNo = partyMaster.Pan ? partyMaster.Pan.trim() : '';

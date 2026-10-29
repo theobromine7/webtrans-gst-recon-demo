@@ -63,6 +63,7 @@ interface TripDocumentVM {
   DocId: string;
   Date: string;
   Description: string;
+  TouchingBranches: string;
   Amount: number;
   Exclude: boolean;
 
@@ -1005,7 +1006,7 @@ console.log("oGbThis.ExcLhsList",oGbThis.ExcLhsList);
 
     oGbThis.ensureTripHeaderComboObjects();
 
-    ['EmptyRunKm', 'GpsKm', 'LoadedKm', 'OperationKm'].forEach(
+    ['EmptyRunKm', 'GpsKm', 'LoadedKm', 'OperationKm', 'StartKm', 'CloseKm'].forEach(
       (sFieldName: string) => {
         if (
           oGbThis.oDataEntity.TripDetail[sFieldName] === undefined ||
@@ -1139,6 +1140,17 @@ console.log("oGbThis.ExcLhsList",oGbThis.ExcLhsList);
     if (oGbThis.isMissingCombo(oTripDetail.Driver)) {
       aErrors.push('Please select Driver Name.');
     }
+
+    const nStartKm = Number(oTripDetail.StartKm);
+    const nCloseKm = Number(oTripDetail.CloseKm);
+    const lIsFinalClose = oTripDetail.IsFinalClose === true || oTripDetail.IsFinalClose === 1;
+    // Do not block an open trip whose Close KM has not yet been entered.
+    // Once Close KM is provided (or the trip is finalised), it cannot be
+    // smaller than Start KM.
+    if (Number.isFinite(nStartKm) && Number.isFinite(nCloseKm) &&
+        (lIsFinalClose || nCloseKm > 0) && nCloseKm < nStartKm) {
+      aErrors.push('Close KM cannot be less than Start KM.');
+    }
     // if (oGbThis.isMissingCombo(oTripDetail.PayMode)) {
     //   aErrors.push('Please select Pay Mode.');
     // }
@@ -1251,6 +1263,7 @@ console.log("oGbThis.ExcLhsList",oGbThis.ExcLhsList);
     { headerName: 'Doc Type', field: 'DocType', minWidth: 105 },
     { headerName: 'From', field: 'Date', minWidth: 145 },
     { headerName: 'To', field: 'Description', minWidth: 145 },
+    { headerName: 'Touching Branches', field: 'TouchingBranches', minWidth: 220 },
     { headerName: 'Run Distance', field: 'Amount', minWidth: 120 },
     this.createExcludeColumn(),
   ];
@@ -1258,6 +1271,7 @@ console.log("oGbThis.ExcLhsList",oGbThis.ExcLhsList);
   emptyRunColumnDefs: any[] = [
     this.createActionColumn(true, 'emptyrun'),
     { headerName: 'KM', field: 'Km', minWidth: 120 },
+    { headerName: 'Type', valueGetter: (params: any) => this.getDisplayText(params.data?.EmptyRunType), minWidth: 130 },
     { headerName: 'From', valueGetter: (params: any) => this.getDisplayText(params.data?.FromArea), minWidth: 180 },
     { headerName: 'To', valueGetter: (params: any) => this.getDisplayText(params.data?.ToArea), minWidth: 180 },
     { headerName: 'Remarks', field: 'Remarks', minWidth: 220 },
@@ -1807,6 +1821,19 @@ if (
     if (!oGbThis.emptyRunRecord.ToArea) {
       oGbThis.emptyRunRecord.ToArea = { Code: '-1', Text: '' };
     }
+    const sCurrentTypeCode = `${oGbThis.emptyRunRecord.EmptyRunType?.Code ?? '-1'}`;
+    if (!oGbThis.emptyRunRecord.EmptyRunType || sCurrentTypeCode === '-1' || !oGbThis.emptyRunRecord.EmptyRunType.Text) {
+      const oDefaultType = (oGbThis.oAppDataLists?.EMPTY_RUN_TYPE || []).find((x: any) => x.Text === 'Market')
+        || (oGbThis.oAppDataLists?.EMPTY_RUN_TYPE || [])[0];
+      oGbThis.emptyRunRecord.EmptyRunType = { Code: oDefaultType?.Code ?? '-1', Text: oDefaultType?.Text ?? '' };
+    }
+  }
+
+  onEmptyRunTypeChange(sCode: any): void {
+    oGbThis.ensureEmptyRunComboObjects();
+    const oType = (oGbThis.oAppDataLists?.EMPTY_RUN_TYPE || [])
+      .find((x: any) => `${x.Code}` === `${sCode}`);
+    oGbThis.emptyRunRecord.EmptyRunType.Text = oType?.Text || '';
   }
 
   private ensureAdvanceRecordObjects(): void {
@@ -2249,6 +2276,14 @@ if (
           oGbThis.advanceRecord.DocType.Text || '';
         oSearchDataSpec.CustomSearchParms['VehicleId'] =
           oGbThis.oDataEntity.TripDetail.VehicleNo.Code;
+        // The advance document picker must use the same document set as the
+        // DOC tab.  Vehicle alone can return documents belonging to an older
+        // trip for that vehicle.
+        // Combo custom parameters are deserialized by the API as strings.
+        // Sending a number causes System.Text.Json to reject the request.
+        oSearchDataSpec.CustomSearchParms['TripId'] = String(
+          oGbThis.oDataEntity?.TripDetail?.RowId ?? '-1',
+        );
 
         break;
 
@@ -2315,6 +2350,7 @@ if (
           aSelectedRecords[0].row_id; // SP 'row_id' → VehicleId
         oGbThis.oDataEntity.TripDetail.VehicleNo.Text =
           aSelectedRecords[0].Text;
+        oGbThis.populateStartKmFromPreviousTrip();
         sComboTargetId = 'VehicleId'; // SP 'VehicleNo' → VehicleText // SP 'VehicleNo' → VehicleText
         break;
       case 'SelectDocumentTypeAdvance':
@@ -2525,8 +2561,8 @@ if (
           DocType: 'LHS',
           DocId: lhs.LhsNo || lhs.lhs_no || lhs.DocNo?.Text || '',
           Date: getRefText(lhs.FromCity) || getRefText(lhs.OriginalBranch),
-          Description:
-            getRefText(lhs.DestinationCity) || getRefText(lhs.FinalBranch),
+          Description: getRefText(lhs.DestinationCity) || getRefText(lhs.FinalBranch),
+          TouchingBranches: lhs.TouchingBranches || '',
           Amount: lhs.TripDistance || lhs.RemainingDistance || '',
           Exclude: lhs.Exclude,
           _sourceRef: lhs,
@@ -2547,6 +2583,7 @@ if (
             getRefText(drs.CreatedByBranch) ||
             formatDate(drs.TDate),
           Description: getRefText(drs.ToLocation),
+          TouchingBranches: '',
           Amount: drs.Distance || drs.StartKms || '',
           Exclude: drs.Exclude,
           _sourceRef: drs,
@@ -2560,8 +2597,8 @@ if (
   // ------------------- API: Get Trip Data -------------------
   getTripClosingPageData(): void {
     const oDataInPackets = {
-      AppVariableNames: 'LGT_ADV_ROW_ID',
-      AppListRefNames: 'DOCUMENT_TYPE,BILL_RECEIPT_TYPES',
+      AppVariableNames: 'LGT_ADV_ROW_ID,LGT_INVOICE_PRINT_URL',
+      AppListRefNames: 'DOCUMENT_TYPE,BILL_RECEIPT_TYPES,EMPTY_RUN_TYPE',
       EntityRowId: sGbEntityRowId,
     };
 
@@ -2611,6 +2648,7 @@ if (
         oGbThis.emptyRunRecord = JSON.parse(
           JSON.stringify(oGbThis.EmptyRunEmptyRecord),
         );
+        oGbThis.ensureEmptyRunComboObjects();
         oGbThis.advanceRecord = JSON.parse(
           JSON.stringify(oGbThis.AdvanceEmptyRecord),
         );
@@ -2841,6 +2879,48 @@ oGbThis.oDataEntity.TripDetail.IsSettleNow= 0;
     } else {
       oGbThis.isSubmitting = false;
     }
+  }
+
+  isStartKmLocked(): boolean {
+    const oTrip = oGbThis.oDataEntity?.TripDetail;
+    return oGbThis.isTripClosedForEntry() || oTrip?.StartKmLocked === true;
+  }
+
+  private populateStartKmFromPreviousTrip(): void {
+    const oTrip = oGbThis.oDataEntity?.TripDetail;
+    const sVehicleRowId = oTrip?.VehicleNo?.Code;
+    if (!sVehicleRowId || sVehicleRowId === '-1') return;
+
+    oGbThis.oRestApiService.getPostApiResponse(
+      'LGT_TRIP',
+      'getVehicleKmStatus',
+      { VehicleRowId: sVehicleRowId, TripRowId: oTrip?.RowId ?? '-1' },
+      true,
+      (oApiResponse: any) => {
+        const sPreviousCloseKm = oApiResponse?.DataOutPackets?.PreviousCloseKm;
+        if (sPreviousCloseKm !== undefined && sPreviousCloseKm !== null && sPreviousCloseKm !== '') {
+          oTrip.StartKm = Number(sPreviousCloseKm);
+          oTrip.StartKmLocked = true;
+        } else {
+          // No previous close KM: the operator must be allowed to enter it.
+          oTrip.StartKmLocked = false;
+        }
+      },
+    );
+  }
+
+  TripClosingPrint(): void {
+    let sPrintUrl: string = oGbThis.oAppVariables?.['LGT_INVOICE_PRINT_URL'] || '';
+    if (!sPrintUrl) {
+      ManageMsgPanel.showScreenMessage(MsgType.Warning, 'Trip print URL is not configured.', 'head');
+      return;
+    }
+    sPrintUrl = sPrintUrl
+      .replace('{0}', oGbThis.oDataEntity?.TripDetail?.TripId || '')
+      .replace('{1}', 'TripClosing_DOC');
+    // Keep the print execution flow consistent with CreditInvoiceEntry.
+    oGbThis.addDebugInfo(sPrintUrl);
+    window.open(sPrintUrl);
   }
   onClickGoToNewEntry(sEntityRowId: any) {
     // let sRoutePath: string = "/App/lhs-entry";

@@ -905,7 +905,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.CashMemo
                   oLogisticSessionData.LoginBranch.Code, oLogisticSessionData.LoginAccount.Code,
                   oLogisticSessionData.LoginUser.Code, oLogisticSessionData.LoginDept.Code,
                   (@lIsNewCashEntry ? "1" : "0"), oPreSaveCashData["LRLastStatusIDs"], oPreSaveCashData["DeletedGcRowIds"], oPreSaveCashData["AddedGCRowIds"], oPreSaveCashData["JsonData"], oLogisticSessionData.FinancialYearObj.Code
-              , oLogisticSessionData.LoginGodown.Code, oPreProcessedCashEntity.cashchallenHead.RowId);
+              , oLogisticSessionData.LoginGodown.Code, -1);
 
 
             sSaveBlock = sSaveBlock.Replace("%CUSTOM-POST-SQL%", sPostSaveSql);

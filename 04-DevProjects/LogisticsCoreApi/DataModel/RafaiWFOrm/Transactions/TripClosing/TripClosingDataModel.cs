@@ -68,6 +68,12 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.TripClosing
         [DBColumn("operation_km")]
         public double? OperationKm { get; set; }
 
+        [DBColumn("start_km")]
+        public double? StartKm { get; set; }
+
+        [DBColumn("close_km")]
+        public double? CloseKm { get; set; }
+
         [DBColumn("close_date")]
         public DateTime? CloseDate { get; set; }
 
@@ -148,6 +154,9 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.TripClosing
 
         [DBColumn("remarks")]
         public string? Remarks { get; set; }
+
+        [DBColumn("empty_run_type2app_elm")]
+        public ObjectReference? EmptyRunType { get; set; }
 
         [DBColumn("IsExcluded")]
         public bool Exclude { get; set; }

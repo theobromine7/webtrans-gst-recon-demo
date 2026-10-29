@@ -34,6 +34,9 @@ namespace LogisticsCoreApi.DataServices.Transactions.TripClosing
                     case "saveEntityGraph":
                         oApiOutputWrap = TripClosingDataAccess.saveEntityGraphMain(oPostData.DataInPackets["DataEntity"], oPostData.LogisticSessionData!);
                         break;
+                    case "getVehicleKmStatus":
+                        oApiOutputWrap = TripClosingDataAccess.getVehicleKmStatus(oPostData.DataInPackets["VehicleRowId"], oPostData.DataInPackets["TripRowId"]);
+                        break;
                     case "ExcelImport":
                         oApiOutputWrap = TripClosingDataAccess.ExcelImport(oPostData.DataInPackets!, oPostData.CoreSessionData!);
                         break;

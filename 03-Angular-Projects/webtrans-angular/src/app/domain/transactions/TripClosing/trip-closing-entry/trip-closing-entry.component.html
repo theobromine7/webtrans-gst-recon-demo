@@ -16,7 +16,7 @@
 						(click)="onClickBackToViewList($event)">
 						View List</button>
 					<button type="button" class="btn btn-outline-secondary btn-fw">CANCEL</button>
-					<button type="button" class="btn btn-outline-secondary btn-fw">PRINT</button>
+					<button type="button" class="btn btn-outline-secondary btn-fw" (click)="TripClosingPrint()">PRINT</button>
 					<button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="onSubmitForm()"
 						[disabled]="oDataEntity?.TripDetail?.IsFinaltrip == 1">
 
@@ -146,6 +146,16 @@
 										<input maxlength='50' tabindex='9' data-xcombo='selectDriverForFuel'
 											class="form-control inputs" id='TripDriver' name='TripDriver' type='text'
 											[(ngModel)]="oDataEntity.TripDetail.Driver.Text">
+									</div>
+									<div class="trip-header-field">
+										<label for='StartKm' class="form-label">Start KM</label>
+										<input tabindex='9' class="form-control inputs" id='StartKm' name='StartKm' type='number'
+											[(ngModel)]="oDataEntity.TripDetail.StartKm" [disabled]="isStartKmLocked()">
+									</div>
+									<div class="trip-header-field">
+										<label for='CloseKm' class="form-label">Close KM</label>
+										<input tabindex='9' class="form-control inputs" id='CloseKm' name='CloseKm' type='number'
+											[(ngModel)]="oDataEntity.TripDetail.CloseKm" [disabled]="isTripClosedForEntry()">
 									</div>
 									<div class="trip-header-field">
 										<label #GPSKM for='GPSKM' class="form-label">GPS KM</label>
@@ -415,8 +425,14 @@
 																name="Km">
 
 														</div>
-														<div class="form-group col-md-3">
-															<label for="PlaceFrom" #PlaceFrom
+										<div class="form-group col-md-3">
+											<label>Empty Run Type</label>
+											<select class="form-select" [(ngModel)]="emptyRunRecord.EmptyRunType.Code" (ngModelChange)="onEmptyRunTypeChange($event)" name="EmptyRunType">
+												<option *ngFor="let oOption of oAppDataLists.EMPTY_RUN_TYPE" [value]="oOption.Code">{{oOption.Text}}</option>
+											</select>
+										</div>
+										<div class="form-group col-md-3">
+											<label for="PlaceFrom" #PlaceFrom
 																class="combo-dialog-label form-label">From
 																Area</label>
 															<input type="text" id="PlaceFrom" name="PlaceFrom"

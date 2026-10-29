@@ -292,6 +292,9 @@ import { TdsReportComponent } from './reports/tds-report/tds-report.component';
 import { PayableoutstandingBDComponent } from './reports/payableoutstanding-bd/payableoutstanding-bd.component';
 import { LhsRateListComponent } from './Master/LhsRate/lhs-rate-list/lhs-rate-list.component';
 import { LhsRateEntryComponent } from './Master/LhsRate/lhs-rate-entry/lhs-rate-entry.component';
+import { VehicleTripReportComponent } from './reports/VehicleTripReport/vehicle-trip-report/vehicle-trip-report.component';
+import { RecievableoutstandingBdComponent } from './reports/recievableoutstanding-bd/recievableoutstanding-bd.component';
+import { GstrnccreportComponent } from './reports/gstrnccreport/gstrnccreport.component';
 
 const routes: Routes = [
   {
@@ -3132,6 +3135,15 @@ const routes: Routes = [
         },
       },
       {
+        path: 'recieveoutstandingbd',
+        component: RecievableoutstandingBdComponent,
+        data: {
+          componentName: 'RecievableoutstandingBdComponent',
+          route: 'recieveoutstandingbd',
+          SideBar: true,
+        },
+      },
+      {
         path: 'PendingGcforBilling',
         component: PendingGcforBillingComponent,
         data: {
@@ -3542,6 +3554,15 @@ const routes: Routes = [
         },
       },
       {
+        path: 'GstrReportNcc',
+        component: GstrnccreportComponent,
+        data: {
+          componentName: 'GstrnccreportComponent',
+          route: 'GstrReport',
+          SideBar: true,
+        },
+      },
+      {
         path: 'ExpenseUpload',
         component: ExpenseuploadComponent,
         data: {
@@ -3595,6 +3616,17 @@ const routes: Routes = [
           SideBar: false,
         },
       },
+
+      {
+        path: 'vehicle-trip-report',
+        component: VehicleTripReportComponent,
+        data: {
+          componentName: 'VehicleTripReportComponent',
+          route: 'vehicle-trip-report',
+          SideBar: true,
+        },
+      },
+
     ],
   },
 ];

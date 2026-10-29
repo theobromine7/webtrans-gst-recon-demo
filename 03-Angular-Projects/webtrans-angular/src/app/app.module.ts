@@ -369,6 +369,9 @@ import { TdsReportComponent } from './domain/reports/tds-report/tds-report.compo
 import { PayableoutstandingBDComponent } from './domain/reports/payableoutstanding-bd/payableoutstanding-bd.component';
 import { LhsRateListComponent } from './domain/Master/LhsRate/lhs-rate-list/lhs-rate-list.component';
 import { LhsRateEntryComponent } from './domain/Master/LhsRate/lhs-rate-entry/lhs-rate-entry.component';
+import { VehicleTripReportComponent } from './domain/reports/VehicleTripReport/vehicle-trip-report/vehicle-trip-report.component';
+import { RecievableoutstandingBdComponent } from './domain/reports/recievableoutstanding-bd/recievableoutstanding-bd.component';
+import { GstrnccreportComponent } from './domain/reports/gstrnccreport/gstrnccreport.component';
 
 // Create a list of components you want to be available as dialogs
 const DIALOG_COMPONENTS = [
@@ -731,6 +734,7 @@ export function initializeSessionManagement(
     PayableoutstandingBDComponent,
     LhsRateListComponent,
     LhsRateEntryComponent,
+    VehicleTripReportComponent,
     //* dont remove this declare DIALOG_COMPONENTS,
     // it is used to auto add new components to the module which will be used as dialog in the grid,
     // if you want to add a new dialog component then just add it to the DIALOG_COMPONENTS array and
@@ -739,6 +743,8 @@ export function initializeSessionManagement(
     ...DIALOG_COMPONENTS,
      CashstatementprintComponent,
      PayableoutstandingBDComponent,
+     RecievableoutstandingBdComponent,
+     GstrnccreportComponent,
   ],
   imports: [
     BrowserModule,

@@ -5,7 +5,7 @@ end
 
 go 
 
-CREATE  PROC [dbo].[lgt_sp_postSaveSettlementEntity]                                     
+CREATE PROCEDURE [dbo].[lgt_sp_postSaveSettlementEntity]                                     
 
 (@settHead int,@sDeletedGcRowIds varchar(max),@sAddedGCRowIds varchar(max),@LoginBranchID int,                                    
 
@@ -121,11 +121,12 @@ IF ISNULL(@ADCHeadId, 0) = 0
 DECLARE additional_charge_cursor CURSOR LOCAL FAST_FORWARD FOR
     SELECT
         sd.challen2challen_head,
-        CONVERT(DECIMAL(19,4), ISNULL(sd.additionalcharge, 0))
+        CONVERT(DECIMAL(19,4), SUM(ISNULL(sd.additionalcharge, 0)))
     FROM dbo.TBL_settlement_detail AS sd
-    WHERE sd.set_for2st_head = @settHead
-      AND sd.challen2challen_head IS NOT NULL
-    ORDER BY sd.row_id;
+    WHERE sd.challen2challen_head IS NOT NULL
+      AND ISNULL(sd.is_cancel, 0) = 0
+    GROUP BY sd.challen2challen_head
+    ORDER BY sd.challen2challen_head;
 
 OPEN additional_charge_cursor;
 
@@ -252,9 +253,7 @@ DEALLOCATE additional_charge_cursor;
 
         if @LGT_IS_PARTIAL_CS=1
         begin
-            if exists (select 1 from dbo.TBL_SETTLEMENT_DETAIL
-                       where set_for2st_head=@settHead and ISNULL(additionalcharge,0)<>0)
-                throw 51110,'Additional Charge is not allowed with partial settlement.',1;
+
 
             --if @isNew=0 and exists
             --(
@@ -291,16 +290,16 @@ DEALLOCATE additional_charge_cursor;
                 having SUM(ISNULL(sd.Total_Received_Amount,0)+ISNULL(sd.TDS,0)+ISNULL(sd.Deduction,0))<0
                     or
                     (
-                        dbo.lgt_fn_challan_lr_pending_amount(sd.challen2challen_head,sd.lr2lr_head,@settHead)>0
+                        dbo.lgt_fn_challan_lr_pending_amount(sd.challen2challen_head,sd.lr2lr_head,@settHead)+SUM(ISNULL(sd.additionalcharge,0))>0
                         and SUM(ISNULL(sd.Total_Received_Amount,0)+ISNULL(sd.TDS,0)+ISNULL(sd.Deduction,0))<=0
                     )
                     or SUM(ISNULL(sd.Total_Received_Amount,0)+ISNULL(sd.TDS,0)+ISNULL(sd.Deduction,0))>
-                       dbo.lgt_fn_challan_lr_pending_amount(sd.challen2challen_head,sd.lr2lr_head,@settHead)+0.01
+                       dbo.lgt_fn_challan_lr_pending_amount(sd.challen2challen_head,sd.lr2lr_head,@settHead)+SUM(ISNULL(sd.additionalcharge,0))+0.01
             )
                 throw 51113,'Settlement amount must be positive when pending amount exists and cannot exceed the pending CS amount.',1;
 
             update sd
-               set total_pending_amount=dbo.lgt_fn_challan_lr_pending_amount(sd.challen2challen_head,sd.lr2lr_head,@settHead)
+               set total_pending_amount=dbo.lgt_fn_challan_lr_pending_amount(sd.challen2challen_head,sd.lr2lr_head,@settHead)+ISNULL(sd.additionalcharge,0)
             from dbo.TBL_SETTLEMENT_DETAIL sd where sd.set_for2st_head=@settHead;
 
             update ch set latest_settlement_no=@settlement_no
@@ -707,7 +706,7 @@ END;
   --$$$$$$$$$$$ FINAL  $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$                             
 
 end
-Go
+GO
 
 
 GO

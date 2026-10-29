@@ -458,6 +458,7 @@
 												*ngIf="oSelectedSettlementType === 'GCWise' || oSelectedSettlementType === 'PartyWise'">
 												<input tabindex="1" class="form-control inputs" id="AdditionalCharge"
 													(change)="TDSChange(oSettlementDetail, 'additional')" name="AdditionalCharge" type="text"
+													(focus)="captureAdditionalCharge(oSettlementDetail)"
 													style="width: 100px;" [(ngModel)]="oSettlementDetail.AdditionalCharge"
 													(keypress)="decimalFilter($event)"
 													[disabled]="isAdditionalChargeDisabled(oSettlementDetail)" />

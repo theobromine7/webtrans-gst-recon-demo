@@ -75,6 +75,12 @@ export class SettlementEntryComponent implements OnInit {
   // Keeps the saved/base pending amount outside the entity graph.  The value
   // must not be posted back as an ORM column when Additional Charge changes.
   private oPartialSettlementBaseAmounts = new WeakMap<object, number>();
+  // Retains the last Additional Charge value while a detail is being edited,
+  // so only its change (not the full value repeatedly) is applied to Received.
+  private oPartialSettlementAdditionalChargeAmounts = new WeakMap<object, number>();
+  // GC rows where Additional Charge was entered in this edit must be fully
+  // settled. Historical rows are intentionally not added to this set.
+  private oGcAdditionalChargeFullSettlementRows = new WeakSet<object>();
   oAppVariables: any = {};
   oAppDataLists: any = {};
   oDropdownBankList: any = {};
@@ -168,7 +174,7 @@ export class SettlementEntryComponent implements OnInit {
   getSettlementEntryPageData(): void {
     let lReadyToCallApi = false, sContext = 'getSettlementEntryPageData';
     let oDataInPackets: any = {
-      "AppVariableNames": "LGT_IS_SHOW_CONSINEE_ROUTE,LGT_IS_COM_MODE_CRED,LGT_IS_PARTIAL_DS,LGT_IS_PARTIAL_CS,LGT_IS_COM_MODE_UPI,LGT_IS_COM_MODE_UPI_CRED,LGT_ISDEFAULT_CHEQUE,ISCOMPUSORYTSHAMALIANDDOORDEL,LGT_ISDEFAULT_CASH,LGT_IS_DISABLEFINALNONADMIN,LGT_ISDEFAULT_CASHGC,LGT_IS_EDITADMINFINAL,WEIGHTOFGCLOCKFOREXPS,LGT_DRS_SETTLEMENT_PRINT_URL,Lgt_disableCSdrs_Deducton,Lgt_disableTds",
+      "AppVariableNames": "LGT_IS_SHOW_CONSINEE_ROUTE,LGT_IS_COM_MODE_CRED,LGT_IS_PARTIAL_DS,LGT_IS_PARTIAL_CS,LGT_IS_COM_MODE_UPI,LGT_IS_COM_MODE_UPI_CRED,LGT_ISDEFAULT_CHEQUE,ISCOMPUSORYTSHAMALIANDDOORDEL,LGT_ISDEFAULT_CASH,LGT_IS_DISABLEFINALNONADMIN,LGT_ISDEFAULT_CASHGC,LGT_IS_EDITADMINFINAL,WEIGHTOFGCLOCKFOREXPS,LGT_DRS_SETTLEMENT_PRINT_URL,Lgt_disableCSdrs_Deducton,Lgt_disableTds,LGT_PARTIAL_ADDL_CHARGE_TO_RECEIVED",
       "AppListRefNames": "BILL_RECEIPT_TYPES,SETTLEMENT_STATUS",
       "EntityRowId": sGbEntityRowId
     };
@@ -182,6 +188,10 @@ export class SettlementEntryComponent implements OnInit {
       if (!Array.isArray(oGbThis.oSettlementDataEntity?.SettlementDetail)) {
         oGbThis.oSettlementDataEntity.SettlementDetail = [];
       }
+      // Keep the value that was loaded from the server.  This lets an edit add
+      // only the change in Additional Charge to Received Amount (instead of
+      // adding the complete value again on every change event).
+      oGbThis.initializeAdditionalChargeTracking();
       console.log("oSettlementDataEntity.SettlementHead.EntryDate", oGbThis.oSettlementDataEntity.SettlementHead.EntryDate);
       // ✅ Convert date only when creating a new record
       if (sGbEntityRowId === '-1') {
@@ -799,6 +809,27 @@ export class SettlementEntryComponent implements OnInit {
     return Number(oGbThis.oAppVariables?.['LGT_IS_PARTIAL_CS']) === 1;
   }
 
+  isPartialAdditionalChargeAddedToReceived(): boolean {
+    // Default to enabled for partial settlement.  The application variable is
+    // still available for a customer that explicitly needs to turn it off.
+    return oGbThis.isPartialSettlementEnabled() &&
+      String(oGbThis.oAppVariables?.['LGT_PARTIAL_ADDL_CHARGE_TO_RECEIVED'] ?? '1') !== '0';
+  }
+
+  captureAdditionalCharge(item: any): void {
+    if (!item || typeof item !== 'object') return;
+    oGbThis.oPartialSettlementAdditionalChargeAmounts.set(
+      item,
+      Math.max(Number(item.AdditionalCharge) || 0, 0)
+    );
+  }
+
+  private initializeAdditionalChargeTracking(): void {
+    const details = oGbThis.oSettlementDataEntity?.SettlementDetail;
+    if (!Array.isArray(details)) return;
+    details.forEach((detail: any) => oGbThis.captureAdditionalCharge(detail));
+  }
+
   getPartialSettlementBaseAmount(item: any): number {
     const pendingAmount = item?.total_pending_amount != null && item.total_pending_amount !== ''
       ? Number(item.total_pending_amount) || 0
@@ -1199,6 +1230,35 @@ export class SettlementEntryComponent implements OnInit {
       const tdsAmount = Number(values.TDS) || 0;
       const deductionAmount = Number(values.Deduction) || 0;
 
+      if (changedField === 'additional' && oGbThis.oSelectedSettlementType === 'GCWise') {
+        if (additionalCharge > 0) {
+          oGbThis.oGcAdditionalChargeFullSettlementRows.add(values);
+        } else {
+          oGbThis.oGcAdditionalChargeFullSettlementRows.delete(values);
+        }
+        // GC-wise settlement with an Additional Charge is always settled in
+        // full.  TDS and Deduction remain as entered, and Received Amount is
+        // the balancing figure so all three values equal the new pending
+        // amount. This intentionally does not affect DRS or Party settlement.
+        values.Total_Received_Amount = Math.max(pendingAmount - tdsAmount - deductionAmount, 0).toFixed(2);
+      } else if (oGbThis.oGcAdditionalChargeFullSettlementRows.has(values) &&
+        (changedField === 'tds' || changedField === 'deduction')) {
+        // Preserve full settlement if TDS/Deduction changes after Additional
+        // Charge has been entered for this GC row.
+        values.Total_Received_Amount = Math.max(pendingAmount - tdsAmount - deductionAmount, 0).toFixed(2);
+      } else if (changedField === 'additional' && oGbThis.isPartialAdditionalChargeAddedToReceived()) {
+        // Party-wise partial settlement retains the existing configurable
+        // incremental-received behaviour.
+        const oldAdditionalCharge = oGbThis.oPartialSettlementAdditionalChargeAmounts.get(values) ?? 0;
+        const additionalChargeDifference = additionalCharge - oldAdditionalCharge;
+
+        if (additionalChargeDifference !== 0) {
+          const currentReceivedAmount = Number(values.Total_Received_Amount) || 0;
+          values.Total_Received_Amount = Math.max(currentReceivedAmount + additionalChargeDifference, 0).toFixed(2);
+        }
+      }
+      oGbThis.oPartialSettlementAdditionalChargeAmounts.set(values, additionalCharge);
+
       // DRS-wise + non-cash mode: received amount is locked, so auto-calculate it
       // as Pending - TDS - Deduction.
       if (oGbThis.isDrsAutoReceivedAmountPaymentMode(values)) {
@@ -1226,6 +1286,17 @@ export class SettlementEntryComponent implements OnInit {
       // Cash (editable received amount): keep existing validation
       const receivedAmount = Number(values.Total_Received_Amount) || 0;
       const appliedAmount = receivedAmount + tdsAmount + deductionAmount;
+
+      if (changedField === 'received' && oGbThis.oGcAdditionalChargeFullSettlementRows.has(values) &&
+        Math.abs(appliedAmount - pendingAmount) > 0.005) {
+        oGbThis.oComboDialogService.openConfirmDialog(
+          'dummy', 'GC Settlement',
+          `LR ${values.LRId || values.DispatchedLr?.Text || ''} has an Additional Charge. Received Amount + TDS + Deduction must equal the pending amount (${pendingAmount.toFixed(2)}).`,
+          ['Ok']
+        );
+        values.Total_Received_Amount = Math.max(pendingAmount - tdsAmount - deductionAmount, 0).toFixed(2);
+        return;
+      }
 
       // New partial settlements initially fill Received Amount with the full
       // pending balance.  When the user subsequently enters TDS/Deduction,
@@ -1638,6 +1709,7 @@ export class SettlementEntryComponent implements OnInit {
               oNewSettlementDetEmptyRecord.ops_status2app_elm.Code = OPS.Code;
               oNewSettlementDetEmptyRecord.ops_status2app_elm.Text = OPS.Text;
               oNewSettlementDetEmptyRecord.LrRemark = '';
+              oGbThis.captureAdditionalCharge(oNewSettlementDetEmptyRecord);
               oGbThis.oSettlementDataEntity.SettlementDetail.push(oNewSettlementDetEmptyRecord);
 
             }
@@ -1731,7 +1803,7 @@ export class SettlementEntryComponent implements OnInit {
               oNewSettlementDetEmptyRecord.Bank.Code = oGbThis.oSettlementDataEntity.SettlementHead.Bank.Code;
               oNewSettlementDetEmptyRecord.Bank.Text = oGbThis.oSettlementDataEntity.SettlementHead.Bank.Text;
 
-
+              oGbThis.captureAdditionalCharge(oNewSettlementDetEmptyRecord);
               oGbThis.oSettlementDataEntity.SettlementDetail.push(oNewSettlementDetEmptyRecord);
 
             }
@@ -1931,6 +2003,7 @@ ManageSettlementGcDataActions = {
         oNewSettlementDetailEmptyRecord.LrOrginalQuantity = oSelectedLr.LrOrginalQuantity;
         oNewSettlementDetailEmptyRecord.LrRemark = '';
         oNewSettlementDetailEmptyRecord.DirectDelivery = false;
+        oGbThis.captureAdditionalCharge(oNewSettlementDetailEmptyRecord);
 
         oGbThis.oSettlementDataEntity.SettlementDetail.push(oNewSettlementDetailEmptyRecord);
 
@@ -2215,6 +2288,10 @@ ManageSettlementClientValidations = {
               sValidationResult = '{Received Amount, TDS or Deduction must be greater than zero.}';
             } else if (appliedAmount > pendingAmount) {
               sValidationResult = `{Settlement amount cannot exceed pending amount including Additional Charge ${pendingAmount.toFixed(2)}.}`;
+            } else if (oGbThis.oSelectedSettlementType === 'GCWise' &&
+              oGbThis.oGcAdditionalChargeFullSettlementRows.has(element) &&
+              Math.abs(appliedAmount - pendingAmount) > 0.005) {
+              sValidationResult = `{LR ${element.LRId || element.DispatchedLr?.Text || ''} has an Additional Charge. Received Amount + TDS + Deduction must equal pending amount ${pendingAmount.toFixed(2)}.}`;
             }
           }
 

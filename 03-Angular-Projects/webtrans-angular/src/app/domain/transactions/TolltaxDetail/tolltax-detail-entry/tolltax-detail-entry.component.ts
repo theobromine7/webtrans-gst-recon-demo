@@ -313,6 +313,9 @@ private resolvePaymentModeOption(sPaymentModeCode: string, sPaymentModeText: str
             console.log(oGbThis.oDataEntity.DocType.Text,"check");
             oSearchDataSpec.CustomSearchParms['DocType']=oGbThis.oDataEntity.DocType.Text;
            oSearchDataSpec.CustomSearchParms['rtoNo'] = oGbThis.oDataEntity.Vehicle2VehicleMaster.Text || '';
+           // FASTag is being added against this Trip Closing entry, so only
+           // offer its DOC-tab documents.
+           oSearchDataSpec.CustomSearchParms['TripId'] = String(oGbThis.tripid ?? '-1');
 
             break;
             case 'SelectDocumentNumber':

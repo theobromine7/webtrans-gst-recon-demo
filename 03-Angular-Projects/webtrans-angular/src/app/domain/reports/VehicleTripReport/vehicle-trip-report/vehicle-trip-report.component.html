@@ -1,0 +1,227 @@
+<div class="content-wrapper pb-0">
+	<div class="page-header flex-wrap mb-3">
+		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+			<div>
+				<div class="page-title white mb-2">Vehicle Trip Report</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="row">
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+				<div class="card-body">
+					<div class="d-flex flex-wrap align-items-end justify-content-start gap-2 vtr-filter-bar">
+						<div class="form-group mb-0 vtr-filter-item vtr-filter-dates">
+							<div class="vtr-date-field">
+								<label for="VtrFromDate" class="form-label">From Date *</label>
+								<input type="date" id="VtrFromDate" name="VtrFromDate" class="form-control form-control-sm"
+									[(ngModel)]="sFromDate">
+							</div>
+							<div class="vtr-date-field">
+								<label for="VtrToDate" class="form-label">To Date *</label>
+								<input type="date" id="VtrToDate" name="VtrToDate" class="form-control form-control-sm"
+									[(ngModel)]="sToDate">
+							</div>
+						</div>
+
+						<div class="form-group mb-0 vtr-filter-item vtr-filter-vehicles">
+							<label for="iconVehicles" class="form-label label-branches">
+								<i #iconVehicles id="iconVehicles" data-xcombo='SelectVehicleNos'
+									class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"
+									title="Select vehicles"></i>
+								Vehicles
+							</label>
+							<div class="vtr-chip-list">
+								<ng-container *ngFor="let oVehicleData of aSelectedVehicles">
+									<label class="vtr-chip" [title]="oVehicleData.Text">
+										<i class="fa-solid fa-circle-xmark vtr-chip-remove" [id]="oVehicleData.Code"
+											title="Remove vehicle"
+											(click)="removeVehicle(oVehicleData.Code)"></i>
+										{{oVehicleData.Text}}
+									</label>
+								</ng-container>
+								<span class="vtr-chip-empty" *ngIf="!aSelectedVehicles.length">All vehicles</span>
+							</div>
+							<button type="button" class="btn btn-link btn-sm vtr-clear-link" *ngIf="aSelectedVehicles.length"
+								(click)="clearVehicles()">
+								Clear vehicles
+							</button>
+						</div>
+
+						<div class="form-group mb-0 vtr-filter-item vtr-filter-actions">
+							<div class="d-flex justify-content-end align-items-center btn-wrapper">
+								<button type="button" id="btnVtrSearch" title="Run report"
+									class="btn btn-outline-secondary btn-only-icon filter-btn active mx-2"
+									[disabled]="lIsReportLoading" (click)="onClickRunReport()">
+									<i class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+								</button>
+								<button type="button" id="btnVtrExport" title="Export to CSV"
+									class="btn btn-outline-secondary btn-only-icon mx-2"
+									[disabled]="lIsReportLoading || !vehicleBlocks.length" (click)="onClickExport()">
+									<i
+										class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i>
+								</button>
+								<button type="button" id="btnVtrPrint" title="Print"
+									class="btn btn-outline-secondary btn-only-icon mx-2"
+									[disabled]="lIsReportLoading || !vehicleBlocks.length" (click)="onClickPrint()">
+									<i class="mdi mdi-printer secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"></i>
+								</button>
+							</div>
+						</div>
+					</div>
+
+					<div class="vtr-report-meta" *ngIf="!sErrorMessage">
+						<span class="vtr-period">Period: {{sFromDate || 'N/A' }} to {{sToDate || 'N/A'}}</span>
+						<span class="vtr-meta-sep">|</span>
+						<span>Basis: Single</span>
+						<span class="vtr-meta-sep">|</span>
+						<span>{{aSelectedVehicles.length ? aSelectedVehicles.length + ' selected vehicle(s)' : 'All vehicles'}}</span>
+						<span class="vtr-meta-sep" *ngIf="sRunSummary">|</span>
+						<span *ngIf="sRunSummary">{{sRunSummary}}</span>
+					</div>
+
+					<div class="vtr-state vtr-error-state" *ngIf="sErrorMessage">
+						<i class="mdi mdi-alert-circle-outline"></i>
+						{{sErrorMessage}}
+					</div>
+
+					<div class="vtr-state vtr-loading-state" *ngIf="lIsReportLoading">
+						<i class="mdi mdi-loading mdi-spin"></i>
+						Loading report data...
+					</div>
+
+					<div class="vtr-state vtr-empty-state"
+						*ngIf="!lIsReportLoading && !sErrorMessage && lHasRunReport && !vehicleBlocks.length">
+						No trips were found for the selected dates and vehicles.
+					</div>
+
+					<div class="vtr-report-scroll" *ngIf="!lIsReportLoading && !sErrorMessage && vehicleBlocks.length">
+						<div class="vtr-vehicle-block" *ngFor="let oBlock of vehicleBlocks">
+							<!-- Three separate panes: LEFT (fixed) | MIDDLE (only this one scrolls horizontally) | RIGHT (fixed) -->
+							<div class="vtr-split">
+
+								<!-- LEFT : row keys (fixed) -->
+								<div class="vtr-pane vtr-pane-left" #vtrLeft (wheel)="onVtrSideWheel($event, vtrMid)">
+									<div class="vtr-head">
+										<div class="vtr-row vtr-vehicle-row">
+											<div class="vtr-cell vtr-label-cell">Vehicle Number</div>
+										</div>
+										<div class="vtr-row vtr-trip-row">
+											<div class="vtr-cell vtr-label-cell">Trip No:</div>
+										</div>
+										<div class="vtr-row vtr-lhs-row">
+											<div class="vtr-cell vtr-label-cell">TCS NO/lhs</div>
+										</div>
+									</div>
+									<div class="vtr-row vtr-metric-row" *ngFor="let oMetric of metrics"
+										[ngClass]="getMetricRowClass(oMetric)">
+										<div class="vtr-cell vtr-label-cell"
+											[title]="oMetric.formula || oMetric.reason || oMetric.note || oMetric.label">
+											<span class="vtr-label-text">{{oMetric.label}}</span>
+											<span class="vtr-na-flag" *ngIf="isNaRow(oMetric)">N/A</span>
+										</div>
+									</div>
+								</div>
+
+								<!-- MIDDLE : trip / LHS values (the only horizontally scrollable area) -->
+								<div class="vtr-pane vtr-pane-scroll" #vtrMid
+									(scroll)="onVtrBodyScroll(vtrMid, vtrLeft, vtrRight)">
+									<div class="vtr-scroll-inner"
+										[style.min-width]="'calc(var(--vtr-col-w) * ' + oBlock.columns.length + ')'"
+										[style.--vtr-column-count]="oBlock.columns.length">
+										<div class="vtr-head">
+											<div class="vtr-row vtr-vehicle-row">
+												<div class="vtr-cell vtr-data-cell" *ngFor="let oColumn of oBlock.columns">
+													{{oColumn.vehicleNo}}
+												</div>
+											</div>
+											<div class="vtr-row vtr-trip-row">
+												<div class="vtr-cell vtr-trip-cell" *ngFor="let oTrip of oBlock.trips"
+													[style.grid-column]="'span ' + oTrip.columns.length">
+													{{oTrip.tripNo}}
+												</div>
+											</div>
+											<div class="vtr-row vtr-lhs-row">
+												<div class="vtr-cell vtr-data-cell vtr-lhs-cell"
+													*ngFor="let oColumn of oBlock.columns">{{oColumn.lhsNo}}</div>
+											</div>
+										</div>
+
+										<div class="vtr-row vtr-metric-row" *ngFor="let oMetric of metrics"
+											[ngClass]="getMetricRowClass(oMetric)">
+											<ng-container *ngIf="oMetric.type === 'note'; else vtrValueCells">
+												<div class="vtr-cell vtr-note-cell" [style.grid-column]="'1 / -1'" [title]="oMetric.note">
+													<span class="vtr-note-text">{{oMetric.note}}</span>
+												</div>
+											</ng-container>
+
+											<ng-template #vtrValueCells>
+												<div class="vtr-cell vtr-data-cell" *ngFor="let oColumn of oBlock.columns"
+													[ngClass]="{'vtr-num': isNumericRow(oMetric), 'vtr-na-cell': isNaRow(oMetric)}"
+													[attr.title]="isNumericRow(oMetric) ? null : getCellValue(oMetric, oColumn)">{{getCellValue(oMetric, oColumn)}}</div>
+											</ng-template>
+										</div>
+									</div>
+								</div>
+
+								<!-- RIGHT : Total (fixed) -->
+								<div class="vtr-pane vtr-pane-right" #vtrRight (wheel)="onVtrSideWheel($event, vtrMid)">
+									<div class="vtr-head">
+										<div class="vtr-cell vtr-total-head">Total</div>
+									</div>
+									<div class="vtr-row vtr-metric-row" *ngFor="let oMetric of metrics"
+										[ngClass]="getMetricRowClass(oMetric)">
+										<div class="vtr-cell vtr-total-cell"
+											[ngClass]="{'vtr-num': isNumericRow(oMetric), 'vtr-na-cell': isNaRow(oMetric)}">{{getTotalValue(oMetric, oBlock)}}</div>
+									</div>
+								</div>
+
+							</div>
+						</div>
+					</div>
+
+					<!-- <div class="vtr-legend" *ngIf="!lIsReportLoading && !sErrorMessage && vehicleBlocks.length">
+						<div class="vtr-legend-block">
+							<div class="vtr-legend-title">Workbook notes</div>
+							<ul>
+								<li>Rows follow the order of VehicleTripReport_Format.xlsx. Row 25 (all trip charges row wise)
+									and row 49 (driver settlement formula) are the annotation rows of the workbook.</li>
+								<li>Rows marked <span class="vtr-s-chip">[S]</span> are supplemental rows. They expose charge
+									heads that have no dedicated workbook row, so the charge breakdown reconciles with
+									"Total Trip Cost".</li>
+								<li>Trip level values are repeated on every LHS column of the trip and are counted once in the
+									Total column. LHS level values are summed across the LHS columns.</li>
+								<li>Expense and fuel attribution: explicit LHS link, else the LHS whose operating window contains
+									the transaction date, else trip level (Total column only).</li>
+							</ul>
+						</div>
+
+						<div class="vtr-legend-block">
+							<div class="vtr-legend-title">Missing database source (rendered as N/A)</div>
+							<ul>
+								<li *ngFor="let oMetric of naMetrics">
+									<span class="vtr-legend-row">Row {{oMetric.excelRow}}</span>
+									<strong>{{oMetric.label}}</strong> &ndash; {{oMetric.reason}}
+								</li>
+							</ul>
+						</div>
+
+						<div class="vtr-legend-block">
+							<div class="vtr-legend-title">Calculated rows</div>
+							<ul>
+								<ng-container *ngFor="let oMetric of metrics">
+									<li *ngIf="oMetric.formula">
+										<span class="vtr-legend-row"
+											*ngIf="oMetric.excelRow">Row {{oMetric.excelRow}}</span>
+										<strong>{{oMetric.label}}</strong> &ndash; {{oMetric.formula}}
+									</li>
+								</ng-container>
+							</ul>
+						</div>
+					</div> -->
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

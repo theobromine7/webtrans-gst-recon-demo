@@ -343,6 +343,9 @@ comboDialogSetupDoneCallBack(): void {
           break;
       case 'SelectLhsForTripExpense':
        oSearchDataSpec.CustomSearchParms['rtoNo'] = oGbThis.oDataEntity.expenseHead.Vehicle.Text || '';
+       // Expense uses an LHS-only document field.  Limit it to the LHS rows
+       // already shown for this trip in the DOC tab.
+       oSearchDataSpec.CustomSearchParms['TripId'] = String(oGbThis.tripid ?? '-1');
                    //console.log("oSearchDataSpecApplist", oSearchDataSpec)
        // oSearchDataSpec.CustomSearchParms['sSelectedAppListElm'] = oGbThis.oDataEntity.expenseHead.AssigneeType.Code || '';  // or appropriate value
         break;
