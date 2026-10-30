@@ -1,6 +1,6 @@
 -- Run in SSMS against WEBTRANS_API. Safe to re-run (idempotent).
 -- 1) Optional square launcher icon URL. Nullable, so the old API and Sp_GetCompanyUrl (SELECT *) are unaffected.
--- 2) Two test clients for the Ionic app registration. select * from TBL_CLIENT  
+-- 2) Two test clients for the Ionic app registration. select * from TBL_CLIENT where ClientCode like '%SWAYAMBHU@26%'; 
 BEGIN TRAN;
 
 IF COL_LENGTH('dbo.TBL_CLIENT', 'IconUrl') IS NULL
@@ -83,7 +83,13 @@ IF NOT EXISTS (SELECT 1 FROM dbo.TBL_CLIENT WHERE ClientCode = 'NCCGRPTEST')
             'http://37.27.143.246:4040/api/UiFlowDispatcher/Main',
             'https://webtranspod.in/GoogleDrivePodApi/Api/Drive/FileUploadInFolder?ClientCode=RAFAITECH%26FolderName=PODFolder',
             '11', 0);
-
+ IF NOT EXISTS (SELECT 1 FROM dbo.TBL_CLIENT WHERE ClientCode = 'SWAYAMBHU@26')
+    INSERT dbo.TBL_CLIENT (ClientCode, ClientName, ServiceUrl, LogoImage, PodUrl, GAPI_PodUrl, AppVersion, ForceUpdate)
+    VALUES ('SWAYAMBHU@26', 'Swayambhu', 'https://rafaiwebtrans.in/SWAYAMBHU/NG',
+            'http://www.webtransmobileapp.in/IONIC/assets/Webtrans_logo_.png',
+            'http://37.27.143.246:4040/api/UiFlowDispatcher/Main',
+            'https://webtranspod.in/GoogleDrivePodApi/Api/Drive/FileUploadInFolder?ClientCode=RAFAITECH%26FolderName=PODFolder',
+            '11', 0);
 
 ---Swayambhu test clients
 ---Onkar Roadways test clients
@@ -117,6 +123,7 @@ EXEC dbo.Sp_GetCompanyUrl 'A3uat';
 EXEC dbo.Sp_GetCompanyUrl 'SWAYAMBHULOCAL';
 EXEC dbo.Sp_GetCompanyUrl 'SWAYAMBHUUAT';
 EXEC dbo.Sp_GetCompanyUrl 'SWAYAMBHU@LIVE';
+EXEC dbo.Sp_GetCompanyUrl 'SWAYAMBHU@26';
 
 EXEC dbo.Sp_GetCompanyUrl 'ONKARNGLOCAL';
 EXEC dbo.Sp_GetCompanyUrl 'ONKARNGTEST';
@@ -125,5 +132,5 @@ EXEC dbo.Sp_GetCompanyUrl 'ONKARNGTEST';
 -- testing
 --  update dbo.TBL_CLIENT set ServiceUrl = 'http://178.63.40.241:8989/NG' where ClientCode = 'MIGRATIONTEST';
 --  update dbo.TBL_CLIENT set ServiceUrl = 'http://178.63.40.238:7050/ONKARROADWAYS/NG' where ClientCode = 'ONKARNGTEST';
---  update dbo.TBL_CLIENT set ServiceUrl = 'http://178.63.40.241:6960/NG' where ClientCode = 'SWAYAMBHUUAT';
+--  update dbo.TBL_CLIENT set ServiceUrl = 'http://localhost:54992' where ClientCode = 'SWAYAMBHU@LIVE';
 --  update dbo.TBL_CLIENT set ServiceUrl = 'http://178.63.40.241:5040/NG' where ClientCode = 'A3uat';
