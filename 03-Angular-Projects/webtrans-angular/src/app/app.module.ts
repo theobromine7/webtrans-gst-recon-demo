@@ -372,6 +372,7 @@ import { LhsRateEntryComponent } from './domain/Master/LhsRate/lhs-rate-entry/lh
 import { VehicleTripReportComponent } from './domain/reports/VehicleTripReport/vehicle-trip-report/vehicle-trip-report.component';
 import { RecievableoutstandingBdComponent } from './domain/reports/recievableoutstanding-bd/recievableoutstanding-bd.component';
 import { GstrnccreportComponent } from './domain/reports/gstrnccreport/gstrnccreport.component';
+import { LrChargesGstreportComponent } from './domain/reports/LrChargesGstreport/lr-charges-gstreport/lr-charges-gstreport.component';
 
 // Create a list of components you want to be available as dialogs
 const DIALOG_COMPONENTS = [
@@ -709,6 +710,7 @@ export function initializeSessionManagement(
     TmsSubReports,
     RouteUtilityViewlistComponent,
     RouteUtilityEntryComponent,
+    LrChargesGstreportComponent,
     FinanceDashboardComponent,
     BranchOperationsDashboardComponent,
     KpiCardComponent,

@@ -467,8 +467,12 @@ export class ShortGCentryPage implements OnInit {
         const detail = oGbThis.oDataEntity.lrDetails[0];
         oGbThis.oLRDetailEmptyRecord.ItemQty = detail.ItemQty;
         oGbThis.oLRDetailEmptyRecord.ItemActualWeight = detail.ItemActualWeight;
+        // Older Short GCs were saved without a charged weight: show the weight there.
+        oGbThis.oLRDetailEmptyRecord.ItemChargedWeight = oGbThis.toWeight(detail.ItemChargedWeight) === null
+          ? detail.ItemActualWeight : detail.ItemChargedWeight;
         oGbThis.oLRDetailEmptyRecord.BeNo = detail.BeNo;
       }
+      oGbThis.lastActualWeight = oGbThis.toWeight(oGbThis.oLRDetailEmptyRecord?.ItemActualWeight);
       oGbThis.oLRChargesEmptyRecord = JSON.parse(oApiResponse.DataOutPackets["ChargesEmptyRecord"]);
 
       console.log('oAppDataLists', oGbThis.oAppDataLists);
@@ -1679,6 +1683,14 @@ export class ShortGCentryPage implements OnInit {
     }
 
     oGbThis.isSubmitting = true;
+    if (oGbThis.isChargedBelowActual(oGbThis.oLRDetailEmptyRecord)) {
+      oGbThis.isSubmitting = false;
+      const alertEl = await this.alertController.create({
+        header: 'Validation Error', message: 'Charged weight cannot be less than the weight.', buttons: ['OK']
+      });
+      await alertEl.present();
+      return;
+    }
     if (sGbEntityRowId === '-1' && oGbThis.oLogisticSessionData?.LoginBranch) {
       oGbThis.oDataEntity.lrHead.FromBranch = {
         Code: oGbThis.oLogisticSessionData.LoginBranch.Code,
@@ -1713,6 +1725,7 @@ export class ShortGCentryPage implements OnInit {
       Object.assign(oGbThis.oDataEntity.lrDetails[0], {
         ItemQty: oGbThis.oLRDetailEmptyRecord.ItemQty,
         ItemActualWeight: oGbThis.oLRDetailEmptyRecord.ItemActualWeight,
+        ItemChargedWeight: oGbThis.oLRDetailEmptyRecord.ItemChargedWeight,
         BeNo: oGbThis.oLRDetailEmptyRecord.BeNo
       });
     }
@@ -2012,14 +2025,9 @@ export class ShortGCentryPage implements OnInit {
         consolidatedMessage += `${name}, `;
       }
     }
-    // Additional condition: ItemChargedWeight should be greater than ItemActualWeight
-    const itemActualWeight = oGbThis.oLRDetailEmptyRecord?.ItemActualWeight;
-    const itemChargedWeight = oGbThis.oLRDetailEmptyRecord?.ItemChargedWeight;
-
-    if (itemActualWeight !== undefined && itemChargedWeight !== undefined) {
-      if (itemChargedWeight < itemActualWeight) {
-        consolidatedMessage += 'Charged Weight should be greater than or equal to Actual Weight, ';
-      }
+    // Charged weight must be >= actual weight, compared as numbers (the inputs give strings).
+    if (oGbThis.isChargedBelowActual(oGbThis.oLRDetailEmptyRecord)) {
+      consolidatedMessage += 'Charged Weight should be greater than or equal to Actual Weight, ';
     }
     // Formatting consolidated message
     if (consolidatedMessage) {
@@ -2104,6 +2112,33 @@ export class ShortGCentryPage implements OnInit {
       oGbThis.oRafaiOrmWrapper.markDataRecordAsCreate(olrCharge);
     }
   }
+  /** Last weight seen, so charged weight can follow it (same rule as the CN page). */
+  private lastActualWeight: number | null = null;
+
+  /** Weights come from text inputs as strings; compare them as numbers. */
+  private toWeight(value: any): number | null {
+    if (value === null || value === undefined || String(value).trim() === '') { return null; }
+    const n = Number(value);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  /** Charged weight may never be below the weight (an empty charged weight counts as 0). */
+  isChargedBelowActual(record: any): boolean {
+    const actual = this.toWeight(record?.ItemActualWeight);
+    if (actual === null || actual <= 0) { return false; }
+    return (this.toWeight(record?.ItemChargedWeight) ?? 0) < actual;
+  }
+
+  /** Charged weight follows Weight while it is empty or still equal to the previous weight;
+   *  a larger charged weight the user typed stays. */
+  onActualWeightChanged(): void {
+    const record = oGbThis.oLRDetailEmptyRecord;
+    if (!record) { return; }
+    const charged = oGbThis.toWeight(record.ItemChargedWeight);
+    if (charged === null || charged === oGbThis.lastActualWeight) { record.ItemChargedWeight = record.ItemActualWeight; }
+    oGbThis.lastActualWeight = oGbThis.toWeight(record.ItemActualWeight);
+  }
+
   onWeightChanged(newWeight: number): void {
     oGbThis.oLRDetailEmptyRecord.ItemChargedWeight = newWeight;
   }

@@ -25,6 +25,9 @@ import {
 /** Charge heads the web screen hides from its grid; the approval total follows the same rule. */
 const SKIP_CHARGES_IN_DISPLAY = ['ADV', 'BAL', 'TDS'];
 /** Heads the web balance formula treats as a deduction rather than an expense. */
+const DEDUCTION_CHARGES = ['MUN', 'BILTY', 'SEZ'];
+/** GST heads the web excludes from base expense before applying GST over it. */
+const GST_CHARGES = ['CGS', 'SGS', 'IGS', 'UGS'];
 /** Freight is rated off the LR, every other displayed head is an advance rated by the contract. */
 const FREIGHT_CHARGE_CODE = 'FRT';
 
@@ -110,6 +113,11 @@ export class LhsApprovalEntryPage implements OnInit {
   /** Only an approver looking at a pending request may change amounts. */
   get canEditAmounts(): boolean { return this.mode === 'new' || this.mode === 'approve'; }
   get showContractColumn(): boolean { return this.mode === 'approve' || this.contractApplied; }
+  /**
+   * Freight is rated off the LR and the balance is derived from it, so both are figures only an
+   * approver is meant to see; the requester works in the advance heads alone.
+   */
+  get showFreightAndBalance(): boolean { return this.isApprover; }
 
   get title(): string {
     if (this.mode === 'approve') return 'LHS Approval';
@@ -263,23 +271,60 @@ export class LhsApprovalEntryPage implements OnInit {
   }
 
   /**
-   * Balance is what is still payable on the freight once the advance heads are taken off, which is
-   * how the spec sheet works it out (50000 freight less 25000+5000+2000+4000+1000 = 13000).
+   * DISPLAY ONLY - what is still payable on the freight once the advance heads come off, the way
+   * the spec sheet works it out (50000 freight less 25000+5000+2000+4000+1000 = 13000).
+   * It is deliberately never written onto the entity: what gets SAVED is the web's figure, set in
+   * recalculate() below, so an LHS reads the same whichever screen opens it.
    */
   get balanceAmount(): number {
     return this.freightAmount - this.requestedAmount;
   }
 
+  /**
+   * Port of the web screen's doRefreshOfLhsCascadingData (ftllhsentry.component.ts). These are the
+   * values that get saved, so they follow the web exactly: deduction heads come off twice (once to
+   * cancel their inclusion in base expense, once as the deduction), TDS is taken over base expense
+   * plus those deductions, and the balance is expense less advance less TDS plus additional expense.
+   *
+   * The screen still shows freight-minus-advances via balanceAmount; only the stored figure is the
+   * web's. Without this the same LHS read 106 on the web and -46 on the phone.
+   */
   recalculate(): void {
     if (!this.entity?.lhsHead) return;
 
+    let baseExpense = 0, deductions = 0;
+
+    for (const charge of this.entity.lhsCharges || []) {
+      const code = String(charge.ChargeCode || '').toUpperCase();
+      const amount = Number(charge.Amount) || 0;
+
+      if (SKIP_CHARGES_IN_DISPLAY.indexOf(code) < 0 && GST_CHARGES.indexOf(code) < 0) {
+        baseExpense = baseExpense + amount;
+      }
+      if (DEDUCTION_CHARGES.indexOf(code) > -1) {
+        deductions = deductions + amount;
+      }
+    }
+
+    baseExpense = baseExpense - deductions - deductions;
+
+    /* The web sums its Advance tab here. The phone has no such tab, so this is always zero -
+       the advance heads are already counted inside baseExpense, exactly as on the web. */
+    const totalAdvance = (this.entity.lhsAdvances || [])
+      .filter((x: any) => x?.DataState?.DBAction !== 3)
+      .reduce((sum: number, x: any) => sum + (Number(x.Amount) || 0), 0);
+
     const tdsPercentage = Number(this.entity.lhsHead.TdsPercentage || 0);
-    const tdsAmount = Number((this.freightAmount * (tdsPercentage / 100)).toFixed(2));
+    const tdsAmount = Number(((baseExpense + deductions) * (tdsPercentage / 100)).toFixed(2));
+    const additionalExp = (this.entity.lhsAddExp || [])
+      .filter((x: any) => x?.DataState?.DBAction !== 3)
+      .reduce((sum: number, x: any) => sum + (Number(x.Amount) || 0), 0);
 
     this.entity.lhsHead.TdsAmount = tdsAmount;
-    this.entity.lhsHead.TotalAdvance = this.requestedAmount;
-    this.entity.lhsHead.TotalExpense = this.freightAmount;
-    this.entity.lhsHead.BalanceAmount = this.balanceAmount;
+    this.entity.lhsHead.TotalAdvance = totalAdvance;
+    this.entity.lhsHead.TotalExpense = baseExpense;
+    this.entity.lhsHead.AdditionalExp = additionalExp;
+    this.entity.lhsHead.BalanceAmount = baseExpense - totalAdvance - tdsAmount + additionalExp;
   }
 
   /* ------------------------------------------------------------------ selections */
@@ -404,6 +449,10 @@ export class LhsApprovalEntryPage implements OnInit {
       VehicleNoRowId: rowIdOr(head?.VehicleRtoNo?.Code, '-1'),
       FromBranchRowId: rowIdOr(head?.OriginalBranch?.Code, this.session?.LoginBranch?.Code),
       ToBranchRowId: rowIdOr(head?.FinalBranch?.Code, '-1'),
+      /* The LHS rate master is keyed on the destination CITY and the vehicle type, neither of
+         which the purchase contract lookup ever used. */
+      ToCityRowId: rowIdOr(head?.DestinationCity?.Code, '-1'),
+      VehicleTypeRowId: rowIdOr(head?.VehicleType?.Code, '-1'),
       LhsDate: new Date().toISOString().split('T')[0],
     };
 
@@ -456,6 +505,9 @@ export class LhsApprovalEntryPage implements OnInit {
     if (this.payOnAccountOnly) return '';
 
     if (!this.gcNo.trim()) return 'GC number is required.';
+    /* The destination comes straight off the LR, so a GC saved without one would otherwise
+       produce an LHS with no destination at all. */
+    if (!this.toCity.trim()) return 'This GC has no destination city. Set it on the LR before raising the LHS.';
     if (!String(head.DriverCellNo || '').match(/^\d{10}$/)) return 'Enter a valid 10 digit mobile number.';
     if (Number(head.AppliedContractCount || 0) < 1) return 'Apply the purchase contract before saving.';
 

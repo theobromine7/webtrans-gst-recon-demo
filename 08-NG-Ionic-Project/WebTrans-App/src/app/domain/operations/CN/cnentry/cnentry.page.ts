@@ -45,6 +45,10 @@ import { PrintMenuButtonComponent, PrintMenuOption } from 'src/app/shared/print-
 import { EntryActionBarComponent } from 'src/app/shared/entry-action-bar.component';
 import { EntryHeaderCardComponent, EntryStatusColorKey } from 'src/app/shared/entry-header-card.component';
 import { statusColorKey } from 'src/app/shared/entry-status';
+import {
+  CN_DEFAULT_VAL_APPVAR, CN_FALLBACK_MANDATORY, CN_FIELDS, CN_ITEM_DETAILS_KEY, CN_MANDATORY_APPVAR, CN_MANUAL_CN_KEY, CnFieldScope,
+  isCnFieldEmpty, parseCnDefaults, parseCnMandatory, resolveCnDefault,
+} from './cn-field-config';
 
 let sGbComponentId = 'LGT_LR';   // Indent Entry and View list both
 let oGbThis: any = null;
@@ -75,6 +79,10 @@ const EMPTY_OBJECTREF_DATA: ObjectReference = { "Code": "-1", "Text": "" };
     FormsModule, QRCodeModule, LookupFieldComponent, PrintMenuButtonComponent, EntryHeaderCardComponent, EntryActionBarComponent],
 })
 export class CnentryPage implements OnInit {
+  /** CN_default_Val_mob, resolved per load; empty = no configured defaults. */
+  cnDefaults = new Map<string, unknown>();
+  /** CN_mandatory_flds_mob; drives the red * and the save checks (see cn-field-config.ts). */
+  cnMandatory = new Set<string>(CN_FALLBACK_MANDATORY);
 
   @ViewChildren('Customer,VehicleVendor,VehicleType,VehicleNo,Consignee,Consignor,CustLocation,BusinessUnit,Part,FromBranch,ToBranch,FromLoc,ToLoc', { read: ElementRef }) aComboDlgControls!: QueryList<ElementRef>;
   @ViewChild('vehicleEntryContainer', { read: ViewContainerRef, static: true })
@@ -291,20 +299,45 @@ export class CnentryPage implements OnInit {
       };
     }
   }
-  getAppElm(text: string, refeml: string): { Code: string | number; Text: string } | null {
-    const normalized = String(text || '').replace(/[\s_-]+/g, '').toUpperCase();
-    const data = oGbThis.oAppDataLists[refeml]?.find((option: any) =>
-      String(option.Text || '').replace(/[\s_-]+/g, '').toUpperCase() === normalized);
-    return data ? { Code: data.Code, Text: data.Text } : null;
+  /** Reads CN_default_Val_mob and CN_mandatory_flds_mob from the loaded app variables. */
+  private loadCnFieldConfig(): void {
+    oGbThis.cnDefaults = parseCnDefaults(oGbThis.oAppVariables);
+    oGbThis.cnMandatory = parseCnMandatory(oGbThis.oAppVariables);
+  }
+
+  /** Copies the configured defaults of one scope onto a record (lrHead or a detail line). */
+  private applyCnDefaults(record: any, scope: CnFieldScope): any {
+    if (!record) { return record; }
+    for (const field of CN_FIELDS) {
+      if (field.scope !== scope || !oGbThis.cnDefaults.has(field.key)) { continue; }
+      const value = resolveCnDefault(field, oGbThis.cnDefaults.get(field.key), oGbThis.oAppDataLists);
+      if (value === undefined) {
+        console.warn(`${CN_DEFAULT_VAL_APPVAR}: default for ${field.key} not found in this database; left empty.`);
+        continue;
+      }
+      record[field.key] = typeof value === 'object' ? { ...(value as object) } : value;
+    }
+    return record;
   }
 
   private applyItemDefaults(record: any): any {
-    if (!record) { return record; }
-    const packing = oGbThis.getAppElm('Boxes', 'PACKAGING_TYPES');
-    const unit = oGbThis.getAppElm('KG', 'GEN_UNITS');
-    if (packing) { record.PackingType = { ...packing }; }
-    if (unit) { record.GeneralUnits = { ...unit }; }
-    return record;
+    return oGbThis.applyCnDefaults(record, 'item');
+  }
+
+  /** Red * on a field: the same CN_mandatory_flds_mob list the save check uses. */
+  isRequired(key: string): boolean {
+    return this.cnMandatory.has(key);
+  }
+
+  /** "ManualCN" in CN_mandatory_flds_mob: the client books on pre-printed stationery, so the CN
+   *  number is always typed (Is Manual CN locked on, no auto-numbering). */
+  get manualCnRequired(): boolean {
+    return this.cnMandatory.has(CN_MANUAL_CN_KEY);
+  }
+
+  /** Suffix for ion-input labels, which carry the * in their text. */
+  reqMark(key: string): string {
+    return this.isRequired(key) ? ' *' : '';
   }
 
   /**
@@ -326,7 +359,7 @@ export class CnentryPage implements OnInit {
   getEntryPageData(): void {
     let lReadyToCallApi = false, sContext = 'getEntryPageData';
     let oDataInPackets: any = {
-      "AppVariableNames": "AllConrForGodownBranchwise,ADDRESS_COMPARE,ActWt_cond_chk,Arco_STAX_cond,AutoWeight,BII_RECEIPTDATELOCK,CFT_BASE_FT_OR_INCH,COD_Amount,Chargedwt_cond_chk,Chk_Party_CreditPeriod,Clear_lr_Party_flds,Cntr_toBranch,ContractRateCompare,DelAtDisabled,FOV_Branch,FOV_value,GCPayableCond,GC_payable_by_Cond,GcPayableByEnable,IS_DATA_ACCESS_APPL,InvValue_cond_chk,Inv_No_cmp,Inv_Value_cmp,IsRouteComp,Jumping_Lr,LRChargesAmount,LR_INVNO_LENGTH,LR_INVNo_Duplicate,LR_InvNo_Val,LR_SP,LrUpdate,MAX_ITEM_IN_LR,MAX_SEARCH_PAGE_ROWS,MENUXML,Manually_Del_At,ODASALESCONTRACTKMWISE,ODC_BRANCH,PAIDLRSERTAXFORBATCO,PARTYWISE,PartyContractUnit,PreventDoublePrint,ReverseCollDel,SERIES_LENGTH,SaleCntrODA,ScheduledDateLog,Service_tax,TBBHide_cond_chk,Tolerance,Tolerance_Enable,UPDATE_LR_SP,consgmt_contract_unitwise,default_contract_chrge,hideTBBrateFromLR,lr_CFT_default_value,lr_cc_attach,lr_fov_Self_value,lr_fov_Transporter_value,lr_self,removepostback,sale_freight_0_applicable,shedule_date_masterwise,JWF-LR-SAVE-QUEUE,JWF-LR-PAGE-TYPE,JWF-LRDTLS-CUSTOM-ITEMDESC,JWF-LRDTLS-CUSTOM-ONKAR,JWF-LRDTLS-CUSTOM-CHIRAG,JWF-MANUAL-PINCODE,GST_EFFECTIVE_DATE,E_WAY_BILL_SAME_STATE,E_WAY_BILL,JWF-SHOW-PARKED-VEHICLES,JWF-CANCEL-GC-ENTRY-ENABLED,MALL,MODERN TRADE,CHECKEWAYBINNNO,JWF_COMPARE_EWAYBILL_GST,JWF_LR_GENERATE_EWAYBILLNO",
+      "AppVariableNames": "AllConrForGodownBranchwise,ADDRESS_COMPARE,ActWt_cond_chk,Arco_STAX_cond,AutoWeight,BII_RECEIPTDATELOCK,CFT_BASE_FT_OR_INCH,COD_Amount,Chargedwt_cond_chk,Chk_Party_CreditPeriod,Clear_lr_Party_flds,Cntr_toBranch,ContractRateCompare,DelAtDisabled,FOV_Branch,FOV_value,GCPayableCond,GC_payable_by_Cond,GcPayableByEnable,IS_DATA_ACCESS_APPL,InvValue_cond_chk,Inv_No_cmp,Inv_Value_cmp,IsRouteComp,Jumping_Lr,LRChargesAmount,LR_INVNO_LENGTH,LR_INVNo_Duplicate,LR_InvNo_Val,LR_SP,LrUpdate,MAX_ITEM_IN_LR,MAX_SEARCH_PAGE_ROWS,MENUXML,Manually_Del_At,ODASALESCONTRACTKMWISE,ODC_BRANCH,PAIDLRSERTAXFORBATCO,PARTYWISE,PartyContractUnit,PreventDoublePrint,ReverseCollDel,SERIES_LENGTH,SaleCntrODA,ScheduledDateLog,Service_tax,TBBHide_cond_chk,Tolerance,Tolerance_Enable,UPDATE_LR_SP,consgmt_contract_unitwise,default_contract_chrge,hideTBBrateFromLR,lr_CFT_default_value,lr_cc_attach,lr_fov_Self_value,lr_fov_Transporter_value,lr_self,removepostback,sale_freight_0_applicable,shedule_date_masterwise,JWF-LR-SAVE-QUEUE,JWF-LR-PAGE-TYPE,JWF-LRDTLS-CUSTOM-ITEMDESC,JWF-LRDTLS-CUSTOM-ONKAR,JWF-LRDTLS-CUSTOM-CHIRAG,JWF-MANUAL-PINCODE,GST_EFFECTIVE_DATE,E_WAY_BILL_SAME_STATE,E_WAY_BILL,JWF-SHOW-PARKED-VEHICLES,JWF-CANCEL-GC-ENTRY-ENABLED,MALL,MODERN TRADE,CHECKEWAYBINNNO,JWF_COMPARE_EWAYBILL_GST,JWF_LR_GENERATE_EWAYBILLNO," + CN_DEFAULT_VAL_APPVAR + "," + CN_MANDATORY_APPVAR,
       "AppListRefNames": "INDENT_MODE,3PL,TARRIF_TYPE,MOVEMENT_TYPE,BANK,BUSINESS_UNIT,CARRIER,LR_BUSINESS_PROCESS,BILL_RECEIPT_TYPES,COLLECTION_TYPE,CONTRACT_CHARGE_APPLY,CONTRACT_CHARGE_SCOPE,CONTRACT_GEOGRAPHY,DELIVERY_TYPE,GC_PAYABLE_BY,GEN_UNITS,INSURANCE_BY,INSURANCE_COMPANY,ITEM_LIST,LR_OPS_STATUS,LR_PAYMENT_TYPES,LR_STATE,LR_TYPES,OBJECT_STATUS,PACKAGING_TYPES,TAX_PAYING_PARTY,TRANSPORT_MODE,VEHICLE_CONDITION_STATUS,REGION,ITEM_CATEGORY,ITEM_MASTER,BRANCH,LR_CHARGE_HEADS,LR_MODIFICATION_REASONS,VEHICLE_TYPES,VEHICLE_TYPES_CAPACITY,COUNTRY,STATE,VEHICLE_AGENT,ETA_REASON",
       "EntityRowId": sGbEntityRowId
       //"flag": "1"
@@ -340,6 +373,7 @@ export class CnentryPage implements OnInit {
       console.log("fetching", oApiResponse);
       oGbThis.oAppVariables = JSON.parse(oApiResponse.DataOutPackets["AppVariables"]);
       oGbThis.oAppDataLists = JSON.parse(oApiResponse.DataOutPackets["DropdownList"]);
+      oGbThis.loadCnFieldConfig();
       oGbThis.oDataEntity = JSON.parse(oApiResponse.DataOutPackets["DataEntity"]);
       oGbThis.sLRDetailEmptyRecord = oApiResponse.DataOutPackets["DetailEmptyRecord"];
       oGbThis.oLRDetailEmptyRecord = JSON.parse(oApiResponse.DataOutPackets["DetailEmptyRecord"]);
@@ -372,41 +406,12 @@ export class CnentryPage implements OnInit {
         oGbThis.oDataEntity.lrHead.UserCreated.Code = oGbThis.oLogisticSessionData.LoginUser.Code;
         oGbThis.oDataEntity.lrHead.UserCreated.Text = oGbThis.oLogisticSessionData.LoginUser.Text;
 
-        //oGbThis.oRafaiOrmWrapper.formatInputDateTime(new Date());
-        const defaultLR_PAYMENT_TYPES = oGbThis.oAppDataLists.LR_PAYMENT_TYPES.find(
-          (option: any) => String(option.Text || '').trim().toUpperCase() === 'TBB'
-        );
-        if (defaultLR_PAYMENT_TYPES) {
-          oGbThis.oDataEntity.lrHead.PaymentType.Code = defaultLR_PAYMENT_TYPES.Code;
-          oGbThis.oDataEntity.lrHead.PaymentType.Text = defaultLR_PAYMENT_TYPES.Text;
-        }
-        // Payable By must be an explicit operator choice for a new CN.
+        // Payable By stays an explicit operator choice unless the client configures a default.
         oGbThis.oDataEntity.lrHead.PayableBy = { Code: '', Text: '' };
-        const defaultLR_TYPES = oGbThis.oAppDataLists.LR_TYPES.find((option: any) =>
-          String(option.Text || '').replace(/[\s_-]+/g, '').toUpperCase().includes('SPECIALLOAD'));
-        if (defaultLR_TYPES) {
-          oGbThis.oDataEntity.lrHead.LrType.Code = defaultLR_TYPES.Code;
-          oGbThis.oDataEntity.lrHead.LrType.Text = defaultLR_TYPES.Text;
-        }
-        const defaultCOLLECTION_TYPE = oGbThis.oAppDataLists.COLLECTION_TYPE.find((option: any) =>
-          String(option.Text || '').trim().toUpperCase().includes('GODOWN'));
-        if (defaultCOLLECTION_TYPE) {
-          oGbThis.oDataEntity.lrHead.CollectionType.Code = defaultCOLLECTION_TYPE.Code;
-          oGbThis.oDataEntity.lrHead.CollectionType.Text = defaultCOLLECTION_TYPE.Text;
-        }
-        const defaultDELIVERY_TYPE = oGbThis.oAppDataLists.DELIVERY_TYPE.find((option: any) =>
-          String(option.Text || '').trim().toUpperCase().includes('GODOWN'));
-        if (defaultDELIVERY_TYPE) {
-          oGbThis.oDataEntity.lrHead.DeliveryType.Code = defaultDELIVERY_TYPE.Code;
-          oGbThis.oDataEntity.lrHead.DeliveryType.Text = defaultDELIVERY_TYPE.Text;
-        }
-        const defaultTRANSPORT_MODE = oGbThis.oAppDataLists.TRANSPORT_MODE.find(
-          (option: any) => String(option.Text || '').trim().toUpperCase() === 'SURFACE'
-        );
-        if (defaultTRANSPORT_MODE) {
-          oGbThis.oDataEntity.lrHead.TransportMode.Code = defaultTRANSPORT_MODE.Code;
-          oGbThis.oDataEntity.lrHead.TransportMode.Text = defaultTRANSPORT_MODE.Text;
-        }
+        // Billing Type, GC Type, Collection / Delivery Type, Transport Mode, ... come from
+        // CN_default_Val_mob (they used to be hard-coded here).
+        oGbThis.applyCnDefaults(oGbThis.oDataEntity.lrHead, 'head');
+        if (oGbThis.manualCnRequired) { oGbThis.oDataEntity.lrHead.IsManualCN = true; }
       }
       else {
         //oGbThis.oRafaiOrmWrapper.markDataRecordAsUpdated(oGbThis.oDataEntity.lrHead);
@@ -501,7 +506,7 @@ export class CnentryPage implements OnInit {
   getEntryPageDataIndentForLr(): void {
     let lReadyToCallApi = false, sContext = 'getEntityGraph_indent_for_lr';
     let oDataInPackets: any = {
-      "AppVariableNames": "",
+      "AppVariableNames": CN_DEFAULT_VAL_APPVAR + "," + CN_MANDATORY_APPVAR,
       "AppListRefNames": "INDENT_MODE,3PL,TARRIF_TYPE,MOVEMENT_TYPE,BANK,BUSINESS_UNIT,CARRIER,LR_BUSINESS_PROCESS,BILL_RECEIPT_TYPES,COLLECTION_TYPE,CONTRACT_CHARGE_APPLY,CONTRACT_CHARGE_SCOPE,CONTRACT_GEOGRAPHY,DELIVERY_TYPE,GC_PAYABLE_BY,GEN_UNITS,INSURANCE_BY,INSURANCE_COMPANY,ITEM_LIST,LR_OPS_STATUS,LR_PAYMENT_TYPES,LR_STATE,LR_TYPES,OBJECT_STATUS,PACKAGING_TYPES,TAX_PAYING_PARTY,TRANSPORT_MODE,VEHICLE_CONDITION_STATUS,REGION,ITEM_CATEGORY,ITEM_MASTER,BRANCH,LR_CHARGE_HEADS,LR_MODIFICATION_REASONS,VEHICLE_TYPES,VEHICLE_TYPES_CAPACITY,COUNTRY,STATE,VEHICLE_AGENT,ETA_REASON",
       "EntityRowId": sGbEntityIndentRowId
       //"flag": "1"
@@ -514,6 +519,7 @@ export class CnentryPage implements OnInit {
       console.log("fetching", oApiResponse);
       oGbThis.oAppVariables = JSON.parse(oApiResponse.DataOutPackets["AppVariables"]);
       oGbThis.oAppDataLists = JSON.parse(oApiResponse.DataOutPackets["DropdownList"]);
+      oGbThis.loadCnFieldConfig();
       oGbThis.oDataEntity = JSON.parse(oApiResponse.DataOutPackets["DataEntity"]);
       oGbThis.sLRDetailEmptyRecord = oApiResponse.DataOutPackets["DetailEmptyRecord"];
       oGbThis.oLRDetailEmptyRecord = JSON.parse(oApiResponse.DataOutPackets["DetailEmptyRecord"]);
@@ -1184,6 +1190,7 @@ export class CnentryPage implements OnInit {
       case 'selectparty_customer':
         oGbThis.oDataEntity.lrHead.Customer.Code = aSelectedRecords[0].Code;
         oGbThis.oDataEntity.lrHead.Customer.Text = aSelectedRecords[0].Text;
+        oGbThis.oDataEntity.lrHead.BillingParty = { Code: aSelectedRecords[0].Code, Text: aSelectedRecords[0].Text };
         sComboTargetId = 'Customer';
         break;
 
@@ -1324,6 +1331,7 @@ export class CnentryPage implements OnInit {
     switch (sSearchDataConfigId) {
       case 'selectparty_customer':
         oGbThis.oDataEntity.lrHead.Customer = oEmptyFk;
+        oGbThis.oDataEntity.lrHead.BillingParty = oEmptyFk;
         sFieldName = 'Customer';
         break;
       case 'SelectVehicleTypeForLhs':
@@ -1486,6 +1494,36 @@ export class CnentryPage implements OnInit {
     }
     oGbThis.syncBillingPartyWithPayableBy();
     oGbThis.ensureFromBranch();
+    // Manual CN: the typed number is saved as the CN No (lgt_sp_postSaveLrEntity keeps it
+    // and refuses a duplicate), so it must be there before the request goes out.
+    if (oGbThis.manualCnRequired && !oGbThis.isEditMode) { oGbThis.oDataEntity.lrHead.IsManualCN = true; }
+    if (oGbThis.isManualCnSelected && !oGbThis.isEditMode) {
+      oGbThis.oDataEntity.lrHead.LrId = String(oGbThis.oDataEntity.lrHead.LrId ?? '').trim();
+      if (!oGbThis.oDataEntity.lrHead.LrId) {
+        oGbThis.isSubmitting = false;
+        oGbThis.lSaveForPrint = false;
+        const alertEl = await this.alertController.create({
+          header: 'Validation Error', message: 'Please enter the manual CN number.', buttons: ['OK']
+        });
+        await alertEl.present();
+        return;
+      }
+    }
+    // Every item line (cards are editable, e-way lines are filled there): charged >= actual.
+    const lowCharged = (oGbThis.oDataEntity.lrDetails || []).filter((d: any) =>
+      !oGbThis.oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(d) && oGbThis.isChargedBelowActual(d));
+    if (lowCharged.length) {
+      oGbThis.isSubmitting = false;
+      oGbThis.lSaveForPrint = false;
+      const names = lowCharged.map((d: any) => d.PartNo || d.ItemDescription || 'item').join(', ');
+      const alertEl = await this.alertController.create({
+        header: 'Validation Error',
+        message: `Charged weight cannot be less than the actual weight (${names}).`,
+        buttons: ['OK']
+      });
+      await alertEl.present();
+      return;
+    }
     const sContext = 'saveEntityGraph';
     console.log('save lr', oGbThis.oDataEntity.lrHead);
     console.log('save detail', oGbThis.oDataEntity.lrDetails);
@@ -1682,48 +1720,11 @@ export class CnentryPage implements OnInit {
     );
   }
   validateForm(): string | null {
-    const requiredFields = [
-      { textValue: oGbThis.oDataEntity?.lrHead?.PayableBy?.Text, codeValue: oGbThis.oDataEntity?.lrHead?.PayableBy?.Code, name: 'Payable By' },
-      { textValue: oGbThis.oDataEntity?.lrHead?.LrType?.Text, codeValue: oGbThis.oDataEntity?.lrHead?.LrType?.Code, name: 'GC Type' },
-      { textValue: oGbThis.oDataEntity?.lrHead?.Consignor?.Text, codeValue: oGbThis.oDataEntity?.lrHead?.Consignor?.Code, name: 'Consignor' },
-      { textValue: oGbThis.oDataEntity?.lrHead?.CollectionArea?.Text, codeValue: oGbThis.oDataEntity?.lrHead?.CollectionArea?.Code, name: 'From Location' },
-      { textValue: oGbThis.oDataEntity?.lrHead?.Consignee?.Text, codeValue: oGbThis.oDataEntity?.lrHead?.Consignee?.Code, name: 'Consignee' },
-      { textValue: oGbThis.oDataEntity?.lrHead?.DeliveryArea?.Text, codeValue: oGbThis.oDataEntity?.lrHead?.DeliveryArea?.Code, name: 'To Location' },
-      { textValue: oGbThis.oDataEntity?.lrHead?.DeliveryType?.Text, codeValue: oGbThis.oDataEntity?.lrHead?.DeliveryType?.Code, name: 'Delivery Type' },
-      { textValue: oGbThis.oDataEntity?.lrHead?.ToBranch?.Text, codeValue: oGbThis.oDataEntity?.lrHead?.ToBranch?.Code, name: 'To Branch' },
-      //{ textValue: oGbThis.oDataEntity?.lrHead?.ModeOfPayment?.Text, codeValue: oGbThis.oDataEntity?.lrHead?.ModeOfPayment?.Code, name: 'Payment Mode' },
-      { textValue: oGbThis.oDataEntity?.lrHead?.Customer?.Text, codeValue: oGbThis.oDataEntity?.lrHead?.Customer?.Code, name: 'Billing Party' },
-      { textValue: oGbThis.oDataEntity?.lrHead?.CollectionType?.Text, codeValue: oGbThis.oDataEntity?.lrHead?.CollectionType?.Code, name: 'Collection Type' },
-      // { textValue: oGbThis.oDataEntity?.lrHead?.VehicleType?.Text, codeValue: oGbThis.oDataEntity?.lrHead?.VehicleType?.Code, name: 'Vehicle Type' },
-      // { textValue: oGbThis.oDataEntity?.lrHead?.CCType?.Text, codeValue: oGbThis.oDataEntity?.lrHead?.CCType?.Code, name: 'CC Type' },
-      { textValue: oGbThis.oDataEntity?.lrHead?.TransportMode?.Text, codeValue: oGbThis.oDataEntity?.lrHead?.TransportMode?.Code, name: 'Transport Mode' },
-      { textValue: oGbThis.oDataEntity?.lrHead?.PaymentType?.Text, codeValue: oGbThis.oDataEntity?.lrHead?.PaymentType?.Code, name: 'Billing Type' },
-      // { textValue: oGbThis.oDataEntity?.lrHead?.Location?.Text, codeValue: oGbThis.oDataEntity?.lrHead?.Location?.Code, name: 'Location' },
-      // { textValue: oGbThis.oDataEntity?.lrHead?.BusinessUnit?.Text, codeValue: oGbThis.oDataEntity?.lrHead?.BusinessUnit?.Code, name: 'Customer Business Units' },
-      // { textValue: oGbThis.oDataEntity?.lrHead?.MovementType?.Text, codeValue: oGbThis.oDataEntity?.lrHead?.MovementType?.Code, name: 'Movement Type' },
-      // { textValue: oGbThis.oDataEntity?.lrHead?.FromBranch?.Text, codeValue: oGbThis.oDataEntity?.lrHead?.FromBranch?.Code, name: 'From Branch' },
-      // { textValue: oGbThis.oDataEntity?.lrHead?.LrType?.Text, codeValue: oGbThis.oDataEntity?.lrHead?.LrType?.Code, name: 'Service Type' },
-      // { textValue: oGbThis.oDataEntity?.lrHead?.TarrifType?.Text, codeValue: oGbThis.oDataEntity?.lrHead?.TarrifType?.Code, name: 'Tariff Type' },
-      // { textValue: oGbThis.oDataEntity?.lrHead?.TransportMode?.Text, codeValue: oGbThis.oDataEntity?.lrHead?.TransportMode?.Code, name: 'Transport Mode' },
-      // { textValue: oGbThis.oDataEntity?.lrHead?.CollectionAddress?.Text, codeValue: oGbThis.oDataEntity?.lrHead?.CollectionAddress?.Code, name: 'Collection Address' },
-      // { textValue: oGbThis.oDataEntity?.lrHead?.DeliveryAddress?.Text, codeValue: oGbThis.oDataEntity?.lrHead?.DeliveryAddress?.Code, name: 'Delivery Address' },
-      // { textValue: oGbThis.oDataEntity?.lrHead?.ExpectedCollectionDate, codeValue: null, name: 'Expected Collection Date' },
-      //{ textValue: oGbThis.oDataEntity?.lrHead?.ReportingDate, codeValue: null, name: 'Expected Delivery Date' }
-      //{ textValue: oGbThis.oDataEntity?.lrHead?.CreationDate, codeValue: null, name: 'Creation Date' },
-    ];
-
-    // Check required fields
-    for (const field of requiredFields) {
-      const { textValue, codeValue, name } = field;
-
-      // Check for empty or invalid text fields
-      if (textValue === null || textValue.trim() === '' || textValue.trim() === 'Please select') {
-        return name; // Return the first invalid text field name
-      }
-
-      // Check for invalid code fields (e.g., -1 or 0)
-      if (codeValue !== null && (codeValue === -1 || codeValue === 0 || codeValue === "-1")) {
-        return name; // Return the first invalid code field name
+    // Header fields listed in CN_mandatory_flds_mob (the same list that shows the red *).
+    const head = oGbThis.oDataEntity?.lrHead;
+    for (const field of CN_FIELDS) {
+      if (field.scope === 'head' && oGbThis.cnMandatory.has(field.key) && isCnFieldEmpty(field, head?.[field.key])) {
+        return field.label; // Return the first missing field name
       }
     }
     // Additional custom validation (e.g., special remarks length)
@@ -1754,52 +1755,31 @@ export class CnentryPage implements OnInit {
       }
     }
 
-    // Validate lrDetails for at least one valid record
+    // At least one item line, unless the client left "ItemDetails" out of CN_mandatory_flds_mob.
     const hasValidRecord = Array.isArray(oGbThis.oDataEntity.lrDetails) &&
       oGbThis.oDataEntity.lrDetails.some((record: any) => record.DataState.DBAction !== 3);
 
-    if (!hasValidRecord) {
-      return 'At least one valid record is required in the details list.'; // Return the issue with lrDetails
+    if (!hasValidRecord && oGbThis.cnMandatory.has(CN_ITEM_DETAILS_KEY)) {
+      return 'at least one item'; // the caller shows "Please select at least one item."
     }
 
     // If all validations pass, return null
     return null;
   }
   ValidationsForDetails(): string | null {
-    const requiredFields = [
-      { value: oGbThis.oLRDetailEmptyRecord?.PartNo, name: 'Part No' },
-      { value: oGbThis.oLRDetailEmptyRecord?.PackingType?.Code, name: 'Packing Type' },
-      { value: oGbThis.oLRDetailEmptyRecord?.GeneralUnits?.Code, name: 'Units Type' },
-      { value: oGbThis.oLRDetailEmptyRecord?.ItemDescription, name: 'Part Description' },
-      //{ value: oGbThis.oLRDetailEmptyRecord?.Pieces, name: 'Part Qty', isNumeric: true, minValue: 1 },
-      { value: oGbThis.oLRDetailEmptyRecord?.PackingType?.Code, name: 'Packaging Type', isNumeric: true, minValue: 1 },
-      { value: oGbThis.oLRDetailEmptyRecord?.ItemQty, name: 'Package Qty', isNumeric: true, minValue: 1 },
-      { value: oGbThis.oLRDetailEmptyRecord?.ItemActualWeight, name: 'Weight', isNumeric: true, minValue: 1 },
-      //{ value: oGbThis.oLRDetailEmptyRecord?.ItemChargedWeight, name: 'Charged Weight', isNumeric: true, minValue: 1 },
-      //{ value: oGbThis.oLRDetailEmptyRecord?.InvoiceNo, name: 'InvoiceNo', isNumeric: false, minValue: 1 },
-      //{ value: oGbThis.oLRDetailEmptyRecord?.InvoiceAmount, name: 'Invoice Amount', isNumeric: true, minValue: 1 },
-    ];
-
     let consolidatedMessage = '';
 
-    // Validate each required field
-    for (const field of requiredFields) {
-      const { value, name, isNumeric, minValue } = field;
-
-      if (value === null || value === undefined || value === '' || value === '-1') {
-        consolidatedMessage += `${name}, `;
-      } else if (isNumeric && (isNaN(value) || value < (minValue || 0))) {
-        consolidatedMessage += `${name}, `;
+    // Item fields listed in CN_mandatory_flds_mob (the same list that shows the red *).
+    for (const field of CN_FIELDS) {
+      if (field.scope === 'item' && oGbThis.cnMandatory.has(field.key)
+        && isCnFieldEmpty(field, oGbThis.oLRDetailEmptyRecord?.[field.key])) {
+        consolidatedMessage += `${field.label}, `;
       }
     }
-    // Additional condition: ItemChargedWeight should be greater than ItemActualWeight
-    const itemActualWeight = oGbThis.oLRDetailEmptyRecord?.ItemActualWeight;
-    const itemChargedWeight = oGbThis.oLRDetailEmptyRecord?.ItemChargedWeight;
-
-    if (itemActualWeight !== undefined && itemChargedWeight !== undefined) {
-      if (itemChargedWeight < itemActualWeight) {
-        consolidatedMessage += 'Charged Weight should be greater than or equal to Actual Weight, ';
-      }
+    // Charged weight must be >= actual weight. Compared as numbers: the inputs give strings,
+    // and the old string comparison accepted "9" against "10" and rejected "100" against "20".
+    if (oGbThis.isChargedBelowActual(oGbThis.oLRDetailEmptyRecord)) {
+      consolidatedMessage += 'Charged Weight should be greater than or equal to Actual Weight, ';
     }
     // Formatting consolidated message
     if (consolidatedMessage) {
@@ -1908,8 +1888,33 @@ export class CnentryPage implements OnInit {
     oGbThis.oLRDetailEmptyRecord.ItemChargedWeight = newWeight;
   }
 
-  onListWeightChanged(record: any): void {
+  /** Last actual weight seen per item card, so charged weight can follow it (see below). */
+  private lastActualWeight = new WeakMap<object, number | null>();
+
+  /** Weights come from number inputs as strings; compare them as numbers. */
+  private toWeight(value: any): number | null {
+    if (value === null || value === undefined || String(value).trim() === '') { return null; }
+    const n = Number(value);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  /** Charged weight may never be below the actual weight (an empty charged weight counts as 0). */
+  isChargedBelowActual(record: any): boolean {
+    const actual = this.toWeight(record?.ItemActualWeight);
+    if (actual === null || actual <= 0) { return false; }
+    return (this.toWeight(record?.ItemChargedWeight) ?? 0) < actual;
+  }
+
+  onListWeightChanged(record: any, changed?: 'actual'): void {
     if (!record) { return; }
+    if (changed === 'actual') {
+      // Charged weight follows the actual weight while it is empty or still equal to the
+      // previous actual weight (as the add-item sheet does); a larger charged weight stays.
+      const previous = oGbThis.lastActualWeight.has(record) ? oGbThis.lastActualWeight.get(record) : null;
+      const charged = oGbThis.toWeight(record.ItemChargedWeight);
+      if (charged === null || charged === previous) { record.ItemChargedWeight = record.ItemActualWeight; }
+      oGbThis.lastActualWeight.set(record, oGbThis.toWeight(record.ItemActualWeight));
+    }
     if (!oGbThis.oRafaiOrmWrapper.isDataRecordMarkedAsCreate(record)) {
       oGbThis.oRafaiOrmWrapper.markDataRecordAsUpdated(record);
     }
@@ -2324,7 +2329,38 @@ export class CnentryPage implements OnInit {
     return aMatch ? aMatch[0] : '';
   }
 
+  /**
+   * An e-way bill may sit on only one CN. Before calling the provider, ask the DB whether this
+   * number is already recorded against another CN (lgt_sp_lr_ewaybill_check, excluding the CN being
+   * edited); if so, tell the operator and stop. The hard guarantee is still the save-time guard in
+   * lgt_sp_lr_ewaybill_sync. If the check call itself fails, the provider fetch still runs (the save
+   * will reject a true duplicate anyway).
+   */
   fetchEwayBill(sEwayBillNo: string, sTarget: 'head' | 'detail'): void {
+    oGbThis.isEwayBillLoading = true;
+    const oCheckParms = {
+      sEwayBillNo: sEwayBillNo,
+      nExcludeLrHead: (sGbEntityRowId && sGbEntityRowId !== '-1') ? sGbEntityRowId : -1,
+    };
+    const oCheckPackets = {
+      ProcedureName: 'lgt_sp_lr_ewaybill_check',
+      Parms: JSON.stringify(oCheckParms),
+      SendSessionData: 'False',
+    };
+    oGbThis.oRestApiService.getPostApiResponse('LGT_TOOLS', 'executesp', oCheckPackets, false,
+      function (oCheckResponse: any) {
+        const oRow = oCheckResponse?.oDataOutPackets?.Result1?.[0];
+        if (oRow && String(oRow.status) === '1') {
+          oGbThis.isEwayBillLoading = false;
+          oGbThis.reportEwayBillProblem(sEwayBillNo, sTarget,
+            oRow.ReturnMSg || ('E-Way Bill ' + sEwayBillNo + ' is already used in another CN.'));
+          return;
+        }
+        oGbThis.fetchEwayBillFromProvider(sEwayBillNo, sTarget);
+      });
+  }
+
+  private fetchEwayBillFromProvider(sEwayBillNo: string, sTarget: 'head' | 'detail'): void {
     const sContext = 'Get_EwayBillData';
     // No StateRowId: the API derives the provider GSTIN from the login branch.
     // The id this page holds comes from lgt_sp_getBranchStateRowId, which returns
@@ -2684,6 +2720,10 @@ export class CnentryPage implements OnInit {
     () => ({ nCustomer: this.oDataEntity?.lrHead?.Consignor?.Code }),
   );
   readonly searchConsignee = this.oLookupService.fromComboConfig('selectparty_consignee');
+  /** Line under each consignor / consignee in the lookup: GSTIN and area. The party SPs
+      also match the search text against the GSTIN (GstNo is the matched one). */
+  readonly partySubtitle = (item: any): string =>
+    [item?.GstNo || item?.BillingPartyGstNo, item?.AreaText || item?.CityText].filter(Boolean).join(' · ');
   readonly searchVehicleNo = this.oLookupService.fromComboConfig('SelectVehicleRtoNumberForLhs');
   readonly searchVehicleType = this.oLookupService.fromComboConfig('SelectVehicleTypeForLhs');
   readonly searchFromLoc = this.oLookupService.fromComboConfig('SelectFromLocation');

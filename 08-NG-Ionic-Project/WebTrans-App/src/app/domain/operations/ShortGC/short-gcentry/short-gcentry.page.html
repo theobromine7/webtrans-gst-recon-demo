@@ -54,8 +54,18 @@
       <label id="lblItemActualWeight" #ItemActualWeight for='ItemActualWeight' class="combo-dialog-label form-label">Weight<span class="star">*</span></label>
       <div class="input-wrapper">
         <input class="form-control inputs" id='ItemActualWeight' name='ItemActualWeight' type='text'
-          [(ngModel)]="oLRDetailEmptyRecord.ItemActualWeight" required inputmode="decimal" placeholder=" ">
+          [(ngModel)]="oLRDetailEmptyRecord.ItemActualWeight" (ngModelChange)="onActualWeightChanged()" required inputmode="decimal" placeholder=" ">
       </div>
+    </div>
+    <!-- Charged weight: follows Weight until changed; may be raised, never set below Weight. -->
+    <div class="form-group input-with-clear">
+      <label id="lblItemChargedWeight" for='ItemChargedWeight' class="combo-dialog-label form-label">Charged Weight<span class="star">*</span></label>
+      <div class="input-wrapper">
+        <input class="form-control inputs" id='ItemChargedWeight' name='ItemChargedWeight' type='text'
+          [class.inputs--invalid]="isChargedBelowActual(oLRDetailEmptyRecord)" [attr.aria-invalid]="isChargedBelowActual(oLRDetailEmptyRecord)"
+          [(ngModel)]="oLRDetailEmptyRecord.ItemChargedWeight" required inputmode="decimal" placeholder=" ">
+      </div>
+      <small class="field-error" *ngIf="isChargedBelowActual(oLRDetailEmptyRecord)">Charged weight cannot be less than weight</small>
     </div>
     <div class="form-group input-with-clear">
       <label id="lblBeNo" #BeNo for='BeNo' class="combo-dialog-label form-label">Bale No<span

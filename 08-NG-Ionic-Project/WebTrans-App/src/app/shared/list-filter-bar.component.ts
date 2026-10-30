@@ -34,7 +34,7 @@ import { ListStatusTab, ListStatusTabsComponent } from './list-status-tabs.compo
         (keyup.enter)="search.emit($any($event.target).value ?? '')" (ionClear)="search.emit('')"
         (search)="$event.stopPropagation()">
       </ion-searchbar>
-      <app-list-date-range [from]="dateFrom" [to]="dateTo" [presets]="datePresets"
+      <app-list-date-range [from]="dateFrom" [to]="dateTo" [presets]="datePresets" [allMode]="dateAll" [showAll]="dateShowAll"
         (rangeChange)="dateRangeChange.emit($event)"></app-list-date-range>
       <app-list-status-tabs *ngIf="tabs?.length" [fill]="true" [options]="tabs || []" [value]="activeTab"
         [ariaLabel]="ariaLabel" [activeCount]="activeCount" (valueChange)="tabChange.emit($event)"></app-list-status-tabs>
@@ -51,6 +51,10 @@ export class ListFilterBarComponent {
   @Input({ required: true }) dateFrom = '';
   @Input({ required: true }) dateTo = '';
   @Input() datePresets: readonly ListDatePreset[] = LIST_DATE_PRESETS;
+  /** The list is not date filtered right now (date card reads "All dates"). */
+  @Input() dateAll = false;
+  /** Offer an "All" chip that clears the date range. */
+  @Input() dateShowAll = false;
   @Input() tabs: readonly ListStatusTab[] | null = null;
   @Input() activeTab = '';
   /** Count for the active tab when the tab options carry none. */

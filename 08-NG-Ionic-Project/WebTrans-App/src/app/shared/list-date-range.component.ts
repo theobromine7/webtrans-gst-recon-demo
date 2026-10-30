@@ -42,6 +42,10 @@ export function daysAgo(days: number): string {
  *
  * The page owns the dates (it sends them to the list SP); this only edits them
  * and emits rangeChange. Used by app-list-filter-bar.
+ *
+ * allMode: the list is not date filtered (e.g. CN List Open tab until the user picks
+ * a range): both halves read "All dates" and the optional All chip is selected.
+ * Picking a date or a chip emits the range; the All chip emits { from: '', to: '' }.
  */
 @Component({
   selector: 'app-list-date-range',
@@ -53,15 +57,17 @@ export function daysAgo(days: number): string {
       <ion-icon class="ldr__icon" name="calendar-outline" aria-hidden="true"></ion-icon>
       <button type="button" class="ldr__half" (click)="editing = 'from'" [attr.aria-label]="'From date ' + (from | appDate)">
         <span class="ldr__label">From</span>
-        <span class="ldr__value">{{ from | appDate }}</span>
+        <span class="ldr__value">{{ allMode ? 'All dates' : (from | appDate) }}</span>
       </button>
       <ion-icon class="ldr__arrow" name="arrow-forward-outline" aria-hidden="true"></ion-icon>
       <button type="button" class="ldr__half" (click)="editing = 'to'" [attr.aria-label]="'To date ' + (to | appDate)">
         <span class="ldr__label">To</span>
-        <span class="ldr__value">{{ to | appDate }}</span>
+        <span class="ldr__value">{{ allMode ? 'All dates' : (to | appDate) }}</span>
       </button>
     </div>
     <div class="ldr__presets" *ngIf="presets.length" role="group" aria-label="Quick date range">
+      <button type="button" class="ldr__chip" *ngIf="showAll" [class.is-active]="allMode" [attr.aria-pressed]="allMode"
+        (click)="selectAll()">All</button>
       <button type="button" class="ldr__chip" *ngFor="let preset of presets"
         [class.is-active]="isPreset(preset)" [attr.aria-pressed]="isPreset(preset)"
         (click)="applyPreset(preset)">{{ preset.label }}</button>
@@ -114,6 +120,10 @@ export class ListDateRangeComponent {
   @Input() to = toIsoDate(new Date());
   /** Quick chips under the card; pass [] to hide them. */
   @Input() presets: readonly ListDatePreset[] = LIST_DATE_PRESETS;
+  /** List is not date filtered: show "All dates", no preset selected. */
+  @Input() allMode = false;
+  /** Show an "All" chip that clears the range (emits empty from / to). */
+  @Input() showAll = false;
   @Output() rangeChange = new EventEmitter<ListDateRange>();
 
   readonly today = toIsoDate(new Date());
@@ -124,11 +134,17 @@ export class ListDateRangeComponent {
   }
 
   isPreset(preset: ListDatePreset): boolean {
-    return this.to === this.today && this.from === daysAgo(preset.days);
+    return !this.allMode && this.to === this.today && this.from === daysAgo(preset.days);
+  }
+
+  selectAll(): void {
+    if (this.allMode) { return; }
+    this.cdr.markForCheck();
+    this.rangeChange.emit({ from: '', to: '' });
   }
 
   applyPreset(preset: ListDatePreset): void {
-    if (this.isPreset(preset)) { return; }
+    if (this.isPreset(preset)) { return; }   // in allMode a preset always applies
     this.from = daysAgo(preset.days);
     this.to = this.today;
     this.emit();

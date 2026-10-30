@@ -1,6 +1,7 @@
 <app-list-header title="CN List" [count]="oCnList?.length"
   searchPlaceholder="Search CN ID, vehicle or party" [searchValue]="LrId" (search)="applySearch($event)"
   [dateFrom]="fromdate" [dateTo]="todate" (dateRangeChange)="onDateRange($event)"
+  [dateAll]="isOpenTab && !lOpenUsesDates" [dateShowAll]="isOpenTab"
   [tabs]="statusTabs" [activeTab]="lIsShowOpenSettlementList ? 'open' : 'closed'" (tabChange)="onSegmentChange($event)">
   <ion-button listActions appScan [scanFormats]="lrScanFormats" (scanned)="onQrScanned($event.value)" aria-label="Scan QR code">
     <ion-icon slot="icon-only" name="qr-code-outline"></ion-icon>
@@ -124,6 +125,12 @@
     </div>
     <label class="entries-label">Number of entries fetched: {{nNoOfIndentEntriedLoaded}}</label>
   </div>
+
+
+  <!-- Next page (newest first, nBeforeRowId) while the last page was full. -->
+  <ion-infinite-scroll (ionInfinite)="onLoadMore($event)" [disabled]="!lHasMorePages">
+    <ion-infinite-scroll-content loadingText="Loading more..."></ion-infinite-scroll-content>
+  </ion-infinite-scroll>
 
   <app-list-create-fab slot="fixed" route="/domain/CNEntry" label="New CN"></app-list-create-fab>
 </ion-content>

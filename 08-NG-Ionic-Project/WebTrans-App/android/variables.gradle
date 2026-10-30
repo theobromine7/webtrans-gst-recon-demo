@@ -1,5 +1,6 @@
 ext {
-    minSdkVersion = 22
+    // 24 (Android 7.0): the minimum for Google Play automatic protection.
+    minSdkVersion = 24
     // Google Play requires new apps and updates to target API 36 (Android 16) from 31 Aug 2026.
     compileSdkVersion = 36
     // Pinned so every Capacitor module uses build-tools that are installed locally (34/35/36 are).

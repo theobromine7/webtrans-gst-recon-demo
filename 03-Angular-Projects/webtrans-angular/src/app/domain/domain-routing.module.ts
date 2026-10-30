@@ -295,6 +295,7 @@ import { LhsRateEntryComponent } from './Master/LhsRate/lhs-rate-entry/lhs-rate-
 import { VehicleTripReportComponent } from './reports/VehicleTripReport/vehicle-trip-report/vehicle-trip-report.component';
 import { RecievableoutstandingBdComponent } from './reports/recievableoutstanding-bd/recievableoutstanding-bd.component';
 import { GstrnccreportComponent } from './reports/gstrnccreport/gstrnccreport.component';
+import { LrChargesGstreportComponent } from './reports/LrChargesGstreport/lr-charges-gstreport/lr-charges-gstreport.component';
 
 const routes: Routes = [
   {
@@ -3542,6 +3543,18 @@ const routes: Routes = [
           SRC: environment.UploadNCloseEway_BD,
           SideBar: true,
           integrated: true,
+        },
+      },
+
+      //
+
+       {
+        path: 'LrGstrReport',
+        component: LrChargesGstreportComponent,
+        data: {
+          componentName: 'LrChargesGstreportComponent',
+          route: 'LrGstrReport',
+          SideBar: true,
         },
       },
       {
