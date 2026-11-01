@@ -27,7 +27,7 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.TripClosing
 
         public List<FirstmileCharge> FirstMileCharges { get; set; } = new List<FirstmileCharge>();
 
-      
+
 
 
         public List<DRSPurchaseCharge> DrsCharges { get; set; } = new List<DRSPurchaseCharge>();
@@ -160,8 +160,8 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.TripClosing
 
         [DBColumn("IsExcluded")]
         public bool Exclude { get; set; }
-        }
-    
+    }
+
 
     // ---------- Advance UI DTO ----------
     // Kept only for the Trip Closing client-side empty record shape.
@@ -200,7 +200,7 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.TripClosing
 
         [DBColumn("IsExcluded")]
         public bool Exclude { get; set; }
-        
+
     }
 
     // ---------- Diesels ----------
@@ -359,9 +359,9 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.TripClosing
         [DBColumn("IsExcluded")]
         public bool Exclude { get; set; }
         [DBColumn("payment_mode2app_elm")]
-        public ObjectReference? PaymentMode { get; set; }= new ObjectReference();
+        public ObjectReference? PaymentMode { get; set; } = new ObjectReference();
 
-    
+
 
     }
 
@@ -402,6 +402,8 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.TripClosing
     {
         public List<string> LhsHead { get; set; } = new();
         public List<string> DrsHead { get; set; } = new();
+        public List<string> AllLhsHead { get; set; } = new();
+        public List<string> AllDrsHead { get; set; } = new();
         public List<string> Toll { get; set; } = new();
         public List<string> Fuel { get; set; } = new();
         public List<string> Advance { get; set; } = new();

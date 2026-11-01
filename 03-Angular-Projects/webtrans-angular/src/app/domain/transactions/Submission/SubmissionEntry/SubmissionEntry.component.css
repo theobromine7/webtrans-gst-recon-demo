@@ -31,10 +31,40 @@
 	top: 10px;
 	left: 42%;
 }
-.flex{
+.invoice-type-selector {
+	border-bottom: 1px solid #e7ebf0;
+	gap: 0.75rem;
+	margin: 0 0 0.75rem;
+	padding: 0 0 0.85rem;
+}
+
+.invoice-type-option {
+	align-items: center;
+	background: #f7f9fc;
+	border: 1px solid #e1e7ef;
+	border-radius: 7px;
 	display: flex;
-	left: 42%;
-	gap: 20px;
+	gap: 0.55rem;
+	padding: 0.65rem 0.85rem;
+}
+
+.invoice-type-option input,
+.invoice-type-option label {
+	cursor: pointer;
+	margin: 0;
+}
+
+.invoice-type-option label {
+	color: #344054;
+	font-weight: 600;
+}
+
+.acknowledgement-fields {
+	background: #f8fbff;
+	border: 1px solid #e2ecf8;
+	border-radius: 8px;
+	margin: 0.5rem 0 0;
+	padding: 0.35rem 0.5rem 0.75rem;
 }
 .paymtsummry tbody td {
 	padding: 0.3rem 0.5rem 0.3rem 0.5rem !important;

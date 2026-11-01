@@ -504,6 +504,16 @@ export class ReportManagerEntryComponent implements OnInit {
       oGbThis.oDataEntity.reportColumnConfigs = [];
     }
 
+    // DB columns version / sql_type are NOT NULL but optional in the form -> default to 0.
+    const defaultZero = (v: any) => (v === null || v === undefined || v === '') ? 0 : v;
+    oGbThis.oDataEntity.logicalSqlConfigs.forEach((r: any) => {
+      r.Version = defaultZero(r.Version);
+      r.SqlType = defaultZero(r.SqlType);
+    });
+    oGbThis.oDataEntity.reportColumnConfigs.forEach((r: any) => {
+      r.Version = defaultZero(r.Version);
+    });
+
     // 🔹 Run validation first
     const validationResult = oGbThis.validateForm();
 
@@ -641,9 +651,12 @@ export class ReportManagerEntryComponent implements OnInit {
       return { type: 'required', message: 'Title' };
     }
 
-    // Fix for value = 0
-    if (this.oDataEntity?.reportConfig?.Type === null ||
-      this.oDataEntity?.reportConfig?.Type === undefined) {
+    // Report Type is mandatory. Legacy records store report_type = 0, which the ORM
+    // treats as "not selected" (Code '-1') and would save as NULL -> DB NOT NULL error.
+    // So require a valid selection (1 = Report, 2 = Dashboard).
+    const sTypeCode = this.oDataEntity?.reportConfig?.Type?.Code;
+    if (sTypeCode === null || sTypeCode === undefined || sTypeCode === '' ||
+      String(sTypeCode) === '-1' || String(sTypeCode) === '0') {
       return { type: 'required', message: 'Report Type' };
     }
 

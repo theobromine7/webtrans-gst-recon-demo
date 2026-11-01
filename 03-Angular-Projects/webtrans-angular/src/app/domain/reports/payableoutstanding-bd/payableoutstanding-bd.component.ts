@@ -19,17 +19,14 @@ import { GlobalDomainUtilityService } from '../../global/global-domain-utility.s
 
 let oGbThis: any = null;
 let sGbComponentId = 'LGT_REPORTS_ALL';
-let sGbReportName = 'payabale_outstanding_bd';
+let sGbReportName = 'payableoutstanding_bd';
 let sReload = '0';
 let sGbLegacySessionId: string = '';
 
 let ManageStandard: any = {};
 let ManageCustom: any = {};
 
-interface BillingParty {
-  Code: string;
-  Text: string;
-}
+
 
 
 @Component({
@@ -51,7 +48,7 @@ export class PayableoutstandingBDComponent implements OnInit {
     public oRafaiMimetypeHandlar: RafaiMimetypeHandlar,
     private oWaitDialogService: WaitDialogService) { }
 
-  @ViewChildren('iconSelectAllLedgers', { read: ElementRef }) aComboDlgControls: QueryList<ElementRef>;
+  @ViewChildren('iconBillingParty', { read: ElementRef }) aComboDlgControls: QueryList<ElementRef>;
   @ViewChild('agGrid') agGrid!: AgGridAngular;
 
   lPageDataLoaded: Promise<boolean>;
@@ -64,7 +61,9 @@ export class PayableoutstandingBDComponent implements OnInit {
   oLogisticSessionData: LogisticSessionData = this.oLocalStorageService.getSessionData();
   sFromDate: String = '';
   sToDate: String = '';
-  aSelectedBillingParty: BillingParty[] = [];
+  aSelectedBillingParty: ObjectReference[] = [];
+  lSelectAllBillingParty: boolean = false;
+  private readonly PAYABLE_PARTICULARS = 'LORRY HIRE ACCOUNT';
 
   // agGrid related model data
   oDefaultColDef: ColDef = {};
@@ -89,7 +88,7 @@ export class PayableoutstandingBDComponent implements OnInit {
 
     oGbThis.sToDate = today.toISOString().split('T')[0];
     oGbThis.sFromDate = fromDate.toISOString().split('T')[0];
-    oGbThis.getPayableOutstandingBDPageData();
+    oGbThis.getPayableoutstandingBd();
   }
 
   ngAfterViewChecked() {
@@ -102,6 +101,19 @@ export class PayableoutstandingBDComponent implements OnInit {
     }
   }
 
+  comboDialogFilterCallBack(oSearchDataSpec: SearchDataSpec): SearchDataSpec {
+    let oSessionData: LogisticSessionData = oGbThis.oLogisticSessionData, sWhichBranchType: string = '';
+
+    switch (oSearchDataSpec.ConfigId) {
+      case 'SelectAllLedgersByType':
+        oSearchDataSpec.CustomSearchParms['sLedgerType'] = 'Payable';
+        break;
+      default:
+    }
+    //console.log('comboDialogFilterCallBack() ' + oSearchDataSpec.ConfigId + ',' + oSearchDataSpec.CustomSearchParms['sControllingBranchRowIds']);	 
+    return oSearchDataSpec;
+  }
+
   removeClickedBranch(sBranchRowId: string, sWhichBranchList: string): void {
     ManageStandard.removeClickedBranch(sBranchRowId, sWhichBranchList);
   }
@@ -111,7 +123,7 @@ export class PayableoutstandingBDComponent implements OnInit {
     oGbThis.nComboSetupStage = 2;
   }
 
-  getPayableOutstandingBDPageData(): void {
+  getPayableoutstandingBd(): void {
     let sContext = 'getGridReportPageData',
       oDataInPackets: any = {
         "ReportName": sGbReportName,
@@ -127,12 +139,10 @@ export class PayableoutstandingBDComponent implements OnInit {
 
       oGbThis.lPageDataLoaded = Promise.resolve(true);
       oGbThis.oAppVariables = JSON.parse(oApiResponse.DataOutPackets["AppVariables"]);
-      oGbThis.oAppDataLists = JSON.parse(oApiResponse.DataOutPackets["DropdownList"]);
 
       oGbThis.lUseAllDataDisabled =
         UtilityService.isUserInAccessClasses(oGbThis.oLogisticSessionData,
           oGbThis.oAppVariables['LGT_USE_ALL_DATA_PRIV_CLASSES']) ? false : true;
-      oGbThis.aGbAllControllingBranches = JSON.parse(oApiResponse.DataOutPackets["AllControllingBranches"]);
       oGbThis.aGbAllSiteBranches = JSON.parse(oApiResponse.DataOutPackets["AllSiteBranches"]);
 
       oGbThis.oReportConfigMetaData = JSON.parse(oApiResponse.DataOutPackets["ReportConfigMetaData"]);
@@ -144,6 +154,112 @@ export class PayableoutstandingBDComponent implements OnInit {
     });
 
   }
+
+  private buildPayableRows(raw: any[]): any[] {
+    const groups = new Map<string, any>();
+
+    for (const r of raw || []) {
+      const ref = String(r['Ref No.'] ?? r['Ref. No.'] ?? '').trim();
+      if (ref === 'Total :') { continue; }   // Total row is for the export only; the grid builds its own pinned Total
+      const key = ref || `__row_${r.Srl}`;
+      const billing = Number(r.Billing) || 0;
+      const adjusted = Number(r.Adjusted) || 0;
+
+      let g = groups.get(key);
+      if (!g) {
+        g = {
+          'Srl': r.Srl, 'Date': r.Date, 'Bill No': '', 'Vehicle': '',
+          'Particulars': this.PAYABLE_PARTICULARS, 'Ref. No.': ref,
+          'Billing': 0, 'Adjusted': 0, 'Outstanding': 0, '_lines': [] as any[]
+        };
+        groups.set(key, g);
+      }
+
+      if (r.Vehicle && !g['Vehicle']) g['Vehicle'] = r.Vehicle;
+      g['Billing'] += billing;
+      g['Adjusted'] += adjusted;
+      g['Outstanding'] = Number(r.Outstanding) || 0;   // SP is ordered, last line = closing balance
+
+      g['_lines'].push({
+        date: r.Date,
+        billNo: r['Bill No'] || '',
+        billing, adjusted,
+        outstanding: Number(r.Outstanding) || 0,
+        bank: r['Bank Account'] || ''
+      });
+    }
+    return Array.from(groups.values());
+  }
+
+  private buildPayableTotal(rows: any[]): any {
+    const sum = (k: string) => rows.reduce((s, r) => s + (Number(r[k]) || 0), 0);
+    const billing = sum('Billing'), adjusted = sum('Adjusted'), outstanding = sum('Outstanding');
+    return {
+      'Ref. No.': 'Total :', 'Billing': billing, 'Adjusted': adjusted, 'Outstanding': outstanding,
+      '_lines': [{ date: '', billNo: '', billing, adjusted, outstanding, bank: '' }]
+    };
+  }
+
+  private renderStack(items: { t: any; sub?: string }[], alignRight = false, center = false): HTMLElement {
+    const wrap = document.createElement('div');
+    wrap.className = 'payable-outstanding-cell' + (alignRight ? ' payable-right' : '');
+    if (center) {
+      wrap.style.width = '100%';
+      wrap.style.textAlign = 'center';
+    }
+    items.forEach(it => {
+      const line = document.createElement('div');
+      line.className = 'payable-outstanding-primary';
+      if (center) {
+        line.style.textAlign = 'center';   // overrides any right-align rule on the line itself
+      }
+      line.textContent = it.t === null || it.t === undefined || it.t === '' ? '\u00A0' : String(it.t);
+      wrap.appendChild(line);
+      if (it.sub !== undefined) {
+        const s = document.createElement('div');
+        s.className = 'payable-outstanding-secondary';
+        if (center) {
+          s.style.textAlign = 'center';
+        }
+        s.textContent = it.sub ? it.sub : '\u00A0';
+        wrap.appendChild(s);
+      }
+    });
+    return wrap;
+  }
+
+  private stackFor(p: any, textFn: (l: any, i: number) => any,
+    opts: { right?: boolean; center?: boolean } = {}): HTMLElement {
+    const lines: any[] = p.data?._lines || [];
+    return this.renderStack(
+      lines.map((l, i) => ({ t: textFn(l, i) })),
+      !!opts.right,
+      !!opts.center);
+  }
+
+  private amountOrBlank(v: any): string {
+    return Number(v) ? this.formatPayableAmount(v) : '';
+  }
+
+  private fmtDate(v: any): string {
+    if (!v) return '';
+    const m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? `${m[3]}-${m[2]}-${m[1]}` : String(v);
+  }
+
+  private formatPayableAmount(value: any): string {
+    const amount = Number(value);
+
+    if (!Number.isFinite(amount)) {
+      return '0.00';
+    }
+
+    return amount.toLocaleString('en-IN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
 
   comboDialogCloseCallBack(sSearchDataConfigId: string, sButton: string, aSelectedRecords: any[],
     oSearchDataMode: SearchDataMode, sCoreElementId: string): void {
@@ -158,7 +274,7 @@ export class PayableoutstandingBDComponent implements OnInit {
       case 'IgnoreEvent':
         break;
       case 'SelectBillingPartyReports':
-        oGbThis.aSelectedBillingParty = aSelectedRecords;
+        oGbThis.aSelectedBillingParty = UtilityService.extractObjectRefernceList(aSelectedRecords);;
         break;
 
     }
@@ -179,14 +295,6 @@ export class PayableoutstandingBDComponent implements OnInit {
 }
 ManageStandard = {
   setup: function (): void {
-    let aPayTypeDropdownList: any[] = oGbThis.oAppDataLists['LR_PAYMENT_TYPES'], nIndexToDelete: number = 0;
-
-    aPayTypeDropdownList.forEach(function (oPayTypeDataRecord: any, nIndex: number) {
-      if (oPayTypeDataRecord.Code === '-1') { nIndexToDelete = nIndex; }
-    });
-    aPayTypeDropdownList.splice(nIndexToDelete, 1);
-    oGbThis.oAppDataLists['LR_PAYMENT_TYPES'] = aPayTypeDropdownList;
-
     oGbThis.oDefaultColDef = {
       filter: true,
       floatingFilter: true,
@@ -207,7 +315,56 @@ ManageStandard = {
       sGbLegacySessionId, oGbThis.oRouter
     );
 
-    oGbThis.aColumnDefs = oGbThis.oReportConfigMetaData.reportDashboardColumnsConfig.ColumnDefinations;
+    oGbThis.aColumnDefs = [
+      {
+        headerName: 'Date', field: 'Date', minWidth: 150, autoHeight: true,
+        cellRenderer: (p: any) => oGbThis.stackFor(p, (l) => oGbThis.fmtDate(l.date))
+      },
+
+      {
+        headerName: 'Bill No', field: 'Bill No', minWidth: 130, autoHeight: true,
+        cellRenderer: (p: any) => oGbThis.stackFor(p, (l) => l.billNo)
+      },
+
+      {
+        headerName: 'Vehicle', field: 'Vehicle', minWidth: 140, autoHeight: true,
+        cellRenderer: (p: any) => oGbThis.stackFor(p, (l, i) => i === 0 ? p.data?.Vehicle : '')
+      },
+
+      {
+        headerName: 'Particulars', field: 'Particulars', minWidth: 230, autoHeight: true,
+        cellRenderer: (p: any) => p.data?._lines?.[0]?.date === '' && p.data?.['Ref. No.'] === 'Total :'
+          ? oGbThis.renderStack([{ t: '' }])
+          : oGbThis.stackFor(p, () => oGbThis.PAYABLE_PARTICULARS, { subFn: (l) => l.bank })
+      },
+
+      {
+        headerName: 'Ref. No.', field: 'Ref No.', colId: 'RefNo', minWidth: 150, autoHeight: true,
+        valueGetter: (p: any) => p.data?.['Ref. No.'],
+        cellRenderer: (p: any) => oGbThis.stackFor(p, (l, i) => i === 0 ? p.value : '')
+      },
+
+      {
+        headerName: 'Billing', field: 'Billing', minWidth: 130, autoHeight: true,
+        headerClass: 'rcv-center-header',
+        cellClass: 'payable-billing rcv-center-cell',
+        cellRenderer: (p: any) => oGbThis.stackFor(p, (l) => oGbThis.amountOrBlank(l.billing), { center: true })
+      },
+
+      {
+        headerName: 'Adjusted', field: 'Adjusted', minWidth: 130, autoHeight: true,
+        headerClass: 'rcv-center-header',
+        cellClass: 'payable-adjusted rcv-center-cell',
+        cellRenderer: (p: any) => oGbThis.stackFor(p, (l) => oGbThis.amountOrBlank(l.adjusted), { center: true })
+      },
+
+      {
+        headerName: 'Outstanding', field: 'Outstanding', minWidth: 145, autoHeight: true,
+        headerClass: 'rcv-center-header',
+        cellClass: 'payable-outstanding rcv-center-cell',
+        cellRenderer: (p: any) => oGbThis.stackFor(p, (l) => oGbThis.formatPayableAmount(l.outstanding), { center: true })
+      }
+    ];
   },
   resetSiteBranchDataState(sWhichControllingDataChanged: string) {
     if (sWhichControllingDataChanged === 'FROM') {
@@ -322,14 +479,20 @@ ManageStandard = {
         oGbThis.oComboDialogService.openConfirmDialog('Error', 'Report Run Status', sStatusMsg, ['ok']);
       } else {
         aLocalResult = oApiResponse.oDataOutPackets.Result1 || [];
-        console.log(new Date() + "Debug 03 Got report #data records '{0}' assigning to AG Grid data list".replace('{0}', aLocalResult.length.toString()));
+
+        if (sGbReportName === 'payableoutstanding_bd') {
+          aLocalResult = oGbThis.buildPayableRows(aLocalResult);
+          // pinned Total row, as on the client's printout (recalculated on every search)
+          oGbThis.agGrid.api.setPinnedBottomRowData([oGbThis.buildPayableTotal(aLocalResult)]);
+        }
+
         oGbThis.aReportDataResult = aLocalResult;
         nResultSize = aLocalResult.length;
 
-        const allCols = oGbThis.agGrid.columnApi.getAllColumns()?.map(col => col.getColId()) || [];
-        oGbThis.agGrid.columnApi.autoSizeColumns(allCols, false);
-
-        console.log(new Date() + "Debug 04 data is assigned to AG grid control");
+        setTimeout(() => {
+          const allCols = oGbThis.agGrid.columnApi.getAllColumns()?.map(col => col.getColId()) || [];
+          oGbThis.agGrid.columnApi.autoSizeColumns(allCols, false);
+        }, 0);
       }
     });
   },
@@ -380,12 +543,12 @@ ManageStandard = {
       oInputParms: any = {
         sFromDate: oGbThis.sFromDate,
         sToDate: oGbThis.sToDate,
-        sBillingParty: ''
+        iBillingPartyRowId: '-1'
       };
     oGbThis.aSelectedBillingParty.forEach(function (oData: any, nIndex: number) {
       aSelectedBillingParty.push(oData.Code);
     });
-    oInputParms.sBillingParty = aSelectedBillingParty.join();
+    oInputParms.iBillingPartyRowId = aSelectedBillingParty.join();
     return oInputParms;
   }
 }

@@ -2,32 +2,18 @@
 	<div class="content-wrapper pb-0">
 		<div class="page-header flex-wrap mb-3">
 			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
-				<div>
-					<div class="page-title white mb-2">Add New Docket TAT</div>
-					<!-- <nav aria-label="breadcrumb">
-							<ol class="breadcrumb">
-								<li class="breadcrumb-item active">Dashboard</li>
-								<li class="breadcrumb-item active" aria-current="page">Add New Docket TAT</li>
-							</ol>
-						</nav> -->
-				</div>
-				<div class="page-header flex-wrap mb-3">
-					<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
-						<div class="d-flex flex-wrap justify-content-between btn-wrapper">
-							<button type="button" class="btn  btn-outline-primary btn-icon-text"
-								(click)="onClickBackToDocketViewList($event)">View List</button>
+				<div class="page-title white mb-2">Add New Docket TAT</div>
+				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+					<button type="button" class="btn btn-outline-primary btn-icon-text"
+						(click)="onClickBackToDocketViewList($event)">View List</button>
 
-							<button type="button" id="btnaddnew" class="btn btn-primary btn-icon-text btn-fw"
-								(click)="onClickGoToDocketEntry('-1')">
-								<i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New</button>
+					<button type="button" id="btnaddnew" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="onClickGoToDocketEntry('-1')">
+						<i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New</button>
 
-							<button type="submit" class="btn btn-primary btn-icon-text btn-fw"
-								(click)="docketTATEntrySave($event)"><i
-									class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
-							<!-- <button type="button" class="btn btn-outline-secondary btn-fw">Cancel Docket TAT</button> 
-					        <button type="button" class="btn btn-outline-secondary btn-fw">Print</button> -->
-						</div>
-					</div>
+					<button type="submit" class="btn btn-primary btn-icon-text btn-fw"
+						(click)="docketTATEntrySave($event)"><i
+							class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
 				</div>
 			</div>
 		</div>
@@ -39,10 +25,7 @@
 					<div class="card-body">
 
 						<!--Validation Message Variable Start-->
-						<!-- <p class="msg-panel" data-xtype={{sUxMsgMode}}>
-									<i aria-hidden="true"></i> {{sUxMsg}}
-								</p> -->
-						<div id="dvMessage" class="general-error-message-section mt-1 mb-3" id="dvMessage" runat="server">
+						<div id="dvMessage" class="general-error-message-section mt-1 mb-3">
 							<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode_head === 'Error',
 														'warning-message-data': sUxMsgMode_head === 'Warning', 
 													  'info-message-data': sUxMsgMode_head === 'Info'}" data-xtype={{sUxMsgMode_head}}>
@@ -55,32 +38,29 @@
 						<!--Validation Message Variable End-->
 
 						<!--Radio Button Based Code Starts-->
-						<div class="title-with-right-data mt-0">
-							<div class="d-flex flex-wrap justify-content-between">
+						<div class="docket-route-type d-flex flex-wrap align-items-center mt-0 mb-3">
 
-								<div class="form-check form-check-inline">
-									<input type="radio" class="form-check-input" id="BranchToBranch" name="routeType"
-										[(ngModel)]="selectedType" value="BranchToBranch"
-										[disabled]="isRadioDisabled('BranchToBranch')" (change)="onRadioSelect('BranchToBranch')">
-									<label class="form-check-label" for="BranchToBranch">Branch To Branch</label>
-								</div>
-
-
-								<div class="form-check form-check-inline">
-									<input type="radio" class="form-check-input" id="CityToCity" name="routeType"
-										[(ngModel)]="selectedType" value="CityToCity" (change)="onRadioSelect('CityToCity')"
-										[disabled]="isRadioDisabled('CityToCity')">
-									<label class="form-check-label" for="CityToCity">City To City</label>
-								</div>
-
-								<div class="form-check form-check-inline">
-									<input type="radio" class="form-check-input" id="kmTokm" name="routeType"
-										[(ngModel)]="selectedType" value="kmTokm" (change)="onRadioSelect('kmTokm')"
-										[disabled]="isRadioDisabled('kmTokm')">
-									<label class="form-check-label" for="kmTokm">Km To Km</label>
-								</div>
-
+							<div class="form-check form-check-inline">
+								<input type="radio" class="form-check-input" id="BranchToBranch" name="routeType"
+									[(ngModel)]="selectedType" value="BranchToBranch"
+									[disabled]="isRadioDisabled('BranchToBranch')" (change)="onRadioSelect('BranchToBranch')">
+								<label class="form-check-label" for="BranchToBranch">Branch To Branch</label>
 							</div>
+
+							<div class="form-check form-check-inline">
+								<input type="radio" class="form-check-input" id="CityToCity" name="routeType"
+									[(ngModel)]="selectedType" value="CityToCity" (change)="onRadioSelect('CityToCity')"
+									[disabled]="isRadioDisabled('CityToCity')">
+								<label class="form-check-label" for="CityToCity">City To City</label>
+							</div>
+
+							<div class="form-check form-check-inline">
+								<input type="radio" class="form-check-input" id="kmTokm" name="routeType"
+									[(ngModel)]="selectedType" value="kmTokm" (change)="onRadioSelect('kmTokm')"
+									[disabled]="isRadioDisabled('kmTokm')">
+								<label class="form-check-label" for="kmTokm">Km To Km</label>
+							</div>
+
 						</div>
 						<!--Radio Button Based Code End-->
 
@@ -169,13 +149,6 @@
 						</div>
 
 					</div>
-					<!-- Save Button  Code Start-->
-					<!-- <div class="d-flex justify-content-end flex-wrap mt-3 btn-wrapper">
-						<button type="submit" class="btn btn-primary btn-icon-text btn-fw"
-							(click)="docketTATEntrySave($event)"><i
-								class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
-					</div> -->
-					<!-- Save Button Code End-->
 
 				</div>
 			</div>

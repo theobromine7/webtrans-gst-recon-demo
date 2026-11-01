@@ -33,6 +33,7 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.CreditInvoice
         public CreditInvoiceCallenHeadSales? creditinvoicechallenHead { get; set; }
         public List<CreditInvoiceChallenDetailSales>? creditinvoicechallendetailSales { get; set; }
         public List<CreditInvoiceChallenChargeSales>? creditinvoicechallenCharges { get; set; }
+        public List<CreditInvoiceChallenDeductionSales>? creditinvoicechallenDeductions { get; set; }
         public CreditInvoiceGstDetails? creditinvoicegstDetails { get; set; }
         public List<CreditInvoiceChargesDetails>? creditinvoicechargesDetails { get; set; }
         public List<CreditInvoiceAttachment>? creditInvoiceAttachment { get; set; }
@@ -170,7 +171,7 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.CreditInvoice
         public Double? CSAmount { get; set; } = 0;
         public string? ChargesDetails { get; set; }
         [DBColumn("grand_Total")]
-      
+
         public Double? RecievedAmount { get; set; } = 0;
         [DBColumn("BookingAmount")]
         public Double? BookingAmount { get; set; }
@@ -239,6 +240,35 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.CreditInvoice
         [DBColumn("chal_for2challr_charges")]
         public int? LrChargeID { get; set; }
 
+    }
+
+    [ObjectInfo(@"db-object: TBL_CHALLEN_DEDUCTION_SALES; row-id-seqname: seq_CHALLEN_DEDUCTION_SALES;")]
+    public class CreditInvoiceChallenDeductionSales : BaseDataObject
+    {
+        [DBColumn("row_id")]
+        public int RowId { get; set; } = -1;
+
+        [DBColumn("chal_deduction2chal_head")]
+        public int ParentRowId { get; set; } = -1;
+
+        [DBColumn("chal_deduction2challr_head")]
+        public int? LrRowId { get; set; }
+
+        [DBColumn("deduction2chrg_head")]
+        public int ChargeHeadRowId { get; set; }
+
+        [DBColumn("deduction_amount")]
+        public double DeductionAmount { get; set; }
+
+        [DBColumn("deduction_scope")]
+        public string DeductionScope { get; set; } = "LR";
+
+        [DBColumn("remark")]
+        public string? Remark { get; set; }
+
+        // Display-only values populated when the entity graph is loaded.
+        public string? ChargeHeadText { get; set; }
+        public string? LrText { get; set; }
     }
 
     public class CreditInvoiceGstDetails

@@ -296,6 +296,13 @@ import { VehicleTripReportComponent } from './reports/VehicleTripReport/vehicle-
 import { RecievableoutstandingBdComponent } from './reports/recievableoutstanding-bd/recievableoutstanding-bd.component';
 import { GstrnccreportComponent } from './reports/gstrnccreport/gstrnccreport.component';
 import { LrChargesGstreportComponent } from './reports/LrChargesGstreport/lr-charges-gstreport/lr-charges-gstreport.component';
+import { GcPendingForftlLhsComponent } from './reports/gc-pending-forftl-lhs/gc-pending-forftl-lhs.component';
+import { BillsubmissionreportComponent } from './reports/billsubmissionreport/billsubmissionreport.component';
+import { DeductionReportComponent } from './reports/deduction-report/deduction-report.component';
+import { DieselReportComponent } from './reports/diesel-report/diesel-report.component';
+import { MonthlyviewreportComponent } from './reports/monthlyviewreport/monthlyviewreport.component';
+import { GcpendingforpoduploadComponent } from './reports/gcpendingforpodupload/gcpendingforpodupload.component';
+import { BillsubmissionregisterreportComponent } from './reports/billsubmissionregisterreport/billsubmissionregisterreport.component';
 
 const routes: Routes = [
   {
@@ -1325,6 +1332,16 @@ const routes: Routes = [
           SideBar: true,
         },
       },
+      
+      {
+        path: 'Billsubmissionregisterreport',
+        component: BillsubmissionregisterreportComponent,
+        data: {
+          componentName: 'BillsubmissionregisterreportComponent',
+          route: 'Billsubmissionregisterreport',
+          SideBar: true,
+        },
+      },
       {
         path: 'userentry',
         component: UserentryComponent,
@@ -2231,6 +2248,16 @@ const routes: Routes = [
           SideBar: true,
         },
       },
+      {
+        path: 'billsubmissionReport',
+        component: BillsubmissionreportComponent,
+        data: {
+          componentName: 'BillsubmissionreportComponent',
+          route: 'billsubmissionReport',
+          SideBar: true,
+        },
+      },
+
 
       {
         path: 'GeneralLedgerAll',
@@ -3475,11 +3502,40 @@ const routes: Routes = [
         },
       },
       {
+        path: 'monthlygridreport',
+        component: MonthlyviewreportComponent,
+        data: {
+          componentName: 'MonthlyviewreportComponent',
+          route: 'monthlygridreport',
+          SideBar: true,
+        },
+      },
+      {
+        path: 'Gcpendingforpodupload',
+        component: GcpendingforpoduploadComponent,
+        data: {
+          componentName: 'GcpendingforpoduploadComponent',
+          route: 'Gcpendingforpodupload',
+          SideBar: true,
+        },
+      },
+      {
         path: 'GcpendingforpodComponent',
         component: GcpendingforpodComponent,
         data: {
           componentName: 'GcpendingforpodComponent',
           route: 'GcpendingforpodComponent',
+          SideBar: true,
+        },
+      },
+      //GcPendingForftlLhsComponent
+
+       {
+        path: 'Gcpendingforftllhs',
+        component: GcPendingForftlLhsComponent,
+        data: {
+          componentName: 'GcPendingForftlLhsComponent',
+          route: 'Gcpendingforftllhs',
           SideBar: true,
         },
       },
@@ -3489,7 +3545,7 @@ const routes: Routes = [
         data: {
           componentName: 'GcpendingforlhsComponent',
           route: 'Gcpendingforlhs',
-          SideBar: false,
+          SideBar: true,
         },
       },
       {
@@ -3639,6 +3695,28 @@ const routes: Routes = [
           SideBar: true,
         },
       },
+
+         {
+        path: 'DeductionReport',
+        component: DeductionReportComponent,
+        data: {
+          componentName: 'DeductionReportComponent',
+          route: 'DeductionReport',
+          SideBar: true,
+        },
+      },
+
+      
+   {
+        path: 'diesel-report',
+        component: DieselReportComponent,
+        data: {
+          componentName: 'DieselReportComponent',
+          route: 'diesel-report',
+          SideBar: true,
+        },
+      },
+      
 
     ],
   },

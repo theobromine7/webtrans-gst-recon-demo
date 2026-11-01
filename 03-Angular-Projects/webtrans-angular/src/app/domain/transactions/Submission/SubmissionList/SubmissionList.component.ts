@@ -1,116 +1,154 @@
-import { Component, OnInit, Renderer2} from '@angular/core';
-import { FormGroup } from '@angular/forms';
-import { Router,ActivatedRoute } from '@angular/router';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AgGridAngular } from 'ag-grid-angular';
+import { ColDef } from 'ag-grid-community';
 import { RestApiService } from 'src/app/framework/core/restapi.service';
 import { RafaiOrmWrapper } from 'src/app/framework/core/rafaiormwrapper-service';
-import { ComboDialogService } from 'src/app/framework/dialogs/combo-dialog.service';
-import { ManageClientData } from 'src/app/framework/core/manageclientdata.service';
-import { LocalStorageService } from 'src/app/framework/core/localstorage.service';
+import { RafaiMimetypeHandlar } from 'src/app/framework/core/rafaiMimeTypeHandlar-service';
 
-let sGbComponentId = 'LGT_SUBMISSION';
-let oGbThis: any = null;
+const COMPONENT_ID = 'LGT_SUBMISSION';
+
 @Component({
   selector: 'app-submission-list',
   templateUrl: './SubmissionList.component.html',
   styleUrls: ['./SubmissionList.component.css']
 })
 export class SubmissionListComponent implements OnInit {
+  @ViewChild('agGrid') agGrid!: AgGridAngular;
+
+  sGbLegacySessionId = '';
+  lIsShowOpenSubmissionList = true;
+  sUmbrellaSearchText = '';
+  lIsProcessEnterKey = true;
+  nNoOfSubmissionEntriedLoaded = 0;
+  rowData: any[] = [];
+  columnDefs: ColDef[] = [];
+  defaultColDef: ColDef = {
+    floatingFilter: true,
+    resizable: true,
+    sortable: true,
+    filter: true,
+    minWidth: 150
+  };
 
   constructor(
     private oActivatedRoute: ActivatedRoute,
-    private oRouter: Router, 
-    public oRestApiService: RestApiService, 
+    private oRouter: Router,
+    public oRestApiService: RestApiService,
     public oRafaiOrmWrapper: RafaiOrmWrapper,
-    private oComboDialogService: ComboDialogService,
-    private oRenderer: Renderer2,
-    private oManageClientData: ManageClientData,
-    private oLocalStorageService: LocalStorageService
+    public oRafaiMimetypeHandlar: RafaiMimetypeHandlar
   ) { }
 
-  sGbLegacySessionId:string = '';
-  sGbEntityRowId:string = '-1';
-  lIsShowOpenSubmissionList: boolean = true;
-  sUmbrellaSearchText: string = '';
-  lIsProcessEnterKey: boolean = true;
-  nNoOfSubmissionEntriedLoaded: number = 0;
-  oSubmissionList: any[] = [{}]; 
-
-  
   ngOnInit(): void {
-    oGbThis = this;
-    oGbThis.oActivatedRoute.queryParams.subscribe(params => {
-      oGbThis.sGbLegacySessionId = params['LegacySessionId'];
+    this.oActivatedRoute.queryParams.subscribe(params => {
+      this.sGbLegacySessionId = params['LegacySessionId'] || '';
     });
-     oGbThis.getSubmissionListData()
-  
-  }
-  ngAfterViewChecked() {
-    if (oGbThis.lIsShowOpenSubmissionList) 
-    {
-        $('#OpenSubmissionViewList').removeClass('add-pointer');
-        $('#ClosedSubmissionViewList').addClass('add-pointer');
-    } 
-    else {
-        $('#OpenSubmissionViewList').addClass('add-pointer');
-        $('#ClosedSubmissionViewList').removeClass('add-pointer');
-    }        
+    this.getSubmissionListData();
   }
 
-  onClickTab(oEvent: any) {
-    let lReloadSubmissionViewList: boolean = false, sClickedTabId: string = oEvent.target.id;     
-
-    if ( (sClickedTabId === 'OpenSubmissionViewList') && (!oGbThis.lIsShowOpenSubmissionList) ) {
-      lReloadSubmissionViewList = true;
-    } else if ( (oEvent.target.id !== 'OpenSubmissionViewList') && (oGbThis.lIsShowOpenSubmissionList) ) {
-      lReloadSubmissionViewList = true;
-    }
-
-    oGbThis.lIsShowOpenSubmissionList = (oEvent.target.id === 'OpenSubmissionViewList') ? true : false;    
-    if (lReloadSubmissionViewList) {
-      oGbThis.oSubmissionList = [];
-      oGbThis.getSubmissionListData();
+  ngAfterViewChecked(): void {
+    if (this.lIsShowOpenSubmissionList) {
+      $('#OpenSubmissionViewList').removeClass('add-pointer');
+      $('#ClosedSubmissionViewList').addClass('add-pointer');
+    } else {
+      $('#OpenSubmissionViewList').addClass('add-pointer');
+      $('#ClosedSubmissionViewList').removeClass('add-pointer');
     }
   }
 
-  onSearchSubmissionEntries(oEvent: any) {
-    oGbThis.lIsProcessEnterKey = false;
-    oGbThis.getSubmissionListData();
+  onClickTab(oEvent: any): void {
+    const clickedTabId = oEvent.currentTarget.id;
+    const showOpen = clickedTabId === 'OpenSubmissionViewList';
+
+    if (this.lIsShowOpenSubmissionList !== showOpen) {
+      this.lIsShowOpenSubmissionList = showOpen;
+      this.rowData = [];
+      this.getSubmissionListData();
+    }
   }
 
+  onSearchSubmissionEntries(): void {
+    this.lIsProcessEnterKey = false;
+    this.getSubmissionListData();
+  }
 
-  onClickGoToSumbissionEntry(oEvent: any, sEntityRowId:any) {
-    let sRoutePath: string = "SubmissionEntry";   
+  onSearchClick(): void {
+    this.getSubmissionListData();
+  }
 
-    oGbThis.oRouter.navigate([sRoutePath], { queryParams:
-      { LegacySessionId: oGbThis.sGbLegacySessionId, EntityRowId: sEntityRowId },
-      queryParamsHandling :null}
+  onClickGoToSumbissionEntry(sEntityRowId: number | string): void {
+    this.oRouter.navigate(['SubmissionEntry'], {
+      queryParams: {
+        LegacySessionId: this.sGbLegacySessionId,
+        EntityRowId: sEntityRowId
+      }
+    });
+  }
+
+  getSubmissionListData(): void {
+    const searchParams = {
+      sUmbrellaSearchText: this.sUmbrellaSearchText.trim(),
+      lIsShowOpenSubmissionList: this.lIsShowOpenSubmissionList.toString()
+    };
+    const dataInPackets = {
+      SubmissionViewListSearchParms: JSON.stringify(searchParams)
+    };
+
+    this.oRestApiService.getPostApiResponse(
+      COMPONENT_ID,
+      'GetViewList',
+      dataInPackets,
+      true,
+      (apiResponse: any) => {
+        const submissionPacket = apiResponse?.DataOutPackets?.['SubmissionList'];
+        const result = submissionPacket ? JSON.parse(submissionPacket) : [];
+
+        this.rowData = Array.isArray(result) ? result : [];
+        this.nNoOfSubmissionEntriedLoaded = this.rowData.length;
+        this.lIsProcessEnterKey = true;
+        this.setupGridColumns();
+      }
     );
   }
 
+  setupGridColumns(): void {
+    this.columnDefs = [
+      {
+        headerName: 'Action',
+        field: 'edit',
+        width: 70,
+        minWidth: 70,
+        maxWidth: 70,
+        pinned: 'left',
+        cellRenderer: () => `
+          <span style="cursor: pointer;">
+            <i class="mdi mdi-pencil text-primary" title="View / Edit"></i>
+          </span>`,
+        onCellClicked: params => this.onClickGoToSumbissionEntry(params.data?.RowId),
+        sortable: false,
+        filter: false,
+        floatingFilter: false
+      },
+      { headerName: 'Submission ID', field: 'SubmissionID' },
+      { headerName: 'Date', field: 'SubmissionDate' },
+      { headerName: 'Party', field: 'Party' },
+      { headerName: 'Sender', field: 'Sender' },
+      { headerName: 'Receiver Name', field: 'ReceiverName' },
+      { headerName: 'Receiver No', field: 'ReceiverNo' },
+      { headerName: 'Remark', field: 'Remark' },
+      { headerName: 'Acknowledgement Date', field: 'AcknowledgementDate' },
+      { headerName: 'Status', field: 'Status' }
+    ];
 
+    setTimeout(() => {
+      const allColumns = this.agGrid?.columnApi?.getAllColumns()?.map(column => column.getColId()) || [];
+      if (allColumns.length > 0) {
+        this.agGrid.columnApi.autoSizeColumns(allColumns, false);
+      }
+    }, 200);
+  }
 
-
-  getSubmissionListData(): void {     
-      let lReadyToCallApi = false, sContext = 'GetViewList', 
-   oInputParms: any = { 
-        "sUmbrellaSearchText": oGbThis.sUmbrellaSearchText, 
-       "lIsShowOpenSubmissionList": oGbThis.lIsShowOpenSubmissionList.toString()
-        
-      },  
-      oDataInPackets: any = { "SubmissionViewListSearchParms" : JSON.stringify(oInputParms)  };
-
-    oGbThis.oRestApiService.getPostApiResponse(sGbComponentId, sContext, oDataInPackets, true, function(oApiResponse: any) {          
-    oGbThis.oSubmissionList = JSON.parse(oApiResponse.DataOutPackets["SubmissionList"]);       
-    oGbThis.lIsProcessEnterKey = true;
-    oGbThis.nNoOfSubmissionEntriedLoaded = oGbThis.oSubmissionList.length;
-  }); 
-
-}
-
-
-   addDebugInfo(sDebugText: string) {      
-    oGbThis.sDebugInfo = oGbThis.sDebugInfo + "\n" + sDebugText;
+  handleExportList(): void {
+    this.oRafaiMimetypeHandlar.exportToCSV(this.rowData, 'SubmissionList');
   }
 }
-
-

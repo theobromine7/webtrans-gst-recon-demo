@@ -24,7 +24,10 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.Lhs
         [DBColumn("row_id")]
         public int RowId { get; set; }
 
- 
+
+
+        [DBColumn("IsExcluded")]
+        public bool Exclude { get; set; } = false;
 
         [DBColumn("lhs_no")]
         public string? LhsNo { get; set; }

@@ -18,7 +18,8 @@ CREATE PROCEDURE rpt_receivable_outstanding_detail_grid
 AS  
 BEGIN  
     SET NOCOUNT ON;  
-  
+  declare @SundryCreditors int;
+select top 1  @SundryCreditors = row_id from TBL_MAINGROUP where groupname='Sundry Creditors'
     CREATE TABLE #Ledgers  
     (  
         ledger_row_id INT PRIMARY KEY  
@@ -94,6 +95,7 @@ BEGIN
         ON ref.ref_vch_no2voucherdetail = vd.row_id  
      
     WHERE ref.ref_type2app_elm IN (@aNewReference,@aAgainstReference,@aOnAccount)  
+	and l.ledgers2maingroup not in (@SundryCreditors)
       AND v.vch_date <= @sToDate  and isnull(referenceid,'') <> '' 
 	   AND ( EXISTS (
     SELECT 1 

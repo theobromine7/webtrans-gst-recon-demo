@@ -11,6 +11,7 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.Expense
     public class ExpenseEntity
     {
         public ExpenseHead expenseHead { get; set; }
+        public List<ExpenseHead> ExpenseBatchRows { get; set; } = new();
     }
 
     [ObjectInfo(@"db-object: TBL_TRIP_EXPENSE_DETAILS; row-id-seqname: seq_TRIP_EXPENSE_DETAILS;  update-ignore: CreatedDate, CreatedBy, CreatedIP")]

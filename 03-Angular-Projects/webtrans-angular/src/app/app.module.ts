@@ -373,6 +373,13 @@ import { VehicleTripReportComponent } from './domain/reports/VehicleTripReport/v
 import { RecievableoutstandingBdComponent } from './domain/reports/recievableoutstanding-bd/recievableoutstanding-bd.component';
 import { GstrnccreportComponent } from './domain/reports/gstrnccreport/gstrnccreport.component';
 import { LrChargesGstreportComponent } from './domain/reports/LrChargesGstreport/lr-charges-gstreport/lr-charges-gstreport.component';
+import { GcPendingForftlLhsComponent } from './domain/reports/gc-pending-forftl-lhs/gc-pending-forftl-lhs.component';
+import { BillsubmissionreportComponent } from './domain/reports/billsubmissionreport/billsubmissionreport.component';
+import { DeductionReportComponent } from './domain/reports/deduction-report/deduction-report.component';
+import { DieselReportComponent } from './domain/reports/diesel-report/diesel-report.component';
+import { MonthlyviewreportComponent } from './domain/reports/monthlyviewreport/monthlyviewreport.component';
+import { GcpendingforpoduploadComponent } from './domain/reports/gcpendingforpodupload/gcpendingforpodupload.component';
+import { BillsubmissionregisterreportComponent } from './domain/reports/billsubmissionregisterreport/billsubmissionregisterreport.component';
 
 // Create a list of components you want to be available as dialogs
 const DIALOG_COMPONENTS = [
@@ -605,8 +612,10 @@ export function initializeSessionManagement(
     CostCenterViewlistComponent,
     SalescontractlistComponent,
     LedgersListComponent,
+    GcpendingforpoduploadComponent,
     LedgersEntryComponent,
     TripCategoryListComponent,
+    MonthlyviewreportComponent,
     AdvanceReportComponent,
     TripCategoryEntryComponent,
     FranchisecontractlistComponent,
@@ -737,6 +746,8 @@ export function initializeSessionManagement(
     LhsRateListComponent,
     LhsRateEntryComponent,
     VehicleTripReportComponent,
+    BillsubmissionreportComponent,
+    BillsubmissionregisterreportComponent,
     //* dont remove this declare DIALOG_COMPONENTS,
     // it is used to auto add new components to the module which will be used as dialog in the grid,
     // if you want to add a new dialog component then just add it to the DIALOG_COMPONENTS array and
@@ -747,6 +758,10 @@ export function initializeSessionManagement(
      PayableoutstandingBDComponent,
      RecievableoutstandingBdComponent,
      GstrnccreportComponent,
+     GcPendingForftlLhsComponent,
+     DeductionReportComponent,
+     DieselReportComponent,
+     
   ],
   imports: [
     BrowserModule,

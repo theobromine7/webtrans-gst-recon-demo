@@ -22,7 +22,7 @@
 						<button type="button" class="btn btn-outline-secondary btn-fw"
 							(click)="onPrintClick({})">Print</button> -->
 				<button #Save id="Save" type="button" class="btn btn-primary btn-icon-text btn-fw"
-					(click)="onClickSave($event)" [disabled]="processSubmissionEnableDisableDataMatrix('SubmissionSave')"><i
+					(click)="onClickSave($event)" [disabled]="IsSaveClick || processSubmissionEnableDisableDataMatrix('SubmissionSave')"><i
 						class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
 			</div>
 		</div>
@@ -74,21 +74,23 @@
 								</div>
 
 								<div class="row">
-									<div class="col-sm-9 submissionEntryForm">
+									<div class="col-sm-12 submissionEntryForm">
 
-										<div class="row">
-											<div class="col-sm-3">
+										<div class="row invoice-type-selector">
+											<div class="col-sm-3 invoice-type-option">
 												<input type="radio" name="invoiceType" value="party"
-													[(ngModel)]="selectedInvoiceType" (change)="onInvoiceTypeChange('party')">
+													[(ngModel)]="selectedInvoiceType" (change)="onInvoiceTypeChange('party')"
+													[disabled]="isInvoiceTypeDisabled('party')">
 
-												<label><strong>PARTY</strong></label>
+												<label>Party-wise invoices</label>
 											</div>
 
-											<div class="col-sm-3">
+											<div class="col-sm-3 invoice-type-option">
 												<input type="radio" name="invoiceType" value="bulk"
-													[(ngModel)]="selectedInvoiceType" (change)="onInvoiceTypeChange('bulk')">
+													[(ngModel)]="selectedInvoiceType" (change)="onInvoiceTypeChange('bulk')"
+													[disabled]="isInvoiceTypeDisabled('bulk')">
 
-												<label><strong>BULK</strong></label>
+												<label>Bulk invoices</label>
 											</div>
 										</div>
 										<div class="row">
@@ -148,9 +150,9 @@
 											</div>
 
 
-											<div class="flex"
+											<div class="row acknowledgement-fields"
 												[hidden]="processSubmissionEnableDisableDataMatrix('AcknowledgementData')">
-												<div class="col-sm-3">
+												<div class="col-md-4">
 													<label for="AcknowledgementDate" class="subMargin">Acknowledgement
 														Date</label>
 													<input tabindex="7" class="form-control inputs" type="date"
@@ -158,14 +160,14 @@
 														[(ngModel)]="oSubmissionDataEntity.billsubmissionHead.AcknowledgementDate"
 														[disabled]="processSubmissionEnableDisableDataMatrix('SubmissionSave')">
 												</div>
-												<!-- <div class="col-sm-3">
+												<div class="col-md-4">
 													<label for="receiverName" class="subMargin">Receiver Name</label>
 													<input tabindex="7" class="form-control inputs" type="text" id="receiverName"
 														name="receiverName"
 														[(ngModel)]="oSubmissionDataEntity.billsubmissionHead.ReceiverName"
 														[disabled]="processSubmissionEnableDisableDataMatrix('SubmissionSave')">
 												</div>
-												<div class="col-sm-3">
+												<div class="col-md-4">
 													<label #receiverMobNo for='receiverMobNo'
 														class="combo-dialog-label form-label">Receiver Mob No </label>
 													<input tabindex='4' class="form-control inputs" id='receiverMobNo'
@@ -174,7 +176,7 @@
 														[(ngModel)]="oSubmissionDataEntity.billsubmissionHead.ReceiverNo"
 														maxlength="10"
 														[disabled]="processSubmissionEnableDisableDataMatrix('SubmissionSave')">
-												</div> -->
+												</div>
 											</div>
 											<div class="mt-3">
 												<input tabindex='14' type="checkbox" class="form-check-input m-auto" id="finalclose"
@@ -312,7 +314,7 @@
 
 						<button #SaveA id="SaveA" type="button" class="btn btn-primary btn-icon-text btn-fw"
 							(click)="onClickSave($event)"
-							[disabled]="processSubmissionEnableDisableDataMatrix('SubmissionSave')"><i
+							[disabled]="IsSaveClick || processSubmissionEnableDisableDataMatrix('SubmissionSave')"><i
 								class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
 					</div>
 

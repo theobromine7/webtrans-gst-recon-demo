@@ -83,6 +83,7 @@ export class SubmissionEntryComponent implements OnInit {
   oUploadImageEmptyRecord: any = {};
   // selectedInvoiceType: string = 'party'; // default
   selectedInvoiceType: string = 'party';
+  lockedInvoiceType: 'party' | 'bulk' | null = null;
 
   // onInvoiceTypeChange(type: string) {
   //   this.selectedInvoiceType = type;
@@ -91,6 +92,11 @@ export class SubmissionEntryComponent implements OnInit {
   //   $("input[name='PartyName_input']").parent().find(".k-clear-value").addClass('k-hidden');
   // }
 onInvoiceTypeChange(type: string) {
+
+  if (this.lockedInvoiceType && this.lockedInvoiceType !== type) {
+    this.selectedInvoiceType = this.lockedInvoiceType;
+    return;
+  }
 
   this.selectedInvoiceType = type;
 
@@ -121,6 +127,28 @@ onInvoiceTypeChange(type: string) {
     .find(".k-clear-value")
     .addClass('k-hidden');
 }
+
+  isInvoiceTypeDisabled(type: 'party' | 'bulk'): boolean {
+    if (this.IsPostDone === 1) {
+      return true;
+    }
+
+    return this.lockedInvoiceType !== null && this.lockedInvoiceType !== type;
+  }
+
+  syncInvoiceTypeLock(): void {
+    const details = this.oSubmissionDataEntity?.billsubmissionRemark || [];
+    const activeDetails = this.oRafaiOrmWrapper.getNonDeletedDataRecords(details);
+
+    if (activeDetails.length === 0) {
+      this.lockedInvoiceType = null;
+      return;
+    }
+
+    const partyCode = Number(this.oSubmissionDataEntity.billsubmissionHead?.Party?.Code);
+    this.lockedInvoiceType = Number.isFinite(partyCode) && partyCode > 0 ? 'party' : 'bulk';
+    this.selectedInvoiceType = this.lockedInvoiceType;
+  }
 
   Submissonshortslides = [
     // {image: 'https://fastly.picsum.photos/id/984/900/500.jpg?hmac=5lXoZkTSzifDN1Z4RBbBcpHj8DZBmyjhNdLsp9vi3kg', description: 'Image 00'},
@@ -492,6 +520,7 @@ onInvoiceTypeChange(type: string) {
       console.log('MEDIA URL:', sGbMediaURL);
       sGbImageSize = parseInt(oGbThis.oAppVariables['LARIMAGEUPLOADSIZE']);
       if (sGbEntityRowId == "-1") {
+        oGbThis.lockedInvoiceType = null;
         oGbThis.oSubmissionDataEntity.billsubmissionHead.Attachment = (Date.now() + ((Math.random() * 100000).toFixed())).toString();
         oGbThis.oSubmissionDataEntity.billsubmissionHead.IsAcknowledgement = 0;
         oGbThis.oSubmissionDataEntity.billsubmissionHead.SubmissionDate = oGbThis.oRafaiOrmWrapper.formatInputDateTime(oGbThis.oSubmissionDataEntity.billsubmissionHead.SubmissionDate);
@@ -562,6 +591,7 @@ onInvoiceTypeChange(type: string) {
       //oGbThis.oLocalStorageService.saveData("LegacySessionData", JSON.stringify(oSessionData));
       oGbThis.setupSubmissionPageFieldDataMatrix();
       oGbThis.setupSubmissionEnableDisableDataMatrix();
+      oGbThis.syncInvoiceTypeLock();
     });
   }
 
@@ -616,111 +646,19 @@ onInvoiceTypeChange(type: string) {
         oSearchDataSpec.CustomSearchParms['sLoginBranchRowId'] = oSessionData.LoginBranch.Code;
         break;
 
-      // case 'SelectInvoiceAvailableforSubmission': 
-      // console.log('oSessionData.LoginBranch.Code:'+oSessionData.LoginBranch.Code);
-      // oSearchDataSpec.CustomSearchParms['sLoginBranchRowId'] = oSessionData.LoginBranch.Code;
-      // oSearchDataSpec.UserSearchText =  '%'+oSearchDataSpec.UserSearchText + '%';
-      // oSearchDataSpec.ExcludeRowIds =ManageSubmissionGcDataActions.getExistingSubmissionGcRowIds();
-      // oSearchDataSpec.CustomSearchParms['sCustRowId'] = parseInt(oGbThis.oSubmissionDataEntity.billsubmissionHead.Party.Code) <= 0? '':oGbThis.oSubmissionDataEntity.billsubmissionHead.Party.Code;
-      //   oGbThis.addDebugInfo("Parameters sent to GC Selection Combo/Dialog " + JSON.stringify(oSearchDataSpec)); 
-      // console.log("Parameters sent to GC Selection Combo/Dialog " + JSON.stringify(oSearchDataSpec));         
-      // break;
-
-      // case 'SelectInvoiceAvailableforSubmission':
-
-
+      case 'SelectInvoiceAvailableforSubmission':
         oSearchDataSpec.CustomSearchParms['sLoginBranchRowId'] = oSessionData.LoginBranch.Code;
         oSearchDataSpec.UserSearchText = '%' + oSearchDataSpec.UserSearchText + '%';
         oSearchDataSpec.ExcludeRowIds = ManageSubmissionGcDataActions.getExistingSubmissionGcRowIds();
 
-        //  KEY LOGIC
         if (oGbThis.selectedInvoiceType === 'party') {
-          oSearchDataSpec.CustomSearchParms['sCustRowId'] =
-            parseInt(oGbThis.oSubmissionDataEntity.billsubmissionHead.Party.Code) > 0
-              ? oGbThis.oSubmissionDataEntity.billsubmissionHead.Party.Code
-              : '';
+          const partyCode = parseInt(oGbThis.oSubmissionDataEntity.billsubmissionHead.Party.Code, 10);
+          // An impossible id prevents the party-wise search from returning unrelated invoices.
+          oSearchDataSpec.CustomSearchParms['sCustRowId'] = partyCode > 0 ? partyCode : '-1';
         } else {
-          // BULK → no filter
           oSearchDataSpec.CustomSearchParms['sCustRowId'] = '';
         }
-
-        console.log("Invoice Filter Params:", oSearchDataSpec.CustomSearchParms);
         break;
-case 'SelectInvoiceAvailableforSubmission':
-
-  oSearchDataSpec.CustomSearchParms['sLoginBranchRowId'] =
-    oSessionData.LoginBranch.Code;
-
-  oSearchDataSpec.UserSearchText =
-    '%' + oSearchDataSpec.UserSearchText + '%';
-
-  // PARTY MODE
-  if (oGbThis.selectedInvoiceType === 'party') {
-
-    let partyCode =
-      oGbThis.oSubmissionDataEntity.billsubmissionHead.Party.Code;
-
-    // no party selected = no data
-    oSearchDataSpec.CustomSearchParms['sCustRowId'] =
-      parseInt(partyCode) > 0 ? partyCode : '-1';
-  }
-
-  // BULK MODE
-  else {
-
-    // show all
-    oSearchDataSpec.CustomSearchParms['sCustRowId'] = '';
-  }
-
-  break;
-
-  oSearchDataSpec.CustomSearchParms['sLoginBranchRowId'] =
-    oSessionData.LoginBranch.Code;
-
-  oSearchDataSpec.UserSearchText =
-    '%' + oSearchDataSpec.UserSearchText + '%';
-
-  oSearchDataSpec.ExcludeRowIds =
-    ManageSubmissionGcDataActions.getExistingSubmissionGcRowIds();
-
-  //--------------------------------------------------
-  // PARTY MODE
-  //--------------------------------------------------
-  if (oGbThis.selectedInvoiceType === 'party') {
-
-    let nPartyCode = parseInt(
-      oGbThis.oSubmissionDataEntity.billsubmissionHead.Party.Code
-    );
-
-    // NO PARTY SELECTED → RETURN NO DATA
-    if (nPartyCode <= 0 || isNaN(nPartyCode)) {
-
-      // impossible value
-      oSearchDataSpec.CustomSearchParms['sCustRowId'] = '-999999';
-
-    } else {
-
-      // selected party only
-      oSearchDataSpec.CustomSearchParms['sCustRowId'] = nPartyCode;
-    }
-
-  }
-
-  //--------------------------------------------------
-  // BULK MODE
-  //--------------------------------------------------
-  else {
-
-    // all invoices
-    oSearchDataSpec.CustomSearchParms['sCustRowId'] = '';
-  }
-
-  console.log(
-    'Invoice Filter Params:',
-    oSearchDataSpec.CustomSearchParms
-  );
-
-  break;
       case 'SelectInvoiceAvailableforSubmissionModal':
         console.log('oSessionData.LoginBranch.Code:' + oSessionData.LoginBranch.Code);
         oSearchDataSpec.CustomSearchParms['sLoginBranchRowId'] = oSessionData.LoginBranch.Code;
@@ -787,9 +725,8 @@ case 'SelectInvoiceAvailableforSubmission':
         }
 
         console.log('Final List:', oGbThis.oAppLrDataLists);
-
-        oGbThis.addLrtoGrid();
-
+        // Keep the selection until the user presses Add. Previously it was added
+        // and cleared as soon as the combo closed, making the visible Add button ineffective.
         break;
 
       case 'SelectInvoiceAvailableforSubmissionModal':
@@ -1038,14 +975,18 @@ case 'SelectInvoiceAvailableforSubmission':
 
 
   onClickSave(oEvent: any) {
-    let isval: boolean = true;
-
-    oGbThis.IsSaveClick = true;
-    isval = this.SubmissionError();
-    if (isval) {
-      oGbThis.SubmissionEntrySave();
-      oGbThis.Submissonshortslides = [];
+    if (oGbThis.IsSaveClick) {
+      return;
     }
+
+    const isValid = this.SubmissionError();
+    if (!isValid) {
+      // Validation errors must leave the form available for correction.
+      oGbThis.IsSaveClick = false;
+      return;
+    }
+
+    oGbThis.SubmissionEntrySave();
   }
 
 
@@ -1065,53 +1006,60 @@ case 'SelectInvoiceAvailableforSubmission':
     });
   }
   SubmissionEntrySave(): void {
-    oGbThis.IsSaveClick = true;
-
     let sUserEntrySubmissionEntityGraph: string = JSON.stringify(oGbThis.oSubmissionDataEntity),
       oDataInPackets: any = { "saveEntityGraph": sUserEntrySubmissionEntityGraph },
       oDataSaveInfo: any = {}, sContext = "saveEntityGraph",
       lIsNewDataEntity: boolean = oGbThis.oRafaiOrmWrapper.isDataRecordMarkedAsCreate(oGbThis.oSubmissionDataEntity.billsubmissionHead)
-    let isval: boolean = true;
-    //isval=this.cashError(); 
-    //this.CalculateGST();
-    if (isval) {
-      ManageMsgPanel.showScreenMessage('error', "", oGbThis);
+    ManageMsgPanel.showScreenMessage('error', "", oGbThis);
 
-      if (confirm("Are you sure you want to Save Submission Entry?")) {
-        oGbThis.oRestApiService.getPostApiResponse(sGbComponentId, sContext, oDataInPackets, true, function (oApiResponse: any) {
+    if (!confirm("Are you sure you want to Save Submission Entry?")) {
+      oGbThis.IsSaveClick = false;
+      return;
+    }
+
+    // Disable Save only while the API request is actually running.
+    oGbThis.IsSaveClick = true;
+    oGbThis.oRestApiService
+      .getPostApiResponse2(sGbComponentId, sContext, oDataInPackets, oGbThis.oRestApiService)
+      .subscribe({
+        next: function (oApiResponse: any) {
+          // Re-enable immediately for both API success and API validation failure.
+          oGbThis.IsSaveClick = false;
+
           if (oApiResponse.Result < 0) {
             ManageMsgPanel.showScreenMessage('error', oApiResponse.ErrorMsg, oGbThis);
           }
-          else if (lIsNewDataEntity) {
-            oGbThis.oComboDialogService.openConfirmDialog('dummy', 'Save Status', oApiResponse.DataOutPackets["StatusMsg"], ['ok']);
-            oGbThis.oSubmissionDataEntity = JSON.parse(oApiResponse.DataOutPackets["DataEntity"]);
-
-            oGbThis.oSubmissionDataEntity.billsubmissionHead.IsAcknowledgement = 0;
-            let SatatusId: any;
-            SatatusId = oGbThis.oAppDataLists.BILLSUBMISSION.find(x => x.RefText == 'SUBMITTED_BILLING')
-            if (SatatusId) {
-              oGbThis.oSubmissionDataEntity.billsubmissionHead.Status.Code = SatatusId.Code;
-              oGbThis.oSubmissionDataEntity.billsubmissionHead.Status.Text = SatatusId.Text;
-            }
-
-            oGbThis.setupSubmissionPageFieldDataMatrix();
-            ManageSubmissionGcDataActions.reloadAllComboData();
-            oGbThis.IsSaveClick = false;
-            ManageMsgPanel.showScreenMessage('info', oApiResponse.DataOutPackets["StatusMsg"], oGbThis);
-
-          }
           else {
-            oGbThis.sUxMsg = oApiResponse.DataOutPackets["StatusMsg"];
+            const statusMessage = oApiResponse.DataOutPackets["StatusMsg"];
+            const savedRowId = oApiResponse.DataOutPackets["DocRowId"];
+
             oGbThis.oSubmissionDataEntity = JSON.parse(oApiResponse.DataOutPackets["DataEntity"]);
+            sGbEntityRowId = savedRowId;
+            oGbThis.ISVarFinal = oGbThis.oSubmissionDataEntity.billsubmissionHead.isFinal === 1;
             oGbThis.setupSubmissionPageFieldDataMatrix();
             ManageSubmissionGcDataActions.reloadAllComboData();
-            ManageMsgPanel.showScreenMessage('info', oApiResponse.DataOutPackets["StatusMsg"], oGbThis);
-            oGbThis.IsSaveClick = false;
-          }
+            ManageMsgPanel.showScreenMessage('info', statusMessage, oGbThis);
+            oGbThis.Submissonshortslides = [];
 
-        });
-      }
-    }
+            if (lIsNewDataEntity) {
+              oGbThis.oComboDialogService.openConfirmDialog('dummy', 'Save Status', statusMessage, ['ok']);
+
+              // Replace the new-entry URL with the persisted row id. The query-param
+              // subscription reloads the saved entity, leaving it open in edit mode.
+              oGbThis.oRouter.navigate([], {
+                relativeTo: oGbThis.oActivatedRoute,
+                queryParams: { EntityRowId: savedRowId },
+                queryParamsHandling: 'merge',
+                replaceUrl: true
+              });
+            }
+          }
+        },
+        error: function () {
+          oGbThis.IsSaveClick = false;
+          ManageMsgPanel.showScreenMessage('error', 'Unable to save Submission Entry. Please try again.', oGbThis);
+        }
+      });
   }
 
   IntFilter(event: any) {
@@ -1156,9 +1104,13 @@ case 'SelectInvoiceAvailableforSubmission':
 
     let strString: string = "";
     let isval: boolean = true;
+    const isMissingReference = (reference: any): boolean => {
+      const code = Number(reference?.Code);
+      return !Number.isFinite(code) || code <= 0;
+    };
 
     if (strString.length < 1) {
-      if (oGbThis.selectedInvoiceType === 'party' && parseInt(oGbThis.oSubmissionDataEntity.billsubmissionHead.Party.Code) <= 0) {
+      if (oGbThis.selectedInvoiceType === 'party' && isMissingReference(oGbThis.oSubmissionDataEntity.billsubmissionHead.Party)) {
         isval = false;
         strString = "{Please select Party}";
       }
@@ -1169,14 +1121,14 @@ case 'SelectInvoiceAvailableforSubmission':
     }
     console.log("TYPE:", oGbThis.selectedInvoiceType);
     if (strString.length < 1) {
-      if (parseInt(oGbThis.oSubmissionDataEntity.billsubmissionHead.Sender.Code) < 0) {
+      if (isMissingReference(oGbThis.oSubmissionDataEntity.billsubmissionHead.Sender)) {
         isval = false;
         strString = "{Please select Sender}";
       }
     }
 
     if (strString.length < 1) {
-      if (parseInt(oGbThis.oSubmissionDataEntity.billsubmissionHead.SentVia.Code) < 0) {
+      if (isMissingReference(oGbThis.oSubmissionDataEntity.billsubmissionHead.SentVia)) {
         isval = false;
         strString = "{Please select SentVia}";
       }
@@ -1206,18 +1158,19 @@ case 'SelectInvoiceAvailableforSubmission':
           strString = "{Please Enter Acknowledgement Date.}";
         }
         if (strString.length < 1) {
-          if (oGbThis.oSubmissionDataEntity.billsubmissionHead.ReceiverName == "") {
+          if (!oGbThis.oSubmissionDataEntity.billsubmissionHead.ReceiverName ||
+            oGbThis.oSubmissionDataEntity.billsubmissionHead.ReceiverName.trim() === "") {
             isval = false;
             strString = "{Please Enter ReceiverName.}";
           }
         }
         if (strString.length < 1) {
-          if (oGbThis.oSubmissionDataEntity.billsubmissionHead.ReceiverNo == "") {
+          if (!oGbThis.oSubmissionDataEntity.billsubmissionHead.ReceiverNo) {
             isval = false;
             strString = "{Please Enter Receiver Number.}";
           }
           else {
-            if (oGbThis.oSubmissionDataEntity.billsubmissionHead.ReceiverNo != null && (oGbThis.oSubmissionDataEntity.billsubmissionHead.ReceiverNo != "" && oGbThis.oSubmissionDataEntity.billsubmissionHead.ReceiverNo.toString().length < 10)) {
+            if (!/^\d{10}$/.test(oGbThis.oSubmissionDataEntity.billsubmissionHead.ReceiverNo.toString())) {
               isval = false;
               strString = "{Please Enter Valid Receiver Number.}";
 
@@ -1274,6 +1227,12 @@ ManageSubmissionGcDataActions = {
   },
   getExistingSubmissionGcRowIds: function (): string {
     let aRetValue: string[] = [], aSubmissionDetailsRecords: any[] = ManageSubmissionGcDataActions.getNonDeletedSubmissionDetails();
+
+    aSubmissionDetailsRecords.forEach(oSubmissionDetail => {
+      if (oSubmissionDetail.InvoiceNo && oSubmissionDetail.InvoiceNo.Code) {
+        aRetValue.push(oSubmissionDetail.InvoiceNo.Code.toString());
+      }
+    });
 
     return aRetValue.join();
   },
@@ -1430,6 +1389,8 @@ ManageSubmissionGcDataActions = {
       return;
     }
 
+    let addedAnyRecord = false;
+
     aSelectedRecords.forEach(oSelectedLr => {
 
       let isDuplicate = ManageSubmissionGcDataActions.isGcNoAlreadyExists(oSelectedLr);
@@ -1456,8 +1417,13 @@ ManageSubmissionGcDataActions = {
       oNewRecord.Remark = '';
 
       oGbThis.oSubmissionDataEntity.billsubmissionRemark.push(oNewRecord);
+      addedAnyRecord = true;
 
     });
+
+    if (addedAnyRecord) {
+      oGbThis.lockedInvoiceType = oGbThis.selectedInvoiceType;
+    }
 
     oGbThis.oAppLrDataLists = [];
   },
@@ -1467,6 +1433,7 @@ ManageSubmissionGcDataActions = {
     let oDataRecord: any = oGbThis.oSubmissionDataEntity.billsubmissionRemark[nRecordIndex];
 
     oGbThis.oRafaiOrmWrapper.markOrDeleteDataRecord(nRecordIndex, oGbThis.oSubmissionDataEntity.billsubmissionRemark);
+    oGbThis.syncInvoiceTypeLock();
 
   }
 
@@ -1489,4 +1456,3 @@ ManageMsgPanel = {
     }
   }
 }
-

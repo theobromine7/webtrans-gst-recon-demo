@@ -14,7 +14,7 @@ import { RafaiMimetypeHandlar } from 'src/app/framework/core/rafaiMimeTypeHandla
 let oGbThis: any = null;
 
 const sGbToolsComponentId = 'LGT_TOOLS';
-const sGbProcedureName = 'SP_LrChargesGstReport';
+const sGbProcedureName = 'LGT_SP_LrChargesGstReport';
 
 // Combo config ids (must match data-xcombo in the html)
 const sBranchCombo = 'SelectAllBranchesForReports';

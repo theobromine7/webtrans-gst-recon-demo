@@ -1,0 +1,144 @@
+<div>
+	<div class="content-wrapper pb-0" *ngIf="lPageDataLoaded | async">
+
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">{{oReportConfigMetaData.Title}}</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body">
+
+						<!-- Report type -->
+						<div class="d-flex mb-3">
+							<div class="form-check me-4">
+								<input class="form-check-input" type="radio" name="ReportMode" id="ModeMonth"
+									value="MONTH" [(ngModel)]="sReportMode" (ngModelChange)="onModeChange()">
+								<label class="form-check-label" for="ModeMonth">Month Wise</label>
+							</div>
+							<div class="form-check me-4">
+								<input class="form-check-input" type="radio" name="ReportMode" id="ModeDate"
+									value="DATE" [(ngModel)]="sReportMode" (ngModelChange)="onModeChange()">
+								<label class="form-check-label" for="ModeDate">Date Wise</label>
+							</div>
+						</div>
+
+						<div class="gstr-filter-bar">
+
+							<!-- LEFT: filters -->
+							<div class="gstr-filter-controls">
+
+								<!-- Ledger (single select) -->
+								<div class="gstr-filter-item gstr-branch-item">
+									<label for="iconSelectAllLedgers" class="form-label">
+										<i #iconSelectAllLedgers id="iconSelectAllLedgers"
+											data-xcombo="SelectAllLedgerForGL"
+											class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+										Ledger Name
+									</label>
+									<div class="gstr-selected-box">
+										<span class="gstr-placeholder" *ngIf="!aSelectedLedgers.length">Select ledger</span>
+										<label class="gstr-selected-item" *ngFor="let oLedgerData of aSelectedLedgers">
+											<i class="fa-solid fa-circle-xmark rwf-delete-icon" title="Remove"
+												(click)="removeClickedLedger()"></i>
+											{{oLedgerData.Text}}
+										</label>
+									</div>
+								</div>
+
+								<!-- Month Wise: finance year -->
+								<div class="gstr-filter-item" *ngIf="sReportMode === 'MONTH'">
+									<label for="FinYear" class="form-label">Finance Year</label>
+									<select name="FinYear" id="FinYear" class="form-control form-control-sm"
+										[(ngModel)]="sFinYearId">
+										<option *ngFor="let oYear of aFinYears" [value]="oYear.Code">{{oYear.Text}}</option>
+									</select>
+								</div>
+
+								<!-- Date Wise: date range -->
+								<div class="gstr-filter-item" *ngIf="sReportMode === 'DATE'">
+									<label for="FromDate" class="form-label">From Date</label>
+									<input type="date" name="FromDate" id="FromDate" class="form-control form-control-sm"
+										[(ngModel)]="sFromDate">
+								</div>
+
+								<div class="gstr-filter-item" *ngIf="sReportMode === 'DATE'">
+									<label for="ToDate" class="form-label">To Date</label>
+									<input type="date" name="ToDate" id="ToDate" class="form-control form-control-sm"
+										[(ngModel)]="sToDate">
+								</div>
+
+								<!-- Branch (multi select) -->
+								<div class="gstr-filter-item gstr-branch-item">
+									<label for="iconSelectAllBranches" class="form-label">
+										<i #iconSelectAllBranches id="iconSelectAllBranches"
+											data-xcombo="SelectAllBranchesForReports"
+											class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+										Select Branch
+									</label>
+									<div class="gstr-selected-box">
+										<span class="gstr-placeholder" *ngIf="!aSelectedBranches.length">Select branch</span>
+										<label class="gstr-selected-item" *ngFor="let oBranchData of aSelectedBranches">
+											<i class="fa-solid fa-circle-xmark rwf-delete-icon" title="Remove"
+												(click)="removeClickedBranches(oBranchData.Code)"></i>
+											{{oBranchData.Text}}
+										</label>
+									</div>
+								</div>
+							</div>
+
+							<!-- RIGHT: actions -->
+							<div class="gstr-action-buttons">
+								<button type="button" class="btn btn-outline-secondary btn-only-icon filter-btn active"
+									title="Show" (click)="onClickSearch()">
+									<i class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+								</button>
+								<button type="button" class="btn btn-outline-secondary btn-only-icon" title="Export"
+									(click)="onClickExport()">
+									<i
+										class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i>
+								</button>
+							</div>
+						</div>
+
+						<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom"
+							style="width: 100%; height: 400px; font-size: 9px; font-family: Verdana, Geneva, Tahoma, sans-serif;"
+							[rowData]="aReportDataResult" [columnDefs]="aColumnDefs" [defaultColDef]="oDefaultColDef"
+							[pagination]="true" [paginationPageSize]="200" [enableRangeSelection]="true"
+							[enableCellTextSelection]="true" [clipboard]="true" [suppressClipboardPaste]="true"
+							[suppressCopyRowsToClipboard]="false" [animateRows]="true">
+						</ag-grid-angular>
+
+						<!-- Totals -->
+						<div class="d-flex justify-content-around mt-2 fw-bold" style="font-size: 12px;">
+							<span>Debit : {{nTotalDebit | number:'1.2-2'}}</span>
+							<span>Credit : {{nTotalCredit | number:'1.2-2'}}</span>
+							<span>Closing : {{sClosingBalance}}</span>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<footer class="footer">
+			<div class="d-sm-flex justify-content-center justify-content-sm-between">
+				<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+						target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+				<span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+					<div class="d-flex text-muted">
+						<a href="#" class="ps-4">About</a>
+						<a href="#" class="ps-4">Help</a>
+						<a href="#" class="ps-4">Support</a>
+					</div>
+				</span>
+			</div>
+		</footer>
+
+	</div>
+</div>

@@ -256,6 +256,174 @@
 	outline: none !important;
 }
 
+.deduction-summary-input {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.deduction-summary-input .form-control {
+  min-width: 0;
+  border-radius: 5px;
+}
+
+.deduction-manage-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  min-width: 102px;
+  padding: 0 10px;
+  border: 1px solid #8abcf3 !important;
+  border-radius: 6px !important;
+  color: #0b63ce !important;
+  font-size: 12px;
+  font-weight: 600;
+  background: #f4f9ff !important;
+  box-shadow: 0 1px 3px rgba(28, 79, 137, .12);
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+}
+
+.deduction-manage-btn:hover:not(:disabled) {
+  color: #fff !important;
+  border-color: #0b63ce !important;
+  background: #0b63ce !important;
+  box-shadow: 0 4px 10px rgba(13, 110, 253, .22);
+  transform: translateY(-1px);
+}
+
+.deduction-manage-btn:disabled {
+  color: #7f92a8 !important;
+  background: #eef2f6 !important;
+  border-color: #ccd6e1 !important;
+  box-shadow: none;
+}
+
+.deduction-manage-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: #fff;
+  background: #0b63ce;
+}
+
+.deduction-manage-icon .mdi {
+  font-size: 13px;
+}
+
+.deduction-manage-btn:hover:not(:disabled) .deduction-manage-icon {
+  color: #0b63ce;
+  background: #fff;
+}
+
+.deduction-count-badge {
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 11px;
+  line-height: 19px;
+  background: #0b63ce;
+}
+
+.deduction-manage-btn:hover:not(:disabled) .deduction-count-badge {
+  color: #0b63ce;
+  background: #fff;
+}
+
+.deduction-popup-content {
+  width: min(980px, 94vw);
+  max-height: 88vh;
+}
+
+.deduction-popup-header {
+  background: linear-gradient(135deg, #174ea6, #0d6efd);
+}
+
+.deduction-popup-header small {
+  display: block;
+  margin-top: 3px;
+  opacity: .9;
+}
+
+.deduction-popup-body {
+  max-height: 62vh;
+}
+
+.deduction-limits {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.deduction-limits > div {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #dce9f8;
+  border-radius: 7px;
+  background: #f6faff;
+}
+
+.deduction-limits span {
+  color: #607086;
+}
+
+.deduction-table th {
+  white-space: nowrap;
+  background: #f3f7fc;
+}
+
+.deduction-table td {
+  min-width: 150px;
+  vertical-align: middle;
+}
+
+.deduction-table td:last-child {
+  min-width: 42px;
+  width: 42px;
+}
+
+.deduction-table th:nth-child(5),
+.deduction-table td:nth-child(5) {
+  min-width: 220px;
+}
+
+.lr-deduction-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  padding: 3px 8px;
+}
+
+.scope-entire-bill {
+  display: inline-block;
+  padding: 6px 9px;
+  border-radius: 5px;
+  background: #eef3f8;
+  color: #405168;
+}
+
+.deduction-popup-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 767px) {
+  .deduction-limits {
+    flex-direction: column;
+  }
+}
+
 .credit-attachment-pane {
 	padding: 10px 0 20px;
 }

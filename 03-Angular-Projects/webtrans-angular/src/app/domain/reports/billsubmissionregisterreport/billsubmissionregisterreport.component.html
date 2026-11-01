@@ -1,0 +1,143 @@
+<div>
+	<div class="content-wrapper pb-0" *ngIf="lPageDataLoaded | async">
+
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">{{oReportConfigMetaData.Title}}</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body">
+
+						<div class="bsr-filter-bar">
+
+							<!-- LEFT: filters -->
+							<div class="bsr-filter-controls">
+								<div class="bsr-filter-item">
+									<label for="FromDate" class="form-label">From Date</label>
+									<input type="date" name="FromDate" id="FromDate"
+										class="form-control form-control-sm" [(ngModel)]="sFromDate">
+								</div>
+
+								<div class="bsr-filter-item">
+									<label for="ToDate" class="form-label">To Date</label>
+									<input type="date" name="ToDate" id="ToDate"
+										class="form-control form-control-sm" [(ngModel)]="sToDate">
+								</div>
+
+								<!-- Branch -->
+								<div class="bsr-filter-item bsr-combo-item">
+									<label for="iconSelectAllBranches" class="form-label">
+										<i #iconSelectAllBranches id="iconSelectAllBranches"
+											data-xcombo="SelectAllBranchesForReports"
+											class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+										Select Branch
+									</label>
+									<div class="bsr-selected-box">
+										<span class="bsr-placeholder" *ngIf="!aSelectedBranches.length">All branches</span>
+										<label class="bsr-selected-item" *ngFor="let oItem of aSelectedBranches">
+											<i class="fa-solid fa-circle-xmark rwf-delete-icon" title="Remove"
+												(click)="removeSelected('Branch', oItem.Code)"></i>
+											{{oItem.Text}}
+										</label>
+									</div>
+								</div>
+
+								<!-- Billing party -->
+								<div class="bsr-filter-item bsr-combo-item">
+									<label for="iconSelectParty" class="form-label">
+										<i #iconSelectParty id="iconSelectParty"
+											data-xcombo="select_Billing_party_For_Report"
+											class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+										Select Party
+									</label>
+									<div class="bsr-selected-box">
+										<span class="bsr-placeholder" *ngIf="!aSelectedParties.length">All parties</span>
+										<label class="bsr-selected-item" *ngFor="let oItem of aSelectedParties">
+											<i class="fa-solid fa-circle-xmark rwf-delete-icon" title="Remove"
+												(click)="removeSelected('Party', oItem.Code)"></i>
+											{{oItem.Text}}
+										</label>
+									</div>
+								</div>
+							</div>
+
+							<!-- RIGHT: actions -->
+							<div class="bsr-action-buttons">
+								<button type="button"
+									class="btn btn-outline-secondary btn-only-icon filter-btn active"
+									id="btnsearch" title="Search" (click)="onSearchClick()">
+									<i class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+								</button>
+								<button type="button" class="btn btn-outline-secondary btn-only-icon filter-btn"
+									id="btnrefresh" title="Refresh" (click)="onRefreshClick()">
+									<i
+										class="mdi mdi-refresh secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"></i>
+								</button>
+								<button type="button" class="btn btn-outline-secondary btn-only-icon"
+									id="btnexport" title="Export" (click)="onExportClick()">
+									<i
+										class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i>
+								</button>
+							</div>
+						</div>
+
+						<!-- <div class="bsr-kpi-row" *ngIf="aReportDataResult.length">
+							<div class="bsr-kpi-card bsr-kpi-blue">
+								<div class="bsr-kpi-icon"><i class="mdi mdi-file-document-multiple-outline"></i></div>
+								<div>
+									<div class="bsr-kpi-title">Submissions</div>
+									<div class="bsr-kpi-value">{{nSubmissionCount}}</div>
+								</div>
+							</div>
+							<div class="bsr-kpi-card bsr-kpi-purple">
+								<div class="bsr-kpi-icon"><i class="mdi mdi-receipt"></i></div>
+								<div>
+									<div class="bsr-kpi-title">Bills</div>
+									<div class="bsr-kpi-value">{{nBillCount}}</div>
+								</div>
+							</div>
+							<div class="bsr-kpi-card bsr-kpi-green">
+								<div class="bsr-kpi-icon"><i class="mdi mdi-cash-multiple"></i></div>
+								<div>
+									<div class="bsr-kpi-title">Total Amount</div>
+									<div class="bsr-kpi-value">{{sTotalAmount}}</div>
+								</div>
+							</div>
+						</div> -->
+
+						<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom bsr-grid"
+							style="width: 100%; height: calc(100vh - 400px); min-height: 420px;"
+							[rowData]="aReportDataResult" [columnDefs]="aColumnDefs" [defaultColDef]="oDefaultColDef"
+							[pinnedBottomRowData]="aPinnedBottomRows" [getRowClass]="getRowClass"
+							[enableRangeSelection]="true" [enableCellTextSelection]="true" [clipboard]="true"
+							[suppressClipboardPaste]="true" [suppressCopyRowsToClipboard]="false"
+							[animateRows]="false" [rowHeight]="38" [headerHeight]="42" [tooltipShowDelay]="300">
+						</ag-grid-angular>
+
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<footer class="footer">
+			<div class="d-sm-flex justify-content-center justify-content-sm-between">
+				<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a
+						href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+				<span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+					<div class="d-flex text-muted">
+						<a href="#" class="ps-4">About</a>
+						<a href="#" class="ps-4">Help</a>
+						<a href="#" class="ps-4">Support</a>
+					</div>
+				</span>
+			</div>
+		</footer>
+
+	</div>
+</div>
