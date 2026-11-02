@@ -1,0 +1,8 @@
+
+30-10-2026 09:26:14.135 AM Exception in getAppVariables():Exception Info The ConnectionString property has not been initialized.
+   at Microsoft.Data.SqlClient.SqlConnection.PermissionDemand()
+   at Microsoft.Data.ProviderBase.DbConnectionInternal.TryOpenConnectionInternal(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.SqlClient.SqlConnection.TryOpen(TaskCompletionSource`1 retry, SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.Open(SqlConnectionOverrides overrides)
+   at RafaiWFCore.Utility.UtilityDataAccess.getAppVariables(String sAppVarNames, String sLoggedInAccessClassRowId) in E:\04-MVP-Repository\00-RafaiWFProject\RafaiWFCore\Utility\UtilityDataAccess.cs:line 124
+30-10-2026 09:26:14.143 AM getAppVariables() 01:30/10/2026 9:26:14AM {}

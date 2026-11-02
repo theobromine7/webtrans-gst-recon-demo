@@ -30,7 +30,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\..\EWAYBILLUTILITYProjects\EwayBillUtility.Core\EwayBillUtility.Core.csproj" />
+    <Reference Include="EwayBillUtility.Core">
+      <HintPath>..\..\04-DevProjects-DLLs\EwayBillUtility.Core.dll</HintPath>
+    </Reference>
   </ItemGroup>
 
   <ItemGroup>
@@ -41,13 +43,13 @@
       <HintPath>..\..\04-DevProjects-DLLs\ExtendedApiLogger.dll</HintPath>
     </Reference>
     <Reference Include="RafaiWFCore">
-      <HintPath>..\..\..\..\..\Tejas\WebtransMigration\04-DevProjects-DLLs\RafaiWFCore.dll</HintPath>
+      <HintPath>..\..\04-DevProjects-DLLs\RafaiWFCore.dll</HintPath>
     </Reference>
     <Reference Include="RafaiWFOrm">
-      <HintPath>..\..\..\..\..\Tejas\WebtransMigration\04-DevProjects-DLLs\RafaiWFOrm.dll</HintPath>
+      <HintPath>..\..\04-DevProjects-DLLs\RafaiWFOrm.dll</HintPath>
     </Reference>
     <Reference Include="SSIM_TRACKING_API_INTEGRATION">
-      <HintPath>..\..\..\..\..\Tejas\SIM_TRACKING_API_INTEGRATION\SIM_TRACKING_API_INTEGRATION\bin\Debug\net6.0\SSIM_TRACKING_API_INTEGRATION.dll</HintPath>
+      <HintPath>..\..\04-DevProjects-DLLs\SSIM_TRACKING_API_INTEGRATION.dll</HintPath>
     </Reference>
     <Reference Include="System.Net.Http.WebRequest">
       <HintPath>..\..\04-DevProjects-DLLs\System.Net.Http.WebRequest.dll</HintPath>
@@ -59,7 +61,7 @@
       <HintPath>..\..\04-DevProjects-DLLs\System.Web.Http.Tracing.dll</HintPath>
     </Reference>
     <Reference Include="UPI_API_INTEGRATION">
-      <HintPath>..\..\..\..\..\Tejas\WebtransMigration\04-DevProjects-DLLs\UPI_API_INTEGRATION.dll</HintPath>
+      <HintPath>..\..\04-DevProjects-DLLs\UPI_API_INTEGRATION.dll</HintPath>
     </Reference>
   </ItemGroup>
 
