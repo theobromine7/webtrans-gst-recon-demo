@@ -10,10 +10,4 @@
     <ProjectReference Include="..\LogisticsCoreApi\LogisticsCoreApi.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Reference Include="EwayBillUtility.Core">
-      <HintPath>..\..\04-DevProjects-DLLs\EwayBillUtility.Core.dll</HintPath>
-    </Reference>
-  </ItemGroup>
-
 </Project>
