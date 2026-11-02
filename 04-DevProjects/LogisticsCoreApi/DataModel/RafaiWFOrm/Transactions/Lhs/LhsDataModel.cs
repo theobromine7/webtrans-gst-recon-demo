@@ -24,7 +24,10 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.Lhs
         [DBColumn("row_id")]
         public int RowId { get; set; }
 
- 
+
+
+        [DBColumn("IsExcluded")]
+        public bool Exclude { get; set; } = false;
 
         [DBColumn("lhs_no")]
         public string? LhsNo { get; set; }
@@ -95,6 +98,8 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.Lhs
         public ObjectReference? AdvancePayableAtBranch { get; set; }
         public Double? BaseExpense { get; set; } = 0.0;
         public Double? TotalAdvance { get; set; } = 0.0;
+        [DBColumn("tds_amount")]
+
         public Double? TdsAmount { get; set; } = 0.0;
         public Double? TotalExpense { get; set; } = 0.0;
         public Double? AdditionalExp { get; set; } = 0.0;
@@ -147,6 +152,8 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.Lhs
         public DateTime? FirstLocationDate { get; set; }
         [DBColumn("Last_Location_Date")]
         public DateTime? LastLocationDate { get; set; }
+        // Calculated field returned by Trip Closing; not a tbl_lhs_head column.
+        public string? TouchingBranches { get; set; }
 
         [DBColumn("remaining_distance")]
         public string? RemainingDistance { get; set; }

@@ -58,7 +58,7 @@ begin
 	select 
 	a.row_id, a.amount, a.recdet2rec_head,a.deduction_reason,
 	a.recdet2chalen_head as ChallanId_Code,
-	(select challen_id from TBL_CHALLEN_HEAD_SALES where row_id=a.recdet2chalen_head) as ChallanId_Text,
+	(select referenceid from TBL_REFERENCE where row_id=a.recdet2chalen_head) as ChallanId_Text,
     a.balance,a.tds,a.deduction,a.excess_amt,a.recd_amt,bill_rec2trip_head,bill_rec2trip_close,
 			pay_type2app_elm,
 			a._f_row_id,
@@ -66,11 +66,11 @@ begin
 			a._f_obj_id,
 			b.branch_name as Branch,
 	a.deduction_reason as DeductionReason_Code, (select top 1 reason from TBL_REASON_MASTER where a.deduction_reason = row_id) as DeductionReason_Text		
-	,ach.total_amount as BillAmount,
+	,ach.amount as BillAmount,
 	a.is_payment
 	from tbl_receipt_det a 
-	 LEFT JOIN dbo.TBL_CHALLEN_HEAD_SALES AS Ach  ON Ach.row_id = a.recdet2chalen_head
-    LEFT JOIN dbo.TBL_BRANCH AS B ON Ach.chal_createdby2branch = B.row_id
+	 LEFT JOIN dbo.TBL_REFERENCE AS Ach ON Ach.row_id = a.recdet2chalen_head
+    LEFT JOIN dbo.TBL_BRANCH AS B ON Ach.ref_branch2branch = B.row_id
  
 WHERE a.recdet2rec_head = @nEntityRowId;
 

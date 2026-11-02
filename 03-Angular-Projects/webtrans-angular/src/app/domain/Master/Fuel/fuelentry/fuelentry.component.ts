@@ -388,6 +388,9 @@ export class FuelentryComponent implements OnInit {
         console.log(oGbThis.oDataEntity.fuelDataModel.DocType.Text, "check");
         oSearchDataSpec.CustomSearchParms['DocType'] = oGbThis.oDataEntity.fuelDataModel.DocType.Text || '';
         oSearchDataSpec.CustomSearchParms['rtoNo'] = oGbThis.oDataEntity.fuelDataModel.Vehicle.Text || '';
+        // The Fuel entry is opened from Trip Closing.  Restrict the document
+        // picker to the documents shown in that trip's DOC tab.
+        oSearchDataSpec.CustomSearchParms['TripId'] = String(oGbThis.tripid ?? '-1');
         
         break;
       case 'SelectLedgerForFuel':

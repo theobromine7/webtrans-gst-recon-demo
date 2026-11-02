@@ -536,9 +536,32 @@ ManagePreCntrGCDDataActions = {
 
     return lRetValue;
   },
+  validatePreCntrDetailRecord: function (): string {
+    let oRec: any = oGbThis.oPreCntrDetailEmptyRecord, aMissing: string[] = [];
+    const isEmpty = (oFk: any): boolean =>
+      !oFk || oFk.Text === null || oFk.Text === undefined || String(oFk.Text).trim() === ''
+      || oFk.Code === null || oFk.Code === undefined || String(oFk.Code) === '-1';
+
+    if (isEmpty(oRec.FrmBr2Branch)) { aMissing.push('Fr Br'); }
+    if (isEmpty(oRec.ToBr2Branch)) { aMissing.push('To Br'); }
+    if (isEmpty(oRec.GenUnits2AppElm)) { aMissing.push('Gen Unit'); }
+    if (isEmpty(oRec.Units2AppElm)) { aMissing.push('App. Unit'); }
+    if (isEmpty(oRec.PkgType2AppAlm)) { aMissing.push('Pkg.Type'); }
+
+    return (aMissing.length > 0)
+      ? 'Please select (' + aMissing.join(', ') + ') before adding the Geo Scope.'
+      : '';
+  },
   addSelectedGCDEntity: function (): void {
     let lisGCDAlreadyExists: boolean = false,
       sDuplicateMsg: string = "From branch,To branch,Unit,Item,Pkg Type,Consignee & Vehicle Type already added to Pre Cntr, cannot add again";
+
+    let sDetailValidationMsg: string = ManagePreCntrGCDDataActions.validatePreCntrDetailRecord();
+    if (sDetailValidationMsg.length > 0) {
+      ManageMsgPanel.showScreenMessage('error', sDetailValidationMsg, oGbThis);
+      return;
+    }
+
     let oSelectedGCD: any = JSON.parse(JSON.stringify(oGbThis.oPreCntrDetailEmptyRecord));
 
     if (oGbThis.oSelectedGCDIndex == -1) {

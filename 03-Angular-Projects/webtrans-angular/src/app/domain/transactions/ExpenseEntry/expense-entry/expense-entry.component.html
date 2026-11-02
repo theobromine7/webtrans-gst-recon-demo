@@ -1,5 +1,8 @@
-<div *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
-  <div class="content-wrapper pb-0">
+<div *ngIf="entryLoadError" class="alert alert-danger expense-load-error" role="alert">
+  {{ entryLoadError }}
+</div>
+<div *ngIf="!entryLoadError && (lPageDataLoaded | async)" (change)="onFormChangeEvent($event)">
+  <div class="content-wrapper pb-0" [class.expense-entry-modal]="isModal">
     <!-- Page Header -->
     <div class="page-header flex-wrap mb-3" *ngIf="!isModal">
       <div class="title-with-right-data mt-0 mb-0 w-100 header-section">
@@ -12,8 +15,8 @@
           </button>
 
           <button type="button" class="btn btn-primary btn-icon-text btn-fw" (click)="GoToExpenseEntry('-1')">
-						<i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New</button>
-            
+            <i class="mdi mdi-plus action-btn-icon-prepend"></i> Add New</button>
+
 
           <button id="btnSaveExpense" type="button" class="btn btn-primary btn-icon-text btn-fw"
             (click)="SaveEntity($event)">
@@ -28,13 +31,28 @@
       <div class="col-xl-12 stretch-card grid-margin">
         <div class="card">
           <div class="card-body pt-0">
-            <p class="msg-panel"><i aria-hidden="true"></i>{{sUxMsg}}</p>
+            <p class="msg-panel" *ngIf="sUxMsg">
+              <i aria-hidden="true"></i>{{sUxMsg}}
+            </p>
+
+            <div class="expense-modal-context" *ngIf="isModal">
+              <div class="expense-context-item">
+                <span>Trip</span>
+                <i class="mdi mdi-map-marker-path" aria-hidden="true"></i>
+                <strong>{{ oDataEntity?.expenseHead?.TripHead?.Text || triptext || '-' }}</strong>
+              </div>
+              <div class="expense-context-item">
+                <span>Vehicle</span>
+                <i class="mdi mdi-truck" aria-hidden="true"></i>
+                <strong>{{ oDataEntity?.expenseHead?.Vehicle?.Text || vehicleNo || '-' }}</strong>
+              </div>
+            </div>
 
             <!-- <div class="title-with-right-data title-with-right-data-read-only-icon extra-mb mt-0">
                   <div class="page-title mb-0">Trip Expense Entry</div>
                 </div> -->
             <!-- Common Document Info Band -->
-            <div class="title-with-right-data title-with-right-data-read-only-icon extra-mb mt-0">
+            <div class="title-with-right-data title-with-right-data-read-only-icon extra-mb mt-0" *ngIf="!isModal">
               <div class="page-title mb-0">Trip Expense Entry</div>
               <div class="d-flex flex-wrap light-highlight-box-container light-highlight-box-container-small">
 
@@ -71,7 +89,31 @@
 
             <!-- Expense Details -->
             <div class="asset-details-section">
-              <div class="row mb-3">
+              <div class="expense-document-panel" *ngIf="isModal">
+                <div class="expense-document-type">
+                  <label for="ExpenseDocumentType" class="expense-field-label">
+                    Document type <span class="star">*</span>
+                  </label>
+                  <select id="ExpenseDocumentType" name="ExpenseDocumentType" class="form-select inputs"
+                    [(ngModel)]="expenseDocumentType">
+                    <option value="LHS">LHS</option>
+                  </select>
+                </div>
+                <div class="expense-document-number">
+                  <label #LhsHead for="LhsHead" class="combo-dialog-label form-label expense-field-label">
+                    Document number <span class="star">*</span>
+                  </label>
+                  <input tabindex="1" class="form-control inputs" data-xcombo="SelectLhsForTripExpense" id="LhsHead"
+                    name="LhsHead" type="text" [(ngModel)]="oDataEntity.expenseHead.LhsHead.Text"
+                    placeholder="Enter 2 characters">
+                </div>
+                <div class="expense-document-hint">
+                  <i class="mdi mdi-information-outline" aria-hidden="true"></i>
+                  Select the document this expense belongs to.
+                </div>
+              </div>
+
+              <div class="row mb-3" *ngIf="!isModal">
                 <div class="col-xl-13 col-lg-6 col-md-6">
                   <div class="form-group">
                     <label #Vehicle for="Vehicle" id="veh" class="combo-dialog-label form-label">Vehicle <span
@@ -88,8 +130,8 @@
                   <div class="form-group">
                     <label #LhsHead for="LhsHead" class="combo-dialog-label form-label">Doc No<span
                         class="star">*</span></label>
-                    <input tabindex='2' class="form-control inputs" data-xcombo="SelectLhsForTripExpense" id="LhsHead" name="LhsHead"
-                      type="text" [(ngModel)]="oDataEntity.expenseHead.LhsHead.Text">
+                    <input tabindex='2' class="form-control inputs" data-xcombo="SelectLhsForTripExpense" id="LhsHead"
+                      name="LhsHead" type="text" [(ngModel)]="oDataEntity.expenseHead.LhsHead.Text">
                   </div>
                 </div>
                 <div class="col-xl-13 col-lg-6 col-md-6">
@@ -101,79 +143,106 @@
 
                   </div>
                 </div>
-                <div class="col-xl-13 col-lg-6 col-md-6">
-                  <div class="form-group">
-                    <label #ChargeHead for="ChargeHead" class="combo-dialog-label form-label" id="chargehead">Charge
-                      Head<span class="star">*</span></label>
-                    <input tabindex='4' class="form-control inputs" data-xcombo="SelectChargehead" id="ChargeHead"
-                      name="ChargeHead" type="text" [(ngModel)]="oDataEntity.expenseHead.ChargeHead.Text">
-                  </div>
-                </div>
-                <div class="col-xl-13 col-lg-6 col-md-6">
-                  <div class="form-group">
-                    <label for="txtDescription" class="form-label">Description</label>
-                    <input tabindex='5' id="Description" name="Description" class="form-control inputs" type="text"
-                      [(ngModel)]="oDataEntity.expenseHead.Description">
-                  </div>
-                </div>
-
-
-
               </div>
 
-              <div class="row filter-row mt-3">
-
-                <div class="col-xl-13 col-lg-6 col-md-6">
-                  <div class="form-group">
-                    <label for="txtAmount" class="form-label">Amount <span class="star">*</span></label>
-                    <input tabindex='6' class="form-control inputs rwf-align-number" id='Amount' name='Amount' min='0'
-                      type='number' [(ngModel)]="oDataEntity.expenseHead.Amount">
-
+              <section class="expense-charge-section mt-3">
+                <div class="expense-charge-header">
+                  <div>
+                    <h5 class="mb-1">{{ isModal ? 'Expense charges' : 'Expense Charge Heads' }}</h5>
+                    <div class="expense-charge-help">
+                      Enter an amount for each charge to include. Zero-value rows are ignored.
+                      <span *ngIf="isModal">You can save several charge heads together.</span>
+                    </div>
                   </div>
-                </div>
-                <div class="col-xl-13 col-lg-6 col-md-6">
-                  <div class="form-group">
-                    <label for="ddlPaymentMode" class="form-label">Payment Mode <span class="star">*</span></label>
-                    <select tabindex='7' id="ddlPaymentMode" class="form-select form-control-sm inputs"
-                      (ngModelChange)="onApplistDropchange('PAYMENT_MODE')"
-                      [(ngModel)]="oDataEntity.expenseHead.PaymentMode.Code">
-                      <option *ngFor="let oOption of oAppDataLists.BILL_RECEIPT_TYPES" [value]="oOption.Code">
-                        {{ oOption.Text }}
-                      </option>
-                    </select>
+                  <div class="expense-batch-total">
+                    <span>{{ getEnteredChargeCount() }} charge{{ getEnteredChargeCount() === 1 ? '' : 's' }} selected</span>
+                    <strong>{{ getBatchTotal() | number:'1.2-2' }}</strong>
                   </div>
                 </div>
 
-                <div class="col-xl-13 col-lg-6 col-md-6" [hidden]="!isBankPaymentMode()">
-                  <div class="form-group">
-                    <label #BankName for="BankName" class="combo-dialog-label form-label">Bank Name<span
-                        class="star">*</span></label>
-                    <input tabindex='2' class="form-control inputs" data-xcombo="SelectCommonBankName" id="BankName" name="BankName"
-                      type="text" [(ngModel)]="oDataEntity.expenseHead.BankName.Text">
-                  </div>
+                <div class="table-responsive expense-charge-table-wrap">
+                  <table class="table expense-charge-table mb-0">
+                    <thead>
+                      <tr>
+                        <th>Charge Head</th>
+                        <th class="amount-column">Amount</th>
+                        <th>Payment Mode <span class="star">*</span></th>
+                        <th>Bank / Ledger</th>
+                        <th>Transaction ID / Cheque</th>
+                        <th>Transaction Date</th>
+                        <th>Description</th>
+                        <th>Remark</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let charge of expenseChargeRows; let i = index"
+                        [class.existing-expense-row]="charge.RowId > 0">
+                        <td>
+                          <div class="charge-title">{{ charge.ChargeHead?.Text }}</div>
+                          <span *ngIf="charge.RowId > 0" class="existing-expense-badge">Existing</span>
+                        </td>
+                        <td class="amount-column">
+                          <input type="number" min="0" step="0.01" class="form-control inputs rwf-align-number"
+                            [id]="'ChargeAmount_' + i" [name]="'ChargeAmount_' + i" [(ngModel)]="charge.Amount"
+                            placeholder="0.00">
+                        </td>
+                        <td>
+                          <select class="form-select form-control-sm inputs" [id]="'ChargePaymentMode_' + i"
+                            [name]="'ChargePaymentMode_' + i" [(ngModel)]="charge.PaymentMode.Code"
+                            (ngModelChange)="onChargePaymentModeChange(charge)">
+                            <option value="-1">Select Payment Mode</option>
+                            <option *ngFor="let option of oAppDataLists.BILL_RECEIPT_TYPES" [value]="option.Code">
+                              {{ option.Text }}
+                            </option>
+                          </select>
+                        </td>
+                        <!-- <td>
+                          <input #BankName type="text" class="form-control inputs"
+                            [id]="'BankName_' + i" [name]="'BankName_' + i"
+                            data-xcombo="SelectCommonBankName"
+                            [(ngModel)]="charge.BankName.Text"
+                            [disabled]="!isChargeBankPaymentMode(charge)"
+                            (focus)="setActiveBankExpenseRow(charge)"
+                            placeholder="Select Bank">
+                        </td> -->
+                        <td>
+                          <select class="form-select form-control-sm inputs" [id]="'BankName_' + i"
+                            [name]="'BankName_' + i" [(ngModel)]="charge.BankName.Code"
+                            [disabled]="!isChargeBankPaymentMode(charge)"
+                            (ngModelChange)="onChargeBankChange(charge)">
+
+                            <option value="-1">Select Bank / Ledger</option>
+
+                            <option *ngFor="let bank of oAppDataLists.BANK_NAME" [value]="bank.Code">
+                              {{ bank.Text }}
+                            </option>
+
+                          </select>
+                        </td>
+                        <td>
+                          <input type="text" class="form-control inputs" [id]="'ChargeTransactionId_' + i"
+                            [name]="'ChargeTransactionId_' + i" [(ngModel)]="charge.TransactionId"
+                            [disabled]="!isChargeBankPaymentMode(charge)" placeholder="Transaction ID / Cheque">
+                        </td>
+                        <td>
+                          <input type="date" class="form-control inputs" [id]="'ChargeTransactionDate_' + i"
+                            [name]="'ChargeTransactionDate_' + i" [(ngModel)]="charge.TransactionDate"
+                            [disabled]="!isChargeBankPaymentMode(charge)">
+                        </td>
+                        <td>
+                          <input type="text" class="form-control inputs" [id]="'ChargeDescription_' + i"
+                            [name]="'ChargeDescription_' + i" [(ngModel)]="charge.Description"
+                            placeholder="Optional description">
+                        </td>
+                        <td>
+                          <input type="text" class="form-control inputs" [id]="'ChargeRemark_' + i"
+                            [name]="'ChargeRemark_' + i" [(ngModel)]="charge.Remark" placeholder="Optional remark">
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
                 </div>
-                <div class="col-xl-13 col-lg-6 col-md-6" [hidden]="!isBankPaymentMode()">
-                  <div class="form-group">
-                    <label for="txtTransactionId" class="form-label">Transaction Id/Cheque <span class="star">*</span></label>
-                    <input tabindex='8' id="TransactionId" class="form-control inputs" type="text"
-                      [(ngModel)]="oDataEntity.expenseHead.TransactionId">
-                  </div>
-                </div>
-                <div class="col-xl-13 col-lg-6 col-md-6" [hidden]="!isBankPaymentMode()">
-                  <div class="form-group">
-                    <label for="txtTransactionDate" class="form-label">Transaction Date <span class="star">*</span></label>
-                    <input tabindex='9' class="form-control inputs" id="TransactionDate"
-                      [(ngModel)]="oDataEntity.expenseHead.TransactionDate" name="TransactionDate" type="date">
-                  </div>
-                </div>
-                <div class="col-xl-13 col-lg-6 col-md-6">
-                  <div class="form-group">
-                    <label for="txtRemark" class="form-label">Remarks</label>
-                    <input tabindex='10' id="txtRemark" class="form-control inputs" type="text"
-                      [(ngModel)]="oDataEntity.expenseHead.Remark">
-                  </div>
-                </div>
-              </div>
+              </section>
               <div class="d-flex flex-wrap mt-4 lhs-demand-band">
 
                 <!-- <div class="d-flex read-only-image me-4">
@@ -185,11 +254,13 @@
               </div>
             </div>
             <div class="modal-footer d-flex justify-content-end" *ngIf="isModal">
-              <button type="button" class="btn btn-light" (click)="close.emit()">
+              <button type="button" class="btn btn-light" (click)="close.emit(false)">
                 Cancel
               </button>
-              <button id="btnSaveExpenseModal" type="button" class="btn btn-primary" (click)="SaveEntity($event)">
-                Save
+              <button id="btnSaveExpenseModal" type="button" class="btn btn-primary"
+                [disabled]="isSubmitting || getEnteredChargeCount() === 0"
+                (click)="SaveEntity($event)">
+                {{ isSubmitting ? 'Saving...' : 'Save ' + getEnteredChargeCount() + ' Expense' + (getEnteredChargeCount() === 1 ? '' : 's') }}
               </button>
             </div>
           </div>
@@ -198,7 +269,7 @@
     </div> <!-- End Content -->
 
     <!-- Footer Buttons -->
-    
+
   </div>
 
   <footer class="footer" *ngIf="!isModal">

@@ -73,3 +73,80 @@ EXEC lgt_sp_AddColumnIfNotExists @TableName='tbl_fuel_details',@ColumnName='doc_
 
 EXEC lgt_sp_AddColumnIfNotExists @TableName='TBL_REFERENCE',@ColumnName='Ref_FromDocument',@DataType='varchar(200)',@IsNullable=1;
 EXEC lgt_sp_AddColumnIfNotExists @TableName='tbl_fuel_details',@ColumnName='cash_trans_date',@DataType='datetime2',@IsNullable=1;
+
+
+EXEC lgt_sp_AddColumnIfNotExists @TableName='tbl_vehicle_master',@ColumnName='year',@DataType='varchar(200)',@IsNullable=1;
+
+EXEC lgt_sp_AddColumnIfNotExists @TableName='TBL_VEHICLE_DOCUMENTS',@ColumnName='Doc_No',@DataType='varchar(200)',@IsNullable=1;
+EXEC lgt_sp_AddColumnIfNotExists @TableName='TBL_VEHICLE_DOCUMENTS',@ColumnName='img_name',@DataType='varchar(max)',@IsNullable=1;
+EXEC lgt_sp_AddColumnIfNotExists @TableName='TBL_VEHICLE_DOCUMENTS',@ColumnName='Doc_Remark',@DataType='varchar(max)',@IsNullable=1;
+EXEC lgt_sp_AddColumnIfNotExists @TableName='TBL_VEHICLE_DOCUMENTS',@ColumnName='attachmentid',@DataType='varchar(max)',@IsNullable=1;
+EXEC lgt_sp_AddColumnIfNotExists @TableName='TBL_VEHICLE_DOCUMENTS',@ColumnName='img_extension',@DataType='varchar(max)',@IsNullable=1;
+
+EXEC lgt_sp_AddColumnIfNotExists @TableName='tbl_vehicle_master',@ColumnName='attachment_id',@DataType='varchar(max)',@IsNullable=1;
+EXEC lgt_sp_AddColumnIfNotExists @TableName='tbl_vehicle_master',@ColumnName='uploadimg_cnt',@DataType='int',@IsNullable=1;
+
+
+
+EXEC lgt_sp_AddColumnIfNotExists @TableName='tbl_trip',@ColumnName='parenttrip',@DataType='int',@IsNullable=1;
+
+/* Trip Closing: KM columns and Empty Run Type dropdown master. */
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+
+IF COL_LENGTH('dbo.tbl_trip', 'start_km') IS NULL
+    ALTER TABLE dbo.tbl_trip ADD start_km DECIMAL(18,2) NULL;
+
+IF COL_LENGTH('dbo.tbl_trip', 'close_km') IS NULL
+    ALTER TABLE dbo.tbl_trip ADD close_km DECIMAL(18,2) NULL;
+
+IF COL_LENGTH('dbo.tbl_trip_empty_run', 'empty_run_type2app_elm') IS NULL
+    ALTER TABLE dbo.tbl_trip_empty_run ADD empty_run_type2app_elm INT NULL;
+
+DECLARE @ListRowId INT;
+SELECT @ListRowId = row_id
+FROM dbo.tbl_app_list WITH (UPDLOCK, HOLDLOCK)
+WHERE list_ref = 'EMPTY_RUN_TYPE';
+
+IF @ListRowId IS NULL
+BEGIN
+    SELECT @ListRowId = ISNULL(MAX(row_id), 0) + 1
+    FROM dbo.tbl_app_list WITH (TABLOCKX, HOLDLOCK);
+
+    INSERT dbo.tbl_app_list (row_id, name, list_ref, createdate, updatedate)
+    VALUES (@ListRowId, 'Empty Run Type', 'EMPTY_RUN_TYPE', GETDATE(), GETDATE());
+END;
+
+IF NOT EXISTS
+(
+    SELECT 1 FROM dbo.tbl_app_list_elm
+    WHERE list_elm2app_list = @ListRowId AND elm_ref = 'MARKET'
+)
+BEGIN
+    DECLARE @MarketRowId INT;
+    SELECT @MarketRowId = ISNULL(MAX(row_id), 0) + 1
+    FROM dbo.tbl_app_list_elm WITH (TABLOCKX, HOLDLOCK);
+
+    INSERT dbo.tbl_app_list_elm
+        (row_id, name, pos, elm_ref, is_default, active, list_elm2app_list, createdate, updatedate)
+    VALUES
+        (@MarketRowId, 'Market', 1, 'MARKET', 1, 1, @ListRowId, GETDATE(), GETDATE());
+END;
+
+IF NOT EXISTS
+(
+    SELECT 1 FROM dbo.tbl_app_list_elm
+    WHERE list_elm2app_list = @ListRowId AND elm_ref = 'OTHER'
+)
+BEGIN
+    DECLARE @OtherRowId INT;
+    SELECT @OtherRowId = ISNULL(MAX(row_id), 0) + 1
+    FROM dbo.tbl_app_list_elm WITH (TABLOCKX, HOLDLOCK);
+
+    INSERT dbo.tbl_app_list_elm
+        (row_id, name, pos, elm_ref, is_default, active, list_elm2app_list, createdate, updatedate)
+    VALUES
+        (@OtherRowId, 'Other', 2, 'OTHER', 0, 1, @ListRowId, GETDATE(), GETDATE());
+END;
+
+COMMIT TRANSACTION;

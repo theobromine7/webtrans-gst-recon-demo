@@ -175,7 +175,8 @@ WHERE CS.chal_sale_sub_type IN ('CS','CR')  AND AP.ELM_REF <> 'CREDIT'   and isn
         
 INSERT INTO @aBilledRowIds (row_id)        
 SELECT DISTINCT row_id        
-FROM CTE_BilledRowIds;        
+FROM CTE_BilledRowIds
+WHERE row_id IS NOT NULL;
         
  
 IF OBJECT_ID('tempdb..#TempSettlement') IS NOT NULL

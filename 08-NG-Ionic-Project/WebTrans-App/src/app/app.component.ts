@@ -64,6 +64,8 @@ import { SidebarComponent } from './sidebar/sidebar.component';
 import { ThemeService } from 'src/framework/core/theme.service';
 import { AppDatePickerService } from './shared/app-date-picker.service';
 import { BrandSplashComponent } from './shared/brand-splash.component';
+import { UpdateRequiredComponent } from './shared/update-required.component';
+import { AppUpdateService } from 'src/framework/core/app-update.service';
 
 
 let sGbComponentId = 'APP_SERVICES';   
@@ -76,7 +78,7 @@ let lGotWebtransParms: boolean = false;
   selector: 'app-root',
   templateUrl: 'app.component.html',
   standalone: true,
-  imports: [IonApp, IonRouterOutlet, BranchSwitcherComponent, SidebarComponent, BrandSplashComponent],
+  imports: [IonApp, IonRouterOutlet, BranchSwitcherComponent, SidebarComponent, BrandSplashComponent, UpdateRequiredComponent],
  
 })
 export class AppComponent {
@@ -113,6 +115,7 @@ export class AppComponent {
     private appDatePicker: AppDatePickerService,
     private platform: Platform,
     private router: Router,
+    private appUpdate: AppUpdateService,
   ) {
     this.initializeApp();
   }
@@ -129,7 +132,10 @@ export class AppComponent {
     // history stack. Two listeners (Platform + Capacitor) caused double-navigation
     // which corrupted the history so repeated back presses stopped working.
     App.addListener('backButton', ({ canGoBack }) => {
-      if (canGoBack) {
+      // A mandatory update covers the app: back only leaves it.
+      if (this.appUpdate.required()) {
+        App.exitApp();
+      } else if (canGoBack) {
         window.history.back();
       } else {
         App.exitApp();
@@ -148,6 +154,9 @@ export class AppComponent {
         void this.router.navigate(['/domain/home'], { replaceUrl: true });
       }
     };
+
+    // MAJOR (mandatory) / MINOR (optional) update check; never blocks start-up on the network.
+    void this.appUpdate.start();
 
     restoreAuthenticatedRoute();
     App.addListener('appStateChange', ({ isActive }) => {

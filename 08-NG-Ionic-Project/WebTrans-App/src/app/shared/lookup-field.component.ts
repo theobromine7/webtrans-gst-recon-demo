@@ -195,6 +195,8 @@ export class LookupFieldComponent {
   readonly invalid = input(false);
   readonly clearable = input(false);
   readonly subtitle = input<((item: LookupItem) => string | null | undefined) | undefined>(undefined);
+  /** Placeholder of the search box in the sheet; defaults to "Search <label>". */
+  readonly searchPlaceholder = input<string | null>(null);
   readonly selected = output<LookupItem>();
   readonly cleared = output<void>();
 
@@ -226,7 +228,7 @@ export class LookupFieldComponent {
       component: LookupModalComponent,
       componentProps: {
         title: this.title(),
-        placeholder: `Search ${this.label()}`,
+        placeholder: this.searchPlaceholder() || `Search ${this.label()}`,
         minChars: this.options() ? 0 : this.minChars(),
         search: this.effectiveSearch(),
         subtitle: this.subtitle(),

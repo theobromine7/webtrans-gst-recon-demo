@@ -1,0 +1,105 @@
+<div>
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-1">Deduction Report</div>
+					<!-- <div class="report-subtitle">Charge-head-wise deduction visibility for credit invoices and receipts</div> -->
+				</div>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card report-card">
+					<div class="card-body">
+						<section class="report-filter-panel" aria-label="Deduction report filters">
+							<div class="mode-block">
+								<span class="filter-label">Report View</span>
+								<div class="mode-switch" role="group" aria-label="Report view">
+									<button type="button" [class.active]="sReportMode === 'BILL'"
+										(click)="setReportMode('BILL')">
+										<i class="mdi mdi-file-document-outline"></i>
+										<span>Bill-wise</span>
+									</button>
+									<button type="button" [class.active]="sReportMode === 'RECEIPT'"
+										(click)="setReportMode('RECEIPT')">
+										<i class="mdi mdi-receipt"></i>
+										<span>Receipt-wise</span>
+									</button>
+								</div>
+								<small>{{sModeDescription}}</small>
+							</div>
+
+							<div class="date-field">
+								<label for="DeductionFromDate">From Date</label>
+								<input type="date" id="DeductionFromDate" class="form-control form-control-sm"
+									[(ngModel)]="sFromDate">
+							</div>
+							<div class="date-field">
+								<label for="DeductionToDate">To Date</label>
+								<input type="date" id="DeductionToDate" class="form-control form-control-sm"
+									[(ngModel)]="sToDate">
+							</div>
+
+							<!-- <div class="filter-actions">
+                <button type="button" class="btn run-report-btn" [disabled]="lReportLoading" (click)="onClickRunReport()">
+                  <i class="fa" [ngClass]="lReportLoading ? 'fa-spinner fa-spin' : 'fa-search'"></i>
+                  <span>{{lReportLoading ? 'Loading...' : 'Run Report'}}</span>
+                </button>
+                <button type="button" class="btn export-report-btn" [disabled]="!aReportDataResult.length" (click)="onClickExport()">
+                  <i class="mdi mdi-download"></i><span>Export CSV</span>
+                </button>
+              </div> -->
+							<div class="filter-actions">
+								<button type="button" class="btn btn-outline-secondary btn-only-icon filter-btn active"
+									id="btnsearch" title="Search" [disabled]="lReportLoading" (click)="onClickRunReport()">
+									<i class="fa search-icon mx-0 secondaryoutline-btn-icon-prepend"
+										[ngClass]="lReportLoading ? 'fa-spinner fa-spin' : 'fa-search'"></i>
+								</button>
+								<button type="button" class="btn btn-outline-secondary btn-only-icon" id="btnexport"
+									title="Export" [disabled]="!aReportDataResult.length" (click)="onClickExport()">
+									<i
+										class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i>
+								</button>
+							</div>
+						</section>
+
+						<section class="summary-strip" *ngIf="lReportRunOnce" aria-label="Report summary">
+							<div class="summary-item records">
+								<span>Records</span>
+								<strong>{{nSummaryCount}}</strong>
+							</div>
+							<div class="summary-item amount">
+								<span>{{sSummaryBaseLabel}}</span>
+								<strong>₹ {{sSummaryBaseAmount}}</strong>
+							</div>
+							<div class="summary-item deduction">
+								<span>Total Deduction</span>
+								<strong>₹ {{sSummaryDeductionAmount}}</strong>
+							</div>
+						</section>
+
+						<div class="grid-title-row">
+							<div>
+								<h5>{{sReportMode === 'BILL' ? 'Bill-wise Deductions' : 'Receipt-wise Bill Deductions'}}</h5>
+								<!-- <span>Legacy manual deductions appear as “Legacy manual deduction”.</span> -->
+							</div>
+						</div>
+
+						<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom deduction-grid"
+							[rowData]="aReportDataResult" [columnDefs]="aColumnDefs" [pagination]="true"
+							[paginationPageSize]="100" [enableRangeSelection]="true" [enableCellTextSelection]="true"
+							[clipboard]="true" [suppressClipboardPaste]="true" [suppressCopyRowsToClipboard]="false"
+							[animateRows]="true" [defaultColDef]="oDefaultColDef">
+						</ag-grid-angular>
+
+						<div *ngIf="lReportRunOnce && sNoRecordsMsg" class="no-records">
+							<i class="mdi mdi-information-outline"></i>{{sNoRecordsMsg}}
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

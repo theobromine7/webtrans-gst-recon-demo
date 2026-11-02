@@ -833,6 +833,21 @@ ion-datetime-button::part(native) {
   background: var(--app-muted-bg);
 }
 
+/* Charged weight below the actual weight: save is blocked until it is fixed. */
+.item-card__number-input--invalid,
+.item-card__number-input--invalid:focus {
+  border: 2px solid var(--ion-color-danger);
+  padding-inline: 8px;
+}
+
+.item-card__error {
+  display: block;
+  margin-top: 4px;
+  color: var(--ion-color-danger);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
 /* ------------------------------------------------------------------ *
  * Field with an inline action (eway bill fetch, add vehicle)
  * The action used to sit on a row of its own above the field.
@@ -1308,4 +1323,10 @@ ion-toolbar.app-toolbar ion-title {
   transform: none;
   text-align: left;
   pointer-events: auto;
+}
+
+/* Red * on "Item details" when CN_mandatory_flds_mob requires at least one item line. */
+.items-head__req {
+  margin-left: 2px;
+  color: var(--ion-color-danger);
 }

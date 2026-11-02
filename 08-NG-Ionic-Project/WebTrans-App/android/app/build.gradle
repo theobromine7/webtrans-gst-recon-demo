@@ -5,6 +5,10 @@ def keystorePropsFile = rootProject.file('keystore.properties')
 def keystoreProps = new Properties()
 if (keystorePropsFile.exists()) { keystorePropsFile.withInputStream { keystoreProps.load(it) } }
 
+// Version comes from the release log (app-versions.json at the project root): the last entry is this build.
+// Add a release with `node scripts/new-release.mjs <major|minor> "notes"` instead of editing numbers here.
+def currentRelease = new groovy.json.JsonSlurper().parse(rootProject.file('../app-versions.json')).releases.last()
+
 android {
     namespace "com.rafai.WebTransV2"
     compileSdk rootProject.ext.compileSdkVersion
@@ -13,8 +17,8 @@ android {
         applicationId "com.rafai.WebTransV2"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode currentRelease.versionCode as int
+        versionName currentRelease.versionName as String
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // One APK / bundle carrying both ARM ABIs. 32-bit-only phones (common on budget arm64 hardware)
         // reject an arm64-only APK with INSTALL_FAILED_NO_MATCHING_ABIS. Add "x86_64" for emulators.

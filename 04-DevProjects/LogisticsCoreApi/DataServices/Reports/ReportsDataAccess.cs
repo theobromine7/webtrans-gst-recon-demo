@@ -979,5 +979,101 @@ namespace LogisticsCoreApi.DataServices.Reports
             return oRetResult;
         }
 
+        public static ApiOutputWrap getPayableoutstandingBd(Dictionary<string, string> oPageDataSpec, CoreSessionData oCoreSessionData)
+        {
+            ApiOutputWrap oRetResult = new ApiOutputWrap()
+            {
+                Result = 1,
+                DataOutPackets = new Dictionary<string, string>(),
+                oDataOutPackets = new Dictionary<string, object>(),
+                ErrorMsg = ""
+            };
+
+            Dictionary<string, string> oRetValue = new Dictionary<string, string>();
+            LogisticSessionData oLogisticSessionData = AppDataAccess.retrieveLegacyLoginSessionData(oCoreSessionData);
+
+            string sAppVariableNames = oPageDataSpec["AppVariableNames"];
+            string sAppListRefNames = oPageDataSpec["AppListRefNames"];
+            Dictionary<string, List<AppDropdownListElement>> oDropdownListData = UtilityDataAccess.getPageDropdownLists(sAppListRefNames);
+
+            oRetResult.DataOutPackets.Add("ReportConfigMetaData",
+                    JsonConvert.SerializeObject(
+                        ReportDashboardDataAccess.getActiveReportConfiguration(oPageDataSpec["ReportName"], ReportType.GridReport))
+                    );
+            oRetResult.DataOutPackets.Add("AppVariables", AppDataAccess.getAppVariables(sAppVariableNames));
+            oRetResult.DataOutPackets.Add("DropdownList", JsonConvert.SerializeObject(oDropdownListData));
+
+            oRetResult.DataOutPackets.Add("AllSiteBranches", JsonConvert.SerializeObject(GlobalDataAccess.getAllSiteBranches("", "")));
+            oRetResult.DataOutPackets.Add("AllSiteArea", JsonConvert.SerializeObject(GlobalDataAccess.getAllArea("", "")));
+
+
+
+            return oRetResult;
+        }
+
+        public static ApiOutputWrap getRecieveableOutstandingBd(Dictionary<string, string> oPageDataSpec, CoreSessionData oCoreSessionData)
+        {
+            ApiOutputWrap oRetResult = new ApiOutputWrap()
+            {
+                Result = 1,
+                DataOutPackets = new Dictionary<string, string>(),
+                oDataOutPackets = new Dictionary<string, object>(),
+                ErrorMsg = ""
+            };
+
+            Dictionary<string, string> oRetValue = new Dictionary<string, string>();
+            LogisticSessionData oLogisticSessionData = AppDataAccess.retrieveLegacyLoginSessionData(oCoreSessionData);
+
+            string sAppVariableNames = oPageDataSpec["AppVariableNames"];
+            string sAppListRefNames = oPageDataSpec["AppListRefNames"];
+            Dictionary<string, List<AppDropdownListElement>> oDropdownListData = UtilityDataAccess.getPageDropdownLists(sAppListRefNames);
+
+            oRetResult.DataOutPackets.Add("ReportConfigMetaData",
+                    JsonConvert.SerializeObject(
+                        ReportDashboardDataAccess.getActiveReportConfiguration(oPageDataSpec["ReportName"], ReportType.GridReport))
+                    );
+            oRetResult.DataOutPackets.Add("AppVariables", AppDataAccess.getAppVariables(sAppVariableNames));
+            oRetResult.DataOutPackets.Add("DropdownList", JsonConvert.SerializeObject(oDropdownListData));
+
+            oRetResult.DataOutPackets.Add("AllSiteBranches", JsonConvert.SerializeObject(GlobalDataAccess.getAllSiteBranches("", "")));
+            oRetResult.DataOutPackets.Add("AllSiteArea", JsonConvert.SerializeObject(GlobalDataAccess.getAllArea("", "")));
+
+
+
+            return oRetResult;
+        }
+
+        public static ApiOutputWrap getGstrNccReport(Dictionary<string, string> oPageDataSpec, CoreSessionData oCoreSessionData)
+        {
+            ApiOutputWrap oRetResult = new ApiOutputWrap()
+            {
+                Result = 1,
+                DataOutPackets = new Dictionary<string, string>(),
+                oDataOutPackets = new Dictionary<string, object>(),
+                ErrorMsg = ""
+            };
+
+            Dictionary<string, string> oRetValue = new Dictionary<string, string>();
+            LogisticSessionData oLogisticSessionData = AppDataAccess.retrieveLegacyLoginSessionData(oCoreSessionData);
+
+            string sAppVariableNames = oPageDataSpec["AppVariableNames"];
+            string sAppListRefNames = oPageDataSpec["AppListRefNames"];
+            Dictionary<string, List<AppDropdownListElement>> oDropdownListData = UtilityDataAccess.getPageDropdownLists(sAppListRefNames);
+
+            oRetResult.DataOutPackets.Add("ReportConfigMetaData",
+                    JsonConvert.SerializeObject(
+                        ReportDashboardDataAccess.getActiveReportConfiguration(oPageDataSpec["ReportName"], ReportType.GridReport))
+                    );
+            oRetResult.DataOutPackets.Add("AppVariables", AppDataAccess.getAppVariables(sAppVariableNames));
+            oRetResult.DataOutPackets.Add("DropdownList", JsonConvert.SerializeObject(oDropdownListData));
+
+            oRetResult.DataOutPackets.Add("AllSiteBranches", JsonConvert.SerializeObject(GlobalDataAccess.getAllSiteBranches("", "")));
+            oRetResult.DataOutPackets.Add("AllSiteArea", JsonConvert.SerializeObject(GlobalDataAccess.getAllArea("", "")));
+
+
+
+            return oRetResult;
+        }
+
     }
 }

@@ -1,0 +1,550 @@
+/* ------------------------------------------------------------------
+   Franchise Contract List — page layout
+   Mirrors the Franchise Contract Entry page so both screens read as one
+   module. Scoped to this page only.
+------------------------------------------------------------------ */
+
+:host {
+  display: block;
+}
+
+.franchise-contract-list-page {
+  --fc-primary: #2563eb;
+  --fc-primary-dark: #1d4ed8;
+  --fc-success: #16a34a;
+  --fc-success-dark: #15803d;
+  --fc-ink: #0f172a;
+  --fc-ink-soft: #334155;
+  --fc-muted: #64748b;
+  --fc-border: #e2e8f0;
+  --fc-border-strong: #cbd5e1;
+  --fc-surface: #ffffff;
+  --fc-soft: #f8fafc;
+  color: var(--fc-ink-soft);
+}
+
+/* ============================ PAGE HEADER ============================ */
+
+.entry-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding: 4px 2px 18px;
+}
+
+.entry-heading {
+  min-width: 0;
+  flex: 1 1 420px;
+}
+
+.entry-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.entry-title {
+  font-size: 28px;
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--fc-ink);
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.entry-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.entry-chip-id {
+  color: var(--fc-primary-dark);
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+}
+
+.entry-subtitle {
+  margin: 7px 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--fc-muted);
+}
+
+.entry-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+}
+
+/* ---------------------------- buttons ---------------------------- */
+
+.franchise-contract-list-page .entry-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.franchise-contract-list-page .entry-btn i {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.franchise-contract-list-page .entry-btn-ghost {
+  color: var(--fc-ink);
+  background: #ffffff;
+  border-color: var(--fc-border-strong);
+}
+
+.franchise-contract-list-page .entry-btn-ghost:hover {
+  color: var(--fc-ink);
+  background: var(--fc-soft);
+  border-color: #94a3b8;
+}
+
+.franchise-contract-list-page .entry-btn-primary {
+  color: #ffffff;
+  background: var(--fc-primary);
+  border-color: var(--fc-primary);
+}
+
+.franchise-contract-list-page .entry-btn-primary:hover {
+  color: #ffffff;
+  background: var(--fc-primary-dark);
+  border-color: var(--fc-primary-dark);
+}
+
+.franchise-contract-list-page .entry-btn.btn-compact {
+  height: 34px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.franchise-contract-list-page .entry-btn.btn-compact i {
+  font-size: 14px;
+}
+
+.franchise-contract-list-page .entry-btn.entry-btn-icon {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+}
+
+.franchise-contract-list-page .entry-btn.entry-btn-icon i {
+  font-size: 16px;
+}
+
+.franchise-contract-list-page .entry-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+}
+
+/* ============================ CARDS ============================ */
+
+.entry-card {
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-border);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.entry-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 16px 24px;
+  border-bottom: 1px solid #eef2f7;
+}
+
+.entry-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.entry-card-marker {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-radius: 50%;
+  background: var(--fc-primary);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+}
+
+.entry-card-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--fc-ink);
+  line-height: 1.3;
+  background: transparent;
+  text-align: left;
+}
+
+/* The app's global h2 rule adds a grey banner — neutralise it here */
+.franchise-contract-list-page h2.entry-card-title {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  text-align: left !important;
+  font-family: inherit !important;
+  font-size: 15.5px !important;
+  font-weight: 700 !important;
+  color: var(--fc-ink) !important;
+  line-height: 1.3 !important;
+}
+
+.entry-count-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--fc-primary-dark);
+  white-space: nowrap;
+}
+
+.entry-card-body {
+  padding: 24px;
+}
+
+.entry-card-body-flush {
+  padding: 0;
+}
+
+/* ============================ GRID CARD ============================ */
+
+.grid-card-header {
+  padding-bottom: 14px;
+}
+
+.grid-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Search box (keeps the original ngModel + input handler) */
+.franchise-contract-list-page .list-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.franchise-contract-list-page .list-search-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  color: #94a3b8;
+  pointer-events: none;
+}
+
+.franchise-contract-list-page .list-search-input {
+  width: 240px;
+  height: 34px !important;
+  padding: 0 12px 0 32px !important;
+  border: 1px solid var(--fc-border-strong) !important;
+  border-radius: 8px !important;
+  background-color: #ffffff;
+  color: var(--fc-ink);
+  font-size: 12.5px;
+  box-shadow: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.franchise-contract-list-page .list-search-input::placeholder {
+  color: #b6c2d1;
+}
+
+.franchise-contract-list-page .list-search-input:focus {
+  border-color: #93c5fd !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  outline: none;
+}
+
+.lane-grid-wrapper {
+  overflow-x: auto;
+}
+
+.franchise-contract-list-page .lane-grid.ag-theme-alpine {
+  --ag-font-family: 'Roboto', 'Open Sans', 'Arial', sans-serif;
+  --ag-font-size: 12.5px;
+  --ag-header-background-color: #f8fafc;
+  --ag-header-foreground-color: #475569;
+  --ag-border-color: var(--fc-border);
+  --ag-row-border-color: #eef2f7;
+  --ag-row-hover-color: #f8fafc;
+  --ag-odd-row-background-color: #ffffff;
+  --ag-selected-row-background-color: #eff6ff;
+  --ag-input-focus-border-color: #93c5fd;
+}
+
+/* Header — light, uppercase, with the inline filter row beneath */
+:host ::ng-deep .franchise-contract-list-page .lane-grid .ag-header {
+  background-color: #f8fafc !important;
+  color: #475569 !important;
+  border-bottom: 1px solid var(--fc-border) !important;
+}
+
+:host ::ng-deep .franchise-contract-list-page .lane-grid .ag-header-cell {
+  border-right: 1px solid #eef2f7 !important;
+}
+
+:host ::ng-deep .franchise-contract-list-page .lane-grid .ag-header-cell-text {
+  color: #475569 !important;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+:host ::ng-deep .franchise-contract-list-page .lane-grid .ag-header-cell-label {
+  color: inherit !important;
+}
+
+:host ::ng-deep .franchise-contract-list-page .lane-grid .ag-header-icon,
+:host ::ng-deep .franchise-contract-list-page .lane-grid .ag-icon {
+  color: #94a3b8;
+}
+
+:host ::ng-deep .franchise-contract-list-page .lane-grid .ag-floating-filter {
+  background: #ffffff !important;
+  border-right: 1px solid #f1f5f9 !important;
+}
+
+:host ::ng-deep .franchise-contract-list-page .lane-grid .ag-floating-filter-body,
+:host ::ng-deep .franchise-contract-list-page .lane-grid .ag-floating-filter-input {
+  background: transparent;
+  font-size: 11.5px;
+}
+
+:host ::ng-deep .franchise-contract-list-page .lane-grid .ag-floating-filter input,
+:host ::ng-deep .franchise-contract-list-page .lane-grid .ag-input-field-input {
+  height: 28px;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--fc-border);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--fc-ink-soft);
+  font-size: 11.5px;
+}
+
+:host ::ng-deep .franchise-contract-list-page .lane-grid .ag-floating-filter input::placeholder {
+  color: #b6c2d1;
+}
+
+:host ::ng-deep .franchise-contract-list-page .lane-grid .ag-floating-filter input:focus {
+  border-color: #93c5fd !important;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+  outline: none;
+}
+
+/* Rows and cells */
+:host ::ng-deep .franchise-contract-list-page .lane-grid .ag-cell {
+  display: flex;
+  align-items: center;
+  color: #334155;
+  font-size: 12.5px;
+  border-right: 1px solid #f1f5f9 !important;
+}
+
+:host ::ng-deep .franchise-contract-list-page .lane-grid .ag-row {
+  border-bottom: 1px solid #eef2f7;
+}
+
+:host ::ng-deep .franchise-contract-list-page .lane-grid .ag-row-even {
+  background-color: #ffffff;
+}
+
+:host ::ng-deep .franchise-contract-list-page .lane-grid .ag-row-pinned {
+  background-color: #fbfdff;
+}
+
+/* Grid action icons */
+:host ::ng-deep .franchise-contract-list-page .lane-grid .edit-btn,
+:host ::ng-deep .franchise-contract-list-page .lane-grid .delete-btn {
+  font-size: 16px;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+:host ::ng-deep .franchise-contract-list-page .lane-grid .edit-btn:hover {
+  color: #1d4ed8 !important;
+}
+
+:host ::ng-deep .franchise-contract-list-page .lane-grid .delete-btn:hover {
+  color: #b91c1c !important;
+}
+
+/* Pagination footer */
+:host ::ng-deep .franchise-contract-list-page .lane-grid .ag-paging-panel {
+  height: 44px;
+  padding: 0 16px;
+  border-top: 1px solid var(--fc-border) !important;
+  background: #ffffff;
+  color: var(--fc-muted);
+  font-size: 11.5px;
+}
+
+:host ::ng-deep .franchise-contract-list-page .lane-grid .ag-paging-row-summary-panel,
+:host ::ng-deep .franchise-contract-list-page .lane-grid .ag-paging-page-summary-panel {
+  color: var(--fc-muted);
+}
+
+:host ::ng-deep .franchise-contract-list-page .lane-grid .ag-paging-button {
+  color: var(--fc-primary) !important;
+}
+
+:host ::ng-deep .franchise-contract-list-page .lane-grid .ag-paging-button.ag-disabled {
+  color: #cbd5e1 !important;
+}
+
+/* ============================ PAGE META ============================ */
+
+.entry-page-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  flex-wrap: wrap;
+  padding: 2px 4px 14px;
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+.entry-meta-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.entry-meta-left strong {
+  color: #475569;
+  font-weight: 600;
+}
+
+.entry-meta-right a {
+  color: var(--fc-primary);
+  text-decoration: none;
+}
+
+.entry-meta-right a:hover {
+  text-decoration: underline;
+}
+
+/* ============================ BOTTOM ACTION BAR ============================ */
+
+.entry-page-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  padding: 16px 2px 22px;
+  border-top: 1px solid var(--fc-border);
+}
+
+/* ============================ RESPONSIVE ============================ */
+
+@media (max-width: 991.98px) {
+  .entry-page-header {
+    gap: 16px;
+  }
+
+  .entry-header-actions {
+    width: 100%;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .entry-title {
+    font-size: 24px;
+  }
+
+  .entry-card-header {
+    padding: 14px 16px;
+  }
+
+  .entry-card-body {
+    padding: 16px;
+  }
+
+  .entry-card-body-flush {
+    padding: 0;
+  }
+
+  .franchise-contract-list-page .list-search-input {
+    width: 190px;
+  }
+
+  .entry-meta-right {
+    display: none;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .entry-title {
+    font-size: 22px;
+  }
+
+  .entry-header-actions,
+  .entry-page-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .entry-header-actions .entry-btn,
+  .entry-page-actions .entry-btn {
+    width: 100%;
+  }
+
+  .franchise-contract-list-page .grid-header-actions {
+    width: 100%;
+  }
+
+  .franchise-contract-list-page .list-search {
+    width: 100%;
+  }
+
+  .franchise-contract-list-page .list-search-input {
+    width: 100%;
+  }
+}

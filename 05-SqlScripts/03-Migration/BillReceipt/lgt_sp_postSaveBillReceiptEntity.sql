@@ -53,21 +53,22 @@ END;
    FROM tbl_receipts_head a
    WHERE a.row_id = @nRowId;
 
-   -- Update total chllen reeived amount 
-   
-	update ch set ch.Total_Received_Amount= r.total_received_amount 
-	from  TBL_CHALLEN_HEAD_SALES ch  JOIN	(SELECT SUM(isnull(a.recd_amt,0)) 
-	+ SUM(isnull(a.TDS,0)) + SUM(isnull(a.deduction,0)) total_received_amount , 
-	b.challen_id,  b.row_id FROM TBL_RECEIPT_DET A with (nolock)
-			JOIN TBL_CHALLEN_HEAD_SALES B  with (nolock) ON a.recdet2chalen_head = b.row_id
-		group by b.challen_id, b.row_id 
-		having b.row_id in (select recdet2chalen_head from TBL_RECEIPT_DET c 
-		 with (nolock) where c.recdet2rec_head=@nRowId)
-		) as r on ch.row_id = r.row_id
+   -- A reference used by an initiated receipt must not be selectable in another
+   -- receipt/payment. Deleted references are released before the current set is locked.
+   UPDATE dbo.TBL_REFERENCE
+      SET is_not_allow = 0
+    WHERE row_id IN
+    (
+        SELECT TRY_CAST(items AS INT)
+        FROM dbo.Split_01(@sDeletedGcRowIds, ',')
+        WHERE TRY_CAST(items AS INT) IS NOT NULL
+    );
 
-
-
-
+   UPDATE R
+      SET R.is_not_allow = 1
+     FROM dbo.TBL_REFERENCE R
+     INNER JOIN dbo.TBL_RECEIPT_DET D ON D.recdet2chalen_head = R.row_id
+    WHERE D.recdet2rec_head = @nRowId;
 
 update tbl_receipts_head set not_allow=1 where row_id in(   select on_account_id2receipt_head from TBL_RECEIPT_ON_ACCOUNT_DETAILS  where  on_account_details2receipt_head = @nRowId)
 declare @is_final int=0;
@@ -79,11 +80,11 @@ DECLARE @remaining FLOAT = 0
           DECLARE @Approve INT = dbo.rwf_fn_getAppListElmRowId('RECEIPT_STATUS','APPROVED');
 		  if(@is_final=1)
   begin
-  update TBL_PAYMENT_HEAD set status=@Approve where row_id=@nRowId
+  update tbl_receipts_head set status=@Approve where row_id=@nRowId
   end
   else
   begin
-    update TBL_PAYMENT_HEAD set status=@Initiated where row_id=@nRowId
+    update tbl_receipts_head set status=@Initiated where row_id=@nRowId
 
   end
 
@@ -178,9 +179,27 @@ WHERE row_id = @nRowId
 	 update tbl_receipts_head set status=@ApprovePayment where row_id=@nRowId
 
  update tbl_receipts_head set is_posting_dn=1 where row_id=@nRowId
-exec lgt_sp_account_posting_receipt 	@nRowId  ,  @lIsNewEntry  , 
+
+ -- Post the reference balance only at approval. This block runs once because
+ -- is_posting_dn prevents a second approval of the same receipt.
+ UPDATE R
+    SET R.Total_Received_Amount = ISNULL(R.Total_Received_Amount, 0) + X.total_received_amount,
+        R.is_not_allow = 0
+ FROM dbo.TBL_REFERENCE R
+ INNER JOIN
+ (
+     SELECT D.recdet2chalen_head AS reference_row_id,
+            SUM(ISNULL(D.recd_amt,0) + ISNULL(D.tds,0) + ISNULL(D.deduction,0)) AS total_received_amount
+     FROM dbo.TBL_RECEIPT_DET D
+     WHERE D.recdet2rec_head = @nRowId
+     GROUP BY D.recdet2chalen_head
+ ) X ON X.reference_row_id = R.row_id;
+
+
+ exec lgt_sp_account_posting_receipt 	@nRowId  ,  @lIsNewEntry  , 
  @nLoginBranchRowId  , @sFinancialYear  , @sAddedGcRowIds  ,   @sDeletedGcRowIds  ,  @sJsonEntity,@nLoginuserRowId
- update tbl_receipts_head set not_allow=0 where row_id in(   select on_account_id2receipt_head from TBL_RECEIPT_ON_ACCOUNT_DETAILS  where  on_account_details2receipt_head = @nRowId)
+
+update tbl_receipts_head set not_allow=0 where row_id in(   select on_account_id2receipt_head from TBL_RECEIPT_ON_ACCOUNT_DETAILS  where  on_account_details2receipt_head = @nRowId)
  ;WITH SettlementSummary AS
 (
     SELECT 

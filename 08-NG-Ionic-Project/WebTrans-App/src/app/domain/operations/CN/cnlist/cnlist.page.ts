@@ -9,7 +9,7 @@ import {
   IonContent, IonToggle, IonHeader, IonTitle, IonToolbar, IonCardTitle, IonCard, IonCardHeader, IonCardContent, IonButton, IonIcon, IonButtons, IonRefresher, IonRefresherContent,
   IonBackButton, IonMenuButton, IonTextarea, IonItem, IonLabel, IonInput, IonCol, IonGrid, IonRow, IonDatetimeButton, IonDatetime, IonModal, IonList,
   IonText, IonImg, IonSelect, IonSelectOption, IonTab, IonTabButton, IonTabs, IonTabBar, IonSegmentButton, IonSegment,
-  IonSearchbar, IonFab, IonFabButton
+  IonSearchbar, IonFab, IonFabButton, IonInfiniteScroll, IonInfiniteScrollContent
 } from '@ionic/angular';
 import { ModalController } from '@ionic/angular';
 import { FormsModule } from '@angular/forms';
@@ -49,7 +49,7 @@ let oGbThis: any = null;
   imports: [ScanButtonDirective, CommonModule,
     FormsModule,
     RouterModule,
-    IonContent, IonHeader, IonRefresher, IonRefresherContent, IonTitle, IonToolbar, IonButtons, IonBackButton, IonButton, IonIcon,
+    IonContent, IonHeader, IonRefresher, IonRefresherContent, IonInfiniteScroll, IonInfiniteScrollContent, IonTitle, IonToolbar, IonButtons, IonBackButton, IonButton, IonIcon,
     IonFab, IonFabButton, ListCreateFabComponent,
     ListHeaderComponent, ListStickerButtonComponent, ListEmptyStateComponent]
 })
@@ -59,6 +59,12 @@ export class CnlistPage implements OnInit {
   private tabCounts: Record<string, number | null> = {};
   /** Bumped per list load, so a late response from an older filter is dropped. */
   private nListRequest = 0;
+  /** Rows per page; the list SP returns newest first and the next page via nBeforeRowId. */
+  readonly nPageSize = 200;
+  /** The last page was full, so scrolling to the end loads the next one. */
+  lHasMorePages = false;
+  /** Open tab is date filtered only once the user picks a range (Closed always is). */
+  lOpenUsesDates = false;
   isCardView: boolean = false;
   //@ViewChild('agGrid') agGrid!: AgGridAngular;
   selectedValue: string = 'open'; // Default selection
@@ -189,8 +195,14 @@ export class CnlistPage implements OnInit {
 
   /** From / To feed @dFromDate / @dToDate of lgt_sp_lr_getSearchBrowseResult. */
   onDateRange(range: ListDateRange): void {
-    oGbThis.fromdate = range.from;
-    oGbThis.todate = range.to;
+    if (!range.from || !range.to) {
+      // "All" chip: back to the undated Open list (Closed keeps the last range).
+      oGbThis.lOpenUsesDates = false;
+    } else {
+      oGbThis.fromdate = range.from;
+      oGbThis.todate = range.to;
+      if (oGbThis.isOpenTab) { oGbThis.lOpenUsesDates = true; }
+    }
     oGbThis.oCnList = [];
     oGbThis.getIndentListData();
   }
@@ -265,6 +277,7 @@ export class CnlistPage implements OnInit {
       oGbThis.oCnList = oRows;
       oGbThis.lIsProcessEnterKey = true;
       oGbThis.nNoOfIndentEntriedLoaded = oGbThis.oCnList?.length;
+      oGbThis.lHasMorePages = oRows.length >= oGbThis.nPageSize;
       oGbThis.setTabCount(sActiveTab, oRows.length);
     });
     if (lRefreshCounts) {
@@ -282,7 +295,32 @@ export class CnlistPage implements OnInit {
     oGbThis.statusTabs = tabsWithCounts(OPEN_CLOSED_TABS, oGbThis.tabCounts, 200);
   }
 
-  private callListSp(sTabChoice: string, lShowWaitDlg: boolean, oOnRows: (oRows: any[]) => void): void {
+  get isOpenTab(): boolean {
+    return oGbThis?.selectedTab !== 'Closed';
+  }
+
+  /** Closed is always filtered by the date range; Open only after the user picked one. */
+  private tabUsesDates(sTab: string): boolean {
+    return sTab === 'Closed' || oGbThis.lOpenUsesDates;
+  }
+
+  /** Infinite scroll: the page after the last row shown (rows are newest first by row id). */
+  onLoadMore(event: any): void {
+    const sTab = oGbThis.selectedTab;
+    const nRequest = oGbThis.nListRequest;
+    const nLastRowId = oGbThis.oCnList?.length ? Math.min(...oGbThis.oCnList.map((r: any) => Number(r.RowId) || 0)) : 0;
+    if (!oGbThis.lHasMorePages || !nLastRowId) { event?.target?.complete(); return; }
+    oGbThis.callListSp(sTab, false, (oRows: any[]) => {
+      event?.target?.complete();
+      if (nRequest !== oGbThis.nListRequest || sTab !== oGbThis.selectedTab) { return; }
+      oGbThis.oCnList = [...oGbThis.oCnList, ...oRows];
+      oGbThis.nNoOfIndentEntriedLoaded = oGbThis.oCnList.length;
+      oGbThis.lHasMorePages = oRows.length >= oGbThis.nPageSize;
+      oGbThis.setTabCount(sTab, oGbThis.oCnList.length);
+    }, nLastRowId);
+  }
+
+  private callListSp(sTabChoice: string, lShowWaitDlg: boolean, oOnRows: (oRows: any[]) => void, nBeforeRowId?: number): void {
     const sGbComponentId = 'LGT_TOOLS';
     let sContext = 'executesp',
       oInputParms: any = {
@@ -294,13 +332,15 @@ export class CnlistPage implements OnInit {
         nLoginUser: oGbThis.oLogisticSessionData.LoginUser?.Code || '%',
         TabChoice: sTabChoice,
         nUserLoginBranch: oGbThis.oLogisticSessionData.LoginBranch.Code,
-        dFromDate: oGbThis.fromdate,
-        dToDate: oGbThis.todate,
+        nPageSize: oGbThis.nPageSize,
         //bIsFromApp: '1',
-        // nPageSize: 200,
       },
 
-      oDataInPackets: any = {
+      oDataInPackets: any = null;
+    // Dates only where the tab uses them (left out = the SP's null default = no date range).
+    if (oGbThis.tabUsesDates(sTabChoice)) { oInputParms.dFromDate = oGbThis.fromdate; oInputParms.dToDate = oGbThis.todate; }
+    if (nBeforeRowId) { oInputParms.nBeforeRowId = nBeforeRowId; }
+    oDataInPackets = {
         "ProcedureName": "lgt_sp_lr_getSearchBrowseResult",
         "Parms": JSON.stringify(oInputParms),
         "SendSessionData": "False"

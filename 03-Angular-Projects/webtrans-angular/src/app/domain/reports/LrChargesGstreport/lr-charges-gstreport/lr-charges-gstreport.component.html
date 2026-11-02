@@ -1,0 +1,138 @@
+<div>
+	<div class="content-wrapper pb-0" *ngIf="lPageDataLoaded | async">
+
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">{{oReportConfigMetaData.Title}}</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body">
+
+						<div class="lrc-filter-bar">
+
+							<!-- LEFT: filters -->
+							<div class="lrc-filter-controls">
+								<div class="lrc-filter-item">
+									<label for="FromDate" class="form-label">From Date</label>
+									<input type="date" name="FromDate" id="FromDate"
+										class="form-control form-control-sm" [(ngModel)]="sFromDate">
+								</div>
+
+								<div class="lrc-filter-item">
+									<label for="ToDate" class="form-label">To Date</label>
+									<input type="date" name="ToDate" id="ToDate"
+										class="form-control form-control-sm" [(ngModel)]="sToDate">
+								</div>
+
+								<!-- From Branch -->
+								<div class="lrc-filter-item lrc-branch-item">
+									<label for="iconSelectAllBranches" class="form-label">
+										<i #iconSelectAllBranches id="iconSelectAllBranches"
+											data-xcombo="SelectAllBranchesForReports"
+											class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+										From Branch
+									</label>
+									<div class="lrc-selected-box">
+										<span class="lrc-placeholder" *ngIf="!aSelectedBranches.length">All branches</span>
+										<label class="lrc-selected-item" *ngFor="let oItem of aSelectedBranches">
+											<i class="fa-solid fa-circle-xmark rwf-delete-icon" title="Remove"
+												(click)="removeSelected('Branch', oItem.Code)"></i>
+											{{oItem.Text}}
+										</label>
+									</div>
+								</div>
+
+								<!-- Consignor -->
+								<div class="lrc-filter-item lrc-branch-item">
+									<label for="iconSelectConsignor" class="form-label">
+										<i #iconSelectConsignor id="iconSelectConsignor"
+											data-xcombo="selectparty_consignor_multi"
+											class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+										Consignor
+									</label>
+									<div class="lrc-selected-box">
+										<span class="lrc-placeholder" *ngIf="!aSelectedConsignors.length">All consignors</span>
+										<label class="lrc-selected-item" *ngFor="let oItem of aSelectedConsignors">
+											<i class="fa-solid fa-circle-xmark rwf-delete-icon" title="Remove"
+												(click)="removeSelected('Consignor', oItem.Code)"></i>
+											{{oItem.Text}}
+										</label>
+									</div>
+								</div>
+
+								<!-- Consignee -->
+								<div class="lrc-filter-item lrc-branch-item">
+									<label for="iconSelectConsignee" class="form-label">
+										<i #iconSelectConsignee id="iconSelectConsignee"
+											data-xcombo="selectparty_consignee_multi"
+											class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+										Consignee
+									</label>
+									<div class="lrc-selected-box">
+										<span class="lrc-placeholder" *ngIf="!aSelectedConsignees.length">All consignees</span>
+										<label class="lrc-selected-item" *ngFor="let oItem of aSelectedConsignees">
+											<i class="fa-solid fa-circle-xmark rwf-delete-icon" title="Remove"
+												(click)="removeSelected('Consignee', oItem.Code)"></i>
+											{{oItem.Text}}
+										</label>
+									</div>
+								</div>
+							</div>
+
+							<!-- RIGHT: actions -->
+							<div class="lrc-action-buttons">
+								<button type="button"
+									class="btn btn-outline-secondary btn-only-icon filter-btn active"
+									title="Search" (click)="onSearchClick()">
+									<i class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+								</button>
+								<button type="button" class="btn btn-outline-secondary btn-only-icon"
+									title="Clear filters" (click)="onClearClick()">
+									<i
+										class="mdi mdi-refresh secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"></i>
+								</button>
+								<button type="button" class="btn btn-outline-secondary btn-only-icon"
+									title="Export" (click)="onExportClick()">
+									<i
+										class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i>
+								</button>
+							</div>
+						</div>
+
+						<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom lrc-grid"
+							style="width: 100%; height: 500px; font-size: 11px;"
+							[rowData]="aReportDataResult" [columnDefs]="aColumnDefs" [defaultColDef]="oDefaultColDef"
+							[pinnedBottomRowData]="aPinnedBottomRows"
+							[pagination]="true" [paginationPageSize]="200"
+							[enableRangeSelection]="true" [enableCellTextSelection]="true" [clipboard]="true"
+							[suppressClipboardPaste]="true" [suppressCopyRowsToClipboard]="false"
+							[animateRows]="true">
+						</ag-grid-angular>
+
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<footer class="footer">
+			<div class="d-sm-flex justify-content-center justify-content-sm-between">
+				<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a
+						href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+				<span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+					<div class="d-flex text-muted">
+						<a href="#" class="ps-4">About</a>
+						<a href="#" class="ps-4">Help</a>
+						<a href="#" class="ps-4">Support</a>
+					</div>
+				</span>
+			</div>
+		</footer>
+
+	</div>
+</div>

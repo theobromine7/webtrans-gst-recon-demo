@@ -391,12 +391,20 @@ export class AdditionalChargesEntryComponent implements OnInit {
         lCallGstApi = true;
         break;
       case 'SelectVehicleorVendor':
+        const oSelectedVendor: any = aSelectedRecords[0];
+        const lVendorHasTdsNature: boolean = Number(oSelectedVendor.TDSNature_Code) > 0 &&
+          !!(oSelectedVendor.TDSNature_Text || '').trim();
         oGbThis.oDataEntity.additionalhead.Vendor.Code = aSelectedRecords[0].Code;
         oGbThis.oDataEntity.additionalhead.Vendor.Text = aSelectedRecords[0].Text;
-        oGbThis.oDataEntity.additionalhead.TDSNature.Code = aSelectedRecords[0].TDSNature_Code;
-        oGbThis.oDataEntity.additionalhead.TDSNature.Text = aSelectedRecords[0].TDSNature_Text;
-        oGbThis.oDataEntity.additionalhead.TdsPercentage = aSelectedRecords[0].TdsPercentage;
+        oGbThis.oDataEntity.additionalhead.IsTdsApplicable = lVendorHasTdsNature ? 1 : 0;
+        oGbThis.oDataEntity.additionalhead.TDSNature.Code = lVendorHasTdsNature
+          ? oSelectedVendor.TDSNature_Code : '-1';
+        oGbThis.oDataEntity.additionalhead.TDSNature.Text = lVendorHasTdsNature
+          ? oSelectedVendor.TDSNature_Text : '';
+        oGbThis.oDataEntity.additionalhead.TdsPercentage = lVendorHasTdsNature
+          ? (Number(oSelectedVendor.TdsPercentage) || 0) : 0;
         oGbThis.oComboDialogService.autoPopulateComboTexts(oGbThis.oDataEntity.additionalhead, 'TDSNature', 'TDSNature');
+        oGbThis.calculateTDSAndTotal();
         // Log the values to console
         console.log('Selected Vendor & TDS Details:', oGbThis.oDataEntity.additionalhead);
         lCallGstApi = true;
@@ -428,6 +436,7 @@ export class AdditionalChargesEntryComponent implements OnInit {
         oGbThis.oDataEntity.additionalhead.TDSNature.Code = aSelectedRecords[0].Code;
         oGbThis.oDataEntity.additionalhead.TDSNature.Text = aSelectedRecords[0].Text;
         oGbThis.oDataEntity.additionalhead.TdsPercentage = aSelectedRecords[0].TdsPercentage;
+        oGbThis.oDataEntity.additionalhead.IsTdsApplicable = Number(aSelectedRecords[0].Code) > 0 ? 1 : 0;
         oGbThis.calculateTDSAndTotal();
         lCallGstApi = true;
         break;
@@ -836,14 +845,30 @@ export class AdditionalChargesEntryComponent implements OnInit {
     downloadLink.click();
   }
 
+  isTdsNatureRequired(): boolean {
+    const oHead: any = oGbThis.oDataEntity?.additionalhead;
+    if (!oHead) { return false; }
+
+    const nTdsNatureCode: number = Number(oHead.TDSNature?.Code);
+    return Number(oHead.IsTdsApplicable || 0) === 1 ||
+      Number(oHead.TdsPercentage || 0) > 0 ||
+      (!isNaN(nTdsNatureCode) && nTdsNatureCode > 0);
+  }
+
   validateForm(): string {
     let msg = '';
-    const requiredFields = [
+    const requiredFields: any[] = [
       { textValue: oGbThis.oDataEntity?.additionalhead?.DocDate, name: 'Date' },
       { textValue: oGbThis.oDataEntity?.additionalhead?.Vendor.Text, codeValue: oGbThis.oDataEntity?.additionalhead?.Vendor.Code, name: 'Vendor' },
-      { textValue: oGbThis.oDataEntity?.additionalhead?.TDSNature.Text, codeValue: oGbThis.oDataEntity?.additionalhead?.TDSNature.Code, name: 'TDS Nature' },
       // { textValue: oGbThis.oDataEntity?.additionalhead?.Remark, name: 'Remark' }
     ];
+    if (oGbThis.isTdsNatureRequired()) {
+      requiredFields.push({
+        textValue: oGbThis.oDataEntity?.additionalhead?.TDSNature.Text,
+        codeValue: oGbThis.oDataEntity?.additionalhead?.TDSNature.Code,
+        name: 'TDS Nature'
+      });
+    }
     for (const field of requiredFields) {
       const { textValue, codeValue, name } = field;
       // Check for empty or invalid text fields

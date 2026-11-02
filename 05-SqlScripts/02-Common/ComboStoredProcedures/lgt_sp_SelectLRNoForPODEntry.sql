@@ -31,7 +31,9 @@ BEGIN TRY
 
         And 
         (
-            (lr.lr_type2app_elm = @GCTypeFTL  And lr.lr_ops_status2app_elm In (@BookingStatus,@DispatchedStatus, @LinkToGDMStatus))
+            (lr.lr_type2app_elm = @GCTypeFTL  
+			--And lr.lr_ops_status2app_elm In (@BookingStatus,@DispatchedStatus, @LinkToGDMStatus)
+			)
             Or
             (lr.lr_type2app_elm <> @GCTypeFTL  And lr.lr_ops_status2app_elm In (@Unloadedtatus, @DeliveredStatus))
         )

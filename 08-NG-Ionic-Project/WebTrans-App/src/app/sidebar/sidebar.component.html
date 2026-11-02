@@ -66,7 +66,13 @@
         </div>
         <button type="button" class="foot-btn danger" (click)="logout()"><ion-icon name="log-out-outline"></ion-icon><span>Logout</span></button>
       </div>
-      <div class="version">WebTrans v {{ version }}<ng-container *ngIf="clientConfig.clientName()"> · {{ clientConfig.clientName() }}</ng-container></div>
+      <div class="foot-row">
+        <button type="button" class="foot-btn" [disabled]="checkingUpdates" (click)="checkForUpdates()">
+          <ion-spinner *ngIf="checkingUpdates" name="crescent"></ion-spinner><ion-icon *ngIf="!checkingUpdates" name="cloud-download-outline"></ion-icon>
+          <span>{{ checkingUpdates ? 'Checking…' : 'Check for updates' }}</span>
+        </button>
+      </div>
+      <div class="version">WebTrans v {{ appUpdate.installedVersion || version }}<ng-container *ngIf="clientConfig.clientName()"> · {{ clientConfig.clientName() }}</ng-container></div>
     </ion-footer>
   </div>
 </ion-menu>

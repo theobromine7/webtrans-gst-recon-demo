@@ -58,6 +58,8 @@ namespace LogisticsCoreApi.DataServices.Transactions.BillReceipt
             oRetValue.Add("DeductionMapingEmptyRecord", JsonConvert.SerializeObject(getDeductionMapingDetailEmptyRecord()));
             oRetValue.Add("AccReferenceEmptyRecord", JsonConvert.SerializeObject(getAccReferenceDetailEmptyRecord()));
             oRetValue.Add("AttachmentDetailEmptyRecord", JsonConvert.SerializeObject(getReceiptAttachmentEmptyRecord()));
+            oRetValue.Add("ReceiptDeductionEmptyRecord", JsonConvert.SerializeObject(getReceiptDeductionEmptyRecord()));
+            oRetValue.Add("DeductionChargeHeads", JsonConvert.SerializeObject(getDeductionChargeHeads()));
 
             oRetValue.Add("LogisticSessionData", JsonConvert.SerializeObject(AppDataAccess.retrieveLegacyLoginSessionData(oCoreSessionData)));
 
@@ -99,6 +101,47 @@ namespace LogisticsCoreApi.DataServices.Transactions.BillReceipt
             return oRetValue;
         }
 
+        private static ReceiptDeduction getReceiptDeductionEmptyRecord()
+        {
+            ReceiptDeduction oRetValue = (ReceiptDeduction)RafaiWFOrmImplementation.getNewDataObject(typeof(ReceiptDeduction));
+            oRetValue.DataState.DBAction = DBActionState.Create;
+            return oRetValue;
+        }
+
+        private static List<object> getDeductionChargeHeads()
+        {
+            List<object> oRetValue = new List<object>();
+            using (SqlConnection oSqlConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn))
+            using (SqlCommand oSqlCmd = new SqlCommand(@"
+                select cast(head.row_id as varchar) as Code, head.title as Text,
+                       substring(head.chrg_code, 2, len(head.chrg_code)) as ChargeCode,
+                       detail.rank as Rank
+                from TBL_CHRG_TMPL_DEF definition with(nolock)
+                inner join TBL_CHRG_TMPL_DET detail with(nolock)
+                    on detail.chrg_tmpl_det2chrg_tmpl_def = definition.row_id
+                inner join TBL_CHRG_HEAD head with(nolock)
+                    on head.row_id = detail.chrg_tmpl_det2chrg_head
+                where definition.tml_id = 'DEDUCTIONCS'
+                order by detail.rank;", oSqlConn))
+            {
+                oSqlConn.Open();
+                using (SqlDataReader oSqlReader = oSqlCmd.ExecuteReader())
+                {
+                    while (oSqlReader.Read())
+                    {
+                        oRetValue.Add(new
+                        {
+                            Code = Convert.ToString(oSqlReader["Code"]),
+                            Text = Convert.ToString(oSqlReader["Text"]),
+                            ChargeCode = Convert.ToString(oSqlReader["ChargeCode"]),
+                            Rank = Convert.ToInt32(oSqlReader["Rank"])
+                        });
+                    }
+                }
+            }
+            return oRetValue;
+        }
+
         /* The method gets called (a) Page load method above (b) cancel button from UI (c) post save reload data back to UI */
         private static BillReceiptEntity getEntityGraph(int nEntityRowId)
         {
@@ -120,6 +163,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.BillReceipt
                     oEntity.deductionAccessMapping = new List<DeductionAccessMapping>();
                     oEntity.onAccountReferences = new List<OnAccountReference>();
                     oEntity.receiptAttachment = new List<ReceiptAttachment>();
+                    oEntity.receiptDeductions = new List<ReceiptDeduction>();
 
 
 
@@ -187,7 +231,57 @@ namespace LogisticsCoreApi.DataServices.Transactions.BillReceipt
                 ApiLogService.writeExceptionApiLog("Exception in getGdmEntityGraph()", oException);
             }
             //ApiLogService.writeApiLog(LogType.Debug, "getGdmEntityGraph() 01", JsonConvert.SerializeObject(oGdmEntity));
+            oEntity.receiptDeductions = nEntityRowId < 0
+                ? new List<ReceiptDeduction>()
+                : getReceiptDeductions(nEntityRowId);
             return oEntity;
+        }
+
+        private static List<ReceiptDeduction> getReceiptDeductions(int nReceiptRowId)
+        {
+            List<ReceiptDeduction> oRows = new List<ReceiptDeduction>();
+            using (SqlConnection oSqlConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn))
+            {
+                oSqlConn.Open();
+                using (SqlCommand oExistsCmd = new SqlCommand("select case when object_id('dbo.TBL_RECEIPT_DEDUCTION','U') is null then 0 else 1 end", oSqlConn))
+                {
+                    if (Convert.ToInt32(oExistsCmd.ExecuteScalar()) == 0)
+                        return oRows;
+                }
+
+                using (SqlCommand oSqlCmd = new SqlCommand(@"
+                select d.row_id, d.receipt_deduction2receipt_head, d.receipt_deduction2bill_reference,
+                       d.receipt_deduction2chrg_head, d.amount, d.remarks, d.createddate, d.updateddate,
+                       h.title ChargeHeadText, r.referenceid BillText
+                from dbo.TBL_RECEIPT_DEDUCTION d
+                left join dbo.TBL_CHRG_HEAD h on h.row_id=d.receipt_deduction2chrg_head
+                left join dbo.TBL_REFERENCE r on r.row_id=d.receipt_deduction2bill_reference
+                where d.receipt_deduction2receipt_head=@ReceiptRowId
+                order by d.row_id;", oSqlConn))
+                {
+                    oSqlCmd.Parameters.Add("@ReceiptRowId", SqlDbType.Int).Value = nReceiptRowId;
+                    using (SqlDataReader r = oSqlCmd.ExecuteReader())
+                    {
+                        while (r.Read())
+                        {
+                            ReceiptDeduction d = (ReceiptDeduction)RafaiWFOrmImplementation.getNewDataObject(typeof(ReceiptDeduction));
+                            d.RowId = Convert.ToInt32(r["row_id"]);
+                            d.ParentRowId = Convert.ToInt32(r["receipt_deduction2receipt_head"]);
+                            d.BillRowId = Convert.ToInt32(r["receipt_deduction2bill_reference"]);
+                            d.ChargeHeadRowId = Convert.ToInt32(r["receipt_deduction2chrg_head"]);
+                            d.Amount = Convert.ToDouble(r["amount"]);
+                            d.Remarks = r["remarks"] == DBNull.Value ? null : Convert.ToString(r["remarks"]);
+                            d.CreatedDate = r["createddate"] == DBNull.Value ? null : Convert.ToDateTime(r["createddate"]);
+                            d.UpdatedDate = r["updateddate"] == DBNull.Value ? null : Convert.ToDateTime(r["updateddate"]);
+                            d.ChargeHeadText = Convert.ToString(r["ChargeHeadText"]);
+                            d.BillText = Convert.ToString(r["BillText"]);
+                            d.DataState.DBAction = DBActionState.Update;
+                            oRows.Add(d);
+                        }
+                    }
+                }
+            }
+            return oRows;
         }
 
         public static ApiOutputWrap saveEntityGraphMain(string sUserEntryEntityGraph, CoreSessionData oCoreSessionData)
@@ -290,9 +384,55 @@ namespace LogisticsCoreApi.DataServices.Transactions.BillReceipt
 
                 ApiLogService.writeApiLog(LogType.Debug, "managePreSaveValidations() 01 Edit mode", "Bill Receipt managePreSaveValidations edit mode");
             }
-            /* Add more pre save validations as needed in future ... */
+            List<ReceiptDeduction> aActiveDeductions = (oUserEntryEntity.receiptDeductions ?? new List<ReceiptDeduction>())
+                .Where(x => x.DataState.DBAction != DBActionState.Delete).ToList();
+            if (oUserEntryEntity.IsChargeWiseDeductionEnabled)
+            {
+                HashSet<int> aValidBills = oUserEntryEntity.billReceiptDetails
+                    .Where(x => x.DataState.DBAction != DBActionState.Delete)
+                    .Select(x => Convert.ToInt32(x.ChallanId.Code)).ToHashSet();
+
+                if (aActiveDeductions.Any(x => !aValidBills.Contains(x.BillRowId) || x.ChargeHeadRowId <= 0 || x.Amount <= 0))
+                    throw new Exception("Each receipt deduction requires a selected bill/reference, charge head and amount greater than zero.");
+                HashSet<int> aValidChargeHeads = getDeductionChargeHeadIds();
+                if (aActiveDeductions.Any(x => !aValidChargeHeads.Contains(x.ChargeHeadRowId)))
+                    throw new Exception("One or more selected deduction charge heads are not configured in DEDUCTIONCS.");
+                if (aActiveDeductions.Any(x => (x.Remarks ?? "").Length > 500))
+                    throw new Exception("Receipt deduction remarks cannot exceed 500 characters.");
+                if (aActiveDeductions.GroupBy(x => new { x.BillRowId, x.ChargeHeadRowId }).Any(x => x.Count() > 1))
+                    throw new Exception("The same deduction charge head cannot be added twice for one bill/reference.");
+
+                foreach (BillReceiptDetail oDetail in oUserEntryEntity.billReceiptDetails.Where(x => x.DataState.DBAction != DBActionState.Delete))
+                {
+                    int nBillRowId = Convert.ToInt32(oDetail.ChallanId.Code);
+                    double nDeduction = aActiveDeductions.Where(x => x.BillRowId == nBillRowId).Sum(x => x.Amount);
+                    if ((oDetail.Deduction ?? 0) > 0 && nDeduction <= 0)
+                        throw new Exception("Select the charge-head breakup for the existing deduction on reference " + oDetail.ChallanId.Text + ".");
+                    if ((oDetail.ReceivedAmount ?? 0) + (oDetail.Tds ?? 0) + nDeduction > (oDetail.Amount ?? 0) + 0.001)
+                        throw new Exception("Receipt amount, TDS and deduction cannot exceed the available amount for reference " + oDetail.ChallanId.Text + ".");
+                    oDetail.Deduction = nDeduction;
+                }
+            }
 
             return oRetResponse;
+        }
+
+        private static HashSet<int> getDeductionChargeHeadIds()
+        {
+            HashSet<int> oIds = new HashSet<int>();
+            using (SqlConnection oSqlConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn))
+            using (SqlCommand oSqlCmd = new SqlCommand(@"
+                select head.row_id
+                from TBL_CHRG_TMPL_DEF definition
+                inner join TBL_CHRG_TMPL_DET detail on detail.chrg_tmpl_det2chrg_tmpl_def=definition.row_id
+                inner join TBL_CHRG_HEAD head on head.row_id=detail.chrg_tmpl_det2chrg_head
+                where definition.tml_id='DEDUCTIONCS';", oSqlConn))
+            {
+                oSqlConn.Open();
+                using (SqlDataReader r = oSqlCmd.ExecuteReader())
+                    while (r.Read()) oIds.Add(Convert.ToInt32(r[0]));
+            }
+            return oIds;
         }
 
         /* 
@@ -321,6 +461,17 @@ namespace LogisticsCoreApi.DataServices.Transactions.BillReceipt
 
 
 
+            }
+
+            foreach (ReceiptDeduction oDeduction in oUserEntryEntity.receiptDeductions ?? new List<ReceiptDeduction>())
+            {
+                if (oUserEntryEntity.IsChargeWiseDeductionEnabled)
+                {
+                    if (oDeduction.DataState.DBAction == DBActionState.Create)
+                        oDeduction.CreatedDate = DateTime.Now;
+                    else if (oDeduction.DataState.DBAction == DBActionState.Update)
+                        oDeduction.UpdatedDate = DateTime.Now;
+                }
             }
 
             foreach (BillReceiptDetail oDetail in oUserEntryEntity.billReceiptDetails)
@@ -424,6 +575,13 @@ namespace LogisticsCoreApi.DataServices.Transactions.BillReceipt
                         aTableObjects,
                         typeof(ReceiptAttachment).GetProperties(), oPreProcessedEntity.billReceiptHead.RowId)
                     );
+            aTableObjects = (oPreProcessedEntity.receiptDeductions ?? new List<ReceiptDeduction>()).ToArray();
+            oSaveSqls.Add("ReceiptDeduction",
+                        RafaiWFOrmImplementation.getSaveSql(
+                        RafaiWFOrmImplementation.getObjectInfo(typeof(ReceiptDeduction)),
+                        aTableObjects,
+                        typeof(ReceiptDeduction).GetProperties(), oPreProcessedEntity.billReceiptHead.RowId)
+                    );
             sSaveSql = sSaveSql + oSaveSqls["BillReceiptHead"].DeleteSql;
             sSaveSql = sSaveSql + oSaveSqls["BillReceiptHead"].InsertSql;
             sSaveSql = sSaveSql + oSaveSqls["BillReceiptHead"].UpdateSql;
@@ -444,6 +602,10 @@ namespace LogisticsCoreApi.DataServices.Transactions.BillReceipt
             sSaveSql = sSaveSql + oSaveSqls["ReceiptAttachment"].DeleteSql;
             sSaveSql = sSaveSql + oSaveSqls["ReceiptAttachment"].InsertSql;
             sSaveSql = sSaveSql + oSaveSqls["ReceiptAttachment"].UpdateSql;
+
+            sSaveSql = sSaveSql + oSaveSqls["ReceiptDeduction"].DeleteSql;
+            sSaveSql = sSaveSql + oSaveSqls["ReceiptDeduction"].InsertSql;
+            sSaveSql = sSaveSql + oSaveSqls["ReceiptDeduction"].UpdateSql;
 
             sPostSaveSql = String.Format(sPostSaveSql,
                     oPreProcessedEntity.billReceiptHead.RowId, (lIsNewEntry ? "1" : "0"),

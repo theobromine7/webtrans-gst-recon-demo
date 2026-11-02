@@ -29,7 +29,7 @@ namespace LogisticsCoreApi.DataServices.Masters.DocketTAT
                         oApiOutputWrap = DocketTATDataAccess.getEntityGraph(oPostData.DataInPackets["EntityRowId"], oPostData.CoreSessionData!);
                         break;
                     case "saveDocketEntityGraph":
-                        oApiOutputWrap = DocketTATDataAccess.saveEntityGraphMain(oPostData.DataInPackets["DataEntity"], oPostData.CoreSessionData!);
+                        oApiOutputWrap = DocketTATDataAccess.saveEntityGraphMain(oPostData.DataInPackets["DataEntity"], oPostData.LogisticSessionData!);
                         break;
 
                     /*   case "GetDocketViewList":

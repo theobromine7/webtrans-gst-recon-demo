@@ -30,7 +30,7 @@ select @IsCheckPaymodeWiseLedgers=isnull(def_value,0) from TBL_APP_CONFIG_VAR wh
   from tbl_ledgers where ledgers2maingroup in (      
 select row_id from TBL_MAINGROUP       
  where grp_ref like 'bank%'AND ledger2bus_acc= @LoggedinBusAcc)  
-  AND (@IsCheckPaymodeWiseLedgers=0 OR(@IsCheckPaymodeWiseLedgers=1 AND  paymode2applist=@paymode ))
+ -- AND (@IsCheckPaymodeWiseLedgers=0 OR(@IsCheckPaymodeWiseLedgers=1 AND  paymode2applist=@paymode ))
 
  and   1 = case                
      when @sUserSearchText = '%' then 1                

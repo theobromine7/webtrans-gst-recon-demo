@@ -5,26 +5,16 @@
 				<div>
 					<div class="page-title white mb-2">{{oReportConfigMetaData.Title}}</div>
 				</div>
-				<div class="d-flex flex-wrap align-items-end justify-content-end gap-2 main-btn-wrapper">
-					<button type="button" class="btn btn-outline-secondary btn-only-icon filter-btn active mx-2"
-						(click)="onClickRunReport(1)">
-						<i class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
-					</button>
-					<button type="button" class="btn btn-outline-secondary btn-only-icon" title="Export"
-						(click)="onClickRunReport(2)">
-						<i
-							class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i>
-					</button>
-				</div>
+
 			</div>
 		</div>
 		<div class="row">
 			<div class="col-xl-12 stretch-card grid-margin">
 				<div class="card">
 					<div class="card-body">
-						<div class="d-flex flex-wrap align-items-end justify-content-start gap-2 main-btn-wrapper"
+						<div class="d-flex flex-nowrap align-items-start justify-content-start filter-row"
 							style="border: 1px solid lightgrey; margin: auto; padding: 3px; margin-bottom: 0px;">
-							<div class="form-group mb-0 parm-form-flex-extn" style="width: 12%;">
+							<div class="form-group mb-0 parm-form-flex-extn date-group">
 								<label for="FromDate" class="form-label">From Date *</label><br style="clear: both;">
 								<input type="date" name="FromDate" placeholder="From Date" class="form-control form-control-sm"
 									id="FromDate" [(ngModel)]="sFromDate">
@@ -32,8 +22,7 @@
 								<input #ToDate type="date" name="ToDate" placeholder="To Date"
 									class="form-control form-control-sm" id="ToDate" [(ngModel)]="sToDate">
 							</div>
-							<div class="form-group mb-0 parm-form-flex-extn" style="width: 16%;">
-
+							<div class="form-group mb-0 parm-form-flex-extn billing-group">
 								<label for="iconBillingParty" class="form-label label-branches">
 									<i #iconBillingParty id="iconBillingParty" data-xcombo='SelectBillingPartyReports'
 										class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
@@ -49,6 +38,17 @@
 										</label>
 									</ng-container>
 								</div>
+							</div>
+							<div class="d-flex align-items-center gap-2 filter-actions">
+								<button type="button" class="btn btn-outline-secondary btn-only-icon filter-btn active"
+									(click)="onClickRunReport(1)">
+									<i class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+								</button>
+								<button type="button" class="btn btn-outline-secondary btn-only-icon" title="Export"
+									(click)="onClickRunReport(2)">
+									<i
+										class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i>
+								</button>
 							</div>
 						</div>
 						<br>

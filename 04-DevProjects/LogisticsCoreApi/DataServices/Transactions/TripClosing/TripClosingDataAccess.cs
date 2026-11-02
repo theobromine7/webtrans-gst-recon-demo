@@ -50,6 +50,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.TripClosing
             oDropdownListdata = UtilityDataAccess.getPageDropdownLists(sAppListRefNames);
 
             // entity graph
+            ensureTripNumber(nEntityRowId);
             oTripEntity = getEntityGraph(nEntityRowId);
 
             oRetValue.Add("DropdownList", JsonConvert.SerializeObject(oDropdownListdata));
@@ -121,6 +122,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.TripClosing
             {
                 int.TryParse(sEntityRowId, out nEntityRowId);
 
+                ensureTripNumber(nEntityRowId);
                 TripEntity oEntity = getEntityGraph(nEntityRowId);
                 oRetData.Add("DataEntity", JsonConvert.SerializeObject(oEntity));
 
@@ -137,6 +139,51 @@ namespace LogisticsCoreApi.DataServices.Transactions.TripClosing
             }
 
             return oRetResponse;
+        }
+
+        // The UI calls this after a vehicle is selected for a new trip.  Keeping the
+        // lookup here makes the previous-trip KM rule authoritative and avoids
+        // relying on a value cached in the browser.
+        public static ApiOutputWrap getVehicleKmStatus(string sVehicleRowId, string sTripRowId)
+        {
+            var oResult = new ApiOutputWrap { Result = 1, ErrorMsg = "", DataOutPackets = new Dictionary<string, string>() };
+            if (!int.TryParse(sVehicleRowId, out int nVehicleRowId) || nVehicleRowId <= 0)
+                return oResult;
+
+            int.TryParse(sTripRowId, out int nTripRowId);
+            const string sSql = @"
+SELECT TOP (1) close_km
+FROM dbo.tbl_trip WITH (NOLOCK)
+WHERE vehicle_no = @VehicleRowId
+  AND is_final_close = 1
+  AND row_id <> @TripRowId
+  AND close_km IS NOT NULL
+ORDER BY close_date DESC, row_id DESC;";
+            using var oConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn);
+            using var oCmd = new SqlCommand(sSql, oConn);
+            oCmd.Parameters.AddWithValue("@VehicleRowId", nVehicleRowId);
+            oCmd.Parameters.AddWithValue("@TripRowId", nTripRowId);
+            oConn.Open();
+            object? oKm = oCmd.ExecuteScalar();
+            oResult.DataOutPackets["PreviousCloseKm"] = oKm == null || oKm == DBNull.Value ? "" : Convert.ToString(oKm) ?? "";
+            return oResult;
+        }
+
+        // An older/open trip can exist before its document number was created.
+        // Repair it as it is read so all screens use the same persisted number.
+        private static void ensureTripNumber(int nTripRowId)
+        {
+            if (nTripRowId <= 0)
+                return;
+
+            using var oConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn);
+            using var oCmd = new SqlCommand("dbo.lgt_sp_ensureTripClosingTripId", oConn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            oCmd.Parameters.AddWithValue("@nRowId", nTripRowId);
+            oConn.Open();
+            oCmd.ExecuteNonQuery();
         }
 
         private static TripEntity getEntityGraph(int nEntityRowId)
@@ -224,6 +271,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.TripClosing
                             oSqlReader.NextResult();
                             aDataObjects = RafaiWFOrmImplementation.getSqlToObject(typeof(LhsHead), typeof(LhsHead).GetProperties(), oSqlReader);
                             oTripEntity.lhsheadList = aDataObjects.Cast<LhsHead>().ToList();
+                            populateLhsTouchingBranches(oTripEntity.lhsheadList);
                             oTripEntity.lhsheadList.ForEach(r => r.DataState.DBAction = DBActionState.Update);
 
                             oSqlReader.NextResult();
@@ -250,10 +298,67 @@ namespace LogisticsCoreApi.DataServices.Transactions.TripClosing
             return oTripEntity;
         }
 
+        // The graph SP returns TouchingBranches, but it is a calculated field
+        // (not a tbl_lhs_head column) and older ORM mappings can omit it. Read
+        // it explicitly so the DOC grid always receives the GDM To Branch list.
+        private static void populateLhsTouchingBranches(IEnumerable<LhsHead> aLhsHeads)
+        {
+            var aLhsRows = aLhsHeads
+                .Where(oLhs => oLhs.RowId > 0)
+                .ToList();
+
+            if (!aLhsRows.Any())
+                return;
+
+            string sLhsRowIds = string.Join(",", aLhsRows.Select(oLhs => oLhs.RowId).Distinct());
+            const string sSqlPrefix = @"
+;WITH TouchingBranchData AS
+(
+    SELECT DISTINCT
+        ld.lhs_det2lhs_head AS LhsRowId,
+        b.branch_name
+    FROM dbo.tbl_lhs_det AS ld
+    INNER JOIN dbo.tbl_gdm_head AS gh
+        ON gh.row_id = ld.lhs_gdm2gdm_head
+    INNER JOIN dbo.tbl_branch AS b
+        ON b.row_id = gh.gdm_to_br2branch
+    WHERE NULLIF(LTRIM(RTRIM(b.branch_name)), '') IS NOT NULL
+      AND ld.lhs_det2lhs_head IN (";
+            const string sSqlSuffix = @")
+)
+SELECT LhsRowId, STRING_AGG(branch_name, ', ') AS TouchingBranches
+FROM TouchingBranchData
+GROUP BY LhsRowId;";
+
+            var oTouchingBranchByLhs = new Dictionary<int, string>();
+            using var oSqlConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn);
+            using var oSqlCmd = new SqlCommand(sSqlPrefix + sLhsRowIds + sSqlSuffix, oSqlConn);
+            oSqlConn.Open();
+            using var oSqlReader = oSqlCmd.ExecuteReader();
+            while (oSqlReader.Read())
+            {
+                int nLhsRowId = Convert.ToInt32(oSqlReader["LhsRowId"]);
+                oTouchingBranchByLhs[nLhsRowId] = oSqlReader["TouchingBranches"]?.ToString() ?? string.Empty;
+            }
+
+            foreach (var oLhs in aLhsRows)
+                oLhs.TouchingBranches = oTouchingBranchByLhs.TryGetValue(oLhs.RowId, out string? sTouchingBranches)
+                    ? sTouchingBranches
+                    : string.Empty;
+        }
+
         private static void filterStaleVehicleDocuments(TripEntity oTripEntity)
         {
-            if (oTripEntity?.TripDetail == null || oTripEntity.TripDetail.IsFinalClose)
+            if (oTripEntity?.TripDetail == null)
                 return;
+
+            // Finalized trips already receive only their linked DOC rows from
+            // the read model; their child details still need the same scope.
+            if (oTripEntity.TripDetail.IsFinalClose)
+            {
+                filterDetailRowsToDocumentTab(oTripEntity);
+                return;
+            }
 
             int nTripRowId = oTripEntity.TripDetail.RowId;
             DateTime? dTripCreateDate = oTripEntity.TripDetail.CreateDate;
@@ -286,6 +391,53 @@ namespace LogisticsCoreApi.DataServices.Transactions.TripClosing
                     nTripRowId,
                     dTripCreateDate,
                     drsTripLinks))
+                .ToList();
+
+            // Advance is read through its own procedure. Fuel, FASTag and trip
+            // expense are returned with the graph, so make their document scope
+            // match the DOC tab as well.  Unlinked rows stay visible because
+            // they are valid trip-level entries, not document-level entries.
+            filterDetailRowsToDocumentTab(oTripEntity);
+        }
+
+        private static void filterDetailRowsToDocumentTab(TripEntity oTripEntity)
+        {
+            var aLhsIds = oTripEntity.lhsheadList
+                .Where(x => x.RowId > 0)
+                .Select(x => x.RowId)
+                .ToHashSet();
+            var aDrsIds = oTripEntity.drsheadList
+                .Where(x => x.RowId > 0)
+                .Select(x => x.RowId)
+                .ToHashSet();
+
+            bool isDocumentInDocTab(ObjectReference? oDocumentType, ObjectReference? oDocumentNo, ObjectReference? oLhs)
+            {
+                if (int.TryParse(oLhs?.Code, out int nLhsId) && nLhsId > 0)
+                    return aLhsIds.Contains(nLhsId);
+
+                if (!int.TryParse(oDocumentNo?.Code, out int nDocumentId) || nDocumentId <= 0)
+                    return true;
+
+                string sDocumentType = (oDocumentType?.Text ?? string.Empty).Trim().ToUpperInvariant();
+                return sDocumentType switch
+                {
+                    "LHS" => aLhsIds.Contains(nDocumentId),
+                    "DRS" => aDrsIds.Contains(nDocumentId),
+                    // First-mile documents are not part of the DOC grid.
+                    // Preserve them so existing first-mile workflow is unchanged.
+                    _ => true
+                };
+            }
+
+            oTripEntity.Diesels = oTripEntity.Diesels
+                .Where(x => isDocumentInDocTab(x.DocType, x.DocNo, x.LhsHead))
+                .ToList();
+            oTripEntity.TollTaxDetails = oTripEntity.TollTaxDetails
+                .Where(x => isDocumentInDocTab(x.DocType, x.DocNo, x.LhsId2LhsHead))
+                .ToList();
+            oTripEntity.ExpenseDetails = oTripEntity.ExpenseDetails
+                .Where(x => isDocumentInDocTab(null, null, x.LhsHead))
                 .ToList();
         }
 
@@ -420,7 +572,7 @@ WHERE row_id IN ({sRowIds});";
             {
                 oLogisticSessionData = AppDataAccess.retrieveLegacyLoginSessionData(oCoreSessionData);
                 oUserEntryEntity = JsonConvert.DeserializeObject<TripEntity>(sTripEntityGraph);
-                
+
                 lIsNewEntry = (oUserEntryEntity.TripDetail.DataState.DBAction == DBActionState.Create);
 
                 oRetResponse = managePreSaveValidations(oUserEntryEntity, lIsNewEntry, oCoreSessionData);
@@ -462,6 +614,20 @@ WHERE row_id IN ({sRowIds});";
 
             try
             {
+                double nStartKm = tripEntity.TripDetail.StartKm ?? 0;
+                double nCloseKm = tripEntity.TripDetail.CloseKm ?? 0;
+                bool lIsFinalClose = tripEntity.TripDetail.IsFinalClose;
+
+                // An open trip may not have a Close KM yet.  Once a Close KM
+                // is supplied, and always at Final Close, it cannot precede
+                // the recorded Start KM.
+                if ((lIsFinalClose || nCloseKm > 0) && nCloseKm < nStartKm)
+                {
+                    oRetData.Result = -1;
+                    oRetData.ErrorMsg = "Close KM cannot be less than Start KM.";
+                    return oRetData;
+                }
+
                 // Example: prevent duplicate TripId
                 if (lIsNewEntity && !string.IsNullOrEmpty(tripEntity.TripDetail.TripId))
                 {
@@ -611,7 +777,7 @@ WHERE row_id IN ({sRowIds});";
 
             return oApiOutputWrap;
         }
-    
+
         private static TripEntity saveEntityGraphByOrm(TripEntity entity, Dictionary<string, string> preSaveData, CoreSessionData oCoreSessionData)
         {
             Dictionary<string, SaveSql> oSaveSqls = new();
@@ -643,7 +809,7 @@ SET NUMERIC_ROUNDABORT OFF;
             // Master
 
             aTableObjects = new List<TripDetail>() { entity.TripDetail }.ToArray();
-           
+
             oSaveSqls.Add("TripDetail",
                 RafaiWFOrmImplementation.getSaveSql(
                     RafaiWFOrmImplementation.getObjectInfo(typeof(TripDetail)),
@@ -652,7 +818,7 @@ SET NUMERIC_ROUNDABORT OFF;
                     -1));
 
             // EmptyRun
-            aTableObjects =entity.lhsheadList.ToArray();
+            aTableObjects = entity.lhsheadList.ToArray();
 
             oSaveSqls.Add("LhsheadList",
                RafaiWFOrmImplementation.getSaveSql(
@@ -704,7 +870,7 @@ SET NUMERIC_ROUNDABORT OFF;
                 //268435588
                 charge.ChargeHead = advChargeHeadId;
                 oSaveSqls.Add(
-                    $"DrsCharge_{idx3++}",   
+                    $"DrsCharge_{idx3++}",
                     RafaiWFOrmImplementation.getSaveSql(
                         RafaiWFOrmImplementation.getObjectInfo(typeof(DRSPurchaseCharge)),
                         new object[] { charge },   // SINGLE ROW
@@ -801,7 +967,7 @@ SET NUMERIC_ROUNDABORT OFF;
                     entity.TripDetail.RowId));
 
             // LASIndent
-           
+
 
             // ✅ Fastag reuse -> TollTaxDetail
             aTableObjects = entity.TollTaxDetails.ToArray();
@@ -819,7 +985,7 @@ SET NUMERIC_ROUNDABORT OFF;
                     aTableObjects,
                     typeof(ExpenseHead).GetProperties(),
                     entity.TripDetail.RowId));
-         
+
 
 
             // Merge SQLs
@@ -829,7 +995,7 @@ SET NUMERIC_ROUNDABORT OFF;
                 sSaveSql += kvp.Value.InsertSql;
                 sSaveSql += kvp.Value.UpdateSql;
             }
-           
+
 
             sPostSaveSql = "";
 
@@ -890,6 +1056,39 @@ WHERE ts.row_id IN ({sDrsDocIds})
 
             var exc = entity.Exclusions ?? new TripClosingExclusions();
 
+            // Build the authoritative DOC exclusion payload from the entity
+            // rows received by the API. This keeps save/edit behaviour correct
+            // even if a browser sends an incomplete Exclusions helper object.
+            if (entity.lhsheadList?.Count > 0)
+            {
+                exc.AllLhsHead = entity.lhsheadList
+                    .Where(row => row.RowId > 0)
+                    .Select(row => row.RowId.ToString())
+                    .Distinct()
+                    .ToList();
+                exc.LhsHead = entity.lhsheadList
+                    .Where(row => row.RowId > 0 && row.Exclude)
+                    .Select(row => row.RowId.ToString())
+                    .Distinct()
+                    .ToList();
+            }
+
+            if (entity.drsheadList?.Count > 0)
+            {
+                exc.AllDrsHead = entity.drsheadList
+                    .Where(row => row.RowId > 0)
+                    .Select(row => row.RowId.ToString())
+                    .Distinct()
+                    .ToList();
+                exc.DrsHead = entity.drsheadList
+                    .Where(row => row.RowId > 0 && row.Exclude)
+                    .Select(row => row.RowId.ToString())
+                    .Distinct()
+                    .ToList();
+            }
+
+            entity.Exclusions = exc;
+
             string ToSqlString(string? value) => (value ?? string.Empty).Replace("'", "''");
 
             string sFinancialYear = oLogisticSessionData.FinancialYear ?? string.Empty;
@@ -936,6 +1135,8 @@ WHERE ts.row_id IN ({sDrsDocIds})
             DECLARE @TripClosingDeletedRowIds VARCHAR(3000) = '{ToSqlString(preSaveData["DeletedRowIds"])}';
             DECLARE @TripClosingExcLhsHead NVARCHAR(MAX) = '{ToSqlString(string.Join(",", exc.LhsHead))}';
             DECLARE @TripClosingExcDrsHead NVARCHAR(MAX) = '{ToSqlString(string.Join(",", exc.DrsHead))}';
+            DECLARE @TripClosingAllLhsHead NVARCHAR(MAX) = '{ToSqlString(string.Join(",", exc.AllLhsHead))}';
+            DECLARE @TripClosingAllDrsHead NVARCHAR(MAX) = '{ToSqlString(string.Join(",", exc.AllDrsHead))}';
             DECLARE @TripClosingExcToll NVARCHAR(MAX) = '{ToSqlString(string.Join(",", exc.Toll))}';
             DECLARE @TripClosingExcFuel NVARCHAR(MAX) = '{ToSqlString(string.Join(",", exc.Fuel))}';
             DECLARE @TripClosingExcAdvance NVARCHAR(MAX) = '{ToSqlString(string.Join(",", exc.Advance))}';
@@ -960,6 +1161,13 @@ WHERE ts.row_id IN ({sDrsDocIds})
 
 
 
+
+            EXEC dbo.lgt_sp_saveTripClosingDocumentExclusions
+                @nTripRowId = @TripClosingRowId,
+                @AllLhsHead = @TripClosingAllLhsHead,
+                @AllDrsHead = @TripClosingAllDrsHead,
+                @ExcLhsHead = @TripClosingExcLhsHead,
+                @ExcDrsHead = @TripClosingExcDrsHead;
 
             EXEC dbo.lgt_sp_postSaveTripClosingEntity
                 @nRowId = @TripClosingRowId,
@@ -1018,5 +1226,5 @@ EXEC dbo.lgt_sp_call_all_posting_for_trip_closing
             }
         }
     }
-   
-    }
+
+}
