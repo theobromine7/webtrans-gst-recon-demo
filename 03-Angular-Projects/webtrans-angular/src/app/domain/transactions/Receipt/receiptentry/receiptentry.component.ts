@@ -82,6 +82,11 @@ export class ReceiptentryComponent implements OnInit {
   isshowaccept: boolean = false;
   AttachmentDetailEmptyRecord: any;
   sAttachmentDetailEmpty: string;
+  ReceiptDeductionEmptyRecord: any = {};
+  deductionChargeHeads: any[] = [];
+  deductionDialogOpen: boolean = false;
+  deductionDialogBill: any = null;
+  deductionDraftRows: any[] = [];
   ngOnInit(): void {
     oGbThis = this;
     oGbThis.oActivatedRoute.queryParams.subscribe(oParams => {
@@ -103,7 +108,7 @@ export class ReceiptentryComponent implements OnInit {
   getEntryPageData(): void {
     let lReadyToCallApi = false, sContext = 'getEntryPageData';
     let oDataInPackets: any = {
-      "AppVariableNames": "LGT_HOME_CURRENCY,LGT_RECEIPT_PRINT_URL",
+      "AppVariableNames": "LGT_HOME_CURRENCY,LGT_RECEIPT_PRINT_URL,LGT_IS_DEDUCTION_CHARGEWISE_RECEIPT",
       "AppListRefNames": "BILL_RECEIPT_TYPES,DEDUCTION_REASON,LGT_RECEIPT_PRINT_URL,CURRENCY,RECEIPT_STATUS",
       "EntityRowId": sGbEntityRowId
     }
@@ -127,6 +132,10 @@ export class ReceiptentryComponent implements OnInit {
       console.log("AccReferenceEmptyRecord", oGbThis.sOnAccountRefEmpty)
       oGbThis.sAttachmentDetailEmpty = oApiResponse.DataOutPackets["AttachmentDetailEmptyRecord"];
       oGbThis.AttachmentDetailEmptyRecord = JSON.parse(oGbThis.sAttachmentDetailEmpty);
+      oGbThis.ReceiptDeductionEmptyRecord = JSON.parse(oApiResponse.DataOutPackets["ReceiptDeductionEmptyRecord"] || '{}');
+      oGbThis.deductionChargeHeads = JSON.parse(oApiResponse.DataOutPackets["DeductionChargeHeads"] || '[]');
+      oGbThis.oDataEntity.receiptDeductions = oGbThis.oDataEntity.receiptDeductions || [];
+      oGbThis.oDataEntity.IsChargeWiseDeductionEnabled = oGbThis.isReceiptChargeWiseDeductionEnabled();
       console.log(" oGbThis.AttachmentDetailEmptyRecord", oGbThis.AttachmentDetailEmptyRecord);
 
       oGbThis.DetailEmptyRecord.RowId = UtilityService.getRandomRowId();
@@ -330,13 +339,38 @@ export class ReceiptentryComponent implements OnInit {
         msg += `Received Amount, TDS, or Deduction cannot be negative, `;
       }
       //  Rule 1: If Deduction > 0 then DeductionReason is required
-      if (deduction > 0 && (!rec.DeductionReason || rec.DeductionReason.Code === '-1')) {
+      if (!oGbThis.isReceiptChargeWiseDeductionEnabled() && deduction > 0 && (!rec.DeductionReason || rec.DeductionReason.Code === '-1')) {
         missingDeductionReason = true;
       }
       //  Rule 2: If DeductionReason is selected then Deduction must be > 0
-      if (rec.DeductionReason && rec.DeductionReason.Code !== '-1' && deduction <= 0) {
+      if (!oGbThis.isReceiptChargeWiseDeductionEnabled() && rec.DeductionReason && rec.DeductionReason.Code !== '-1' && deduction <= 0) {
         missingDeduction = true;
       }
+    }
+    if (oGbThis.isReceiptChargeWiseDeductionEnabled()) {
+      const detailed = (oGbThis.oDataEntity.receiptDeductions || []).filter((x: any) => x.DataState?.DBAction !== 3);
+      if (detailed.some((x: any) => Number(x.ChargeHeadRowId || 0) <= 0 || Number(x.Amount || 0) <= 0)) {
+        msg += 'valid charge head and deduction amount, ';
+      }
+      const keys = detailed.map((x: any) => `${Number(x.BillRowId)}:${Number(x.ChargeHeadRowId)}`);
+      if (new Set(keys).size !== keys.length) {
+        msg += 'unique charge head for each bill/reference, ';
+      }
+      activeRecords.forEach((rec: any) => {
+        const detailTotal = detailed
+          .filter((x: any) => Number(x.BillRowId) === Number(rec.ChallanId?.Code))
+          .reduce((sum: number, x: any) => sum + Number(x.Amount || 0), 0);
+        if (Number(rec.Deduction || 0) > 0 && detailTotal <= 0) {
+          msg += `charge-head breakup for existing deduction on ${rec.ChallanId?.Text || 'reference'}, `;
+        } else {
+          rec.Deduction = detailTotal;
+        }
+      });
+      if (activeRecords.some((rec: any) => Number(rec.Amount || 0) <
+        Number(rec.ReceivedAmount || 0) + Number(rec.Tds || 0) + Number(rec.Deduction || 0))) {
+        totalvaluespass = true;
+      }
+      oGbThis.calculateTotals();
     }
     // Append messages only once per error type
     if (missingReceivedAmount) {
@@ -616,11 +650,6 @@ getTodayDateOnly(): Date {
       oGbThis.oDataEntity.billReceiptHead.IsFinal = 1; // AUTO FINAL SAVE
     }
   
-    const sUserEntryEntityGraph: string = JSON.stringify(oGbThis.oDataEntity);
-    const oDataInPackets: any = { DataEntity: sUserEntryEntityGraph };
-    const sContext = "saveEntityGraph";
-    const lIsNewDataEntity: boolean = oGbThis.oRafaiOrmWrapper.isDataRecordMarkedAsCreate(oGbThis.oDataEntity.billReceiptHead);
-  
     // Pre-save validation
     const invalidField = oGbThis.Managepresavevalidation();
     if (invalidField !== "") {
@@ -628,6 +657,11 @@ getTodayDateOnly(): Date {
       this.isSubmitting = false;
       return;
     }
+
+    const sUserEntryEntityGraph: string = JSON.stringify(oGbThis.oDataEntity);
+    const oDataInPackets: any = { DataEntity: sUserEntryEntityGraph };
+    const sContext = "saveEntityGraph";
+    const lIsNewDataEntity: boolean = oGbThis.oRafaiOrmWrapper.isDataRecordMarkedAsCreate(oGbThis.oDataEntity.billReceiptHead);
   
     // Confirm Save if not Approved
     if (status !== 'Approved' && !confirm('Are you sure you want to Save Entry?')) {
@@ -974,8 +1008,116 @@ const isSuperBillingVal = oGbThis.oDataEntity.billReceiptHead.IsSuperBillingPart
   onRemoveBillDetail(index: number): void {
     const confirmation = window.confirm('Are you sure you want to delete this record?');
     if (confirmation) {
+      const billRowId = Number(oGbThis.oDataEntity.billReceiptDetails[index]?.ChallanId?.Code);
+      (oGbThis.oDataEntity.receiptDeductions || []).forEach((row: any) => {
+        if (Number(row.BillRowId) === billRowId) {
+          row.DataState = row.DataState || {};
+          row.DataState.DBAction = 3;
+        }
+      });
       oGbThis.oRafaiOrmWrapper.markOrDeleteDataRecord(index, oGbThis.oDataEntity.billReceiptDetails);
+      oGbThis.calculateTotals();
     }
+  }
+
+  isReceiptChargeWiseDeductionEnabled(): boolean {
+    return String(this.oAppVariables?.['LGT_IS_DEDUCTION_CHARGEWISE_RECEIPT'] ?? '0') === '1';
+  }
+
+  getReceiptDeductionCount(bill: any): number {
+    const billRowId = Number(bill?.ChallanId?.Code);
+    return (this.oDataEntity?.receiptDeductions || []).filter((x: any) =>
+      Number(x.BillRowId) === billRowId && x.DataState?.DBAction !== 3).length;
+  }
+
+  openReceiptDeductionDialog(bill: any): void {
+    this.deductionDialogBill = bill;
+    const billRowId = Number(bill?.ChallanId?.Code);
+    this.deductionDraftRows = (this.oDataEntity.receiptDeductions || [])
+      .filter((x: any) => Number(x.BillRowId) === billRowId && x.DataState?.DBAction !== 3)
+      .map((x: any) => JSON.parse(JSON.stringify(x)));
+
+    if (this.deductionDraftRows.length === 0 && Number(bill?.Deduction || 0) > 0) {
+      const legacy = JSON.parse(JSON.stringify(this.ReceiptDeductionEmptyRecord || {}));
+      legacy.RowId = UtilityService.getRandomRowId();
+      legacy.BillRowId = billRowId;
+      legacy.ChargeHeadRowId = 0;
+      legacy.Amount = Number(bill.Deduction || 0);
+      legacy.Remarks = '';
+      this.deductionDraftRows.push(legacy);
+    }
+    this.deductionDialogOpen = true;
+  }
+
+  addReceiptDeductionRow(): void {
+    const row = JSON.parse(JSON.stringify(this.ReceiptDeductionEmptyRecord || {}));
+    row.RowId = UtilityService.getRandomRowId();
+    row.BillRowId = Number(this.deductionDialogBill?.ChallanId?.Code);
+    row.ChargeHeadRowId = 0;
+    row.Amount = 0;
+    row.Remarks = '';
+    row.DataState = row.DataState || { DBAction: 1 };
+    this.deductionDraftRows.push(row);
+  }
+
+  removeReceiptDeductionDraft(index: number): void {
+    this.deductionDraftRows.splice(index, 1);
+  }
+
+  getDraftReceiptDeductionTotal(): number {
+    return (this.deductionDraftRows || []).reduce((sum: number, x: any) => sum + Number(x.Amount || 0), 0);
+  }
+
+  closeReceiptDeductionDialog(): void {
+    this.deductionDialogOpen = false;
+    this.deductionDialogBill = null;
+    this.deductionDraftRows = [];
+  }
+
+  applyReceiptDeductions(): void {
+    const active = this.deductionDraftRows.filter((x: any) => Number(x.Amount || 0) > 0 || Number(x.ChargeHeadRowId || 0) > 0);
+    if (active.some((x: any) => Number(x.ChargeHeadRowId || 0) <= 0 || Number(x.Amount || 0) <= 0)) {
+      ManageMsgPanel.showScreenMessage(MsgType.Error, 'Select a charge head and enter an amount greater than zero.', oGbThis);
+      return;
+    }
+    const duplicate = active.some((x: any, i: number) => active.findIndex((y: any) => Number(y.ChargeHeadRowId) === Number(x.ChargeHeadRowId)) !== i);
+    if (duplicate) {
+      ManageMsgPanel.showScreenMessage(MsgType.Error, 'The same charge head cannot be added twice for one bill/reference.', oGbThis);
+      return;
+    }
+    if (active.some((x: any) => String(x.Remarks || '').length > 500)) {
+      ManageMsgPanel.showScreenMessage(MsgType.Error, 'Deduction remarks cannot exceed 500 characters.', oGbThis);
+      return;
+    }
+    const total = active.reduce((sum: number, x: any) => sum + Number(x.Amount || 0), 0);
+    const availableForDeduction = Number(this.deductionDialogBill.Amount || 0)
+      - Number(this.deductionDialogBill.ReceivedAmount || 0)
+      - Number(this.deductionDialogBill.Tds || 0);
+    if (total > availableForDeduction + 0.001) {
+      ManageMsgPanel.showScreenMessage(MsgType.Error, 'Deduction cannot exceed the remaining amount for this bill/reference.', oGbThis);
+      return;
+    }
+
+    const billRowId = Number(this.deductionDialogBill.ChallanId.Code);
+    const allRows = this.oDataEntity.receiptDeductions || [];
+    const retained = allRows.filter((x: any) => Number(x.BillRowId) !== billRowId);
+    const oldRows = allRows.filter((x: any) => Number(x.BillRowId) === billRowId);
+    const activeIds = new Set(active.map((x: any) => Number(x.RowId)));
+    oldRows.filter((x: any) => Number(x.RowId) > 0 && !activeIds.has(Number(x.RowId))).forEach((x: any) => {
+      x.DataState = x.DataState || {};
+      x.DataState.DBAction = 3;
+      retained.push(x);
+    });
+    active.forEach((x: any) => {
+      x.BillRowId = billRowId;
+      x.ChargeHeadText = this.deductionChargeHeads.find((h: any) => Number(h.Code) === Number(x.ChargeHeadRowId))?.Text || '';
+      retained.push(x);
+    });
+    this.oDataEntity.receiptDeductions = retained;
+    this.deductionDialogBill.Deduction = total;
+    this.deductionDialogBill.DeductionReason = this.deductionDialogBill.DeductionReason || { Code: '-1', Text: null };
+    this.calculateTotals();
+    this.closeReceiptDeductionDialog();
   }
   onRemoveRefDetails(index: number): void {
     const confirmation = window.confirm('Are you sure you want to delete this record?');
@@ -1565,4 +1707,3 @@ ManageMsgPanel = {
     }
   }
 };
-

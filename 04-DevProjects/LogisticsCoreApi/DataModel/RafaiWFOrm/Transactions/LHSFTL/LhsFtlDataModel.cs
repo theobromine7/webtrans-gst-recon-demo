@@ -155,6 +155,8 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.LHSFTL
         public Double? Lhsrate { get; set; } = 0;
         [DBColumn("unit2applist")]
         public ObjectReference? LhsUnit { get; set; }
+        // Calculated field returned by Trip Closing; not a tbl_lhs_head column.
+        public string? TouchingBranches { get; set; }
     }
     [ObjectInfo(@"db-object: tbl_lhs_additional_exp; row-id-seqname: seq_lhs_additional_exp;")]
     public class LhsAdditionalExp : BaseDataObject

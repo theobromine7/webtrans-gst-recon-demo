@@ -408,6 +408,76 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
             return oRetResponse;
         }
 
+        /*
+           Looks for an LHS rate sheet covering From Branch + To City + Vehicle Type. Returns the
+           same packet shape as the contract path when one is found, or null to let the caller fall
+           back to lgt_sp_ApplyLhsPurchaseContract.
+        */
+        private static Dictionary<string, string>? applyLhsRateSheet(Dictionary<string, string> oApplyContractParms)
+        {
+            int nFromBranchRowId = parseRowId(oApplyContractParms, "FromBranchRowId");
+            int nToCityRowId = parseRowId(oApplyContractParms, "ToCityRowId");
+            int nVehicleTypeRowId = parseRowId(oApplyContractParms, "VehicleTypeRowId");
+
+            /* Without a destination city there is nothing to key the sheet on. */
+            if (nFromBranchRowId < 1 || nToCityRowId < 1) return null;
+
+            LhsApplyContractResult oResult = new LhsApplyContractResult();
+            List<object> aDataObjects;
+
+            try
+            {
+                using (SqlConnection oSqlConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn))
+                using (SqlCommand oSqlCmd = new SqlCommand("lgt_sp_getLhsRateForRoute", oSqlConn))
+                {
+                    oSqlCmd.CommandType = CommandType.StoredProcedure;
+                    oSqlCmd.Parameters.AddWithValue("@nFromBranchRowId", nFromBranchRowId);
+                    oSqlCmd.Parameters.AddWithValue("@nToCityRowId", nToCityRowId);
+                    oSqlCmd.Parameters.AddWithValue("@nVehicleTypeRowId", nVehicleTypeRowId);
+
+                    oSqlConn.Open();
+                    SqlDataReader oSqlReader = oSqlCmd.ExecuteReader();
+
+                    aDataObjects = RafaiWFOrmImplementation.getSqlToObject(typeof(LhsApplyContract), typeof(LhsApplyContract).GetProperties(), oSqlReader);
+                    if (aDataObjects.Count < 1) return null;      /* no sheet for this route */
+
+                    oResult.lhsAppliedContract = (LhsApplyContract)aDataObjects[0];
+
+                    if (oSqlReader.NextResult())
+                    {
+                        aDataObjects = RafaiWFOrmImplementation.getSqlToObject(typeof(LhsApplyContractCharge), typeof(LhsApplyContractCharge).GetProperties(), oSqlReader);
+                        oResult.lhsApplyContractCharges = aDataObjects.Cast<LhsApplyContractCharge>().ToList();
+                    }
+                }
+
+                if (oResult.lhsApplyContractCharges.Count < 1) return null;
+
+                oResult.lhsAppliedContractInfo = new ApplyContractInfo() { HowManyContracts = 1, WhichGeoScope = "LHS Rate Master" };
+
+                Dictionary<string, string> oRetValue = new Dictionary<string, string>();
+                oRetValue.Add("NoOfContractsFound", "1");
+                oRetValue.Add("applyLhsPurchaseContract", JsonConvert.SerializeObject(oResult));
+                oRetValue.Add("StatusMsg", String.Format("LHS rate applied '{0}', found '{1}' charges",
+                        oResult.lhsAppliedContract.AppliedContract.Text, oResult.lhsApplyContractCharges.Count));
+
+                ApiLogService.writeApiLog(LogType.Debug, "applyLhsRateSheet 01", JsonConvert.SerializeObject(oRetValue));
+                return oRetValue;
+            }
+            catch (Exception oException)
+            {
+                /* A rate sheet failure must not take Apply Contract down - fall back to the contract. */
+                ApiLogService.writeExceptionApiLog("applyLhsRateSheet()", oException);
+                return null;
+            }
+        }
+
+        private static int parseRowId(Dictionary<string, string> oParms, string sKey)
+        {
+            int nRowId = -1;
+            if (oParms.ContainsKey(sKey)) Int32.TryParse((oParms[sKey] ?? "").Trim(), out nRowId);
+            return nRowId;
+        }
+
         public static Dictionary<string, string> applyLhsPurchaseContract(string sApplyContractParms, CoreSessionData oCoreSessionData)
         {
             Dictionary<string, string> oRetValue = new Dictionary<string, string>();
@@ -421,6 +491,13 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
 
             SqlDataReader oSqlReader = null!; string sContractId = "";
             ApiLogService.writeApiLog(LogType.Debug, "applyLhsPurchaseContract 01", JsonConvert.SerializeObject(oApplyContractParms));
+
+            /* The LHS rate master (From Branch + To City + Vehicle Type) is rated on the destination
+               CITY, which the purchase contract lookup cannot do - its geo scopes only ever match on
+               branch, area or region. Try the rate sheet first and fall back to the contract when no
+               sheet covers this route, so existing contracts keep working untouched. */
+            Dictionary<string, string>? oRateSheetResult = applyLhsRateSheet(oApplyContractParms!);
+            if (oRateSheetResult != null) return oRateSheetResult;
 
             using (SqlConnection oSqlConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn))
             {

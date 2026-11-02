@@ -238,7 +238,7 @@ BEGIN
             ISNULL(VC.cust_name, '') AS VendorName,
             ISNULL(B1.branch_name, '') AS FromBranch,
             ISNULL(B2.branch_name, '') AS ToBranch,
-            ROUND((ISNULL(LH.rate_per_kg, 0) * ISNULL(BL.TotalWeight, 0)), 2) AS Costing
+            ROUND((ISNULL(LhsChrg.RatePerKg, 0) * ISNULL(BL.TotalWeight, 0)), 2) AS Costing
         FROM #BaseLr BL
         INNER JOIN tbl_gdm_details GD WITH (NOLOCK)
             ON GD.lr_dispatched2lr_head = BL.LrRowId
@@ -252,6 +252,17 @@ BEGIN
             ON B1.row_id = LH.lhs_org_br2branch
         INNER JOIN tbl_branch B2 WITH (NOLOCK)
             ON B2.row_id = LH.lhs_final_br2branch
+        OUTER APPLY
+        (
+            SELECT
+                CASE
+                    WHEN ISNULL(LH.lhs_weight, 0) = 0 THEN 0
+                    ELSE ISNULL(SUM(ISNULL(LC.amount, 0)), 0) / NULLIF(LH.lhs_weight, 0)
+                END AS RatePerKg
+            FROM tbl_lhs_charges LC WITH (NOLOCK)
+            WHERE LC.lhs_chrg_det2lhs_head = LH.row_id
+              AND LC.lhs_chrg_hd2chrg_hd NOT IN (268435588, 268435597)
+        ) LhsChrg
         WHERE 1 = CASE
             WHEN @Vendor = -1 THEN 1
             WHEN LH.lhs_veh_vendor2bus_cust = @Vendor THEN 1

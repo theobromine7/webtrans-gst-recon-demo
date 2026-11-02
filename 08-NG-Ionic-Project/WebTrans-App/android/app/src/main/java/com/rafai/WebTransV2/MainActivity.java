@@ -13,6 +13,7 @@ public class MainActivity extends BridgeActivity {
  @Override public void onCreate(Bundle savedInstanceState) {
   registerPlugin(ScanVoicePlugin.class);
   registerPlugin(PinnedShortcutPlugin.class);
+  registerPlugin(StoreLauncherPlugin.class);
   super.onCreate(savedInstanceState);
   applyEdgeToEdge();
  }

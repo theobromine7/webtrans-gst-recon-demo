@@ -1,0 +1,34 @@
+{
+  "_about": "Every APK/AAB build of the app, oldest first. The LAST entry is the build being made: android/app/build.gradle reads its versionCode and versionName. Add entries with: node scripts/new-release.mjs <major|minor> \"notes\". See RELEASING.md.",
+  "applicationId": "com.rafai.WebTransV2",
+  "releases": [
+    {
+      "versionCode": 1,
+      "versionName": "1.0.0",
+      "type": "MAJOR",
+      "date": "2026-10-16",
+      "notes": "Baseline release: page access by role, dynamic menu, Android 16 (API 36), universal APK + AAB. No in-app update checks."
+    },
+    {
+      "versionCode": 2,
+      "versionName": "1.1.0",
+      "type": "MINOR",
+      "date": "2026-10-26",
+      "notes": "In-app update checks: MAJOR updates are mandatory, MINOR updates can be skipped."
+    },
+    {
+      "versionCode": 3,
+      "versionName": "1.2.0",
+      "type": "MINOR",
+      "date": "2026-10-27",
+      "notes": "Check for updates button in the menu, and the menu shows the installed app version."
+    },
+    {
+      "versionCode": 4,
+      "versionName": "1.3.0",
+      "type": "MINOR",
+      "date": "2026-10-28",
+      "notes": "New update screens, styled to match the app, billing party changes A3"
+    }
+  ]
+}

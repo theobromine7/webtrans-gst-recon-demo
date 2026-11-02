@@ -115,9 +115,10 @@
           <span>Amount</span>
         </div>
 
-        <!-- Freight is rated off the LR, not the purchase contract, so it sits on its own. -->
+        <!-- Freight is rated off the LR, not the purchase contract, so it sits on its own, and
+             only an approver sees it. -->
         <div
-          class="charge-row" *ngIf="freightCharge"
+          class="charge-row" *ngIf="freightCharge && showFreightAndBalance"
           [class.no-contract]="!showContractColumn">
           <span>{{ freightCharge.ChargeHead?.Text || freightCharge.ChargeCode }}</span>
           <span class="money" *ngIf="showContractColumn">{{ contractAmountOf(freightCharge) | number:'1.2-2' }}</span>
@@ -153,7 +154,8 @@
       </section>
 
       <!-- ------------------------------------------------------------------ balance -->
-      <div class="balance-strip">
+      <!-- Derived from freight, so it follows the same approver-only rule. -->
+      <div class="balance-strip" *ngIf="showFreightAndBalance">
         <span>Balance</span>
         <strong>{{ balanceAmount | number:'1.2-2' }}</strong>
       </div>

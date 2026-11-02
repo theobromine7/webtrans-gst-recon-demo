@@ -3,7 +3,149 @@
 @import url('https://fonts.gstatic.com');
 @import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap');
 */
+
+/* ==================================================================
+   Common ag-Grid styling for the whole app.
+   Applies to every grid that uses class "ag-theme-alpine ag-theme-custom".
+   Keep grid appearance here (not in individual page component css) so all
+   list/detail grids stay consistent.
+================================================================== */
+::ng-deep .ag-theme-custom {
+	--ag-font-family: 'Roboto', 'Open Sans', 'Arial', sans-serif;
+	--ag-font-size: 12.5px;
+	--ag-header-background-color: #f8fafc;
+	--ag-header-foreground-color: #475569;
+	--ag-border-color: #e2e8f0;
+	--ag-row-border-color: #eef2f7;
+	--ag-row-hover-color: #f8fafc;
+	--ag-odd-row-background-color: #ffffff;
+	--ag-selected-row-background-color: #eff6ff;
+	--ag-input-focus-border-color: #93c5fd;
+}
+
+/* Header — light, uppercase, with the inline filter row beneath */
 ::ng-deep .ag-theme-custom .ag-header {
-	background-color: #2a91ffb6 !important;
-	color: white !important;
- }
+	background-color: #f8fafc !important;
+	color: #475569 !important;
+	border-bottom: 1px solid #e2e8f0 !important;
+}
+
+::ng-deep .ag-theme-custom .ag-header-cell {
+	border-right: 1px solid #eef2f7 !important;
+}
+
+::ng-deep .ag-theme-custom .ag-header-cell-text {
+	color: #475569 !important;
+	font-size: 10.5px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+::ng-deep .ag-theme-custom .ag-header-cell-label {
+	color: inherit !important;
+}
+
+::ng-deep .ag-theme-custom .ag-header-icon,
+::ng-deep .ag-theme-custom .ag-icon {
+	color: #94a3b8;
+}
+
+/* Inline (floating) column filters */
+::ng-deep .ag-theme-custom .ag-floating-filter {
+	background: #ffffff !important;
+	border-right: 1px solid #f1f5f9 !important;
+}
+
+::ng-deep .ag-theme-custom .ag-floating-filter-body,
+::ng-deep .ag-theme-custom .ag-floating-filter-input {
+	background: transparent;
+	font-size: 11.5px;
+}
+
+::ng-deep .ag-theme-custom .ag-floating-filter input,
+::ng-deep .ag-theme-custom .ag-input-field-input {
+	height: 28px;
+	min-height: 28px;
+	padding: 0 8px;
+	border: 1px solid #e2e8f0;
+	border-radius: 6px;
+	background: #ffffff;
+	color: #334155;
+	font-size: 11.5px;
+}
+
+::ng-deep .ag-theme-custom .ag-floating-filter input::placeholder {
+	color: #b6c2d1;
+}
+
+::ng-deep .ag-theme-custom .ag-floating-filter input:focus {
+	border-color: #93c5fd !important;
+	box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+	outline: none;
+}
+
+/* Rows and cells */
+::ng-deep .ag-theme-custom .ag-cell {
+	display: flex;
+	align-items: center;
+	color: #334155;
+	font-size: 12.5px;
+	border-right: 1px solid #f1f5f9 !important;
+}
+
+::ng-deep .ag-theme-custom .ag-row {
+	border-bottom: 1px solid #eef2f7;
+}
+
+::ng-deep .ag-theme-custom .ag-row-even {
+	background-color: #ffffff;
+}
+
+::ng-deep .ag-theme-custom .ag-row-pinned {
+	background-color: #fbfdff;
+}
+
+::ng-deep .ag-theme-custom .ag-cell-inline-editing input,
+::ng-deep .ag-theme-custom .ag-cell-inline-editing select {
+	border-radius: 6px;
+}
+
+/* Grid action icons (edit / delete renderers) */
+::ng-deep .ag-theme-custom .edit-btn,
+::ng-deep .ag-theme-custom .delete-btn {
+	font-size: 16px;
+	line-height: 1;
+	vertical-align: middle;
+}
+
+::ng-deep .ag-theme-custom .edit-btn:hover {
+	color: #1d4ed8 !important;
+}
+
+::ng-deep .ag-theme-custom .delete-btn:hover {
+	color: #b91c1c !important;
+}
+
+/* Pagination footer */
+::ng-deep .ag-theme-custom .ag-paging-panel {
+	height: 44px;
+	padding: 0 16px;
+	border-top: 1px solid #e2e8f0 !important;
+	background: #ffffff;
+	color: #64748b;
+	font-size: 11.5px;
+}
+
+::ng-deep .ag-theme-custom .ag-paging-row-summary-panel,
+::ng-deep .ag-theme-custom .ag-paging-page-summary-panel {
+	color: #64748b;
+}
+
+::ng-deep .ag-theme-custom .ag-paging-button {
+	color: #2563eb !important;
+}
+
+::ng-deep .ag-theme-custom .ag-paging-button.ag-disabled {
+	color: #cbd5e1 !important;
+}

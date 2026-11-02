@@ -103,7 +103,7 @@ namespace LogisticsCoreApi.DataServices.Masters.DocketTAT
             }           
             return docketEntity;
         }
-        public static ApiOutputWrap saveEntityGraphMain(string DocketEntityGraph, CoreSessionData docketCoreSessionData)
+        public static ApiOutputWrap saveEntityGraphMain(string DocketEntityGraph, LogisticSessionData oLogisticSessionData)
         {
             ApiOutputWrap docketRetResponse = new ApiOutputWrap();
             Dictionary<string, string> docketRetData = new Dictionary<string, string>();
@@ -111,21 +111,21 @@ namespace LogisticsCoreApi.DataServices.Masters.DocketTAT
             Docket? DocketEntity = null;
             Docket? docketSavedEntity = null;
             string docketStatusMsg = "";
-            LogisticSessionData docketLogisticSessionData = new LogisticSessionData();
+           // LogisticSessionData docketLogisticSessionData = new LogisticSessionData();
             Boolean lIsNewEntry = false;
 
             try
             {
-                docketLogisticSessionData = AppDataAccess.retrieveLegacyLoginSessionData(docketCoreSessionData);
+                //docketLogisticSessionData = AppDataAccess.retrieveLegacyLoginSessionData(docketCoreSessionData);
                 DocketEntity = JsonConvert.DeserializeObject<Docket>(DocketEntityGraph);
                 lIsNewEntry = (DocketEntity.DataState.DBAction == DBActionState.Create) ? true : false;
-                docketRetResponse = managePreSaveValidations(DocketEntity, lIsNewEntry, docketLogisticSessionData);
+                docketRetResponse = managePreSaveValidations(DocketEntity, lIsNewEntry, oLogisticSessionData);
                 if (docketRetResponse.Result == 1)
                 {
                     docketStatusMsg = (DocketEntity.DataState.DBAction == DBActionState.Create) ?
                     "New Docket Entry created successfully with ID as '{0}'." : "Existing Docket Entry with ID '{0}' saved successfully.";
-                    docketPreSaveData = managePreSaveData(DocketEntity!, docketLogisticSessionData);
-                    docketSavedEntity = saveEntityGraphByOrm(DocketEntity!, docketPreSaveData, docketLogisticSessionData);                 
+                    docketPreSaveData = managePreSaveData(DocketEntity!, oLogisticSessionData);
+                    docketSavedEntity = saveEntityGraphByOrm(DocketEntity!, docketPreSaveData, oLogisticSessionData);                 
 
                     docketRetData.Add("StatusMsg", String.Format(docketStatusMsg, docketSavedEntity.RowId!));
                     docketRetData.Add("DataEntity", JsonConvert.SerializeObject(docketSavedEntity));

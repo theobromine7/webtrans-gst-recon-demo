@@ -1,90 +1,80 @@
-if exists (select 1 from sys.all_objects where lower(name) = lower('lgt_sp_SelectReciept') and type = 'P')
-	drop procedure lgt_sp_SelectReciept;
+IF OBJECT_ID('dbo.lgt_sp_SelectReciept', 'P') IS NOT NULL
+    DROP PROCEDURE dbo.lgt_sp_SelectReciept;
+GO
 
-go	
-
---  select * from s_combo_dialog_config where id = 'SelectBillReciept'
---SELECT chal_for2bus_cust,* FROM TBL_CHALLEN_HEAD_SALES where chal_for2bus_cust= 269233460
- ----lgt_sp_SelectReciept  200,'%','%','',269233460,536872858,630910374
-CREATE procedure lgt_sp_SelectReciept 
-    @nTopRows INT ,                               
-    @sUserSearchText VARCHAR(30) = NULL,                
-    @sUmbrellaSearchText VARCHAR(30) = NULL,            
-    @sExcludeRowIds VARCHAR(2000) = NULL  
-	,@PartyRowId int
-	,@BranchRowId int,
-	 @ExcludeCode VARCHAR(max) = '' 
-	 ,@AssigneeRowid int=-1
-	 ,@isSuperBilling int=0
-
-
-
-	-- comma-separated row_ids to exclude
+CREATE PROCEDURE dbo.lgt_sp_SelectReciept
+    @nTopRows INT,
+    @sUserSearchText VARCHAR(30) = NULL,
+    @sUmbrellaSearchText VARCHAR(30) = NULL,
+    @sExcludeRowIds VARCHAR(2000) = NULL,
+    @PartyRowId INT,
+    @BranchRowId INT,
+    @ExcludeCode VARCHAR(MAX) = '',
+    @AssigneeRowid INT = -1,
+    @isSuperBilling INT = 0
 AS
 BEGIN
-   SET NOCOUNT ON;
+    SET NOCOUNT ON;
 
-    -- Split @sExcludeRowIds into a table variable (assumes SQL Server 2016+ STRING_SPLIT)
-    DECLARE @ExcludedIds TABLE (row_id INT);
-    IF @sExcludeRowIds IS NOT NULL AND @sExcludeRowIds <> ''
+    DECLARE @ExcludedIds TABLE (row_id INT PRIMARY KEY);
+    IF NULLIF(@sExcludeRowIds, '') IS NOT NULL
     BEGIN
-        INSERT INTO @ExcludedIds (row_id)
-        SELECT TRY_CAST(value AS INT) 
+        INSERT INTO @ExcludedIds(row_id)
+        SELECT DISTINCT TRY_CAST(value AS INT)
         FROM STRING_SPLIT(@sExcludeRowIds, ',')
-        WHERE ISNUMERIC(value) = 1;
-    END
+        WHERE TRY_CAST(value AS INT) IS NOT NULL;
+    END;
 
-    SELECT DISTINCT 
-	top ( @nTopRows ) 
-          A.row_id as Code ,
-        A.challen_id AS Text,
-        A.Create_dt,
-		a.grand_Total as total_amount,
-        a.grand_Total - isnull(a.Total_Received_Amount,0) as Total_amount,
-		a.chal_for2bus_cust,
-		a.grand_Total - isnull(a.Total_Received_Amount,0) as Balance,
-		(select cust_name from tbl_bus_cust where row_id=a.chal_for2bus_cust)as party,
-	 ISNULL(E.sbillingparty2bus_cust, 0) AS superbillParty_rowid,
-	 (select cust_name from TBL_BUS_CUST where row_id=E.sbillingparty2bus_cust) as superbillParty_Text,
-  B.branch_name AS Chal_createdby_branch_BRANCH_NAME
-  , (select elm_ref from tbl_app_list_elm where row_id=a.chal_type2app_elm) as ChalType
- 
-	FROM dbo.TBL_CHALLEN_HEAD_SALES AS A
-    LEFT JOIN dbo.TBL_BRANCH AS B ON A.chal_createdby2branch = B.row_id
-    LEFT JOIN dbo.TBL_BUS_ACC AS C ON A.chal_createdfor2bus_acc = C.row_id
-	LEFT JOIN dbo.TBL_APP_LIST_ELM AS D ON A.chal_type2app_elm = D.row_id
-    LEFT JOIN dbo.TBL_BUS_CUST AS E ON A.chal_for2bus_cust = E.row_id
+    ;WITH Debit AS
+    (
+        SELECT referenceid, SUM(ISNULL(amount, 0)) AS TotalDebit
+        FROM dbo.TBL_REFERENCE
+        WHERE ref_type2app_elm = 268435683
+        GROUP BY referenceid
+    )
+    SELECT TOP (@nTopRows)
+        A.row_id AS Code,
+        A.referenceid AS Text,
+        A.referencedate AS Create_dt,
+        A.amount AS total_amount,
+        A.amount - ISNULL(Debit.TotalDebit, 0) AS Total_amount,
+        A.amount - ISNULL(Debit.TotalDebit, 0) AS Balance,
+        A.party2Buscust AS chal_for2bus_cust,
+        C.cust_name AS party,
+        CAST(0 AS INT) AS superbillParty_rowid,
+        CAST(NULL AS VARCHAR(200)) AS superbillParty_Text,
+        B.branch_name AS Chal_createdby_branch_BRANCH_NAME,
+        RefType.elm_ref AS ChalType,
+        CAST(0 AS FLOAT) AS tds,
+        CAST(0 AS FLOAT) AS excess_amt,
+        CAST(0 AS FLOAT) AS deduction
+    FROM dbo.TBL_REFERENCE A
+    LEFT JOIN Debit ON Debit.referenceid = A.referenceid
+    LEFT JOIN dbo.TBL_BRANCH B ON B.row_id = A.ref_branch2branch
+    LEFT JOIN dbo.TBL_BUS_CUST C ON C.row_id = A.party2Buscust
+    LEFT JOIN dbo.TBL_APP_LIST_ELM RefType ON RefType.row_id = A.ref_type2app_elm
+	    LEFT JOIN dbo.TBL_BUS_CUST AS E ON A.party2Buscust = E.row_id
 
-    WHERE 
+    WHERE A.ref_type2app_elm = 268435682
+      AND ISNULL(A.is_not_allow, 0) = 0
+      --AND A.party2Buscust = @PartyRowId
+	 and ((a.party2Buscust=@PartyRowId and @isSuperBilling=0 )or((a.party2Buscust=@PartyRowId or E.party_belongsto_customer=@PartyRowId )  and @isSuperBilling=1  ))
 
-        (@sUserSearchText IS NULL OR A.challen_id LIKE @sUserSearchText + '%') AND
-        (@sUmbrellaSearchText IS NULL OR A.challen_id LIKE @sUmbrellaSearchText + '%') AND
-        (NOT EXISTS (
-            SELECT 1 FROM @ExcludedIds ex WHERE ex.row_id = A.row_id
-        ) OR @sExcludeRowIds IS NULL)
-		
-		and ((a.chal_for2bus_cust=@PartyRowId and @isSuperBilling=0 )or((a.chal_for2bus_cust=@PartyRowId or E.party_belongsto_customer=@PartyRowId )  and @isSuperBilling=1  ))
-		and A.Total_amount > isnull(a.Total_Received_Amount,0)
-		   and   1 = case                                                               
-     when @AssigneeRowid =-1 then 1                           
-   when  A.assigne2contact=@AssigneeRowid then 1                                                   
-                                                               
-     else 0                                                               
-    end 
-			 
-            AND ISNULL(a.isFinal, 0) = 1
-			--and isnull(a.currency2cur,0)=@CurrencyRowId
-			
-			and (
-            ISNULL(@ExcludeCode, '') = ''
-            OR A.row_id NOT IN (
-                SELECT TRY_CAST(items AS INT) FROM dbo.Split_01(@ExcludeCode, ',')
-                WHERE ISNUMERIC(items) = 1
-            )
-        )--added for exclude combo row_id
-	
+      AND (@sUserSearchText IS NULL OR A.referenceid LIKE @sUserSearchText + '%')
+      AND (@sUmbrellaSearchText IS NULL OR A.referenceid LIKE @sUmbrellaSearchText + '%')
+      AND NOT EXISTS (SELECT 1 FROM @ExcludedIds X WHERE X.row_id = A.row_id)
+      AND (A.amount - ISNULL(Debit.TotalDebit, 0)) > 0
+      AND
+      (
+          NULLIF(@ExcludeCode, '') IS NULL
+          OR A.row_id NOT IN
+          (
+              SELECT TRY_CAST(items AS INT)
+              FROM dbo.Split_01(@ExcludeCode, ',')
+              WHERE TRY_CAST(items AS INT) IS NOT NULL
+          )
+      )
+    ORDER BY A.referencedate, A.row_id;
 END;
+GO
 
-
- -- select   top 1 * from TBL_CHALLEN_HEAD_SALES
-   --select * from tbl_app_list_elm where name='CR'

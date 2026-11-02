@@ -2,10 +2,10 @@ import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
-import { AlertController, ToastController, IonContent, IonFooter, IonIcon, IonItem, IonLabel, IonList, IonMenu, IonMenuToggle, ModalController } from '@ionic/angular';
+import { AlertController, ToastController, IonSpinner, IonContent, IonFooter, IonIcon, IonItem, IonLabel, IonList, IonMenu, IonMenuToggle, ModalController } from '@ionic/angular';
 import { Subscription, filter } from 'rxjs';
 import { addIcons } from 'ionicons';
-import { busOutline, calendarOutline, cashOutline, checkmarkDoneOutline, chevronDownOutline, chevronForwardOutline, clipboardOutline, cloudUploadOutline, constructOutline, cubeOutline, documentTextOutline, gitBranchOutline, homeOutline, layersOutline, locationOutline, logInOutline, logOutOutline, moonOutline, notificationsOutline, phonePortraitOutline, sunnyOutline, swapVerticalOutline, peopleOutline, printOutline, searchOutline, swapHorizontalOutline, syncOutline, trailSignOutline } from 'ionicons/icons';
+import { cloudDownloadOutline, busOutline, calendarOutline, cashOutline, checkmarkDoneOutline, chevronDownOutline, chevronForwardOutline, clipboardOutline, cloudUploadOutline, constructOutline, cubeOutline, documentTextOutline, gitBranchOutline, homeOutline, layersOutline, locationOutline, logInOutline, logOutOutline, moonOutline, notificationsOutline, phonePortraitOutline, sunnyOutline, swapVerticalOutline, peopleOutline, printOutline, searchOutline, swapHorizontalOutline, syncOutline, trailSignOutline } from 'ionicons/icons';
 import { AlertpagePage } from 'src/app/components/alertpage/alertpage.page';
 import { environment } from 'src/environments/environment';
 import { LogisticSessionData } from 'src/framework/core/core-models';
@@ -13,6 +13,7 @@ import { LocalStorageService } from 'src/framework/core/localstorage.service';
 import { ClientConfigService } from 'src/framework/core/client-config.service';
 import { canPinShortcut, pinClientShortcut } from 'src/framework/core/pinned-shortcut';
 import { MenuModelService } from 'src/framework/core/menu-model.service';
+import { AppUpdateService } from 'src/framework/core/app-update.service';
 import { ClientLogoComponent } from 'src/app/shared/client-logo.component';
 import { ThemeMode, ThemeService } from 'src/framework/core/theme.service';
 import { RestApiService } from 'src/services/api.service';
@@ -24,7 +25,7 @@ const SIDEBAR_STATE_KEY = 'sidebarExpandedGroups';
 @Component({
   selector: 'app-sidebar', templateUrl: './sidebar.component.html', styleUrls: ['./sidebar.component.scss'],
   standalone: true, providers: [ModalController],
-  imports: [IonIcon, FormsModule, IonMenu, IonContent, IonList, IonItem, IonLabel, IonMenuToggle, IonFooter, RouterModule, CommonModule, ClientLogoComponent]
+  imports: [IonIcon, IonSpinner, FormsModule, IonMenu, IonContent, IonList, IonItem, IonLabel, IonMenuToggle, IonFooter, RouterModule, CommonModule, ClientLogoComponent]
 })
 export class SidebarComponent implements OnInit, OnDestroy {
   oLogisticSessionData: LogisticSessionData | null = null;
@@ -46,8 +47,9 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   constructor(private modalController: ModalController, private apiService: RestApiService, private router: Router,
     private storage: LocalStorageService, private themeService: ThemeService,
-    readonly clientConfig: ClientConfigService, private menu: MenuModelService, private alertController: AlertController, private toastController: ToastController) {
-    addIcons({ busOutline, calendarOutline, cashOutline, checkmarkDoneOutline, chevronDownOutline, chevronForwardOutline, clipboardOutline,
+    readonly clientConfig: ClientConfigService, private menu: MenuModelService, private alertController: AlertController, private toastController: ToastController,
+    readonly appUpdate: AppUpdateService) {
+    addIcons({ cloudDownloadOutline, busOutline, calendarOutline, cashOutline, checkmarkDoneOutline, chevronDownOutline, chevronForwardOutline, clipboardOutline,
       cloudUploadOutline, constructOutline, cubeOutline, documentTextOutline, gitBranchOutline, homeOutline, layersOutline,
       locationOutline, logInOutline, logOutOutline, moonOutline, notificationsOutline, phonePortraitOutline, sunnyOutline, peopleOutline, printOutline, searchOutline, swapHorizontalOutline,
       syncOutline, swapVerticalOutline, trailSignOutline });
@@ -124,6 +126,22 @@ export class SidebarComponent implements OnInit, OnDestroy {
     catch (err: any) { await this.toast(err?.message || 'Could not add the shortcut.'); }
     this.closeMenu();
   }
+  checkingUpdates = false;
+  /** Sidebar "Check for updates": the dialog / block speak for themselves; otherwise say what happened. */
+  async checkForUpdates(): Promise<void> {
+    if (this.checkingUpdates) return;
+    this.checkingUpdates = true;
+    try {
+      const result = await this.appUpdate.checkNow();
+      const version = this.appUpdate.installedVersion;
+      if (result === 'none') await this.toast(`You're on the latest version${version ? ' (' + version + ')' : ''}.`);
+      else if (result === 'offline') await this.toast('Could not check for updates. Check your internet connection and try again.');
+      else if (result === 'unavailable') await this.toast('Update checks run in the installed Android app.');
+    } finally {
+      this.checkingUpdates = false;
+    }
+  }
+
   private async toast(message: string): Promise<void> { const t = await this.toastController.create({ message, duration: 2500, position: 'bottom' }); await t.present(); }
   async changeRegistration(): Promise<void> {
     const alert = await this.alertController.create({

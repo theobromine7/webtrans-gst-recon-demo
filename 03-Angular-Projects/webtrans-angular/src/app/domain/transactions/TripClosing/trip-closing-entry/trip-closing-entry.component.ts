@@ -63,6 +63,7 @@ interface TripDocumentVM {
   DocId: string;
   Date: string;
   Description: string;
+  TouchingBranches: string;
   Amount: number;
   Exclude: boolean;
 
@@ -728,6 +729,46 @@ export class TripClosingentryComponent implements OnInit {
     return this.isExcludedFromTripTotal(rec);
   }
 
+  areAllDocumentsExcluded(): boolean {
+    const aDocuments = [
+      ...oGbThis.getActiveRows(oGbThis.oDataEntity?.lhsheadList),
+      ...oGbThis.getActiveRows(oGbThis.oDataEntity?.drsheadList),
+    ];
+    return aDocuments.length > 0 && aDocuments.every((oDocument: any) => oGbThis.isRecordExcluded(oDocument));
+  }
+
+  setAllDocumentsExcluded(lExclude: boolean): void {
+    if (oGbThis.isTripClosedForEntry()) {
+      ManageMsgPanel.showScreenMessage(
+        MsgType.Error,
+        'Trip is closed. Existing trip details cannot be modified.',
+        'head',
+      );
+      return;
+    }
+
+    const aDocuments = [
+      ...oGbThis.getActiveRows(oGbThis.oDataEntity?.lhsheadList),
+      ...oGbThis.getActiveRows(oGbThis.oDataEntity?.drsheadList),
+    ];
+    aDocuments.forEach((oDocument: any) => {
+      oDocument.Exclude = lExclude;
+      oDocument.IsExcluded = lExclude;
+      oGbThis.markRecordAsUpdated(oDocument);
+    });
+
+    oGbThis.buildUnionList();
+    oGbThis.oChangeDetectorRef.detectChanges();
+
+    if (aDocuments.length > 0) {
+      ManageMsgPanel.showScreenMessage(
+        MsgType.Info,
+        `All documents ${lExclude ? 'excluded' : 'included'}. Click Save to apply the change.`,
+        'head',
+      );
+    }
+  }
+
   setRecordExcluded(rec: any, lIsExcluded: boolean): void {
     if (!rec) {
       return;
@@ -749,6 +790,10 @@ export class TripClosingentryComponent implements OnInit {
       oGbThis.markRecordAsUpdated(rec._sourceRef);
     }
 
+    if (rec._sourceRef && ['LHS', 'DRS'].includes((rec.DocType || '').toString().toUpperCase())) {
+      oGbThis.buildUnionList();
+    }
+
     // Exclusions are deliberately staged on the Trip Closing entity and are
     // persisted only by the page-level Save button. Saving here caused the
     // returned entity to rebuild the grid and reset the checkbox immediately.
@@ -768,6 +813,8 @@ export class TripClosingentryComponent implements OnInit {
   }
   ExcLhsList: string[] = [];
   ExcDrsList: string[] = [];
+  AllLhsList: string[] = [];
+  AllDrsList: string[] = [];
   ExcTollList: string[] = [];
   ExcFuelList: string[] = [];
   ExcTripAdvanceList: string[] = [];
@@ -783,7 +830,9 @@ export class TripClosingentryComponent implements OnInit {
     ];
 
     oGbThis.ExcLhsList = oGbThis.collectExcludedRowIds(e.lhsheadList);
-console.log("oGbThis.ExcLhsList",oGbThis.ExcLhsList);
+    oGbThis.AllLhsList = (e.lhsheadList || [])
+      .map((x: any) => oGbThis.getRecordRowId(x))
+      .filter((x: string) => !!x);
     oGbThis.ExcTripAdvanceList = oGbThis.collectExcludedRowIds(aAdvanceRecords);
 
     oGbThis.ExcTollList = oGbThis.collectExcludedRowIds(e.TollTaxDetails);
@@ -793,6 +842,9 @@ console.log("oGbThis.ExcLhsList",oGbThis.ExcLhsList);
     oGbThis.ExcEmptyRunList = oGbThis.collectExcludedRowIds(e.EmptyRuns);
 
     oGbThis.ExcDrsList = oGbThis.collectExcludedRowIds(e.drsheadList);
+    oGbThis.AllDrsList = (e.drsheadList || [])
+      .map((x: any) => oGbThis.getRecordRowId(x))
+      .filter((x: string) => !!x);
 
     oGbThis.ExcTripExpenses = oGbThis.collectExcludedRowIds(e.ExpenseDetails);
 
@@ -1005,7 +1057,7 @@ console.log("oGbThis.ExcLhsList",oGbThis.ExcLhsList);
 
     oGbThis.ensureTripHeaderComboObjects();
 
-    ['EmptyRunKm', 'GpsKm', 'LoadedKm', 'OperationKm'].forEach(
+    ['EmptyRunKm', 'GpsKm', 'LoadedKm', 'OperationKm', 'StartKm', 'CloseKm'].forEach(
       (sFieldName: string) => {
         if (
           oGbThis.oDataEntity.TripDetail[sFieldName] === undefined ||
@@ -1131,13 +1183,44 @@ console.log("oGbThis.ExcLhsList",oGbThis.ExcLhsList);
     return !sText || !sCode || sCode === '-1' || sCode === '0';
   }
 
+  private validateNonNegativeTripKilometers(): string {
+    const oTripDetail = oGbThis.oDataEntity?.TripDetail;
+    for (const [sField, sLabel] of [
+      ['StartKm', 'Start KM'],
+      ['CloseKm', 'Close KM'],
+    ]) {
+      const oValue = oTripDetail?.[sField];
+      if (oValue !== null && oValue !== undefined && oValue !== '' &&
+          Number.isFinite(Number(oValue)) && Number(oValue) < 0) {
+        return `${sLabel} cannot be negative.`;
+      }
+    }
+    return '';
+  }
+
   private validateTripHeaderFields(): string {
     oGbThis.normalizeTripDetailHeaderFields();
     const oTripDetail = oGbThis.oDataEntity.TripDetail;
     const aErrors: string[] = [];
 
+    const sKilometerError = oGbThis.validateNonNegativeTripKilometers();
+    if (sKilometerError) {
+      aErrors.push(sKilometerError);
+    }
+
     if (oGbThis.isMissingCombo(oTripDetail.Driver)) {
       aErrors.push('Please select Driver Name.');
+    }
+
+    const nStartKm = Number(oTripDetail.StartKm);
+    const nCloseKm = Number(oTripDetail.CloseKm);
+    const lIsFinalClose = oTripDetail.IsFinalClose === true || oTripDetail.IsFinalClose === 1;
+    // Do not block an open trip whose Close KM has not yet been entered.
+    // Once Close KM is provided (or the trip is finalised), it cannot be
+    // smaller than Start KM.
+    if (Number.isFinite(nStartKm) && Number.isFinite(nCloseKm) &&
+        (lIsFinalClose || nCloseKm > 0) && nCloseKm < nStartKm) {
+      aErrors.push('Close KM cannot be less than Start KM.');
     }
     // if (oGbThis.isMissingCombo(oTripDetail.PayMode)) {
     //   aErrors.push('Please select Pay Mode.');
@@ -1251,6 +1334,7 @@ console.log("oGbThis.ExcLhsList",oGbThis.ExcLhsList);
     { headerName: 'Doc Type', field: 'DocType', minWidth: 105 },
     { headerName: 'From', field: 'Date', minWidth: 145 },
     { headerName: 'To', field: 'Description', minWidth: 145 },
+    { headerName: 'Touching Branches', field: 'TouchingBranches', minWidth: 220 },
     { headerName: 'Run Distance', field: 'Amount', minWidth: 120 },
     this.createExcludeColumn(),
   ];
@@ -1258,6 +1342,7 @@ console.log("oGbThis.ExcLhsList",oGbThis.ExcLhsList);
   emptyRunColumnDefs: any[] = [
     this.createActionColumn(true, 'emptyrun'),
     { headerName: 'KM', field: 'Km', minWidth: 120 },
+    { headerName: 'Type', valueGetter: (params: any) => this.getDisplayText(params.data?.EmptyRunType), minWidth: 130 },
     { headerName: 'From', valueGetter: (params: any) => this.getDisplayText(params.data?.FromArea), minWidth: 180 },
     { headerName: 'To', valueGetter: (params: any) => this.getDisplayText(params.data?.ToArea), minWidth: 180 },
     { headerName: 'Remarks', field: 'Remarks', minWidth: 220 },
@@ -1663,6 +1748,7 @@ console.log("oGbThis.ExcLhsList",oGbThis.ExcLhsList);
     { read: ElementRef },
   )
   aComboDlgControls: QueryList<ElementRef>;
+  sDebugInfo: string = '';
 
   ngOnInit(): void {
     oGbThis = this;
@@ -1727,6 +1813,20 @@ if (
   //     this.showAssignVehicleModal = false;
   //   }
   // }
+
+   TripClosingPrint(): void {
+      let sPrintUrl: string = oGbThis.oAppVariables['LGT_TRIP_CLOSING_PRINT_URL'],
+        oSessionData: LogisticSessionData = oGbThis.oLogisticSessionData;
+    
+  
+      sPrintUrl = sPrintUrl.replace('{0}', oGbThis.oDataEntity.TripDetail.TripId);
+     oGbThis.addDebugInfo(sPrintUrl);
+      window.open(sPrintUrl);
+    }
+
+     addDebugInfo(sDebugText: string) {
+    oGbThis.sDebugInfo = new Date() + ":" + oGbThis.sDebugInfo + "\n" + sDebugText;
+  }
   onClickBackToViewList(oEvent: any) {
     let sRoutePath: string = 'Tripclosinglist';
     // let sRoutePath: string = "PreCntrEntry";
@@ -1740,6 +1840,16 @@ if (
       });
   }
   UnionList: TripDocumentVM[] = [];
+  ExcludedUnionList: TripDocumentVM[] = [];
+  showExcludedDocumentsModal: boolean = false;
+
+  openExcludedDocumentsModal(): void {
+    oGbThis.showExcludedDocumentsModal = true;
+  }
+
+  closeExcludedDocumentsModal(): void {
+    oGbThis.showExcludedDocumentsModal = false;
+  }
 
   // openVehicleMasterModal(): void {
   //   this.showVehicleMasterModal = true;
@@ -1807,6 +1917,28 @@ if (
     if (!oGbThis.emptyRunRecord.ToArea) {
       oGbThis.emptyRunRecord.ToArea = { Code: '-1', Text: '' };
     }
+    const oEmptyRunType = oGbThis.emptyRunRecord.EmptyRunType;
+    const sCurrentTypeCode = `${oEmptyRunType?.Code ?? '-1'}`;
+    if (!oEmptyRunType || !sCurrentTypeCode || sCurrentTypeCode === '-1') {
+      oGbThis.emptyRunRecord.EmptyRunType = { Code: '-1', Text: '' };
+    } else if (!oEmptyRunType.Text) {
+      oEmptyRunType.Text = (oGbThis.oAppDataLists?.EMPTY_RUN_TYPE || [])
+        .find((x: any) => `${x.Code}` === sCurrentTypeCode)?.Text || '';
+    }
+  }
+
+  onEmptyRunTypeChange(sCode: any): void {
+    oGbThis.ensureEmptyRunComboObjects();
+    if (`${sCode ?? '-1'}` === '-1') {
+      oGbThis.emptyRunRecord.EmptyRunType = { Code: '-1', Text: '' };
+      return;
+    }
+    const oType = (oGbThis.oAppDataLists?.EMPTY_RUN_TYPE || [])
+      .find((x: any) => `${x.Code}` === `${sCode}`);
+    oGbThis.emptyRunRecord.EmptyRunType = {
+      Code: oType?.Code ?? '-1',
+      Text: oType?.Text || '',
+    };
   }
 
   private ensureAdvanceRecordObjects(): void {
@@ -2249,6 +2381,14 @@ if (
           oGbThis.advanceRecord.DocType.Text || '';
         oSearchDataSpec.CustomSearchParms['VehicleId'] =
           oGbThis.oDataEntity.TripDetail.VehicleNo.Code;
+        // The advance document picker must use the same document set as the
+        // DOC tab.  Vehicle alone can return documents belonging to an older
+        // trip for that vehicle.
+        // Combo custom parameters are deserialized by the API as strings.
+        // Sending a number causes System.Text.Json to reject the request.
+        oSearchDataSpec.CustomSearchParms['TripId'] = String(
+          oGbThis.oDataEntity?.TripDetail?.RowId ?? '-1',
+        );
 
         break;
 
@@ -2315,6 +2455,7 @@ if (
           aSelectedRecords[0].row_id; // SP 'row_id' → VehicleId
         oGbThis.oDataEntity.TripDetail.VehicleNo.Text =
           aSelectedRecords[0].Text;
+        oGbThis.populateStartKmFromPreviousTrip();
         sComboTargetId = 'VehicleId'; // SP 'VehicleNo' → VehicleText // SP 'VehicleNo' → VehicleText
         break;
       case 'SelectDocumentTypeAdvance':
@@ -2448,21 +2589,23 @@ if (
       return;
     }
 
-    oGbThis.tripId = oGbThis.oDataEntity.TripDetail.RowId;
-    oGbThis.exportData = null;
-    oGbThis.entityRowId = '-1';
-    oGbThis.triptext = oGbThis.oDataEntity.TripDetail.TripId;
-    oGbThis.vehicleId = oGbThis.oDataEntity.TripDetail.VehicleNo.Code;
-    oGbThis.vehicleNo = oGbThis.oDataEntity.TripDetail.VehicleNo.Text;
-    oGbThis.legacySessionId = sGbLegacySessionId;
-    oGbThis.showFastagModal = true;
+    oGbThis.persistTripDetailChanges('Trip', () => {
+      oGbThis.tripId = oGbThis.oDataEntity.TripDetail.RowId;
+      oGbThis.exportData = null;
+      oGbThis.entityRowId = '-1';
+      oGbThis.triptext = oGbThis.oDataEntity.TripDetail.TripId;
+      oGbThis.vehicleId = oGbThis.oDataEntity.TripDetail.VehicleNo.Code;
+      oGbThis.vehicleNo = oGbThis.oDataEntity.TripDetail.VehicleNo.Text;
+      oGbThis.legacySessionId = sGbLegacySessionId;
+      oGbThis.showFastagModal = true;
+    }, false);
   }
   closeFastagModal(lRefreshData: boolean = false) {
     oGbThis.showFastagModal = false;
     oGbThis.editingIndexTollTax = null;
     oGbThis.exportData = null;
     if (lRefreshData) {
-      oGbThis.getTripClosingPageData();
+      oGbThis.persistTripDetailChanges('Fastag');
     }
   }
   // window.location.reload();
@@ -2471,20 +2614,66 @@ if (
       return;
     }
 
-    oGbThis.tripId = oGbThis.oDataEntity.TripDetail.RowId;
-
-    oGbThis.entityRowId = '-1';
-    oGbThis.triptext = oGbThis.oDataEntity.TripDetail.TripId;
-    oGbThis.vehicleId = oGbThis.oDataEntity.TripDetail.VehicleNo.Code;
-    oGbThis.vehicleNo = oGbThis.oDataEntity.TripDetail.VehicleNo.Text;
-    oGbThis.legacySessionId = sGbLegacySessionId;
-    oGbThis.showExpenseModal = true;
-  }
-  closeexpenseModal(lRefreshData: boolean = false) {
-    oGbThis.showExpenseModal = false;
-    if (lRefreshData) {
-      oGbThis.getTripClosingPageData();
+    if (oGbThis.isDetailSaving) {
+      ManageMsgPanel.showScreenMessage(
+        MsgType.Info,
+        'Trip details are currently being saved. Please try adding the expense again in a moment.',
+        'head',
+      );
+      return;
     }
+
+    const showExpenseModal = () => {
+      oGbThis.tripId = oGbThis.oDataEntity.TripDetail.RowId;
+      oGbThis.entityRowId = '-1';
+      oGbThis.triptext = oGbThis.oDataEntity.TripDetail.TripId;
+      oGbThis.vehicleId = oGbThis.oDataEntity.TripDetail.VehicleNo.Code;
+      oGbThis.vehicleNo = oGbThis.oDataEntity.TripDetail.VehicleNo.Text;
+      oGbThis.legacySessionId = sGbLegacySessionId;
+      oGbThis.showExpenseModal = true;
+    };
+
+    // Existing trips already have the row id needed by the expense form. Avoid
+    // re-saving the entire trip just to open the modal (that save can fail on
+    // unrelated trip-closing validation/posting).
+    if (Number(oGbThis.oDataEntity?.TripDetail?.RowId) > 0) {
+      showExpenseModal();
+      return;
+    }
+
+    oGbThis.persistTripDetailChanges('Trip', showExpenseModal, false);
+  }
+  onExpenseEntriesSaved(aSavedExpenseRows: any[]): void {
+    if (!Array.isArray(aSavedExpenseRows) || aSavedExpenseRows.length === 0) {
+      return;
+    }
+
+    if (!Array.isArray(oGbThis.oDataEntity.ExpenseDetails)) {
+      oGbThis.oDataEntity.ExpenseDetails = [];
+    }
+
+    aSavedExpenseRows.forEach((oSavedRow: any) => {
+      const nRowId = Number(oSavedRow?.RowId);
+      if (nRowId <= 0) {
+        console.error('Saved expense row did not include a valid RowId.', oSavedRow);
+        return;
+      }
+
+      const nExistingIndex = oGbThis.oDataEntity.ExpenseDetails.findIndex(
+        (oRow: any) => Number(oRow?.RowId) === nRowId
+      );
+      if (nExistingIndex >= 0) {
+        oGbThis.oDataEntity.ExpenseDetails[nExistingIndex] = oSavedRow;
+      } else {
+        oGbThis.oDataEntity.ExpenseDetails.push(oSavedRow);
+      }
+    });
+
+    oGbThis.refreshTripTabGridRows();
+  }
+
+  closeexpenseModal() {
+    oGbThis.showExpenseModal = false;
   }
 
   openLasIndentModal() {
@@ -2525,8 +2714,8 @@ if (
           DocType: 'LHS',
           DocId: lhs.LhsNo || lhs.lhs_no || lhs.DocNo?.Text || '',
           Date: getRefText(lhs.FromCity) || getRefText(lhs.OriginalBranch),
-          Description:
-            getRefText(lhs.DestinationCity) || getRefText(lhs.FinalBranch),
+          Description: getRefText(lhs.DestinationCity) || getRefText(lhs.FinalBranch),
+          TouchingBranches: lhs.TouchingBranches || '',
           Amount: lhs.TripDistance || lhs.RemainingDistance || '',
           Exclude: lhs.Exclude,
           _sourceRef: lhs,
@@ -2547,6 +2736,7 @@ if (
             getRefText(drs.CreatedByBranch) ||
             formatDate(drs.TDate),
           Description: getRefText(drs.ToLocation),
+          TouchingBranches: '',
           Amount: drs.Distance || drs.StartKms || '',
           Exclude: drs.Exclude,
           _sourceRef: drs,
@@ -2554,14 +2744,19 @@ if (
       }
     }
 
-    oGbThis.UnionList = result;
+    oGbThis.UnionList = result.filter(
+      (oDocument: TripDocumentVM) => !oDocument.Exclude,
+    );
+    oGbThis.ExcludedUnionList = result.filter(
+      (oDocument: TripDocumentVM) => oDocument.Exclude,
+    );
   }
 
   // ------------------- API: Get Trip Data -------------------
   getTripClosingPageData(): void {
     const oDataInPackets = {
-      AppVariableNames: 'LGT_ADV_ROW_ID',
-      AppListRefNames: 'DOCUMENT_TYPE,BILL_RECEIPT_TYPES',
+      AppVariableNames: 'LGT_ADV_ROW_ID,LGT_INVOICE_PRINT_URL,LGT_TRIP_CLOSING_PRINT_URL',
+      AppListRefNames: 'DOCUMENT_TYPE,BILL_RECEIPT_TYPES,EMPTY_RUN_TYPE',
       EntityRowId: sGbEntityRowId,
     };
 
@@ -2611,6 +2806,7 @@ if (
         oGbThis.emptyRunRecord = JSON.parse(
           JSON.stringify(oGbThis.EmptyRunEmptyRecord),
         );
+        oGbThis.ensureEmptyRunComboObjects();
         oGbThis.advanceRecord = JSON.parse(
           JSON.stringify(oGbThis.AdvanceEmptyRecord),
         );
@@ -2670,8 +2866,18 @@ else{
    * Persist child-grid changes immediately instead of waiting for the
    * page-level Save button.
    */
-  private persistTripDetailChanges(sDetailName: string): void {
+  private persistTripDetailChanges(
+    sDetailName: string,
+    fnAfterSave?: () => void,
+    lShowSuccessMessage: boolean = true,
+  ): void {
     if (!oGbThis.guardTripChildMutation(sDetailName)) {
+      return;
+    }
+
+    const sKilometerError = oGbThis.validateNonNegativeTripKilometers();
+    if (sKilometerError) {
+      ManageMsgPanel.showScreenMessage(MsgType.Error, sKilometerError, 'head');
       return;
     }
 
@@ -2684,6 +2890,8 @@ else{
     oGbThis.oDataEntity.Exclusions = {
       LhsHead: oGbThis.ExcLhsList,
       DrsHead: oGbThis.ExcDrsList,
+      AllLhsHead: oGbThis.AllLhsList,
+      AllDrsHead: oGbThis.AllDrsList,
       Toll: oGbThis.ExcTollList,
       Fuel: oGbThis.ExcFuelList,
       Advance: oGbThis.ExcTripAdvanceList,
@@ -2727,11 +2935,17 @@ else{
           oGbThis.refreshTripTabGridRows();
         }
 
-        ManageMsgPanel.showScreenMessage(
-          MsgType.Info,
-          `${sDetailName} saved successfully.`,
-          'head',
-        );
+        if (lShowSuccessMessage) {
+          ManageMsgPanel.showScreenMessage(
+            MsgType.Info,
+            `${sDetailName} saved successfully.`,
+            'head',
+          );
+        }
+
+        if (fnAfterSave) {
+          fnAfterSave();
+        }
       },
     );
   }
@@ -2748,6 +2962,8 @@ else{
     oGbThis.oDataEntity.Exclusions = {
       LhsHead: oGbThis.ExcLhsList,
       DrsHead: oGbThis.ExcDrsList,
+      AllLhsHead: oGbThis.AllLhsList,
+      AllDrsHead: oGbThis.AllDrsList,
       Toll: oGbThis.ExcTollList,
       Fuel: oGbThis.ExcFuelList,
       Advance: oGbThis.ExcTripAdvanceList,
@@ -2842,6 +3058,36 @@ oGbThis.oDataEntity.TripDetail.IsSettleNow= 0;
       oGbThis.isSubmitting = false;
     }
   }
+
+  isStartKmLocked(): boolean {
+    const oTrip = oGbThis.oDataEntity?.TripDetail;
+    return oGbThis.isTripClosedForEntry() || oTrip?.StartKmLocked === true;
+  }
+
+  private populateStartKmFromPreviousTrip(): void {
+    const oTrip = oGbThis.oDataEntity?.TripDetail;
+    const sVehicleRowId = oTrip?.VehicleNo?.Code;
+    if (!sVehicleRowId || sVehicleRowId === '-1') return;
+
+    oGbThis.oRestApiService.getPostApiResponse(
+      'LGT_TRIP',
+      'getVehicleKmStatus',
+      { VehicleRowId: sVehicleRowId, TripRowId: oTrip?.RowId ?? '-1' },
+      true,
+      (oApiResponse: any) => {
+        const sPreviousCloseKm = oApiResponse?.DataOutPackets?.PreviousCloseKm;
+        if (sPreviousCloseKm !== undefined && sPreviousCloseKm !== null && sPreviousCloseKm !== '') {
+          oTrip.StartKm = Number(sPreviousCloseKm);
+          oTrip.StartKmLocked = true;
+        } else {
+          // No previous close KM: the operator must be allowed to enter it.
+          oTrip.StartKmLocked = false;
+        }
+      },
+    );
+  }
+
+  
   onClickGoToNewEntry(sEntityRowId: any) {
     // let sRoutePath: string = "/App/lhs-entry";
     let sRoutePath: string = 'Tripclosingentry';
@@ -2899,14 +3145,15 @@ oGbThis.oDataEntity.TripDetail.IsSettleNow= 0;
       return;
     }
 
-    oGbThis.tripId = oGbThis.oDataEntity.TripDetail.RowId;
-
-    oGbThis.entityRowId = '-1';
-    oGbThis.triptext = oGbThis.oDataEntity.TripDetail.TripId;
-    oGbThis.vehicleId = oGbThis.oDataEntity.TripDetail.VehicleNo.Code;
-    oGbThis.vehicleNo = oGbThis.oDataEntity.TripDetail.VehicleNo.Text;
-    oGbThis.legacySessionId = sGbLegacySessionId;
-    oGbThis.showDieselModal = true;
+    oGbThis.persistTripDetailChanges('Trip', () => {
+      oGbThis.tripId = oGbThis.oDataEntity.TripDetail.RowId;
+      oGbThis.entityRowId = '-1';
+      oGbThis.triptext = oGbThis.oDataEntity.TripDetail.TripId;
+      oGbThis.vehicleId = oGbThis.oDataEntity.TripDetail.VehicleNo.Code;
+      oGbThis.vehicleNo = oGbThis.oDataEntity.TripDetail.VehicleNo.Text;
+      oGbThis.legacySessionId = sGbLegacySessionId;
+      oGbThis.showDieselModal = true;
+    }, false);
   }
   closetripevent(event: Event): void {
     const checkbox = event.target as HTMLInputElement;
@@ -2929,7 +3176,7 @@ oGbThis.oDataEntity.TripDetail.IsSettleNow= 0;
   closeDieselModal(lRefreshData: boolean = false) {
     this.showDieselModal = false;
     if (lRefreshData) {
-      oGbThis.getTripClosingPageData();
+      oGbThis.persistTripDetailChanges('Fuel');
     }
   }
 
@@ -3202,6 +3449,12 @@ oGbThis.oDataEntity.TripDetail.IsSettleNow= 0;
       return;
     }
 
+    oGbThis.persistTripDetailChanges('Trip', () => {
+      oGbThis.showNewAdvanceModal();
+    }, false);
+  }
+
+  private showNewAdvanceModal(): void {
     oGbThis.advanceRecord = JSON.parse(
       JSON.stringify(oGbThis.AdvanceEmptyRecord || {}),
     );
@@ -3447,6 +3700,16 @@ oGbThis.oDataEntity.TripDetail.IsSettleNow= 0;
 
     window.open(url, '_blank');
   }
+
+  openTripUpload(sRoute: 'FuelUpload' | 'ExpenseUpload' | 'FastagUpload'): void {
+    const url = buildLegacyUrl(
+      this.oRouter,
+      ['/App', sRoute],
+      sGbLegacySessionId,
+    );
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
   managePresaveValidation(): string {
     let msg = '';
 

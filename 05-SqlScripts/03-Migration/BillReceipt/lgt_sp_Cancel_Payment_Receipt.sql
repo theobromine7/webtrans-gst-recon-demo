@@ -22,7 +22,8 @@ BEGIN
     IF (@case = 0)  
     BEGIN  
 		
-        DECLARE @billnumber VARCHAR(100), @VmasterRowId INT;
+        DECLARE @billnumber VARCHAR(100), @VmasterRowId INT, @wasPosted BIT = 0;
+        SELECT @wasPosted = ISNULL(is_posting_dn,0) FROM tbl_receipts_head WHERE row_id=@nRowId;
         
         update tbl_receipts_head set status=@CancelPayment,cancel_user=@nLoginUser,isFinal=1 where row_id = @nRowId
 		
@@ -38,9 +39,11 @@ BEGIN
 		 --revers challen rec amount
 		 
 UPDATE ch
-SET ch.Total_Received_Amount = ISNULL(ch.Total_Received_Amount, 0) - src.TotalDeductionAmount
+SET ch.Total_Received_Amount = CASE WHEN ISNULL(ch.Total_Received_Amount, 0) >= src.TotalDeductionAmount
+                                   THEN ISNULL(ch.Total_Received_Amount, 0) - src.TotalDeductionAmount ELSE 0 END,
+    ch.is_not_allow = 0
 
-FROM tbl_challen_head_sales ch
+FROM TBL_REFERENCE ch
 INNER JOIN (
    
     SELECT 
@@ -50,7 +53,8 @@ INNER JOIN (
     WHERE recdet2rec_head = @nRowId
       AND recdet2chalen_head IS NOT NULL
     GROUP BY recdet2chalen_head
-) src ON ch.row_id = src.recdet2chalen_head;
+) src ON ch.row_id = src.recdet2chalen_head
+WHERE @wasPosted = 1;
 
 
 
@@ -74,7 +78,7 @@ update TBL_RECEIPT_DET set recd_amt= 0,deduction= 0,tds=0 where recdet2rec_head=
         );
 
        update r set is_not_allow=0
-		from TBL_CHALLEN_HEAD_SALES r
+		from TBL_REFERENCE r
 		left join TBL_RECEIPT_DET pd on pd.recdet2chalen_head=r.row_id
 		where pd.recdet2rec_head=@nRowId
 		and isnull(is_not_allow,0)=1

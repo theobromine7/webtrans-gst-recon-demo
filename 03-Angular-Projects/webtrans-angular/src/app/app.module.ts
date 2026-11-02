@@ -367,6 +367,19 @@ import { BankReconciliationComponent } from './domain/reports/bank-reconciliatio
 import { CashstatementprintComponent } from './Components/Print/cashstatementprint/cashstatementprint/cashstatementprint.component';
 import { TdsReportComponent } from './domain/reports/tds-report/tds-report.component';
 import { PayableoutstandingBDComponent } from './domain/reports/payableoutstanding-bd/payableoutstanding-bd.component';
+import { LhsRateListComponent } from './domain/Master/LhsRate/lhs-rate-list/lhs-rate-list.component';
+import { LhsRateEntryComponent } from './domain/Master/LhsRate/lhs-rate-entry/lhs-rate-entry.component';
+import { VehicleTripReportComponent } from './domain/reports/VehicleTripReport/vehicle-trip-report/vehicle-trip-report.component';
+import { RecievableoutstandingBdComponent } from './domain/reports/recievableoutstanding-bd/recievableoutstanding-bd.component';
+import { GstrnccreportComponent } from './domain/reports/gstrnccreport/gstrnccreport.component';
+import { LrChargesGstreportComponent } from './domain/reports/LrChargesGstreport/lr-charges-gstreport/lr-charges-gstreport.component';
+import { GcPendingForftlLhsComponent } from './domain/reports/gc-pending-forftl-lhs/gc-pending-forftl-lhs.component';
+import { BillsubmissionreportComponent } from './domain/reports/billsubmissionreport/billsubmissionreport.component';
+import { DeductionReportComponent } from './domain/reports/deduction-report/deduction-report.component';
+import { DieselReportComponent } from './domain/reports/diesel-report/diesel-report.component';
+import { MonthlyviewreportComponent } from './domain/reports/monthlyviewreport/monthlyviewreport.component';
+import { GcpendingforpoduploadComponent } from './domain/reports/gcpendingforpodupload/gcpendingforpodupload.component';
+import { BillsubmissionregisterreportComponent } from './domain/reports/billsubmissionregisterreport/billsubmissionregisterreport.component';
 
 // Create a list of components you want to be available as dialogs
 const DIALOG_COMPONENTS = [
@@ -599,8 +612,10 @@ export function initializeSessionManagement(
     CostCenterViewlistComponent,
     SalescontractlistComponent,
     LedgersListComponent,
+    GcpendingforpoduploadComponent,
     LedgersEntryComponent,
     TripCategoryListComponent,
+    MonthlyviewreportComponent,
     AdvanceReportComponent,
     TripCategoryEntryComponent,
     FranchisecontractlistComponent,
@@ -704,6 +719,7 @@ export function initializeSessionManagement(
     TmsSubReports,
     RouteUtilityViewlistComponent,
     RouteUtilityEntryComponent,
+    LrChargesGstreportComponent,
     FinanceDashboardComponent,
     BranchOperationsDashboardComponent,
     KpiCardComponent,
@@ -727,7 +743,11 @@ export function initializeSessionManagement(
     BankReconciliationComponent,
     TdsReportComponent,
     PayableoutstandingBDComponent,
-
+    LhsRateListComponent,
+    LhsRateEntryComponent,
+    VehicleTripReportComponent,
+    BillsubmissionreportComponent,
+    BillsubmissionregisterreportComponent,
     //* dont remove this declare DIALOG_COMPONENTS,
     // it is used to auto add new components to the module which will be used as dialog in the grid,
     // if you want to add a new dialog component then just add it to the DIALOG_COMPONENTS array and
@@ -736,6 +756,12 @@ export function initializeSessionManagement(
     ...DIALOG_COMPONENTS,
      CashstatementprintComponent,
      PayableoutstandingBDComponent,
+     RecievableoutstandingBdComponent,
+     GstrnccreportComponent,
+     GcPendingForftlLhsComponent,
+     DeductionReportComponent,
+     DieselReportComponent,
+     
   ],
   imports: [
     BrowserModule,

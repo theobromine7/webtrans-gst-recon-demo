@@ -77,7 +77,7 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.FranchiseContract
         [DBColumn("weight_end")]
         public int UnitEnd { get; set; }
         [DBColumn("minimum_weight")]
-        public int MinimumWeight { get; set; }
+        public double MinimumWeight { get; set; }
         [DBColumn("charge_unit2app_elm")]
         public ObjectReference? ChargeUnit { get; set; }
         [DBColumn("charge_apply_type2app_elm")]

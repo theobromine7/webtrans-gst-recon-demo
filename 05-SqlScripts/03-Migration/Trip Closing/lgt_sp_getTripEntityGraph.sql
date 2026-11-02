@@ -1,11 +1,4 @@
- --  lgt_sp_getTripEntityGraph 9265  
-
- 
-if exists (select 1 from sys.all_objects where lower(name) = lower('lgt_sp_getTripEntityGraph') and type = 'P')
-	drop procedure lgt_sp_getTripEntityGraph;	
-	
-go	
-CREATE    PROCEDURE [dbo].[lgt_sp_getTripEntityGraph]        
+CREATE OR ALTER PROCEDURE [dbo].[lgt_sp_getTripEntityGraph]        
     @nEntityRowId INT        
 AS        
 BEGIN        
@@ -37,7 +30,7 @@ WHERE v.row_id = @VehicleId;
         CAST(t.empty_run_km AS FLOAT) AS empty_run_km,    
         CAST(t.gps_km AS FLOAT) AS gps_km,    
         CAST(t.loaded_km AS FLOAT) AS loaded_km,    
-        CAST(t.operation_km AS FLOAT) AS operation_km,    
+        CAST(t.operation_km AS FLOAT) AS operation_km, CAST(t.start_km AS FLOAT) AS start_km, CAST(t.close_km AS FLOAT) AS close_km,    
         t.close_date,  
         t.createDate,    
 		
@@ -62,7 +55,7 @@ WHERE v.row_id = @VehicleId;
     SELECT     
  em.row_id,    
  em.trip2trip,    
- em.km,    
+ em.km, em.empty_run_type2app_elm AS EmptyRunType_Code, ert.name AS EmptyRunType_Text,    
  em.fromarea2_area as FromArea_Code,    
  em.toarea2_area as ToArea_Code,    
  ar1.name as FromArea_Text,    
@@ -71,7 +64,7 @@ WHERE v.row_id = @VehicleId;
  remarks    
     FROM tbl_trip_empty_run  em     
  LEFT JOIN tbl_area ar1 on ar1.row_id=em.fromarea2_area    
- LEFT JOIN tbl_area ar2 on ar2.row_id=em.toarea2_area    
+ LEFT JOIN tbl_area ar2 on ar2.row_id=em.toarea2_area LEFT JOIN tbl_app_list_elm ert ON ert.row_id = em.empty_run_type2app_elm    
     
     WHERE em.trip2trip = @nEntityRowId;        
         
@@ -372,8 +365,8 @@ SELECT
     a.eway_bill_no                            ,--AS EwayBillNo,    
     a.remarks                                 ,--AS Remarks,    
     a.trip_id,                               -- AS TripId    
-    a.IsExcluded    
-FROM tbl_lhs_head a    
+    a.IsExcluded, touch.TouchingBranches    
+FROM tbl_lhs_head a OUTER APPLY (SELECT STRING_AGG(b.branch_name, ', ') AS TouchingBranches FROM tbl_lhs_det ld INNER JOIN tbl_gdm_head gh ON gh.row_id = ld.lhs_gdm2gdm_head INNER JOIN tbl_branch b ON b.row_id = gh.gdm_to_br2branch WHERE ld.lhs_det2lhs_head = a.row_id) touch    
 LEFT JOIN tbl_app_list_elm s   ON s.row_id = a.lhs_state2app_elm    
 LEFT JOIN tbl_app_list_elm st  ON st.row_id = a.lhs_status2app_elm    
 LEFT JOIN tbl_app_list_elm lt  ON lt.row_id = a.load_type2app_list_elm    
@@ -598,6 +591,4 @@ WHERE
     WHERE        
         thead.trip_id2trip_head = @nEntityRowId    
     
-END;        
-    
-    
+END;

@@ -151,7 +151,7 @@ export class FtllhsentryComponent implements OnInit {
   getLhsEntryPageData(): void {
     let sContext = 'getLhsEntryPageData',
       oDataInPackets: any = {
-        "AppVariableNames": "CHECKGDM_EWAYBILL,IsRouteComp,vech_owner_mkt_min_frt,MaxWeight,PurchaseCntrOnPartyArea,Mkt_Fr_percent_ratio,vech_market_percentage,APPLY_CONTRACTLHS_LAR,LGT_LHS_PRINT_URL,CHARGESEDIT,LGT_IS_FRT_AND_OTH_CHR",
+        "AppVariableNames": "CHECKGDM_EWAYBILL,IsRouteComp,vech_owner_mkt_min_frt,MaxWeight,PurchaseCntrOnPartyArea,Mkt_Fr_percent_ratio,vech_market_percentage,APPLY_CONTRACTLHS_LAR,LGT_LHS_PRINT_URL,CHARGESEDIT,LGT_IS_FRT_AND_OTH_CHR,LGT_ISAUTOSET_LRDATA_TOLHS",
         "AppListRefNames": "GEN_UNITS,GDM_TYPE,LHS_STATUS,LHS_ROUTE_STATUS,LHS_DEMAND_STATUS,VEHICLE_OWNER_TYPE,BILL_RECEIPT_TYPES,CHALLEN_TYPE,CHALLAN_DOC_TYPE",
         "EntityRowId": sGbEntityRowId
       };
@@ -497,6 +497,7 @@ export class FtllhsentryComponent implements OnInit {
 
   private applyFirstSelectedLrToFtlHeader(aSelectedRecords: any[]): void {
     if (!aSelectedRecords || aSelectedRecords.length < 1) { return; }
+    if (Number(oGbThis.oAppVariables['LGT_ISAUTOSET_LRDATA_TOLHS'] || 0) !== 1) { return; }
 
     const oFirstLr: any = aSelectedRecords[0];
     if (!oGbThis.hasFtlHeaderDataForLrOverwrite()) {

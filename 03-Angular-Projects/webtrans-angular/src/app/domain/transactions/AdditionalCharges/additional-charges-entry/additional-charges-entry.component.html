@@ -135,7 +135,7 @@
                                  </div>
                                  <div style="flex: 1;">
                                     <label #TDSNature for="TDSNature" class="combo-dialog-label form-label">TDS
-                                       Nature<span class="star">*</span></label>
+                                       Nature<span *ngIf="isTdsNatureRequired()" class="star">*</span></label>
                                     <input type="text" class="form-control inputs" data-xcombo="SelectTDSNature"
                                        id="TDSNature" name="TDSNature"
                                        [(ngModel)]="oDataEntity.additionalhead.TDSNature.Text"

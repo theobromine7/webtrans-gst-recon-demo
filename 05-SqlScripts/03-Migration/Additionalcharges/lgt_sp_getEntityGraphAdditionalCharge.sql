@@ -4,7 +4,7 @@ begin
 end
 go
 
--- lgt_sp_getEntityGraphAdditionalCharge 2177
+-- lgt_sp_getEntityGraphAdditionalCharge 2038
 CREATE PROCEDURE lgt_sp_getEntityGraphAdditionalCharge
 (
     @nEntityRowId INT 
@@ -23,8 +23,8 @@ SET NOCOUNT ON;
 	addh.doc_date,
 	addh.vendor2bus_cust as Vendor_Code,
 	(select cust_name from TBL_BUS_CUST where row_id = addh.vendor2bus_cust) as Vendor_Text,
-	addh.tds_nature2tds_nature as TDSNature_Code ,
-	(Select tds_nature from TBL_TDS_NATURE where row_id = addh.tds_nature2tds_nature) as TDSNature_Text,
+	isnull(addh.tds_nature2tds_nature,-1) as TDSNature_Code ,
+	isnull((Select tds_nature from TBL_TDS_NATURE where row_id = addh.tds_nature2tds_nature),'') as TDSNature_Text,
 	addh.payment_mode2app_elm as PaymentMode_Code,
 	ale.name as PaymentMode_Text,
 	addh.bank2ledgers as BankName_Code,
@@ -33,9 +33,9 @@ SET NOCOUNT ON;
 	addh.transaction_date,
 	addh.remark,
 	addh.total_amount,
-	addh.tds_amount,
-	addh.rounding_amount,
-	addh.grand_total,
+	isnull(addh.tds_amount,0.0) as tds_amount,
+	isnull(addh.rounding_amount,0) as rounding_amount,
+	isnull(addh.grand_total,0) asgrand_total ,
 	addh.branch2branch as CreatedByBranch_Code,
 	br.branch_name as CreatedByBranch_Text,
 	addh.dept2bus_dept as CreatedByDept_Code,
@@ -52,7 +52,8 @@ SET NOCOUNT ON;
 	addh.uploadimg_cnt,
     addh.attachment_id,
 	addh.IsFinal,
-	addh.tdspercent,
+	--addh.tdspercent,
+	CAST(addh.tdspercent AS FLOAT) AS tdspercent,
 	addh.fin_year2fin_year as CreatedForYear_Code,
     CAST(YEAR(y.year1) AS VARCHAR(4)) + '-' + CAST(YEAR(y.year2) AS VARCHAR(4)) AS CreatedForYear_Text,
 	case 

@@ -30,7 +30,7 @@
       [dateEditable]="canEditCreationDate" [dateMax]="creationDateMax" (dateChange)="onCreationDateChange($event)"
       numberLabel="CN No" [numberValue]="oDataEntity.lrHead.LrId"
       manualLabel="Is Manual CN" [showManualToggle]="true" [isManual]="isManualCnSelected"
-      [canToggleManual]="!isEditMode" [numberEditable]="isManualCnSelected && !isEditMode"
+      [canToggleManual]="!isEditMode && !manualCnRequired" [numberEditable]="isManualCnSelected && !isEditMode"
       [numberPlaceholder]="isManualCnSelected ? 'Enter manual CN number' : 'Auto-generated on save'"
       (manualChange)="onManualCnChange($event)" (numberChange)="onManualCnNumberChange($event)">
     </app-entry-header-card>
@@ -50,7 +50,7 @@
 
       <div class="field-row">
         <div class="eway-input-wrap">
-          <ion-input class="app-input" label="Eway Bill No" labelPlacement="floating" placeholder="12-digit number"
+          <ion-input class="app-input" [label]="'Eway Bill No' + reqMark('EwayBillNumber')" labelPlacement="floating" placeholder="12-digit number"
             type="text" inputmode="numeric" maxlength="12" id="EwayBillNo" name="EwayBillNo"
             [disabled]="processcnEnableDisableDataMatrix('EwayBillNo')"
             [(ngModel)]="oDataEntity.lrHead.EwayBillNumber"
@@ -97,7 +97,7 @@
       <div class="form-group input-with-clear">
         <app-lookup-field
             label="To Branch"
-            [required]="true"
+            [required]="isRequired('ToBranch')"
             [value]="oDataEntity.lrHead.ToBranch.Text"
             [currentCode]="oDataEntity.lrHead.ToBranch.Code"
             [disabled]="processcnEnableDisableDataMatrix('ToBranch')"
@@ -109,7 +109,7 @@
       </div>
       <app-lookup-field
           label="Payable By"
-          [required]="true"
+          [required]="isRequired('PayableBy')"
           [value]="oDataEntity.lrHead.PayableBy.Text"
           [currentCode]="oDataEntity.lrHead.PayableBy.Code"
           [options]="oAppDataLists.GC_PAYABLE_BY"
@@ -120,11 +120,12 @@
     <div class="form-group input-with-clear">
       <app-lookup-field
           label="Consignor"
-          [required]="true"
+          [required]="isRequired('Consignor')"
           [value]="oDataEntity.lrHead.Consignor.Text"
           [currentCode]="oDataEntity.lrHead.Consignor.Code"
           [disabled]="processcnEnableDisableDataMatrix('Consignor')"
           [search]="searchConsignor"
+          [subtitle]="partySubtitle" searchPlaceholder="Search name or GST No"
           [clearable]="true"
           (selected)="selectSuggestion($event, 'Consignor')"
           (cleared)="clearField('Consignor')">
@@ -133,7 +134,7 @@
     <div class="form-group input-with-clear">
       <app-lookup-field
           label="From Location"
-          [required]="true"
+          [required]="isRequired('CollectionArea')"
           [value]="oDataEntity.lrHead.CollectionArea.Text"
           [currentCode]="oDataEntity.lrHead.CollectionArea.Code"
           [disabled]="processcnEnableDisableDataMatrix('FromLoc')"
@@ -146,11 +147,12 @@
     <div class="form-group input-with-clear">
       <app-lookup-field
           label="Consignee"
-          [required]="true"
+          [required]="isRequired('Consignee')"
           [value]="oDataEntity.lrHead.Consignee.Text"
           [currentCode]="oDataEntity.lrHead.Consignee.Code"
           [disabled]="processcnEnableDisableDataMatrix('Consignee')"
           [search]="searchConsignee"
+          [subtitle]="partySubtitle" searchPlaceholder="Search name or GST No"
           [clearable]="true"
           (selected)="selectSuggestion($event, 'Consignee')"
           (cleared)="clearField('Consignee')">
@@ -159,7 +161,7 @@
     <div class="form-group input-with-clear">
       <app-lookup-field
           label="To Location"
-          [required]="true"
+          [required]="isRequired('DeliveryArea')"
           [value]="oDataEntity.lrHead.DeliveryArea.Text"
           [currentCode]="oDataEntity.lrHead.DeliveryArea.Code"
           [disabled]="processcnEnableDisableDataMatrix('ToLoc')"
@@ -183,7 +185,7 @@
     <div class="form-group input-with-clear">
       <app-lookup-field
           label="Billing Party"
-          [required]="true"
+          [required]="isRequired('Customer')"
           [value]="oDataEntity.lrHead.Customer.Text"
           [currentCode]="oDataEntity.lrHead.Customer.Code"
           [disabled]="processcnEnableDisableDataMatrix('Customer')"
@@ -195,7 +197,7 @@
     </div>
     <div class="form-group input-with-clear">
       <div class="field-row">
-        <app-lookup-field label="Vehicle No"
+        <app-lookup-field label="Vehicle No" [required]="isRequired('VehicleNo')"
           [value]="oDataEntity.lrHead.VehicleNo.Text"
           [currentCode]="oDataEntity.lrHead.VehicleNo.Code"
           [disabled]="processcnEnableDisableDataMatrix('VehicleNo')"
@@ -210,7 +212,7 @@
       </div>
     </div>
     <div class="form-group input-with-clear">
-      <app-lookup-field label="Vehicle Type"
+      <app-lookup-field label="Vehicle Type" [required]="isRequired('VehicleType')"
         [value]="oDataEntity.lrHead.VehicleType.Text"
         [currentCode]="oDataEntity.lrHead.VehicleType.Code"
         [disabled]="processcnEnableDisableDataMatrix('VehicleType')"
@@ -427,7 +429,7 @@
       </div>
       <div class="input-container">
         <div class="form-group">
-          <app-lookup-field label="GC Type" [required]="true"
+          <app-lookup-field label="GC Type" [required]="isRequired('LrType')"
             [value]="oDataEntity.lrHead.LrType.Text"
             [currentCode]="oDataEntity.lrHead.LrType.Code"
             [options]="oAppDataLists.LR_TYPES"
@@ -436,7 +438,7 @@
           </app-lookup-field>
         </div>
         <div class="form-group">
-          <app-lookup-field label="Collection Type" [required]="true"
+          <app-lookup-field label="Collection Type" [required]="isRequired('CollectionType')"
             [value]="oDataEntity.lrHead.CollectionType.Text"
             [currentCode]="oDataEntity.lrHead.CollectionType.Code"
             [options]="oAppDataLists.COLLECTION_TYPE"
@@ -445,7 +447,7 @@
           </app-lookup-field>
         </div>
         <div class="form-group">
-          <app-lookup-field label="Delivery Type" [required]="true"
+          <app-lookup-field label="Delivery Type" [required]="isRequired('DeliveryType')"
             [value]="oDataEntity.lrHead.DeliveryType.Text"
             [currentCode]="oDataEntity.lrHead.DeliveryType.Code"
             [options]="oAppDataLists.DELIVERY_TYPE"
@@ -454,7 +456,7 @@
           </app-lookup-field>
         </div>
         <div class="form-group">
-          <app-lookup-field label="Billing Type" [required]="true"
+          <app-lookup-field label="Billing Type" [required]="isRequired('PaymentType')"
             [value]="oDataEntity.lrHead.PaymentType.Text"
             [currentCode]="oDataEntity.lrHead.PaymentType.Code"
             [options]="oAppDataLists.LR_PAYMENT_TYPES"
@@ -463,7 +465,7 @@
           </app-lookup-field>
         </div>
         <div class="form-group">
-          <app-lookup-field label="Transport Mode" [required]="true"
+          <app-lookup-field label="Transport Mode" [required]="isRequired('TransportMode')"
             [value]="oDataEntity.lrHead.TransportMode.Text"
             [currentCode]="oDataEntity.lrHead.TransportMode.Code"
             [options]="oAppDataLists.TRANSPORT_MODE"
@@ -584,13 +586,13 @@
             </div>
           </div>
           <div class="form-group">
-            <ion-input class="app-input" label="Part No *" labelPlacement="floating"
+            <ion-input class="app-input" [label]="'Part No' + reqMark('PartNo')" labelPlacement="floating"
               placeholder="Enter part number" id="PartNo" name="PartNo"
               [disabled]="processcnEnableDisableDataMatrix('PartNo')"
               [(ngModel)]="oLRDetailEmptyRecord.PartNo"></ion-input>
           </div>
           <div class="form-group">
-            <ion-input class="app-input" label="Item Description *" labelPlacement="floating" placeholder="Enter description"
+            <ion-input class="app-input" [label]="'Item Description' + reqMark('ItemDescription')" labelPlacement="floating" placeholder="Enter description"
               type="text" id="ItemDescription" name="ItemDescription"
               [disabled]="processcnEnableDisableDataMatrix('ItemDescription')"
               [(ngModel)]="oLRDetailEmptyRecord.ItemDescription">
@@ -599,7 +601,7 @@
           <div class="form-group">
             <app-lookup-field
           label="Packing Type"
-          [required]="true"
+          [required]="isRequired('PackingType')"
           [value]="oLRDetailEmptyRecord.PackingType.Text"
           [currentCode]="oLRDetailEmptyRecord.PackingType.Code"
           [options]="oAppDataLists.PACKAGING_TYPES"
@@ -609,21 +611,21 @@
           </div>
           <div class="form-row qty-weight-row">
             <div class="form-group col-6 pr-1">
-              <ion-input class="app-input" label="Item Qty *" labelPlacement="floating" type="number" id="ItemQty" name="ItemQty" [disabled]="processcnEnableDisableDataMatrix('ItemQty')" [(ngModel)]="oLRDetailEmptyRecord.ItemQty"></ion-input>
+              <ion-input class="app-input" [label]="'Item Qty' + reqMark('ItemQty')" labelPlacement="floating" type="number" id="ItemQty" name="ItemQty" [disabled]="processcnEnableDisableDataMatrix('ItemQty')" [(ngModel)]="oLRDetailEmptyRecord.ItemQty"></ion-input>
             </div>
 
             <div class="form-group col-6 pl-1">
-              <ion-input class="app-input" label="Weight *" labelPlacement="floating" type="number" id="ItemActualWeight" name="ItemActualWeight" [disabled]="processcnEnableDisableDataMatrix('ItemActualWeight')" [(ngModel)]="oLRDetailEmptyRecord.ItemActualWeight" (ngModelChange)="onWeightChanged($event)"></ion-input>
+              <ion-input class="app-input" [label]="'Weight' + reqMark('ItemActualWeight')" labelPlacement="floating" type="number" id="ItemActualWeight" name="ItemActualWeight" [disabled]="processcnEnableDisableDataMatrix('ItemActualWeight')" [(ngModel)]="oLRDetailEmptyRecord.ItemActualWeight" (ngModelChange)="onWeightChanged($event)"></ion-input>
             </div>
           </div>
           <div class="form-row qty-weight-row">
             <div class="form-group col-6 pr-1">
-              <ion-input class="app-input" label="Charged Weight" labelPlacement="floating" type="number" id="ItemChargedWeight" name="ItemChargedWeight" [disabled]="processcnEnableDisableDataMatrix('ItemChargedWeight')" [(ngModel)]="oLRDetailEmptyRecord.ItemChargedWeight"></ion-input>
+              <ion-input class="app-input" [label]="'Charged Weight' + reqMark('ItemChargedWeight')" labelPlacement="floating" type="number" id="ItemChargedWeight" name="ItemChargedWeight" [disabled]="processcnEnableDisableDataMatrix('ItemChargedWeight')" [(ngModel)]="oLRDetailEmptyRecord.ItemChargedWeight"></ion-input>
             </div>
             <div class="form-group col-6 pl-1">
               <app-lookup-field
           label="Units"
-          [required]="true"
+          [required]="isRequired('GeneralUnits')"
           [value]="oLRDetailEmptyRecord.GeneralUnits.Text"
           [currentCode]="oLRDetailEmptyRecord.GeneralUnits.Code"
           [options]="oAppDataLists.GEN_UNITS"
@@ -635,11 +637,11 @@
           </div>
           <div class="form-row qty-weight-row">
             <div class="form-group">
-              <ion-input class="app-input" label="Invoice No" labelPlacement="floating" type="text" id="InvoiceNo" name="InvoiceNo" [disabled]="processcnEnableDisableDataMatrix('InvoiceNo')" [(ngModel)]="oLRDetailEmptyRecord.InvoiceNo"></ion-input>
+              <ion-input class="app-input" [label]="'Invoice No' + reqMark('InvoiceNo')" labelPlacement="floating" type="text" id="InvoiceNo" name="InvoiceNo" [disabled]="processcnEnableDisableDataMatrix('InvoiceNo')" [(ngModel)]="oLRDetailEmptyRecord.InvoiceNo"></ion-input>
             </div>
 
             <div class="form-group">
-              <ion-input class="app-input" label="Invoice Value" labelPlacement="floating" type="number" id="InvoiceAmount" name="InvoiceAmount" [disabled]="processcnEnableDisableDataMatrix('InvoiceAmount')" [(ngModel)]="oLRDetailEmptyRecord.InvoiceAmount"></ion-input>
+              <ion-input class="app-input" [label]="'Invoice Value' + reqMark('InvoiceAmount')" labelPlacement="floating" type="number" id="InvoiceAmount" name="InvoiceAmount" [disabled]="processcnEnableDisableDataMatrix('InvoiceAmount')" [(ngModel)]="oLRDetailEmptyRecord.InvoiceAmount"></ion-input>
             </div>
           </div>
           <!-- <div class="form-group input-with-clear">
@@ -823,7 +825,7 @@
     <section class="items-section" [class.items-section--empty]="!oDataEntity.lrDetails?.length">
       <div class="items-head">
         <div>
-          <h2>Item details</h2>
+          <h2>Item details<b class="items-head__req" *ngIf="isRequired('ItemDetails')" aria-label="required">*</b></h2>
           <p>{{ oDataEntity.lrDetails?.length || 0 }} item(s)</p>
         </div>
         <ion-button size="small" (click)="openModal()">
@@ -852,8 +854,10 @@
           <dl class="item-card__grid">
             <div><dt>Packing</dt><dd>{{ oLRDetailsList.PackingType.Text || '—' }}</dd></div>
             <div><dt>Qty</dt><dd>{{ oLRDetailsList.ItemQty || '—' }}</dd></div>
-            <div class="item-card__editable"><dt>Weight</dt><dd><input class="item-card__number-input" type="number" inputmode="decimal" aria-label="Weight" [disabled]="processcnEnableDisableDataMatrix('ItemActualWeight')" [(ngModel)]="oLRDetailsList.ItemActualWeight" [ngModelOptions]="{standalone: true}" (ngModelChange)="onListWeightChanged(oLRDetailsList)" /></dd></div>
-            <div class="item-card__editable"><dt>Charged wt</dt><dd><input class="item-card__number-input" type="number" inputmode="decimal" aria-label="Charged weight" [disabled]="processcnEnableDisableDataMatrix('ItemChargedWeight')" [(ngModel)]="oLRDetailsList.ItemChargedWeight" [ngModelOptions]="{standalone: true}" (ngModelChange)="onListWeightChanged(oLRDetailsList)" /></dd></div>
+            <div class="item-card__editable"><dt>Weight</dt><dd><input class="item-card__number-input" type="number" inputmode="decimal" aria-label="Weight" [disabled]="processcnEnableDisableDataMatrix('ItemActualWeight')" [(ngModel)]="oLRDetailsList.ItemActualWeight" [ngModelOptions]="{standalone: true}" (ngModelChange)="onListWeightChanged(oLRDetailsList, 'actual')" /></dd></div>
+            <div class="item-card__editable"><dt>Charged wt</dt><dd><input class="item-card__number-input" type="number" inputmode="decimal" aria-label="Charged weight" [disabled]="processcnEnableDisableDataMatrix('ItemChargedWeight')" [(ngModel)]="oLRDetailsList.ItemChargedWeight" [ngModelOptions]="{standalone: true}" (ngModelChange)="onListWeightChanged(oLRDetailsList)"
+              [class.item-card__number-input--invalid]="isChargedBelowActual(oLRDetailsList)" [attr.aria-invalid]="isChargedBelowActual(oLRDetailsList)" />
+              <small class="item-card__error" *ngIf="isChargedBelowActual(oLRDetailsList)">Must be &ge; weight</small></dd></div>
             <div><dt>Units</dt><dd>{{ oLRDetailsList.GeneralUnits.Text || '—' }}</dd></div>
             <div><dt>Invoice no</dt><dd>{{ oLRDetailsList.InvoiceNo || '—' }}</dd></div>
             <div><dt>Invoice value</dt><dd>{{ oLRDetailsList.InvoiceAmount || '—' }}</dd></div>

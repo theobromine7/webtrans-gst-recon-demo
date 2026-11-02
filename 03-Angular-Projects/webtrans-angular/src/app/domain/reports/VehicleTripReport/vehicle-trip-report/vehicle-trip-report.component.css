@@ -1,0 +1,612 @@
+/* ---------------------------------------------------------------------------
+   Vehicle Trip Report
+   Reproduces the layout of VehicleTripReport_Format.xlsx:
+   one table block per vehicle, trips and LHS documents across the top,
+   metric rows down the left, and a Total column on the right.
+   --------------------------------------------------------------------------- */
+
+.vtr-filter-bar {
+	border: 1px solid lightgrey;
+	padding: 6px 8px;
+	margin-bottom: 8px;
+	gap: 12px;
+}
+
+.vtr-filter-item {
+	flex: 0 0 auto;
+}
+
+.vtr-filter-dates {
+	display: flex;
+	gap: 8px;
+	width: auto;
+}
+
+.vtr-date-field {
+	flex: 0 1 165px;
+	min-width: 140px;
+}
+
+.vtr-filter-vehicles {
+	flex: 1 1 320px;
+	min-width: 260px;
+}
+
+.vtr-filter-actions {
+	margin-left: auto;
+}
+
+.vtr-filter-bar .form-control:not(select) {
+	height: 30px;
+	min-height: 30px;
+	padding: 2px 6px;
+}
+
+.vtr-chip-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	max-height: 72px;
+	overflow-y: auto;
+	padding: 2px 0;
+}
+
+.vtr-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin: 0;
+	padding: 1px 7px;
+	border: 1px solid #c9d3dd;
+	border-radius: 11px;
+	background: #eef3f8;
+	color: #2f3e4d;
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 18px;
+	max-width: 190px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.vtr-chip-remove {
+	cursor: pointer;
+	color: #8a99a8;
+	font-size: 10px;
+}
+
+.vtr-chip-remove:hover {
+	color: #c0392b;
+}
+
+.vtr-chip-empty {
+	font-size: 11px;
+	color: #8a99a8;
+	line-height: 22px;
+}
+
+.vtr-clear-link {
+	font-size: 11px;
+	padding: 0;
+	text-decoration: none;
+}
+
+.vtr-report-meta {
+	font-size: 11px;
+	color: #6b7a89;
+	padding: 2px 2px 8px;
+	border-bottom: 1px solid #e4e9ee;
+	margin-bottom: 8px;
+}
+
+.vtr-meta-sep {
+	margin: 0 6px;
+	color: #c3ccd5;
+}
+
+.vtr-state {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 26px 12px;
+	font-size: 13px;
+	border-radius: 4px;
+}
+
+.vtr-loading-state {
+	color: #4a6f92;
+	background: #f3f8fd;
+}
+
+.vtr-empty-state {
+	color: #7b8794;
+	background: #f7f9fb;
+}
+
+.vtr-error-state {
+	color: #a12b1f;
+	background: #fdf1ef;
+	border: 1px solid #f3d3ce;
+	font-weight: 500;
+}
+
+/* ---------------------------------------------------------------------------
+   Report layout: three separate panes per vehicle
+     LEFT   (fixed)       - row keys / metric names
+     MIDDLE (scrollable)  - trip + LHS headers and values  <- the ONLY horizontal scroller
+     RIGHT  (fixed)       - Total
+   Every row has the same fixed height in all three panes so that rows line up.
+   --------------------------------------------------------------------------- */
+.vtr-report-scroll {
+	width: 100%;
+}
+
+.vtr-vehicle-block + .vtr-vehicle-block {
+	margin-top: 18px;
+}
+
+.vtr-split {
+	--vtr-row-h: 36px;        /* height of every row (all panes) */
+	--vtr-col-w: 160px;       /* minimum width of one LHS / trip column */
+	--vtr-label-w: 250px;     /* fixed Row Key pane */
+	--vtr-total-w: 118px;     /* fixed Total pane */
+	--vtr-body-max-h: 70vh;   /* panes scroll vertically (together) beyond this height */
+
+	display: flex;
+	align-items: flex-start;
+	width: 100%;
+	border: 1px solid #d7dee5;
+	border-radius: 4px;
+	background: #fff;
+	font-size: 11.5px;
+	color: #22303c;
+}
+
+.vtr-pane {
+	max-height: var(--vtr-body-max-h);
+}
+
+.vtr-pane-left {
+	flex: 0 0 var(--vtr-label-w);
+	width: var(--vtr-label-w);
+	overflow: hidden;
+	position: relative;
+	z-index: 2;
+	box-shadow: 1px 0 0 #d7dee5;
+}
+
+.vtr-pane-right {
+	flex: 0 0 var(--vtr-total-w);
+	width: var(--vtr-total-w);
+	overflow: hidden;
+	position: relative;
+	z-index: 2;
+	box-shadow: -1px 0 0 #d7dee5;
+}
+
+/* room for the horizontal scrollbar of the middle pane so the three panes stay aligned at the bottom */
+.vtr-pane-left::after,
+.vtr-pane-right::after {
+	content: '';
+	display: block;
+	height: 20px;
+}
+
+.vtr-pane-scroll {
+	flex: 1 1 0;
+	min-width: 0;
+	overflow-x: auto;
+	overflow-y: auto;
+}
+
+.vtr-scroll-inner {
+	display: grid;
+	grid-auto-flow: row;
+	grid-template-columns: repeat(var(--vtr-column-count), minmax(var(--vtr-col-w), max-content));
+	width: max-content;
+	min-width: 100%;
+}
+
+/* ---- rows and cells ------------------------------------------------------ */
+.vtr-pane-scroll .vtr-head,
+.vtr-pane-scroll .vtr-row {
+	display: contents;
+}
+
+.vtr-head {
+	position: sticky;
+	top: 0;
+	z-index: 3;
+}
+
+.vtr-row {
+	display: flex;
+	box-sizing: border-box;
+	height: var(--vtr-row-h);
+	width: 100%;
+}
+
+.vtr-pane-scroll .vtr-vehicle-row > .vtr-cell {
+	position: sticky;
+	top: 0;
+	z-index: 5;
+}
+
+.vtr-pane-scroll .vtr-trip-row > .vtr-cell {
+	position: sticky;
+	top: var(--vtr-row-h);
+	z-index: 5;
+}
+
+.vtr-pane-scroll .vtr-lhs-row > .vtr-cell {
+	position: sticky;
+	top: calc(var(--vtr-row-h) * 2);
+	z-index: 5;
+}
+
+.vtr-cell {
+	box-sizing: border-box;
+	height: 100%;
+	padding: 0 8px;
+	border-right: 1px solid #e2e8ee;
+	border-bottom: 1px solid #e2e8ee;
+	line-height: calc(var(--vtr-row-h) - 1px);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	color: #22303c;
+	background: #fff;
+}
+
+.vtr-pane-scroll .vtr-cell {
+	height: var(--vtr-row-h);
+	overflow: visible;
+	text-overflow: clip;
+	white-space: nowrap;
+}
+
+.vtr-data-cell {
+	min-width: var(--vtr-col-w);
+}
+
+.vtr-label-cell {
+	display: flex;
+	align-items: center;
+	width: 100%;
+	line-height: 1.25;
+	background: #f7f9fb;
+	font-weight: 600;
+	white-space: normal;
+}
+
+.vtr-label-text {
+	display: -webkit-box;
+	/* -webkit-line-clamp: 2; */
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.vtr-total-cell {
+	flex: 1 1 0;
+	min-width: 0;
+	background: #f2f6f0;
+	text-align: right;
+	font-weight: 600;
+	padding-right: 10px;
+}
+
+.vtr-num {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+/* ---- header rows --------------------------------------------------------- */
+/* Vehicle Number is repeated for each LHS column. */
+.vtr-vehicle-row .vtr-cell {
+	background: #e8f0f9;
+	font-weight: 700;
+	text-align: center;
+	color: #22303c;
+	border-bottom: 1px solid #c7d2dc;
+}
+
+.vtr-vehicle-row .vtr-label-cell {
+	justify-content: center;
+}
+
+.vtr-trip-row .vtr-cell {
+	background: #e8f0f9;
+	font-weight: 700;
+	text-align: center;
+	color: #22303c;
+	border-bottom: 1px solid #c7d2dc;
+}
+
+.vtr-trip-row .vtr-label-cell {
+	justify-content: center;
+}
+
+.vtr-trip-cell {
+	flex-shrink: 0;
+	min-width: 0;
+	border-left: 1px solid #c7d2dc;
+}
+
+.vtr-lhs-row .vtr-cell {
+	background: #f1f4f7;
+	text-align: center;
+	color: #34495e;
+	font-weight: 600;
+	border-bottom: 1px solid #c7d2dc;
+}
+
+.vtr-lhs-row .vtr-label-cell {
+	justify-content: center;
+}
+
+.vtr-total-head {
+	height: calc(var(--vtr-row-h) * 3);
+	line-height: calc(var(--vtr-row-h) * 3);
+	text-align: center;
+	background: #2c3e50;
+	color: #ffffff;
+	font-size: 12.5px;
+	font-weight: 700;
+	border-bottom: 1px solid #1e2c38;
+	border-right-color: #2c3e50;
+}
+
+/* ---- metric rows --------------------------------------------------------- */
+.vtr-na-row .vtr-cell {
+	background: #fcf8f4;
+	color: #8b8177;
+}
+
+.vtr-na-flag {
+	flex: 0 0 auto;
+	display: inline-block;
+	margin-left: 6px;
+	padding: 0 4px;
+	border: 1px solid #dcc3ae;
+	border-radius: 3px;
+	background: #f6e7d9;
+	color: #9a6a42;
+	font-size: 9px;
+	font-weight: 700;
+	letter-spacing: 0.4px;
+	line-height: 14px;
+}
+
+.vtr-na-cell {
+	color: #a89a8c;
+	font-style: italic;
+}
+
+.vtr-note-row .vtr-label-cell {
+	background: #fffbe8;
+	color: #6d5d21;
+	font-style: italic;
+}
+
+.vtr-note-row .vtr-cell {
+	background: #fffdf2;
+}
+
+.vtr-note-row .vtr-label-cell {
+	background: #fffbe8;
+}
+
+.vtr-note-cell {
+	flex: 1 1 0;
+	min-width: 0;
+	position: relative;
+	padding: 0;
+	white-space: normal;
+}
+
+/* absolutely positioned so the long note never widens the scrollable area */
+.vtr-note-text {
+	position: absolute;
+	top: 0;
+	right: 8px;
+	bottom: 0;
+	left: 8px;
+	display: -webkit-box;
+	/* -webkit-line-clamp: 2; */
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	align-items: center;
+	font-size: 11px;
+	line-height: 1.3;
+	color: #5f6b76;
+	padding-top: 4px;
+}
+
+.vtr-supplemental-row .vtr-label-cell {
+	background: #fbf5e6;
+	color: #6b5622;
+}
+
+.vtr-supplemental-row .vtr-data-cell {
+	background: #fffdf7;
+}
+
+.vtr-emphasis-row .vtr-cell {
+	font-weight: 700;
+	border-top: 2px solid #b9c8d6;
+}
+
+.vtr-emphasis-row .vtr-total-cell {
+	background: #e9f1e4;
+}
+
+/* ---- legend -------------------------------------------------------------- */
+.vtr-legend {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 14px;
+	margin-top: 16px;
+	padding: 12px 14px;
+	border: 1px solid #e2e8ee;
+	border-radius: 4px;
+	background: #fafcfd;
+	font-size: 11px;
+	color: #56636f;
+	line-height: 1.5;
+}
+
+.vtr-legend-block ul {
+	margin: 0;
+	padding-left: 16px;
+}
+
+.vtr-legend-block li {
+	margin-bottom: 5px;
+}
+
+.vtr-legend-title {
+	margin-bottom: 6px;
+	font-size: 11px;
+	font-weight: 700;
+	color: #2c3e50;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+}
+
+.vtr-legend-row {
+	display: inline-block;
+	min-width: 0;
+	margin-right: 4px;
+	padding: 0 4px;
+	border-radius: 2px;
+	background: #eef3f8;
+	color: #6b7a89;
+	font-size: 9.5px;
+	white-space: nowrap;
+}
+
+.vtr-s-chip {
+	display: inline-block;
+	padding: 0 4px;
+	border-radius: 2px;
+	background: #f6e7d9;
+	color: #9a6a42;
+	font-size: 9.5px;
+	font-weight: 700;
+}
+
+/* ---- responsive ---------------------------------------------------------- */
+@media (max-width: 1200px) {
+	.vtr-legend {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 768px) {
+	.vtr-filter-vehicles,
+	.vtr-filter-actions {
+		width: 100%;
+		flex: 1 1 100%;
+		margin-left: 0;
+	}
+
+	.vtr-filter-dates {
+		width: 100%;
+		flex: 1 1 100%;
+	}
+
+	.vtr-date-field {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
+	.vtr-legend {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* ---- print --------------------------------------------------------------- */
+@media print {
+	@page {
+		size: A4 landscape;
+		margin: 8mm;
+	}
+
+	.vtr-filter-bar,
+	.vtr-clear-link,
+	.vtr-legend,
+	.page-header {
+		display: none !important;
+	}
+
+	.vtr-report-meta {
+		border: none;
+		margin-bottom: 4px;
+		padding-bottom: 2px;
+	}
+
+	.vtr-vehicle-block {
+		break-inside: auto;
+	}
+
+	.vtr-vehicle-block + .vtr-vehicle-block {
+		break-before: page;
+		margin-top: 0;
+	}
+
+	/* print everything: no inner scrolling, columns share the page width */
+	.vtr-split {
+		--vtr-row-h: 22px;
+		--vtr-col-w: 0px;
+		--vtr-label-w: 150px;
+		--vtr-total-w: 72px;
+		--vtr-body-max-h: none;
+		font-size: 8.5px;
+	}
+
+	.vtr-pane,
+	.vtr-pane-scroll {
+		max-height: none;
+		overflow: visible;
+	}
+
+	.vtr-scroll-inner {
+		grid-template-columns: repeat(var(--vtr-column-count), minmax(0, 1fr));
+		width: 100%;
+		min-width: 0;
+	}
+
+	.vtr-pane-scroll .vtr-vehicle-row > .vtr-cell,
+	.vtr-pane-scroll .vtr-trip-row > .vtr-cell,
+	.vtr-pane-scroll .vtr-lhs-row > .vtr-cell {
+		position: static;
+	}
+
+	.vtr-pane-scroll .vtr-cell {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.vtr-pane-left::after,
+	.vtr-pane-right::after {
+		display: none;
+	}
+
+	.vtr-head {
+		position: static;
+	}
+
+	.vtr-cell {
+		padding: 0 3px;
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+	}
+
+	.vtr-data-cell,
+	.vtr-trip-cell {
+		flex-shrink: 1;
+		min-width: 0;
+	}
+}

@@ -65,7 +65,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.CreditInvoice
                             lrDict[lrId] = amount;
                     }
 
-                    
+
                     LRSstr = string.Join(",", lrDict.Select(x => $"{x.Key}:{x.Value}"));
                 }
                 if (LRSstr != "")
@@ -190,7 +190,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.CreditInvoice
             //List<CreditInvoiceChallenChargeSales> auxcharges = new List<CreditInvoiceChallenChargeSales>();
             //if (oPageDataSpec["Type"]=="1")
             //{
-               
+
             //    using (SqlConnection oSqlConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn))
             //    {
             //        using (SqlCommand oSqlCmd = new SqlCommand("lgt_sp_getAuxBillCharges", oSqlConn))
@@ -214,18 +214,20 @@ namespace LogisticsCoreApi.DataServices.Transactions.CreditInvoice
             //    //}).ToList();
 
             //}
-            
+
 
             oRetValue.Add("DropdownList", JsonConvert.SerializeObject(oDropdownListdata));
             oRetValue.Add("CreditInvoiceDataEntity", JsonConvert.SerializeObject(oCreditInvoiceEntity));
             oRetValue.Add("CreditInvoiceDetailsEmptyRecord", JsonConvert.SerializeObject(getCreditInvoiceDetailEmptyRecord()));
             oRetValue.Add("CreditInvoiceChargeDetailEmptyRecord", JsonConvert.SerializeObject(getCreditInvoiceChallenChargesEmptyRecord()));
+            oRetValue.Add("CreditInvoiceDeductionEmptyRecord", JsonConvert.SerializeObject(getCreditInvoiceChallenDeductionEmptyRecord()));
+            oRetValue.Add("DeductionChargeHeads", JsonConvert.SerializeObject(getDeductionChargeHeads()));
             oRetValue.Add("AttachmentDetailEmptyRecord", JsonConvert.SerializeObject(getCreditInvoiceAttachmentEmptyRecord()));
             oRetValue.Add("LogisticSessionData", JsonConvert.SerializeObject(AppDataAccess.retrieveLegacyLoginSessionData(oCoreSessionData)));
             oRetValue.Add("LRDetailEmptyRecord", JsonConvert.SerializeObject(getLRDATAEmptyRecord()));
             oRetValue.Add("LRListDetailEmptyRecord", JsonConvert.SerializeObject(getListLRDATAEmptyRecord()));
             oRetValue.Add("ChargeHeadKeys", JsonConvert.SerializeObject(chargeHeadKeys));
-           // oRetValue.Add("AuxCharges", JsonConvert.SerializeObject(auxcharges));
+            // oRetValue.Add("AuxCharges", JsonConvert.SerializeObject(auxcharges));
 
 
             return oRetValue;
@@ -327,6 +329,54 @@ namespace LogisticsCoreApi.DataServices.Transactions.CreditInvoice
             return oRetValue;
         }
 
+        private static CreditInvoiceChallenDeductionSales getCreditInvoiceChallenDeductionEmptyRecord()
+        {
+            CreditInvoiceChallenDeductionSales oRetValue =
+                (CreditInvoiceChallenDeductionSales)RafaiWFOrmImplementation.getNewDataObject(typeof(CreditInvoiceChallenDeductionSales));
+            oRetValue.DataState.DBAction = DBActionState.Create;
+            return oRetValue;
+        }
+
+        private static List<object> getDeductionChargeHeads()
+        {
+            List<object> oRetValue = new List<object>();
+            using (SqlConnection oSqlConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn))
+            using (SqlCommand oSqlCmd = new SqlCommand(@"
+                select
+                    (detail.rank * -1) as RowId,
+                    cast(head.row_id as varchar) as ChargeHead_Code,
+                    head.title as ChargeHead_Text,
+                    substring(head.chrg_code, 2, len(head.chrg_code)) as ChargeCode,
+                    detail.rank as Rank
+                from TBL_CHRG_TMPL_DEF definition with(nolock)
+                inner join TBL_CHRG_TMPL_DET detail with(nolock)
+                    on detail.chrg_tmpl_det2chrg_tmpl_def = definition.row_id
+                inner join TBL_CHRG_HEAD head with(nolock)
+                    on head.row_id = detail.chrg_tmpl_det2chrg_head
+                where definition.tml_id = 'DEDUCTIONCS'
+                order by detail.rank;", oSqlConn))
+            {
+                oSqlConn.Open();
+                using (SqlDataReader oSqlReader = oSqlCmd.ExecuteReader())
+                {
+                    while (oSqlReader.Read())
+                    {
+                        oRetValue.Add(new
+                        {
+                            RowId = Convert.ToInt32(oSqlReader["RowId"]),
+                            Amount = 0.0,
+                            TransporterAmount = 0.0,
+                            Code = Convert.ToString(oSqlReader["ChargeHead_Code"]),
+                            Text = Convert.ToString(oSqlReader["ChargeHead_Text"]),
+                            ChargeCode = Convert.ToString(oSqlReader["ChargeCode"]),
+                            Rank = Convert.ToInt32(oSqlReader["Rank"])
+                        });
+                    }
+                }
+            }
+            return oRetValue;
+        }
+
         private static CreditInvoiceAttachment getCreditInvoiceAttachmentEmptyRecord()
         {
             CreditInvoiceAttachment oRetValue = new CreditInvoiceAttachment();
@@ -373,6 +423,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.CreditInvoice
                     oCreditInvoiceEntity.creditinvoicechallenHead.CashType.Text = oAppDropdownList.Text;
 
                     oCreditInvoiceEntity.creditinvoicechallenCharges = new List<CreditInvoiceChallenChargeSales>();
+                    oCreditInvoiceEntity.creditinvoicechallenDeductions = new List<CreditInvoiceChallenDeductionSales>();
                     oCreditInvoiceEntity.creditinvoicechallendetailSales = new List<CreditInvoiceChallenDetailSales>();
                     oCreditInvoiceEntity.creditInvoiceAttachment = new List<CreditInvoiceAttachment>();
 
@@ -409,6 +460,12 @@ namespace LogisticsCoreApi.DataServices.Transactions.CreditInvoice
                                 oCreditInvoiceEntity.creditinvoicechallenCharges = aDataObjects.Cast<CreditInvoiceChallenChargeSales>().ToList();
                                 oCreditInvoiceEntity.creditinvoicechallenCharges.ForEach(detail => detail.DataState.DBAction = DBActionState.Update);
 
+                                // Deductions are loaded explicitly after this reader is closed.
+                                // Do not map this optional result set here: older deployed SPs have
+                                // different result-set layouts and an ORM mapping error would skip
+                                // the reliable direct loader below.
+                                oCreditInvoiceEntity.creditinvoicechallenDeductions = new List<CreditInvoiceChallenDeductionSales>();
+
                                 //oSqlReader.NextResult();
                                 //aDataObjects = new List<object>();
                                 //aDataObjects = RafaiWFOrmImplementation.getSqlToObject(typeof(CreditInvoiceAttachment), typeof(CreditInvoiceAttachment).GetProperties(), oSqlReader);
@@ -420,6 +477,9 @@ namespace LogisticsCoreApi.DataServices.Transactions.CreditInvoice
                     }
 
                     loadCreditInvoiceAttachments(nEntityRowId, oCreditInvoiceEntity);
+                    // Always reload deductions directly. This makes edit mode independent
+                    // of older deployed entity-graph result-set ordering.
+                    loadCreditInvoiceDeductions(nEntityRowId, oCreditInvoiceEntity);
                 }
             }
             catch (Exception oException)
@@ -428,6 +488,72 @@ namespace LogisticsCoreApi.DataServices.Transactions.CreditInvoice
 
             }
             return oCreditInvoiceEntity;
+        }
+
+        private static void loadCreditInvoiceDeductions(int nEntityRowId, CreditInvoiceEntity oCreditInvoiceEntity)
+        {
+            oCreditInvoiceEntity.creditinvoicechallenDeductions = new List<CreditInvoiceChallenDeductionSales>();
+            using (SqlConnection oSqlConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn))
+            using (SqlCommand oSqlCmd = new SqlCommand(@"
+                select d.row_id, d.chal_deduction2chal_head,
+                       d.chal_deduction2challr_head, d.deduction2chrg_head,
+                       d.deduction_amount, d.deduction_scope, d.remark,
+                       ch.title as ChargeHeadText,
+                       case when d.deduction_scope = 'BILL' then 'Entire Bill'
+                            else isnull(cast(lr.lr_id as varchar(100)), cast(d.chal_deduction2challr_head as varchar(30)))
+                       end as LrText
+                from TBL_CHALLEN_DEDUCTION_SALES d with(nolock)
+                left join TBL_CHRG_HEAD ch with(nolock) on ch.row_id = d.deduction2chrg_head
+                left join TBL_LR_HEAD lr with(nolock) on lr.row_id = d.chal_deduction2challr_head
+                where d.chal_deduction2chal_head = @nEntityRowId
+                order by d.row_id;", oSqlConn))
+            {
+                oSqlCmd.Parameters.AddWithValue("@nEntityRowId", nEntityRowId);
+                oSqlConn.Open();
+
+                // This API is shared by clients that may not have opted into the
+                // detailed deduction feature or installed its table yet.
+                using (SqlCommand oTableCheck = new SqlCommand(
+                    "select case when object_id('dbo.TBL_CHALLEN_DEDUCTION_SALES', 'U') is null then 0 else 1 end;",
+                    oSqlConn))
+                {
+                    if (Convert.ToInt32(oTableCheck.ExecuteScalar()) == 0)
+                    {
+                        return;
+                    }
+                }
+
+                using (SqlDataReader oSqlReader = oSqlCmd.ExecuteReader())
+                {
+                    while (oSqlReader.Read())
+                    {
+                        CreditInvoiceChallenDeductionSales oDeduction =
+                            (CreditInvoiceChallenDeductionSales)RafaiWFOrmImplementation.getNewDataObject(
+                                typeof(CreditInvoiceChallenDeductionSales));
+
+                        oDeduction.RowId = Convert.ToInt32(oSqlReader["row_id"]);
+                        oDeduction.ParentRowId = Convert.ToInt32(oSqlReader["chal_deduction2chal_head"]);
+                        oDeduction.LrRowId = oSqlReader["chal_deduction2challr_head"] == DBNull.Value
+                            ? (int?)null
+                            : Convert.ToInt32(oSqlReader["chal_deduction2challr_head"]);
+                        oDeduction.ChargeHeadRowId = Convert.ToInt32(oSqlReader["deduction2chrg_head"]);
+                        oDeduction.DeductionAmount = Convert.ToDouble(oSqlReader["deduction_amount"]);
+                        oDeduction.DeductionScope = Convert.ToString(oSqlReader["deduction_scope"]) ?? "";
+                        oDeduction.Remark = oSqlReader["remark"] == DBNull.Value
+                            ? ""
+                            : Convert.ToString(oSqlReader["remark"]);
+                        oDeduction.ChargeHeadText = oSqlReader["ChargeHeadText"] == DBNull.Value
+                            ? ""
+                            : Convert.ToString(oSqlReader["ChargeHeadText"]);
+                        oDeduction.LrText = oSqlReader["LrText"] == DBNull.Value
+                            ? ""
+                            : Convert.ToString(oSqlReader["LrText"]);
+                        oDeduction.DataState.DBAction = DBActionState.Update;
+
+                        oCreditInvoiceEntity.creditinvoicechallenDeductions.Add(oDeduction);
+                    }
+                }
+            }
         }
 
         private static void loadCreditInvoiceAttachments(int nEntityRowId, CreditInvoiceEntity oCreditInvoiceEntity)
@@ -609,6 +735,14 @@ namespace LogisticsCoreApi.DataServices.Transactions.CreditInvoice
 
 
                 oUserEntryCreditInvoiceEntity = JsonConvert.DeserializeObject<CreditInvoiceEntity>(sUserEntryCreditInvoiceEntityGraph);
+                if (oUserEntryCreditInvoiceEntity == null || oUserEntryCreditInvoiceEntity.creditinvoicechallenHead == null)
+                {
+                    throw new InvalidOperationException("Credit invoice data is missing.");
+                }
+                oUserEntryCreditInvoiceEntity.creditinvoicechallendetailSales ??= new List<CreditInvoiceChallenDetailSales>();
+                oUserEntryCreditInvoiceEntity.creditinvoicechallenCharges ??= new List<CreditInvoiceChallenChargeSales>();
+                oUserEntryCreditInvoiceEntity.creditinvoicechallenDeductions ??= new List<CreditInvoiceChallenDeductionSales>();
+                validateAndApplyDeductions(oUserEntryCreditInvoiceEntity);
                 lIsNewCreditInvoiceEntry = (oUserEntryCreditInvoiceEntity.creditinvoicechallenHead.DataState.DBAction == DBActionState.Create) ? true : false;
 
 
@@ -668,6 +802,96 @@ namespace LogisticsCoreApi.DataServices.Transactions.CreditInvoice
 
             }
             return oRetResponse;
+        }
+
+        private static void validateAndApplyDeductions(CreditInvoiceEntity oEntity)
+        {
+            List<CreditInvoiceChallenDeductionSales> aDeductions = (oEntity.creditinvoicechallenDeductions ?? new List<CreditInvoiceChallenDeductionSales>())
+                .Where(x => x.DataState.DBAction != DBActionState.Delete)
+                .ToList();
+
+            if (aDeductions.Count == 0)
+            {
+                return; // Preserve the legacy Discount fields for invoices not using detailed deductions.
+            }
+
+            HashSet<int> aValidChargeHeadIds = getValidDeductionChargeHeadIds();
+            HashSet<string> aUsedDeductionKeys = new HashSet<string>();
+            foreach (CreditInvoiceChallenDeductionSales oDeduction in aDeductions)
+            {
+                oDeduction.DeductionScope = (oDeduction.DeductionScope ?? "").Trim().ToUpperInvariant();
+                if (oDeduction.DeductionScope != "LR" && oDeduction.DeductionScope != "BILL")
+                    throw new InvalidOperationException("Deduction type must be LR-wise or Bill-wise.");
+                if (oDeduction.DeductionAmount <= 0)
+                    throw new InvalidOperationException("Deduction amount must be greater than zero.");
+                if (oDeduction.ChargeHeadRowId <= 0 || !aValidChargeHeadIds.Contains(oDeduction.ChargeHeadRowId))
+                    throw new InvalidOperationException("Please select a valid deduction charge head.");
+                if (oDeduction.DeductionScope == "LR" && (!oDeduction.LrRowId.HasValue || oDeduction.LrRowId <= 0))
+                    throw new InvalidOperationException("Please select an LR for every LR-wise deduction.");
+                if (oDeduction.DeductionScope == "BILL")
+                    oDeduction.LrRowId = null;
+                oDeduction.Remark = (oDeduction.Remark ?? string.Empty).Trim();
+                if (oDeduction.Remark.Length > 500)
+                    throw new InvalidOperationException("Deduction remark cannot exceed 500 characters.");
+
+                string sDeductionKey = $"{oDeduction.DeductionScope}|{oDeduction.LrRowId ?? 0}|{oDeduction.ChargeHeadRowId}";
+                if (!aUsedDeductionKeys.Add(sDeductionKey))
+                    throw new InvalidOperationException("The same charge head cannot be entered twice for the same LR or bill.");
+            }
+
+            foreach (IGrouping<int, CreditInvoiceChallenDeductionSales> oGroup in aDeductions
+                .Where(x => x.DeductionScope == "LR" && x.LrRowId.HasValue)
+                .GroupBy(x => x.LrRowId!.Value))
+            {
+                CreditInvoiceChallenDetailSales? oLr = oEntity.creditinvoicechallendetailSales!
+                    .FirstOrDefault(x => x.DataState.DBAction != DBActionState.Delete && x.LrID == oGroup.Key);
+                if (oLr == null)
+                    throw new InvalidOperationException($"The LR selected for deduction ({oGroup.Key}) is not present in this invoice.");
+
+                double dLrDeduction = oGroup.Sum(x => x.DeductionAmount);
+                double dLrTaxable = oLr.CSAmount ?? 0;
+                if (dLrDeduction > dLrTaxable + 0.001)
+                    throw new InvalidOperationException($"LR-wise deduction for {oLr.LrText ?? oGroup.Key.ToString()} cannot exceed its taxable amount {dLrTaxable:0.00}.");
+            }
+
+            double dTotalDeduction = aDeductions.Sum(x => x.DeductionAmount);
+            double dBillTaxable = oEntity.creditinvoicechallenHead!.TotalAmount ?? 0;
+            if (dTotalDeduction > dBillTaxable + 0.001)
+                throw new InvalidOperationException($"Total deduction {dTotalDeduction:0.00} cannot exceed the bill taxable amount {dBillTaxable:0.00}.");
+
+            foreach (CreditInvoiceChallenDetailSales oLr in oEntity.creditinvoicechallendetailSales!
+                .Where(x => x.DataState.DBAction != DBActionState.Delete))
+            {
+                double dLrDeduction = aDeductions
+                    .Where(x => x.DeductionScope == "LR" && x.LrRowId == oLr.LrID)
+                    .Sum(x => x.DeductionAmount);
+                oLr.Discount = dLrDeduction;
+                oLr.RecievedAmount = (oLr.CSAmount ?? 0) - dLrDeduction;
+            }
+            oEntity.creditinvoicechallenHead.Discount = dTotalDeduction;
+        }
+
+        private static HashSet<int> getValidDeductionChargeHeadIds()
+        {
+            HashSet<int> oRetValue = new HashSet<int>();
+            using (SqlConnection oSqlConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn))
+            using (SqlCommand oSqlCmd = new SqlCommand(@"
+                select distinct head.row_id
+                from TBL_CHRG_TMPL_DEF definition with(nolock)
+                inner join TBL_CHRG_TMPL_DET detail with(nolock)
+                    on detail.chrg_tmpl_det2chrg_tmpl_def = definition.row_id
+                inner join TBL_CHRG_HEAD head with(nolock)
+                    on head.row_id = detail.chrg_tmpl_det2chrg_head
+                where definition.tml_id = 'DEDUCTIONCS';", oSqlConn))
+            {
+                oSqlConn.Open();
+                using (SqlDataReader oSqlReader = oSqlCmd.ExecuteReader())
+                {
+                    while (oSqlReader.Read())
+                        oRetValue.Add(Convert.ToInt32(oSqlReader["row_id"]));
+                }
+            }
+            return oRetValue;
         }
 
         private static void ChekLrNtBilled(string LrIds, out int IsValid, out string InvalidLrs)
@@ -803,6 +1027,14 @@ namespace LogisticsCoreApi.DataServices.Transactions.CreditInvoice
                     typeof(CreditInvoiceChallenChargeSales).GetProperties(), oPreProcessedCreditInvoiceEntity.creditinvoicechallenHead.RowId)
                 );
 
+            aTableObjects = (oPreProcessedCreditInvoiceEntity.creditinvoicechallenDeductions ?? new List<CreditInvoiceChallenDeductionSales>()).ToArray();
+            oSaveSqls.Add("ChallenDeductionsSales",
+                    RafaiWFOrmImplementation.getSaveSql(
+                    RafaiWFOrmImplementation.getObjectInfo(typeof(CreditInvoiceChallenDeductionSales)),
+                    aTableObjects,
+                    typeof(CreditInvoiceChallenDeductionSales).GetProperties(), oPreProcessedCreditInvoiceEntity.creditinvoicechallenHead.RowId)
+                );
+
             aTableObjects = (oPreProcessedCreditInvoiceEntity.creditInvoiceAttachment ?? new List<CreditInvoiceAttachment>()).ToArray();
             oSaveSqls.Add("CreditInvoiceAttachment",
                     RafaiWFOrmImplementation.getSaveSql(
@@ -822,6 +1054,10 @@ namespace LogisticsCoreApi.DataServices.Transactions.CreditInvoice
             sSaveSql = sSaveSql + oSaveSqls["ChallenChargesSales"].DeleteSql;
             sSaveSql = sSaveSql + oSaveSqls["ChallenChargesSales"].InsertSql;
             sSaveSql = sSaveSql + oSaveSqls["ChallenChargesSales"].UpdateSql;
+
+            sSaveSql = sSaveSql + oSaveSqls["ChallenDeductionsSales"].DeleteSql;
+            sSaveSql = sSaveSql + oSaveSqls["ChallenDeductionsSales"].InsertSql;
+            sSaveSql = sSaveSql + oSaveSqls["ChallenDeductionsSales"].UpdateSql;
 
             sSaveSql = sSaveSql + oSaveSqls["CreditInvoiceAttachment"].DeleteSql;
             sSaveSql = sSaveSql + oSaveSqls["CreditInvoiceAttachment"].InsertSql;

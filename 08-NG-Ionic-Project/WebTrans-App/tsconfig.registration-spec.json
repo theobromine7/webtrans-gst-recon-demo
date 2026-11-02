@@ -5,5 +5,5 @@
   "extends": "./tsconfig.spec.json",
   "compilerOptions": { "lib": ["es2022", "dom"] },
   "files": ["src/test.ts", "src/polyfills.ts"],
-  "include": ["src/framework/core/menu-model.service.spec.ts", "src/framework/core/page-access.service.spec.ts", "src/framework/core/client-config.service.spec.ts", "src/app/auth/register/register.page.spec.ts"]
+  "include": ["src/framework/core/app-update.service.spec.ts", "src/framework/core/menu-model.service.spec.ts", "src/framework/core/page-access.service.spec.ts", "src/framework/core/client-config.service.spec.ts", "src/app/auth/register/register.page.spec.ts"]
 }

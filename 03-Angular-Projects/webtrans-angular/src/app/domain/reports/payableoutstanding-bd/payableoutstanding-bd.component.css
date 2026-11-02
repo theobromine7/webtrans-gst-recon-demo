@@ -1,33 +1,127 @@
 .parm-form-flex-extn {
-	border: 0px solid blue; 
-	padding: 3px; 
-	height: 220px;
+	border: 0px solid blue;
+	padding: 3px;
+	height: 88px;
 	margin: 0px !important;
 }
 
+/* All filters in one line, with a clear distance between them */
+.filter-row {
+	flex-wrap: nowrap !important;
+	gap: 20px !important;
+	padding: 3px 3px 8px 3px !important;
+	overflow-x: auto;
+}
+
+/* From Date and To Date side by side */
+.date-group {
+	display: grid;
+	grid-template-columns: 190px 190px;   /* width of each date box */
+	grid-template-rows: auto auto;
+	grid-auto-flow: column;
+	column-gap: 20px;                     /* distance between From and To */
+	flex: 0 0 auto;
+	width: auto;
+}
+.date-group br {
+	display: none;
+}
+
+/* Billing Party fills the space between the dates and the buttons */
+.billing-group {
+	flex: 1 1 auto;
+	min-width: 250px;
+	width: auto !important;
+}
+
+/* Search + Download : extreme right, level with the input boxes */
+.filter-actions {
+	margin-left: auto;
+	flex: 0 0 auto;
+	margin-top: 26px;          /* pushes the buttons down to the input level */
+	padding: 0 8px 0 0;
+}
+.filter-actions .btn {
+	margin: 0 !important;
+}
+
 .label-branches {
-	display: inline-block; 
+	display: inline-block;
 	width: 100%;
 }
 
 .span-select-all {
-	float: right !important;  
+	float: right !important;
 	margin-right: 7px;
 }
 
+/* Box is now a fixed height, like the first screenshot */
 .div-branch-list {
-	height: 33%; 
-	padding: 5px; 
-	border: 1px solid lightgrey; 
-	max-height: 150px; 
+	height: 66px;
+	padding: 5px;
+	border: 1px solid lightgrey;
+	max-height: 150px;
 	overflow-y: auto;
 }
 
 .label-as-branch-item {
-	width: 48%; 
-	height: 25px; 
-	padding: 3px; 
-	margin: 3px; 
-	background-color:#e6e6e6; 
+	width: 48%;
+	height: 25px;
+	padding: 3px;
+	margin: 3px;
+	background-color: #e6e6e6;
 	font-size: 11px;
 }
+
+
+/* Amount columns */
+.ag-theme-custom .ag-cell.payable-billing,
+.ag-theme-alpine .ag-cell.payable-billing {
+  background-color: #eef6ff !important;
+  color: #174ea6 !important;
+  font-weight: 600;
+}
+
+.ag-theme-custom .ag-cell.payable-adjusted,
+.ag-theme-alpine .ag-cell.payable-adjusted {
+  background-color: #fff5e8 !important;
+  color: #945200 !important;
+  font-weight: 600;
+}
+
+.ag-theme-custom .ag-cell.payable-outstanding,
+.ag-theme-alpine .ag-cell.payable-outstanding {
+  background-color: #eaf7ee !important;
+  color: #176b36 !important;
+  font-weight: 700;
+}
+
+/* Main and secondary lines inside a cell */
+.ag-theme-custom .payable-outstanding-cell,
+.ag-theme-alpine .payable-outstanding-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 34px;
+  line-height: 1.4;
+}
+
+.ag-theme-custom .payable-outstanding-primary,
+.ag-theme-alpine .payable-outstanding-primary {
+  font-weight: 500;
+}
+
+.ag-theme-custom .payable-outstanding-secondary,
+.ag-theme-alpine .payable-outstanding-secondary {
+  font-size: 10px;
+  color: #555;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.ag-theme-custom .payment-reference,
+.ag-theme-alpine .payment-reference {
+  color: #555;
+  font-size: 10px;
+}
+

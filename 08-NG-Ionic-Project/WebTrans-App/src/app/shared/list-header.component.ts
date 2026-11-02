@@ -45,7 +45,7 @@ import { ListStatusTab, ListStatusTabsComponent } from './list-status-tabs.compo
         </ion-buttons>
       </ion-toolbar>
       <app-list-filter-bar *ngIf="dateFrom; else compactTools" [searchPlaceholder]="searchPlaceholder"
-        [searchValue]="searchValue" [dateFrom]="dateFrom" [dateTo]="dateTo || ''" [tabs]="tabs" [activeTab]="activeTab"
+        [searchValue]="searchValue" [dateFrom]="dateFrom" [dateTo]="dateTo || ''" [dateAll]="dateAll" [dateShowAll]="dateShowAll" [tabs]="tabs" [activeTab]="activeTab"
         [activeCount]="count" [ariaLabel]="title + ' status'" (search)="search.emit($event)"
         (dateRangeChange)="dateRangeChange.emit($event)" (tabChange)="tabChange.emit($event)"></app-list-filter-bar>
       <ng-template #compactTools>
@@ -100,6 +100,9 @@ export class ListHeaderComponent {
   /** yyyy-MM-dd. Setting it switches the tools area to app-list-filter-bar. */
   @Input() dateFrom: string | null = null;
   @Input() dateTo: string | null = null;
+  /** See app-list-filter-bar: list not date filtered / offer an All chip. */
+  @Input() dateAll = false;
+  @Input() dateShowAll = false;
   @Output() dateRangeChange = new EventEmitter<ListDateRange>();
 
   scrolled = false;

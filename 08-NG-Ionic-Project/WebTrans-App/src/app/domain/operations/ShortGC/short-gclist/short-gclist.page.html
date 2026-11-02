@@ -1,6 +1,7 @@
 <app-list-header title="Short GC List" [count]="oCnList?.length"
   searchPlaceholder="Search GC ID, vehicle or party" [searchValue]="LrId" (search)="applySearch($event)"
   [dateFrom]="fromdate" [dateTo]="todate" (dateRangeChange)="onDateRange($event)"
+  [dateAll]="isOpenTab && !lOpenUsesDates" [dateShowAll]="isOpenTab"
   [tabs]="statusTabs" [activeTab]="selectedTab === 'Closed' ? 'closed' : 'open'" (tabChange)="onSegmentChange($event)">
   <ion-button listActions appScan [scanFormats]="lrScanFormats" (scanned)="onQrScanned($event.value)" aria-label="Scan LR or DWB sticker">
     <ion-icon slot="icon-only" name="qr-code-outline"></ion-icon>
@@ -143,6 +144,12 @@
   </div>
 
 
+
+
+  <!-- Next page (newest first, nBeforeRowId) while the last page was full. -->
+  <ion-infinite-scroll (ionInfinite)="onLoadMore($event)" [disabled]="!lHasMorePages">
+    <ion-infinite-scroll-content loadingText="Loading more..."></ion-infinite-scroll-content>
+  </ion-infinite-scroll>
 
   <app-list-create-fab slot="fixed" route="/domain/short-gcentry" label="New Short GC"></app-list-create-fab>
 </ion-content>

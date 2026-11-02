@@ -73,6 +73,7 @@ export class CreditInvoiceEntryComponent implements OnInit {
 
   oCreditInvoiceDetailEmptyRecord: any = {};
   oCreditInvoiceChargeDetailEmptyRecord: any = {};
+  oCreditInvoiceDeductionEmptyRecord: any = {};
   oLRDetailEmptyRecord: any = {};
   AttachmentDetailEmptyRecord: any = {};
   sAttachmentDetailEmpty: string = '';
@@ -100,6 +101,14 @@ export class CreditInvoiceEntryComponent implements OnInit {
   oLRwID: number = 0;
   oDESC: number = 0;
   oisAdmin: number = 1;
+  deductionChargeHeads: any[] = [];
+  deductionDrafts: any[] = [];
+  deductionPreservedRows: any[] = [];
+  deductionContextLrId: number | null = null;
+  deductionContextLrText: string = '';
+  isDeductionPopupOpen: boolean = false;
+  deductionValidationMessage: string = '';
+  legacyBillDeductionCarryForward: number = 0;
 
 
   @HostListener('body:scroll', ['$event']) handleScroll() {
@@ -454,6 +463,280 @@ export class CreditInvoiceEntryComponent implements OnInit {
     const ch = this.chargeHeadKeys.find((x: any) => x.ChargeCode == chargeCode);
     return ch ? ch.ChargeHead : '';
   }
+
+  get activeInvoiceLrs(): any[] {
+    return (this.oCreditInvoiceDataEntity?.creditinvoicechallendetailSales || [])
+      .filter((x: any) => !this.oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(x));
+  }
+
+  isChargeHeadWiseDeductionMode(): boolean {
+    // The client setting is authoritative in both directions.
+    return String(this.oAppVariables?.['LGT_CI_DEDUCTION_CHARGE_WISE'] || '0') === '1';
+  }
+
+  private prepareLegacyDeductionMode(): void {
+    const deductions = this.oCreditInvoiceDataEntity?.creditinvoicechallenDeductions || [];
+    const active = deductions.filter((row: any) => !this.oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(row));
+    const existingLrTotal = this.activeInvoiceLrs.reduce(
+      (sum: number, lr: any) => sum + Number(lr.Discount || 0), 0);
+    if (active.length === 0) {
+      const headerDiscount = Number(this.oCreditInvoiceDataEntity?.creditinvoicechallenHead?.Discount || 0);
+      this.legacyBillDeductionCarryForward = Math.max(0, headerDiscount - existingLrTotal);
+      return;
+    }
+
+    // Copy the detailed totals into the legacy fields before marking the detail
+    // rows for deletion. This keeps the displayed/saved amounts intact while
+    // allowing the user to edit each LR with the original manual input.
+    this.activeInvoiceLrs.forEach((lr: any) => {
+      const lrDeduction = active
+        .filter((row: any) => row.DeductionScope === 'LR' && Number(row.LrRowId) === Number(lr.LrID))
+        .reduce((sum: number, row: any) => sum + Number(row.DeductionAmount || 0), 0);
+      lr.Discount = Number(lrDeduction.toFixed(2));
+      lr.RecievedAmount = Number((Number(lr.CSAmount || 0) - lrDeduction).toFixed(2));
+    });
+    this.oCreditInvoiceDataEntity.creditinvoicechallenHead.Discount = Number(
+      active.reduce((sum: number, row: any) => sum + Number(row.DeductionAmount || 0), 0).toFixed(2)
+    );
+    this.legacyBillDeductionCarryForward = Number(active
+      .filter((row: any) => row.DeductionScope === 'BILL')
+      .reduce((sum: number, row: any) => sum + Number(row.DeductionAmount || 0), 0)
+      .toFixed(2));
+
+    this.activeInvoiceLrs.forEach((lr: any) => this.oRafaiOrmWrapper.markDataRecordAsUpdated(lr));
+    this.oRafaiOrmWrapper.markDataRecordAsUpdated(this.oCreditInvoiceDataEntity.creditinvoicechallenHead);
+    for (let index = deductions.length - 1; index >= 0; index--) {
+      if (!this.oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(deductions[index])) {
+        this.oRafaiOrmWrapper.markOrDeleteDataRecord(index, deductions);
+      }
+    }
+
+    for (let index = deductions.length - 1; index >= 0; index--) {
+      if (!this.oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(deductions[index])) {
+        this.oRafaiOrmWrapper.markOrDeleteDataRecord(index, deductions);
+      }
+    }
+  }
+
+  openDeductionPopup(lrContext?: any): void {
+    this.deductionValidationMessage = '';
+    this.deductionContextLrId = lrContext ? Number(lrContext.LrID || lrContext.LrRowId) : null;
+    this.deductionContextLrText = lrContext?.LrText || '';
+    const saved = (this.oCreditInvoiceDataEntity.creditinvoicechallenDeductions || [])
+      .filter((x: any) => !this.oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(x));
+    const savedCopies = JSON.parse(JSON.stringify(saved));
+    if (this.deductionContextLrId) {
+      this.deductionDrafts = savedCopies.filter((x: any) =>
+        x.DeductionScope === 'LR' && Number(x.LrRowId) === this.deductionContextLrId);
+      this.deductionPreservedRows = savedCopies.filter((x: any) =>
+        !(x.DeductionScope === 'LR' && Number(x.LrRowId) === this.deductionContextLrId));
+    }
+    else {
+      this.deductionDrafts = savedCopies;
+      this.deductionPreservedRows = [];
+    }
+
+    // Migration from the original manual deduction workflow. Preserve each
+    // legacy LR amount and any bill-only balance, but deliberately leave the
+    // charge head unselected so the user must classify it correctly.
+    if (this.deductionDrafts.length === 0) {
+      const legacyRows: any[] = [];
+      const legacyLrs = this.deductionContextLrId
+        ? this.activeInvoiceLrs.filter((lr: any) => Number(lr.LrID) === this.deductionContextLrId)
+        : this.activeInvoiceLrs;
+
+      legacyLrs.forEach((lr: any) => {
+        const amount = Number(lr.Discount || 0);
+        if (amount > 0) {
+          const row = this.createDeductionDraft('LR', lr.LrID, amount);
+          row.ChargeHeadRowId = 0;
+          row.ChargeHeadText = '';
+          legacyRows.push(row);
+        }
+      });
+
+      if (!this.deductionContextLrId) {
+        const legacyLrTotal = this.activeInvoiceLrs.reduce(
+          (sum: number, lr: any) => sum + Number(lr.Discount || 0), 0);
+        const legacyHeaderTotal = Number(this.oCreditInvoiceDataEntity.creditinvoicechallenHead.Discount || 0);
+        const billOnlyAmount = Math.max(0, legacyHeaderTotal - legacyLrTotal);
+        if (billOnlyAmount > 0) {
+          const row = this.createDeductionDraft('BILL', null, billOnlyAmount);
+          row.ChargeHeadRowId = 0;
+          row.ChargeHeadText = '';
+          legacyRows.push(row);
+        }
+      }
+
+      this.deductionDrafts.push(...legacyRows);
+    }
+
+    if (this.deductionDrafts.length === 0) {
+      this.addDeductionRow();
+    }
+    this.isDeductionPopupOpen = true;
+  }
+
+  private createDeductionDraft(scope: string, lrRowId: any, amount: number, chargeHead?: any): any {
+    const row = JSON.parse(JSON.stringify(this.oCreditInvoiceDeductionEmptyRecord || {}));
+    row.RowId = UtilityService.getRandomRowId();
+    row.ParentRowId = -1;
+    row.DeductionScope = scope;
+    row.LrRowId = scope === 'LR' ? Number(lrRowId) : null;
+    row.ChargeHeadRowId = Number(chargeHead?.Code || this.deductionChargeHeads[0]?.Code || 0);
+    row.ChargeHeadText = chargeHead?.Text || this.deductionChargeHeads[0]?.Text || '';
+    row.DeductionAmount = amount || 0;
+    row.Remark = '';
+    return row;
+  }
+
+  addDeductionRow(): void {
+    if (this.deductionChargeHeads.length === 0) {
+      this.deductionValidationMessage = 'No charge heads are configured in the DEDUCTIONCS charge template.';
+      return;
+    }
+    const firstLr = this.deductionContextLrId
+      ? this.activeInvoiceLrs.find((x: any) => Number(x.LrID) === this.deductionContextLrId)
+      : this.activeInvoiceLrs[0];
+    this.deductionDrafts.push(this.createDeductionDraft(firstLr ? 'LR' : 'BILL', firstLr?.LrID || null, 0));
+  }
+
+  removeDeductionRow(index: number): void {
+    this.deductionDrafts.splice(index, 1);
+    this.deductionValidationMessage = '';
+  }
+
+  closeDeductionPopup(): void {
+    this.isDeductionPopupOpen = false;
+    this.deductionContextLrId = null;
+    this.deductionContextLrText = '';
+    this.deductionPreservedRows = [];
+    this.deductionDrafts = [];
+    this.deductionValidationMessage = '';
+  }
+
+  openCurrentLrDeductionPopup(): void {
+    const lr = this.activeInvoiceLrs.find((x: any) =>
+      Number(x.LrID || x.LrRowId) === Number(this.oLRwID));
+    if (lr) {
+      this.openDeductionPopup(lr);
+    }
+  }
+
+  onDeductionScopeChanged(row: any): void {
+    if (this.deductionContextLrId) {
+      row.DeductionScope = 'LR';
+      row.LrRowId = this.deductionContextLrId;
+      return;
+    }
+    row.LrRowId = row.DeductionScope === 'LR' ? (this.activeInvoiceLrs[0]?.LrID || null) : null;
+    this.deductionValidationMessage = '';
+  }
+
+  getLrDisplay(lrRowId: any): string {
+    const lr = this.activeInvoiceLrs.find((x: any) => Number(x.LrID) === Number(lrRowId));
+    return lr?.LrText || String(lrRowId || '');
+  }
+
+  getDeductionTotal(): number {
+    return [...this.deductionPreservedRows, ...this.deductionDrafts]
+      .reduce((sum: number, x: any) => sum + Number(x.DeductionAmount || 0), 0);
+  }
+
+  getActiveDeductions(): any[] {
+    return (this.oCreditInvoiceDataEntity.creditinvoicechallenDeductions || [])
+      .filter((x: any) => !this.oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(x));
+  }
+
+  saveDeductions(): void {
+    const rowsToSave = [...this.deductionPreservedRows, ...this.deductionDrafts];
+    const validationError = this.validateDeductionRows(rowsToSave);
+    if (validationError) {
+      this.deductionValidationMessage = validationError;
+      return;
+    }
+
+    const original = this.oCreditInvoiceDataEntity.creditinvoicechallenDeductions || [];
+    const retainedDeleted = original.filter((x: any) => this.oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(x));
+    const draftRowIds = new Set(rowsToSave.map((x: any) => Number(x.RowId)));
+    const removedExisting = original
+      .filter((x: any) => !this.oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(x) && !draftRowIds.has(Number(x.RowId)))
+      .filter((x: any) => !this.oRafaiOrmWrapper.isDataRecordMarkedAsCreate(x))
+      .map((x: any) => {
+        const deleted = JSON.parse(JSON.stringify(x));
+        deleted.DataState.DBAction = 3;
+        return deleted;
+      });
+
+    rowsToSave.forEach((row: any) => {
+      row.DeductionAmount = Number(Number(row.DeductionAmount).toFixed(2));
+      row.LrRowId = row.DeductionScope === 'LR' ? Number(row.LrRowId) : null;
+      const chargeHead = this.deductionChargeHeads.find((x: any) => Number(x.Code) === Number(row.ChargeHeadRowId));
+      row.ChargeHeadText = chargeHead?.Text || '';
+      row.LrText = row.DeductionScope === 'LR' ? this.getLrDisplay(row.LrRowId) : 'Entire Bill';
+      row.Remark = String(row.Remark || '').trim();
+      this.oRafaiOrmWrapper.markDataRecordAsUpdated(row);
+    });
+
+    this.oCreditInvoiceDataEntity.creditinvoicechallenDeductions = [
+      ...retainedDeleted,
+      ...removedExisting,
+      ...rowsToSave
+    ];
+    this.applyDetailedDeductionsToInvoice();
+    this.oRafaiOrmWrapper.markDataRecordAsUpdated(this.oCreditInvoiceDataEntity.creditinvoicechallenHead);
+    this.isDeductionPopupOpen = false;
+    this.deductionContextLrId = null;
+    this.deductionContextLrText = '';
+    this.deductionPreservedRows = [];
+    ManageCreditnvoiceSummary.refreshCreditInvoiceSummaryData();
+  }
+
+  private validateDeductionRows(rows: any[]): string {
+    const usedKeys = new Set<string>();
+    for (const row of rows) {
+      if (!row.ChargeHeadRowId) return 'Select a charge head for every deduction.';
+      if (!Number.isFinite(Number(row.DeductionAmount)) || Number(row.DeductionAmount) <= 0) {
+        return 'Every deduction amount must be greater than zero.';
+      }
+      if (row.DeductionScope === 'LR' && !row.LrRowId) return 'Select an LR for every LR-wise deduction.';
+      const rowKey = `${row.DeductionScope}|${row.DeductionScope === 'LR' ? Number(row.LrRowId) : 0}|${Number(row.ChargeHeadRowId)}`;
+      if (usedKeys.has(rowKey)) return 'The same charge head cannot be entered twice for the same LR or bill.';
+      usedKeys.add(rowKey);
+    }
+
+    for (const lr of this.activeInvoiceLrs) {
+      const lrDeduction = rows
+        .filter((x: any) => x.DeductionScope === 'LR' && Number(x.LrRowId) === Number(lr.LrID))
+        .reduce((sum: number, x: any) => sum + Number(x.DeductionAmount || 0), 0);
+      const lrTaxable = Number(lr.CSAmount || 0);
+      if (lrDeduction > lrTaxable) {
+        return `LR-wise deduction for ${lr.LrText} cannot exceed its taxable amount ₹ ${lrTaxable.toFixed(2)}.`;
+      }
+    }
+
+    const billTaxable = Number(this.oCreditInvoiceDataEntity.creditinvoicechallenHead.TotalAmount || 0);
+    const totalDeduction = rows.reduce((sum: number, x: any) => sum + Number(x.DeductionAmount || 0), 0);
+    if (totalDeduction > billTaxable) {
+      return `Total deduction ₹ ${totalDeduction.toFixed(2)} cannot exceed the bill taxable amount ₹ ${billTaxable.toFixed(2)}.`;
+    }
+    return '';
+  }
+
+  private applyDetailedDeductionsToInvoice(): void {
+    const active = (this.oCreditInvoiceDataEntity.creditinvoicechallenDeductions || [])
+      .filter((x: any) => !this.oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(x));
+    this.activeInvoiceLrs.forEach((lr: any) => {
+      const lrDeduction = active
+        .filter((x: any) => x.DeductionScope === 'LR' && Number(x.LrRowId) === Number(lr.LrID))
+        .reduce((sum: number, x: any) => sum + Number(x.DeductionAmount || 0), 0);
+      lr.Discount = Number(lrDeduction.toFixed(2));
+      lr.RecievedAmount = Number((Number(lr.CSAmount || 0) - lrDeduction).toFixed(2));
+    });
+    this.oCreditInvoiceDataEntity.creditinvoicechallenHead.Discount = Number(
+      active.reduce((sum: number, x: any) => sum + Number(x.DeductionAmount || 0), 0).toFixed(2)
+    );
+  }
   onChargeCheckboxChange(row: any, charge: any) {
 
     let mainArr = this.oCreditInvoiceDataEntity.creditinvoicechallenCharges;
@@ -517,7 +800,7 @@ export class CreditInvoiceEntryComponent implements OnInit {
     let lReadyToCallApi = false, sContext = 'getEntryPageData';
     //LGT_CASH_PRINT_URL
     let oDataInPackets: any = {
-      "AppVariableNames": "LGT_IS_SHOW_INVOICE_FEILD,LGT_IS_ASSIGNEE_COMP,LGT_IS_CR_CHARGE_WISE,JWF_GST_STATE_COMPARE,ONELRONECASHBILL,LGT_DISABLEFORALL_CI_FINILIZE,JWF-BUS-ACC-STATE,JWF-APPLY-GST,LGT_INVOICE_PRINT_URL,LGT_LR_PAGE_URL",
+      "AppVariableNames": "LGT_IS_SHOW_INVOICE_FEILD,LGT_IS_ASSIGNEE_COMP,LGT_IS_CR_CHARGE_WISE,LGT_CI_DEDUCTION_CHARGE_WISE,JWF_GST_STATE_COMPARE,ONELRONECASHBILL,LGT_DISABLEFORALL_CI_FINILIZE,JWF-BUS-ACC-STATE,JWF-APPLY-GST,LGT_INVOICE_PRINT_URL,LGT_LR_PAGE_URL",
       "AppListRefNames": "LR_BILLING_STATUS,TRANSPORT_MODE,INVOICE_TYPE_CREDITINVOICE",
       "EntityRowId": sGbEntityRowId
     };
@@ -530,6 +813,24 @@ export class CreditInvoiceEntryComponent implements OnInit {
       oGbThis.oCreditInvoiceDataEntity = JSON.parse(oApiResponse.DataOutPackets["CreditInvoiceDataEntity"]);
       oGbThis.oCreditInvoiceDetailEmptyRecord = JSON.parse(oApiResponse.DataOutPackets["CreditInvoiceDetailsEmptyRecord"]);
       oGbThis.oCreditInvoiceChargeDetailEmptyRecord = JSON.parse(oApiResponse.DataOutPackets["CreditInvoiceChargeDetailEmptyRecord"]);
+      oGbThis.oCreditInvoiceDeductionEmptyRecord = JSON.parse(oApiResponse.DataOutPackets["CreditInvoiceDeductionEmptyRecord"]);
+      oGbThis.deductionChargeHeads = JSON.parse(oApiResponse.DataOutPackets["DeductionChargeHeads"] || '[]')
+        .map((head: any) => ({ ...head, Code: Number(head.Code) }));
+      if (!oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenDeductions) {
+        oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenDeductions = [];
+      }
+      else {
+        // Keep every persisted row separate. Normalising identifiers avoids a
+        // string/number mismatch that leaves saved charge heads blank in edit mode.
+        oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenDeductions =
+          oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenDeductions.map((row: any) => ({
+            ...row,
+            LrRowId: row.LrRowId === null || row.LrRowId === undefined ? null : Number(row.LrRowId),
+            ChargeHeadRowId: Number(row.ChargeHeadRowId),
+            DeductionAmount: Number(row.DeductionAmount || 0),
+            DeductionScope: String(row.DeductionScope || '').trim().toUpperCase()
+          }));
+      }
       oGbThis.sAttachmentDetailEmpty = oApiResponse.DataOutPackets["AttachmentDetailEmptyRecord"];
       oGbThis.AttachmentDetailEmptyRecord = JSON.parse(oGbThis.sAttachmentDetailEmpty);
       oGbThis.oLRDetailEmptyRecord = JSON.parse(oApiResponse.DataOutPackets["LRDetailEmptyRecord"]);
@@ -556,6 +857,12 @@ export class CreditInvoiceEntryComponent implements OnInit {
       console.log("  oGbThis.oCreditInvoiceDataEntity:", oGbThis.oCreditInvoiceDataEntity)
       console.log(" oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenHead.EntryDate:", oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenHead.CEntryDate)
 
+      if (oGbThis.isChargeHeadWiseDeductionMode() && oGbThis.getActiveDeductions().length > 0) {
+        oGbThis.applyDetailedDeductionsToInvoice();
+      }
+      else if (!oGbThis.isChargeHeadWiseDeductionMode()) {
+        oGbThis.prepareLegacyDeductionMode();
+      }
       oGbThis.transformedDetails = oGbThis.TransformChallenDetails(oGbThis.oCreditInvoiceDataEntity.creditinvoicechallendetailSales);
       //LGT_IS_CR_CHARGE_WISE
       if (oGbThis.oAppVariables['LGT_IS_CR_CHARGE_WISE'] === '1') {
@@ -949,6 +1256,12 @@ export class CreditInvoiceEntryComponent implements OnInit {
       }
       item.AdditionalCharges = addval;
       item.CSAmount = addval + parseFloat(item.BookingAmount);
+      const detailedDeductions = oGbThis.getActiveDeductions();
+      if (oGbThis.isChargeHeadWiseDeductionMode() && detailedDeductions.length > 0) {
+        oGbThis.oDESC = detailedDeductions
+          .filter((x: any) => x.DeductionScope === 'LR' && Number(x.LrRowId) === Number(item.LrID))
+          .reduce((sum: number, x: any) => sum + Number(x.DeductionAmount || 0), 0);
+      }
       let ChkTdsDed: any = 0;
       ChkTdsDed = parseFloat(oGbThis.oDESC);
       if (parseFloat(ChkTdsDed) > parseFloat(item.CSAmount)) {
@@ -1730,6 +2043,20 @@ export class CreditInvoiceEntryComponent implements OnInit {
   CreditInvoiceEntrySave(): void {
     oGbThis.IsSaveClick = true;
 
+    const activeDeductions = (oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenDeductions || [])
+      .filter((x: any) => !oGbThis.oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(x));
+    if (activeDeductions.length > 0) {
+      const deductionError = oGbThis.validateDeductionRows(activeDeductions);
+      if (deductionError) {
+        ManageMsgPanel.showScreenMessage('error', deductionError, oGbThis);
+        oGbThis.oComboDialogService.openConfirmDialog('dummy', 'Invalid Discount/Deduction', deductionError, ['Ok']);
+        oGbThis.IsSaveClick = false;
+        return;
+      }
+      oGbThis.applyDetailedDeductionsToInvoice();
+      ManageCreditnvoiceSummary.refreshCreditInvoiceSummaryData();
+    }
+
     let sUserEntryCreditInvoiceEntityGraph: string = JSON.stringify(oGbThis.oCreditInvoiceDataEntity),
       oDataInPackets: any = { "saveCreditInvoiceEntityGraphMain": sUserEntryCreditInvoiceEntityGraph },
       oDataSaveInfo: any = {}, sContext = "saveEntityGraph",
@@ -2463,6 +2790,16 @@ ManageCreditInvoiceGcDataActions = {
 
     });
 
+    const deductions = oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenDeductions || [];
+    for (let i = deductions.length - 1; i >= 0; i--) {
+      if (deductions[i].DeductionScope === 'LR' && Number(deductions[i].LrRowId) === nCreditInvoiceDtlLrId) {
+        oGbThis.oRafaiOrmWrapper.markOrDeleteDataRecord(i, deductions);
+      }
+    }
+    if (oGbThis.isChargeHeadWiseDeductionMode()) {
+      oGbThis.applyDetailedDeductionsToInvoice();
+    }
+
     console.log("creditcharge Count : " + oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenCharges.length);
     // if(oGbThis.oCreditInvoiceDataEntity.creditinvoicechallendetailSales.length > 0)
     // {
@@ -2539,6 +2876,16 @@ ManageCreditnvoiceSummary = {
         oCGST = parseFloat(oCGST.toString()) + parseFloat(aCreditInvoiceDetailsRecords[i].CGST);
         oSGST = parseFloat(oSGST.toString()) + parseFloat(aCreditInvoiceDetailsRecords[i].SGST);
         oIGST = parseFloat(oIGST.toString()) + parseFloat(aCreditInvoiceDetailsRecords[i].IGST);
+      }
+      const detailedDeductions = (oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenDeductions || [])
+        .filter((x: any) => !oGbThis.oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(x));
+      if (oGbThis.isChargeHeadWiseDeductionMode() && detailedDeductions.length > 0) {
+        oMainDiscount = detailedDeductions.reduce(
+          (sum: number, x: any) => sum + Number(x.DeductionAmount || 0), 0
+        );
+      }
+      else if (!oGbThis.isChargeHeadWiseDeductionMode()) {
+        oMainDiscount += Number(oGbThis.legacyBillDeductionCarryForward || 0);
       }
       oTotalRecievableAmt = parseFloat(oTaxableAmount.toString()) + parseFloat(oCGST.toString()) + parseFloat(oSGST.toString()) + parseFloat(oIGST.toString());
       oTotalRecievableAmt = parseFloat(oTotalRecievableAmt.toString()) - parseFloat(oMainDiscount.toString());
