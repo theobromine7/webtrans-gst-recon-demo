@@ -1,41 +1,48 @@
+/* Trip Expense LHS picker: return only LHS documents visible in the current trip DOC tab. */
+CREATE OR ALTER PROCEDURE dbo.lgt_sp_selectLhsForTripExpense
+    @nTopRows INT = 10,
+    @sUserSearchText VARCHAR(30) = '',
+    @sUmbrellaSearchText VARCHAR(30) = '',
+    @sExcludeRowIds VARCHAR(2000) = NULL,
+    @sLoginBranchRowId INT = 0,
+    @rtoNo VARCHAR(2000) = '',
+    @TripId VARCHAR(50) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
 
-if exists (select 1 from sys.all_objects where lower(name) = lower('lgt_sp_selectLhsForTripExpense') and type = 'P')
-	drop procedure lgt_sp_selectLhsForTripExpense;	
-	
-go	
+    DECLARE @VehicleIdInt INT = NULL;
+    DECLARE @TripIdInt INT = TRY_CAST(NULLIF(@TripId, '') AS INT);
+    DECLARE @TripCreateDate DATETIME = NULL;
+    DECLARE @IsCurrentOpenTrip BIT = 0;
 
-create procedure [dbo].[lgt_sp_selectLhsForTripExpense] (
-	 @nTopRows INT = 10,                      
-    @sUserSearchText VARCHAR(30) = '',                      
-    @sUmbrellaSearchText VARCHAR(30) = '',                      
-    @sExcludeRowIds VARCHAR(2000) = NULL,                 
-    @sLoginBranchRowId INT = 0 
-	,@rtoNo VARCHAR(2000) = ''
-)
-as    
-begin try    
-	declare @sErrMsg as nvarchar(1000), @nErrServ as smallint, @nErrState as smallint, @sCustomErrMsg varchar(255) = '';
+    SELECT @VehicleIdInt = vm.row_id
+    FROM dbo.TBL_VEHICLE_MASTER vm WITH (NOLOCK)
+    WHERE vm.rto_no = NULLIF(@rtoNo, '');
 
-	select --top (@nTopRows)
-		a.row_id as Code, a.lhs_no as Text
-	from TBL_LHS_HEAD a--, tbl_app_list_elm b 
-	,TBL_VEHICLE_MASTER vm  
-	where   a.lhs_no like @sUserSearchText
-	and a.veh_no2vehicle_master=vm.row_id
-			and vm.rto_no=@rtoNo
-	order by a.row_id;
-	
-goto Normal_Exit;
+    IF @TripIdInt IS NOT NULL
+    BEGIN
+        SELECT @VehicleIdInt = ISNULL(@VehicleIdInt, t.vehicle_no), @TripCreateDate = t.createDate
+        FROM dbo.tbl_trip t WITH (NOLOCK)
+        WHERE t.row_id = @TripIdInt;
 
-Custom_Error_Exit:
-	raiserror (@sCustomErrMsg, 0, 0) with nowait;
+        IF EXISTS
+        (
+            SELECT 1 FROM dbo.tbl_vehicle_master v WITH (NOLOCK)
+            WHERE v.row_id = @VehicleIdInt AND v.row_id2trip = @TripIdInt
+        ) SET @IsCurrentOpenTrip = 1;
+    END;
 
-Normal_Exit:
-
-end try    
-begin catch     
-	select @sErrMsg = error_message(), @nErrServ = error_severity(), @nErrState = error_state();
-	raiserror (@sErrMsg, @nErrServ, @nErrState) with nowait;
-end catch;
-
-go
+    SELECT TOP (@nTopRows)
+        CAST(lhs.row_id AS VARCHAR(50)) AS Code,
+        lhs.lhs_no AS Text
+    FROM dbo.TBL_LHS_HEAD lhs WITH (NOLOCK)
+    WHERE lhs.lhs_no LIKE ISNULL(NULLIF(@sUserSearchText, ''), '%')
+      AND ISNULL(lhs.IsExcluded, 0) = 0
+      AND (@VehicleIdInt IS NULL OR lhs.veh_no2vehicle_master = @VehicleIdInt)
+      AND (@TripIdInt IS NULL OR lhs.lhs_head2trip = @TripIdInt OR
+          (@IsCurrentOpenTrip = 1 AND ISNULL(lhs.lhs_head2trip, -1) IN (-1, 0)
+           AND COALESCE(lhs.create_dt, lhs.entry_date, @TripCreateDate) >= ISNULL(@TripCreateDate, COALESCE(lhs.create_dt, lhs.entry_date, @TripCreateDate))))
+    ORDER BY lhs.row_id;
+END;
+GO

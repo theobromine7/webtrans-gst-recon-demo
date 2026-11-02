@@ -151,13 +151,24 @@ export class GstrreportComponent implements OnInit, AfterViewChecked {
     this.aSelectedBranches = this.aSelectedBranches.filter((oBranch: ObjectReference) => oBranch.Code !== sBranchRowId);
   }
 
-  onClickRunReport(nRunContext: number): void {
-    if (nRunContext === GridReportApiContext.RunReportOnly) {
-      this.getReportResultDataList();
-    } else {
-      this.handleCsvExport();
-    }
+  // onClickRunReport(nRunContext: number): void {
+  //   if (nRunContext === GridReportApiContext.RunReportOnly) {
+  //     this.getReportResultDataList();
+  //   } else {
+  //     this.handleCsvExport();
+  //   }
+  // }
+  
+onClickRunReport(nRunContext: number): void {
+  if (nRunContext === 1) {
+    // Search: execute the stored procedure and refresh the grid.
+    this.getReportResultDataList();
+  } else if (nRunContext === 2) {
+    // Export: export the report data to CSV.
+    this.handleCsvExport();
   }
+}
+
 
   // ------------------------------------------------------------------
   // Report

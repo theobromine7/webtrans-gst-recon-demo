@@ -27,7 +27,8 @@ let oGbEnableDisableDataMatrix: any = {};
 export class ExpenseEntryComponent implements OnInit {
 
   isEditMode: boolean = false;
-  @Output() close = new EventEmitter<void>();
+  @Output() close = new EventEmitter<boolean>();
+  @Output() expensesSaved = new EventEmitter<any[]>();
   @Input() entityRowId: string = null;
   @Input() legacySessionId: string = null;
   @Input() tripid: number = null;
@@ -48,14 +49,19 @@ export class ExpenseEntryComponent implements OnInit {
     private oUxMsgService: UxMsgService
   ) { }
 
-  @ViewChildren('ChargeHead,Vehicle,LhsHead,TripHead,BankName', { read: ElementRef }) aComboDlgControls: QueryList<ElementRef>;   // # in label
+  @ViewChildren('Vehicle,LhsHead,TripHead', { read: ElementRef }) aComboDlgControls: QueryList<ElementRef>;   // # in label
  
 
-  sUxMsg: string = 'User validation, information messages will appear here';
+  sUxMsg: string = '';
   sUxMsgMode: string = '';
+  entryLoadError: string = '';
   oDataEntity: any = {};
   oAppVariables: any = {};
   oAppDataLists: any = {};
+  expenseChargeRows: any[] = [];
+  savedExpenseRows: any[] = [];
+  expenseDocumentType: string = 'LHS';
+  activeBankExpenseRow: any = null;
   
  
   DetailEmptyRecord: any = {};
@@ -88,7 +94,24 @@ export class ExpenseEntryComponent implements OnInit {
 
     console.log('oLocalIP', oGbThis.oLocalIP)
   }
+onChargeBankChange(row: any): void {
+  const aBankList = oGbThis.oAppDataLists.BANK_NAME || [];
 
+  const oSelectedBank = aBankList.find(
+    (bank: any) =>
+      String(bank.Code).trim() === String(row.BankName?.Code).trim()
+  );
+
+  row.BankName = oSelectedBank
+    ? {
+        Code: oSelectedBank.Code,
+        Text: oSelectedBank.Text
+      }
+    : {
+        Code: '-1',
+        Text: ''
+      };
+}
   GoToExpenseEntry(sEntityRowId: string) {
     let sCommonRoutePath: string = "expenseentry"
 
@@ -104,13 +127,19 @@ export class ExpenseEntryComponent implements OnInit {
     let lReadyToCallApi = false, sContext = 'getEntryPageData';
     let oDataInPackets: any = {
       "AppVariableNames": "",
-      "AppListRefNames": "PAYMENT_MODE,BILL_RECEIPT_TYPES",
+      "AppListRefNames": "PAYMENT_MODE,BILL_RECEIPT_TYPES,BANK_NAME",
       "EntityRowId": sGbEntityRowId
     };
     console.log("EntityRowId", oGbThis.sGbEntityRowId);
 
     oGbThis.oRestApiService.getPostApiResponse('LGT_Expense', sContext, oDataInPackets, true, function (oApiResponse: any) {
       console.log("API Response:", oApiResponse);
+      if (oApiResponse?.Result < 0 || !oApiResponse?.DataOutPackets?.DataEntity) {
+        oGbThis.entryLoadError = oApiResponse?.ErrorMsg || 'Unable to load expense entry data.';
+        oGbThis.lPageDataLoaded = Promise.resolve(false);
+        return;
+      }
+
       console.log("DataEntity:", oApiResponse.DataOutPackets["DataEntity"]);
       let lIsNewEntity: boolean = false, sLoadMsg: string = '';
 
@@ -120,6 +149,36 @@ export class ExpenseEntryComponent implements OnInit {
       oGbThis.oAppVariables = JSON.parse(oApiResponse.DataOutPackets["AppVariables"]);
       oGbThis.oAppDataLists = JSON.parse(oApiResponse.DataOutPackets["DropdownList"]);
       oGbThis.oDataEntity = JSON.parse(oApiResponse.DataOutPackets["DataEntity"]);
+      oGbThis.expenseChargeRows = (
+  oGbThis.oDataEntity.ExpenseBatchRows || []
+).map((row: any) => {
+
+  const paymentMode = row.PaymentMode || { Code: '-1', Text: '' };
+  const bankName = row.BankName || { Code: '-1', Text: '' };
+
+  return {
+    ...row,
+
+    PaymentMode: {
+      Code: paymentMode.Code ?? '-1',
+      Text: paymentMode.Text ?? ''
+    },
+
+    BankName: {
+      Code: bankName.Code ?? '-1',
+      Text: bankName.Text ?? ''
+    },
+
+    TransactionId: row.TransactionId || '',
+
+    TransactionDate: row.TransactionDate
+      ? row.TransactionDate.split('T')[0]
+      : '',
+
+    Description: row.Description || '',
+    Remark: row.Remark || ''
+  };
+});
       oGbThis.applyModalDefaults();
 
       // CRITICAL FIX: Similar to the Asset Allocation component, we must format the date.
@@ -140,7 +199,9 @@ export class ExpenseEntryComponent implements OnInit {
         sLoadMsg = "Selected record is open, data can be modified and saved";
       }
       oGbThis.setupEnableDisableDataMatrix();
-      oGbThis.oUxMsgService.showUxMessage(MsgType.Info, sLoadMsg, oGbThis);
+      if (!oGbThis.isModal) {
+        oGbThis.oUxMsgService.showUxMessage(MsgType.Info, sLoadMsg, oGbThis);
+      }
     });
   }
 
@@ -204,109 +265,233 @@ export class ExpenseEntryComponent implements OnInit {
     if (oGbThis.isSubmitting) {
       return;
     }
- 
-    
-  
-    this.isSubmitting = true;
-    if (sGbEntityRowId === '-1') {
-      oGbThis.oDataEntity.expenseHead.CreatedIP = oGbThis.oLocalIP;
-      oGbThis.oDataEntity.expenseHead.OpsStatus.Code = 999539028;
-    oGbThis.oDataEntity.expenseHead.OpsStatus.Text = 'Open';
-    oGbThis.oDataEntity.expenseHead.ApprovalStatus.Code = 999539024;
-    oGbThis.oDataEntity.expenseHead.ApprovalStatus.Text = 'Initiated';
-    oGbThis.oDataEntity.expenseHead.CreatedBy.Code = oGbThis.oLogisticSessionData.LoginUser.Code;
-      oGbThis.oDataEntity.expenseHead.CreatedBy.Text = oGbThis.oLogisticSessionData.LoginUser.Text;
-      oGbThis.oDataEntity.expenseHead.CreateBranch = oGbThis.oLogisticSessionData.LoginBranch;
-      oGbThis.oDataEntity.expenseHead.CreateBranch.Code = oGbThis.oLogisticSessionData.LoginBranch.Code;
-      oGbThis.oDataEntity.expenseHead.Dept.Code = oGbThis.oLogisticSessionData.LoginDept.Code;
-
-    }
-    if (sGbEntityRowId !== '-1') {
-      oGbThis.oDataEntity.expenseHead.UpdatedIP = oGbThis.oLocalIP;
-      oGbThis.oDataEntity.expenseHead.ModifiedBy.Code = oGbThis.oLogisticSessionData.LoginUser.Code;
-      oGbThis.oDataEntity.expenseHead.ModifiedBy.Text = oGbThis.oLogisticSessionData.LoginUser.Text;
-
-      console.log('IP Adress', oGbThis.oDataEntity.expenseHead.UpdatedIP)
-    }  
-    
-    let sUserEntryEntityGraph: string = JSON.stringify(oGbThis.oDataEntity),
-      oDataInPackets: any = { DataEntity: sUserEntryEntityGraph },
-      sContext = "saveEntityGraph";
 
     const invaliddate = oGbThis.validateDate();
-          if (invaliddate) {
-            oGbThis.isSubmitting = false;      
-            oGbThis.oUxMsgService.showUxMessage(MsgType.Error, `${invaliddate}. `, oGbThis);      
-            return;
-          }
+    if (invaliddate) {
+      oGbThis.oUxMsgService.showUxMessage(MsgType.Error, `${invaliddate}. `, oGbThis);
+      return;
+    }
 
     const invalidField = oGbThis.validateForm();
     if (invalidField) {
-      oGbThis.isSubmitting = false;
       ManageMsgPanel.showScreenMessage(MsgType.Error, `Please select ${invalidField}.`, 'head');
       return;
-    }   
-
-
-    if (confirm('Are you sure you want to Save Entry?')) {
-
-      oGbThis.oRestApiService.getPostApiResponse(sGbComponentId, sContext, oDataInPackets, true, (oApiResponse: any) => {
-        if (oApiResponse.Result < 0) {
-          console.error(oApiResponse.ErrorMsg);
-          oGbThis.oUxMsgService.showUxMessage(MsgType.Error, oApiResponse.ErrorMsg, oGbThis);
-        } else {
-          console.log("datapass", oApiResponse);
-          oGbThis.oDataEntity = JSON.parse(oApiResponse.DataOutPackets['DataEntity']);
-          const statusMessage = oApiResponse.DataOutPackets.StatusMsg;
-          const updatedrowid = oApiResponse.DataOutPackets.DocRowId;
-          console.log('Data saved successfully:', oApiResponse.DataOutPackets);
-          sGbEntityRowId = oApiResponse.DataOutPackets["DocRowId"];
-         // ManageEntityState.reloadAllComboData();
-
-          if (oGbThis.isModal) {
-            oGbThis.oComboDialogService.openInfoDialog('Save', 'Save Status', oApiResponse.DataOutPackets["StatusMsg"], ['ok'])
-              .afterClosed().subscribe(() => {
-                oGbThis.close.emit();
-              });
-            return;
-          }
-
-          let sRoutePath: string = "/expenselist";
-
-          oGbThis.oComboDialogService.openInfoDialog('Save', 'Save Status', oApiResponse.DataOutPackets["StatusMsg"], ['ok'])
-          .afterClosed().subscribe(() => {
-            if (sGbEntityRowId === '-1') {
-              oGbThis.oRouter.navigateByUrl('/poc', { skipLocationChange: true }).then(() => {
-                oGbThis.oRouter.navigate(
-                  [sRoutePath], {
-                  queryParams: {
-                    EntityRowId: sGbEntityRowId,
-                    LegacySessionId: sGbLegacySessionId
-                  }, queryParamsHandling: null
-                }
-                );
-              });
-            }
-            else {
-              oGbThis.oActivatedRoute.queryParams.subscribe(params => {
-                // ✅overriding / update the parameter correctly
-                //let updatedQueryParams = {...params, EntityRowId: sGbEntityRowId };// Update the EntityRowId dynamically               
-                let updatedQueryParams = { LegacySessionId: sGbLegacySessionId, EntityRowId: sGbEntityRowId }; // Overwrite with new EntityRowId
-                oGbThis.oRouter.navigate([sRoutePath], { queryParams: updatedQueryParams, queryParamsHandling: null }); //  "merge"  (for merging) 
-              });
-              oGbThis.oDataEntity.UpdatedIP = oGbThis.oLocalIP;
-              oGbThis.oDataEntity.ModifiedBy.Code = oGbThis.oLogisticSessionData.LoginUser.Code;
-              oGbThis.oDataEntity.ModifiedBy.Text = oGbThis.oLogisticSessionData.LoginUser.Text;
-              oGbThis.oDataEntity.ModifiedDate = oGbThis.oRafaiOrmWrapper.formatInputDateTime(oGbThis.oDataEntity.ModifiedDate);
-            }
-          });
-          console.log('Data saved successfully:', oApiResponse.DataOutPackets);
-        }
-        oGbThis.isSubmitting = false;
-      });
-    }else {
-      oGbThis.isSubmitting = false;
     }
+
+    const aRowsToSave = oGbThis.expenseChargeRows
+      .filter((oRow: any) => Number(oRow.Amount || 0) > 0)
+      .map((oRow: any) => oGbThis.buildExpenseEntityForSave(oRow));
+
+    oGbThis.savedExpenseRows = [];
+    oGbThis.isSubmitting = true;
+    oGbThis.saveExpenseRowsSequentially(aRowsToSave, 0, []);
+  }
+private buildExpenseEntityForSave(oChargeRow: any): any {
+
+  const oCommon = oGbThis.oDataEntity.expenseHead;
+
+  // Preserve existing RowId and DataState from the original row.
+  const oHead = JSON.parse(JSON.stringify(oChargeRow));
+
+  const aCommonFields = [
+    'Vehicle',
+    'LhsHead',
+    'TripHead',
+    'CreatedDate',
+    'ApprovalStatus',
+    'OpsStatus',
+    'CreateBranch',
+    'Dept',
+    'BusAccount',
+    'FinancialYear'
+  ];
+
+  aCommonFields.forEach((field: string) => {
+    oHead[field] = JSON.parse(
+      JSON.stringify(oCommon[field] ?? null)
+    );
+  });
+
+  oHead.ChargeHead = {
+    Code: oChargeRow.ChargeHead?.Code ?? '-1',
+    Text: oChargeRow.ChargeHead?.Text ?? ''
+  };
+  oHead.Amount = Number(oChargeRow.Amount);
+
+  // Save the selected Payment Mode for this row.
+  const selectedPayment = (oGbThis.oAppDataLists.BILL_RECEIPT_TYPES || [])
+    .find((x: any) =>
+      String(x.Code).trim() === String(oChargeRow.PaymentMode?.Code).trim()
+    );
+
+  oHead.PaymentMode = selectedPayment
+    ? { Code: selectedPayment.Code, Text: selectedPayment.Text }
+    : { Code: '-1', Text: '' };
+
+  // Save the selected Bank Name for this row.
+  const selectedBank = (oGbThis.oAppDataLists.BANK_NAME || [])
+    .find((x: any) =>
+      String(x.Code).trim() === String(oChargeRow.BankName?.Code).trim()
+    );
+
+  oHead.BankName = selectedBank
+    ? { Code: selectedBank.Code, Text: selectedBank.Text }
+    : { Code: '-1', Text: '' };
+
+  oHead.TransactionId = oChargeRow.TransactionId || '';
+  oHead.TransactionDate = oChargeRow.TransactionDate || null;
+
+  const lIsCreate = Number(oHead.RowId || -1) <= 0;
+
+  if (lIsCreate) {
+
+    oHead.CreatedIP = oGbThis.oLocalIP;
+
+    oHead.OpsStatus = { Code: 999539028, Text: 'Open' };
+    oHead.ApprovalStatus = { Code: 999539024, Text: 'Initiated' };
+
+    oHead.CreatedBy = JSON.parse(
+      JSON.stringify(oGbThis.oLogisticSessionData.LoginUser)
+    );
+
+    oHead.CreateBranch = JSON.parse(
+      JSON.stringify(oGbThis.oLogisticSessionData.LoginBranch)
+    );
+
+    oHead.Dept = JSON.parse(
+      JSON.stringify(oGbThis.oLogisticSessionData.LoginDept)
+    );
+
+  } else {
+
+    oHead.UpdatedIP = oGbThis.oLocalIP;
+
+    oHead.ModifiedBy = JSON.parse(
+      JSON.stringify(oGbThis.oLogisticSessionData.LoginUser)
+    );
+  }
+
+  console.log('Expense row save payload:', oHead);
+
+  return {
+    expenseHead: oHead
+  };
+}
+  private buildExpenseEntityForSave1(oChargeRow: any): any {
+    const oCommon = oGbThis.oDataEntity.expenseHead;
+    const oHead = JSON.parse(JSON.stringify(oChargeRow));
+    const aCommonFields = [
+      'Vehicle', 'LhsHead', 'TripHead', 'CreatedDate', 'ApprovalStatus',
+      'OpsStatus', 'CreateBranch', 'Dept', 'BusAccount', 'FinancialYear'
+    ];
+
+    aCommonFields.forEach((sField: string) => {
+      oHead[sField] = JSON.parse(JSON.stringify(oCommon[sField] ?? null));
+    });
+
+    // These fields are specific to this charge-head row; never copy them from the document header.
+    oHead.PaymentMode = JSON.parse(JSON.stringify(oChargeRow.PaymentMode || { Code: '-1', Text: '' }));
+    oHead.BankName = JSON.parse(JSON.stringify(oChargeRow.BankName || { Code: '-1', Text: '' }));
+    oHead.TransactionId = oChargeRow.TransactionId || '';
+    oHead.TransactionDate = oChargeRow.TransactionDate || null;
+
+    const lIsCreate = Number(oHead.RowId || -1) <= 0;
+    if (lIsCreate) {
+      oHead.CreatedIP = oGbThis.oLocalIP;
+      oHead.OpsStatus = { Code: 999539028, Text: 'Open' };
+      oHead.ApprovalStatus = { Code: 999539024, Text: 'Initiated' };
+      oHead.CreatedBy = JSON.parse(JSON.stringify(oGbThis.oLogisticSessionData.LoginUser));
+      oHead.CreateBranch = JSON.parse(JSON.stringify(oGbThis.oLogisticSessionData.LoginBranch));
+      oHead.Dept = JSON.parse(JSON.stringify(oGbThis.oLogisticSessionData.LoginDept));
+    } else {
+      oHead.UpdatedIP = oGbThis.oLocalIP;
+      oHead.ModifiedBy = JSON.parse(JSON.stringify(oGbThis.oLogisticSessionData.LoginUser));
+    }
+
+    return { expenseHead: oHead };
+  }
+
+  private saveExpenseRowsSequentially(aEntities: any[], nIndex: number, aSavedIds: string[]): void {
+    if (nIndex >= aEntities.length) {
+      oGbThis.isSubmitting = false;
+      const sMessage = `${aSavedIds.length} expense charge${aSavedIds.length === 1 ? '' : 's'} saved successfully.`;
+      oGbThis.expensesSaved.emit(oGbThis.savedExpenseRows);
+      oGbThis.oComboDialogService.openInfoDialog('Save', 'Save Status', sMessage, ['ok'])
+        .afterClosed().subscribe(() => {
+          if (oGbThis.isModal) {
+            oGbThis.close.emit(true);
+          } else {
+            oGbThis.oRouter.navigate(['/expenselist'], {
+              queryParams: { LegacySessionId: sGbLegacySessionId },
+              queryParamsHandling: null
+            });
+          }
+        });
+      return;
+    }
+
+    const oDataInPackets = { DataEntity: JSON.stringify(aEntities[nIndex]) };
+    oGbThis.oRestApiService.getPostApiResponse(sGbComponentId, 'saveEntityGraph', oDataInPackets, true, (oApiResponse: any) => {
+      if (!oApiResponse || oApiResponse.Result < 0) {
+        oGbThis.isSubmitting = false;
+        if (oGbThis.savedExpenseRows.length) {
+          oGbThis.expensesSaved.emit(oGbThis.savedExpenseRows);
+        }
+        const sPrefix = aSavedIds.length ? `${aSavedIds.length} charge(s) saved before the error. ` : '';
+        oGbThis.oUxMsgService.showUxMessage(
+          MsgType.Error,
+          sPrefix + (oApiResponse?.ErrorMsg || 'Unable to save the expense charge.'),
+          oGbThis
+        );
+        return;
+      }
+
+      const sSavedEntity = oApiResponse.DataOutPackets?.['DataEntity'];
+      let oSavedEntity: any;
+      try {
+        oSavedEntity = sSavedEntity ? JSON.parse(sSavedEntity) : null;
+      } catch {
+        oGbThis.isSubmitting = false;
+        if (oGbThis.savedExpenseRows.length) {
+          oGbThis.expensesSaved.emit(oGbThis.savedExpenseRows);
+        }
+        oGbThis.oUxMsgService.showUxMessage(
+          MsgType.Error,
+          'The expense was saved, but the updated row could not be read back. Refresh the Trip Closing page before continuing.',
+          oGbThis
+        );
+        return;
+      }
+
+      if (!oSavedEntity?.expenseHead) {
+        oGbThis.isSubmitting = false;
+        if (oGbThis.savedExpenseRows.length) {
+          oGbThis.expensesSaved.emit(oGbThis.savedExpenseRows);
+        }
+        oGbThis.oUxMsgService.showUxMessage(
+          MsgType.Error,
+          'The expense was saved, but the server did not return the updated row. Refresh the Trip Closing page before continuing.',
+          oGbThis
+        );
+        return;
+      }
+
+      oGbThis.savedExpenseRows.push(oSavedEntity.expenseHead);
+      aSavedIds.push(oApiResponse.DataOutPackets?.['DocRowId'] || '');
+      oGbThis.saveExpenseRowsSequentially(aEntities, nIndex + 1, aSavedIds);
+    });
+  }
+
+  getEnteredChargeCount(): number {
+    return (oGbThis.expenseChargeRows || []).filter(
+      (oRow: any) => Number(oRow.Amount || 0) > 0
+    ).length;
+  }
+
+  getBatchTotal(): number {
+    return (oGbThis.expenseChargeRows || []).reduce(
+      (nTotal: number, oRow: any) => nTotal + Number(oRow.Amount || 0), 0
+    );
   }
 
   ///combo//
@@ -390,11 +575,15 @@ comboDialogSetupDoneCallBack(): void {
               sComboTargetId = 'LhsHead';
               break;//SelectCommonBankName
 
-                 case 'SelectCommonBankName':
-              oGbThis.oDataEntity.expenseHead.BankName.Code = aSelectedRecords[0].Code;
-              oGbThis.oDataEntity.expenseHead.BankName.Text = aSelectedRecords[0].Text;
-              sComboTargetId = 'BankName';
-              break;//
+      case 'SelectCommonBankName':
+        if (oGbThis.activeBankExpenseRow && aSelectedRecords[0]) {
+          oGbThis.activeBankExpenseRow.BankName = {
+            Code: aSelectedRecords[0].Code,
+            Text: aSelectedRecords[0].Text
+          };
+        }
+        sComboTargetId = oGbThis.activeBankExpenseRow?.BankNameControlId || 'BankName';
+        break;
       default:
     }
 
@@ -419,8 +608,10 @@ comboDialogSetupDoneCallBack(): void {
         oGbThis.oDataEntity.expenseHead.LhsHead = oEmptyFk;
         sFieldName = 'LhsHead';
         break;
-         case 'SelectCommonBankName':
-        oGbThis.oDataEntity.expenseHead.BankName = oEmptyFk;
+      case 'SelectCommonBankName':
+        if (oGbThis.activeBankExpenseRow) {
+          oGbThis.activeBankExpenseRow.BankName = { Code: '-1', Text: '' };
+        }
         sFieldName = 'BankName';
         break;
         //
@@ -451,131 +642,106 @@ comboDialogSetupDoneCallBack(): void {
     oGbThis.sDebugInfo = new Date() + ":" + oGbThis.sDebugInfo + "\n" + sDebugText;
   }
 
-  onApplistDropchange(dp: string) {
-    switch (dp) {
-      
-        case 'BILL_RECEIPT_TYPES':
-        case 'PAYMENT_MODE':
-        const BILL_RECEIPT_TYPES = oGbThis.oAppDataLists.BILL_RECEIPT_TYPES.find(
-          (option) => option.Code?.toString() === oGbThis.oDataEntity.expenseHead?.PaymentMode?.Code?.toString()
-        );
-        if (BILL_RECEIPT_TYPES) {
-          oGbThis.oDataEntity.expenseHead.PaymentMode.Text = BILL_RECEIPT_TYPES.Text;
-        }
-        else {
-          oGbThis.oDataEntity.expenseHead.PaymentMode.Text = '';
-        }
+  // The selected bank combo always belongs to the charge row that opened it.
+  setActiveBankExpenseRow(row: any): void {
+    oGbThis.activeBankExpenseRow = row;
+  }
 
-        if (!oGbThis.isBankPaymentMode()) {
-          oGbThis.oDataEntity.expenseHead.BankName = { Code: '-1', Text: '' };
-          oGbThis.oDataEntity.expenseHead.TransactionId = '';
-          oGbThis.oDataEntity.expenseHead.TransactionDate = '';
-        }
-        console.log('payment mode', oGbThis.oDataEntity.expenseHead?.PaymentMode.Code, oGbThis.oDataEntity.expenseHead.PaymentMode.Text);
-        break;
+  getChargePaymentModeText(row: any): string {
+    const selected = (oGbThis.oAppDataLists.BILL_RECEIPT_TYPES || []).find(
+      (option: any) => String(option.Code).trim() === String(row?.PaymentMode?.Code).trim()
+    );
+    return [selected?.Text, selected?.RefText, row?.PaymentMode?.Text]
+      .filter((value: any) => value !== null && value !== undefined)
+      .join(' ')
+      .trim()
+      .toUpperCase();
+  }
+
+  isChargeBankPaymentMode(row: any): boolean {
+    const aModeTokens = oGbThis.getChargePaymentModeText(row)
+      .split(/[^A-Z0-9]+/)
+      .filter((token: string) => token.length > 0);
+
+    return aModeTokens.some((token: string) =>
+      ['CHEQUE', 'CHECK', 'NEFT', 'RTGS'].includes(token)
+    );
+  }
+
+  onChargePaymentModeChange(row: any): void {
+    const selected = (oGbThis.oAppDataLists.BILL_RECEIPT_TYPES || []).find(
+      (option: any) =>
+        String(option.Code).trim() === String(row?.PaymentMode?.Code).trim()
+    );
+    row.PaymentMode = selected
+      ? { Code: selected.Code, Text: selected.Text }
+      : { Code: '-1', Text: '' };
+
+    if (!oGbThis.isChargeBankPaymentMode(row)) {
+      row.BankName = { Code: '-1', Text: '' };
+      row.TransactionId = '';
+      row.TransactionDate = '';
     }
   }
-
-  getPaymentModeText(): string {
-    oGbThis.ensureExpenseHeadObjects();
-    const sPaymentModeCode = oGbThis.oDataEntity.expenseHead?.PaymentMode?.Code;
-    const oSelectedPaymentMode = (oGbThis.oAppDataLists.BILL_RECEIPT_TYPES || []).find(
-      (option) => option.Code?.toString() === sPaymentModeCode?.toString()
-    );
-
-    return (oSelectedPaymentMode?.Text || oGbThis.oDataEntity.expenseHead?.PaymentMode?.Text || '').toString().trim().toUpperCase();
-  }
-
-  isCashPaymentMode(): boolean {
-    return oGbThis.getPaymentModeText() === 'CASH';
-  }
-
-  isCreditPaymentMode(): boolean {
-    return oGbThis.getPaymentModeText() === 'CREDIT';
-  }
-
-  isBankPaymentMode(): boolean {
-    const sPaymentModeText = oGbThis.getPaymentModeText();
-    return !!sPaymentModeText && !oGbThis.isCashPaymentMode() && !oGbThis.isCreditPaymentMode();
-  }
-
-
 
 validateForm(): string | null {
-  const expenseHead = oGbThis.oDataEntity?.expenseHead;
+    const expenseHead = oGbThis.oDataEntity?.expenseHead;
+    if (!expenseHead) return 'Vehicle';
 
-  if (!expenseHead) {
-      return 'Vehicle'; // or the first required field
-  }
-
-  const requiredFields = [
+    const requiredFields = [
       { textValue: expenseHead?.Vehicle?.Text, codeValue: expenseHead?.Vehicle?.Code, name: 'Vehicle' },
       { textValue: expenseHead?.LhsHead?.Text, codeValue: expenseHead?.LhsHead?.Code, name: 'DOC' },
-      { textValue: expenseHead?.TripHead?.Text, codeValue: expenseHead?.TripHead?.Code, name: 'Trip' },
-      { textValue: expenseHead?.ChargeHead?.Text, codeValue: expenseHead?.ChargeHead?.Code, name: 'ChargeHead' },
-  ];
+      { textValue: expenseHead?.TripHead?.Text, codeValue: expenseHead?.TripHead?.Code, name: 'Trip' }
+    ];
 
-  // Check required fields
-  for (const field of requiredFields) {
-      const { textValue, codeValue, name } = field;
-
-      // Check for empty or invalid text fields
-      if (!textValue || textValue.trim() === '' || textValue.trim() === 'Please select') {
-          return name; // First invalid text field
+    for (const field of requiredFields) {
+      if (!field.textValue || field.textValue.trim() === '' || field.textValue.trim() === 'Please select' ||
+          field.codeValue === null || field.codeValue === undefined || Number(field.codeValue) <= 0) {
+        return field.name;
       }
-
-      // Check for invalid code fields
-      if (codeValue !== null && (codeValue === -1 || codeValue === 0 || codeValue === "-1")) {
-          return name; // First invalid code field
-      }
-  }
-
-  // ✅ Validate Amount
-  const amount = expenseHead?.Amount;
-  if (amount === null || amount === undefined || isNaN(amount) || Number(amount) <= 0) {
-      return 'Amount'; // First invalid numeric field
-  }
-
-  // ✅ Validate PaymentMode
-  const paymentMode = expenseHead?.PaymentMode;
-  if (!paymentMode?.Text || paymentMode?.Text.trim() === '' || paymentMode?.Text === 'Please select' ||
-      paymentMode?.Code === null || paymentMode?.Code === undefined || paymentMode?.Code === -1 || paymentMode?.Code === 0) {
-      return 'PaymentMode'; // First invalid PaymentMode field
-  }
-
-  if (oGbThis.isBankPaymentMode()) {
-    const bankName = expenseHead?.BankName;
-    if (!bankName?.Text || bankName.Text.trim() === '' || bankName.Text.trim() === 'Please select' ||
-        bankName?.Code === null || bankName?.Code === undefined || bankName?.Code === -1 || bankName?.Code === 0 || bankName?.Code === '-1') {
-        return 'Bank Name';
     }
 
-    if (!expenseHead?.TransactionId || expenseHead.TransactionId.toString().trim() === '') {
-        return 'Transaction Id/Cheque';
-    }
+    const aPositiveRows = (oGbThis.expenseChargeRows || []).filter(
+      (row: any) => Number(row.Amount || 0) > 0
+    );
+    if (!aPositiveRows.length) return 'at least one charge amount greater than zero';
 
-    if (!expenseHead?.TransactionDate) {
-        return 'Transaction Date';
-    }
+  for (const row of aPositiveRows) {
+
+  const chargeName = row.ChargeHead?.Text || 'Charge Head';
+
+  if (!row.PaymentMode?.Code ||
+      Number(row.PaymentMode.Code) <= 0) {
+    return `Payment Mode for ${chargeName}`;
   }
 
-  return null; // All fields are valid
+  if (oGbThis.isChargeBankPaymentMode(row)) {
+
+    if (!row.BankName?.Code ||
+        Number(row.BankName.Code) <= 0) {
+      return `Bank / Ledger for ${chargeName}`;
+    }
+
+    if (!row.TransactionId?.trim()) {
+      return `Transaction ID/Cheque for ${chargeName}`;
+    }
+
+    if (!row.TransactionDate) {
+      return `Transaction Date for ${chargeName}`;
+    }
+  }
 }
+    return null;
+  }
 
   validateDate(): string {
     const messages: string[] = [];
     const createdDateStr = oGbThis.oDataEntity.expenseHead?.CreatedDate;
-    const transactionDateStr = oGbThis.oDataEntity.expenseHead?.TransactionDate;
-    const lValidateTransactionDate = oGbThis.isBankPaymentMode();
-  
     const today = oGbThis.getDateOnly(new Date());
     const fyStart = new Date(
-      today.getMonth() >= 3 ? today.getFullYear() : today.getFullYear() - 1,
-      3,
-      1
+      today.getMonth() >= 3 ? today.getFullYear() : today.getFullYear() - 1, 3, 1
     );
-  
-    // ✅ Validate Created Date
+
     if (!createdDateStr) {
       messages.push('Created Date is required');
     } else {
@@ -583,19 +749,19 @@ validateForm(): string | null {
       if (createdDate > today) messages.push('Created Date is in the future');
       if (createdDate < fyStart) messages.push('Created Date is not within current financial year');
     }
-  
-    // ✅ Validate Transaction Date
-    if (lValidateTransactionDate) {
-      if (!transactionDateStr) {
-        messages.push('Transaction Date is required');
-      } else {
-        const transactionDate = oGbThis.getDateOnly(transactionDateStr);
-        if (transactionDate > today) messages.push('Transaction Date is in the future');
-        if (transactionDate < fyStart) messages.push('Transaction Date is not within current financial year');
-      }
+
+    const aPositiveRows = (oGbThis.expenseChargeRows || []).filter(
+      (row: any) => Number(row.Amount || 0) > 0 && oGbThis.isChargeBankPaymentMode(row)
+    );
+    for (const row of aPositiveRows) {
+      const chargeName = row.ChargeHead?.Text || 'Charge Head';
+      if (!row.TransactionDate) continue; // Required-field validation is handled in validateForm().
+      const transactionDate = oGbThis.getDateOnly(row.TransactionDate);
+      if (transactionDate > today) messages.push(`Transaction Date for ${chargeName} is in the future`);
+      if (transactionDate < fyStart) messages.push(`Transaction Date for ${chargeName} is not within current financial year`);
     }
-  
-    return messages.length ? `Valid or required fields (${messages.join(', ')})` : '';
+
+    return messages.length ? messages.join(', ') : '';
   }
 
   getDateOnly(oDateValue: any): Date {

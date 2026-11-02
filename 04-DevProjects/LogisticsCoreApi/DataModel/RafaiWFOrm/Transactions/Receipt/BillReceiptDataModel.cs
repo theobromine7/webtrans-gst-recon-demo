@@ -17,8 +17,41 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.Receipt
         public List<OnAccountReference> onAccountReferences { get; set; }
 
         public List<ReceiptAttachment>? receiptAttachment { get; set; }
+        public List<ReceiptDeduction>? receiptDeductions { get; set; }
+        public bool IsChargeWiseDeductionEnabled { get; set; } = false;
 
 
+    }
+
+    [ObjectInfo(@"db-object: tbl_receipt_deduction; row-id-seqname: seq_receipt_deduction;")]
+    public class ReceiptDeduction : BaseDataObject
+    {
+        [DBColumn("row_id")]
+        public int RowId { get; set; } = -1;
+
+        [DBColumn("receipt_deduction2receipt_head")]
+        public int ParentRowId { get; set; } = -1;
+
+        [DBColumn("receipt_deduction2bill_reference")]
+        public int BillRowId { get; set; }
+
+        [DBColumn("receipt_deduction2chrg_head")]
+        public int ChargeHeadRowId { get; set; }
+
+        [DBColumn("amount")]
+        public double Amount { get; set; }
+
+        [DBColumn("remarks")]
+        public string? Remarks { get; set; }
+
+        [DBColumn("createddate")]
+        public DateTime? CreatedDate { get; set; }
+
+        [DBColumn("updateddate")]
+        public DateTime? UpdatedDate { get; set; }
+
+        public string? ChargeHeadText { get; set; }
+        public string? BillText { get; set; }
     }
     [ObjectInfo(@"db-object: tbl_receipts_head; row-id-seqname: seq_receipts_head; update-ignore: BillNumber,BillRecForBranch,BusAccount,BusDepartment,BillCreatedBy; insert-ignore:")]
     public class BillReceiptHead : BaseDataObject

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Linq;
 using LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.Expense;
 using LogisticsCoreApi.DataServices.Domain;
 using LogisticsCoreApi.DomainDesign;
@@ -69,10 +70,92 @@ namespace LogisticsCoreApi.DataServices.Transactions.Expense
             ExpenseEntity oEntity = new ExpenseEntity();
             oDropdownListdata = UtilityDataAccess.getPageDropdownLists(sAppListRefNames);
             oEntity = getEntityGraph(oEntityRowId);
+            oEntity.ExpenseBatchRows = getExpenseBatchRows(oEntityRowId);
             oRetValue.Add("AppVariables", AppDataAccess.getAppVariables(sAppVariableNames));
             oRetValue.Add("DropdownList", JsonConvert.SerializeObject(oDropdownListdata));
             oRetValue.Add("DataEntity", JsonConvert.SerializeObject(oEntity));
             return oRetValue;
+        }
+
+        private static List<ExpenseHead> getExpenseBatchRows(int nEntityRowId)
+        {
+            var oRows = new List<ExpenseHead>();
+            var oExistingChargeHeadIds = new HashSet<int>();
+
+            if (nEntityRowId > 0)
+            {
+                using var oSqlConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn);
+                using var oSqlCmd = new SqlCommand(@"
+                    DECLARE @TripId int, @LhsId int;
+
+                    SELECT @TripId = trip_id2trip_head,
+                           @LhsId = lhs_id2lhs_head
+                    FROM dbo.TBL_TRIP_EXPENSE_DETAILS WITH (NOLOCK)
+                    WHERE row_id = @EntityRowId;
+
+                    SELECT row_id
+                    FROM dbo.TBL_TRIP_EXPENSE_DETAILS WITH (NOLOCK)
+                    WHERE trip_id2trip_head = @TripId
+                      AND lhs_id2lhs_head = @LhsId
+                      AND ISNULL(IsExcluded, 0) = 0
+                    ORDER BY charge2charge_head, row_id;", oSqlConn);
+                oSqlCmd.Parameters.Add("@EntityRowId", SqlDbType.Int).Value = nEntityRowId;
+                oSqlConn.Open();
+
+                var aRowIds = new List<int>();
+                using (var oReader = oSqlCmd.ExecuteReader())
+                {
+                    while (oReader.Read())
+                        aRowIds.Add(Convert.ToInt32(oReader["row_id"]));
+                }
+
+                foreach (int nRowId in aRowIds)
+                {
+                    ExpenseHead? oHead = getEntityGraph(nRowId).expenseHead;
+                    if (oHead == null) continue;
+
+                    oRows.Add(oHead);
+                    if (oHead.ChargeHead != null && Int32.TryParse(oHead.ChargeHead.Code, out int nChargeHeadId))
+                        oExistingChargeHeadIds.Add(nChargeHeadId);
+                }
+            }
+
+            using (var oSqlConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn))
+            using (var oSqlCmd = new SqlCommand(@"
+               SELECT DISTINCT ch.row_id, ch.title
+ FROM dbo.tbl_chrg_tmpl_def t WITH (NOLOCK)
+ INNER JOIN dbo.tbl_chrg_tmpl_det d WITH (NOLOCK)
+     ON d.chrg_tmpl_det2chrg_tmpl_def = t.row_id
+ INNER JOIN dbo.TBL_CHRG_HEAD ch WITH (NOLOCK)
+     ON ch.row_id = d.chrg_tmpl_det2chrg_head
+ WHERE t.tml_id = 'TRIPENTRY'
+ ORDER BY ch.title;", oSqlConn))
+            {
+                oSqlConn.Open();
+                using var oReader = oSqlCmd.ExecuteReader();
+                while (oReader.Read())
+                {
+                    int nChargeHeadId = Convert.ToInt32(oReader["row_id"]);
+                    if (oExistingChargeHeadIds.Contains(nChargeHeadId)) continue;
+
+                    var oHead = (ExpenseHead)RafaiWFOrmImplementation.getNewDataObject(typeof(ExpenseHead));
+                    oHead.ChargeHead = new ObjectReference
+                    {
+                        Code = nChargeHeadId.ToString(),
+                        Text = Convert.ToString(oReader["title"])
+                    };
+                    oHead.Amount = 0;
+                    oHead.Description = String.Empty;
+                    oHead.Remark = String.Empty;
+                    oHead.DataState.DBAction = DBActionState.Create;
+                    oRows.Add(oHead);
+                }
+            }
+
+            return oRows
+                .OrderBy(oRow => oRow.ChargeHead?.Text)
+                .ThenBy(oRow => oRow.RowId)
+                .ToList();
         }
         public static ApiOutputWrap getEntityGraph(string oEntityRowId, CoreSessionData oCoreSessionData)
         {
@@ -172,14 +255,9 @@ namespace LogisticsCoreApi.DataServices.Transactions.Expense
                    
                     oRetData.Add("StatusMsg", String.Format(oStatusMsg, oSavedEntity.expenseHead.RowId!));
 
-                    if (lIsNewEntry)
-                    {
-                        oRetData.Add("DataEntity", JsonConvert.SerializeObject(getEntityGraph(-1)));
-                    }
-                    else
-                    {
-                        oRetData.Add("DataEntity", JsonConvert.SerializeObject(oSavedEntity));
-                    }
+                    // Return the persisted row for creates as well as updates so
+                    // callers receive its generated RowId and saved references.
+                    oRetData.Add("DataEntity", JsonConvert.SerializeObject(oSavedEntity));
 
                     oRetResponse = new ApiOutputWrap() { Result = 1, ErrorMsg = "", DataOutPackets = oRetData };
 

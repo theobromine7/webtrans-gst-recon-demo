@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { ComboDialogService } from 'src/app/framework/dialogs/combo-dialog.service';
 import { SearchDataSpec, SearchDataMode } from 'src/app/framework/dialogs/combo-dialog-model';
 import { RafaiOrmWrapper } from 'src/app/framework/core/rafaiormwrapper-service';
-import { ObjectReference, LogisticSessionData, ControlType, EnableDisableEntry, MsgType } from 'src/app/framework/core/core-models';
+import { ObjectReference, LogisticSessionData, MsgType } from 'src/app/framework/core/core-models';
 import { LocalStorageService } from 'src/app/framework/core/localstorage.service';
 import { RestApiService } from 'src/app/framework/core/restapi.service';
 import { ActivatedRoute, ParamMap } from '@angular/router';
@@ -12,12 +12,7 @@ import { ManageClientData } from 'src/app/framework/core/manageclientdata.servic
 
 let oGbThis: any = null;
 let sGbComponentId = 'LGT_DOCKETTAT';
-let ManageGdmTypeState: any = {};
 let ManageMsgPanel: any = {};
-let ManageLinkLhsNo: any = {};
-let ManageGdmGcDataActions: any = {};
-let ManageDocketClientValidations: any = {};
-let oGbDocketEnableDisableDataMatrix: any = {};
 let sGbEntityRowId: string = '';
 let sGbLegacySessionId: string = '';
 
@@ -44,21 +39,14 @@ export class DocketTATComponent implements OnInit {
   oDocketDataEntity: any = {};
   oAppDataLists: any = {};
   oAppVariables: any = {};
-  isInvalidTime: boolean = false;
   oLogisticSessionData: LogisticSessionData = this.oLocalStorageService.getSessionData();
-  sUxMsg: string = '';
-  sUxMsgMode: string = '';
   nComboSetupStage: number = 0;
   lPageDataLoaded: Promise<boolean>;
-  lIsShowOpenDocketToggle: boolean = true;
-  oDocketTATList: any[] = [{}];
   selectedType: string = '';
   DktFlag: string = '';
-  isEditing: boolean = false;
   isAddNew: boolean = false;
-  currentDktFlag: string | null = null;
-  sUxMsgMode_detail: string = ''; sUxMsgMode_head: string = ''; sUxMsgMode_Cancle: string = '';
-  sUxMsgDetail: string = ''; sUxMsgHead: string = '';
+  sUxMsgMode_head: string = '';
+  sUxMsgHead: string = '';
 
   ngOnInit(): void {
 
@@ -236,7 +224,7 @@ export class DocketTATComponent implements OnInit {
 
       lIsNewEntity = oGbThis.oRafaiOrmWrapper.isDataRecordMarkedAsCreate(oGbThis.oDocketDataEntity);
       sLoadMsg = (lIsNewEntity) ? "Please enter DocketTAT data to create new DocketTAT entry" : "Existing DocketTAT data loaded on page";
-      ManageMsgPanel.showScreenMessage('info', sLoadMsg, oGbThis);
+      ManageMsgPanel.showScreenMessage(MsgType.Info, sLoadMsg, 'head');
     });
   }
 
@@ -256,7 +244,6 @@ export class DocketTATComponent implements OnInit {
     let sLoadMsg: string = '';
 
     oGbThis.nComboSetupStage = 2;
-    // ManageGdmTypeState.manageGdmTypeState('ngAfterViewChecked() Combo setups are done');
     $('label#SingleGcNoToAdd_label').css('pointer-events', 'none');
     $('label#SingleGcNoToAdd_label').css('opacity', '0.3');
 
@@ -340,7 +327,6 @@ export class DocketTATComponent implements OnInit {
     let sRoutePath: string = "DockettatEntry";
 
     oGbThis.isAddNew = sEntityRowId === "-1";
-    oGbThis.isEditing = !oGbThis.isAddNew;
     oGbThis.selectedType = '';
     console.log('After reset selectedType:', oGbThis.selectedType);
     const currentRoute = this.oRouter.url;
@@ -391,7 +377,7 @@ export class DocketTATComponent implements OnInit {
           ManageMsgPanel.showScreenMessage(MsgType.Error, oApiResponse.ErrorMsg, 'head');
         } else {
           ManageMsgPanel.showScreenMessage(MsgType.Info, oApiResponse.DataOutPackets["StatusMsg"], 'head');
-          oGbThis.oDataEntity = JSON.parse(oApiResponse.DataOutPackets['DataEntity']);
+          oGbThis.oDocketDataEntity = JSON.parse(oApiResponse.DataOutPackets['DataEntity']);
           let sRoutePath: string = '/DockettatEntry';
           oGbThis.oComboDialogService.openInfoDialog('Save', 'Save Status', oApiResponse.DataOutPackets["StatusMsg"], ['ok'])
             .afterClosed().subscribe(() => {
@@ -513,16 +499,8 @@ export class DocketTATComponent implements OnInit {
 // Displaying Message Code Starts
 ManageMsgPanel = {
   showScreenMessage: function (sMsgType: string, sMsg: string, page: string): void {
-    if (page === 'detail') {
-      oGbThis.sUxMsgMode_detail = sMsgType;
-      oGbThis.sUxMsgDetail = sMsg;
-    } else if (page === 'CancelCN') {
-      oGbThis.sUxMsgMode_Cancle = sMsgType;
-      oGbThis.sUxMsg_Cancle = sMsg;
-    } else {
-      oGbThis.sUxMsgMode_head = sMsgType;
-      oGbThis.sUxMsgHead = sMsg;
-    }
+    oGbThis.sUxMsgMode_head = sMsgType;
+    oGbThis.sUxMsgHead = sMsg;
   }
 };
-// Displaying Message Code Starts
+// Displaying Message Code End

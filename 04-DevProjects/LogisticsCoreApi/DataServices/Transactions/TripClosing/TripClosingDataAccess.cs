@@ -1056,6 +1056,39 @@ WHERE ts.row_id IN ({sDrsDocIds})
 
             var exc = entity.Exclusions ?? new TripClosingExclusions();
 
+            // Build the authoritative DOC exclusion payload from the entity
+            // rows received by the API. This keeps save/edit behaviour correct
+            // even if a browser sends an incomplete Exclusions helper object.
+            if (entity.lhsheadList?.Count > 0)
+            {
+                exc.AllLhsHead = entity.lhsheadList
+                    .Where(row => row.RowId > 0)
+                    .Select(row => row.RowId.ToString())
+                    .Distinct()
+                    .ToList();
+                exc.LhsHead = entity.lhsheadList
+                    .Where(row => row.RowId > 0 && row.Exclude)
+                    .Select(row => row.RowId.ToString())
+                    .Distinct()
+                    .ToList();
+            }
+
+            if (entity.drsheadList?.Count > 0)
+            {
+                exc.AllDrsHead = entity.drsheadList
+                    .Where(row => row.RowId > 0)
+                    .Select(row => row.RowId.ToString())
+                    .Distinct()
+                    .ToList();
+                exc.DrsHead = entity.drsheadList
+                    .Where(row => row.RowId > 0 && row.Exclude)
+                    .Select(row => row.RowId.ToString())
+                    .Distinct()
+                    .ToList();
+            }
+
+            entity.Exclusions = exc;
+
             string ToSqlString(string? value) => (value ?? string.Empty).Replace("'", "''");
 
             string sFinancialYear = oLogisticSessionData.FinancialYear ?? string.Empty;
@@ -1102,6 +1135,8 @@ WHERE ts.row_id IN ({sDrsDocIds})
             DECLARE @TripClosingDeletedRowIds VARCHAR(3000) = '{ToSqlString(preSaveData["DeletedRowIds"])}';
             DECLARE @TripClosingExcLhsHead NVARCHAR(MAX) = '{ToSqlString(string.Join(",", exc.LhsHead))}';
             DECLARE @TripClosingExcDrsHead NVARCHAR(MAX) = '{ToSqlString(string.Join(",", exc.DrsHead))}';
+            DECLARE @TripClosingAllLhsHead NVARCHAR(MAX) = '{ToSqlString(string.Join(",", exc.AllLhsHead))}';
+            DECLARE @TripClosingAllDrsHead NVARCHAR(MAX) = '{ToSqlString(string.Join(",", exc.AllDrsHead))}';
             DECLARE @TripClosingExcToll NVARCHAR(MAX) = '{ToSqlString(string.Join(",", exc.Toll))}';
             DECLARE @TripClosingExcFuel NVARCHAR(MAX) = '{ToSqlString(string.Join(",", exc.Fuel))}';
             DECLARE @TripClosingExcAdvance NVARCHAR(MAX) = '{ToSqlString(string.Join(",", exc.Advance))}';
@@ -1126,6 +1161,13 @@ WHERE ts.row_id IN ({sDrsDocIds})
 
 
 
+
+            EXEC dbo.lgt_sp_saveTripClosingDocumentExclusions
+                @nTripRowId = @TripClosingRowId,
+                @AllLhsHead = @TripClosingAllLhsHead,
+                @AllDrsHead = @TripClosingAllDrsHead,
+                @ExcLhsHead = @TripClosingExcLhsHead,
+                @ExcDrsHead = @TripClosingExcDrsHead;
 
             EXEC dbo.lgt_sp_postSaveTripClosingEntity
                 @nRowId = @TripClosingRowId,

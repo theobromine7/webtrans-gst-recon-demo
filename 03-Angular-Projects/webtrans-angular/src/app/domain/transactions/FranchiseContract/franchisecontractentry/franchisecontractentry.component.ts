@@ -58,6 +58,7 @@ export class FranchisecontractentryComponent implements OnInit {
   oAppDataLists: any = {};
   uploadedResultData: any[] = [];
   Jsondata: any[] = [];
+  sSelectedFileName: string = '';
   lPageDataLoaded: Promise<boolean>;
   sUxMsgMode_detail: string = ''; sUxMsgMode_head: string = ''; sUxMsgMode_Cancle: string = '';
   sUxMsgDetail: string = ''; sUxMsgHead: string = '';
@@ -69,7 +70,7 @@ export class FranchisecontractentryComponent implements OnInit {
     resizable: true,
     sortable: true,
     filter: true,
-    minWidth: 300,
+    minWidth: 130,
   };
 
   ngOnInit(): void {
@@ -223,7 +224,7 @@ export class FranchisecontractentryComponent implements OnInit {
     let sContext = 'getEntryPageData',
       oDataInPackets: any = {
         "AppVariableNames": "",
-        "AppListRefNames": "CONTRACT_STATUS,TRANSPORT_MODE,CONTRACT_GEOGRAPHY,CONTRACT_CHARGE_APPLY,GEN_UNITS,FRANCHISE_RATE_TYPE",
+        "AppListRefNames": "CONTRACT_STATUS,TRANSPORT_MODE,CONTRACT_GEOGRAPHY,CONTRACT_CHARGE_APPLY,GEN_UNITS,FRANCHISE_ENTRY",
         "EntityRowId": sGbEntityRowId
       };
 
@@ -364,8 +365,12 @@ export class FranchisecontractentryComponent implements OnInit {
       {
         headerName: 'Action',
         field: 'edit',
-        width: 20,
-        minWidth: 20,
+        width: 90,
+        minWidth: 90,
+        maxWidth: 110,
+        filter: false,
+        sortable: false,
+        floatingFilter: false,
         pinned: 'left',
         cellRenderer: (params) => {
           return `
@@ -421,6 +426,26 @@ export class FranchisecontractentryComponent implements OnInit {
 
   formatHeaderName(key: string): string {
     return key.replace(/([a-z])([A-Z])/g, '$1 $2');
+  }
+
+  clearGridFilters(): void {
+    if (!oGbThis.agGrid?.api) return;
+
+    oGbThis.agGrid.api.setFilterModel(null);
+    oGbThis.agGrid.api.onFilterChanged();
+  }
+
+  exportGridCsv(): void {
+    if (!oGbThis.agGrid?.api) return;
+
+    const aColumnKeys: string[] = oGbThis.columnDefs
+      .filter(oColumn => oColumn.field && oColumn.field !== 'edit')
+      .map(oColumn => oColumn.field as string);
+
+    oGbThis.agGrid.api.exportDataAsCsv({
+      fileName: 'FranchiseContractLanes.csv',
+      columnKeys: aColumnKeys
+    });
   }
 
   isDateColumn(header: string): boolean {
@@ -481,12 +506,12 @@ export class FranchisecontractentryComponent implements OnInit {
         }
         console.log('Status', oGbThis.oDataEntity.franchisecontracthead.Status.Code, oGbThis.oDataEntity.franchisecontracthead.Status.Text);
         break;
-      case 'FRANCHISE_RATE_TYPE':
-        const FRANCHISE_RATE_TYPE = oGbThis.oAppDataLists.FRANCHISE_RATE_TYPE.find(
+      case 'FRANCHISE_ENTRY':
+        const FRANCHISE_ENTRY = oGbThis.oAppDataLists.FRANCHISE_ENTRY.find(
           (option) => option.Code === oGbThis.oDataEntity.franchisecontracthead.FranchiseType.Code
         );
-        if (FRANCHISE_RATE_TYPE) {
-          oGbThis.oDataEntity.franchisecontracthead.FranchiseType.Text = FRANCHISE_RATE_TYPE.Text;
+        if (FRANCHISE_ENTRY) {
+          oGbThis.oDataEntity.franchisecontracthead.FranchiseType.Text = FRANCHISE_ENTRY.Text;
         }
         console.log('FranchiseType', oGbThis.oDataEntity.franchisecontracthead.FranchiseType.Code, oGbThis.oDataEntity.franchisecontracthead.FranchiseType.Text);
         break;
@@ -669,9 +694,13 @@ export class FranchisecontractentryComponent implements OnInit {
   }
 
   validateForm(): string {
+    // For a self contract the party (Customer) is not mandatory.
+    const isSelfContract = oGbThis.oDataEntity?.franchisecontracthead?.IsSelfContract === true
+      || oGbThis.oDataEntity?.franchisecontracthead?.IsSelfContract === 1;
+
     const requiredFields = [
       { textValue: oGbThis.oDataEntity?.franchisecontracthead?.ContractId, name: 'Contract Id' },
-      { textValue: oGbThis.oDataEntity.franchisecontracthead.Customer.Text, codeValue: oGbThis.oDataEntity.franchisecontracthead.Customer.Code, name: 'Customer' },
+      ...(isSelfContract ? [] : [{ textValue: oGbThis.oDataEntity.franchisecontracthead.Customer.Text, codeValue: oGbThis.oDataEntity.franchisecontracthead.Customer.Code, name: 'Customer' }]),
       { textValue: oGbThis.oDataEntity?.franchisecontracthead?.Description, name: 'Description' },
       { textValue: oGbThis.oDataEntity?.franchisecontracthead?.StartDate, name: 'Start Date' },
       { textValue: oGbThis.oDataEntity?.franchisecontracthead?.EndDate, name: 'End Date' },
@@ -799,6 +828,7 @@ export class FranchisecontractentryComponent implements OnInit {
   onFileSelected(event: any) {
     const file: File = event.target.files[0];
     if (file) {
+      oGbThis.sSelectedFileName = file.name;
       // Step 1: Read Excel and parse to JSON
       oGbThis.oRafaiMimetypeHandlar.readExcelFile(event)
         .then(async (result) => {
@@ -967,8 +997,9 @@ export class FranchisecontractentryComponent implements OnInit {
               }
 
               // Reset file input for next upload
-              const fileInput = document.getElementById("excel-upload") as HTMLInputElement;
+              const fileInput = document.getElementById("upload") as HTMLInputElement;
               if (fileInput) fileInput.value = "";
+              oGbThis.sSelectedFileName = '';
             }
           );
         })
@@ -1030,7 +1061,12 @@ export class FranchisecontractentryComponent implements OnInit {
   };
 
   onIsSelfContractChanged() {
-    oGbThis.processPurchaseContractEnableDisableDataMatrix('Customer');
+    // When self contract is toggled, clear the party so a stale customer is not saved,
+    // and re-evaluate the enable/disable state of the Customer combo.
+    if (oGbThis.oDataEntity?.franchisecontracthead?.IsSelfContract) {
+      oGbThis.oDataEntity.franchisecontracthead.Customer = { Code: '-1', Text: null };
+    }
+    oGbThis.processFranchiseContractEnableDisableDataMatrix('Customer');
   }
 
 }

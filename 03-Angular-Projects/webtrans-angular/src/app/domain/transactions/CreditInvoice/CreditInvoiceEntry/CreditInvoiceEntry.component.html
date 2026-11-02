@@ -285,9 +285,18 @@
 												[(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.UGST" disabled>
 										</div>
 										<div class="col-sm-13">
-											<label for="Discount" class="form-label">Discount</label>
-											<input class="form-control inputs" id="Discount" name="Discount" type="text"
-												[(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.Discount" disabled>
+											<label for="Discount" class="form-label">Discount/Deduction</label>
+											<div class="deduction-summary-input">
+												<input class="form-control inputs" id="Discount" name="Discount" type="text"
+													[(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.Discount" disabled>
+											<button *ngIf="isChargeHeadWiseDeductionMode()" type="button" class="btn deduction-manage-btn" title="Manage charge-head-wise deductions"
+												(click)="openDeductionPopup()"
+												>
+												<span class="deduction-manage-icon"><i class="mdi mdi-pencil-outline"></i></span>
+												<span>Manage</span>
+												<span class="deduction-count-badge" *ngIf="getActiveDeductions().length > 0">{{getActiveDeductions().length}}</span>
+											</button>
+											</div>
 										</div>
 										<div class="col-sm-13">
 											<label for="RoundUp" class="form-label">Round Off</label>
@@ -410,11 +419,12 @@
 									</div>
 
 									<div class="col-sm-2">
-										<label #DESCmt for='DESCAmt' class="combo-dialog-label form-label">Discount
+										<label #DESCmt for='DESCAmt' class="combo-dialog-label form-label">Discount/Deduction
 										</label>
 										<input tabindex='11' class="form-control inputs" id='DESCAmt' name='DESCAmt' type='text'
-											(blur)="defaultFilter($event,'DESC')" (keypress)="decimalFilter($event)" [min]="0"
-											[(ngModel)]="oDESC">
+											[(ngModel)]="oDESC" [readonly]="isChargeHeadWiseDeductionMode()"
+											[placeholder]="isChargeHeadWiseDeductionMode() ? 'Use LR deduction action' : 'Enter deduction amount'"
+											[title]="isChargeHeadWiseDeductionMode() ? 'Use the Deduction action against an LR to enter charge-head-wise deductions.' : 'Enter the LR-wise deduction amount.'">
 									</div>
 
 									<div class="col-sm-2 CrdInvAddNew" [hidden]="ISEDIT"
@@ -439,6 +449,14 @@
 											(click)="onClickEditClickGcNo()"><i class="mdi mdi-plus outlineaction-btn-icon-prepend"
 												[disabled]="processCreditInvoiceEnableDisableDataMatrix('CreditSave')"></i>
 											Update</button>
+									</div>
+									<div class="col-sm-2 CrdInvDeduction" *ngIf="isChargeHeadWiseDeductionMode()" [hidden]="!ISEDIT">
+										<button tabindex='16' type="button"
+											class="btn btn-outline-primary btn-icon-text btn-fw mt-4"
+											(click)="openCurrentLrDeductionPopup()">
+											<i class="mdi mdi-minus-circle-outline outlineaction-btn-icon-prepend"></i>
+											Manage LR Deduction
+										</button>
 									</div>
 									<div class="col-sm-2 CrdInvCancel" [hidden]="!ISEDIT">
 										<button tabindex='16' type="button"
@@ -530,6 +548,89 @@
 
 						</div>
 
+					</div>
+
+					<div class="charges-popup" *ngIf="isDeductionPopupOpen">
+						<div class="popup-content deduction-popup-content">
+							<div class="popup-header deduction-popup-header">
+								<div>
+									<h5>Discount/Deduction Details</h5>
+									<small *ngIf="!deductionContextLrId">Apply a deduction to one LR or to the entire bill.</small>
+									<small *ngIf="deductionContextLrId">LR-wise deductions for {{deductionContextLrText}}.</small>
+								</div>
+								<button type="button" class="close-btn" aria-label="Close" (click)="closeDeductionPopup()">×</button>
+							</div>
+
+							<div class="popup-body deduction-popup-body">
+								<div class="deduction-limits">
+									<div><span>Bill taxable amount</span><strong>₹ {{oCreditInvoiceDataEntity.creditinvoicechallenHead.TotalAmount | number:'1.2-2'}}</strong></div>
+									<div><span>Draft deduction</span><strong>₹ {{getDeductionTotal() | number:'1.2-2'}}</strong></div>
+								</div>
+
+								<div class="alert alert-info py-2 mb-3">
+									LR-wise deduction cannot exceed that LR's taxable amount. Total LR-wise and bill-wise deductions cannot exceed the bill taxable amount.
+								</div>
+
+								<div class="alert alert-danger py-2" *ngIf="deductionValidationMessage">
+									{{deductionValidationMessage}}
+								</div>
+
+								<div class="table-responsive">
+									<table class="table table-bordered deduction-table">
+										<thead>
+											<tr>
+												<th>Apply Against</th>
+												<th>LR</th>
+												<th>Charge Head</th>
+												<th class="text-end">Amount</th>
+												<th>Remark <span class="text-muted fw-normal">(Optional)</span></th>
+												<th aria-label="Remove"></th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr *ngFor="let row of deductionDrafts; let i = index">
+												<td>
+													<select *ngIf="!deductionContextLrId" class="form-select form-select-sm" [(ngModel)]="row.DeductionScope" (change)="onDeductionScopeChanged(row)">
+														<option value="LR">LR-wise</option>
+														<option value="BILL">Bill-wise</option>
+													</select>
+													<span *ngIf="deductionContextLrId" class="badge bg-primary">LR-wise</span>
+												</td>
+												<td>
+													<select *ngIf="row.DeductionScope === 'LR' && !deductionContextLrId" class="form-select form-select-sm" [(ngModel)]="row.LrRowId">
+														<option [ngValue]="null">Select LR</option>
+												<option *ngFor="let lr of activeInvoiceLrs" [ngValue]="+lr.LrID">
+															{{lr.LrText}} (Taxable ₹ {{lr.CSAmount | number:'1.2-2'}})
+														</option>
+													</select>
+													<span *ngIf="deductionContextLrId" class="scope-entire-bill">{{deductionContextLrText}}</span>
+													<span *ngIf="row.DeductionScope === 'BILL' && !deductionContextLrId" class="scope-entire-bill">Entire bill</span>
+												</td>
+												<td>
+											<select class="form-select form-select-sm" [(ngModel)]="row.ChargeHeadRowId">
+												<option [ngValue]="0" disabled>Select charge head</option>
+												<option *ngFor="let head of deductionChargeHeads" [ngValue]="+head.Code">{{head.Text}}</option>
+													</select>
+												</td>
+												<td><input class="form-control form-control-sm text-end" type="number" min="0.01" step="0.01" [(ngModel)]="row.DeductionAmount"></td>
+												<td><input class="form-control form-control-sm" type="text" maxlength="500" placeholder="Reason or reference" [(ngModel)]="row.Remark"></td>
+												<td class="text-center"><button type="button" class="btn btn-link text-danger p-0" title="Remove deduction" (click)="removeDeductionRow(i)"><i class="mdi mdi-delete"></i></button></td>
+											</tr>
+											<tr *ngIf="deductionDrafts.length === 0"><td colspan="6" class="text-center text-muted">No deductions added.</td></tr>
+										</tbody>
+									</table>
+								</div>
+
+								<button type="button" class="btn btn-outline-primary btn-sm"[disabled]="processCreditInvoiceEnableDisableDataMatrix('CreditSave')"  (click)="addDeductionRow()">
+									<i class="mdi mdi-plus"></i> Add Deduction
+								</button>
+							</div>
+
+							<div class="popup-footer deduction-popup-footer">
+								<button type="button" class="btn btn-outline-secondary" (click)="closeDeductionPopup()">Cancel</button>
+								<button type="button" class="btn btn-primary"  [disabled]="processCreditInvoiceEnableDisableDataMatrix('CreditSave')" (click)="saveDeductions()">Apply Deductions</button>
+							</div>
+						</div>
 					</div>
 					<tbody *ngIf="ISCHARGEWISEENTRY">
 						<td>
@@ -628,6 +729,7 @@
 								<tr>
 									<th></th>
 									<th></th>
+									<th *ngIf="isChargeHeadWiseDeductionMode()">Deduction</th>
 									<th *ngIf="ISCHARGEWISEENTRY"></th>
 									<th>Lr Id</th>
 									<th>Consignor</th>
@@ -641,7 +743,7 @@
 									<th>Additional Charges</th>
 									<th>CS Amount</th>
 									<th>Received Amount</th>
-									<th>Discount</th>
+									<th>Discount/Deduction</th>
 									<th *ngFor="let charge of chargeHeadKeys">{{ charge.ChargeHead }}</th>
 									<!-- <th *ngFor="let charge of chargeHeadKeys">
 										<input type="checkbox" />
@@ -674,6 +776,14 @@
 														class="mdi mdi-pencil-box text-danger action-icon-table"
 														aria-hidden="true"></i></a>
 											</ng-container>
+										</td>
+										<td *ngIf="isChargeHeadWiseDeductionMode()">
+											<button type="button" class="btn btn-outline-primary btn-sm lr-deduction-btn"
+												(click)="openDeductionPopup(oCreditInvoiceDetail)"
+												[hidden]="processCreditInvoiceEnableDisableDataMatrix('CreditSave')"
+												title="Add or edit charge-head-wise deduction for this LR">
+												<i class="mdi mdi-minus-circle-outline"></i> Deduction
+											</button>
 										</td>
 										<td *ngIf="ISCHARGEWISEENTRY">
 											<i class="mdi mdi-cash-multiple text-primary" style="cursor:pointer"

@@ -409,14 +409,14 @@
 												<thead class="table-dark">
 													<tr>
 														<th>Action</th>
-														<th>Challan Number</th>
+														<th>Reference Number</th>
 														<th>Branch</th>
 														<th>Bill Amount</th>
 														<th>Total Receivable</th>
 														<th>Received Amount</th>
 														<th>TDS Amount</th>
 														<th>Deduction</th>
-														<th>Deduction Reason</th>
+														<th *ngIf="!isReceiptChargeWiseDeductionEnabled()">Deduction Reason</th>
 														<!-- <th>Exc Amount</th> -->
 														<th>New Balance </th>
 													</tr>
@@ -446,11 +446,18 @@
 																	min="0" />
 															</td>
 															<td>
-																<input id="txtDeduction" type="number" class="form-control"
+																<input *ngIf="!isReceiptChargeWiseDeductionEnabled()" id="txtDeduction" type="number" class="form-control"
 																	[(ngModel)]="Reciept.Deduction" (ngModelChange)="calculateTotals()"
 																	min="0" />
+																<button *ngIf="isReceiptChargeWiseDeductionEnabled()" type="button"
+																	class="deduction-manage-btn" (click)="openReceiptDeductionDialog(Reciept)"
+																	>
+																	<span class="deduction-manage-amount">{{Reciept.Deduction | number:'1.0-2'}}</span>
+																	<span class="deduction-manage-action"><i class="mdi mdi-tune"></i> Manage</span>
+																	<span *ngIf="getReceiptDeductionCount(Reciept) > 0" class="deduction-count">{{getReceiptDeductionCount(Reciept)}}</span>
+																</button>
 															</td>
-															<td>
+															<td *ngIf="!isReceiptChargeWiseDeductionEnabled()">
 																<!-- <input id="txtDeduction" type="text" class="form-control"
 																[(ngModel)]="Reciept.DeductionReason"/> -->
 																<select id='Reciept' name='Reciept' class="form-select inputs"
@@ -477,6 +484,41 @@
 													</tr>
 												</tbody>
 											</table>
+										</div>
+
+										<div *ngIf="deductionDialogOpen" class="deduction-modal-backdrop">
+											<div class="deduction-modal" role="dialog" aria-modal="true">
+												<div class="deduction-modal-header">
+													<div>
+														<h5>Deduction Details</h5>
+														<small>Reference: {{deductionDialogBill?.ChallanId?.Text}}</small>
+													</div>
+													<button type="button" class="deduction-close" (click)="closeReceiptDeductionDialog()">&times;</button>
+												</div>
+												<div class="deduction-summary">
+													<span>Available: <strong>{{(deductionDialogBill?.Amount - deductionDialogBill?.ReceivedAmount - deductionDialogBill?.Tds) | number:'1.0-2'}}</strong></span>
+													<span>Draft deduction: <strong>{{getDraftReceiptDeductionTotal() | number:'1.0-2'}}</strong></span>
+												</div>
+												<div class="table-responsive deduction-editor-table">
+													<table class="table mb-0">
+														<thead><tr><th>Charge Head</th><th>Amount</th><th>Remark (Optional)</th><th></th></tr></thead>
+														<tbody>
+															<tr *ngFor="let row of deductionDraftRows; let d = index">
+																<td><select class="form-select" [(ngModel)]="row.ChargeHeadRowId"><option [ngValue]="0">Select charge head</option><option *ngFor="let head of deductionChargeHeads" [ngValue]="+head.Code">{{head.Text}}</option></select></td>
+																<td><input type="number" class="form-control" min="0.01" [(ngModel)]="row.Amount"></td>
+																<td><input type="text" class="form-control" maxlength="500" placeholder="Reason or reference" [(ngModel)]="row.Remarks"></td>
+																<td><button type="button" class="btn btn-link text-danger" (click)="removeReceiptDeductionDraft(d)"><i class="mdi mdi-delete"></i></button></td>
+															</tr>
+														</tbody>
+													</table>
+												</div>
+												<div class="deduction-modal-footer">
+													<button type="button" class="btn btn-outline-primary"
+													[disabled]="processIsFinalEnableDisableDataMatrix('savebtn')" (click)="addReceiptDeductionRow()"><i class="mdi mdi-plus"></i> Add Charge Head</button>
+													<div><button type="button" class="btn btn-light me-2" (click)="closeReceiptDeductionDialog()">Cancel</button><button type="button" class="btn btn-primary"
+														[disabled]="processIsFinalEnableDisableDataMatrix('savebtn')" (click)="applyReceiptDeductions()">Apply Deduction</button></div>
+												</div>
+											</div>
 										</div>
 										<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
 											<button id="btnviewlist" type="button" class="btn  btn-outline-primary btn-icon-text"

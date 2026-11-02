@@ -48,6 +48,7 @@ BEGIN
         SELECT CAST(lhs.row_id AS VARCHAR(50)), lhs.lhs_no, 'LHS'
         FROM dbo.tbl_lhs_head lhs WITH (NOLOCK)
         WHERE (@DocType IS NULL OR @DocType = 'LHS')
+          AND ISNULL(lhs.IsExcluded, 0) = 0
           AND (@VehicleIdInt IS NULL OR lhs.veh_no2vehicle_master = @VehicleIdInt)
           AND (@TripIdInt IS NULL OR lhs.lhs_head2trip = @TripIdInt OR
               (@IsCurrentOpenTrip = 1 AND ISNULL(lhs.lhs_head2trip, -1) IN (-1, 0)
@@ -58,6 +59,7 @@ BEGIN
         SELECT CAST(ts.row_id AS VARCHAR(50)), ts.temposheet_no, 'DRS'
         FROM dbo.TBL_TEMPOSHEET_HEAD ts WITH (NOLOCK)
         WHERE (@DocType IS NULL OR @DocType = 'DRS')
+          AND ISNULL(ts.IsExcluded, 0) = 0
           AND (@VehicleIdInt IS NULL OR ts.ts_vehicle2vehicle = @VehicleIdInt)
           AND (@TripIdInt IS NULL OR ts.ts_head2trip = @TripIdInt OR
               (@IsCurrentOpenTrip = 1 AND ISNULL(ts.ts_head2trip, -1) IN (-1, 0)

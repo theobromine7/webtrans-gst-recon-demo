@@ -35,3 +35,6 @@ EXEC lgt_sp_AddColumnIfNotExists @TableName  = 'tbl_route_master', @ColumnName =
 
 EXEC lgt_sp_AddColumnIfNotExists @TableName  = 'tbl_route_master', @ColumnName = 'tatdays', @DataType   = 'float', @IsNullable = 1;
 
+EXEC lgt_sp_AddColumnIfNotExists @TableName  = 'tbl_route_master', @ColumnName = 'late_penalty_amount', @DataType   = 'float', @IsNullable = 1;
+
+EXEC lgt_sp_AddColumnIfNotExists @TableName  = 'tbl_route_master', @ColumnName = 'driver_penalty_per_km', @DataType   = 'float', @IsNullable = 1;

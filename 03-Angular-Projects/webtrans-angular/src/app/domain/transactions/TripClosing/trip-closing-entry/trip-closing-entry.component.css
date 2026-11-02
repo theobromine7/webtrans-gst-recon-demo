@@ -391,6 +391,26 @@ h1 {
 	overflow: auto;
 }
 
+.expense-entry-dialog {
+	max-width: min(96vw, 1500px);
+}
+
+.expense-entry-dialog .modal-header {
+	align-items: flex-start;
+	padding: 14px 18px;
+	border-bottom: 1px solid #e4ebf3;
+}
+
+.expense-entry-modal-subtitle {
+	color: #718096;
+	font-size: 12px;
+}
+
+.expense-entry-dialog .modal-body {
+	padding: 14px 18px 16px;
+	max-height: calc(100vh - 100px);
+}
+
 .trip-tab-actionbar {
 	display: flex;
 	justify-content: flex-end;
@@ -836,6 +856,81 @@ h1 {
 :host ::ng-deep .trip-grid-exclude-check:disabled {
 	cursor: not-allowed;
 	opacity: 0.55;
+}
+
+.trip-doc-actionbar {
+  justify-content: space-between;
+}
+
+.trip-exclude-all-documents {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.trip-exclude-all-documents .form-check-input {
+  margin: 0;
+}
+
+.trip-excluded-doc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  color: #9a3412;
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.trip-excluded-doc-btn:hover {
+  color: #7c2d12;
+  background: #ffedd5;
+  border-color: #fb923c;
+}
+
+.trip-excluded-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 6px;
+  color: #fff;
+  background: #ea580c;
+  border-radius: 11px;
+  font-size: 11px;
+}
+
+.trip-excluded-doc-dialog .modal-content {
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.24);
+}
+
+.trip-excluded-doc-header {
+  align-items: flex-start;
+  color: #7c2d12;
+  background: #fff7ed;
+  border-bottom-color: #fed7aa;
+}
+
+.trip-excluded-doc-header small {
+  display: block;
+  margin-top: 3px;
+  color: #9a3412;
+}
+
+.trip-excluded-doc-grid {
+  max-height: 58vh;
+  overflow: auto;
 }
 
 .trip-tab-add-btn {

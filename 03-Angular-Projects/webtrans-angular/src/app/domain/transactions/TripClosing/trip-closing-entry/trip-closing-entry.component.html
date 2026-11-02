@@ -66,6 +66,7 @@
 								</label> -->
 								<div class="trip-close-check">
 								<input class="form-check-input" type="checkbox" id="physicallyForwarded"
+								[disabled]="oDataEntity?.TripDetail?.IsFinaltrip == 1"
 									[checked]="oDataEntity.TripDetail.IsFinalClose === true" (change)="closetripevent($event)">
 
 								<label class="form-check-label" for="physicallyForwarded">
@@ -150,12 +151,12 @@
 									<div class="trip-header-field">
 										<label for='StartKm' class="form-label">Start KM</label>
 										<input tabindex='9' class="form-control inputs" id='StartKm' name='StartKm' type='number'
-											[(ngModel)]="oDataEntity.TripDetail.StartKm" [disabled]="isStartKmLocked()">
+											min="0" [(ngModel)]="oDataEntity.TripDetail.StartKm" [disabled]="isStartKmLocked()">
 									</div>
 									<div class="trip-header-field">
 										<label for='CloseKm' class="form-label">Close KM</label>
 										<input tabindex='9' class="form-control inputs" id='CloseKm' name='CloseKm' type='number'
-											[(ngModel)]="oDataEntity.TripDetail.CloseKm" [disabled]="isTripClosedForEntry()">
+											min="0" [(ngModel)]="oDataEntity.TripDetail.CloseKm" [disabled]="isTripClosedForEntry()">
 									</div>
 									<div class="trip-header-field">
 										<label #GPSKM for='GPSKM' class="form-label">GPS KM</label>
@@ -316,6 +317,21 @@
 								<!-- LAS / Indents tab -->
 								<!-- ===== LAS / Indents (Edit Only) ===== -->
 								<div *ngIf="selectedTab === 'lasindents'">
+									<div class="trip-tab-actionbar trip-doc-actionbar">
+										<label class="form-check trip-exclude-all-documents">
+											<input class="form-check-input" type="checkbox"
+												[checked]="areAllDocumentsExcluded()"
+												(change)="setAllDocumentsExcluded($any($event.target).checked)"
+												[disabled]="isTripClosedForEntry() || (!oDataEntity?.lhsheadList?.length && !oDataEntity?.drsheadList?.length)">
+											<span class="form-check-label">Exclude all documents</span>
+										</label>
+										<button type="button" class="btn trip-excluded-doc-btn"
+											(click)="openExcludedDocumentsModal()">
+											<i class="mdi mdi-file-hidden"></i>
+											Excluded Documents
+											<span class="trip-excluded-count">{{ExcludedUnionList.length}}</span>
+										</button>
+									</div>
 									<div class="trip-grid-card">
 										<ag-grid-angular class="ag-theme-alpine ag-theme-custom trip-tab-grid"
 											[rowData]="UnionList" [columnDefs]="lhsDrsColumnDefs"
@@ -324,6 +340,37 @@
 											(cellClicked)="onTripTabGridCellClicked('lasindents', $event)">
 										</ag-grid-angular>
 										<div class="trip-grid-empty" *ngIf="!UnionList || UnionList.length === 0">No records found
+										</div>
+									</div>
+
+									<div class="modal fade" tabindex="-1"
+										[ngClass]="{'show d-block': showExcludedDocumentsModal}"
+										[attr.aria-hidden]="!showExcludedDocumentsModal"
+										style="background: rgba(15, 23, 42, 0.55)">
+										<div class="modal-dialog modal-xl modal-dialog-centered trip-excluded-doc-dialog">
+											<div class="modal-content">
+												<div class="modal-header trip-excluded-doc-header">
+													<div>
+														<h5 class="modal-title">Excluded Documents</h5>
+														<small>These documents are excluded from this trip calculation. Clear Exclude and save the trip to restore one.</small>
+													</div>
+													<button type="button" class="btn-close" (click)="closeExcludedDocumentsModal()"></button>
+												</div>
+												<div class="modal-body">
+													<ag-grid-angular class="ag-theme-alpine ag-theme-custom trip-tab-grid trip-excluded-doc-grid"
+														[rowData]="ExcludedUnionList" [columnDefs]="lhsDrsColumnDefs"
+														[defaultColDef]="tripGridDefaultColDef" [domLayout]="'autoHeight'"
+														[suppressCellFocus]="true"
+														(cellClicked)="onTripTabGridCellClicked('lasindents', $event)">
+													</ag-grid-angular>
+													<div class="trip-grid-empty" *ngIf="ExcludedUnionList.length === 0">
+														No excluded documents for this trip.
+													</div>
+												</div>
+												<div class="modal-footer">
+													<button type="button" class="btn btn-outline-secondary" (click)="closeExcludedDocumentsModal()">Close</button>
+												</div>
+											</div>
 										</div>
 									</div>
 
@@ -628,6 +675,10 @@
 								</div>
 								<div *ngIf="selectedTab === 'fuel'">
 									<div class="trip-tab-actionbar">
+										<button type="button" class="btn btn-outline-primary btn-icon-text trip-tab-add-btn"
+											(click)="openTripUpload('FuelUpload')">
+											<i class="mdi mdi-upload action-btn-icon-prepend"></i>Upload Fuel
+										</button>
 										<button type="button" class="btn btn-primary btn-icon-text trip-tab-add-btn"
 											(click)="openDieselModal()" [disabled]="isTripChildAddDisabled()"
 											[title]="getTripChildActionDisabledReason()">
@@ -671,6 +722,10 @@
 								<div *ngIf="selectedTab === 'expenses'">
 
 									<div class="trip-tab-actionbar">
+										<button type="button" class="btn btn-outline-primary btn-icon-text trip-tab-add-btn"
+											(click)="openTripUpload('ExpenseUpload')">
+											<i class="mdi mdi-upload action-btn-icon-prepend"></i>Upload Expense
+										</button>
 										<div class="trip-tab-action">
 											<button type="button" class="btn btn-primary btn-icon-text trip-tab-add-btn w-100"
 												(click)="openexpenseModal()" [disabled]="isTripChildAddDisabled()"
@@ -692,17 +747,22 @@
 								</div>
 								<div class="modal fade" tabindex="-1" [ngClass]="{'show d-block': showExpenseModal}"
 									style="background: rgba(0,0,0,0.5)">
-									<div class="modal-dialog modal-xl modal-dialog-centered trip-child-entry-dialog">
+									<div class="modal-dialog modal-xl modal-dialog-centered trip-child-entry-dialog expense-entry-dialog">
 										<div class="modal-content">
 											<div class="modal-header">
-												<h5 class="modal-title">Expense Entry</h5>
+												<div>
+													<h5 class="modal-title mb-1">Add trip expenses</h5>
+													<div class="expense-entry-modal-subtitle">Choose the LHS document, then enter one or more expense charges.</div>
+												</div>
 												<button type="button" class="btn-close" (click)="closeexpenseModal()"></button>
 											</div>
 											<div class="modal-body">
 												<app-expense-entry *ngIf="showExpenseModal" [isModal]="true"
 													[entityRowId]="entityRowId" [tripid]="tripId" [triptext]="triptext"
 													[vehicleId]="vehicleId" [vehicleNo]="vehicleNo"
-													[legacySessionId]="legacySessionId" (close)="closeexpenseModal(true)">
+													[legacySessionId]="legacySessionId"
+													(expensesSaved)="onExpenseEntriesSaved($event)"
+													(close)="closeexpenseModal()">
 												</app-expense-entry>
 											</div>
 										</div>
@@ -712,6 +772,11 @@
 								<div *ngIf="selectedTab === 'fastag'">
 
 									<div class="trip-tab-actionbar">
+
+										<button type="button" class="btn btn-outline-primary btn-icon-text trip-tab-add-btn"
+											(click)="openTripUpload('FastagUpload')">
+											<i class="mdi mdi-upload action-btn-icon-prepend"></i>Upload Fastag
+										</button>
 
 										<!-- Add Fastag Entry -->
 										<div class="trip-tab-action">

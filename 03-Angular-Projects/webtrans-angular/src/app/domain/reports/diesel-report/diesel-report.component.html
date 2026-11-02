@@ -1,0 +1,133 @@
+<div>
+	<div class="content-wrapper pb-0" *ngIf="lPageDataLoaded | async">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div class="page-title white mb-2">Diesel Report</div>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body">
+						<div class="title-with-right-data mt-0">
+							<div class="report-toolbar mb-3">
+								<div class="report-filters">
+									<div class="form-group mb-2 report-filter">
+										<label for="sFromDate" class="combo-dialog-label form-label">From Date</label>
+										<input
+											type="date"
+											name="FromDate"
+											id="sFromDate"
+											class="form-control inputs"
+											[disabled]="lIsLoading"
+											[(ngModel)]="sFromDate">
+									</div>
+
+									<div class="form-group mb-2 report-filter">
+										<label for="sToDate" class="combo-dialog-label form-label">To Date</label>
+										<input
+											type="date"
+											name="ToDate"
+											id="sToDate"
+											class="form-control inputs"
+											[disabled]="lIsLoading"
+											[(ngModel)]="sToDate">
+									</div>
+
+									<div class="form-group mb-2 report-filter">
+										<label for="sVehicleRowId" class="combo-dialog-label form-label">Vehicle No</label>
+										<select
+											name="VehicleRowId"
+											id="sVehicleRowId"
+											class="form-control inputs"
+											[disabled]="lIsLoading"
+											[(ngModel)]="sVehicleRowId">
+											<option value="">All Vehicles</option>
+											<option *ngFor="let vehicle of aVehicleOptions" [value]="vehicle.rowId">
+												{{ vehicle.name }}
+											</option>
+										</select>
+									</div>
+
+								</div>
+
+								<div class="report-actions">
+									<button
+										type="button"
+										class="btn btn-outline-secondary btn-only-icon filter-btn active"
+										id="btnsearch"
+										title="Run report"
+										aria-label="Run report"
+										[disabled]="lIsLoading"
+										(click)="getDieselReportPageData()">
+										<i class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+									</button>
+									<button
+										type="button"
+										class="btn btn-outline-secondary btn-only-icon"
+										id="btnreset"
+										title="Reset filters"
+										aria-label="Reset filters"
+										[disabled]="lIsLoading"
+										(click)="resetFilters()">
+										<i class="fa fa-refresh mx-0 secondaryoutline-btn-icon-prepend"></i>
+									</button>
+									<button
+										type="button"
+										class="btn btn-outline-secondary btn-only-icon"
+										id="btnexport"
+										title="Export"
+										aria-label="Export CSV"
+										[disabled]="lIsLoading"
+										(click)="handleExportList()">
+										<i class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i>
+									</button>
+								</div>
+							</div>
+
+							<ag-grid-angular
+								#agGrid
+								class="ag-theme-alpine ag-theme-custom diesel-report-grid"
+								[rowData]="aReportDataResult"
+								[columnDefs]="aColumnDefs"
+								[defaultColDef]="oDefaultColDef"
+								[pagination]="true"
+								[paginationPageSize]="nPageSize"
+								[enableRangeSelection]="true"
+								[enableCellTextSelection]="true"
+								[clipboard]="true"
+								[suppressClipboardPaste]="true"
+								[suppressCopyRowsToClipboard]="false"
+								[animateRows]="true"
+								(gridReady)="onGridReady($event)">
+							</ag-grid-angular>
+
+							<div *ngIf="lIsLoading" class="text-center text-muted mt-3" role="status">
+								Loading Diesel Report...
+							</div>
+							<div *ngIf="lReportRunOnce && sNoRecordsMsg" class="text-center text-muted mt-3">
+								{{ sNoRecordsMsg }}
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">
+				Copyright © 2023 <a href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.
+			</span>
+			<span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+				<div class="d-flex text-muted">
+					<a href="#" class="ps-4">About</a>
+					<a href="#" class="ps-4">Help</a>
+					<a href="#" class="ps-4">Support</a>
+				</div>
+			</span>
+		</div>
+	</footer>
+</div>
