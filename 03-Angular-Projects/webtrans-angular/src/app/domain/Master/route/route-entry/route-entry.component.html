@@ -93,6 +93,20 @@
 									(keydown)="blockNegative($event)" type="number" class="form-control">
 							</div>
 
+							<div class="form-group col-md-3">
+								<label for="LatePenaltyAmount">Penalty on Being Late</label>
+								<input [(ngModel)]="oDataEntity.routeMaster.LatePenaltyAmount" id="LatePenaltyAmount"
+									name="LatePenaltyAmount" min="0" (keydown)="blockNegative($event)" type="number"
+									class="form-control">
+							</div>
+
+							<div class="form-group col-md-3">
+								<label for="DriverPenaltyPerKm">Driver Penalty per KM</label>
+								<input [(ngModel)]="oDataEntity.routeMaster.DriverPenaltyPerKm" id="DriverPenaltyPerKm"
+									name="DriverPenaltyPerKm" min="0" (keydown)="blockNegative($event)" type="number"
+									class="form-control">
+							</div>
+
 						</div>
 
 						<hr class="my-4">

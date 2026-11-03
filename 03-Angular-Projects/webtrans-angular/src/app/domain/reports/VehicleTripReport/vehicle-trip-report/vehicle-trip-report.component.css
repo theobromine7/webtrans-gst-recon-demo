@@ -232,18 +232,21 @@
 	position: sticky;
 	top: 0;
 	z-index: 5;
+	grid-row: 1;
 }
 
 .vtr-pane-scroll .vtr-trip-row > .vtr-cell {
 	position: sticky;
 	top: var(--vtr-row-h);
 	z-index: 5;
+	grid-row: 2;
 }
 
 .vtr-pane-scroll .vtr-lhs-row > .vtr-cell {
 	position: sticky;
 	top: calc(var(--vtr-row-h) * 2);
 	z-index: 5;
+	grid-row: 3;
 }
 
 .vtr-cell {
@@ -331,6 +334,12 @@
 	border-bottom: 1px solid #c7d2dc;
 }
 
+.vtr-trip-row .vtr-trip-cell {
+	background: #dce8f4;
+	border-left: 2px solid #aebfce;
+	border-right: 1px solid #aebfce;
+}
+
 .vtr-trip-row .vtr-label-cell {
 	justify-content: center;
 }
@@ -367,31 +376,6 @@
 }
 
 /* ---- metric rows --------------------------------------------------------- */
-.vtr-na-row .vtr-cell {
-	background: #fcf8f4;
-	color: #8b8177;
-}
-
-.vtr-na-flag {
-	flex: 0 0 auto;
-	display: inline-block;
-	margin-left: 6px;
-	padding: 0 4px;
-	border: 1px solid #dcc3ae;
-	border-radius: 3px;
-	background: #f6e7d9;
-	color: #9a6a42;
-	font-size: 9px;
-	font-weight: 700;
-	letter-spacing: 0.4px;
-	line-height: 14px;
-}
-
-.vtr-na-cell {
-	color: #a89a8c;
-	font-style: italic;
-}
-
 .vtr-note-row .vtr-label-cell {
 	background: #fffbe8;
 	color: #6d5d21;

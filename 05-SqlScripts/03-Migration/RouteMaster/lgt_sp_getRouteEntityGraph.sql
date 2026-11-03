@@ -32,7 +32,9 @@ BEGIN
         CAST(a.arrival_time AS VARCHAR(5)) AS ArrivalTime,  
         CAST(a.departure_time AS VARCHAR(5)) AS DepartureTime
 		,isnull(a.distance,0) as distance ,
-		isnull(a.tatdays,0) as tatdays 
+		isnull(a.tatdays,0) as tatdays,
+		a.late_penalty_amount,
+		a.driver_penalty_per_km
 
     FROM tbl_route_master a  
     WHERE a.row_id = @nEntityRowId;  
@@ -64,5 +66,4 @@ BEGIN
    FROM tbl_route_charges rc
     WHERE rc.route_charg2route_head = @nEntityRowId;  
 END;  
-
 

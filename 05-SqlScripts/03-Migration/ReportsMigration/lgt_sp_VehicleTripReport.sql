@@ -54,6 +54,8 @@ BEGIN
             t.vehicle_no AS VehicleRowId,
             t.driver2employee AS DriverRowId,
             t.operation_km AS OperationKm,
+            t.start_km AS TripStartKm,
+            t.close_km AS TripCloseKm,
             t.createDate AS TripCreateDate
         FROM dbo.tbl_trip t
         WHERE t.createDate >= @dFromDate
@@ -81,9 +83,7 @@ BEGIN
     (
         SELECT
             fuel.lhs_id2lhs_head AS LhsRowId,
-            SUM(CAST(fuel.liter AS FLOAT)) AS DieselLitres,
-            MIN(fuel.openodo_meter) AS StartKm,
-            MAX(fuel.closedoldodo_meter) AS EndKm
+            SUM(CAST(fuel.liter AS FLOAT)) AS DieselLitres
         FROM dbo.tbl_fuel_details fuel
         WHERE ISNULL(fuel.IsExcluded, 0) = 0
         GROUP BY fuel.lhs_id2lhs_head
@@ -123,46 +123,46 @@ BEGIN
     (
         SELECT
             expense.trip_id2trip_head AS TripRowId,
-            SUM(CAST(ISNULL(expense.amount, 0) AS FLOAT)) AS AllCharges,
+            SUM(CAST(expense.amount AS FLOAT)) AS AllCharges,
             SUM(CASE WHEN charge.title LIKE '%DIESEL%'
-                     THEN CAST(ISNULL(expense.amount, 0) AS FLOAT) ELSE 0 END) AS DieselCharges,
+                     THEN CAST(expense.amount AS FLOAT) END) AS DieselCharges,
             SUM(CASE WHEN charge.title LIKE '%FLEET%'
-                     THEN CAST(ISNULL(expense.amount, 0) AS FLOAT) ELSE 0 END) AS FleetCharges,
+                     THEN CAST(expense.amount AS FLOAT) END) AS FleetCharges,
             SUM(CASE WHEN charge.title LIKE '%GREEN%TAX%'
-                     THEN CAST(ISNULL(expense.amount, 0) AS FLOAT) ELSE 0 END) AS GreenTax,
+                     THEN CAST(expense.amount AS FLOAT) END) AS GreenTax,
             SUM(CASE WHEN charge.title LIKE '%TOLL%'
-                     THEN CAST(ISNULL(expense.amount, 0) AS FLOAT) ELSE 0 END) AS Toll,
+                     THEN CAST(expense.amount AS FLOAT) END) AS Toll,
             SUM(CASE WHEN charge.title LIKE '%HAMALI%'
-                     THEN CAST(ISNULL(expense.amount, 0) AS FLOAT) ELSE 0 END) AS Hamali,
+                     THEN CAST(expense.amount AS FLOAT) END) AS Hamali,
             SUM(CASE WHEN charge.title LIKE '%LUNCH%'
-                     THEN CAST(ISNULL(expense.amount, 0) AS FLOAT) ELSE 0 END) AS Lunch,
+                     THEN CAST(expense.amount AS FLOAT) END) AS Lunch,
             SUM(CASE WHEN charge.title LIKE '%ROAD%'
-                     THEN CAST(ISNULL(expense.amount, 0) AS FLOAT) ELSE 0 END) AS Road,
+                     THEN CAST(expense.amount AS FLOAT) END) AS Road,
             SUM(CASE WHEN charge.title LIKE '%WEIGH%'
-                     THEN CAST(ISNULL(expense.amount, 0) AS FLOAT) ELSE 0 END) AS WeighBridge,
+                     THEN CAST(expense.amount AS FLOAT) END) AS WeighBridge,
             SUM(CASE WHEN charge.title LIKE '%DRIVER%SALARY%'
                            AND charge.title NOT LIKE '%FINAL%'
-                     THEN CAST(ISNULL(expense.amount, 0) AS FLOAT) ELSE 0 END) AS DriverSalary,
+                     THEN CAST(expense.amount AS FLOAT) END) AS DriverSalary,
             SUM(CASE WHEN charge.title LIKE '%REIMBURS%'
-                     THEN CAST(ISNULL(expense.amount, 0) AS FLOAT) ELSE 0 END) AS DriverReimbursement,
+                     THEN CAST(expense.amount AS FLOAT) END) AS DriverReimbursement,
             SUM(CASE WHEN charge.title LIKE '%TYRE%PUNCTURE%'
-                     THEN CAST(ISNULL(expense.amount, 0) AS FLOAT) ELSE 0 END) AS TyrePuncture,
+                     THEN CAST(expense.amount AS FLOAT) END) AS TyrePuncture,
             SUM(CASE WHEN charge.title LIKE '%INCENTIVE%'
-                     THEN CAST(ISNULL(expense.amount, 0) AS FLOAT) ELSE 0 END) AS Incentives,
+                     THEN CAST(expense.amount AS FLOAT) END) AS Incentives,
             SUM(CASE WHEN charge.title LIKE '%TYRE%PURCHASE%'
-                     THEN CAST(ISNULL(expense.amount, 0) AS FLOAT) ELSE 0 END) AS TyrePurchase,
+                     THEN CAST(expense.amount AS FLOAT) END) AS TyrePurchase,
             SUM(CASE WHEN charge.title LIKE '%MAINT%'
-                     THEN CAST(ISNULL(expense.amount, 0) AS FLOAT) ELSE 0 END) AS Maintenance,
+                     THEN CAST(expense.amount AS FLOAT) END) AS Maintenance,
             SUM(CASE WHEN charge.title LIKE '%FINAL%SALARY%'
                            OR charge.title LIKE '%SALARY%FINAL%'
-                     THEN CAST(ISNULL(expense.amount, 0) AS FLOAT) ELSE 0 END) AS DriverFinalSalary,
+                     THEN CAST(expense.amount AS FLOAT) END) AS DriverFinalSalary,
             SUM(CASE WHEN charge.title LIKE '%TRAFFIC%CHALLAN%'
-                     THEN CAST(ISNULL(expense.amount, 0) AS FLOAT) ELSE 0 END) AS TrafficChallan,
+                     THEN CAST(expense.amount AS FLOAT) END) AS TrafficChallan,
             SUM(CASE WHEN charge.title LIKE '%RTO%'
-                     THEN CAST(ISNULL(expense.amount, 0) AS FLOAT) ELSE 0 END) AS RTO,
+                     THEN CAST(expense.amount AS FLOAT) END) AS RTO,
             SUM(CASE WHEN charge.title LIKE '%SALARY%ADVANCE%'
                            OR charge.title LIKE '%ADVANCE%SALARY%'
-                     THEN CAST(ISNULL(expense.amount, 0) AS FLOAT) ELSE 0 END) AS SalaryAdvance
+                     THEN CAST(expense.amount AS FLOAT) END) AS SalaryAdvance
         FROM dbo.TBL_TRIP_EXPENSE_DETAILS expense
         LEFT JOIN dbo.TBL_CHRG_HEAD charge
             ON charge.row_id = expense.charge2charge_head
@@ -192,8 +192,8 @@ BEGIN
             vehicle.rto_no AS VehicleNo,
             lhs.row_id AS LhsRowId,
             lhs.lhs_no AS LhsNo,
-            fromCity.city_name AS LhsFromCity,
-            toCity.city_name AS LhsToCity,
+            fromBranch.branch_name AS LhsFromBranch,
+            toBranch.branch_name AS LhsToBranch,
             vehicleType.type_id AS VehicleType,
             vehicleType.carry_capacity AS VehicleCapacity,
             lhs.lhs_weight AS LhsWeight,
@@ -201,63 +201,64 @@ BEGIN
             employee.deposit_amount AS DriverDeposit,
             COALESCE(travel.StartDateTime, lhs.entry_date, lhs.create_dt) AS LhsStartDateTime,
             travel.EndDateTime AS LhsEndDateTime,
-            fuel.StartKm AS LhsStartKm,
-            fuel.EndKm AS LhsEndKm,
+            trip.TripStartKm,
+            trip.TripCloseKm,
             travel.ActualKm AS LhsActualKm,
             fuel.DieselLitres AS LhsDieselLitres,
-            ISNULL(advance.AdvanceAmount, 0) AS LhsAdvance,
+            advance.AdvanceAmount AS LhsAdvance,
             lhs.std_freight AS LhsFreight,
             route.Distance AS LhsStandardKm,
             route.TatDays AS LhsTatDays,
             route.LatePenaltyAmount,
             route.DriverPenaltyPerKm,
             ISNULL(tripFuel.DieselLitres, 0) AS TripDieselLitres,
-            ISNULL(charges.AllCharges, 0) AS TripAllCharges,
-            ISNULL(charges.DieselCharges, 0) AS TripDieselCharges,
-            ISNULL(charges.FleetCharges, 0) AS TripFleetCharges,
-            ISNULL(charges.GreenTax, 0) AS TripGreenTax,
-            ISNULL(charges.Toll, 0) AS TripToll,
-            ISNULL(charges.Hamali, 0) AS TripHamali,
-            ISNULL(charges.Lunch, 0) AS TripLunch,
-            ISNULL(charges.Road, 0) AS TripRoad,
-            ISNULL(charges.WeighBridge, 0) AS TripWeighBridge,
-            ISNULL(charges.DriverSalary, 0) AS TripDriverSalary,
-            ISNULL(charges.DriverReimbursement, 0) AS TripDriverReimbursement,
-            ISNULL(charges.TyrePuncture, 0) AS TripTyrePuncture,
-            ISNULL(charges.Incentives, 0) AS TripIncentives,
-            ISNULL(charges.TyrePurchase, 0) AS TripTyrePurchase,
-            ISNULL(charges.Maintenance, 0) AS TripMaintenance,
-            ISNULL(charges.DriverFinalSalary, 0) AS TripDriverFinalSalary,
-            ISNULL(charges.TrafficChallan, 0) AS TripTrafficChallan,
-            ISNULL(charges.RTO, 0) AS TripRTO,
-            ISNULL(charges.SalaryAdvance, 0) AS TripSalaryAdvance,
-            ISNULL(charges.Maintenance, 0) AS TripMaintenanceCost,
+            charges.AllCharges AS TripAllCharges,
+            charges.DieselCharges AS TripDieselCharges,
+            charges.FleetCharges AS TripFleetCharges,
+            charges.GreenTax AS TripGreenTax,
+            charges.Toll AS TripToll,
+            charges.Hamali AS TripHamali,
+            charges.Lunch AS TripLunch,
+            charges.Road AS TripRoad,
+            charges.WeighBridge AS TripWeighBridge,
+            charges.DriverSalary AS TripDriverSalary,
+            charges.DriverReimbursement AS TripDriverReimbursement,
+            charges.TyrePuncture AS TripTyrePuncture,
+            charges.Incentives AS TripIncentives,
+            charges.TyrePurchase AS TripTyrePurchase,
+            charges.Maintenance AS TripMaintenance,
+            charges.DriverFinalSalary AS TripDriverFinalSalary,
+            charges.TrafficChallan AS TripTrafficChallan,
+            charges.RTO AS TripRTO,
+            charges.SalaryAdvance AS TripSalaryAdvance,
+            charges.Maintenance AS TripMaintenanceCost,
             ISNULL(tripAdvance.AdvanceAmount, 0) AS TripAdvanceTotal,
             tripActualKm.ActualKm AS TripActualKm,
             trip.OperationKm,
             ROW_NUMBER() OVER (PARTITION BY trip.TripRowId ORDER BY lhs.row_id) AS LhsOrdinal,
             STUFF((
-                SELECT ' -> ' + branch.branch_name
+                SELECT ', ' + branch.branch_name
                 FROM dbo.tbl_lhs_route_seq touching
                 INNER JOIN dbo.tbl_branch branch
-                    ON branch.row_id = touching.lhs_route_add2branch
+                    ON branch.row_id = touching.lhs_via_br_2branches
                 WHERE touching.lhs_route2lhs_head = lhs.row_id
-                  AND touching.parked_datetime IS NOT NULL
-                ORDER BY touching.seq_no
+                  AND touching.lhs_via_br_2branches IS NOT NULL
+                GROUP BY branch.row_id, branch.branch_name
+                ORDER BY MIN(touching.seq_no)
                 FOR XML PATH(''), TYPE
-            ).value('.', 'NVARCHAR(MAX)'), 1, 4, '') AS TouchingBranches
+            ).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS TouchingBranches
         FROM FilteredTrips trip
-        LEFT JOIN dbo.tbl_lhs_head lhs
+        INNER JOIN dbo.tbl_lhs_head lhs
             ON lhs.lhs_head2trip = trip.TripRowId
            AND ISNULL(lhs.IsExcluded, 0) = 0
         LEFT JOIN dbo.tbl_vehicle_master vehicle
             ON vehicle.row_id = COALESCE(lhs.veh_no2vehicle_master, trip.VehicleRowId)
         LEFT JOIN dbo.TBL_VEHICLE_TYPE vehicleType
             ON vehicleType.row_id = lhs.lhs_veh_type2vehicle_type
-        LEFT JOIN dbo.tbl_city fromCity
-            ON fromCity.row_id = lhs.from_city2city
-        LEFT JOIN dbo.tbl_city toCity
-            ON toCity.row_id = lhs.lhs_city2city
+        LEFT JOIN dbo.tbl_branch fromBranch
+            ON fromBranch.row_id = lhs.lhs_org_br2branch
+        LEFT JOIN dbo.tbl_branch toBranch
+            ON toBranch.row_id = lhs.lhs_final_br2branch
         LEFT JOIN dbo.tbl_employee_master employee
             ON employee.row_id = trip.DriverRowId
         LEFT JOIN LhsTravel travel
@@ -342,13 +343,13 @@ BEGIN
             penalties.*,
             CASE
                 WHEN penalties.LhsExcessTimeHours > 0
-                THEN ISNULL(penalties.LatePenaltyAmount, 0)
-                ELSE 0
+                THEN penalties.LatePenaltyAmount
+                ELSE NULL
             END AS LhsLatePenalty,
             CASE
                 WHEN penalties.LhsExcessKm > 0
-                THEN penalties.LhsExcessKm * ISNULL(penalties.DriverPenaltyPerKm, 0)
-                ELSE 0
+                THEN penalties.LhsExcessKm * penalties.DriverPenaltyPerKm
+                ELSE NULL
             END AS LhsExtraKmCharge,
             SUM(CASE WHEN penalties.LhsExcessTimeHours > 0
                      THEN ISNULL(penalties.LatePenaltyAmount, 0) ELSE 0 END)
@@ -371,8 +372,8 @@ BEGIN
         report.TripNo,
         report.LhsRowId,
         report.LhsNo,
-        report.LhsFromCity,
-        report.LhsToCity,
+        report.LhsFromBranch,
+        report.LhsToBranch,
         report.VehicleType,
         report.VehicleCapacity,
         report.LhsWeight,
@@ -384,16 +385,33 @@ BEGIN
         report.LhsStandardTimeHours,
         report.LhsExcessTimeHours,
         report.LhsLatePenalty,
-        report.LhsStartKm,
-        report.LhsEndKm,
+        -- Start / End KM come from tbl_trip.start_km / close_km (same fields the Trip Closing screen
+        -- loads via lgt_sp_getTripEntityGraph). 0 / NULL means the KM has not been entered.
+        CASE
+            WHEN report.TripStartKm IS NULL THEN NULL
+            WHEN ISNULL(report.TripStartKm, 0) = 0 AND ISNULL(report.TripCloseKm, 0) <= 0 THEN NULL
+            ELSE CAST(report.TripStartKm AS FLOAT)
+        END AS TripStartKm,
+        CASE
+            WHEN ISNULL(report.TripCloseKm, 0) <= 0 THEN NULL
+            ELSE CAST(report.TripCloseKm AS FLOAT)
+        END AS TripCloseKm,
+        -- Total Km = End Km - Start Km (trip level); NULL when either KM is missing or End < Start.
+        CASE
+            WHEN report.TripStartKm IS NOT NULL
+                 AND ISNULL(report.TripCloseKm, 0) > 0
+                 AND report.TripCloseKm >= report.TripStartKm
+            THEN CAST(report.TripCloseKm AS FLOAT) - CAST(report.TripStartKm AS FLOAT)
+            ELSE NULL
+        END AS TripKmTravelled,
         report.LhsTotalKm,
         report.LhsStandardKmValue AS LhsStandardKm,
         report.LhsExcessKm,
         report.LhsExtraKmCharge,
         report.LhsDieselLitres,
         report.TripDieselLitres,
-        report.TripAllCharges - report.TripDieselCharges AS TripExDieselExp,
-        report.TripAllCharges - report.TripDieselCharges - report.TripFleetCharges AS TripExFleetExp,
+        report.TripAllCharges - ISNULL(report.TripDieselCharges, 0) AS TripExDieselExp,
+        report.TripAllCharges - ISNULL(report.TripDieselCharges, 0) - ISNULL(report.TripFleetCharges, 0) AS TripExFleetExp,
         report.TripGreenTax,
         report.TripToll,
         report.TripHamali,
@@ -411,13 +429,13 @@ BEGIN
         report.TripRTO,
         report.LhsAdvance,
         report.TripSalaryAdvance,
-        report.TripDriverFinalSalary
-            - report.TripTrafficChallan
-            - report.TripRTO
-            - report.TripAdvanceTotal
-            - report.TripSalaryAdvance
-            - report.TripLatePenaltyTotal
-            - report.TripExtraKmChargeTotal AS TripFinalPayable,
+        ISNULL(report.TripDriverFinalSalary, 0)
+            - ISNULL(report.TripTrafficChallan, 0)
+            - ISNULL(report.TripRTO, 0)
+            - ISNULL(report.TripAdvanceTotal, 0)
+            - ISNULL(report.TripSalaryAdvance, 0)
+            - ISNULL(report.TripLatePenaltyTotal, 0)
+            - ISNULL(report.TripExtraKmChargeTotal, 0) AS TripFinalPayable,
         report.TripAllCharges,
         report.TripMaintenanceCost,
         report.TripTotalKm,
