@@ -1,0 +1,105 @@
+Required UPI Payment on LR entry
+For paid & topay UPI Qr will generate & Print it on LR Print.
+
+ 
+QR Code Content
+LR Number , Amount = LR Total Amount, Customer/Party details,Unique Transaction/Reference ID,Branch
+
+As discussed with Alim Sir & Javeed sir Below is requirement Specifications: 
+1. Paid LR – UPI Payment
+ a. For a Paid LR, the QR Code should be generated only when the Receipt Mode = UPI. ( confirmed with Mahesh Sir.)
+  -Auto Cash Invoice should be generated with Payment Mode = UPI.
+ b. If payment is successfully received through the QR Code/UPI:
+      -Payment details should be automatically updated against the LR.
+      -Cash Invoice should be automatically settled.
+      -Receipt should be automatically posted.
+      -Relevant financial status should be updated accordingly.
+
+2. Topay LR – UPI Payment
+      --For every Topay LR, the UPI QR Code should be generated compulsorily.
+      --For Topay LR, Auto Cash Invoice should be generated with Payment Mode = UPI 
+      --after generate Auto Cash inv Operation status should not change
+     
+3 Godown Delivery Topay LR – Cash Invoice
+   When payment is received through QR/UPI for a Godown Delivery Cash Invoice:
+      -Payment details should be automatically updated in the Cash Invoice.
+      -Receipt should be automatically posted.
+      -Cash Invoice should be automatically settled.
+      -Cash Invoice Date should be updated to the Receipt Date.
+4. DRS – Topay LR
+       -- If a Topay LR is taken in DRS, the Cash Invoice Date should be updated to the DRS Date
+
+5. DRS Settlement – 
+      a. If payment has already been completed through QR/UPI:
+          --The LR should be disabled/non-editable in DRS Settlement for UPI settlement.
+          --The LR should not be available for further payment/settlement.
+          --Its financial status should be closed.
+          --Its operational status should also be closed
+      b. Pending Payment --the following LRs should remain available for settlement
+            --LRs for which UPI payment is still pending.(Paid/TBB) rEGULAR lr
+            --LRs for which payment has not been received through UPI.
+            --If Topay LR Settlelled as Cash/Chq/Neft Then it's Receipt mode should change
+
+Double payment should not allow on same QR, once receipt done.
+The QR should remain valid until LR Closed, Once DRS/Gc wie settlement done or receipt done it should expire
+
+upi://pay?pa=CTSUAT@icici&pn=CTS logistics&tr=GTZSHOP1&am=100.00&cu=INR&mc=5411
+
+prod
+upi://pay?pa=CTSID@icici&pn=CTS logistics&tr=MNO-INVno&am=100.00&cu=INR&mc=5411
+
+RequestPacket
+ 
+Body:
+
+  {
+
+    "requestId":"",
+
+    "service":"NLI",
+
+    "encryptedKey":"<<ENCR_KEY>>",
+
+    "oaepHashingAlgorithm":"NONE",
+
+    "iv":"",
+
+    "encryptedData":"<<ENCR_DATA>>",
+
+    "clientInfo":"",
+
+    "optionalParam":""
+
+  }
+ 
+Steps for Decryption::
+ 
+ 
+1.Base64 Decode the encrypted Key.
+ 
+2.Decrypt the output of step using(RSA/ECB/PKCS1)and the Client’s PrivateKey.
+ 
+3.Base64 Decode the encryptedData.
+ 
+4.Fetch first 16 bytes as IV from output of step3.
+ 
+5.Decrypt output of step3 using(AES/CBC/PKCS5),step2 output as key and step4 output as IV.
+ 
+6.Ignore the first 16bytes in the output of step5 because it is IV.
+ 
+depripted format 
+Callback response:
+{
+"merchantId" : "400919",
+"subMerchantId" : "12234",
+"terminalId" : "5411",
+"BankRRN" : "615519221396",
+"merchantTranId" : "reg123",
+"PayerName" : "hhjjj",
+"PayerMobile" : "000000000",
+"PayerVA" : "testing1@imobile",
+"PayerAmount" : "12",
+"TxnStatus" : "SUCCESS",
+"TxnInitDate" : "20160715142352",
+"TxnCompletionDate" : "20160715142352"
+}

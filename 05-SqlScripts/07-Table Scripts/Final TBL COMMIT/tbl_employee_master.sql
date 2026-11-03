@@ -36,6 +36,7 @@ BEGIN
         [current_trip] INT NULL,
         [status] INT NULL,
         [salary] float NULL,
+        [deposit_amount] float NULL,
         [salary_type] INT NULL,
         [leave_date] DATE NULL,
         [bank_account_number] VARCHAR(30) NULL,
@@ -111,6 +112,7 @@ BEGIN
     EXEC lgt_sp_AddColumnIfNotExists 'tbl_employee_master','current_trip','INT',1;
     EXEC lgt_sp_AddColumnIfNotExists 'tbl_employee_master','status','INT',1;
     EXEC lgt_sp_AddColumnIfNotExists 'tbl_employee_master','salary','float',1;
+    EXEC lgt_sp_AddColumnIfNotExists 'tbl_employee_master','deposit_amount','float',1;
     EXEC lgt_sp_AddColumnIfNotExists 'tbl_employee_master','salary_type','INT',1;
     EXEC lgt_sp_AddColumnIfNotExists 'tbl_employee_master','leave_date','DATE',1;
     EXEC lgt_sp_AddColumnIfNotExists 'tbl_employee_master','bank_account_number','VARCHAR(30)',1;

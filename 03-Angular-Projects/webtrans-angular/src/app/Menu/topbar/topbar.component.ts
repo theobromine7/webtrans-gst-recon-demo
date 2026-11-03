@@ -7,7 +7,7 @@ import { LogisticSessionData } from 'src/app/framework/core/core-models';
 import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
 import { profileComponent } from 'src/app/Auth/Profile/profile.component';
 import { IntegratedNavService } from 'src/app/Components/integrated/integrated-nav.service';
-import { environment } from 'src/environments/environment';
+import { runtimeConfig } from 'src/app/runtime-config';
 
 let oGbThis: any = null;
 
@@ -173,7 +173,7 @@ export class TopbarComponent implements OnInit, OnDestroy {
    */
   private navigateToOldTrackingPage(): void {
     const sessionId = oGbThis.getLegacySessionId();
-    oGbThis.integratedNav.setData(environment.CTS_tracking_lrNew, sessionId);
+    oGbThis.integratedNav.setData(runtimeConfig.CTS_tracking_lrNew, sessionId);
     oGbThis.oRouter.navigate(['tracking_lrNew'], {
       queryParams: {
         LegacySessionId: sessionId,

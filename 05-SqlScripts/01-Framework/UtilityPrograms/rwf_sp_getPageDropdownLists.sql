@@ -527,6 +527,23 @@ BEGIN
     WHERE d.doc_type = 'RECPAY';
 END;
 
+
+IF CHARINDEX('BANK_NAME', @sAppListRefNames) > 0 
+BEGIN
+    SET @nListRowId = @nListRowId + 1;
+
+    INSERT INTO @aDropdownLists
+    SELECT 
+        @nListRowId AS RowId,
+        'DEDUCTION_REASON' AS ListName,
+        
+  a.ledger_row_id as Code, a.sub_name as Text ,
+   '' AS refText,
+        0 AS IsDefault,
+        1 AS Position
+ from (select distinct ledger_row_id, sub_name from vw_getledgerswithpayreconlyselectedbanks) a  
+END;
+
 IF CHARINDEX('COMPANY', @sAppListRefNames) > 0 
 BEGIN
 

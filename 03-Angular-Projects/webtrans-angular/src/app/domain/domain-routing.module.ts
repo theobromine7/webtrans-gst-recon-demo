@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+﻿import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { DomainComponent } from './domain.component';
 import { DashboardComponent } from './dashboards/dashboard/dashboard.component';
@@ -67,6 +67,7 @@ import { TolltaxdetaillistComponent } from './transactions/TolltaxDetail/tolltax
 import { TolltaxdetailentryComponent } from './transactions/TolltaxDetail/tolltax-detail-entry/tolltax-detail-entry.component';
 import { TripClosinglistComponent } from './transactions/TripClosing/trip-closing-list/trip-closing-list.component';
 import { TripClosingentryComponent } from './transactions/TripClosing/trip-closing-entry/trip-closing-entry.component';
+import { TripPrintComponent } from './transactions/TripClosing/trip-print/trip-print.component';
 import { BillforwardinglistComponent } from './transactions/BillForwarding/billforwardinglist/billforwardinglist.component';
 import { BillforwardingentryComponent } from './transactions/BillForwarding/billforwardingentry/billforwardingentry.component';
 import { BillreceivingentryComponent } from './transactions/BillReceiving/billreceivingentry/billreceivingentry.component';
@@ -214,7 +215,7 @@ import { CashStatementComponent } from './reports/cashstatement/cashstatement.co
 import { DCSRegisterComponent } from './reports/dcsregister/dcsregister.component';
 import { LCMRegisterComponent } from './reports/lcmregister/lcmregister.component';
 import { RFQTransEntryComponent } from './transactions/RFQ/rfq-trans-entry/rfq-trans-entry.component';
-import { environment } from 'src/environments/environment';
+import { runtimeConfig } from '../runtime-config';
 import { IntegratedComponent } from '../Components/integrated/integrated.component';
 import { OperationaldashboardComponent } from './WebtransDashboard/operationaldashboard/operationaldashboard.component';
 import { PayableoutstandingcustomComponent } from './reports/payableoutstanding/payableoutstandingcustom.component';
@@ -305,6 +306,10 @@ import { DieselReportComponent } from './reports/diesel-report/diesel-report.com
 import { MonthlyviewreportComponent } from './reports/monthlyviewreport/monthlyviewreport.component';
 import { GcpendingforpoduploadComponent } from './reports/gcpendingforpodupload/gcpendingforpodupload.component';
 import { BillsubmissionregisterreportComponent } from './reports/billsubmissionregisterreport/billsubmissionregisterreport.component';
+import { PaymententryoldComponent } from './transactions/Payment_old/paymententryold/paymententryold.component';
+import { PaymentlistoldComponent } from './transactions/Payment_old/paymentlistold/paymentlistold.component';
+import { ReceiptlistoldComponent } from './transactions/Receiptold/receiptlistold/receiptlistold.component';
+import { ReceiptentryoldComponent } from './transactions/Receiptold/receiptentryold/receiptentryold.component';
 
 const routes: Routes = [
   {
@@ -669,6 +674,27 @@ const routes: Routes = [
           SideBar: false,
         },
       },
+
+      //old
+      {
+        path: 'ReceiptViewList_o',
+        component: ReceiptlistoldComponent,
+        data: {
+          componentName: 'ReceiptlistoldComponent',
+          route: 'ReceiptViewList_o',
+          SideBar: true,
+        },
+      },
+      {
+        path: 'ReceiptEntry_o',
+        component: ReceiptentryoldComponent,
+        data: {
+          componentName: 'ReceiptentryoldComponent',
+          route: 'ReceiptEntry_o',
+          SideBar: false,
+        },
+      },
+
       {
         path: 'DispatchReport',
         component: DispatchReportComponent,
@@ -974,6 +1000,15 @@ const routes: Routes = [
         data: {
           componentName: 'TripClosingentryComponent',
           route: 'Tripclosingentry',
+          SideBar: false,
+        },
+      },
+      {
+        path: 'TripPrint',
+        component: TripPrintComponent,
+        data: {
+          componentName: 'TripPrintComponent',
+          route: 'TripPrint',
           SideBar: false,
         },
       },
@@ -1334,7 +1369,7 @@ const routes: Routes = [
           SideBar: true,
         },
       },
-      
+
       {
         path: 'Billsubmissionregisterreport',
         component: BillsubmissionregisterreportComponent,
@@ -1623,6 +1658,27 @@ const routes: Routes = [
         data: {
           componentName: 'PaymentreceiptviewlistComponent',
           route: 'PaymentViewList',
+          SideBar: true,
+        },
+      },
+
+      //old
+
+      {
+        path: 'PaymentEntry_o',
+        component: PaymententryoldComponent,
+        data: {
+          componentName: 'PaymententryoldComponent',
+          route: 'PaymentEntry_o',
+          SideBar: false,
+        },
+      },
+      {
+        path: 'PaymentViewList_o',
+        component: PaymentlistoldComponent,
+        data: {
+          componentName: 'PaymentlistoldComponent',
+          route: 'PaymentViewList_o',
           SideBar: true,
         },
       },
@@ -2260,7 +2316,6 @@ const routes: Routes = [
         },
       },
 
-
       {
         path: 'GeneralLedgerAll',
         component: GeneralLedgerComponent,
@@ -2469,7 +2524,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_JwfLrEntry_C',
           route: 'JwfLrEntry_C',
-          SRC: environment.CTS_JwfLrEntry_C,
+          SRC: runtimeConfig.CTS_JwfLrEntry_C,
           SideBar: true,
           integrated: true,
         },
@@ -2480,7 +2535,7 @@ const routes: Routes = [
         data: {
           componentName: 'SHREE_JwfLrEntryCustom1',
           route: 'JwfLrEntryCustom1',
-          SRC: environment.SHREE_JwfLrEntryCustom1,
+          SRC: runtimeConfig.SHREE_JwfLrEntryCustom1,
           SideBar: true,
           integrated: true,
         },
@@ -2491,7 +2546,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_JwfLrEntry_NonGST',
           route: 'JwfLrEntry_NonGST',
-          SRC: environment.CTS_JwfLrEntry_NonGST,
+          SRC: runtimeConfig.CTS_JwfLrEntry_NonGST,
           SideBar: true,
           integrated: true,
         },
@@ -2502,7 +2557,7 @@ const routes: Routes = [
         data: {
           componentName: 'Consolidated_Report',
           route: 'ConsolidatedReport',
-          SRC: environment.Consolidated_BD,
+          SRC: runtimeConfig.Consolidated_BD,
           SideBar: true,
           integrated: true,
         },
@@ -2513,7 +2568,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_New_vmaster_Migration',
           route: 'New_vmaster_Migration',
-          SRC: environment.CTS_New_vmaster_Migration,
+          SRC: runtimeConfig.CTS_New_vmaster_Migration,
           SideBar: true,
           integrated: true,
         },
@@ -2524,7 +2579,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_tracking_lrNew',
           route: 'tracking_lrNew',
-          SRC: environment.CTS_tracking_lrNew,
+          SRC: runtimeConfig.CTS_tracking_lrNew,
           SideBar: true,
           integrated: true,
         },
@@ -2535,7 +2590,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_jwfCntrMst',
           route: 'jwfCntrMst',
-          SRC: environment.CTS_jwfCntrMst,
+          SRC: runtimeConfig.CTS_jwfCntrMst,
           SideBar: true,
           integrated: true,
         },
@@ -2546,7 +2601,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_New_credit_challen_head_arco',
           route: 'New_credit_challen_head_arco',
-          SRC: environment.CTS_New_credit_challen_head_arco,
+          SRC: runtimeConfig.CTS_New_credit_challen_head_arco,
           SideBar: true,
           integrated: true,
         },
@@ -2557,7 +2612,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_frmLedger_data_prevent',
           route: 'frmLedger_data_prevent',
-          SRC: environment.CTS_frmLedger_data_prevent,
+          SRC: runtimeConfig.CTS_frmLedger_data_prevent,
           SideBar: true,
           integrated: true,
         },
@@ -2568,7 +2623,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_New_DieselImport_challen_head',
           route: 'New_DieselImport_challen_head',
-          SRC: environment.CTS_New_DieselImport_challen_head,
+          SRC: runtimeConfig.CTS_New_DieselImport_challen_head,
           SideBar: true,
           integrated: true,
         },
@@ -2579,7 +2634,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_New_TripClosing_Head_OKARAPRCEL',
           route: 'New_TripClosing_Head_OKARAPRCEL',
-          SRC: environment.CTS_New_TripClosing_Head_OKARAPRCEL,
+          SRC: runtimeConfig.CTS_New_TripClosing_Head_OKARAPRCEL,
           SideBar: true,
           integrated: true,
         },
@@ -2590,7 +2645,7 @@ const routes: Routes = [
         data: {
           componentName: 'JwfIndentEntry_BD',
           route: 'JwfIndentEntry_BD',
-          SRC: environment.JwfIndentEntry_BD,
+          SRC: runtimeConfig.JwfIndentEntry_BD,
           SideBar: true,
           integrated: true,
         },
@@ -2601,7 +2656,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_LoadingSheetRpt',
           route: 'LoadingSheetRpt',
-          SRC: environment.CTS_LoadingSheetRpt,
+          SRC: runtimeConfig.CTS_LoadingSheetRpt,
           SideBar: true,
           integrated: true,
         },
@@ -2612,7 +2667,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_BHAVNAMAIL',
           route: 'BHAVNAMAIL',
-          SRC: environment.CTS_BHAVNAMAIL,
+          SRC: runtimeConfig.CTS_BHAVNAMAIL,
           SideBar: true,
           integrated: true,
         },
@@ -2624,7 +2679,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_BHAVNAMAIL',
           route: 'BHAVNAMAIL',
-          SRC: environment.CTS_BHAVNAMAIL,
+          SRC: runtimeConfig.CTS_BHAVNAMAIL,
           SideBar: true,
           integrated: true,
         },
@@ -2636,7 +2691,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_VEHICLE_TONNAGE',
           route: 'VEHICLE_TONNAGE',
-          SRC: environment.CTS_VEHICLE_TONNAGE,
+          SRC: runtimeConfig.CTS_VEHICLE_TONNAGE,
           SideBar: true,
           integrated: true,
         },
@@ -2647,7 +2702,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_TALLYREPORTS',
           route: 'TALLYREPORTS',
-          SRC: environment.CTS_TALLYREPORTS,
+          SRC: runtimeConfig.CTS_TALLYREPORTS,
           SideBar: true,
           integrated: true,
         },
@@ -2659,7 +2714,7 @@ const routes: Routes = [
         data: {
           componentName: 'JwfLrEntry_BD',
           route: 'JwfLrEntry_BD',
-          SRC: environment.JwfLrEntry_BD,
+          SRC: runtimeConfig.JwfLrEntry_BD,
           SideBar: true,
           integrated: true,
         },
@@ -2670,7 +2725,7 @@ const routes: Routes = [
         data: {
           componentName: 'SME_JwfLrEntry',
           route: 'SME_JwfLrEntry',
-          SRC: environment.SME_JwfLrEntry,
+          SRC: runtimeConfig.SME_JwfLrEntry,
           SideBar: true,
           integrated: true,
         },
@@ -2682,7 +2737,7 @@ const routes: Routes = [
         data: {
           componentName: 'jwfCntrMst_BD',
           route: 'jwfCntrMst_BD',
-          SRC: environment.jwfCntrMst_BD,
+          SRC: runtimeConfig.jwfCntrMst_BD,
           SideBar: true,
           integrated: true,
         },
@@ -2693,7 +2748,7 @@ const routes: Routes = [
         data: {
           componentName: 'New_vmaster_Migration_BD',
           route: 'New_vmaster_Migration_BD',
-          SRC: environment.New_vmaster_Migration_BD,
+          SRC: runtimeConfig.New_vmaster_Migration_BD,
           SideBar: true,
           integrated: true,
         },
@@ -2704,7 +2759,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_Short_expence',
           route: 'Short_expence',
-          SRC: environment.CTS_Short_expence,
+          SRC: runtimeConfig.CTS_Short_expence,
           SideBar: true,
           integrated: true,
         },
@@ -2715,7 +2770,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_Bank_RECONCILIATION',
           route: 'Bank_RECONCILIATION',
-          SRC: environment.CTS_Bank_RECONCILIATION,
+          SRC: runtimeConfig.CTS_Bank_RECONCILIATION,
           SideBar: true,
           integrated: true,
         },
@@ -2726,7 +2781,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_EwayBill_UpdateVehicle',
           route: 'EwayBill_UpdateVehicle',
-          SRC: environment.CTS_EwayBill_UpdateVehicle,
+          SRC: runtimeConfig.CTS_EwayBill_UpdateVehicle,
           SideBar: true,
           integrated: true,
         },
@@ -2737,7 +2792,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_EwayBillDateWise_Report',
           route: 'EwayBillDateWise_Report',
-          SRC: environment.CTS_EwayBillDateWise_Report,
+          SRC: runtimeConfig.CTS_EwayBillDateWise_Report,
           SideBar: true,
           integrated: true,
         },
@@ -2748,7 +2803,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_EwayBillExtension_log',
           route: 'EwayBillExtension_log',
-          SRC: environment.CTS_EwayBillExtension_log,
+          SRC: runtimeConfig.CTS_EwayBillExtension_log,
           SideBar: true,
           integrated: true,
         },
@@ -2759,7 +2814,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_DashBoard',
           route: 'DashBoard',
-          SRC: environment.CTS_DashBoard,
+          SRC: runtimeConfig.CTS_DashBoard,
           SideBar: true,
           integrated: true,
         },
@@ -2770,7 +2825,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_AuditLog',
           route: 'AuditLog',
-          SRC: environment.CTS_AuditLog,
+          SRC: runtimeConfig.CTS_AuditLog,
           SideBar: true,
           integrated: true,
         },
@@ -2781,7 +2836,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_New_ExemptedPartBLR',
           route: 'New_ExemptedPartBLR',
-          SRC: environment.CTS_New_ExemptedPartBLR,
+          SRC: runtimeConfig.CTS_New_ExemptedPartBLR,
           SideBar: true,
           integrated: true,
         },
@@ -2792,7 +2847,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_Lr_Branch_update',
           route: 'Lr_Branch_update',
-          SRC: environment.CTS_Lr_Branch_update,
+          SRC: runtimeConfig.CTS_Lr_Branch_update,
           SideBar: true,
           integrated: true,
         },
@@ -2803,7 +2858,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_FrmExport',
           route: 'FrmExport',
-          SRC: environment.CTS_FrmExport,
+          SRC: runtimeConfig.CTS_FrmExport,
           SideBar: true,
           integrated: true,
         },
@@ -2814,7 +2869,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_Sticker_Printing',
           route: 'Sticker_Printing',
-          SRC: environment.CTS_Sticker_Printing,
+          SRC: runtimeConfig.CTS_Sticker_Printing,
           SideBar: true,
           integrated: true,
         },
@@ -2825,7 +2880,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_New_Regular_Report',
           route: 'New_Regular_Report',
-          SRC: environment.CTS_New_Regular_Report,
+          SRC: runtimeConfig.CTS_New_Regular_Report,
           SideBar: true,
           integrated: true,
         },
@@ -2836,7 +2891,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_frmveh_profit',
           route: 'frmveh_profit',
-          SRC: environment.CTS_frmveh_profit,
+          SRC: runtimeConfig.CTS_frmveh_profit,
           SideBar: true,
           integrated: true,
         },
@@ -2847,7 +2902,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_LR_WISE_LAR_DETAILS',
           route: 'LR_WISE_LAR_DETAILS',
-          SRC: environment.CTS_LR_WISE_LAR_DETAILS,
+          SRC: runtimeConfig.CTS_LR_WISE_LAR_DETAILS,
           SideBar: true,
           integrated: true,
         },
@@ -2858,7 +2913,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_Tally_Sales_Report',
           route: 'Tally_Sales_Report',
-          SRC: environment.CTS_Tally_Sales_Report,
+          SRC: runtimeConfig.CTS_Tally_Sales_Report,
           SideBar: true,
           integrated: true,
         },
@@ -2869,7 +2924,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_GST_REPORT_NEW',
           route: 'GST_REPORT_NEW',
-          SRC: environment.CTS_GST_REPORT_NEW,
+          SRC: runtimeConfig.CTS_GST_REPORT_NEW,
           SideBar: true,
           integrated: true,
         },
@@ -2880,7 +2935,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_FrmTallyREPORTS',
           route: 'FrmTallyREPORTS',
-          SRC: environment.CTS_FrmTallyREPORTS,
+          SRC: runtimeConfig.CTS_FrmTallyREPORTS,
           SideBar: true,
           integrated: true,
         },
@@ -2891,7 +2946,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_ALL_PRINT_EXPORT_REPORTS',
           route: 'ALL_PRINT_EXPORT_REPORTS',
-          SRC: environment.CTS_ALL_PRINT_EXPORT_REPORTS,
+          SRC: runtimeConfig.CTS_ALL_PRINT_EXPORT_REPORTS,
           SideBar: true,
           integrated: true,
         },
@@ -2903,7 +2958,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_DataCorrection',
           route: 'DataCorrection',
-          SRC: environment.CTS_DataCorrection,
+          SRC: runtimeConfig.CTS_DataCorrection,
           SideBar: true,
           integrated: true,
         },
@@ -2914,7 +2969,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_frmRateEnquiry',
           route: 'frmRateEnquiry',
-          SRC: environment.CTS_frmRateEnquiry,
+          SRC: runtimeConfig.CTS_frmRateEnquiry,
           SideBar: true,
           integrated: true,
         },
@@ -2925,7 +2980,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_New_Pending_Reports',
           route: 'New_Pending_Reports',
-          SRC: environment.CTS_New_Pending_Reports,
+          SRC: runtimeConfig.CTS_New_Pending_Reports,
           SideBar: true,
           integrated: true,
         },
@@ -2936,7 +2991,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_New_HO_Reports',
           route: 'New_HO_Reports',
-          SRC: environment.CTS_New_HO_Reports,
+          SRC: runtimeConfig.CTS_New_HO_Reports,
           SideBar: true,
           integrated: true,
         },
@@ -2947,7 +3002,7 @@ const routes: Routes = [
         data: {
           componentName: 'CTS_NonGSTBookingRestrictedBranch',
           route: 'NonGSTBookingRestrictedBranch',
-          SRC: environment.CTS_NonGSTBookingRestrictedBranch,
+          SRC: runtimeConfig.CTS_NonGSTBookingRestrictedBranch,
           SideBar: true,
           integrated: true,
         },
@@ -3436,7 +3491,7 @@ const routes: Routes = [
         data: {
           componentName: 'jwfCntrMst_FTL',
           route: 'jwfCntrMst_FTL',
-          SRC: environment.jwfCntrMst_FTL,
+          SRC: runtimeConfig.jwfCntrMst_FTL,
           SideBar: true,
           integrated: true,
         },
@@ -3447,7 +3502,7 @@ const routes: Routes = [
         data: {
           componentName: 'JwfIndentEntry_FTL',
           route: 'JwfIndentEntry_FTL',
-          SRC: environment.JwfIndentEntry_FTL,
+          SRC: runtimeConfig.JwfIndentEntry_FTL,
           SideBar: true,
           integrated: true,
         },
@@ -3458,7 +3513,7 @@ const routes: Routes = [
         data: {
           componentName: 'NCC_JwfLrEntry',
           route: 'NCC_JwfLrEntry',
-          SRC: environment.NCC_JwfLrEntry,
+          SRC: runtimeConfig.NCC_JwfLrEntry,
           SideBar: true,
           integrated: true,
         },
@@ -3469,7 +3524,7 @@ const routes: Routes = [
         data: {
           componentName: 'JwfLrEntry_FTL',
           route: 'JwfLrEntry_FTL',
-          SRC: environment.JwfLrEntry_FTL,
+          SRC: runtimeConfig.JwfLrEntry_FTL,
           SideBar: true,
           integrated: true,
         },
@@ -3480,7 +3535,7 @@ const routes: Routes = [
         data: {
           componentName: 'New_vmaster_Migration_FTL',
           route: 'New_vmaster_Migration_FTL',
-          SRC: environment.New_vmaster_Migration_FTL,
+          SRC: runtimeConfig.New_vmaster_Migration_FTL,
           SideBar: true,
           integrated: true,
         },
@@ -3532,7 +3587,7 @@ const routes: Routes = [
       },
       //GcPendingForftlLhsComponent
 
-       {
+      {
         path: 'Gcpendingforftllhs',
         component: GcPendingForftlLhsComponent,
         data: {
@@ -3565,7 +3620,7 @@ const routes: Routes = [
         data: {
           componentName: 'New_Regular_Report_BD',
           route: 'NewRegularReport',
-          SRC: environment.New_Regular_Report_BD,
+          SRC: runtimeConfig.New_Regular_Report_BD,
           SideBar: true,
           integrated: true,
         },
@@ -3576,7 +3631,7 @@ const routes: Routes = [
         data: {
           componentName: 'New_HO_Reports_BD',
           route: 'NewHOReports',
-          SRC: environment.New_HO_Reports_BD,
+          SRC: runtimeConfig.New_HO_Reports_BD,
           SideBar: true,
           integrated: true,
         },
@@ -3587,7 +3642,7 @@ const routes: Routes = [
         data: {
           componentName: 'New_Pending_Reports_BD',
           route: 'NewPendingReports',
-          SRC: environment.New_Pending_Reports_BD,
+          SRC: runtimeConfig.New_Pending_Reports_BD,
           SideBar: true,
           integrated: true,
         },
@@ -3598,7 +3653,7 @@ const routes: Routes = [
         data: {
           componentName: 'UploadNCloseEway_BD',
           route: 'UploadNCloseEway',
-          SRC: environment.UploadNCloseEway_BD,
+          SRC: runtimeConfig.UploadNCloseEway_BD,
           SideBar: true,
           integrated: true,
         },
@@ -3606,7 +3661,7 @@ const routes: Routes = [
 
       //
 
-       {
+      {
         path: 'LrGstrReport',
         component: LrChargesGstreportComponent,
         data: {
@@ -3687,7 +3742,6 @@ const routes: Routes = [
           SideBar: false,
         },
       },
-
       {
         path: 'StaticRateConfiguration',
         component: StaticRateConfigurationComponent,
@@ -3697,7 +3751,15 @@ const routes: Routes = [
           SideBar: true,
         },
       },
-
+      {
+        path: 'StaticRateConfiguration',
+        component: StaticRateConfigurationComponent,
+        data: {
+          componentName: 'StaticRateConfigurationComponent',
+          route: 'StaticRateConfiguration',
+          SideBar: true,
+        },
+      },
       {
         path: 'VehicleProfitabilityReport',
         component: VehicleProfitabilityComponent,
@@ -3707,7 +3769,6 @@ const routes: Routes = [
           SideBar: true,
         },
       },
-
       {
         path: 'vehicle-trip-report',
         component: VehicleTripReportComponent,
@@ -3718,7 +3779,7 @@ const routes: Routes = [
         },
       },
 
-         {
+      {
         path: 'DeductionReport',
         component: DeductionReportComponent,
         data: {
@@ -3728,8 +3789,7 @@ const routes: Routes = [
         },
       },
 
-      
-   {
+      {
         path: 'diesel-report',
         component: DieselReportComponent,
         data: {
@@ -3738,8 +3798,6 @@ const routes: Routes = [
           SideBar: true,
         },
       },
-      
-
     ],
   },
 ];
@@ -3748,4 +3806,4 @@ const routes: Routes = [
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
 })
-export class DomainRoutingModule { }
+export class DomainRoutingModule {}

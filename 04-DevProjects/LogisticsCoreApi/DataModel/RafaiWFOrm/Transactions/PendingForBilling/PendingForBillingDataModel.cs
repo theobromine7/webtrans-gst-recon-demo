@@ -62,6 +62,9 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.PendingForBilling
         [DBColumn("chal_for2bus_cust")]
         public ObjectReference? Customer { get; set; }
 
+        [DBColumn("transport_mode2app_elm")]
+        public ObjectReference? TransportMode { get; set; }
+
         [DBColumn("chal_sale_sub_type")]
         public string? SaleType { get; set; } = "CR";
 
@@ -250,7 +253,7 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.PendingForBilling
     {
         public int LRRowID { get; set; }
         public string LrId { get; set; }
-        public string?  IndentId { get; set; }
+        public string? IndentId { get; set; }
         public string? LrCreatedDate { get; set; }
         public string? LrToBranch { get; set; }
         public string LrToCity { get; set; } = "";
@@ -272,6 +275,8 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.PendingForBilling
         public int LastLrOpsStatus2AppElm { get; set; } = 0;
         public int BillingPartyID { get; set; } = 0;
         public int? IndentHeadId { get; set; } = null;
+        public int TransportModeID { get; set; } = 0;
+        public string TransportMode { get; set; } = "";
 
     }
 

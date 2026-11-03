@@ -152,7 +152,7 @@
 	--vtr-col-w: 160px;       /* minimum width of one LHS / trip column */
 	--vtr-label-w: 250px;     /* fixed Row Key pane */
 	--vtr-total-w: 118px;     /* fixed Total pane */
-	--vtr-body-max-h: 70vh;   /* panes scroll vertically (together) beyond this height */
+	--vtr-body-max-h: none;
 
 	display: flex;
 	align-items: flex-start;
@@ -264,7 +264,11 @@
 	height: var(--vtr-row-h);
 	overflow: visible;
 	text-overflow: clip;
-	white-space: nowrap;
+	display: flex;
+	align-items: center;
+	line-height: 1.2;
+	white-space: normal;
+	overflow-wrap: anywhere;
 }
 
 .vtr-data-cell {
@@ -299,6 +303,7 @@
 
 .vtr-num {
 	text-align: right;
+	justify-content: flex-end;
 	font-variant-numeric: tabular-nums;
 }
 
@@ -308,6 +313,7 @@
 	background: #e8f0f9;
 	font-weight: 700;
 	text-align: center;
+	justify-content: center;
 	color: #22303c;
 	border-bottom: 1px solid #c7d2dc;
 }
@@ -320,6 +326,7 @@
 	background: #e8f0f9;
 	font-weight: 700;
 	text-align: center;
+	justify-content: center;
 	color: #22303c;
 	border-bottom: 1px solid #c7d2dc;
 }
@@ -337,6 +344,7 @@
 .vtr-lhs-row .vtr-cell {
 	background: #f1f4f7;
 	text-align: center;
+	justify-content: center;
 	color: #34495e;
 	font-weight: 600;
 	border-bottom: 1px solid #c7d2dc;
@@ -424,15 +432,6 @@
 	padding-top: 4px;
 }
 
-.vtr-supplemental-row .vtr-label-cell {
-	background: #fbf5e6;
-	color: #6b5622;
-}
-
-.vtr-supplemental-row .vtr-data-cell {
-	background: #fffdf7;
-}
-
 .vtr-emphasis-row .vtr-cell {
 	font-weight: 700;
 	border-top: 2px solid #b9c8d6;
@@ -485,16 +484,6 @@
 	color: #6b7a89;
 	font-size: 9.5px;
 	white-space: nowrap;
-}
-
-.vtr-s-chip {
-	display: inline-block;
-	padding: 0 4px;
-	border-radius: 2px;
-	background: #f6e7d9;
-	color: #9a6a42;
-	font-size: 9.5px;
-	font-weight: 700;
 }
 
 /* ---- responsive ---------------------------------------------------------- */
@@ -585,8 +574,10 @@
 	}
 
 	.vtr-pane-scroll .vtr-cell {
-		overflow: hidden;
-		text-overflow: ellipsis;
+		overflow: visible;
+		text-overflow: clip;
+		white-space: normal;
+		overflow-wrap: anywhere;
 	}
 
 	.vtr-pane-left::after,

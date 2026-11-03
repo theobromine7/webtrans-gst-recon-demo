@@ -167,7 +167,7 @@ BEGIN
             WHERE ted.trip_id2trip_head = @nRowId
               AND ISNULL(ted.IsExcluded, 0) = 0
               AND ISNULL(ted.amount, 0) > 0
-              AND UPPER(ISNULL(pm.elm_ref, pm.name)) = 'CASH'
+              AND UPPER(ISNULL(pm.elm_ref, pm.name)) IN ('CASH', 'CASH1')
               AND ISNULL(@CashLedger, 0) = 0
         )
         BEGIN
@@ -199,7 +199,7 @@ BEGIN
             WHERE ted.trip_id2trip_head = @nRowId
               AND ISNULL(ted.IsExcluded, 0) = 0
               AND ISNULL(ted.amount, 0) > 0
-              AND UPPER(ISNULL(pm.elm_ref, pm.name)) NOT IN ('CASH', 'CREDIT')
+              AND UPPER(ISNULL(pm.elm_ref, pm.name)) NOT IN ('CASH', 'CASH1', 'CREDIT')
               AND ISNULL(ted.bankledger2ledger, 0) = 0
         )
         BEGIN
@@ -216,7 +216,7 @@ BEGIN
             WHERE ted.trip_id2trip_head = @nRowId
               AND ISNULL(ted.IsExcluded, 0) = 0
               AND ISNULL(ted.amount, 0) > 0
-              AND UPPER(ISNULL(pm.elm_ref, pm.name)) NOT IN ('CASH', 'CREDIT')
+              AND UPPER(ISNULL(pm.elm_ref, pm.name)) NOT IN ('CASH', 'CASH1', 'CREDIT')
               AND ISNULL(ted.bankledger2ledger, 0) <> 0
               AND l.row_id IS NULL
         )
@@ -346,13 +346,13 @@ BEGIN
         DECLARE expense_credit_cursor CURSOR LOCAL FAST_FORWARD FOR
             SELECT
                 CASE
-                    WHEN UPPER(ISNULL(pm.elm_ref, pm.name)) = 'CASH' THEN @CashLedger
+                    WHEN UPPER(ISNULL(pm.elm_ref, pm.name)) IN ('CASH', 'CASH1') THEN @CashLedger
                     WHEN UPPER(ISNULL(pm.elm_ref, pm.name)) = 'CREDIT' THEN @VehicleLedger
                     ELSE ISNULL(ted.bankledger2ledger, 0)
                 END AS CreditLedger,
                 SUM(ISNULL(ted.amount, 0)) AS CreditAmount,
                 CASE
-                    WHEN UPPER(ISNULL(pm.elm_ref, pm.name)) = 'CASH' THEN 'Trip Expense Credit - Branch Cash Ledger'
+                    WHEN UPPER(ISNULL(pm.elm_ref, pm.name)) IN ('CASH', 'CASH1') THEN 'Trip Expense Credit - Branch Cash Ledger'
                     WHEN UPPER(ISNULL(pm.elm_ref, pm.name)) = 'CREDIT' THEN 'Trip Expense Credit - Vehicle Ledger'
                     ELSE 'Trip Expense Credit - Bank Ledger'
                 END AS CreditNarration
@@ -363,12 +363,12 @@ BEGIN
               AND ISNULL(ted.amount, 0) > 0
             GROUP BY
                 CASE
-                    WHEN UPPER(ISNULL(pm.elm_ref, pm.name)) = 'CASH' THEN @CashLedger
+                    WHEN UPPER(ISNULL(pm.elm_ref, pm.name)) IN ('CASH', 'CASH1') THEN @CashLedger
                     WHEN UPPER(ISNULL(pm.elm_ref, pm.name)) = 'CREDIT' THEN @VehicleLedger
                     ELSE ISNULL(ted.bankledger2ledger, 0)
                 END,
                 CASE
-                    WHEN UPPER(ISNULL(pm.elm_ref, pm.name)) = 'CASH' THEN 'Trip Expense Credit - Branch Cash Ledger'
+                    WHEN UPPER(ISNULL(pm.elm_ref, pm.name)) IN ('CASH', 'CASH1') THEN 'Trip Expense Credit - Branch Cash Ledger'
                     WHEN UPPER(ISNULL(pm.elm_ref, pm.name)) = 'CREDIT' THEN 'Trip Expense Credit - Vehicle Ledger'
                     ELSE 'Trip Expense Credit - Bank Ledger'
                 END;

@@ -23,7 +23,7 @@
 					</div>
 
 					<button type="button" class="btn btn-primary btn-icon-text btn-fw"
-						(click)="salescontractEntrySave('save')">
+						(click)="salescontractEntrySaveWithCloneValidation('save')">
 						<i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
 					</button>
 					<button id="cloneIndent" type="button" class="btn btn-info btn-icon-text btn-fw"
@@ -77,7 +77,8 @@
 										Contract ID<span class="star">*</span>
 									</label>
 									<input type="text" id="ContractId" name="ContractId" class="form-control"
-										[(ngModel)]="oDataEntity.salescontracthead.ContractId" [disabled]="isEditMode" />
+										[(ngModel)]="oDataEntity.salescontracthead.ContractId"
+										[disabled]="isEditMode && !isCloneMode" />
 								</div>
 							</div>
 
@@ -118,9 +119,7 @@
 										<div class="flex-btn-setion form-check form-check-inline m-0 mb-1 gap-1">
 											<input tabindex="14" type="checkbox" class="form-check-input" id="isselfcontract"
 												[(ngModel)]="oDataEntity.salescontracthead.IsSelfContract"
-												(ngModelChange)="onIsSelfContractChanged()"
-												[disabled]="isEditMode && oDataEntity.salescontracthead?.IsSelfContract"
-												[disabled]="isEditMode && oDataEntity.salescontracthead?.Customer?.Text">
+												(ngModelChange)="onIsSelfContractChanged()" [disabled]="hasContractDetails()">
 											<label class="m-0" for="isselfcontract">
 												Is Self Contract
 											</label>
@@ -129,7 +128,7 @@
 									<!-- Input Field -->
 									<input type="text" data-xcombo="SelectCustomerSales" class="form-control inputs"
 										id="Customer" name="Customer" [(ngModel)]="oDataEntity.salescontracthead.Customer.Text"
-										[disabled]="isEditMode || processSalesContractEnableDisableDataMatrix('Customer')" />
+										[disabled]="!isCloneMode && (hasContractDetails() || processSalesContractEnableDisableDataMatrix('Customer'))" />
 								</div>
 							</div>
 							<div class="col-xxl-3 col-xl-3 col-lg-4 col-md-4">
@@ -145,9 +144,18 @@
 							<div class="col-xxl-3 col-xl-3 col-lg-4 col-md-4">
 								<div class="form-group ">
 									<div class="label-flex-section">
+										<label id="lblEffectivedate">Effective Date<span class="star">*</span></label>
+									</div>
+									<input type="date" id="EffectiveDate" name="EffectiveDate" class="form-control"
+										[(ngModel)]="oDataEntity.salescontracthead.EffectiveDate">
+								</div>
+							</div>
+							<div class="col-xxl-3 col-xl-3 col-lg-4 col-md-4">
+								<div class="form-group ">
+									<div class="label-flex-section">
 										<label id="lblStartdate">Start Date<span class="star">*</span></label>
 									</div>
-									<input type="date" id="StartDate" name="StartDate"  class="form-control"
+									<input type="date" id="StartDate" name="StartDate" class="form-control"
 										[(ngModel)]="oDataEntity.salescontracthead.StartDate">
 								</div>
 							</div>
@@ -216,6 +224,28 @@
 											(change)="updateColumnVisibility()">
 										<label for="IsLrType" class="form-check-label">
 											Lr Type
+										</label>
+									</div>
+								</div>
+
+								<div class="col-auto">
+									<div class="form-check">
+										<input type="checkbox" id="IsCollectionType" class="form-check-input"
+											[(ngModel)]="oDataEntity.salescontracthead.IsCollectionType"
+											(change)="updateColumnVisibility()">
+										<label for="IsCollectionType" class="form-check-label">
+											Collection Type
+										</label>
+									</div>
+								</div>
+
+								<div class="col-auto">
+									<div class="form-check">
+										<input type="checkbox" id="IsDeliveryType" class="form-check-input"
+											[(ngModel)]="oDataEntity.salescontracthead.IsDeliveryType"
+											(change)="updateColumnVisibility()">
+										<label for="IsDeliveryType" class="form-check-label">
+											Delivery Type
 										</label>
 									</div>
 								</div>
@@ -399,15 +429,8 @@
 													</a>
 												</label>
 												<input type="file" id="upload" class="form-control" accept=".xlsx, .xls"
-													(change)="onFileSelected($event)">
-											</div>
-
-											<!-- Add Button -->
-											<div>
-												<button type="button" (click)="onNewClick($event)"
-													class="btn btn-primary btn-icon-text btn-fw">
-													<i class="mdi mdi-plus outlineaction-btn-icon-prepend text-white"></i> Add Details
-												</button>
+													(change)="onFileSelected($event)" [disabled]="isExcelImporting"
+													aria-describedby="excel-import-status">
 											</div>
 
 											<!-- Export Button -->
@@ -417,6 +440,51 @@
 													<i
 														class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i>
 												</button>
+											</div>
+
+										</div>
+
+										<div id="excel-import-status" class="excel-import-status" aria-live="polite"
+											*ngIf="isExcelImporting || excelImportSummary || excelImportIssues.length">
+											<div *ngIf="isExcelImporting" class="excel-import-progress">
+												<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+												Importing {{ excelImportFileName }}. Please wait...
+											</div>
+											<div *ngIf="excelImportSummary && !isExcelImporting" class="excel-import-summary">
+												{{ excelImportSummary }}
+											</div>
+											<div *ngIf="excelImportIssues.length" class="excel-import-errors">
+												<div class="excel-import-errors-title">
+													<span>Import errors ({{ excelImportIssues.length }})</span>
+													<button type="button" class="excel-import-export-btn"
+														(click)="exportExcelImportIssues()" title="Export all import errors to Excel"
+														aria-label="Export all import errors to Excel">
+														<i class="fa fa-file-excel" aria-hidden="true"></i>
+														<span>Export logs</span>
+													</button>
+												</div>
+												<div class="table-responsive excel-import-errors-scroll">
+													<table class="table table-sm mb-0">
+														<thead>
+															<tr>
+																<th>Worksheet</th>
+																<th>Excel row</th>
+																<th>Column / source</th>
+																<th>Error</th>
+																<th>Value</th>
+															</tr>
+														</thead>
+														<tbody>
+															<tr *ngFor="let issue of excelImportIssues">
+																<td>{{ excelImportSheetName || '-' }}</td>
+																<td>{{ issue.row > 0 ? issue.row : 'Not supplied' }}</td>
+																<td>{{ issue.column }}</td>
+																<td>{{ issue.message }}</td>
+																<td>{{ issue.value === undefined ? '' : issue.value }}</td>
+															</tr>
+														</tbody>
+													</table>
+												</div>
 											</div>
 
 										</div>
@@ -503,8 +571,8 @@
 												<label for="UnitValueEnd" class="form-label">
 													{{ selectedUnitLabel }} Value End<span class="star">*</span>
 												</label>
-												<input class="form-control inputs" id="UnitValueEnd" name="UnitValueEnd" type="number"
-													[(ngModel)]="oSalesContractDetailEmptyRecord.UnitEnd">
+												<input class="form-control inputs" id="UnitValueEnd" name="UnitValueEnd"
+													type="number" [(ngModel)]="oSalesContractDetailEmptyRecord.UnitEnd">
 											</div>
 										</div>
 
@@ -541,26 +609,30 @@
 													[(ngModel)]="oSalesContractDetailEmptyRecord.MinAmt">
 											</div>
 
-											<div class="col"  style="max-width: 130px;"[hidden]="!oDataEntity?.salescontracthead?.KmSlab">
+											<div class="col" style="max-width: 130px;"
+												[hidden]="!oDataEntity?.salescontracthead?.KmSlab">
 												<label for="FromKm" class="form-label">From Km<span class="star">*</span></label>
 												<input class="form-control inputs" id="FromKm" name="FromKm" type="text"
 													[(ngModel)]="oSalesContractDetailEmptyRecord.FromKm">
 											</div>
 
-											<div class="col" style="max-width: 130px;" [hidden]="!oDataEntity?.salescontracthead?.KmSlab">
+											<div class="col" style="max-width: 130px;"
+												[hidden]="!oDataEntity?.salescontracthead?.KmSlab">
 												<label for="ToKm" class="form-label">To Km<span class="star">*</span></label>
 												<input class="form-control inputs" id="ToKm" name="ToKm" type="text"
 													[(ngModel)]="oSalesContractDetailEmptyRecord.ToKm">
 											</div>
 
-											<div class="col"  style="max-width: 130px;"[hidden]="!oDataEntity?.salescontracthead?.IsItem">
+											<div class="col" style="max-width: 130px;"
+												[hidden]="!oDataEntity?.salescontracthead?.IsItem">
 												<label for="Item" #Item class="combo-dialog-label form-label" id="item">Item</label>
 												<input data-xcombo="Select_ItemForSalesContract" class="form-control inputs"
 													[(ngModel)]="oSalesContractDetailEmptyRecord.Item.Text" id="Item" name="Item"
 													type="text">
 											</div>
 
-											<div class="col"  style="max-width: 130px;"[hidden]="!oDataEntity?.salescontracthead?.IsLrType">
+											<div class="col" style="max-width: 130px;"
+												[hidden]="!oDataEntity?.salescontracthead?.IsLrType">
 												<label>Lr Type</label>
 												<select id='LrType' name='LrType' class="form-select inputs"
 													[(ngModel)]="oSalesContractDetailEmptyRecord.LrType.Code"
@@ -571,7 +643,9 @@
 												</select>
 											</div>
 
-											<div class="col" style="max-width: 130px;" [hidden]="!oDataEntity?.salescontracthead?.IsPkgType">
+
+											<div class="col" style="max-width: 130px;"
+												[hidden]="!oDataEntity?.salescontracthead?.IsPkgType">
 												<label>Pkg Type</label>
 												<select id='PkgType' name='PkgType' class="form-select inputs"
 													[(ngModel)]="oSalesContractDetailEmptyRecord.PkgType.Code"
@@ -583,7 +657,8 @@
 												</select>
 											</div>
 
-											<div class="col" style="max-width: 130px;"[hidden]="!oDataEntity?.salescontracthead?.IsVehicleType">
+											<div class="col" style="max-width: 130px;"
+												[hidden]="!oDataEntity?.salescontracthead?.IsVehicleType">
 												<label #VehicleType for='VehicleType' class="combo-dialog-label form-label">Vehicle
 													Type</label>
 												<input data-xcombo='SelectVehicleTypeForLhs' class="form-control inputs"
@@ -591,7 +666,8 @@
 													[(ngModel)]="oSalesContractDetailEmptyRecord.VehicleType.Text">
 											</div>
 
-											<div class="col"  style="max-width: 130px;"[hidden]="!oDataEntity?.salescontracthead?.IsConsignor">
+											<div class="col" style="max-width: 130px;"
+												[hidden]="!oDataEntity?.salescontracthead?.IsConsignor">
 												<label for="Consignor" #Consignor class="combo-dialog-label form-label"
 													id="consignor">Consignor</label>
 												<input data-xcombo="SelectConsignorSalesContract" class="form-control inputs"
@@ -599,7 +675,8 @@
 													[(ngModel)]="oSalesContractDetailEmptyRecord.Consignor.Text">
 											</div>
 
-											<div class="col"style="max-width: 130px;" [hidden]="!oDataEntity?.salescontracthead?.IsConsignee">
+											<div class="col" style="max-width: 130px;"
+												[hidden]="!oDataEntity?.salescontracthead?.IsConsignee">
 												<label for="Consignee" #Consignee class="combo-dialog-label form-label"
 													id="consignee">Consignee</label>
 												<input data-xcombo="SelectCommonConsignee" class="form-control inputs"
@@ -607,7 +684,44 @@
 													[(ngModel)]="oSalesContractDetailEmptyRecord.Consignee.Text">
 											</div>
 
-											<div class="col"style="max-width: 130px;">
+											<div class="col" style="max-width: 130px;"
+												[hidden]="!oDataEntity?.salescontracthead?.IsCollectionType">
+												<label for="CollectionType" class="form-label">Collection Type</label>
+												<select id="CollectionType" name="CollectionType" class="form-select inputs"
+													[(ngModel)]="oSalesContractDetailEmptyRecord.CollectionType.Code"
+													(ngModelChange)="onApplistDropchange('COLLECTION_TYPE')">
+													<option *ngFor="let oOption of oAppDataLists.COLLECTION_TYPE"
+														[value]="oOption.Code">
+														{{oOption.Text}}
+													</option>
+												</select>
+											</div>
+
+											<div class="col" style="max-width: 130px;"
+												[hidden]="!oDataEntity?.salescontracthead?.IsDeliveryType">
+												<label for="DeliveryType" class="form-label">Delivery Type</label>
+												<select id="DeliveryType" name="DeliveryType" class="form-select inputs"
+													[(ngModel)]="oSalesContractDetailEmptyRecord.DeliveryType.Code"
+													(ngModelChange)="onApplistDropchange('DELIVERY_TYPE')">
+													<option *ngFor="let oOption of oAppDataLists.DELIVERY_TYPE"
+														[value]="oOption.Code">
+														{{oOption.Text}}
+													</option>
+												</select>
+											</div>
+
+											<div class="col" style="max-width: 130px;">
+												<label for="Club" class="form-label">Club</label>
+												<select id="Club" name="Club" class="form-select inputs"
+													[(ngModel)]="oSalesContractDetailEmptyRecord.Club.Code"
+													(ngModelChange)="onApplistDropchange('CLUB')">
+													<option *ngFor="let oOption of oAppDataLists.CLUB" [value]="oOption.Code">
+														{{oOption.Text}}
+													</option>
+												</select>
+											</div>
+
+											<div class="col" style="max-width: 130px;">
 												<div class="form-check mb-0">
 													<input type="checkbox" id="IsClubCharges" class="form-check-input"
 														[(ngModel)]="oSalesContractDetailEmptyRecord.IsClubCharges"
@@ -617,6 +731,14 @@
 														IsClubCharges
 													</label>
 												</div>
+											</div>
+
+											<div class="col-auto d-flex align-items-end">
+												<button type="button" (click)="onNewClick($event)"
+													class="btn btn-primary btn-icon-text btn-fw">
+													<i class="mdi mdi-plus outlineaction-btn-icon-prepend text-white"></i> Add
+													Details
+												</button>
 											</div>
 										</div>
 

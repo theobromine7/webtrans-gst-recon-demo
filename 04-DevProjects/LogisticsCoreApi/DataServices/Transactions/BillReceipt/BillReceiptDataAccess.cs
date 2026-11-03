@@ -121,7 +121,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.BillReceipt
                     on detail.chrg_tmpl_det2chrg_tmpl_def = definition.row_id
                 inner join TBL_CHRG_HEAD head with(nolock)
                     on head.row_id = detail.chrg_tmpl_det2chrg_head
-                where definition.tml_id = 'DEDUCTIONCS'
+                where definition.tml_id = 'LR'
                 order by detail.rank;", oSqlConn))
             {
                 oSqlConn.Open();

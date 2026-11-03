@@ -14,6 +14,13 @@ Run `ng generate component component-name` to generate a new component. You can 
 
 Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
 
+Runtime paths are stored in `src/runtime-config/runtime-config.local.js` and
+`src/runtime-config/runtime-config.prod.js`. `ng serve` and development builds
+load the local file; production builds load the production file. After a build,
+the selected file can be edited in `dist/angular/runtime-config/` without
+rebuilding the Angular bundles. The app reloads this file on startup, so deploy
+the updated config alongside the build output.
+
 ## Running unit tests
 
 Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).

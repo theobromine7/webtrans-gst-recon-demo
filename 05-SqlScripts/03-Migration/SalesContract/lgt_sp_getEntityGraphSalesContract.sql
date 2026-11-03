@@ -4,7 +4,7 @@ begin
 end
 go
 
--- lgt_sp_getEntityGraphSalesContract 3
+-- lgt_sp_getEntityGraphSalesContract 13
 CREATE PROCEDURE lgt_sp_getEntityGraphSalesContract
 (
     @nEntityRowId INT 
@@ -47,6 +47,8 @@ SET NOCOUNT ON;
 	cntsh.is_vehicletype,
 	cntsh.is_consignor,
 	cntsh.is_consignee,
+	cntsh.is_collectiontype,
+	cntsh.is_deliverytype,
 	cntsh.km_slab,
 	cntsh.isselfcontract,
 	cntsh.uploadimg_cnt,
@@ -66,52 +68,62 @@ SET NOCOUNT ON;
 	 cntds.contract_id2contract_head,
 	 cntds.geo_scope2app_elm as GeoScope_Code,
 	 (Select name from TBL_APP_LIST_ELM where row_id = cntds.geo_scope2app_elm) as GeoScope_Text,
+
 	 --================ FROM LOCATION =================
 	 cntds.from_location as FromLocation_Code,
-	 CASE 
-    WHEN geo.name = 'State To State' THEN (SELECT state_name FROM TBL_STATE WHERE row_id = cntds.from_location)
-	WHEN geo.name = 'Pincode to Pincode' THEN (SELECT pincode FROM TBL_AREA WHERE row_id = cntds.from_location)
-	When geo.name = 'Zone To Zone' Then (Select Title from tbl_region_head where row_id = cntds.from_location)
-	When geo.name = 'City Zone To City Zone' Then (Select Title from tbl_city_zone_head where row_id = cntds.from_location)
-	WHEN geo.name = 'City To City Zone' THEN (SELECT city_name FROM TBL_CITY WHERE row_id = cntds.from_location)
-	WHEN geo.name = 'City Zone To City' THEN (SELECT Title FROM tbl_city_zone_head WHERE row_id = cntds.from_location)
-    WHEN geo.name = 'City To City' THEN (SELECT city_name FROM TBL_CITY WHERE row_id = cntds.from_location)
-    WHEN geo.name = 'City to Airport' THEN (SELECT city_name FROM TBL_CITY WHERE row_id = cntds.from_location)
-    WHEN geo.name = 'Airport To Airport' THEN (SELECT branch_name FROM TBL_BRANCH WHERE row_id = cntds.from_location AND branch_type2app_elm = 168435525)
-    WHEN geo.name = 'Pincode to Airport' THEN (SELECT pincode FROM TBL_AREA WHERE row_id = cntds.from_location)
-    WHEN geo.name = 'Airport To pincode' THEN (SELECT branch_name FROM TBL_BRANCH WHERE row_id = cntds.from_location AND branch_type2app_elm = 168435525)
-    WHEN geo.name = 'Airport to City' THEN (SELECT branch_name FROM TBL_BRANCH WHERE row_id = cntds.from_location AND branch_type2app_elm = 168435525)
-	WHEN geo.name = 'Area To Branches' THEN (SELECT name FROM TBL_AREA WHERE row_id = cntds.from_location)
-	WHEN geo.name = 'Branch To Areas' THEN (SELECT branch_name FROM TBL_BRANCH WHERE row_id = cntds.from_location)
-	WHEN geo.name = 'Branch To Branches' THEN (SELECT branch_name FROM TBL_BRANCH WHERE row_id = cntds.from_location)
-	WHEN geo.name = 'Branch To Regions' THEN (SELECT branch_name FROM TBL_BRANCH WHERE row_id = cntds.from_location)
-	WHEN geo.name = 'Region To Branches' THEN (SELECT regionname FROM TBL_REGION WHERE row_id = cntds.from_location)
-            ELSE NULL
-        END AS FromLocation_Text,
+	 CASE G.GeoKey
+		WHEN 'STATE_TO_STATE'         THEN (SELECT state_name  FROM TBL_STATE         WHERE row_id = cntds.from_location)
+		WHEN 'PINCODE_TO_PINCODE'     THEN (SELECT pincode     FROM TBL_AREA          WHERE row_id = cntds.from_location)
+		WHEN 'ZONE_TO_ZONE'           THEN (SELECT Title       FROM tbl_region_head   WHERE row_id = cntds.from_location)
+		WHEN 'CITY_ZONE_TO_CITY_ZONE' THEN (SELECT Title       FROM tbl_city_zone_head WHERE row_id = cntds.from_location)
+		WHEN 'CITY_TO_CITY_ZONE'      THEN (SELECT city_name   FROM TBL_CITY          WHERE row_id = cntds.from_location)
+		WHEN 'CITY_ZONE_TO_CITY'      THEN (SELECT Title       FROM tbl_city_zone_head WHERE row_id = cntds.from_location)
+		WHEN 'CITY_TO_CITY'           THEN (SELECT city_name   FROM TBL_CITY          WHERE row_id = cntds.from_location)
+		WHEN 'CITY_TO_AIRPORT'        THEN (SELECT city_name   FROM TBL_CITY          WHERE row_id = cntds.from_location)
+		WHEN 'AIRPORT_TO_AIRPORT'     THEN (SELECT branch_name FROM TBL_BRANCH        WHERE row_id = cntds.from_location AND branch_type2app_elm = 168435525)
+		WHEN 'PINCODE_TO_AIRPORT'     THEN (SELECT pincode     FROM TBL_AREA          WHERE row_id = cntds.from_location)
+		WHEN 'AIRPORT_TO_PINCODE'     THEN (SELECT branch_name FROM TBL_BRANCH        WHERE row_id = cntds.from_location AND branch_type2app_elm = 168435525)
+		WHEN 'AIRPORT_TO_CITY'        THEN (SELECT branch_name FROM TBL_BRANCH        WHERE row_id = cntds.from_location AND branch_type2app_elm = 168435525)
+		WHEN 'AREA_TO_BRANCHES'       THEN (SELECT name        FROM TBL_AREA          WHERE row_id = cntds.from_location)
+		-- Contract Geography scopes
+		WHEN 'REGION_TO_REGIONS'      THEN (SELECT regionname  FROM TBL_REGION        WHERE row_id = cntds.from_location)
+		WHEN 'REGION_TO_BRANCHES'     THEN (SELECT regionname  FROM TBL_REGION        WHERE row_id = cntds.from_location)
+		WHEN 'BRANCH_TO_REGIONS'      THEN (SELECT branch_name FROM TBL_BRANCH        WHERE row_id = cntds.from_location)
+		WHEN 'BRANCH_TO_BRANCHES'     THEN (SELECT branch_name FROM TBL_BRANCH        WHERE row_id = cntds.from_location)
+		WHEN 'BRANCH_TO_AREAS'        THEN (SELECT branch_name FROM TBL_BRANCH        WHERE row_id = cntds.from_location)
+		WHEN 'BRANCH_TO_CITIES'       THEN (SELECT branch_name FROM TBL_BRANCH        WHERE row_id = cntds.from_location)
+		WHEN 'AREA_TO_CITIES'         THEN (SELECT name        FROM TBL_AREA          WHERE row_id = cntds.from_location)
+		ELSE NULL
+	 END AS FromLocation_Text,
 
-		--================ TO LOCATION =================
+	 --================ TO LOCATION =================
 	 cntds.to_location As ToLocation_Code,
-	 CASE WHEN geo.name = 'State To State' THEN (SELECT state_name FROM TBL_STATE WHERE row_id = cntds.to_location)
-	 WHEN geo.name = 'Pincode to Pincode' THEN (SELECT pincode FROM TBL_AREA WHERE row_id = cntds.from_location)
-	 When geo.name = 'Zone To Zone' Then (Select Title from tbl_region_head where row_id = cntds.to_location)
-	 When geo.name = 'City Zone To City Zone' Then (Select Title from tbl_city_zone_head where row_id = cntds.to_location)
-	WHEN geo.name = 'City To City Zone' THEN (SELECT Title FROM tbl_city_zone_head WHERE row_id = cntds.to_location)
-    WHEN geo.name = 'City To City' THEN (SELECT city_name FROM TBL_CITY WHERE row_id = cntds.to_location)
-    WHEN geo.name = 'City to Airport' THEN (SELECT branch_name FROM TBL_BRANCH WHERE row_id = cntds.to_location AND branch_type2app_elm = 168435525)
-    WHEN geo.name = 'Airport To Airport' THEN (SELECT branch_name FROM TBL_BRANCH WHERE row_id = cntds.to_location AND branch_type2app_elm = 168435525)
-    WHEN geo.name = 'Pincode to Airport' THEN (SELECT branch_name FROM TBL_BRANCH WHERE row_id = cntds.to_location AND branch_type2app_elm = 168435525)
-    WHEN geo.name = 'Airport To pincode' THEN (SELECT pincode FROM TBL_AREA WHERE row_id = cntds.to_location)
-    WHEN geo.name = 'Airport to City' THEN (SELECT city_name FROM TBL_CITY WHERE row_id = cntds.to_location)
-	WHEN geo.name = 'City Zone To City' THEN (SELECT city_name FROM TBL_CITY WHERE row_id = cntds.to_location)
-	WHEN geo.name = 'Area To Branches' THEN (SELECT branch_name FROM TBL_BRANCH WHERE row_id = cntds.to_location)
-	WHEN geo.name = 'Branch To Areas' THEN (SELECT name FROM TBL_AREA WHERE row_id = cntds.to_location)
-	WHEN geo.name = 'Branch To Branches' THEN (SELECT branch_name FROM TBL_BRANCH WHERE row_id = cntds.to_location)
-	WHEN geo.name = 'Branch To Regions' THEN (SELECT regionname FROM TBL_REGION WHERE row_id = cntds.to_location)
-	WHEN geo.name = 'Region To Branches' THEN (SELECT branch_name FROM TBL_BRANCH WHERE row_id = cntds.to_location)
+	 CASE G.GeoKey
+		WHEN 'STATE_TO_STATE'         THEN (SELECT state_name  FROM TBL_STATE         WHERE row_id = cntds.to_location)
+		WHEN 'PINCODE_TO_PINCODE'     THEN (SELECT pincode     FROM TBL_AREA          WHERE row_id = cntds.to_location)
+		WHEN 'ZONE_TO_ZONE'           THEN (SELECT Title       FROM tbl_region_head   WHERE row_id = cntds.to_location)
+		WHEN 'CITY_ZONE_TO_CITY_ZONE' THEN (SELECT Title       FROM tbl_city_zone_head WHERE row_id = cntds.to_location)
+		WHEN 'CITY_TO_CITY_ZONE'      THEN (SELECT Title       FROM tbl_city_zone_head WHERE row_id = cntds.to_location)
+		WHEN 'CITY_ZONE_TO_CITY'      THEN (SELECT city_name   FROM TBL_CITY          WHERE row_id = cntds.to_location)
+		WHEN 'CITY_TO_CITY'           THEN (SELECT city_name   FROM TBL_CITY          WHERE row_id = cntds.to_location)
+		WHEN 'CITY_TO_AIRPORT'        THEN (SELECT branch_name FROM TBL_BRANCH        WHERE row_id = cntds.to_location AND branch_type2app_elm = 168435525)
+		WHEN 'AIRPORT_TO_AIRPORT'     THEN (SELECT branch_name FROM TBL_BRANCH        WHERE row_id = cntds.to_location AND branch_type2app_elm = 168435525)
+		WHEN 'PINCODE_TO_AIRPORT'     THEN (SELECT branch_name FROM TBL_BRANCH        WHERE row_id = cntds.to_location AND branch_type2app_elm = 168435525)
+		WHEN 'AIRPORT_TO_PINCODE'     THEN (SELECT pincode     FROM TBL_AREA          WHERE row_id = cntds.to_location)
+		WHEN 'AIRPORT_TO_CITY'        THEN (SELECT city_name   FROM TBL_CITY          WHERE row_id = cntds.to_location)
+		WHEN 'AREA_TO_BRANCHES'       THEN (SELECT branch_name FROM TBL_BRANCH        WHERE row_id = cntds.to_location)
+		-- Contract Geography scopes
+		WHEN 'REGION_TO_REGIONS'      THEN (SELECT regionname  FROM TBL_REGION        WHERE row_id = cntds.to_location)
+		WHEN 'REGION_TO_BRANCHES'     THEN (SELECT branch_name FROM TBL_BRANCH        WHERE row_id = cntds.to_location)
+		WHEN 'BRANCH_TO_REGIONS'      THEN (SELECT regionname  FROM TBL_REGION        WHERE row_id = cntds.to_location)
+		WHEN 'BRANCH_TO_BRANCHES'     THEN (SELECT branch_name FROM TBL_BRANCH        WHERE row_id = cntds.to_location)
+		WHEN 'BRANCH_TO_AREAS'        THEN (SELECT name        FROM TBL_AREA          WHERE row_id = cntds.to_location)
+		WHEN 'BRANCH_TO_CITIES'       THEN (SELECT city_name   FROM TBL_CITY          WHERE row_id = cntds.to_location)
+		WHEN 'AREA_TO_CITIES'         THEN (SELECT city_name   FROM TBL_CITY          WHERE row_id = cntds.to_location)
+		ELSE NULL
+	 END AS ToLocation_Text,
 
-        END AS ToLocation_Text,
-
-		--================ TRANSPORT, CHARGES, ETC. =================
+	 --================ TRANSPORT, CHARGES, ETC. =================
 	 cntds.transport_mode2app_elm as TransportMode_Code,
 	 (Select name from TBL_APP_LIST_ELM where row_id = cntds.transport_mode2app_elm) as TransportMode_Text,
 	 cntds.charge2charge_head as ChargeHead_Code,
@@ -128,21 +140,33 @@ SET NOCOUNT ON;
 	 (Select name from TBL_APP_LIST_ELM where row_id = cntds.charge_apply_type2app_elm) as ChargeType_Text,
 	 cntds.rate_amount,
 	 cntds.minimum_weight,
+	 cntds.club2app_list as Club_Code,
+	 (Select name from TBL_APP_LIST_ELM where row_id = cntds.club2app_list) as Club_Text,
 	 cntds.consignor2bus_cust as Consignor_Code,
 	 (Select cust_name from TBL_BUS_CUST where row_id = cntds.consignor2bus_cust) as Consignor_Text,
 	 cntds.consignee2bus_cust as Consignee_Code,
 	 (Select cust_name from TBL_BUS_CUST where row_id = cntds.consignee2bus_cust) as Consignee_Text,
+	 cntds.collection_type2app_elm as CollectionType_Code,
+	 (Select name from TBL_APP_LIST_ELM where row_id = cntds.collection_type2app_elm) as CollectionType_Text,
+	 cntds.delivery_type2app_elm as DeliveryType_Code,
+	 (Select name from TBL_APP_LIST_ELM where row_id = cntds.delivery_type2app_elm) as DeliveryType_Text,
 	 cntds.Pkg_type2app_elm as PkgType_Code,
 	 (Select name from TBL_APP_LIST_ELM where row_id = cntds.Pkg_type2app_elm) as PkgType_Text,
 	 cntds.item2item_master as Item_Code,
 	 (Select itemname from TBL_ITEM_MASTER where row_id = cntds.item2item_master) as Item_Text,
-	  cntds.vehicle_type2app_elm as VehicleType_Code,
+	 cntds.vehicle_type2app_elm as VehicleType_Code,
 	 (Select type_id from TBL_VEHICLE_TYPE where row_id = cntds.vehicle_type2app_elm) as VehicleType_Text,
-	  cntds.lr_type2app_elm as LrType_Code,
+	 cntds.lr_type2app_elm as LrType_Code,
 	 (Select name from TBL_APP_LIST_ELM where row_id = cntds.lr_type2app_elm) as LrType_Text
 	 from tbl_contract_details cntds
 	 left join TBL_AREA area With (NoLock) On area.row_id = cntds.from_location
 	 left join TBL_APP_LIST_ELM geo On geo.row_id = cntds.geo_scope2app_elm
+	 -- Normalized Geo Scope key: "Branch to Regions", "Branch_To_Regions" and
+	 -- "BRANCH_TO_REGIONS" all become BRANCH_TO_REGIONS.
+	 Cross apply
+	 (
+		Select upper(replace(replace(ltrim(rtrim(isnull(geo.name, N''))), N' ', N'_'), N'-', N'_')) AS GeoKey
+	 ) G
 	 where cntds.contract_id2contract_head = @nEntityRowId;
 
 
@@ -184,7 +208,3 @@ SET NOCOUNT ON;
 	SET NOCOUNT OFF;
 END;
 GO
-
-
-
-

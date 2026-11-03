@@ -44,6 +44,8 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.SalesContract
         public DateTime? StartDate { get; set; }
         [DBColumn("end_date")]
         public DateTime? EndDate { get; set; }
+        [DBColumn("effective_date")]
+        public DateTime? EffectiveDate { get; set; }
         [DBColumn("status2app_elm")]
         public ObjectReference? ContractStatus { get; set; }
 
@@ -85,6 +87,10 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.SalesContract
 
         [DBColumn("is_consignee")]
         public Boolean? IsConsignee { get; set; }
+        [DBColumn("is_collectiontype")]
+        public Boolean? IsCollectionType { get; set; }
+        [DBColumn("is_deliverytype")]
+        public Boolean? IsDeliveryType { get; set; }
 
         [DBColumn("km_slab")]
         public Boolean? KmSlab { get; set; }
@@ -107,6 +113,8 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.SalesContract
         public int ParentRowId { get; set; }
         [DBColumn("geo_scope2app_elm")]
         public ObjectReference? GeoScope { get; set; }
+        [DBColumn("club2app_list")]
+        public ObjectReference? Club { get; set; }
         [DBColumn("from_location")]
         public ObjectReference? FromLocation { get; set; }
         [DBColumn("to_location")]
@@ -149,6 +157,10 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.SalesContract
 
         [DBColumn("lr_type2app_elm")]
         public ObjectReference? LrType { get; set; }
+        [DBColumn("collection_type2app_elm")]
+        public ObjectReference? CollectionType { get; set; }
+        [DBColumn("delivery_type2app_elm")]
+        public ObjectReference? DeliveryType { get; set; }
 
         [DBColumn("minAmt")]
         public Double MinAmt { get; set; }
