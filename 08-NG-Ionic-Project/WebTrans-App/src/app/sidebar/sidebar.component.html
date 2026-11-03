@@ -73,6 +73,9 @@
         </button>
       </div>
       <div class="version">WebTrans v {{ appUpdate.installedVersion || version }}<ng-container *ngIf="clientConfig.clientName()"> · {{ clientConfig.clientName() }}</ng-container></div>
+      <!-- Web bundle id (build-time injected). Lets a stale www be spotted even when the native
+           app version is unchanged — if this is not the build you just shipped, cap sync was missed. -->
+      <div class="version version--build">build {{ version }}</div>
     </ion-footer>
   </div>
 </ion-menu>

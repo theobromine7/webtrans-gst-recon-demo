@@ -44,6 +44,7 @@ import { TscPrinterService, CnStickerData } from 'src/services/tsc-printer.servi
 import { PrintMenuButtonComponent, PrintMenuOption } from 'src/app/shared/print-menu-button.component';
 import { EntryActionBarComponent } from 'src/app/shared/entry-action-bar.component';
 import { EntryHeaderCardComponent, EntryStatusColorKey } from 'src/app/shared/entry-header-card.component';
+import { BodyPortalDirective } from 'src/app/shared/body-portal.directive';
 import { statusColorKey } from 'src/app/shared/entry-status';
 import {
   CN_DEFAULT_VAL_APPVAR, CN_FALLBACK_MANDATORY, CN_FIELDS, CN_ITEM_DETAILS_KEY, CN_MANDATORY_APPVAR, CN_MANUAL_CN_KEY, CnFieldScope,
@@ -76,7 +77,7 @@ const EMPTY_OBJECTREF_DATA: ObjectReference = { "Code": "-1", "Text": "" };
   standalone: true,
   imports: [ScanButtonDirective, IonSegment, IonSegmentButton, IonList, RouterModule, IonRow, IonCol, IonInput, IonLabel, IonItem, IonBackButton, IonButtons, IonIcon, IonRefresher, IonRefresherContent
     , IonButton, IonMenuButton, IonContent, IonFooter, IonHeader, IonChip, IonTitle, IonDatetimeButton, IonDatetime, IonModal, IonToolbar, CommonModule,
-    FormsModule, QRCodeModule, LookupFieldComponent, PrintMenuButtonComponent, EntryHeaderCardComponent, EntryActionBarComponent],
+    FormsModule, QRCodeModule, LookupFieldComponent, PrintMenuButtonComponent, EntryHeaderCardComponent, EntryActionBarComponent, BodyPortalDirective],
 })
 export class CnentryPage implements OnInit {
   /** CN_default_Val_mob, resolved per load; empty = no configured defaults. */

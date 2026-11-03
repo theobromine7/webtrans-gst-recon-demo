@@ -58,6 +58,8 @@ import { Preferences } from '@capacitor/preferences';
 import { IonApp, IonRouterOutlet } from '@ionic/angular';
 import { Platform } from '@ionic/angular';
 import { App } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
+import { environment } from 'src/environments/environment';
 import { LocalStorageService } from 'src/framework/core/localstorage.service';
 import { BranchSwitcherComponent } from './components/branch-switcher/branch-switcher.component';
 import { SidebarComponent } from './sidebar/sidebar.component';
@@ -68,7 +70,7 @@ import { UpdateRequiredComponent } from './shared/update-required.component';
 import { AppUpdateService } from 'src/framework/core/app-update.service';
 
 
-let sGbComponentId = 'APP_SERVICES';   
+let sGbComponentId = 'APP_SERVICES';
 let oGlobalData: any = {};
 let oThis: any = {}
 let sLegacySessionId: string = '';   
@@ -127,6 +129,11 @@ export class AppComponent {
 
     await this.platform.ready();
 
+    // One-line record of exactly which bundle is running. If the web id here is not the one you
+    // just built, WKWebView is running a stale www (usually: `cap sync`/`cap copy` was not run
+    // before the native build), not the latest code.
+    void this.logBuildInfo();
+
     // Single Capacitor native listener — handles Android hardware/swipe back.
     // Using window.history.back() keeps Angular Router in sync with the browser
     // history stack. Two listeners (Platform + Capacitor) caused double-navigation
@@ -164,5 +171,18 @@ export class AppComponent {
         restoreAuthenticatedRoute();
       }
     });
+  }
+
+  /** Logs the web bundle id (environment.version) and, on a device, the native app version/build. */
+  private async logBuildInfo(): Promise<void> {
+    const web = environment.version;
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const info = await App.getInfo();
+        console.info(`[build] web ${web} · native ${info.version} (${info.build}) · ${Capacitor.getPlatform()}`);
+        return;
+      } catch { /* App.getInfo unavailable: fall through to the web-only line */ }
+    }
+    console.info(`[build] web ${web} · ${Capacitor.getPlatform()}`);
   }
 }

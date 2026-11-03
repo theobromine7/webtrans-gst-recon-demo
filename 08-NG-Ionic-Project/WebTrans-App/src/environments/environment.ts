@@ -1,9 +1,13 @@
 // `ng build` replaces this file with environment.prod.ts in production.
 // The client's service URL is NOT configured here: it comes from the registration lookup
 // and is stored on the device (see ClientConfigService).
+import { BUILD_VERSION } from './version';
+
 export const environment = {
   production: false,
-  version: 'T.0.01.02',
+  // Single source of truth for the web bundle id, injected at build time by
+  // scripts/gen-version.mjs (package.json version + build timestamp + git sha).
+  version: BUILD_VERSION,
   // Local API disabled: localApiBaseUrl: '/local-api/',
   // Use the hosted serviceUrl saved by client registration, including on localhost.
   localApiBaseUrl: '',

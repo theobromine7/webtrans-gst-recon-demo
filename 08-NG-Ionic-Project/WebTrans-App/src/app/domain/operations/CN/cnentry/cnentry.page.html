@@ -414,9 +414,9 @@
          the item sheet, so the charges and sticker sheets left the page fully
          clickable behind them - including the Save bar, which sits in an
          ion-footer outside ion-content and so was never covered. -->
-    <div id="overlay" class="modal-overlay" *ngIf="isAnyPopupOpen" (click)="dismissTopPopup()"></div>
+    <div id="overlay" class="modal-overlay" *ngIf="isAnyPopupOpen" appBodyPortal (click)="dismissTopPopup()"></div>
     <div id="TransportDetailsContainer" class="form-container modal-popup transport-details-modal"
-      *ngIf="isTransportModalVisible">
+      *ngIf="isTransportModalVisible" appBodyPortal>
       <div class="sheet-head">
         <div>
           <h3>Additional details</h3>
@@ -480,7 +480,7 @@
         </ion-button>
       </div>
     </div>
-    <div id="cancelModal" class="form-container modal-popup" *ngIf="isCancelModalVisible">
+    <div id="cancelModal" class="form-container modal-popup" *ngIf="isCancelModalVisible" appBodyPortal>
       <div class="input-container">
         <form #activityFormRef="ngForm">
           <div class="modal-dialog modal-dialog-centered">
@@ -539,7 +539,7 @@
         </form>
       </div>
     </div>
-    <div id="Ativitycontainer" class="form-container modal-popup" *ngIf="isModalVisible">
+    <div id="Ativitycontainer" class="form-container modal-popup" *ngIf="isModalVisible" appBodyPortal>
       <!-- Title bar so the sheet reads as a dialog and can be dismissed. -->
       <div class="sheet-head">
         <div>
@@ -775,7 +775,7 @@
       </div>
     </div>
 
-    <div id="Chargescontainer" class="form-container modal-popup" *ngIf="isChargesModalVisible">
+    <div id="Chargescontainer" class="form-container modal-popup" *ngIf="isChargesModalVisible" appBodyPortal>
 
       <!-- Same sheet shell as Item details: title bar, scrolling body, action
            bar. The old purple banner and two-column table were the only place in
