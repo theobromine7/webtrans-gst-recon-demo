@@ -717,7 +717,14 @@ ion-checkbox {
   span { font-size: 11px; color: #777; }
 }
 
-.dwb-preview-modal { max-width: 620px; }
+.dwb-preview-modal {
+  width: min(96vw, 620px);
+  max-width: 620px;
+  max-height: min(92vh, calc(100vh - 24px));
+  max-height: min(92dvh, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px));
+}
+
+.dwb-preview-modal .sticker-modal-body { min-height: 0; }
 
 .dwb-preview-row {
   display: flex;
@@ -833,7 +840,6 @@ ion-checkbox {
 }
 
 @media (max-width: 480px) {
-  .dwb-preview-modal { width: 96%; max-height: 92vh; }
   .sticker-modal-body { padding: 10px; }
   .dwb-preview-sheet { width: 100%; }
   .dwb-preview-col { max-width: 100%; flex-basis: 100%; }
