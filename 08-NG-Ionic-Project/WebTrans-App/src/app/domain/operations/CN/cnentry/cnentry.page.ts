@@ -782,6 +782,9 @@ export class CnentryPage implements OnInit {
     switch (fieldType) {
       case 'Customer':
         this.oDataEntity.lrHead.Customer = { Code: '', Text: '' };
+        // Billing Party mirrors Customer; clear both so lr_billingparty2bc_cust
+        // does not keep a stale party after the Billing Party field is cleared.
+        this.oDataEntity.lrHead.BillingParty = { Code: '', Text: '' };
         this.filteredCustomers = [];
         break;
 
@@ -1494,6 +1497,11 @@ export class CnentryPage implements OnInit {
     }
     oGbThis.syncBillingPartyWithPayableBy();
     oGbThis.ensureFromBranch();
+    // Billing Party and Customer are the same party on this screen. Guarantee
+    // lr_billingparty2bc_cust is written on every save path: if sync did not set
+    // BillingParty (Payable By is not Consignor/Consignee), fall back to Customer.
+    // Also heals a legacy CN reopened in edit mode whose BillingParty came back empty.
+    oGbThis.reconcileBillingPartyWithCustomer();
     // Manual CN: the typed number is saved as the CN No (lgt_sp_postSaveLrEntity keeps it
     // and refuses a duplicate), so it must be there before the request goes out.
     if (oGbThis.manualCnRequired && !oGbThis.isEditMode) { oGbThis.oDataEntity.lrHead.IsManualCN = true; }
@@ -2951,6 +2959,13 @@ export class CnentryPage implements OnInit {
           Code: suggestion.Code,
           Text: suggestion.Text
         };
+        // Billing Party is this same lookup: keep lr_billingparty2bc_cust in step with
+        // customer2bus_cust. Without this the column saved NULL (only Customer was set),
+        // unless Payable By happened to be Consignor/Consignee and sync filled it later.
+        oGbThis.oDataEntity.lrHead.BillingParty = {
+          Code: suggestion.Code,
+          Text: suggestion.Text
+        };
         oGbThis.filteredCustomers = [];
         break;
 
@@ -3125,6 +3140,22 @@ export class CnentryPage implements OnInit {
       head.BillingBranch = { ...billingBranch };
     }
     this.oRafaiOrmWrapper.markDataRecordAsUpdated(head);
+  }
+
+  /** Billing Party == Customer on the CN screen. When BillingParty is empty but a
+   *  Customer is picked, copy it across so lr_billingparty2bc_cust is never left NULL. */
+  private reconcileBillingPartyWithCustomer(): void {
+    const head: any = this.oDataEntity?.lrHead;
+    if (!head) return;
+
+    const isSet = (fk: any) =>
+      fk && fk.Code !== undefined && fk.Code !== null &&
+      String(fk.Code).trim() !== '' && String(fk.Code).trim() !== '-1';
+
+    if (isSet(head.Customer) && !isSet(head.BillingParty)) {
+      head.BillingParty = { Code: head.Customer.Code, Text: head.Customer.Text };
+      this.oRafaiOrmWrapper.markDataRecordAsUpdated(head);
+    }
   }
 
   private ensureFromBranch(): void {

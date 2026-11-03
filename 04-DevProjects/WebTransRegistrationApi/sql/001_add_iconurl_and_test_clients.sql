@@ -132,5 +132,5 @@ EXEC dbo.Sp_GetCompanyUrl 'ONKARNGTEST';
 -- testing
 --  update dbo.TBL_CLIENT set ServiceUrl = 'http://178.63.40.241:8989/NG' where ClientCode = 'MIGRATIONTEST';
 --  update dbo.TBL_CLIENT set ServiceUrl = 'http://178.63.40.238:7050/ONKARROADWAYS/NG' where ClientCode = 'ONKARNGTEST';
---  update dbo.TBL_CLIENT set ServiceUrl = 'http://localhost:54992' where ClientCode = 'SWAYAMBHU@LIVE';
+--  update dbo.TBL_CLIENT set ServiceUrl = 'http://localhost:5633' where ClientCode = 'SWAYAMBHULOCAL';
 --  update dbo.TBL_CLIENT set ServiceUrl = 'http://178.63.40.241:5040/NG' where ClientCode = 'A3uat';
