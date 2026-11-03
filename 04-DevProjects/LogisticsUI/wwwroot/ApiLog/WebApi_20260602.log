@@ -1,8 +1,0 @@
-
-02-06-2026 03:18:30.924 PM testing API path:http://178.63.40.241:9090/api/jwfApiDataservice/GenerateConsolidateEwaybill
-02-06-2026 03:18:30.931 PM initializeUiDataServicesCache():105
-02-06-2026 03:18:30.933 PM getAllReportTypeWiseConfigurations 01:GridReport
-02-06-2026 03:18:31.491 PM initializeReportClassCache() 01:Reports pageload cache loaded for reports ids = 'booking_register,gdm_summary,lhs_register,lr_transaction_history,gdm_register_detail,gdm_register_summary,godown_stock_detail,godown_stock_summary,to_pay_paid_pending_detail,payabale_outstanding_detail,receivable_outstanding_detail,dcs_register_detail,dcs_register_summary,drs_register_detail,drs_register_summary,cash_statement_detail,lr_dashboard_data_config'
-02-06-2026 03:18:32.582 PM Application start info :Got Key / Value settings as: 
-02-06-2026 03:18:32.582 PM BASE_URL:http://localhost:53990
-02-06-2026 03:18:32.583 PM MergedDotNetCoreVirtualPath:
