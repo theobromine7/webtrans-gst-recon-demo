@@ -45,5 +45,22 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Used to scan barcodes and capture proof-of-delivery photos.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Used to attach photos to delivery and operation records.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Used to save captured photos to your photo library.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Used to tag deliveries and field operations with your location.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Used to connect to label printers and scanning devices over Bluetooth.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<!-- The registration host and the per-client serviceUrl are served over plain HTTP,
+		     so allow cleartext loads. iOS blocks HTTP by default (unlike Android). -->
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
 </dict>
 </plist>
