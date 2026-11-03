@@ -1,22 +1,66 @@
 <div class="content-wrapper pb-0" *ngIf="lPageDataLoaded | async">
-	<div class="page-header flex-wrap mb-3">
+	<!-- <div class="page-header flex-wrap mb-3">
 		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
 			<div>
 				<div class="page-title white mb-2">Pending For Billing</div>
-				<!-- <nav aria-label="breadcrumb">
-					<ol class="breadcrumb">
-
-						<li class="breadcrumb-item active" aria-current="page">Pending For Billing</li>
-					</ol>
-				</nav> -->
+				
 			</div>
 			<div class="d-flex flex-wrap justify-content-between btn-wrapper">
 				<button button type="button" class="btn btn-primary btn-fw"
 					(click)="onClickGenerateBill($event,'-1')">Generate Bill</button>
-				<!-- <button #Save id="Save" type="button" class="btn btn-primary btn-icon-text btn-fw"><i class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button> -->
+			</div>
+		</div>
+	</div>  -->
+	<div class="page-header pending-bill-page-header">
+		<div class="title-with-right-data mt-0 mb-0 w-100 header-section pending-bill-header-inner">
+			<div class="pending-bill-page-identity">
+				<div class="pending-bill-page-icon"><i class="mdi mdi-file-document-box-multiple-outline"></i></div>
+				<div>
+					<div class="page-title white mb-0">Pending For Billing</div>
+					<div class="pending-bill-page-subtitle">Review pending LR records and create invoices</div>
+				</div>
+			</div>
+			<div class="pending-bill-header-actions">
+				<div class="pending-bill-header-transport">
+					
+					<select id="PendingBillTransportMode" name="PendingBillTransportMode"
+						class="form-select"
+						[(ngModel)]="oSelectedTransportMode.Code"
+						(change)="onTransportModeChange()">
+						<option value="-1">Select Mode</option>
+						<option *ngFor="let oOption of oAppDataLists?.TRANSPORT_MODE" [value]="oOption.Code">
+							{{ oOption.Text }}
+						</option>
+					</select>
+				</div>
+				<div class="pending-bill-type-selector" aria-label="Billing mode">
+					<div class="pending-bill-mode-option">
+						<input tabindex='3' (change)="onBillTypeChange('bulk')" class="form-check-input" type="radio"
+							name="flexRadioDefault" id="BulkRadio" value="bulk" checked>
+						<label for='BulkRadio' class="combo-dialog-label form-label mb-0"><i class="mdi mdi-truck-outline"></i> LR Wise</label>
+					</div>
+					<div class="pending-bill-mode-option">
+						<input tabindex='4' class="form-check-input" data-xcombo="" (change)="onBillTypeChange('party')"
+							type="radio" name="flexRadioDefault" id="PartyWiseRadio" value="party">
+						<label for='PartyWiseRadio' class="combo-dialog-label form-label mb-0"><i class="mdi mdi-account-group-outline"></i> Party Wise</label>
+					</div>
+					<div class="pending-bill-mode-option">
+						<input tabindex='5' class="form-check-input" data-xcombo="" (change)="onBillTypeChange('indent')"
+							type="radio" name="flexRadioDefault" id="IndentWiseRadio" value="indent">
+						<label for='IndentWiseRadio' class="combo-dialog-label form-label mb-0"><i class="mdi mdi-file-tree-outline"></i> Indent Wise</label>
+					</div>
+				</div>
+				
+				<div class="pending-bill-header-buttons">
+					<button type="button" class="btn pending-bill-secondary-action"
+						(click)="onClickBackToCreditInvoiceViewList($event)"><i class="mdi mdi-format-list-bulleted"></i> Invoice List</button>
+					<button type="button" class="btn btn-primary pending-bill-primary-action"
+						(click)="onClickGenerateBill($event,'-1')"><i class="mdi mdi-receipt-text-plus-outline"></i> Generate Bill</button>
+				</div>
 			</div>
 		</div>
 	</div> <!--page-header flex-wrap mb-3 ends-->
+	<!--page-header flex-wrap mb-3 ends-->
 
 	<!-- first row starts here -->
 	<div class="row">
@@ -26,18 +70,55 @@
 					<p class="msg-panel" data-xtype={{sUxMsgMode}} #stickyMenu [class.sticky]="sticky">
 						<i></i> {{sUxMsg}}
 					</p>
+					<div class="pending-bill-stats-panel">
+						<div class="pending-bill-stat-card">
+							<div class="pending-bill-stat-icon"><i class="mdi mdi-account-multiple"></i></div>
+							<div class="pending-bill-stat-info">
+								<div class="pending-bill-stat-value">{{ distinctBillingPartyCount || 0 }}</div>
+								<div class="pending-bill-stat-label">Billing Parties</div>
+							</div>
+						</div>
+						<div class="pending-bill-stat-card">
+							<div class="pending-bill-stat-icon"><i class="mdi mdi-file-document-outline"></i></div>
+							<div class="pending-bill-stat-info">
+								<div class="pending-bill-stat-value">{{ lrCount || 0 }}</div>
+								<div class="pending-bill-stat-label">LR Count</div>
+							</div>
+						</div>
+						<div class="pending-bill-stat-card">
+							<div class="pending-bill-stat-icon"><i class="mdi mdi-file-document-outline"></i></div>
+							<div class="pending-bill-stat-info">
+								<div class="pending-bill-stat-value">{{ distinctIndentCount || 0 }}</div>
+								<div class="pending-bill-stat-label">Indent Count</div>
+							</div>
+						</div>
+						<div class="pending-bill-stat-card pending-bill-stat-highlight">
+							<div class="pending-bill-stat-icon"><i class="mdi mdi-currency-inr"></i></div>
+							<div class="pending-bill-stat-info">
+								<div class="pending-bill-stat-value">{{ (totalBillingAmount || 0) | number:'1.2-2' }}</div>
+								<div class="pending-bill-stat-label">Unbilled Amount</div>
+							</div>
+						</div>
+					</div>
 					<div class="form-wrapper mt-3 mb-3">
 						<form #frmGdmHead id="frmGdmHead" (change)="onFormChangeEvent($event)">
 							<div class="container-fluid">
 								<div class="row light-highlight-box-container">
-									<div class="col-sm-6">
+									<!-- <div class="col-sm-6">
 										<div class="page-title mb-0">Pending For Billing Header</div>
-									</div>
+									</div> -->
 
 								</div>
 								<div class="row">
 									<div class="col-sm-12 creditBillForm">
-										<div class="row align-items-center">
+										<div class="pending-bill-section-heading">
+											<div class="pending-bill-section-icon"><i class="mdi mdi-filter-variant"></i></div>
+											<div>
+												<div class="pending-bill-section-title">Search &amp; Filter</div>
+												<div class="pending-bill-section-subtitle">Find pending billing records using any combination below</div>
+											</div>
+										</div>
+										<!-- <div class="row align-items-center">
 											<div class="col-sm-3">
 												<label #FromDate for='FromDate' class="combo-dialog-label form-label">From
 													Date</label>
@@ -75,8 +156,7 @@
 													<input tabindex='5' class="form-check-input" data-xcombo=""
 														(change)="onBillTypeChange('indent')" type="radio" name="flexRadioDefault"
 														id="IndentWiseRadio" value="indent">
-													<!-- </div>
-															<div class="row PendingBill"> -->
+													
 													<div [hidden]="oSelectedBillType!='party'" class="col-sm-3">
 														<label #PartyName for='PartyName' id="partyname"
 															class="combo-dialog-label form-label">Party </label>
@@ -84,25 +164,87 @@
 															class="form-control inputs" id='PartyName' name='PartyName' type='text'
 															[(ngModel)]="oPendingForBillingEntity.pendingforbillinghead.Party.Text">
 													</div>
-													<button tabindex='16' type="button" [hidden]="oSelectedBillType=='party'"
-														class="btn btn-outline-primary btn-icon-text btn-fw col-sm-2 mx-2"
-														#btnSelectPendingForBillBulkPartyList
-														id='btnSelectPendingForBillBulkPartyList'
-														data-xcombo='SelectPendingForBillBulkPartyList'><i
-															class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Add
-														Party</button>
-													<button type="button" [hidden]="oSelectedBillType=='party'"
-														class="btn btn-primary btn-icon-text btn-fw col-sm-2 mx-2"
-														data-bs-toggle="modal" data-bs-target="#PartyModal">View
-														Party</button>
-													<button type="button" [hidden]="oSelectedBillType=='party'"
-														class="btn btn-primary btn-icon-text btn-fw col-sm-2 mx-2"
-														(click)="onClear($event)">Clear</button>
+
+													<div [hidden]="oSelectedBillType!='indent'" class="col-sm-3">
+														<label #IndentSearch for='IndentSearch' id="indentsearch"
+															class="combo-dialog-label form-label">Indent No</label>
+														<input tabindex='9' class="form-control inputs" id='IndentSearch'
+															name='IndentSearch' type='text'
+															placeholder="Enter Indent No and press Enter"
+															[(ngModel)]="oIndentSearchText" (keyup.enter)="onSearchIndent($event)">
+													</div>
+													
 
 												</div>
 											</div>
+										</div> -->
+
+										<div class="pending-bill-search-row">
+											<div class="pending-bill-search-field">
+												<label #FromDate for='FromDate' class="combo-dialog-label form-label">From
+													Date</label>
+												<input tabindex='1' class="form-control inputs" id='FromDate' name='FromDate'
+													type='date'
+													[(ngModel)]="oPendingForBillingEntity.pendingforbillinghead.FromDate">
+											</div>
+
+											<div class="pending-bill-search-field">
+												<label #ToDate for='ToDate' class="combo-dialog-label form-label">To Date</label>
+												<input tabindex='2' class="form-control inputs" id='ToDate' name='ToDate'
+													type='date' [(ngModel)]="oPendingForBillingEntity.pendingforbillinghead.ToDate">
+											</div>
+
+											<div class="pending-bill-search-field">
+												<label #LrNoSearch for='LrNoSearch' id="lrnosearch"
+													class="combo-dialog-label form-label">LR No</label>
+												<input tabindex='3' class="form-control inputs" id='LrNoSearch' name='LrNoSearch'
+													type='text' placeholder="Enter LR No" [(ngModel)]="oLrNoSearchText"
+													(keyup.enter)="onSearchPendingBillEntries($event)">
+											</div>
+
+											<div class="pending-bill-search-field">
+												<label #PartyName for='PartyName' id="partyname"
+													class="combo-dialog-label form-label">Party</label>
+												<input tabindex='4' data-xcombo='SelectPendingForBillPartyList'
+													class="form-control inputs" id='PartyName' name='PartyName' type='text'
+													placeholder="Select Party"
+													[(ngModel)]="oPendingForBillingEntity.pendingforbillinghead.Party.Text">
+											</div>
+
+											<div class="pending-bill-search-field">
+												<label #IndentSearch for='IndentSearch' id="indentsearch"
+													class="combo-dialog-label form-label">Indent No</label>
+												<input tabindex='5' class="form-control inputs" id='IndentSearch'
+													name='IndentSearch' type='text' placeholder="Enter Indent No"
+													[(ngModel)]="oIndentSearchText" (keyup.enter)="onSearchIndent($event)">
+											</div>
+
+											<!-- <div class="pending-bill-search-actions">
+												<button button type="button" class="btn btn-primary btn-icon-text btn-fw searchbtn"
+													(click)="onSearchPendingBillEntries($event)">
+													<i class="mdi mdi-magnify"></i> Search
+												</button>
+												<button type="button" class="btn btn-outline-secondary btn-only-icon" title="Export"
+													(click)="handleExportPendingBillList()" [disabled]="!rowData?.length">
+													<i class="mdi mdi-download"></i>
+												</button>
+											</div> -->
+											<div class="pending-bill-search-actions">
+												<div class="pending-bill-search-actions-buttons">
+													<button button type="button"
+														class="btn btn-primary btn-icon-text btn-fw searchbtn"
+														(click)="onSearchPendingBillEntries($event)">
+														<i class="mdi mdi-magnify"></i> Search
+													</button>
+													<button type="button" class="btn btn-outline-secondary btn-only-icon"
+														title="Export" (click)="handleExportPendingBillList()"
+														[disabled]="!rowData?.length">
+														<i class="mdi mdi-download"></i>
+													</button>
+												</div>
+											</div>
 										</div>
-										<div class="row align-items-center" [hidden]="oSelectedBillType!='party'"
+										<!-- <div class="row align-items-center pending-bill-credit-charges" *ngIf="oSelectedBillType === 'party'"
 											style="margin-top: 20px;">
 											<div class="page-title mb-0">Credit Invoice Charges</div>
 
@@ -139,71 +281,10 @@
 													[(ngModel)]="oTotalAmount" disabled>
 
 											</div>
-										</div>
+										</div> -->
 									</div>
 
-									<!-- <div class="col-lg-3 vertical-divider-ui verticle-divider-form-left summrydetails"
-													[hidden]="oSelectedBillType=='bulk'">
-													<div class="mt-1 row right-expense-container">
-														<div class="right-expense-section">
-															<div>
-																Taxable Amount
-															</div>
-															<div>
-																<input class="form-control inputs" id='TaxableAmount'
-																	name='TaxableAmount' type='text' [(ngModel)]="oTaxAmount" disabled>
-															</div>
-														</div>
-														<div class="right-expense-section">
-															<div>
-																CGST
-															</div>
-															<div>
-																<input class="form-control inputs" id='CGST' name='CGST' type='text'
-																	[(ngModel)]="oCGST" disabled>
-															</div>
-														</div>
-														<div class="right-expense-section">
-															<div>
-																SGST
-															</div>
-															<div>
-																<input class="form-control inputs" id='SGST' name='SGST' type='text'
-																	[(ngModel)]="oSGST" disabled>
-															</div>
-														</div>
-														<div class="right-expense-section">
-															<div>
-																IGST
-															</div>
-															<div>
-																<input class="form-control inputs" id='IGST' name='IGST' type='text'
-																	[(ngModel)]="oIGST" disabled>
-															</div>
-														</div>
-														<div class="right-expense-section">
-															<div>
-																UGST
-															</div>
-															<div>
-																<input class="form-control inputs" id='UGST' name='UGST' type='text'
-																	[(ngModel)]="oUGST" disabled>
-															</div>
-														</div>
 
-													</div>
-													<div class="row right-expense-footer pt-1 pb-1">
-														<div class="right-expense-section">
-															<div>
-																Total Amount
-															</div>
-															<div>
-																<input class="form-control inputs" id='TotalRecvdAmt'
-																	name='TotalRecvdAmt' type='text' [(ngModel)]="oTotalAmount" disabled>
-															</div>
-														</div>
-													</div>
-												</div>  -->
 								</div>
 							</div>
 						</form>
@@ -211,31 +292,45 @@
 
 
 					<div class="custom-divider"></div>
-					<div class="pending-bill-grid-toolbar mt-4">
+					<!-- <div class="pending-bill-grid-toolbar mt-4">
 						<div class="pending-bill-grid-status">
 							<label class="pending-bill-select-all" [hidden]="ISsrchClick==false">
 								<input type="checkbox" class="form-check-input" (change)="fieldsAllChange($event)"
 									[checked]="ISTickall">
 								<span>Select All</span>
 							</label>
-							<span class="pending-bill-lr-count">LR Count: {{ lrCount }}</span>
+							
 						</div>
 						<div class="custom-search-input popup pending-bill-grid-search">
 							<span class="fa fa-search search-icon"></span>
 							<input type="text" (input)="onGridQuickFilter($event)" (keyup.enter)="onSearchLr($event)"
 								class="form-control search-sm" placeholder="Search LR / Party / City" />
 						</div>
+					</div> -->
+					<div class="pending-bill-grid-heading">
+						<div>
+							<div class="pending-bill-grid-title">Pending Billing Records</div>
+							<div class="pending-bill-grid-subtitle">Select the required LR entries to generate a bill</div>
+						</div>
+						<span class="pending-bill-record-count">{{ rowData?.length || 0 }} records</span>
 					</div>
-
 					<div class="pending-bill-grid ag-theme-alpine ag-theme-custom">
-						<ag-grid-angular #agGrid style="width: 100%; height: 430px;" class="ag-theme-alpine ag-theme-custom"
-							[rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef"
-							[rowHeight]="38" [animateRows]="false" [suppressRowClickSelection]="true"
-							[rowSelection]="'multiple'" (gridReady)="onGridReady($event)">
+						<div #topGridScroll class="pending-bill-top-scroll" aria-label="Scroll grid columns horizontally">
+							<div #topGridScrollContent class="pending-bill-top-scroll-content"></div>
+						</div>
+						<!-- <ag-grid-angular #agGrid style="width: 100%; height: 430px;" class="ag-theme-alpine ag-theme-custom"
+							[rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef" [rowHeight]="38"
+							[animateRows]="false" [suppressRowClickSelection]="true" [rowSelection]="'multiple'"
+							(gridReady)="onGridReady($event)">
+						</ag-grid-angular> -->
+						<ag-grid-angular #agGrid style="width: 100%; height: 500px;" class="ag-theme-alpine ag-theme-custom"
+							[rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef" [rowHeight]="38"
+							[animateRows]="false" [suppressRowClickSelection]="true" [rowSelection]="'multiple'"
+							[pagination]="true" [paginationPageSize]="25" (gridReady)="onGridReady($event)">
 						</ag-grid-angular>
 					</div>
 
-					<div class="pending-bill-charge-panel"
+					<!-- <div class="pending-bill-charge-panel"
 						*ngIf="selectedChargeRow?.shodetails && oBookingDataEntity?.oPendingBillCharges?.length">
 						<div class="pending-bill-charge-panel-header">
 							<div>
@@ -257,11 +352,56 @@
 									type='number' [(ngModel)]="item.ChrgValue">
 							</div>
 						</div>
-					</div>
+					</div> -->
 
-					<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
-						<button button type="button" class="btn btn-primary btn-fw"
-							(click)="onClickGenerateBill($event,'-1')">Generate Bill</button>
+
+					<div class="modal" id="ChargesModal" tabindex="-1" data-bs-backdrop="static">
+						<div class="modal-dialog modal-dialog-centered modal-lg">
+							<div class="modal-content">
+								<div class="modal-header">
+									<div>
+										<div class="page-title mb-0">Charges</div>
+										<div class="pending-bill-charge-subtitle" *ngIf="selectedChargeRow">
+											LR {{ selectedChargeRow.LrId }} - {{ selectedChargeRow.BillingParty }}
+										</div>
+									</div>
+									<button type="button" class="btn-close" data-bs-dismiss="modal"
+										(click)="onCloseChargesModal($event)"></button>
+								</div>
+								<div class="modal-body">
+									<div class="pending-bill-charge-grid"
+										*ngIf="oBookingDataEntity?.oPendingBillCharges?.length">
+										<div class="pending-bill-charge-field"
+											*ngFor="let item of oBookingDataEntity.oPendingBillCharges">
+											<label for="DY{{item.RowId}}"
+												class="combo-dialog-label form-label">{{item.title}}</label>
+											<input tabindex='10' class="form-control inputs" id="DY{{item.RowId}}"
+												name="DY{{item.RowId}}" (blur)="defaultFilters($event,item)"
+												(keypress)="decimalFilter($event)" [min]="0" type='number'
+												[(ngModel)]="item.ChrgValue">
+										</div>
+									</div>
+								</div>
+								<div class="modal-footer border-0">
+									<div class="d-flex justify-content-end flex-wrap btn-wrapper">
+										<button type="button" class="btn btn-outline-secondary btn-fw" data-bs-dismiss="modal"
+											(click)="onCloseChargesModal($event)">Close</button>
+										<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+											(click)="onClickSaveCharge($event, selectedChargeRow)">
+											<i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
+										</button>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="pending-bill-bottom-action">
+						<div class="pending-bill-bottom-hint">
+							<i class="mdi mdi-information-outline"></i>
+							<span>Select the required records above, then generate the bill.</span>
+						</div>
+						<button type="button" class="btn btn-primary pending-bill-primary-action"
+							(click)="onClickGenerateBill($event,'-1')"><i class="mdi mdi-receipt-text-plus-outline"></i> Generate Bill</button>
 						<!-- <button #Save id="Save" type="button" class="btn btn-primary btn-icon-text btn-fw"><i class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button> -->
 					</div>
 
@@ -300,19 +440,12 @@
 		</div>
 	</div>
 </div>
-<!-- content-wrapper ends -->
-<!-- partial:partials/_footer.html -->
+
 <footer class="footer">
 	<div class="d-sm-flex justify-content-center justify-content-sm-between">
 		<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
 				target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
-		<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
-						<div class="d-flex text-muted">
-							<a href="#" class="ps-4">About</a>
-							<a href="#" class="ps-4">Help</a>
-							<a href="#" class="ps-4">Support</a>
-						</div>
-					</span> -->
+
 	</div>
 </footer>
 <!-- End partial footer -->

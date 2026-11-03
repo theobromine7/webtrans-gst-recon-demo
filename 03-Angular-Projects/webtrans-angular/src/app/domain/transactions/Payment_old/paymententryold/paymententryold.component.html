@@ -1,0 +1,453 @@
+
+			<div class="content-wrapper pb-0"*ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+				<div class="page-header flex-wrap mb-3">
+					<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+						<div>
+							<div class="page-title white mb-2">Payment Entry</div>
+						</div>
+						<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+
+							<button id="btnviewlist" type="button" class="btn  btn-outline-primary btn-icon-text"
+								(click)="onClickBackToViewList($event)">View List</button>
+								<!-- <button type="button" class="btn btn-outline-secondary btn-fw">Cancel</button> -->
+							<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="onClickGoToNewEntry($event,'-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i>
+								Add New</button>
+								<button type="button" class="btn btn-outline-secondary btn-fw" (click)="onPrintReceiptClick({})">Print</button>
+ <button type="button" class="btn btn-outline-secondary btn-fw" [disabled]="isCancelDisabled()"
+               (click)="CancelPayment($event)">
+               Cancel
+            </button> 
+								<button type="button" class="btn btn-success" *ngIf="isEditMode"
+						(click)="onSubmitForm($event, 'Approved')"
+						[disabled]="!isEditMode || processIsFinalEnableDisableDataMatrix('Approved')"><i
+							class="mdi mdi-check-circle-outline me-2"></i>
+						Approved
+					</button>
+
+							<button type="button" id="btnSave" class="btn btn-primary btn-icon-text btn-fw"
+								(click)="onSubmitForm($event)"[disabled]="processIsFinalEnableDisableDataMatrix('btnSave')"><i
+									class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+						</div>
+					</div>
+				</div>
+				<!-- first row starts here -->
+				<div class="row">
+					<div class="col-xl-12 stretch-card grid-margin">
+						<div class="card">
+							<div class="card-body tab-card-section pb-0 ">
+								<p class="msg-panel">
+									<i class="fa fa-times-circle" aria-hidden="true"></i> {{sUxMsg}}
+									<!-- <i aria-hidden="true"></i>	{{sUxMsg}}  -->
+								</p>
+								<div class="title-with-right-data extra-mb mt-0">
+									<div class="page-title mb-0"> Payment Entry</div>
+									<div class="d-flex flex-wrap light-highlight-box-container">
+										<!-- <div class="d-flex inline-checkbox-div mr10">
+											<a>
+												<input type="checkbox" id="DirectPrintNewGdm" />
+												<label for="DirectPrintNewGdm">Direct Print</label>
+											</a>
+										</div> -->
+										<!-- <div class="d-flex inline-checkbox-div mr10">
+											<a>
+												<input type="checkbox" id="IsFinal"
+													[(ngModel)]="oDataEntity.paymentReceiptHead.IsFinal"[disabled]="processIsFinalEnableDisableDataMatrix('IsFinal')">
+												<label id="IsFinal" for="IsFinal">Final&close</label>
+											</a>
+										</div> -->
+										<div class="d-flex read-only-image light-highlight-box">
+											<img src="assets/images/icons/doc.png" width="22px" alt="GDM-No-Icon" />
+											<strong>Payment No:</strong>
+											<div>
+												<span>{{oDataEntity.paymentReceiptHead?.BillNumber}}</span>
+											</div>
+										</div>
+										<!-- <div class="d-flex read-only-image light-highlight-box">
+											<img src="assets/images/icons/calendar.png" width="22px" alt="Booking-Date-Icon" />
+											<strong>Payment Date:</strong>
+											<div>
+												<span class="">{{oDataEntity.paymentReceiptHead.BillDate |
+													date:'dd/MM/yyyy'}}</span>
+											</div>
+										</div> -->
+										<div class="d-flex read-only-image light-highlight-box">
+									<img src="assets/images/icons/calendar.png" width="22px" alt="GDM-No-Icon" />
+									<strong>Payment Date:</strong>
+
+									<div>
+										<input type="date" class="form-control form-control-sm no-border"
+											[(ngModel)]="oDataEntity.paymentReceiptHead.BillDate"
+											 />
+									</div>
+								</div>
+										<div class="d-flex read-only-image light-highlight-box">
+									<img src="assets/images/icons/status-1.png" width="23px" alt="Status-Icon" />
+									<strong>Status:</strong>
+									<div>
+										<span class="">{{oDataEntity.paymentReceiptHead.Status.Text}}</span>
+									</div>
+								</div>
+									</div>
+								</div>
+								<div class="custom-divider"></div>
+								<div class="row consignment-form-ui">
+									<div class="form-wrapper mt-3 mb-3">
+										<div class="row mb-3">
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label id="lblParty" class="combo-dialog-label form-label" #Party id="party"
+														for='Party'>
+														Party<span class="star">*</span>
+													</label>
+													<input type="text" data-xcombo='select_Party_Payment_vendor'
+														class="form-control inputs" id='Party' name='Party' type='text'
+														[(ngModel)]="oDataEntity.paymentReceiptHead.Customer.Text"[disabled]="processPaymentModeEnableDisableDataMatrix('Party')"/>
+												</div>
+											</div>
+											<!-- <div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group ">
+													<div class="label-flex-section">
+														<label id="lblEntrydate"> Date</label>
+													</div>
+													<input type="datetime-local" id="EntryDate" name="EntryDate"
+														[(ngModel)]="oDataEntity.paymentReceiptHead.EntryDate" name="date"
+														class="form-control" [disabled]="processIsFinalEnableDisableDataMatrix('EntryDate')"/>
+												</div>
+											</div> -->
+											
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label id="lblMode">Mode<span class="star">*</span></label>
+													<select id='Mode' name='Mode' class="form-select inputs"
+														[(ngModel)]="oDataEntity.paymentReceiptHead.ReceiptTypeObj.Code"
+														(ngModelChange)="onApplistDropchange('BILL_RECEIPT_TYPES')"(ngModelChange)="onModeChange($event)"[disabled]="processIsFinalEnableDisableDataMatrix('ReceiptTypeObj')">
+														<option *ngFor="let oOption of oAppDataLists.BILL_RECEIPT_TYPES"
+															[value]="oOption.Code">
+															{{oOption.Text}}
+														</option>
+													</select>
+												</div>
+											</div>
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label id="lblBank" #ChequeBankLedger for='ChequeBankLedger'
+														class="combo-dialog-label form-label">
+														Bank Legder
+													</label>
+													<input data-xcombo='SelectBankForBill' class="form-control inputs"
+														id='ChequeBankLedger' name='ChequeBankLedger' type='text'
+														[(ngModel)]="oDataEntity.paymentReceiptHead.ChequeBankLedger.Text" required="" 
+														[disabled]="processPaymentModeEnableDisableDataMatrix('ChequeBankLedger')"/>
+												</div>
+											</div>
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group ">
+													<div class="label-flex-section">
+														<div>
+															<label id="lblChequeDate">Chq Date</label>
+														</div>
+													</div>
+													<input type="datetime-local" id="ChequeDate" name="ChequeDate"
+														[(ngModel)]="oDataEntity.paymentReceiptHead.ChequeDate"
+														class="form-control form-control-sm" [disabled]="processPaymentModeEnableDisableDataMatrix('ChequeDate')">
+												</div>
+											</div>
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label id="lblTransaction">
+														Transaction ID
+													</label>
+													<input type="text" id="Transaction" name="Transaction"
+														[(ngModel)]="oDataEntity.paymentReceiptHead.TransactionNumber"
+														class="form-control" required=""[disabled]="processPaymentModeEnableDisableDataMatrix('TransactionNumber')"/>
+												</div>
+											</div>
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label id="lblChequeNumber">
+														Chq NO
+													</label>
+													<input type="text" id="TransChequeNumberaction" name="ChequeNumber"
+														[(ngModel)]="oDataEntity.paymentReceiptHead.ChequeNumber" class="form-control"
+														required="" [disabled]="processPaymentModeEnableDisableDataMatrix('ChequeNumber')"/>
+												</div>
+											</div>
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label id="lblPOSId">
+														Pos ID
+													</label>
+													<input type="text" id="POSId" name="POSId"
+														[(ngModel)]="oDataEntity.paymentReceiptHead.POSId" class="form-control"
+														required="" [disabled]="processPaymentModeEnableDisableDataMatrix('POSId')"/>
+												</div>
+											</div>
+											
+											
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="form-group">
+													<label id="lblRemark" #Remarks for='Remarks'>Remark</label>
+													<input type="text" id='Remarks' name='Remarks'
+														[(ngModel)]="oDataEntity.paymentReceiptHead.BillRemarks" class="form-control"[disabled]="processIsFinalEnableDisableDataMatrix('Remarks')"/>
+												</div>
+											</div>
+											<div class="col-xl-13 col-lg-6 col-md-6">
+												<div class="label-flex-section">
+													<div>
+														<label for="OnAccountAmount" class="form-label">On Account Amount</label>
+													</div>
+													<div class="flex-btn-setion form-check form-check-inline m-0 mb-1 gap-1">
+														<!-- <input class="form-check-input" type="checkbox" id="OnAccount"
+																[(ngModel)]="oDataEntity.billReceiptHead.OnAccount"> -->
+														<input class="form-check-input" type="checkbox" id="OnAccount"
+															[(ngModel)]="oDataEntity.paymentReceiptHead.OnAccount"
+															(ngModelChange)="onOnAccountToggle($event)"[disabled]="processIsFinalEnableDisableDataMatrix('OnAccount')"/>
+														<label class="m-0" for="OnAccount">On Account</label>
+													</div>
+												</div>
+												<input tabindex="9" class="form-control inputs" id="OnAccountAmount"
+													name="OnAccountAmount" type="text"
+													[(ngModel)]="oDataEntity.paymentReceiptHead.OnAccountAmount"
+													[disabled]="!oDataEntity.paymentReceiptHead.OnAccount">
+											</div>
+										</div>
+									</div>
+									<div class="d-flex flex-wrap"><label class="me-2 fw-bold" id="userrole">On Accout Details:</label></div>
+
+									<div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+										<button type="button" class="btn btn-outline-primary btn-icon-text btn-fw ms-auto"
+											#btnOnAccountSettledAmtforpayment id="btnOnAccountSettledAmtforpayment" data-xcombo="SelectOnAccountRefrenceForPayment"
+											[disabled]="oDataEntity.paymentReceiptHead.OnAccount"[disabled]=" isOnAccountEditMode ||  processIsFinalEnableDisableDataMatrix('btnOnAccountSettledAmtforpayment')">
+											<i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Select On Account Ref
+										</button>
+									</div>
+									
+									<div class="table-responsive mt-4" *ngIf="!lIsOnAccount">
+										<table class="table primary-table">
+											<thead class="table-dark">
+												<tr>
+													<th>Action</th>
+													<th>Payment Id</th>
+													<th>Payment Date</th>
+													<th>On Account Amount</th>
+													<!-- <th>Payable OnAccAmount</th>
+													<th>Settled Amount</th>
+													<th>Balance</th> -->
+												</tr>
+											</thead>
+											<tbody>
+												<tr *ngFor="let RefAmount of oDataEntity.onAccountReferences; let i = index">
+													<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(RefAmount)">
+														<td>
+															<a (click)="onRemoveRefDetails(i)" id="{{RefAmount.RowId.Code}}"
+																style="display: inline-block; vertical-align: middle;">
+																<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+																	aria-hidden="true"></i>
+															</a>
+														</td>
+														<td>{{RefAmount.OnaccountReceiptId.Text}}</td>
+														<td>{{RefAmount.BillReceiptDate}}</td>
+														<td>{{RefAmount.BalanceAmountOnAcc}}</td>
+														<!-- <td>{{RefAmount.OnAccountAmount}}</td> -->
+														<!-- <td>
+															<input id="txtsettledamt" type="number" class="form-control"
+																[(ngModel)]="RefAmount.settledAmount" (ngModelChange)="calculateOnAccountTotals()"/>
+														</td>
+														
+														<td>
+															<input id="txtbalamt" type="number" class="form-control"
+																[(ngModel)]="RefAmount.BalanceAmountOnAcc"/>
+														</td> -->
+													</ng-container>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+									<div class="custom-divider"></div>
+									<div class="title-with-right-data mb-2">
+										<div class="d-flex flex-wrap">
+											<div class="d-flex read-only-image me-4">
+												<strong>Summary:</strong>
+												<div>
+													<span></span>
+												</div>
+											</div>
+											<div class="d-flex read-only-image me-4">
+												<img src="assets/images/icons/rupee.png" width="18px" alt="weight-icon">
+												<strong>Amount:</strong>
+												<div>
+													<span>{{ TAmount }}</span>
+												</div>
+											</div>
+											<div class="d-flex read-only-image me-4">
+												<img src="assets/images/icons/rupee.png" width="18px" alt="quantity-icon">
+												<strong>Received</strong>
+												<div>
+													<span>{{ TReceivedAmount }}</span>
+												</div>
+											</div>
+											<div class="d-flex read-only-image me-4">
+												<img src="assets/images/icons/rupee.png" width="18px" alt="quantity-icon">
+												<strong>TDS:</strong>
+												<div>
+													<span>{{ TTds }}</span>
+												</div>
+											</div>
+											<div class="d-flex read-only-image me-4">
+												<img src="assets/images/icons/rupee.png" width="18px" alt="quantity-icon">
+												<strong>Deduction:</strong>
+												<div>
+													<span>{{ TDeduction }}</span>
+												</div>
+											</div>
+
+											<div class="d-flex read-only-image me-4">
+												<img src="assets/images/icons/rupee.png" width="18px" alt="quantity-icon">
+												<strong>Balance Amount:</strong>
+												<div>
+													<span>{{ TBalanceAmount }}</span>
+												</div>
+											</div>
+
+											<div class="d-flex read-only-image me-4">
+												<img src="assets/images/icons/rupee.png" width="18px" alt="quantity-icon">
+												<strong>Gross Total:</strong>
+												<div>
+													<span>{{ TGrossTotal }}</span>
+												</div>
+											</div>
+										</div>
+										<div class="d-flex flex-wrap justify-content-between btn-wrapper main-btn-wrapper">
+											<button type="button" class="btn btn-outline-primary btn-icon-text btn-fw"
+												#btnSelectRecieptBtnAdd id='btnSelectRecieptBtnAdd'
+												data-xcombo='SelectBillRecieptPayment' id="btnselectBill"
+												[disabled]="oDataEntity.paymentReceiptHead.OnAccount"[disabled]=" isOnAccountEditMode ||  processIsFinalEnableDisableDataMatrix('btnSelectRecieptBtnAdd')">
+												<i class="mdi mdi-plus outlineaction-btn-icon-prepend"></i> Select Payment </button>
+										</div>
+									</div>
+									<div class="table-responsive mt-4" *ngIf="!lIsOnAccount">
+										<table class="table primary-table LREntries">
+											<thead class="table-dark">
+												<tr>
+													<th>Action</th>
+													<th>Challan Number</th>
+													<th>Branch</th>
+													<th>Bill Amount</th>
+													<th>Total Payable</th>
+													<!-- <th>Cr(Balance)</th>
+													<th>Dr(Payed)</th> -->
+													<th>Paid Amount</th>
+													<th>TDS Amount</th>
+													<th>Deduction</th>
+													<th>Deduction Reason</th>
+                                       <!-- <th>Exc Amount</th> -->
+													<th>New Balance Amount</th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr *ngFor="let Reciept of oDataEntity.PaymentReceiptDetails; let i = index">
+													<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(Reciept)">
+														<td>
+															<a (click)="onRemoveDepartmentDetail(i)" id="{{Reciept.RowId.Code}}"
+																style="display: inline-block; vertical-align: middle;">
+																<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+																	aria-hidden="true"></i>
+															</a>
+														</td>
+														<td>{{Reciept.ChallanId.Text}}</td>
+														<td>{{Reciept.Branch}}</td>
+														<td>{{Reciept.BillAmount}}</td>
+														<td>{{Reciept.Amount}}</td>
+														<!-- <td>
+															<input id="txtcramt" type="number" class="form-control"
+																[(ngModel)]="Reciept.CrBalance"
+																 />
+														</td>
+														<td>
+															<input id="txtReciAmt" type="number" class="form-control"
+																[(ngModel)]="Reciept.Drpayed"/>
+														</td> -->
+														<td>
+															<input id="txtReciAmt" type="number" class="form-control"
+																[(ngModel)]="Reciept.ReceivedAmount"
+																(ngModelChange)="calculateTotals()"min="0"/>
+														</td>
+														<td>
+															<input id="txtTds" type="number" class="form-control"
+																[(ngModel)]="Reciept.Tds" (ngModelChange)="calculateTotals()" min="0"/>
+														</td>
+														<td>
+															<input id="txtDeduction" type="number" class="form-control"
+																[(ngModel)]="Reciept.Deduction" (ngModelChange)="calculateTotals()" min="0"/>
+														</td>
+														<td>
+															<!-- <input id="txtDeduction" type="text" class="form-control"
+																[(ngModel)]="Reciept.DeductionReason"/> -->
+															<select id='Reciept' name='Reciept' class="form-select inputs"
+																[(ngModel)]="Reciept.DeductionReason.Code"
+																(ngModelChange)="onApplistDropchange('DEDUCTION_REASON')">
+																<option *ngFor="let oOption of oAppDataLists.DEDUCTION_REASON"
+																	[value]="oOption.Code">
+																	{{oOption.Text}}
+																</option>
+															</select>
+														</td>
+														<!-- <td>
+															<input id="txtExceAmt" type="number" class="form-control"
+																[(ngModel)]="Reciept.ExcessAmount" (ngModelChange)="calculateTotals()" />
+														</td> -->
+														<td>{{Reciept.Balance}}</td>
+														<!-- <td>
+															<input id="txtbalAmt" type="number" class="form-control"
+																[(ngModel)]="Reciept.Balance" (ngModelChange)="calculateTotals()"/>
+														</td> -->
+													</ng-container>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+									<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+										<button id="btnviewlist" type="button" class="btn  btn-outline-primary btn-icon-text"
+										(click)="onClickBackToViewList($event)">View List</button>
+										<button type="button" class="btn btn-outline-secondary btn-fw" (click)="onPrintReceiptClick({})">Print</button>
+
+										 <button type="button" class="btn btn-outline-secondary btn-fw" [disabled]="isCancelDisabled()"
+               (click)="CancelPayment($event)">
+               Cancel
+            </button> 
+										<!-- <button type="button" class="btn btn-outline-secondary btn-fw">Cancel</button> -->
+											<button type="button" class="btn btn-success" *ngIf="isEditMode"
+						(click)="onSubmitForm($event, 'Approved')"
+						[disabled]="!isEditMode || processIsFinalEnableDisableDataMatrix('Approved')"><i
+							class="mdi mdi-check-circle-outline me-2"></i>
+						Approved
+					</button>
+										<button type="button" class="btn btn-primary btn-icon-text btn-fw"
+											(click)="onSubmitForm($event)"id="savebtn"[disabled]="processIsFinalEnableDisableDataMatrix('savebtn')"><i
+												class="mdi mdi-content-save action-btn-icon-prepend"></i> Save</button>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<!-- content-wrapper ends -->
+				<!-- partial:partials/_footer.html -->
+				<footer class="footer">
+					<div class="d-sm-flex justify-content-center justify-content-sm-between">
+						<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a
+								href="#" target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+						<!-- <span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
+							<div class="d-flex text-muted">
+								<a href="#" class="ps-4">About</a>
+								<a href="#" class="ps-4">Help</a>
+								<a href="#" class="ps-4">Support</a>
+							</div>
+						</span> -->
+					</div>
+				</footer>
+				<!-- End partial footer -->
+			</div>
+		
+		<!-- page-body-wrapper ends -->

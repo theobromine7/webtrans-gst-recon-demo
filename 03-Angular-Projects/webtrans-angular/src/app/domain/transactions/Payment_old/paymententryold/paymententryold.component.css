@@ -1,0 +1,27 @@
+.col-xl-13 {
+	flex: 0 0 auto !important;
+	width: 20% !important;
+}
+
+.LREntries tbody tr td {
+	padding: 0.4rem 1.3rem 0.4rem 1.3rem !important;
+}
+
+.LREntries tbody tr td:first-child {
+	text-align: center;
+}
+
+
+.sticky{
+	position: fixed;
+	top: 0;
+	overflow: hidden;
+	z-index: 10;
+	width: 90%;
+ }
+ 
+ .no-border {
+	border: none !important;
+	box-shadow: none !important;
+	outline: none !important;
+}

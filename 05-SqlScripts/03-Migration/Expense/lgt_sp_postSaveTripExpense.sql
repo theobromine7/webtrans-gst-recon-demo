@@ -28,18 +28,8 @@ create    PROCEDURE [dbo].[lgt_sp_postSaveTripExpense]
                  
            
     
-     declare @triprowid int;    
-      select @triprowid= trip_id2trip_head from TBL_TRIP_EXPENSE_DETAILS where row_id = @nRowId;      
-    
-    
-     -- fuel trip  posting    
-    EXEC lgt_sp_posting_exp_trip_closing    
-        @nRowId = @triprowid,    
-        @nLoginBranch = @nLoginBranchRowId,    
-        @nLoginAccount = @nLoginAccount,    
-        @nLoginUser = @nLoginUser,    
-        @LoginDeptID = @LoginDeptID,    
-        @finYearID = @finYearID;    
+     -- Trip expense posting is performed once by the Trip Closing save, after
+     -- all expense rows and exclusions have been persisted.
         IF ISNULL(@sDeletedRowIds, '') <> ''    
         BEGIN    
             DELETE FROM TBL_TRIP_EXPENSE_DETAILS    

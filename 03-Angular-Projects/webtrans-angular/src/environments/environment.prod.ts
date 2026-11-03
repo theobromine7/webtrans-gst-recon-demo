@@ -1,6 +1,6 @@
 export const environment = {
   production: true,
-  IsIntegrated:false, //false for fully angular
+  IsIntegrated:true, //false for fully angular
   
   CTS_JwfLrEntry_C                                    : 'JwfPages/jwfLrEntry_C.aspx',
   CTS_JwfLrEntry_NonGST                               : 'JwfPages/JwfLrEntry_NonGST.aspx',

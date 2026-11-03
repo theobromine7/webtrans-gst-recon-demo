@@ -174,6 +174,7 @@ import { TolltaxdetailentryComponent } from './domain/transactions/TolltaxDetail
 import { TolltaxdetaillistComponent } from './domain/transactions/TolltaxDetail/tolltax-detail-list/tolltax-detail-list.component';
 import { TripClosingentryComponent } from './domain/transactions/TripClosing/trip-closing-entry/trip-closing-entry.component';
 import { TripClosinglistComponent } from './domain/transactions/TripClosing/trip-closing-list/trip-closing-list.component';
+import { TripPrintComponent } from './domain/transactions/TripClosing/trip-print/trip-print.component';
 import { BillforwardingentryComponent } from './domain/transactions/BillForwarding/billforwardingentry/billforwardingentry.component';
 import { BillforwardinglistComponent } from './domain/transactions/BillForwarding/billforwardinglist/billforwardinglist.component';
 import { BillreceivingentryComponent } from './domain/transactions/BillReceiving/billreceivingentry/billreceivingentry.component';
@@ -369,7 +370,9 @@ import { TdsReportComponent } from './domain/reports/tds-report/tds-report.compo
 import { PayableoutstandingBDComponent } from './domain/reports/payableoutstanding-bd/payableoutstanding-bd.component';
 import { LhsRateListComponent } from './domain/Master/LhsRate/lhs-rate-list/lhs-rate-list.component';
 import { LhsRateEntryComponent } from './domain/Master/LhsRate/lhs-rate-entry/lhs-rate-entry.component';
+import { StaticRateConfigurationComponent } from './domain/Master/StaticRateConfiguration/static-rate-configuration.component';
 import { VehicleTripReportComponent } from './domain/reports/VehicleTripReport/vehicle-trip-report/vehicle-trip-report.component';
+import { VehicleProfitabilityComponent } from './domain/reports/vehicle-profitability/vehicle-profitability.component';
 import { RecievableoutstandingBdComponent } from './domain/reports/recievableoutstanding-bd/recievableoutstanding-bd.component';
 import { GstrnccreportComponent } from './domain/reports/gstrnccreport/gstrnccreport.component';
 import { LrChargesGstreportComponent } from './domain/reports/LrChargesGstreport/lr-charges-gstreport/lr-charges-gstreport.component';
@@ -380,7 +383,11 @@ import { DieselReportComponent } from './domain/reports/diesel-report/diesel-rep
 import { MonthlyviewreportComponent } from './domain/reports/monthlyviewreport/monthlyviewreport.component';
 import { GcpendingforpoduploadComponent } from './domain/reports/gcpendingforpodupload/gcpendingforpodupload.component';
 import { BillsubmissionregisterreportComponent } from './domain/reports/billsubmissionregisterreport/billsubmissionregisterreport.component';
-
+import { PaymententryoldComponent } from './domain/transactions/Payment_old/paymententryold/paymententryold.component';
+import { PaymentlistoldComponent } from './domain/transactions/Payment_old/paymentlistold/paymentlistold.component';
+import { ReceiptentryoldComponent } from './domain/transactions/Receiptold/receiptentryold/receiptentryold.component';
+import { ReceiptlistoldComponent } from './domain/transactions/Receiptold/receiptlistold/receiptlistold.component';
+ 
 // Create a list of components you want to be available as dialogs
 const DIALOG_COMPONENTS = [
   VoucherEntryComponent,
@@ -562,6 +569,7 @@ export function initializeSessionManagement(
     TolltaxdetaillistComponent,
     TripClosingentryComponent,
     TripClosinglistComponent,
+    TripPrintComponent,
     BillforwardingentryComponent,
     BillforwardinglistComponent,
     BillreceivingentryComponent,
@@ -747,6 +755,10 @@ export function initializeSessionManagement(
     LhsRateEntryComponent,
     VehicleTripReportComponent,
     BillsubmissionreportComponent,
+    PaymententryoldComponent,
+     PaymentlistoldComponent,
+     ReceiptentryoldComponent,
+     ReceiptlistoldComponent,
     BillsubmissionregisterreportComponent,
     //* dont remove this declare DIALOG_COMPONENTS,
     // it is used to auto add new components to the module which will be used as dialog in the grid,
@@ -761,6 +773,7 @@ export function initializeSessionManagement(
      GcPendingForftlLhsComponent,
      DeductionReportComponent,
      DieselReportComponent,
+     
      
   ],
   imports: [

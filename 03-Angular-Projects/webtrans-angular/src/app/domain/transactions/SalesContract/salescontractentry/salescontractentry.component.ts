@@ -25,6 +25,16 @@ let sGbEntityRowId: string = '';
 let ManageMsgPanel: any = {};
 let oGbSalesContractEnableDisableMatrix: any = {};
 
+const PARTY_FILTER_GEO_SCOPE_IDS = {
+  ZoneToZone: 805308819,
+  CityZoneToCityZone: 805308821,
+  CityZoneToCity: 805308827,
+  CityToCityZone: 805308828,
+  /* City zone masters belong to a party, so any scope with a city zone on one side must
+     filter that side's location list by the selected party. */
+  AirportToCityZone: 405308831
+};
+
 @Component({
   selector: 'app-salescontractentry',
   templateUrl: './salescontractentry.component.html',
@@ -78,6 +88,12 @@ export class SalescontractentryComponent implements OnInit {
   nAdditionalchargeDetailActiveRecord: number = 0;
   uploadedResultData: any[] = [];
   Jsondata: any[] = [];
+  isExcelImporting: boolean = false;
+  excelImportFileName: string = '';
+  excelImportSheetName: string = '';
+  excelImportSourceRowCount: number = 0;
+  excelImportIssues: Array<{ row: number; column: string; message: string; value?: any }> = [];
+  excelImportSummary: string = '';
   lPageDataLoaded: Promise<boolean>;
   sUxMsgMode_detail: string = ''; sUxMsgMode_head: string = ''; sUxMsgMode_Cancle: string = '';
   sUxMsgMode_charges: string = '';
@@ -91,6 +107,7 @@ export class SalescontractentryComponent implements OnInit {
   customerList: ObjectReference[] = [];
   chargesColumnDefs: ColDef[] = [];
   detailColumnDefs: ColDef[] = [];
+  isCloneMode: boolean = false;
   defaultColDef: ColDef = {
     floatingFilter: true,
     resizable: true,
@@ -107,6 +124,7 @@ export class SalescontractentryComponent implements OnInit {
 
       // ✅ If EntityRowId exists and > 0 → Edit Mode
       oGbThis.isEditMode = sGbEntityRowId && +sGbEntityRowId > 0;
+      oGbThis.isCloneMode = oParams['CloneMode'] === 'true';
       oGbThis.getEntryPageData();
       // oGbThis.getSalesContractListData();
 
@@ -118,7 +136,7 @@ export class SalescontractentryComponent implements OnInit {
     let sContext = 'getEntryPageData',
       oDataInPackets: any = {
         "AppVariableNames": "",
-        "AppListRefNames": "CONTRACT_TYPES,CONTRACT_STATUS,OBJECT_STATUS,TRANSPORT_MODE,CONTRACT_GEOGRAPHY,CONTRACT_CHARGE_APPLY,GEN_UNITS,LR_TYPES,PACKAGING_TYPES",
+        "AppListRefNames": "CONTRACT_TYPES,CONTRACT_STATUS,OBJECT_STATUS,TRANSPORT_MODE,CONTRACT_GEOGRAPHY,CONTRACT_CHARGE_APPLY,GEN_UNITS,LR_TYPES,PACKAGING_TYPES,CLUB,COLLECTION_TYPE,DELIVERY_TYPE",
         "EntityRowId": sGbEntityRowId
       };
     oGbThis.sApiOutput = JSON.stringify(oDataInPackets);
@@ -279,6 +297,7 @@ export class SalescontractentryComponent implements OnInit {
       case 'SelectCustomerSales':
         oGbThis.oDataEntity.salescontracthead.Customer.Code = aSelectedRecords[0].Code;
         oGbThis.oDataEntity.salescontracthead.Customer.Text = aSelectedRecords[0].Text;
+        oGbThis.clearPartyFilteredDraftLocations();
         lCallGstApi = true;
         break;
       case 'Select_ItemForSalesContract':
@@ -307,6 +326,7 @@ export class SalescontractentryComponent implements OnInit {
     switch (sSearchDataConfigId) {
       case 'SelectCustomerSales':
         oGbThis.oDataEntity.salescontracthead.Customer = oEmptyFk;
+        oGbThis.clearPartyFilteredDraftLocations();
         sFieldName = 'Customer';
         break;
       case 'SelectFromLocationSalesContract':
@@ -431,14 +451,109 @@ export class SalescontractentryComponent implements OnInit {
       case 'SelectFromLocationSalesContract':
         oSearchDataSpec.UserSearchText = '%' + oSearchDataSpec.UserSearchText + '%';
         oSearchDataSpec.CustomSearchParms['sGeoScope'] = oGbThis.oSalesContractDetailEmptyRecord.GeoScope.Text || '';
+        delete oSearchDataSpec.CustomSearchParms['nPartyRowId'];
+        if (oGbThis.shouldFilterLocationByParty('from') && oGbThis.hasSelectedParty()) {
+          oSearchDataSpec.CustomSearchParms['nPartyRowId'] = String(
+            oGbThis.oDataEntity.salescontracthead.Customer.Code
+          );
+        }
         break;
       case 'SelectToLocationSalesContract':
         oSearchDataSpec.UserSearchText = '%' + oSearchDataSpec.UserSearchText + '%';
         oSearchDataSpec.CustomSearchParms['sGeoScope'] = oGbThis.oSalesContractDetailEmptyRecord.GeoScope.Text || '';
+        delete oSearchDataSpec.CustomSearchParms['nPartyRowId'];
+        if (oGbThis.shouldFilterLocationByParty('to') && oGbThis.hasSelectedParty()) {
+          oSearchDataSpec.CustomSearchParms['nPartyRowId'] = String(
+            oGbThis.oDataEntity.salescontracthead.Customer.Code
+          );
+        }
         break;
       default:
     }
     return oSearchDataSpec;
+  }
+
+  isSelfContractSelected(): boolean {
+    const value = oGbThis.oDataEntity?.salescontracthead?.IsSelfContract;
+    return value === true || value === 1 || value === '1';
+  }
+
+  hasSelectedParty(): boolean {
+    const party = oGbThis.oDataEntity?.salescontracthead?.Customer;
+    const code = Number(party?.Code);
+    return Number.isFinite(code) && code > 0 && !!String(party?.Text ?? '').trim();
+  }
+
+  hasContractDetails(): boolean {
+    return (oGbThis.oDataEntity?.salescontractDetail || []).some((detail: any) => {
+      const action = detail?.DataState?.DBAction;
+      return action !== 3 && action !== '3' && String(action).toLowerCase() !== 'delete';
+    });
+  }
+
+  validatePartyBeforeDetailAction(action: string): boolean {
+    if (oGbThis.isSelfContractSelected() || oGbThis.hasSelectedParty()) {
+      return true;
+    }
+    ManageMsgPanel.showScreenMessage(
+      MsgType.Error,
+      `Party is required before you ${action} when Is Self Contract is unchecked.`,
+      'detail'
+    );
+    return false;
+  }
+
+  shouldFilterLocationByParty(side: 'from' | 'to', record?: any): boolean {
+    const geoScope = record?.GeoScope ?? record ?? oGbThis.oSalesContractDetailEmptyRecord?.GeoScope;
+    const code = Number(geoScope?.Code ?? record?.GeoScope_Code ?? geoScope);
+    const text = String(geoScope?.Text ?? record?.GeoScope_Text ?? '')
+      .trim()
+      .replace(/[\s-]+/g, '_')
+      .toUpperCase();
+
+    if (code === PARTY_FILTER_GEO_SCOPE_IDS.ZoneToZone || text === 'ZONE_TO_ZONE') return true;
+    if (code === PARTY_FILTER_GEO_SCOPE_IDS.CityZoneToCityZone || text === 'CITY_ZONE_TO_CITY_ZONE') return true;
+    if (side === 'from') {
+      return code === PARTY_FILTER_GEO_SCOPE_IDS.CityZoneToCity || text === 'CITY_ZONE_TO_CITY';
+    }
+    /* Airport_to_City_zone: origin is an airport branch, destination is a party's city zone,
+       so only the To side is party filtered. */
+    return code === PARTY_FILTER_GEO_SCOPE_IDS.CityToCityZone || text === 'CITY_TO_CITY_ZONE'
+      || code === PARTY_FILTER_GEO_SCOPE_IDS.AirportToCityZone || text === 'AIRPORT_TO_CITY_ZONE';
+  }
+
+  clearDetailLocationReferences(): void {
+    if (!oGbThis.oSalesContractDetailEmptyRecord) return;
+    oGbThis.oSalesContractDetailEmptyRecord.FromLocation = { Code: '-1', Text: null };
+    oGbThis.oSalesContractDetailEmptyRecord.ToLocation = { Code: '-1', Text: null };
+    if (oGbThis.nComboSetupStage > 0) {
+      oGbThis.oComboDialogService.autoPopulateComboTexts(
+        oGbThis.oSalesContractDetailEmptyRecord,
+        'FromLocation,ToLocation',
+        'FromLocation,ToLocation'
+      );
+    }
+  }
+
+  clearPartyFilteredDraftLocations(): void {
+    if (!oGbThis.oSalesContractDetailEmptyRecord) return;
+    const fields: string[] = [];
+    if (oGbThis.shouldFilterLocationByParty('from')) {
+      oGbThis.oSalesContractDetailEmptyRecord.FromLocation = { Code: '-1', Text: null };
+      fields.push('FromLocation');
+    }
+    if (oGbThis.shouldFilterLocationByParty('to')) {
+      oGbThis.oSalesContractDetailEmptyRecord.ToLocation = { Code: '-1', Text: null };
+      fields.push('ToLocation');
+    }
+    if (fields.length && oGbThis.nComboSetupStage > 0) {
+      const fieldList = fields.join(',');
+      oGbThis.oComboDialogService.autoPopulateComboTexts(
+        oGbThis.oSalesContractDetailEmptyRecord,
+        fieldList,
+        fieldList
+      );
+    }
   }
 
 
@@ -468,7 +583,7 @@ export class SalescontractentryComponent implements OnInit {
     console.log("result =", result);
     if (!result.length) return;
     // 👉 SKIP THESE COLUMNS
-    const excludeFields = ['RowId', 'ParentRowId', 'DataState'];
+    const excludeFields = ['RowId', 'ParentRowId', 'DataState', 'ImportExcelRow', 'ImportExcelSheet'];
     const unitLabel = oGbThis.selectedUnitLabel || "Unit";
     // 👉 Custom Header Names
     const columnOrderMap: any = {
@@ -494,6 +609,8 @@ export class SalescontractentryComponent implements OnInit {
       VehicleType: "Vehicle Type",
       Consignor: "Consignor",
       Consignee: "Consignee",
+      CollectionType: "Collection Type",
+      DeliveryType: "Delivery Type",
       IsClubCharges: "IsClubCharges"
     };
 
@@ -519,6 +636,8 @@ export class SalescontractentryComponent implements OnInit {
       "VehicleType",
       "Consignor",
       "Consignee",
+      "CollectionType",
+      "DeliveryType",
       "IsClubCharges",
     ];
 
@@ -530,6 +649,8 @@ export class SalescontractentryComponent implements OnInit {
       VehicleType: oGbThis.oDataEntity.salescontracthead.IsVehicleType,
       Consignor: oGbThis.oDataEntity.salescontracthead.IsConsignor,
       Consignee: oGbThis.oDataEntity.salescontracthead.IsConsignee,
+      CollectionType: oGbThis.oDataEntity.salescontracthead.IsCollectionType,
+      DeliveryType: oGbThis.oDataEntity.salescontracthead.IsDeliveryType,
       FromKm: oGbThis.oDataEntity.salescontracthead.KmSlab,
       ToKm: oGbThis.oDataEntity.salescontracthead.KmSlab
     };
@@ -642,6 +763,8 @@ export class SalescontractentryComponent implements OnInit {
     oGbThis.detailGrid.columnApi.setColumnVisible('VehicleType', head.IsVehicleType);
     oGbThis.detailGrid.columnApi.setColumnVisible('Consignor', head.IsConsignor);
     oGbThis.detailGrid.columnApi.setColumnVisible('Consignee', head.IsConsignee);
+    oGbThis.detailGrid.columnApi.setColumnVisible('CollectionType', head.IsCollectionType);
+    oGbThis.detailGrid.columnApi.setColumnVisible('DeliveryType', head.IsDeliveryType);
     oGbThis.detailGrid.columnApi.setColumnVisible('FromKm', head.KmSlab);
     oGbThis.detailGrid.columnApi.setColumnVisible('ToKm', head.KmSlab);
   }
@@ -672,6 +795,16 @@ export class SalescontractentryComponent implements OnInit {
         console.log('transport mode', oGbThis.oSalesContractDetailEmptyRecord.TransportMode.Code, oGbThis.oSalesContractDetailEmptyRecord.TransportMode.Text);
         break;
 
+      case 'CLUB':
+        const clubmodeOption = oGbThis.oAppDataLists.CLUB.find(
+          (option) => option.Code === oGbThis.oSalesContractDetailEmptyRecord.Club.Code
+        );
+        if (clubmodeOption) {
+          oGbThis.oSalesContractDetailEmptyRecord.Club.Text = clubmodeOption.Text;
+        }
+        console.log('Club mode', oGbThis.oSalesContractDetailEmptyRecord.Club.Code, oGbThis.oSalesContractDetailEmptyRecord.Club.Text);
+        break;
+
       case 'CONTRACT_GEOGRAPHY':
         const CONTRACT_GEOGRAPHY = oGbThis.oAppDataLists.CONTRACT_GEOGRAPHY.find(
           (option) => option.Code === oGbThis.oSalesContractDetailEmptyRecord.GeoScope.Code
@@ -679,6 +812,7 @@ export class SalescontractentryComponent implements OnInit {
         if (CONTRACT_GEOGRAPHY) {
           oGbThis.oSalesContractDetailEmptyRecord.GeoScope.Text = CONTRACT_GEOGRAPHY.Text;
         }
+        oGbThis.clearDetailLocationReferences();
         console.log('payment mode type', oGbThis.oSalesContractDetailEmptyRecord.GeoScope.Code, oGbThis.oSalesContractDetailEmptyRecord.GeoScope.Text);
         break;
 
@@ -814,6 +948,26 @@ export class SalescontractentryComponent implements OnInit {
         console.log('charge unit type', oGbThis.oDataEntity.salescontracthead.ContractType.Code, oGbThis.oDataEntity.salescontracthead.ContractType.Text);
         break;
 
+      case 'COLLECTION_TYPE':
+        const COLLECTION_TYPE = oGbThis.oAppDataLists.COLLECTION_TYPE.find(
+          (option) => option.Code === oGbThis.oSalesContractDetailEmptyRecord.CollectionType.Code
+        );
+        if (COLLECTION_TYPE) {
+          oGbThis.oDataEntity.salescontracthead.ContractType.Text = COLLECTION_TYPE.Text;
+        }
+        console.log('Collection type', oGbThis.oSalesContractDetailEmptyRecord.CollectionType.Code, oGbThis.oSalesContractDetailEmptyRecord.CollectionType.Text);
+        break;
+
+      case 'DELIVERY_TYPE':
+        const DELIVERY_TYPE = oGbThis.oAppDataLists.DELIVERY_TYPE.find(
+          (option) => option.Code === oGbThis.oSalesContractDetailEmptyRecord.DeliveryType.Code
+        );
+        if (DELIVERY_TYPE) {
+          oGbThis.oSalesContractDetailEmptyRecord.DeliveryType.Text = DELIVERY_TYPE.Text;
+        }
+        console.log('Delivery type', oGbThis.oSalesContractDetailEmptyRecord.DeliveryType.Code, oGbThis.oSalesContractDetailEmptyRecord.DeliveryType.Text);
+        break;
+
     }
   }
 
@@ -829,6 +983,10 @@ export class SalescontractentryComponent implements OnInit {
 
 
   onNewClick(oEvent: any) {
+
+    if (!oGbThis.validatePartyBeforeDetailAction('add contract details')) {
+      return;
+    }
 
     const invalidField = oGbThis.validateDetailRecord();
     if (invalidField) {
@@ -889,7 +1047,7 @@ export class SalescontractentryComponent implements OnInit {
           // original.Consignee?.Code === newRecord.Consignee?.Code &&
           original.ChargeHead?.Code === newRecord.ChargeHead?.Code &&
           original.FromLocation?.Code === newRecord.FromLocation?.Code &&
-          original.ToLocation?.Code === newRecord.ToLocation?.Code&&
+          original.ToLocation?.Code === newRecord.ToLocation?.Code &&
           original.UnitStart == newRecord.UnitStart &&
           original.UnitEnd == newRecord.UnitEnd;
 
@@ -1145,20 +1303,24 @@ export class SalescontractentryComponent implements OnInit {
       return;
     }
 
+    const invalidField = oGbThis.validateForm();
+    if (invalidField) {
+      ManageMsgPanel.showScreenMessage(MsgType.Error, `Please select ${invalidField}.`, 'head');
+      //oGbThis.oUxMsgService.showUxMessage(MsgType.Error, `${invalidField}. `, 'head');
+      return;
+    }
+
+    const overlapError = oGbThis.getDetailRangeOverlapError();
+    if (overlapError) {
+      ManageMsgPanel.showScreenMessage(MsgType.Error, overlapError, 'head');
+      return;
+    }
+
     oGbThis.isSubmitting = true;
     let sUserEntrySalesContractEntityGraph: string = JSON.stringify(oGbThis.oDataEntity),
       oDataInPackets: any = { "saveEntityGraph": sUserEntrySalesContractEntityGraph },
       oDataSaveInfo: any = {}, sContext = "saveEntityGraph",
       lIsNewDataEntity: boolean = oGbThis.oRafaiOrmWrapper.isDataRecordMarkedAsCreate(oGbThis.oDataEntity.salescontracthead)
-
-
-    const invalidField = oGbThis.validateForm();
-    if (invalidField) {
-      oGbThis.isSubmitting = false;
-      ManageMsgPanel.showScreenMessage(MsgType.Error, `Please select ${invalidField}.`, 'head');
-      //oGbThis.oUxMsgService.showUxMessage(MsgType.Error, `${invalidField}. `, 'head');
-      return;
-    }
 
     if (confirm("Are you sure you want to Save SalesContract Entry?")) {
       oGbThis.oRestApiService.getPostApiResponse(sGbComponentId, sContext, oDataInPackets, true, function (oApiResponse: any) {
@@ -1203,6 +1365,108 @@ export class SalescontractentryComponent implements OnInit {
       oGbThis.isSubmitting = false;
     }
 
+  }
+
+
+  salescontractEntrySaveWithCloneValidation(oEvent: any): void {
+    if (oGbThis.isSubmitting) {
+      return;
+    }
+
+    const header = oGbThis.oDataEntity?.salescontracthead;
+    const originalContractRowId = Number(header?.CloneRowId) || 0;
+
+    // For a normal, non-cloned contract, retain the existing Save flow.
+    if (originalContractRowId <= 0) {
+      oGbThis.salescontractEntrySave(oEvent);
+      return;
+    }
+
+    const invalidField = oGbThis.validateForm();
+
+    if (invalidField) {
+      ManageMsgPanel.showScreenMessage(
+        MsgType.Error,
+        `Please select ${invalidField}.`,
+        'head'
+      );
+      return;
+    }
+
+    const overlapError = oGbThis.getDetailRangeOverlapError();
+
+    if (overlapError) {
+      ManageMsgPanel.showScreenMessage(
+        MsgType.Error,
+        overlapError,
+        'head'
+      );
+      return;
+    }
+
+    if (!confirm('Are you sure you want to Save SalesContract Entry?')) {
+      return;
+    }
+
+    oGbThis.isSubmitting = true;
+
+    oGbThis.validateClonedContractDetailsBeforeSave(() => {
+      // Release the guard so the existing Save method can run normally.
+      oGbThis.isSubmitting = false;
+
+      // Call the original Save method without modifying its implementation.
+      oGbThis.salescontractEntrySave(oEvent);
+    });
+  }
+
+
+  getDetailRangeOverlapError(): string {
+    const details = (oGbThis.oDataEntity?.salescontractDetail || []).filter((record: any) =>
+      !oGbThis.oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(record)
+    );
+
+    for (let firstIndex = 0; firstIndex < details.length; firstIndex++) {
+      const first = details[firstIndex];
+      const firstStart = Number(first.UnitStart);
+      const firstEnd = Number(first.UnitEnd);
+      if (!Number.isFinite(firstStart) || !Number.isFinite(firstEnd)) continue;
+
+      for (let secondIndex = firstIndex + 1; secondIndex < details.length; secondIndex++) {
+        const second = details[secondIndex];
+        if (oGbThis.getDetailConfigurationKey(first) !== oGbThis.getDetailConfigurationKey(second)) continue;
+
+        const secondStart = Number(second.UnitStart);
+        const secondEnd = Number(second.UnitEnd);
+        if (!Number.isFinite(secondStart) || !Number.isFinite(secondEnd)) continue;
+
+        const overlaps = !(firstEnd < secondStart || firstStart > secondEnd);
+        if (overlaps) {
+          const firstLabel = oGbThis.getDetailSourceLabel(first, firstIndex);
+          const secondLabel = oGbThis.getDetailSourceLabel(second, secondIndex);
+          const lane = `${first.FromLocation?.Text || ''} to ${first.ToLocation?.Text || ''}`;
+          const charge = first.ChargeHead?.Text || '';
+          return `Cannot save: ${firstLabel} range ${firstStart}-${firstEnd} overlaps ${secondLabel} range ${secondStart}-${secondEnd} for ${lane}, ${charge}. Correct or remove one of these detail records.`;
+        }
+      }
+    }
+    return '';
+  }
+
+  getDetailConfigurationKey(record: any): string {
+    const code = (field: any) => Number(field?.Code) || 0;
+    return JSON.stringify([
+      code(record.GeoScope), code(record.FromLocation), code(record.ToLocation),
+      code(record.TransportMode), code(record.ChargeHead), code(record.Consignor),
+      code(record.Consignee), code(record.PkgType), code(record.Item),
+      code(record.VehicleType), code(record.LrType)
+    ]);
+  }
+
+  getDetailSourceLabel(record: any, detailIndex: number): string {
+    if (record.ImportExcelRow) {
+      return `${record.ImportExcelSheet || 'Excel'} row ${record.ImportExcelRow}`;
+    }
+    return `detail row ${detailIndex + 1}`;
   }
 
 
@@ -1289,7 +1553,7 @@ export class SalescontractentryComponent implements OnInit {
               // Navigate to the new record
               let sRoutePath: string = '/salescontractentry';
               oGbThis.oRouter.navigate([sRoutePath], {
-                queryParams: { EntityRowId: newDocRowId, LegacySessionId: oGbThis.oLogisticSessionData.LegacySessionId },
+                queryParams: { EntityRowId: newDocRowId, LegacySessionId: oGbThis.oLogisticSessionData.LegacySessionId, CloneMode: 'true' },
                 queryParamsHandling: null
               });
             });
@@ -1307,8 +1571,7 @@ export class SalescontractentryComponent implements OnInit {
 
 
   validateForm(): string {
-    const isSelfContract =
-      oGbThis.oDataEntity?.salescontracthead?.IsSelfContract === true;
+    const isSelfContract = oGbThis.isSelfContractSelected();
 
     const requiredFields: any[] = [
       {
@@ -1322,7 +1585,7 @@ export class SalescontractentryComponent implements OnInit {
       requiredFields.push({
         textValue: oGbThis.oDataEntity.salescontracthead.Customer?.Text,
         codeValue: oGbThis.oDataEntity.salescontracthead.Customer?.Code,
-        name: 'Customer'
+        name: 'Party'
       }),
         requiredFields.push({
           textValue: oGbThis.oDataEntity.salescontracthead.ContractStatus?.Text,
@@ -1600,226 +1863,1056 @@ export class SalescontractentryComponent implements OnInit {
 
 
 
-  onFileSelected(event: any) {
-    const file: File = event.target.files[0];
-    if (file) {
-      // Step 1: Read Excel and parse to JSON
-      oGbThis.oRafaiMimetypeHandlar.readExcelFile(event)
-        .then(async (result) => {
-          if (!result) {
-            alert("Uploaded Excel file is empty or invalid.");
+  onFileSelected(event: any): void {
+    const input = event?.target as HTMLInputElement;
+    const file: File = input?.files?.[0];
+    if (!file || oGbThis.isExcelImporting) return;
+
+    if (!oGbThis.validatePartyBeforeDetailAction('import contract details')) {
+      input.value = '';
+      return;
+    }
+
+    oGbThis.excelImportFileName = file.name;
+    oGbThis.excelImportSheetName = '';
+    oGbThis.excelImportSourceRowCount = 0;
+    oGbThis.excelImportIssues = [];
+    oGbThis.excelImportSummary = '';
+    oGbThis.isExcelImporting = true;
+    ManageMsgPanel.showScreenMessage(MsgType.Info, `Reading ${file.name}...`, 'detail');
+
+    oGbThis.oRafaiMimetypeHandlar.readExcelFile(event, {
+      requiredHeaders: [
+        'Geo Scope', 'From Location', 'To Location', 'Transport Mode', 'Charge Head',
+        'Unit', 'Unit Start Value', 'Unit End Value', 'Charge Type', 'Amount'
+      ],
+      selectLargestMatchingSheet: true,
+      returnMetadata: true
+    })
+      .then((result: any) => {
+        oGbThis.excelImportSheetName = result?.sheetName || 'First worksheet';
+        let parsedResult: any[];
+        try {
+          parsedResult = oGbThis.parseExcelReaderResult(result);
+        } catch (error) {
+          oGbThis.showExcelImportFailure(
+            `Could not read ${file.name}: ${oGbThis.getErrorText(error)}`,
+            input,
+            false
+          );
+          return;
+        }
+
+        if (!parsedResult.length) {
+          oGbThis.showExcelImportFailure(
+            `${file.name}, worksheet ${oGbThis.excelImportSheetName}, contains no data rows.`,
+            input,
+            false
+          );
+          return;
+        }
+        oGbThis.excelImportSourceRowCount = parsedResult.length;
+
+        const prepared = oGbThis.prepareExcelImportRows(parsedResult);
+        oGbThis.Jsondata = prepared.data;
+        oGbThis.excelImportIssues = prepared.issues;
+
+        if (prepared.issues.length) {
+          const firstIssue = prepared.issues[0];
+          const location = firstIssue.row > 0
+            ? `${oGbThis.excelImportSheetName}, Excel row ${firstIssue.row}, ${firstIssue.column}`
+            : firstIssue.column;
+          oGbThis.showExcelImportFailure(
+            `${file.name} was not imported. ${prepared.issues.length} validation error(s) found. First error: ${location}: ${firstIssue.message}`,
+            input,
+            false
+          );
+          return;
+        }
+
+        const deletedDetailRowIds = (oGbThis.oDataEntity?.salescontractDetail || [])
+          .filter((record: any) =>
+            oGbThis.oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(record) && Number(record.RowId) > 0
+          )
+          .map((record: any) => Number(record.RowId))
+          .join(',');
+        const oDataInPackets = {
+          JsonData: JSON.stringify(oGbThis.Jsondata),
+          ContractHeadRowId: String(Number(oGbThis.oDataEntity?.salescontracthead?.RowId) || 0),
+          DeletedDetailRowIds: deletedDetailRowIds,
+          PartyRowId: String(Number(oGbThis.oDataEntity?.salescontracthead?.Customer?.Code) || 0),
+          IsSelfContract: oGbThis.isSelfContractSelected() ? '1' : '0'
+        };
+        oGbThis.oRestApiService.getPostApiResponse(
+          sGbComponentId,
+          'ExcelImport',
+          oDataInPackets,
+          true,
+          (oApiResponse: any) => oGbThis.handleExcelImportResponse(oApiResponse, file.name, input),
+          {
+            errorCallback: (error: any) => {
+              oGbThis.showExcelImportFailure(
+                `${file.name} upload failed before the backend returned data: ${oGbThis.getErrorText(error)}`,
+                input
+              );
+            }
+          }
+        );
+      })
+      .catch((error: any) => {
+        console.error('Error reading Excel file:', error);
+        oGbThis.showExcelImportFailure(
+          `Could not read ${file.name}: ${oGbThis.getErrorText(error)}`,
+          input,
+          false
+        );
+      });
+  }
+
+
+  validateClonedContractDetailsBeforeSave(onValid: () => void): void {
+    const header = oGbThis.oDataEntity?.salescontracthead;
+    const details = (oGbThis.oDataEntity?.salescontractDetail || [])
+      .filter((detail: any) =>
+        !oGbThis.oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(detail)
+      );
+
+    // Only run this additional validation for a cloned contract.
+    const originalContractRowId = Number(header?.CloneRowId) || 0;
+
+    if (originalContractRowId <= 0) {
+      onValid();
+      return;
+    }
+
+    if (!details.length) {
+      ManageMsgPanel.showScreenMessage(
+        MsgType.Error,
+        'The cloned contract has no active detail rows to validate.',
+        'head'
+      );
+      oGbThis.isSubmitting = false;
+      return;
+    }
+
+    const validationRows = details.map((detail: any, index: number) => ({
+      ExcelRowNumber: index + 2,
+      ExcelSheetName: 'Manual Clone Validation',
+
+      GeoScope: detail.GeoScope?.Text || '',
+      FromLocation: detail.FromLocation?.Text || '',
+      ToLocation: detail.ToLocation?.Text || '',
+      TransportMode: detail.TransportMode?.Text || '',
+      ChargeHead: detail.ChargeHead?.Text || '',
+
+      FromKm: Number(detail.FromKm) || 0,
+      ToKm: Number(detail.ToKm) || 0,
+
+      ChargeUnit: detail.ChargeUnit?.Text || '',
+      UnitStart: Number(detail.UnitStart) || 0,
+      UnitEnd: Number(detail.UnitEnd) || 0,
+      MinimumWeight: Number(detail.MinimumWeight) || 0,
+
+      ChargeType: detail.ChargeType?.Text || '',
+      RateAmount: Number(detail.RateAmount) || 0,
+      MinAmt: Number(detail.MinAmt) || 0,
+
+      Item: detail.Item?.Text || '',
+      LrType: detail.LrType?.Text || '',
+      PkgType: detail.PkgType?.Text || '',
+      VehicleType: detail.VehicleType?.Text || '',
+      Consignor: detail.Consignor?.Text || '',
+      Consignee: detail.Consignee?.Text || '',
+      IsClubCharges: detail.IsClubCharges === true
+    }));
+
+    const partyRowId = Number(header?.Customer?.Code) || 0;
+    const isSelfContract = oGbThis.isSelfContractSelected();
+
+    if (!isSelfContract && partyRowId <= 0) {
+      ManageMsgPanel.showScreenMessage(
+        MsgType.Error,
+        'Party is required before validating the cloned contract details.',
+        'head'
+      );
+      oGbThis.isSubmitting = false;
+      return;
+    }
+
+    const request = {
+      JsonData: JSON.stringify(validationRows),
+
+      // Compare against the original contract, not the cloned header.
+      ContractHeadRowId: String(originalContractRowId),
+
+      // Original contract details must remain eligible for comparison.
+      DeletedDetailRowIds: '',
+
+      PartyRowId: String(partyRowId),
+      IsSelfContract: isSelfContract ? '1' : '0'
+    };
+
+    oGbThis.oRestApiService.getPostApiResponse(
+      sGbComponentId,
+      'ExcelImport',
+      request,
+      true,
+      (response: any) => {
+        try {
+          if (!response || Number(response.Result) !== 1) {
+            const backendMessage = oGbThis.extractBackendError(response);
+
+            ManageMsgPanel.showScreenMessage(
+              MsgType.Error,
+              `Clone validation failed. ${backendMessage}`,
+              'head'
+            );
+            oGbThis.isSubmitting = false;
             return;
           }
 
-          // ✅ Step 1.5: Ensure result is always an array before mapping
-          let parsedResult: any[] = [];
+          const rawResult = response.DataOutPackets?.ResultData;
 
-          // Case 1: If result is already an array
-          if (Array.isArray(result)) {
-            parsedResult = result;
+          if (rawResult === undefined || rawResult === null || rawResult === '') {
+            throw new Error('The validation response did not contain ResultData.');
           }
-          // Case 2: If result is an object with data property
-          else if (result && typeof result === 'object' && Array.isArray(result.data)) {
-            parsedResult = result.data;
+
+          const parsed = typeof rawResult === 'string'
+            ? JSON.parse(rawResult)
+            : rawResult;
+
+          const mappedRows = Array.isArray(parsed) ? parsed : parsed?.data;
+
+          if (!Array.isArray(mappedRows)) {
+            throw new Error('The validation ResultData is not an array.');
           }
-          // Case 3: If result is a stringified JSON
-          else if (typeof result === 'string') {
-            try {
-              const temp = JSON.parse(result);
-              parsedResult = Array.isArray(temp) ? temp : [temp];
-            } catch (e) {
-              console.error("❌ Failed to parse Excel result JSON:", e);
-              ManageMsgPanel.showScreenMessage(MsgType.Error, "Invalid Excel JSON format.");
-              return;
+
+          const unreturnedIssues = oGbThis.findUnreturnedExcelRows(
+            validationRows,
+            mappedRows
+          );
+
+          const mappingValidation = oGbThis.validateBackendMappedRows(mappedRows);
+
+          // The stored procedure reports matches against the original contract
+          // through ExistingDetailRowId. Do not call
+          // validateImportedRowsAgainstExistingDetails() here: the current
+          // entity already contains the cloned details being checked.
+
+          const restrictedGeoScopes = new Set<string>([
+            'airport_to_city_zone',
+            'zone_to_zone',
+            'city_zone_to_city_zone',
+            'city_zone_to_city',
+            'city_to_city_zone'
+          ]);
+
+          // Index the submitted details by their ExcelRowNumber.
+          const validationRowByNumber = new Map<number, any>(
+            validationRows.map((row: any) => [
+              Number(row.ExcelRowNumber),
+              row
+            ])
+          );
+
+          // Only treat matches in the restricted GeoScope list as conflicts.
+          const conflicts = mappedRows.filter((row: any) => {
+            const existingDetailRowId = Number(row.ExistingDetailRowId) || 0;
+
+            // No matching existing detail.
+            if (existingDetailRowId <= 0) {
+              return false;
             }
-          }
-          // Case 4: Fallback - wrap single object
-          else if (result && typeof result === 'object') {
-            parsedResult = [result];
-          }
-          // Case 5: Anything else -> invalid
-          else {
-            console.error("❌ Unexpected result format from Excel reader:", result);
-            ManageMsgPanel.showScreenMessage(MsgType.Error, "Invalid Excel format.");
-            return;
-          }
 
-          // ✅ Step 2: Clean & normalize JSON keys/values before sending to backend
-          oGbThis.Jsondata = parsedResult.map((item: any) => {
-            const cleanObj: any = {};
+            const excelRowNumber = Number(row.ExcelRowNumber);
+            const sourceRow = validationRowByNumber.get(excelRowNumber);
 
-            for (let key in item) {
-              if (item.hasOwnProperty(key)) {
-                // 1️⃣ Clean key name (trim + remove internal spaces)
-                let cleanKey = key.trim().replace(/\s+/g, "");
-                // 2️⃣ Clean value (trim spaces)
-                let cleanValue = typeof item[key] === "string" ? item[key].trim() : item[key];
-
-                // 3️⃣ Map Excel headers to backend field names
-                switch (cleanKey.toLowerCase()) {
-                  case "geoscope":
-                    cleanObj["GeoScope"] = cleanValue;
-                    break;
-                  case "fromlocation":
-                    cleanObj["FromLocation"] = cleanValue;
-                    break;
-                  case "tolocation":
-                    cleanObj["ToLocation"] = cleanValue;
-                    break;
-                  case "transportmode":
-                    cleanObj["TransportMode"] = cleanValue;
-                    break;
-                  case "chargehead":
-                    cleanObj["ChargeHead"] = cleanValue;
-                    break;
-                  case "fromkm":
-                    cleanObj["FromKm"] = Number(cleanValue) || 0;
-                    break;
-                  case "tokm":
-                    cleanObj["ToKm"] = Number(cleanValue) || 0;
-                    break;
-                  case "unit":
-                    cleanObj["ChargeUnit"] = cleanValue;
-                    break;
-                  case "unitstartvalue":
-                    cleanObj["UnitStart"] = Number(cleanValue) || 0;
-                    break;
-                  case "unitendvalue":
-                    cleanObj["UnitEnd"] = Number(cleanValue) || 0;
-                    break;
-                  case "minimumweightvalue":
-                    cleanObj["MinimumWeight"] = Number(cleanValue ?? 0);
-                    break;
-                  case "chargetype":
-                    cleanObj["ChargeType"] = cleanValue;
-                    break;
-                  case "amount":
-                    cleanObj["RateAmount"] = Number(cleanValue) || 0;
-                    break;
-                  case "minimumamount":
-                    cleanObj["MinAmt"] = Number(cleanValue) || 0;
-                    break;
-                  case "item":
-                    cleanObj["Item"] = cleanValue;
-                    break;
-                  case "lrtype":
-                    cleanObj["LrType"] = cleanValue;
-                    break;
-                  case "pkgtype":
-                    cleanObj["PkgType"] = cleanValue;
-                    break;
-                  case "vehicletype":
-                    cleanObj["VehicleType"] = cleanValue;
-                    break;
-                  case "consignor":
-                    cleanObj["Consignor"] = cleanValue;
-                    break;
-                  case "consignee":
-                    cleanObj["Consignee"] = cleanValue;
-                    break;
-                  case "isclubcharges":
-                    cleanObj["IsClubCharges"] = cleanValue;
-                    break;
-                  default:
-                    cleanObj[cleanKey] = cleanValue; // fallback for extra columns
-                }
-              }
+            // Fail safely if we cannot identify the source detail.
+            if (!sourceRow) {
+              throw new Error(
+                `Could not identify the submitted detail for validation row ${excelRowNumber}.`
+              );
             }
-            return cleanObj;
+
+            const geoScope = String(sourceRow.GeoScope ?? '')
+              .trim()
+              .toLowerCase()
+              .replace(/[\s-]+/g, '_');
+
+            // Preserve the existing conflict rule for the restricted scopes only.
+            return restrictedGeoScopes.has(geoScope);
           });
 
-          console.log("✅ Cleaned JSON ready for backend:", oGbThis.Jsondata);
+          const conflictIssues = conflicts.map((row: any) => ({
+            row: Number(row.ExcelRowNumber) || 0,
+            column: 'Contract Detail',
+            message:
+              `This restricted GeoScope conflicts with an existing detail in the original contract ` +
+              `(detail row ID ${Number(row.ExistingDetailRowId)}).`
+          }));
 
-          // ✅ Step 3: Call backend API to process Excel data
-          const sContext = "ExcelImport";
-          const oDataInPackets = {
-            JsonData: JSON.stringify(oGbThis.Jsondata),
-          };
 
-          oGbThis.oRestApiService.getPostApiResponse(
-            sGbComponentId,
-            sContext,
-            oDataInPackets,
-            true,
-            (oApiResponse: any) => {
-              try {
-                if (oApiResponse.DataOutPackets && oApiResponse.DataOutPackets["ResultData"]) {
-                  // Step 4: Parse processed data returned from backend
-                  oGbThis.uploadedResultData = JSON.parse(oApiResponse.DataOutPackets["ResultData"]);
+          const issues = [
+            ...unreturnedIssues,
+            ...mappingValidation.issues,
+            ...conflictIssues
+          ];
 
-                  if (oGbThis.uploadedResultData && oGbThis.uploadedResultData.length > 0) {
-                    console.log("Processed & Mapped Data:", oGbThis.uploadedResultData);
-                    console.log(oGbThis.uploadedResultData, 'uploadedResultData');
-                    // Step 5: Map backend data into salescontractDetail grid
-                    oGbThis.uploadedResultData.forEach((record: any, index: number) => {
-                      const newRecord = {
-                        RowId: oGbThis.oDataEntity.salescontractDetail.length + 1 + index,
-                        GeoScope: { Code: record.GeoScope_Code || 0, Text: record.GeoScope_Text || '' },
-                        FromLocation: { Code: record.FromLocation_Code || 0, Text: record.FromLocation_Text || '' },
-                        ToLocation: { Code: record.ToLocation_Code || 0, Text: record.ToLocation_Text || '' },
-                        TransportMode: { Code: record.TransportMode_Code || 0, Text: record.TransportMode_Text || '' },
-                        ChargeHead: { Code: record.ChargeHead_Code || 0, Text: record.ChargeHead_Text || '' },
-                        FromKm: record.FromKm || 0,
-                        ToKm: record.ToKm || 0,
-                        ChargeUnit: { Code: record.ChargeUnit_Code || 0, Text: record.ChargeUnit_Text || '' },
-                        UnitStart: record.UnitStart || 0,
-                        UnitEnd: record.UnitEnd || 0,
-                        MinimumWeight: record.MinimumWeight || 0,
-                        ChargeType: { Code: record.ChargeType_Code || 0, Text: record.ChargeType_Text || '' },
-                        RateAmount: record.RateAmount || 0,
-                        MinAmt: record.MinAmt || 0,
-                        Item: { Code: record.Item_Code || 0, Text: record.Item_Text || '' },
-                        LrType: { Code: record.LrType_Code || 0, Text: record.LrType_Text || '' },
-                        PkgType: { Code: record.PkgType_Code || 0, Text: record.PkgType_Text || '' },
-                        VehicleType: { Code: record.VehicleType_Code || 0, Text: record.VehicleType_Text || '' },
-                        Consignor: { Code: record.Consignor_Code || 0, Text: record.Consignor_Text || '' },
-                        Consignee: { Code: record.Consignee_Code || 0, Text: record.Consignee_Text || '' },
-                        IsClubCharges: record.IsClubCharges === true,
+          if (issues.length > 0) {
+            const firstIssue = issues[0];
+            const rowText = Number(firstIssue.row) > 0
+              ? `Detail row ${Number(firstIssue.row) - 1}: `
+              : '';
 
-                        DataState: { DBAction: 0, Filtered: false, Valid: true }
-                      };
-                      oGbThis.oDataEntity.salescontractDetail.push(newRecord);
-                    });
-                    // // ✅ Refresh grid after Excel import
-                    // if (oGbThis.detailRowData?.api) {
-                    //   oGbThis.detailRowData.api.setRowData([...oGbThis.oDataEntity.salescontractDetail]);
-                    // } else {
-                    //   oGbThis.detailRowData = [...oGbThis.oDataEntity.salescontractDetail];
-                    // }
+            ManageMsgPanel.showScreenMessage(
+              MsgType.Error,
+              `The cloned contract was not saved. ${issues.length} validation issue(s) found. ` +
+              `${rowText}${firstIssue.column}: ${firstIssue.message}`,
+              'head'
+            );
 
-                    // ✅ Refresh grid properly
-                    oGbThis.detailRowData = [...oGbThis.oDataEntity.salescontractDetail];
+            oGbThis.isSubmitting = false;
+            return;
+          }
 
-                    if (oGbThis.detailGrid?.api) {
-                      oGbThis.detailGrid.api.setRowData(oGbThis.detailRowData);
-                    }
-                    oGbThis.getSalesContractListData();
+          // Validation passed. Continue with the existing normal Save.
+          onValid();
+        } catch (error) {
+          console.error('Cloned contract validation failed:', error, response);
 
-                    console.log("✅ Final Grid Data:", oGbThis.oDataEntity.salescontractDetail);
-                    ManageMsgPanel.showScreenMessage(MsgType.Info, "Excel data successfully imported into grid.");
-                  } else {
-                    ManageMsgPanel.showScreenMessage(MsgType.Warning, "No data returned from backend.");
-                  }
-                } else {
-                  ManageMsgPanel.showScreenMessage(MsgType.Error, "Invalid backend response structure.");
-                }
-              } catch (e) {
-                console.error("Failed to parse uploaded result data:", e);
-                ManageMsgPanel.showScreenMessage(MsgType.Error, "Error parsing backend response.");
-              }
-
-              // Reset file input for next upload
-              const fileInput = document.getElementById("excel-upload") as HTMLInputElement;
-              if (fileInput) fileInput.value = "";
-            }
+          ManageMsgPanel.showScreenMessage(
+            MsgType.Error,
+            `Could not validate the cloned contract details: ${oGbThis.getErrorText(error)}`,
+            'head'
           );
-        })
-        .catch((error) => {
-          console.error("Error reading Excel file:", error);
-          ManageMsgPanel.showScreenMessage(MsgType.Error, "Failed to read Excel file.");
+
           oGbThis.isSubmitting = false;
-        });
+        }
+      },
+      {
+        errorCallback: (error: any) => {
+          ManageMsgPanel.showScreenMessage(
+            MsgType.Error,
+            `Cloned contract validation request failed: ${oGbThis.getErrorText(error)}`,
+            'head'
+          );
+
+          oGbThis.isSubmitting = false;
+        }
+      }
+    );
+  }
+
+
+  parseExcelReaderResult(result: any): any[] {
+    if (Array.isArray(result)) return result;
+    if (result && typeof result === 'object' && Array.isArray(result.data)) return result.data;
+    if (typeof result === 'string') {
+      const parsed = JSON.parse(result);
+      if (Array.isArray(parsed)) return parsed;
+      if (parsed && typeof parsed === 'object') return [parsed];
     }
+    if (result && typeof result === 'object') return [result];
+    throw new Error('The worksheet could not be converted to rows.');
+  }
+
+  prepareExcelImportRows(rows: any[]): {
+    data: any[];
+    issues: Array<{ row: number; column: string; message: string; value?: any }>;
+  } {
+    const issues: Array<{ row: number; column: string; message: string; value?: any }> = [];
+    const headerMap: any = {
+      geoscope: 'GeoScope', fromlocation: 'FromLocation', tolocation: 'ToLocation',
+      transportmode: 'TransportMode', chargehead: 'ChargeHead', fromkm: 'FromKm',
+      tokm: 'ToKm', unit: 'ChargeUnit', unitstartvalue: 'UnitStart', unitendvalue: 'UnitEnd',
+      minimumweight: 'MinimumWeight', minimumweightvalue: 'MinimumWeight',
+      chargetype: 'ChargeType', amount: 'RateAmount', minimumamount: 'MinAmt',
+      item: 'Item', lrtype: 'LrType', pkgtype: 'PkgType', vehicletype: 'VehicleType',
+      consignor: 'Consignor', consignee: 'Consignee', isclubcharges: 'IsClubCharges'
+    };
+    const numericFields: any = {
+      FromKm: 'From Km', ToKm: 'To Km', UnitStart: 'Unit Start Value', UnitEnd: 'Unit End Value',
+      MinimumWeight: 'Minimum Weight', RateAmount: 'Amount', MinAmt: 'Minimum Amount'
+    };
+    const requiredFields: any = {
+      GeoScope: 'Geo Scope', FromLocation: 'From Location', ToLocation: 'To Location',
+      TransportMode: 'Transport Mode', ChargeHead: 'Charge Head', ChargeUnit: 'Unit',
+      UnitStart: 'Unit Start Value', UnitEnd: 'Unit End Value', ChargeType: 'Charge Type',
+      RateAmount: 'Amount'
+    };
+
+    const availableHeaders = new Set<string>();
+    Object.keys(rows[0] || {}).forEach(key => {
+      const normalized = oGbThis.normalizeExcelHeader(key);
+      if (headerMap[normalized]) availableHeaders.add(headerMap[normalized]);
+    });
+    Object.keys(requiredFields).forEach(field => {
+      if (!availableHeaders.has(field)) {
+        issues.push({ row: 1, column: requiredFields[field], message: 'Required column is missing.' });
+      }
+    });
+
+    const data = rows.map((item: any, index: number) => {
+      const excelRow = index + 2;
+      const cleanObj: any = {};
+      const rowFields = new Set<string>();
+
+      Object.keys(item || {}).forEach(key => {
+        const normalizedHeader = oGbThis.normalizeExcelHeader(key);
+        const mappedField = headerMap[normalizedHeader];
+        let value = typeof item[key] === 'string' ? item[key].trim() : item[key];
+
+        // Spreadsheet readers create Column21, Column22, etc. for formatted empty columns.
+        if (!mappedField && /^column\d+$/.test(normalizedHeader) && oGbThis.isBlankExcelValue(value)) return;
+        if (!mappedField) return;
+        rowFields.add(mappedField);
+
+        if (requiredFields[mappedField] && oGbThis.isBlankExcelValue(value)) {
+          issues.push({ row: excelRow, column: requiredFields[mappedField], message: 'Required value is missing.' });
+        }
+
+        if (numericFields[mappedField]) {
+          if (oGbThis.isBlankExcelValue(value)) {
+            cleanObj[mappedField] = 0;
+          } else {
+            const numericValue = Number(value);
+            if (!Number.isFinite(numericValue)) {
+              issues.push({
+                row: excelRow,
+                column: numericFields[mappedField],
+                message: 'Value must be numeric.',
+                value
+              });
+              cleanObj[mappedField] = 0;
+            } else {
+              cleanObj[mappedField] = numericValue;
+            }
+          }
+        } else if (mappedField === 'IsClubCharges') {
+          const parsedBoolean = oGbThis.parseExcelBoolean(value);
+          if (parsedBoolean === null) {
+            issues.push({
+              row: excelRow,
+              column: 'IsClubCharges',
+              message: 'Use blank, Yes/No, True/False, or 1/0.',
+              value
+            });
+            cleanObj[mappedField] = false;
+          } else {
+            cleanObj[mappedField] = parsedBoolean;
+          }
+        } else {
+          cleanObj[mappedField] = value;
+        }
+      });
+
+      Object.keys(requiredFields).forEach(field => {
+        if (availableHeaders.has(field) && !rowFields.has(field)) {
+          issues.push({ row: excelRow, column: requiredFields[field], message: 'Required value is missing.' });
+        }
+      });
+
+      if (Number(cleanObj.RateAmount) <= 0) {
+        issues.push({ row: excelRow, column: 'Amount', message: 'Amount must be greater than 0.', value: cleanObj.RateAmount });
+      }
+      if (Number(cleanObj.UnitEnd) <= Number(cleanObj.UnitStart)) {
+        issues.push({
+          row: excelRow,
+          column: 'Unit End Value',
+          message: 'Unit End Value must be greater than Unit Start Value.',
+          value: cleanObj.UnitEnd
+        });
+      }
+      if (oGbThis.oDataEntity?.salescontracthead?.KmSlab) {
+        if (Number(cleanObj.ToKm) <= Number(cleanObj.FromKm)) {
+          issues.push({
+            row: excelRow,
+            column: 'To Km',
+            message: 'To Km must be greater than From Km when Km Slab is enabled.',
+            value: cleanObj.ToKm
+          });
+        }
+      }
+
+      // SQL ignores this field, but it keeps the original Excel row available in backend logs/errors.
+      cleanObj.ExcelRowNumber = excelRow;
+      cleanObj.ExcelSheetName = oGbThis.excelImportSheetName;
+      return cleanObj;
+    });
+
+    return { data, issues };
+  }
+
+  normalizeExcelHeader(header: any): string {
+    return String(header ?? '').replace(/^\uFEFF/, '').trim().replace(/[\s_-]+/g, '').toLowerCase();
+  }
+
+  isBlankExcelValue(value: any): boolean {
+    return value === null || value === undefined || (typeof value === 'string' && value.trim() === '');
+  }
+
+  parseExcelBoolean(value: any): boolean | null {
+    if (oGbThis.isBlankExcelValue(value)) return false;
+    if (value === true || value === 1) return true;
+    if (value === false || value === 0) return false;
+    const normalized = String(value).trim().toLowerCase();
+    if (['true', 'yes', 'y', '1'].includes(normalized)) return true;
+    if (['false', 'no', 'n', '0'].includes(normalized)) return false;
+    return null;
+  }
+
+  handleExcelImportResponse(oApiResponse: any, fileName: string, input: HTMLInputElement): void {
+    try {
+      if (!oApiResponse || Number(oApiResponse.Result) !== 1) {
+        const backendMessage = oGbThis.extractBackendError(oApiResponse);
+        oGbThis.showExcelImportFailure(
+          `${fileName}, worksheet ${oGbThis.excelImportSheetName}, was rejected by the backend. ${backendMessage}`,
+          input
+        );
+        return;
+      }
+
+      const rawResult = oApiResponse.DataOutPackets?.ResultData;
+      if (rawResult === undefined || rawResult === null || rawResult === '') {
+        throw new Error('The backend reported success but did not return ResultData.');
+      }
+
+      const parsed = typeof rawResult === 'string' ? JSON.parse(rawResult) : rawResult;
+      oGbThis.uploadedResultData = Array.isArray(parsed) ? parsed : parsed?.data;
+      if (!Array.isArray(oGbThis.uploadedResultData)) {
+        throw new Error('ResultData is not an array.');
+      }
+      if (!oGbThis.uploadedResultData.length) {
+        oGbThis.excelImportSummary = `No rows from ${fileName} matched backend data.`;
+        ManageMsgPanel.showScreenMessage(MsgType.Warning, oGbThis.excelImportSummary, 'detail');
+        oGbThis.finishExcelImport(input);
+        return;
+      }
+
+      if (!Array.isArray(oGbThis.oDataEntity.salescontractDetail)) {
+        oGbThis.oDataEntity.salescontractDetail = [];
+      }
+      const unreturnedRows = oGbThis.findUnreturnedExcelRows(oGbThis.Jsondata, oGbThis.uploadedResultData);
+      const mappingValidation = oGbThis.validateBackendMappedRows(oGbThis.uploadedResultData);
+      const existingDetailValidation = oGbThis.validateImportedRowsAgainstExistingDetails(
+        mappingValidation.validRows
+      );
+      oGbThis.uploadedResultData = existingDetailValidation.validRows;
+      oGbThis.excelImportIssues = [
+        ...unreturnedRows,
+        ...mappingValidation.issues,
+        ...existingDetailValidation.issues
+      ];
+      const firstImportedIndex = oGbThis.oDataEntity.salescontractDetail.length;
+      const importedRecords = oGbThis.uploadedResultData.map((record: any, index: number) => ({
+        RowId: firstImportedIndex + 1 + index,
+        GeoScope: { Code: record.GeoScope_Code || 0, Text: record.GeoScope_Text || '' },
+        FromLocation: { Code: record.FromLocation_Code || 0, Text: record.FromLocation_Text || '' },
+        ToLocation: { Code: record.ToLocation_Code || 0, Text: record.ToLocation_Text || '' },
+        TransportMode: { Code: record.TransportMode_Code || 0, Text: record.TransportMode_Text || '' },
+        ChargeHead: { Code: record.ChargeHead_Code || 0, Text: record.ChargeHead_Text || '' },
+        FromKm: record.FromKm || 0,
+        ToKm: record.ToKm || 0,
+        ChargeUnit: { Code: record.ChargeUnit_Code || 0, Text: record.ChargeUnit_Text || '' },
+        UnitStart: record.UnitStart || 0,
+        UnitEnd: record.UnitEnd || 0,
+        MinimumWeight: record.MinimumWeight || 0,
+        ChargeType: { Code: record.ChargeType_Code || 0, Text: record.ChargeType_Text || '' },
+        RateAmount: record.RateAmount || 0,
+        MinAmt: record.MinAmt || 0,
+        Item: { Code: record.Item_Code || 0, Text: record.Item_Text || '' },
+        LrType: { Code: record.LrType_Code || 0, Text: record.LrType_Text || '' },
+        PkgType: { Code: record.PkgType_Code || 0, Text: record.PkgType_Text || '' },
+        VehicleType: { Code: record.VehicleType_Code || 0, Text: record.VehicleType_Text || '' },
+        Consignor: { Code: record.Consignor_Code || 0, Text: record.Consignor_Text || '' },
+        Consignee: { Code: record.Consignee_Code || 0, Text: record.Consignee_Text || '' },
+        IsClubCharges: record.IsClubCharges === true || record.IsClubCharges === 1,
+        ImportExcelRow: Number(record.ExcelRowNumber) || 0,
+        ImportExcelSheet: record.ExcelSheetName || oGbThis.excelImportSheetName,
+        DataState: { DBAction: 0, Filtered: false, Valid: true }
+      }));
+
+      oGbThis.oDataEntity.salescontractDetail.push(...importedRecords);
+      oGbThis.detailRowData = [...oGbThis.oDataEntity.salescontractDetail];
+      oGbThis.getSalesContractListData();
+      if (oGbThis.detailGrid?.api) {
+        oGbThis.detailGrid.api.setRowData(oGbThis.detailRowData);
+        oGbThis.detailGrid.api.ensureIndexVisible(firstImportedIndex, 'top');
+      }
+
+      const sourceDescription = `${fileName}, worksheet ${oGbThis.excelImportSheetName}`;
+      if (oGbThis.excelImportIssues.length) {
+        const rejectedRecordCount = new Set(
+          oGbThis.excelImportIssues
+            .map(issue => Number(issue.row))
+            .filter(row => Number.isFinite(row) && row > 0)
+        ).size;
+        oGbThis.excelImportSummary = `${importedRecords.length} of ${oGbThis.excelImportSourceRowCount} row(s) imported from ${sourceDescription}. ${rejectedRecordCount} record(s) were rejected with ${oGbThis.excelImportIssues.length} issue(s); see every affected worksheet row below.`;
+        ManageMsgPanel.showScreenMessage(MsgType.Warning, oGbThis.excelImportSummary, 'detail');
+      } else {
+        oGbThis.excelImportSummary = `${importedRecords.length} row(s) imported from ${sourceDescription} and added below the existing details.`;
+        ManageMsgPanel.showScreenMessage(MsgType.Info, oGbThis.excelImportSummary, 'detail');
+      }
+      oGbThis.finishExcelImport(input);
+    } catch (error) {
+      console.error('Failed to process Excel import response:', error, oApiResponse);
+      oGbThis.showExcelImportFailure(
+        `${fileName} could not be added to the grid: ${oGbThis.getErrorText(error)}`,
+        input
+      );
+    }
+  }
+
+  validateBackendMappedRows(backendRows: any[]): {
+    validRows: any[];
+    issues: Array<{ row: number; column: string; message: string; value?: any }>;
+  } {
+    const issues: Array<{ row: number; column: string; message: string; value?: any }> = [];
+    const validRows: any[] = [];
+    const mappings = [
+      { code: 'GeoScope_Code', text: 'GeoScope_Text', column: 'Geo Scope', master: 'Contract Geography' },
+      { code: 'FromLocation_Code', text: 'FromLocation_Text', column: 'From Location', master: 'location master for the selected Geo Scope' },
+      { code: 'ToLocation_Code', text: 'ToLocation_Text', column: 'To Location', master: 'location master for the selected Geo Scope' },
+      { code: 'TransportMode_Code', text: 'TransportMode_Text', column: 'Transport Mode', master: 'Transport Mode' },
+      { code: 'ChargeHead_Code', text: 'ChargeHead_Text', column: 'Charge Head', master: 'LR Charge Template' },
+      { code: 'ChargeUnit_Code', text: 'ChargeUnit_Text', column: 'Unit', master: 'Unit' },
+      { code: 'ChargeType_Code', text: 'ChargeType_Text', column: 'Charge Type', master: 'Charge Apply' }
+    ];
+    const optionalMappings = [
+      { code: 'Item_Code', text: 'Item_Text', column: 'Item', master: 'Item Master' },
+      { code: 'LrType_Code', text: 'LrType_Text', column: 'Lr Type', master: 'LR Type' },
+      { code: 'PkgType_Code', text: 'PkgType_Text', column: 'Pkg Type', master: 'Packaging Type' },
+      { code: 'VehicleType_Code', text: 'VehicleType_Text', column: 'Vehicle Type', master: 'Vehicle Type' },
+      { code: 'Consignor_Code', text: 'Consignor_Text', column: 'Consignor', master: 'Customer Master' },
+      { code: 'Consignee_Code', text: 'Consignee_Text', column: 'Consignee', master: 'Customer Master' }
+    ];
+
+    backendRows.forEach(record => {
+      const excelRow = Number(record.ExcelRowNumber) || oGbThis.findSourceExcelRow(record);
+      let isValid = true;
+
+      mappings.forEach(mapping => {
+        const code = Number(record[mapping.code]);
+        if (!Number.isFinite(code) || code <= 0) {
+          isValid = false;
+          const side: 'from' | 'to' | null = mapping.column === 'From Location'
+            ? 'from'
+            : mapping.column === 'To Location' ? 'to' : null;
+          const master = side && oGbThis.shouldFilterLocationByParty(side, record)
+            /* Case-insensitive: the scope names are not consistently cased - Airport_to_City_zone
+               has a lower case "zone" - and an exact match would mislabel it as a Zone master. */
+            ? `the selected Party's ${/city_?zone/i.test(String(record.GeoScope_Text || '')) ? 'City Zone' : 'Zone'} master`
+            : mapping.master;
+          const correction = side && oGbThis.shouldFilterLocationByParty(side, record)
+            ? 'Create/correct the Party location mapping, then import again.'
+            : 'Create/correct the master value, then import again.';
+          issues.push({
+            row: excelRow,
+            column: mapping.column,
+            message: `${mapping.column} "${record[mapping.text] || ''}" was not found in ${master}. ${correction}`,
+            value: record[mapping.text]
+          });
+        }
+      });
+
+      optionalMappings.forEach(mapping => {
+        const text = String(record[mapping.text] ?? '').trim();
+        const code = Number(record[mapping.code]);
+        if (text && (!Number.isFinite(code) || code <= 0)) {
+          isValid = false;
+          issues.push({
+            row: excelRow,
+            column: mapping.column,
+            message: `${mapping.column} "${text}" was not found in ${mapping.master}. Create/correct the master value, then import again.`,
+            value: text
+          });
+        }
+      });
+
+      if (isValid) validRows.push(record);
+    });
+
+    return { validRows, issues };
+  }
+
+  validateImportedRowsAgainstExistingDetails(backendRows: any[]): {
+    validRows: any[];
+    issues: Array<{ row: number; column: string; message: string; value?: any }>;
+  } {
+    const issues: Array<{ row: number; column: string; message: string; value?: any }> = [];
+    const validRows: any[] = [];
+    const existingEntries: Array<{ record: any; isBackend: boolean; label: string }> = [];
+    const currentDetails = oGbThis.oDataEntity?.salescontractDetail || [];
+
+    currentDetails.forEach((record: any, index: number) => {
+      if (!oGbThis.oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(record)) {
+        existingEntries.push({
+          record,
+          isBackend: false,
+          label: oGbThis.getExistingDetailLabel(record, index)
+        });
+      }
+    });
+
+    backendRows.forEach((record: any) => {
+      const excelRow = Number(record.ExcelRowNumber) || oGbThis.findSourceExcelRow(record);
+      const backendExistingRowId = Number(record.ExistingDetailRowId) || 0;
+      if (backendExistingRowId > 0) {
+        const unitStart = Number(record.UnitStart);
+        const unitEnd = Number(record.UnitEnd);
+        const existingStart = Number(record.ExistingUnitStart);
+        const existingEnd = Number(record.ExistingUnitEnd);
+        const isSameRange = unitStart === existingStart && unitEnd === existingEnd;
+        issues.push({
+          row: excelRow,
+          column: 'Existing contract detail',
+          message: isSameRange
+            ? `This record already exists as DB detail row ${backendExistingRowId}; it was not imported again.`
+            : `Range ${unitStart}-${unitEnd} overlaps DB detail row ${backendExistingRowId} range ${existingStart}-${existingEnd}; it was not imported.`,
+          value: `${record.FromLocation_Text || ''} to ${record.ToLocation_Text || ''}, ${record.ChargeHead_Text || ''}`
+        });
+        return;
+      }
+
+      const exactKey = oGbThis.getMappedDetailBusinessKey(record, true);
+      const semanticExactKey = oGbThis.getSemanticDetailBusinessKey(record, true);
+      const configurationKey = oGbThis.getMappedConfigurationKey(record, true);
+      const semanticConfigurationKey = oGbThis.getSemanticConfigurationKey(record, true);
+      const unitStart = Number(record.UnitStart);
+      const unitEnd = Number(record.UnitEnd);
+
+      let conflict = existingEntries.find(entry =>
+        oGbThis.getMappedDetailBusinessKey(entry.record, entry.isBackend) === exactKey ||
+        oGbThis.getSemanticDetailBusinessKey(entry.record, entry.isBackend) === semanticExactKey
+      );
+      let conflictType = 'duplicate';
+
+      if (!conflict && Number.isFinite(unitStart) && Number.isFinite(unitEnd)) {
+        conflict = existingEntries.find(entry => {
+          const hasSameConfiguration =
+            oGbThis.getMappedConfigurationKey(entry.record, entry.isBackend) === configurationKey ||
+            oGbThis.getSemanticConfigurationKey(entry.record, entry.isBackend) === semanticConfigurationKey;
+          if (!hasSameConfiguration) {
+            return false;
+          }
+          const existingStart = Number(entry.record.UnitStart);
+          const existingEnd = Number(entry.record.UnitEnd);
+          return Number.isFinite(existingStart) && Number.isFinite(existingEnd) &&
+            !(existingEnd < unitStart || existingStart > unitEnd);
+        });
+        conflictType = 'overlap';
+      }
+
+      if (conflict) {
+        const lane = `${record.FromLocation_Text || ''} to ${record.ToLocation_Text || ''}`;
+        const charge = record.ChargeHead_Text || '';
+        const existingStart = Number(conflict.record.UnitStart);
+        const existingEnd = Number(conflict.record.UnitEnd);
+        issues.push({
+          row: excelRow,
+          column: 'Existing contract detail',
+          message: conflictType === 'duplicate'
+            ? `This record already exists as ${conflict.label}; it was not imported again.`
+            : `Range ${unitStart}-${unitEnd} overlaps ${conflict.label} range ${existingStart}-${existingEnd}; it was not imported.`,
+          value: `${lane}, ${charge}`
+        });
+        return;
+      }
+
+      validRows.push(record);
+      existingEntries.push({
+        record,
+        isBackend: true,
+        label: `${record.ExcelSheetName || oGbThis.excelImportSheetName || 'Excel'} row ${excelRow}`
+      });
+    });
+
+    return { validRows, issues };
+  }
+
+  getMappedDetailBusinessKey(record: any, isBackendRecord: boolean): string {
+    const code = (backendName: string, detailName: string) => Number(
+      isBackendRecord ? record[backendName] : record[detailName]?.Code
+    ) || 0;
+    const number = (field: string) => {
+      const parsed = Number(record[field]);
+      return Number.isFinite(parsed) ? parsed : 0;
+    };
+
+    return JSON.stringify([
+      code('GeoScope_Code', 'GeoScope'),
+      code('FromLocation_Code', 'FromLocation'),
+      code('ToLocation_Code', 'ToLocation'),
+      code('TransportMode_Code', 'TransportMode'),
+      code('ChargeHead_Code', 'ChargeHead'),
+      number('FromKm'), number('ToKm'),
+      code('ChargeUnit_Code', 'ChargeUnit'),
+      number('UnitStart'), number('UnitEnd'), number('MinimumWeight'),
+      code('ChargeType_Code', 'ChargeType'),
+      number('RateAmount'), number('MinAmt'),
+      code('Item_Code', 'Item'),
+      code('LrType_Code', 'LrType'),
+      code('PkgType_Code', 'PkgType'),
+      code('VehicleType_Code', 'VehicleType'),
+      code('Consignor_Code', 'Consignor'),
+      code('Consignee_Code', 'Consignee'),
+      record.IsClubCharges === true || record.IsClubCharges === 1
+    ]);
+  }
+
+  getMappedConfigurationKey(record: any, isBackendRecord: boolean): string {
+    const code = (backendName: string, detailName: string) => Number(
+      isBackendRecord ? record[backendName] : record[detailName]?.Code
+    ) || 0;
+    return JSON.stringify([
+      code('GeoScope_Code', 'GeoScope'),
+      code('FromLocation_Code', 'FromLocation'),
+      code('ToLocation_Code', 'ToLocation'),
+      code('TransportMode_Code', 'TransportMode'),
+      code('ChargeHead_Code', 'ChargeHead'),
+      code('Consignor_Code', 'Consignor'),
+      code('Consignee_Code', 'Consignee'),
+      code('PkgType_Code', 'PkgType'),
+      code('Item_Code', 'Item'),
+      code('VehicleType_Code', 'VehicleType'),
+      code('LrType_Code', 'LrType')
+    ]);
+  }
+
+  getSemanticDetailBusinessKey(record: any, isBackendRecord: boolean): string {
+    const text = (backendName: string, detailName: string) => oGbThis.normalizeImportKeyText(
+      isBackendRecord ? record[backendName] : record[detailName]?.Text
+    );
+    const number = (field: string) => {
+      const parsed = Number(record[field]);
+      return Number.isFinite(parsed) ? parsed : 0;
+    };
+    const isClubCharges = ['true', '1', 'yes'].includes(
+      String(record.IsClubCharges ?? '').trim().toLowerCase()
+    ) || record.IsClubCharges === true || record.IsClubCharges === 1;
+
+    return JSON.stringify([
+      text('GeoScope_Text', 'GeoScope'),
+      text('FromLocation_Text', 'FromLocation'),
+      text('ToLocation_Text', 'ToLocation'),
+      text('TransportMode_Text', 'TransportMode'),
+      text('ChargeHead_Text', 'ChargeHead'),
+      number('FromKm'), number('ToKm'),
+      text('ChargeUnit_Text', 'ChargeUnit'),
+      number('UnitStart'), number('UnitEnd'), number('MinimumWeight'),
+      text('ChargeType_Text', 'ChargeType'),
+      number('RateAmount'), number('MinAmt'),
+      text('Item_Text', 'Item'),
+      text('LrType_Text', 'LrType'),
+      text('PkgType_Text', 'PkgType'),
+      text('VehicleType_Text', 'VehicleType'),
+      text('Consignor_Text', 'Consignor'),
+      text('Consignee_Text', 'Consignee'),
+      isClubCharges
+    ]);
+  }
+
+  getSemanticConfigurationKey(record: any, isBackendRecord: boolean): string {
+    const text = (backendName: string, detailName: string) => oGbThis.normalizeImportKeyText(
+      isBackendRecord ? record[backendName] : record[detailName]?.Text
+    );
+    return JSON.stringify([
+      text('GeoScope_Text', 'GeoScope'),
+      text('FromLocation_Text', 'FromLocation'),
+      text('ToLocation_Text', 'ToLocation'),
+      text('TransportMode_Text', 'TransportMode'),
+      text('ChargeHead_Text', 'ChargeHead'),
+      text('Consignor_Text', 'Consignor'),
+      text('Consignee_Text', 'Consignee'),
+      text('PkgType_Text', 'PkgType'),
+      text('Item_Text', 'Item'),
+      text('VehicleType_Text', 'VehicleType'),
+      text('LrType_Text', 'LrType')
+    ]);
+  }
+
+  normalizeImportKeyText(value: any): string {
+    // Import refs use values such as City_Zone_To_City_Zone, while edit-mode
+    // records load display text such as City Zone To City Zone.
+    return String(value ?? '').trim().replace(/[\s_-]+/g, '').toLowerCase();
+  }
+
+  getExistingDetailLabel(record: any, detailIndex: number): string {
+    if (record.ImportExcelRow) {
+      return `${record.ImportExcelSheet || 'Excel'} row ${record.ImportExcelRow}`;
+    }
+    if (Number(record?.RowId) > 0 && Number(record?.DataState?.DBAction) !== 0) {
+      return `DB detail row ${record.RowId}`;
+    }
+    return `detail row ${detailIndex + 1}`;
+  }
+
+  exportExcelImportIssues(): void {
+    if (!oGbThis.excelImportIssues.length) {
+      ManageMsgPanel.showScreenMessage(MsgType.Warning, 'There are no import errors to export.', 'detail');
+      return;
+    }
+
+    const exportRows = oGbThis.excelImportIssues.map((issue: any, index: number) => ({
+      'Error No.': index + 1,
+      'Source File': oGbThis.excelImportFileName || '',
+      'Worksheet': oGbThis.excelImportSheetName || '',
+      'Excel Row': Number(issue.row) > 0 ? Number(issue.row) : '',
+      'Column / Source': issue.column || '',
+      'Error': issue.message || '',
+      'Value': issue.value === undefined || issue.value === null ? '' : issue.value
+    }));
+    const sourceName = String(oGbThis.excelImportFileName || 'sales-contract')
+      .replace(/\.[^.]+$/, '')
+      .replace(/[^a-z0-9_-]+/gi, '-');
+
+    try {
+      oGbThis.oRafaiMimetypeHandlar.exportToExcel(
+        exportRows,
+        `${sourceName}-import-errors.xlsx`,
+        'Import Errors'
+      );
+      ManageMsgPanel.showScreenMessage(
+        MsgType.Info,
+        `${exportRows.length} import error(s) exported to Excel.`,
+        'detail'
+      );
+    } catch (error) {
+      ManageMsgPanel.showScreenMessage(
+        MsgType.Error,
+        `Unable to export import errors: ${oGbThis.getErrorText(error)}`,
+        'detail'
+      );
+    }
+  }
+
+  findSourceExcelRow(backendRecord: any): number {
+    const backendKey = oGbThis.getExcelImportBusinessKey(backendRecord, true);
+    const sourceRecord = oGbThis.Jsondata.find((record: any) =>
+      oGbThis.getExcelImportBusinessKey(record, false) === backendKey
+    );
+    return Number(sourceRecord?.ExcelRowNumber) || 0;
+  }
+
+  findUnreturnedExcelRows(
+    sourceRows: any[],
+    backendRows: any[]
+  ): Array<{ row: number; column: string; message: string; value?: any }> {
+    const returnedCounts = new Map<string, number>();
+    backendRows.forEach(record => {
+      const key = oGbThis.getExcelImportBusinessKey(record, true);
+      returnedCounts.set(key, (returnedCounts.get(key) || 0) + 1);
+    });
+
+    const issues: Array<{ row: number; column: string; message: string; value?: any }> = [];
+    const firstSourceRowByKey = new Map<string, number>();
+    sourceRows.forEach(record => {
+      const key = oGbThis.getExcelImportBusinessKey(record, false);
+      const excelRow = Number(record.ExcelRowNumber) || 0;
+      const firstMatchingRow = firstSourceRowByKey.get(key);
+      if (firstMatchingRow === undefined) firstSourceRowByKey.set(key, excelRow);
+      const remaining = returnedCounts.get(key) || 0;
+      if (remaining > 0) {
+        returnedCounts.set(key, remaining - 1);
+      } else {
+        issues.push({
+          row: excelRow,
+          column: oGbThis.excelImportSheetName || 'Worksheet',
+          message: firstMatchingRow !== undefined
+            ? `Duplicate of Excel row ${firstMatchingRow}; the backend DISTINCT rule returned one copy.`
+            : 'This record was not returned by the backend. The record was rejected or did not match the returned data.',
+          value: `${record.FromLocation || ''} to ${record.ToLocation || ''}, ${record.ChargeHead || ''}`
+        });
+      }
+    });
+    return issues;
+  }
+
+  getExcelImportBusinessKey(record: any, isBackendRecord: boolean): string {
+    const text = (value: any) => String(value ?? '').trim().toLowerCase();
+    const number = (value: any) => {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed : 0;
+    };
+    const value = (inputName: string, outputName?: string) =>
+      isBackendRecord ? record[outputName || inputName] : record[inputName];
+
+    return JSON.stringify([
+      text(value('GeoScope', 'GeoScope_Text')),
+      text(value('FromLocation', 'FromLocation_Text')),
+      text(value('ToLocation', 'ToLocation_Text')),
+      text(value('TransportMode', 'TransportMode_Text')),
+      text(value('ChargeHead', 'ChargeHead_Text')),
+      number(value('FromKm')),
+      number(value('ToKm')),
+      text(value('ChargeUnit', 'ChargeUnit_Text')),
+      number(value('UnitStart')),
+      number(value('UnitEnd')),
+      number(value('MinimumWeight')),
+      text(value('ChargeType', 'ChargeType_Text')),
+      number(value('RateAmount')),
+      number(value('MinAmt')),
+      text(value('Item', 'Item_Text')),
+      text(value('LrType', 'LrType_Text')),
+      text(value('PkgType', 'PkgType_Text')),
+      text(value('VehicleType', 'VehicleType_Text')),
+      text(value('Consignor', 'Consignor_Text')),
+      text(value('Consignee', 'Consignee_Text')),
+      !!value('IsClubCharges')
+    ]);
+  }
+
+  extractBackendError(response: any): string {
+    const candidates: any[] = [
+      response?.ErrorMsg,
+      response?.error?.message,
+      response?.error,
+      response?.Message,
+      response?.message
+    ];
+    const packets = response?.DataOutPackets;
+    if (packets && typeof packets === 'object') {
+      Object.keys(packets).forEach(key => {
+        if (/error|exception|excelimport/i.test(key)) candidates.push(packets[key]);
+      });
+    }
+    for (const candidate of candidates) {
+      const message = oGbThis.getErrorText(candidate, false);
+      if (message) return message;
+    }
+    return 'No error detail was returned. Check the backend/API log for the ExcelImport request.';
+  }
+
+  getErrorText(error: any, useFallback: boolean = true): string {
+    if (error === null || error === undefined) return useFallback ? 'Unknown error.' : '';
+    if (typeof error === 'string') return error.trim();
+    if (error instanceof Error) return error.message;
+    if (error?.message) return String(error.message);
+    try {
+      const text = JSON.stringify(error);
+      return text === '{}' && !useFallback ? '' : text;
+    } catch {
+      return useFallback ? 'Unknown error.' : '';
+    }
+  }
+
+  showExcelImportFailure(message: string, input: HTMLInputElement, addBackendIssue: boolean = true): void {
+    oGbThis.excelImportSummary = message;
+    if (addBackendIssue && !oGbThis.excelImportIssues.length) {
+      oGbThis.excelImportIssues = [{
+        row: 0,
+        column: 'Backend/API',
+        message: `${message} The backend response did not identify a specific Excel row.`
+      }];
+    }
+    ManageMsgPanel.showScreenMessage(MsgType.Error, message, 'detail');
+    oGbThis.finishExcelImport(input);
+  }
+
+  finishExcelImport(input?: HTMLInputElement): void {
+    oGbThis.isExcelImporting = false;
+    if (input) input.value = '';
+    oGbThis.cdr.detectChanges();
   }
 
 
@@ -1872,7 +2965,7 @@ export class SalescontractentryComponent implements OnInit {
   oGbSalesContractEnableDisableMatrix = {
     "Customer": new EnableDisableEntry(
       ControlType.TelrikJqCombo,
-      "oGbThis.oDataEntity.salescontracthead.IsSelfContract === true"
+      "oGbThis.isSelfContractSelected()"
     )
   };
 
@@ -1890,7 +2983,7 @@ export class SalescontractentryComponent implements OnInit {
 
   onIsSelfContractChanged() {
 
-    const isSelf = oGbThis.oDataEntity?.salescontracthead?.IsSelfContract === true;
+    const isSelf = oGbThis.isSelfContractSelected();
 
     if (isSelf) {
 
@@ -1907,6 +3000,8 @@ export class SalescontractentryComponent implements OnInit {
         );
 
       });
+
+      oGbThis.clearPartyFilteredDraftLocations();
 
     }
 

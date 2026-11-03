@@ -19,6 +19,7 @@ using RafaiWFOrm.RafaiWFOrm.Configuration;
 using System.Data;
 using LogisticsCoreApi.DataServices.Transactions.CreditInvoice;
 using System.Diagnostics.Metrics;
+using Newtonsoft.Json.Linq;
 using LogisticsCoreApi.DataModel.RafaiWFOrm.Lr;
 using LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.Lhs;
 
@@ -48,7 +49,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.PendingForBilling
                 {
                     using (SqlConnection oSqlConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn))
                     {
-                        using (SqlCommand oSqlCmd = new SqlCommand("lgt_sp_CalculateGSTLRWiseForCreditInvoice", oSqlConn))
+                        using (SqlCommand oSqlCmd = new SqlCommand("lgt_sp_CalculateGSTLRWiseForCreditInvoice_Rightway", oSqlConn))
                         {
                             oSqlCmd.CommandType = CommandType.StoredProcedure;
                             oSqlCmd.Parameters.AddWithValue("@JWF_GST_STATE_COMPARE", JWF_GST_STATE_COMPARE);
@@ -154,45 +155,67 @@ namespace LogisticsCoreApi.DataServices.Transactions.PendingForBilling
         public static Dictionary<string, string> getPendingBillList(Dictionary<string, string> oPageDataSpec, CoreSessionData oCoreSessionData)
         {
             PendingBillListDataEntity oPendingBillListDataEntity = new PendingBillListDataEntity();
-
             List<object> aDataObjects = new List<object>();
             SqlDataReader oSqlReader = null!;
             Dictionary<string, string> oRetValue = new Dictionary<string, string>();
             LogisticSessionData oLogisticSessionData = new LogisticSessionData();
-
             try
             {
                 oLogisticSessionData = AppDataAccess.retrieveLegacyLoginSessionData(oCoreSessionData);
-                DateTime FromDate = Convert.ToDateTime(oPageDataSpec["FromDate"]);
-                DateTime ToDate = Convert.ToDateTime(oPageDataSpec["ToDate"]);
+
+                // Safely parse dates - blank/invalid => null (will be passed as DBNull to SQL)
+                DateTime? FromDate = null;
+                DateTime? ToDate = null;
+
+                if (oPageDataSpec.ContainsKey("FromDate") && !string.IsNullOrWhiteSpace(oPageDataSpec["FromDate"]))
+                {
+                    DateTime oParsedFromDate;
+                    if (DateTime.TryParse(oPageDataSpec["FromDate"], out oParsedFromDate))
+                    {
+                        FromDate = oParsedFromDate;
+                    }
+                }
+
+                if (oPageDataSpec.ContainsKey("ToDate") && !string.IsNullOrWhiteSpace(oPageDataSpec["ToDate"]))
+                {
+                    DateTime oParsedToDate;
+                    if (DateTime.TryParse(oPageDataSpec["ToDate"], out oParsedToDate))
+                    {
+                        ToDate = oParsedToDate;
+                    }
+                }
+
                 string Party = Convert.ToString(oPageDataSpec["Party"]);
                 string SearchType = oPageDataSpec.ContainsKey("SearchType") ? Convert.ToString(oPageDataSpec["SearchType"]) : "";
-                // if (Party !="")
-                //{
+                string IndentNo = oPageDataSpec.ContainsKey("IndentNo") ? Convert.ToString(oPageDataSpec["IndentNo"]) : "";
+                string LrNo = oPageDataSpec.ContainsKey("LrNo") ? Convert.ToString(oPageDataSpec["LrNo"]) : "";
+
                 using (SqlConnection oSqlConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn))
                 {
                     using (SqlCommand oSqlCmd = new SqlCommand("lgt_sp_SelectGcListAvailableForPendingforBill", oSqlConn))
                     {
                         oSqlCmd.CommandType = CommandType.StoredProcedure;
-                        oSqlCmd.Parameters.AddWithValue("@FromDate", FromDate);
-                        oSqlCmd.Parameters.AddWithValue("@ToDate", ToDate);
+
+                        SqlParameter oFromDateParam = oSqlCmd.Parameters.Add("@FromDate", SqlDbType.Date);
+                        oFromDateParam.Value = (object)FromDate ?? DBNull.Value;
+
+                        SqlParameter oToDateParam = oSqlCmd.Parameters.Add("@ToDate", SqlDbType.Date);
+                        oToDateParam.Value = (object)ToDate ?? DBNull.Value;
+
                         oSqlCmd.Parameters.AddWithValue("@sLoginBranchRowId", oLogisticSessionData.LoginBranch.Code);
                         oSqlCmd.Parameters.AddWithValue("@sCustRowId", Party);
                         oSqlCmd.Parameters.AddWithValue("@sSearchType", SearchType);
-
-
+                        oSqlCmd.Parameters.AddWithValue("@sIndentNo", IndentNo);
+                        oSqlCmd.Parameters.AddWithValue("@sLrNo", LrNo);
                         oSqlConn.Open();
                         oSqlReader = oSqlCmd.ExecuteReader();
-
                         aDataObjects = RafaiWFOrmImplementation.getSqlToObject(typeof(LRData), typeof(LRData).GetProperties(), oSqlReader);
-
                         if (aDataObjects.Count > 0)
                         {
                             oPendingBillListDataEntity.oLRData = aDataObjects.Cast<LRData>().ToList();
                         }
                     }
                 }
-                // }
                 oRetValue.Add("PendingBillLRDataEntity", JsonConvert.SerializeObject(oPendingBillListDataEntity));
             }
             catch (Exception oException)
@@ -201,7 +224,6 @@ namespace LogisticsCoreApi.DataServices.Transactions.PendingForBilling
             }
             return oRetValue;
         }
-
         public static Dictionary<string, string> getBookingChargestLRWise(Dictionary<string, string> oPageDataSpec, CoreSessionData oCoreSessionData)
         {
             PendingBillChargesDataEntity oPendingBillChargesDataEntity = new PendingBillChargesDataEntity();
@@ -326,6 +348,16 @@ namespace LogisticsCoreApi.DataServices.Transactions.PendingForBilling
                 string LRJson = Convert.ToString(oPageDataSpec["LRJson"]);
                 string PartyIds = Convert.ToString(oPageDataSpec["PartyIds"]);
                 string BillMode = oPageDataSpec.ContainsKey("BillMode") ? Convert.ToString(oPageDataSpec["BillMode"]) : "bulk";
+                string sTransportModeCode = oPageDataSpec.ContainsKey("TransportModeCode") ? Convert.ToString(oPageDataSpec["TransportModeCode"]) : "-1";
+                string sTransportModeText = oPageDataSpec.ContainsKey("TransportModeText") ? Convert.ToString(oPageDataSpec["TransportModeText"]) : "";
+                int nTransportModeCode = -1;
+                Int32.TryParse(sTransportModeCode, out nTransportModeCode);
+
+                if (isPendingBillTransportModeMandatory() && nTransportModeCode <= 0)
+                {
+                    oRetData.Add("StatusMsg", "Please select Transport Mode.");
+                    return new ApiOutputWrap() { Result = -1, ErrorMsg = "Please select Transport Mode.", DataOutPackets = oRetData };
+                }
 
                 if (LRJson != "")
                 {
@@ -342,7 +374,11 @@ namespace LogisticsCoreApi.DataServices.Transactions.PendingForBilling
                                 continue;
                             }
 
-                            PendingBillEntity oSavedPendingBillEntity = createPendingBillEntity(oLogisticSessionData, oBillGroup.BillingPartyID);
+                            PendingBillEntity oSavedPendingBillEntity = createPendingBillEntity(
+                                oLogisticSessionData,
+                                oBillGroup.BillingPartyID,
+                                nTransportModeCode,
+                                sTransportModeText);
                             fillPendingBillEntityDetails(oSavedPendingBillEntity, oBillGroup.LRData);
 
                             if (oSavedPendingBillEntity.creditinvoicechallendetailSales != null && oSavedPendingBillEntity.creditinvoicechallendetailSales.Count > 0)
@@ -446,7 +482,11 @@ namespace LogisticsCoreApi.DataServices.Transactions.PendingForBilling
             return aRetValue;
         }
 
-        private static PendingBillEntity createPendingBillEntity(LogisticSessionData oLogisticSessionData, int nPartyId)
+        private static PendingBillEntity createPendingBillEntity(
+            LogisticSessionData oLogisticSessionData,
+            int nPartyId,
+            int nTransportModeCode,
+            string sTransportModeText)
         {
             PendingBillEntity oSavedPendingBillEntity = new PendingBillEntity();
             AppDropdownListElement oAppDropdownList = new AppDropdownListElement();
@@ -456,6 +496,11 @@ namespace LogisticsCoreApi.DataServices.Transactions.PendingForBilling
             oSavedPendingBillEntity.creditinvoicechallenHead.EntryDate = DateTime.Now;
             oSavedPendingBillEntity.creditinvoicechallenHead.isFinal = 1;
             oSavedPendingBillEntity.creditinvoicechallenHead.Customer.Code = nPartyId.ToString();
+            oSavedPendingBillEntity.creditinvoicechallenHead.TransportMode = new ObjectReference
+            {
+                Code = nTransportModeCode > 0 ? nTransportModeCode.ToString() : "-1",
+                Text = nTransportModeCode > 0 ? sTransportModeText : ""
+            };
 
             int BsId = 0; string StateName = "";
             GetBillingState(Convert.ToInt32(oLogisticSessionData.LoginBranch.Code), out BsId, out StateName);
@@ -496,6 +541,21 @@ namespace LogisticsCoreApi.DataServices.Transactions.PendingForBilling
             oSavedPendingBillEntity.creditinvoicechallendetailSales = new List<PendingBillChallenDetailSales>();
 
             return oSavedPendingBillEntity;
+        }
+
+        private static bool isPendingBillTransportModeMandatory()
+        {
+            try
+            {
+                string sAppVariables = AppDataAccess.getAppVariables("LGT_IS_TRANSPORT_MODE_PB_COM");
+                JObject oVariables = JObject.Parse(sAppVariables);
+                return String.Equals(Convert.ToString(oVariables["LGT_IS_TRANSPORT_MODE_PB_COM"]), "1", StringComparison.OrdinalIgnoreCase);
+            }
+            catch (Exception oException)
+            {
+                ApiLogService.writeExceptionApiLog("isPendingBillTransportModeMandatory()", oException);
+                return false;
+            }
         }
         private static bool GetBillingPartyAddressAndState(int nPartyId, out int nAddressId, out string sAddressText, out int nStateId, out string sStateName)
         {

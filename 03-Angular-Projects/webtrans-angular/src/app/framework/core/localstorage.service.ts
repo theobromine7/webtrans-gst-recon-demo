@@ -1,5 +1,10 @@
 import { Injectable, NgZone } from '@angular/core';
-import { LogisticSessionData, ObjectReference, CoreSessionData, CoreSessionService } from 'src/app/framework/core/core-models';
+import {
+  LogisticSessionData,
+  ObjectReference,
+  CoreSessionData,
+  CoreSessionService,
+} from 'src/app/framework/core/core-models';
 
 /**
  * Keys that belong to the logged in session. Pages that still call
@@ -9,14 +14,20 @@ import { LogisticSessionData, ObjectReference, CoreSessionData, CoreSessionServi
  * this service without any change in those files.
  */
 const aSessionStorageKeys: string[] = [
-  'LegacySessionData', 'LegacySessionId', 'LegacySessionLastActivityAt', 'LegacySessionExpired',
-  'LegacySessionChanged', 'WebtransActiveSidebarMenuId', 'integratedSrc', 'integratedSessionId'
+  'LegacySessionData',
+  'LegacySessionId',
+  'LegacySessionLastActivityAt',
+  'LegacySessionExpired',
+  'LegacySessionChanged',
+  'WebtransActiveSidebarMenuId',
+  'integratedSrc',
+  'integratedSessionId',
 ];
 
 const oNativeStorage = {
   getItem: Storage.prototype.getItem,
   setItem: Storage.prototype.setItem,
-  removeItem: Storage.prototype.removeItem
+  removeItem: Storage.prototype.removeItem,
 };
 
 (function redirectSessionKeysToSessionStorage(): void {
@@ -28,7 +39,10 @@ const oNativeStorage = {
 
   const getTarget = (oStorage: Storage, sKey: string): Storage => {
     try {
-      if (oStorage === window.localStorage && aSessionStorageKeys.indexOf(String(sKey)) > -1) {
+      if (
+        oStorage === window.localStorage &&
+        aSessionStorageKeys.indexOf(String(sKey)) > -1
+      ) {
         return window.sessionStorage;
       }
     } catch {
@@ -58,7 +72,7 @@ const oNativeStorage = {
  * and the idle timeout keep working exactly as they did with localStorage.
  */
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class LocalStorageService {
   private readonly sSessionChangedKey: string = 'LegacySessionChanged';
@@ -84,7 +98,12 @@ export class LocalStorageService {
   public getSessionData(): LogisticSessionData {
     const sSessionData: string = this.getData('LegacySessionData');
 
-    if (!sSessionData || !sSessionData.trim() || sSessionData === 'null' || sSessionData === 'undefined') {
+    if (
+      !sSessionData ||
+      !sSessionData.trim() ||
+      sSessionData === 'null' ||
+      sSessionData === 'undefined'
+    ) {
       return null;
     }
 
@@ -99,34 +118,50 @@ export class LocalStorageService {
     const customData = oSessionData?.CustomData ?? {};
     // Older sessions have no explicit switch: presence of the SP list enables it.
     const flag = customData.LoginGodownEnabled;
-    return flag === undefined ? customData.Godowns !== undefined :
-      flag === true || flag === 1 || flag === '1' || flag === 'true';
+    return flag === undefined
+      ? customData.Godowns !== undefined
+      : flag === true || flag === 1 || flag === '1' || flag === 'true';
   }
 
-  public isSessionSelectionComplete(oSessionData: any = this.getSessionData()): boolean {
+  public isSessionSelectionComplete(
+    oSessionData: any = this.getSessionData(),
+  ): boolean {
     if (!oSessionData) {
       return false;
     }
 
-    if (oSessionData.IsSessionSelectionComplete === false || oSessionData.IsSessionSelectionComplete === 'false') {
+    if (
+      oSessionData.IsSessionSelectionComplete === false ||
+      oSessionData.IsSessionSelectionComplete === 'false'
+    ) {
       return false;
     }
 
     const hasValidCode = (oValue: any): boolean => {
       const sCode = String(oValue?.Code ?? '').trim();
-      return !!sCode && sCode !== '-1' && sCode !== '0' && sCode.toLowerCase() !== 'null' && sCode.toLowerCase() !== 'undefined';
+      return (
+        !!sCode &&
+        sCode !== '-1' &&
+        sCode !== '0' &&
+        sCode.toLowerCase() !== 'null' &&
+        sCode.toLowerCase() !== 'undefined'
+      );
     };
 
-    return hasValidCode(oSessionData.LoginAccount)
-      && hasValidCode(oSessionData.LoginDept)
-      && hasValidCode(oSessionData.LoginBranch)
-      && hasValidCode(oSessionData.FinancialYearObj)
-      && (!this.isLoginGodownEnabled(oSessionData) || hasValidCode(oSessionData.LoginGodown));
+    return (
+      hasValidCode(oSessionData.LoginAccount) &&
+      hasValidCode(oSessionData.LoginDept) &&
+      hasValidCode(oSessionData.LoginBranch) &&
+      hasValidCode(oSessionData.FinancialYearObj) &&
+      (!this.isLoginGodownEnabled(oSessionData) ||
+        hasValidCode(oSessionData.LoginGodown))
+    );
   }
 
   public getSessionData1(): LogisticSessionData {
-    let oEmptyObjectReference: ObjectReference = {"Code": "-1", "Text": ""},
-      sAngularFrameUrl: string = window.location.href, sLegacySessionId: string = '',
+    let oEmptyObjectReference: ObjectReference = { Code: '-1', Text: '' },
+      sAngularFrameUrl: string = window.location.href,
+      sLegacySessionId: string = '',
       oLocalSessionData: any = {};
 
     let oRetValue: LogisticSessionData = {
@@ -138,17 +173,21 @@ export class LocalStorageService {
       LoginUserAccessClass: oEmptyObjectReference,
       LoginGodown: oEmptyObjectReference,
       FinancialYear: '',
-      CustomData: {}
-    }
+      CustomData: {},
+    };
 
     try {
-      sLegacySessionId = sAngularFrameUrl.split('?')[1].split('&')[0].split('=')[1];
+      sLegacySessionId = sAngularFrameUrl
+        .split('?')[1]
+        .split('&')[0]
+        .split('=')[1];
       oLocalSessionData = JSON.parse(this.getData(sLegacySessionId));
     } catch {
-      console.log("getSessionData() Error in parse of legacy session id");
+      console.log('getSessionData() Error in parse of legacy session id');
     }
 
-    oRetValue.CoreSessionData.LegacySessionId = oLocalSessionData.LegacySessionId;
+    oRetValue.CoreSessionData.LegacySessionId =
+      oLocalSessionData.LegacySessionId;
     oRetValue.LoginBranch = oLocalSessionData.LoginBranch;
     oRetValue.LoginAccount = oLocalSessionData.LoginAccount;
     oRetValue.LoginDept = oLocalSessionData.LoginDept;
@@ -168,17 +207,24 @@ export class LocalStorageService {
     this.dispatchLocalChange(sKey);
   }
 
-  public publishSessionChanged(sLegacySessionId: string, sReason: string = 'SessionUpdated') {
+  public publishSessionChanged(
+    sLegacySessionId: string,
+    sReason: string = 'SessionUpdated',
+  ) {
     const oChangeInfo: any = {
       LegacySessionId: sLegacySessionId,
       Reason: sReason,
       SourceTabId: this.getTabId(),
-      ChangedAt: new Date().toISOString()
+      ChangedAt: new Date().toISOString(),
     };
     const sChangeInfo: string = JSON.stringify(oChangeInfo);
 
     this.oStorage.setItem(this.sSessionChangedKey, sChangeInfo);
-    this.postChannelMessage({ Type: 'SessionChanged', Key: this.sSessionChangedKey, Value: sChangeInfo });
+    this.postChannelMessage({
+      Type: 'SessionChanged',
+      Key: this.sSessionChangedKey,
+      Value: sChangeInfo,
+    });
   }
 
   public getSessionChangedKey(): string {
@@ -205,7 +251,11 @@ export class LocalStorageService {
   public getData(sKey: string) {
     return this.oStorage.getItem(sKey);
   }
-
+  public setData(sKey: string, sValue: string): void {
+    this.oStorage.setItem(sKey, sValue);
+    this.postChannelMessage({ Type: 'Set', Key: sKey });
+    this.dispatchLocalChange(sKey);
+  }
   public removeData(sKey: string) {
     this.oStorage.removeItem(sKey);
     this.postChannelMessage({ Type: 'Remove', Key: sKey });
@@ -253,13 +303,19 @@ export class LocalStorageService {
           return;
         }
         lDone = true;
-        this.aChannelHandlers.splice(this.aChannelHandlers.indexOf(onSnapshot), 1);
+        this.aChannelHandlers.splice(
+          this.aChannelHandlers.indexOf(onSnapshot),
+          1,
+        );
         window.clearTimeout(nTimeoutHandle);
         resolve();
       };
 
       const onSnapshot = (oMessage: any) => {
-        if (oMessage?.Type !== 'SessionSnapshot' || oMessage.TargetTabId !== this.getTabId()) {
+        if (
+          oMessage?.Type !== 'SessionSnapshot' ||
+          oMessage.TargetTabId !== this.getTabId()
+        ) {
           return;
         }
 
@@ -300,7 +356,11 @@ export class LocalStorageService {
         break;
       case 'SessionRequest':
         if (this.getData('LegacySessionData')) {
-          this.postChannelMessage({ Type: 'SessionSnapshot', TargetTabId: oMessage.SourceTabId, Data: this.getSharedSnapshot() });
+          this.postChannelMessage({
+            Type: 'SessionSnapshot',
+            TargetTabId: oMessage.SourceTabId,
+            Data: this.getSharedSnapshot(),
+          });
         }
         return;
     }
@@ -330,14 +390,19 @@ export class LocalStorageService {
     try {
       this.oChannel.postMessage({ ...oMessage, SourceTabId: this.getTabId() });
     } catch (oError) {
-      console.error('LocalStorageService: unable to sync session with other tabs.', oError);
+      console.error(
+        'LocalStorageService: unable to sync session with other tabs.',
+        oError,
+      );
     }
   }
 
   private dispatchLocalChange(sKey: string | null): void {
-    window.dispatchEvent(new CustomEvent('WebtransLocalStorageChanged', {
-      detail: { key: sKey }
-    }));
+    window.dispatchEvent(
+      new CustomEvent('WebtransLocalStorageChanged', {
+        detail: { key: sKey },
+      }),
+    );
   }
 
   /**
@@ -345,7 +410,8 @@ export class LocalStorageService {
    * different for every client hosted on the domain.
    */
   private resolveClientScope(): string {
-    const sBaseHref: string = document.getElementsByTagName('base')[0]?.getAttribute('href') || '/';
+    const sBaseHref: string =
+      document.getElementsByTagName('base')[0]?.getAttribute('href') || '/';
 
     try {
       return new URL(sBaseHref, window.location.origin).pathname.toLowerCase();
@@ -367,7 +433,9 @@ export class LocalStorageService {
    * so if this tab was previously used for another client, drop that client's data.
    */
   private resetStorageIfClientChanged(): void {
-    const sStoredScope: string | null = this.oStorage.getItem(this.sClientScopeKey);
+    const sStoredScope: string | null = this.oStorage.getItem(
+      this.sClientScopeKey,
+    );
 
     if (sStoredScope !== null && sStoredScope !== this.sClientScope) {
       this.oStorage.clear();
@@ -383,12 +451,17 @@ export class LocalStorageService {
   private removeOldLocalStorageSession(): void {
     try {
       // Native calls: the redirect above would otherwise send these to sessionStorage.
-      const sOldLegacySessionId: string | null = oNativeStorage.getItem.call(localStorage, 'LegacySessionId');
+      const sOldLegacySessionId: string | null = oNativeStorage.getItem.call(
+        localStorage,
+        'LegacySessionId',
+      );
       if (sOldLegacySessionId) {
         oNativeStorage.removeItem.call(localStorage, sOldLegacySessionId);
       }
 
-      aSessionStorageKeys.forEach((sKey: string) => oNativeStorage.removeItem.call(localStorage, sKey));
+      aSessionStorageKeys.forEach((sKey: string) =>
+        oNativeStorage.removeItem.call(localStorage, sKey),
+      );
     } catch {
       // localStorage unavailable: nothing to clean up.
     }

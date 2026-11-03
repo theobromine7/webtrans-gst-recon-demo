@@ -1814,6 +1814,7 @@ if (
   //   }
   // }
 
+
    TripClosingPrint(): void {
       let sPrintUrl: string = oGbThis.oAppVariables['LGT_TRIP_CLOSING_PRINT_URL'],
         oSessionData: LogisticSessionData = oGbThis.oLogisticSessionData;
@@ -1823,6 +1824,25 @@ if (
      oGbThis.addDebugInfo(sPrintUrl);
       window.open(sPrintUrl);
     }
+  //  TripClosingPrint(): void {
+  //   const nTripRowId = Number(oGbThis.oDataEntity?.TripDetail?.RowId);
+  //   if (!Number.isInteger(nTripRowId) || nTripRowId <= 0) {
+  //     ManageMsgPanel.showScreenMessage(
+  //       MsgType.Error,
+  //       'Save the Trip Closing entry before printing.',
+  //       'head',
+  //     );
+  //     return;
+  //   }
+
+  //   const sPrintUrl = buildLegacyUrl(
+  //     oGbThis.oRouter,
+  //     ['/App', 'TripPrint'],
+  //     sGbLegacySessionId,
+  //     { EntityRowId: String(nTripRowId) },
+  //   );
+  //   window.open(sPrintUrl, '_blank', 'noopener,noreferrer');
+  // }
 
      addDebugInfo(sDebugText: string) {
     oGbThis.sDebugInfo = new Date() + ":" + oGbThis.sDebugInfo + "\n" + sDebugText;

@@ -75,6 +75,8 @@ namespace LogisticsCoreApi
             new Component() { ComponentId = "LGT_Auth", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Auth.AuthDataService", Active = true },
             new Component() { ComponentId = "LGT_RECEIPT", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Transactions.BillReceipt.BillReceiptDataService", Active = true },
             new Component() { ComponentId = "LGT_REPAIR_RECEIVE", ApiDataServiceClass = " LogisticsCoreApi.DataServices.Transactions.RepairReceive.RepairReceiveDataService" , Active = true },
+         new Component() { ComponentId = "LGT_PAYMENTRECEIPT_OLD", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Transactions.PaymentReceipt_old.PaymentReceiptDataService", Active = true },
+             new Component() { ComponentId = "LGT_RECEIPT_OLD", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Transactions.BillReceipt_old.BillReceiptDataService", Active = true },
 
             new Component() { ComponentId = "LGT_LARC1", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Transactions.LARC1.LARC1DataService", Active = true },
             new Component() { ComponentId = "LGT_PAYMENTRECEIPT", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Transactions.PaymentReceipt.PaymentReceiptDataService", Active = true },
@@ -151,7 +153,6 @@ namespace LogisticsCoreApi
             new Component() { ComponentId = "LGT_MATHADI_ENTRY", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Masters.MathadiEntry.MathadiEntryDataService", Active = true  },
             new Component() { ComponentId = "LGT_COMPONENT_MASTER", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Masters.ComponentMaster.ComponentMasterDataService", Active = true  },
             new Component() { ComponentId = "LGT_LOCAL_ROUTE", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Masters.LocalRoute.LocalRouteDataService", Active = true  },
-            new Component() { ComponentId = "LGT_LHSRATE", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Masters.LhsRate.LhsRateDataService", Active = true },
 
 
         };

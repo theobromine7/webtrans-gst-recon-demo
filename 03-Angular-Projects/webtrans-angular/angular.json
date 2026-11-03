@@ -33,7 +33,12 @@
               "src/favicon.ico",
               "src/assets",
               "src/manifest.webmanifest",
-              "src/manifest.webmanifest"
+              "src/manifest.webmanifest",
+              {
+                "glob": "*.js",
+                "input": "src/runtime-config",
+                "output": "runtime-config"
+              }
             ],
             "styles": [
               "src/assets/css/style.css",

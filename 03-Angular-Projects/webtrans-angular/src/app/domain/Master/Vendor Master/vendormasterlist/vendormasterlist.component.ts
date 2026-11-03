@@ -251,6 +251,7 @@ export class VendormasterlistComponent implements OnInit, AfterViewInit { // Add
          
   
           const result = oApiResponse.oDataOutPackets.Result1 || [];
+          oGbThis.lPageDataLoaded = Promise.resolve(true);
                 oGbThis.rowData = result;
                 console.log("result", result)
                 if (!result.length) return;
@@ -291,7 +292,7 @@ export class VendormasterlistComponent implements OnInit, AfterViewInit { // Add
                   oGbThis.agGrid.columnApi.autoSizeColumns(allCols, false);
                 }, 200);
           
-                oGbThis.lPageDataLoaded = Promise.resolve(true);
+                
         }
       );
     }

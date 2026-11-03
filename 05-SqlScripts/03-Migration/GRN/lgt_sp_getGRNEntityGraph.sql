@@ -35,7 +35,7 @@ BEGIN
 		GH.row_id2po_head as PoNumber_Code,
 		PO.po_number as PoNumber_Text,
         GH.stock_status2app_list_elm AS Stockstatus_Code,
-        al1.name AS Stockstatus_Text,
+        isnull(al1.name,'Initiated') AS Stockstatus_Text,
         GH.IsFinal,
 		GH.tdsnature2party_tdscat AS TDSNature_Code,
         TN.tds_nature AS TDSNature_Text,

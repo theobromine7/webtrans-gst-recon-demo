@@ -56,7 +56,7 @@
 									[disabled]="lIsReportLoading" (click)="onClickRunReport()">
 									<i class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
 								</button>
-								<button type="button" id="btnVtrExport" title="Export to CSV"
+								<button type="button" id="btnVtrExport" title="Export to Excel"
 									class="btn btn-outline-secondary btn-only-icon mx-2"
 									[disabled]="lIsReportLoading || !vehicleBlocks.length" (click)="onClickExport()">
 									<i
@@ -159,7 +159,7 @@
 											<ng-template #vtrValueCells>
 												<div class="vtr-cell vtr-data-cell" *ngFor="let oColumn of oBlock.columns"
 													[ngClass]="{'vtr-num': isNumericRow(oMetric), 'vtr-na-cell': isNaRow(oMetric)}"
-													[attr.title]="isNumericRow(oMetric) ? null : getCellValue(oMetric, oColumn)">{{getCellValue(oMetric, oColumn)}}</div>
+													[attr.title]="getCellValue(oMetric, oColumn)">{{getCellValue(oMetric, oColumn)}}</div>
 											</ng-template>
 										</div>
 									</div>
@@ -181,45 +181,6 @@
 						</div>
 					</div>
 
-					<!-- <div class="vtr-legend" *ngIf="!lIsReportLoading && !sErrorMessage && vehicleBlocks.length">
-						<div class="vtr-legend-block">
-							<div class="vtr-legend-title">Workbook notes</div>
-							<ul>
-								<li>Rows follow the order of VehicleTripReport_Format.xlsx. Row 25 (all trip charges row wise)
-									and row 49 (driver settlement formula) are the annotation rows of the workbook.</li>
-								<li>Rows marked <span class="vtr-s-chip">[S]</span> are supplemental rows. They expose charge
-									heads that have no dedicated workbook row, so the charge breakdown reconciles with
-									"Total Trip Cost".</li>
-								<li>Trip level values are repeated on every LHS column of the trip and are counted once in the
-									Total column. LHS level values are summed across the LHS columns.</li>
-								<li>Expense and fuel attribution: explicit LHS link, else the LHS whose operating window contains
-									the transaction date, else trip level (Total column only).</li>
-							</ul>
-						</div>
-
-						<div class="vtr-legend-block">
-							<div class="vtr-legend-title">Missing database source (rendered as N/A)</div>
-							<ul>
-								<li *ngFor="let oMetric of naMetrics">
-									<span class="vtr-legend-row">Row {{oMetric.excelRow}}</span>
-									<strong>{{oMetric.label}}</strong> &ndash; {{oMetric.reason}}
-								</li>
-							</ul>
-						</div>
-
-						<div class="vtr-legend-block">
-							<div class="vtr-legend-title">Calculated rows</div>
-							<ul>
-								<ng-container *ngFor="let oMetric of metrics">
-									<li *ngIf="oMetric.formula">
-										<span class="vtr-legend-row"
-											*ngIf="oMetric.excelRow">Row {{oMetric.excelRow}}</span>
-										<strong>{{oMetric.label}}</strong> &ndash; {{oMetric.formula}}
-									</li>
-								</ng-container>
-							</ul>
-						</div>
-					</div> -->
 				</div>
 			</div>
 		</div>
