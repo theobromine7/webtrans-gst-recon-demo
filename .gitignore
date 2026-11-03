@@ -4,3 +4,7 @@ bin/
 obj/
 node_modules/
 dist/
+*.log
+logs/
+ApiLog/
+wwwroot/ApiLog/
