@@ -330,18 +330,68 @@ namespace LogisticsCoreApi.DataServices.Transactions.SalesContract
 
 
 
-        
 
 
 
 
 
-       
+
+
 
         private static ApiOutputWrap managePreSaveValidations(salescontractEntity oUserEntryEntity, Boolean lIsNewEntity, LogisticSessionData oLogisticSessionData)
         {
             Dictionary<string, string> oParms = new Dictionary<string, string>();
             ApiOutputWrap oRetResponse = new ApiOutputWrap() { Result = 1, ErrorMsg = "", DataOutPackets = new Dictionary<string, string>() { } };
+
+            SalesContractHead oHead = oUserEntryEntity.salescontracthead!;
+            bool isSelfContract = oHead.IsSelfContract == true;
+            int partyRowId = 0;
+            Int32.TryParse(oHead.Customer?.Code, out partyRowId);
+            bool hasActiveDetails = (oUserEntryEntity.salescontractDetail ?? new List<SalesContractDetail>())
+                .Any(detail => detail.DataState.DBAction != DBActionState.Delete);
+
+            if (!isSelfContract && partyRowId <= 0)
+            {
+                oRetResponse.Result = -1;
+                oRetResponse.ErrorMsg = "Party is required when Is Self Contract is unchecked.";
+                return oRetResponse;
+            }
+
+            /* Once details exist, their party-specific Zone/City Zone references depend on the
+               header Party. Prevent callers from bypassing the Angular header lock. */
+            if (!lIsNewEntity && hasActiveDetails && oHead.RowId > 0)
+            {
+                using (SqlConnection connection = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn))
+                using (SqlCommand command = new SqlCommand(@"
+                    SELECT TOP 1 ISNULL(customer2bus_cust, 0), ISNULL(isselfcontract, 0), ISNULL(clone_rowid, 0)
+                    FROM tbl_contract_head
+                    WHERE row_id = @ContractRowId
+                      AND EXISTS
+                      (
+                          SELECT 1 FROM tbl_contract_details
+                          WHERE contract_id2contract_head = @ContractRowId
+                      );", connection))
+                {
+                    command.Parameters.AddWithValue("@ContractRowId", oHead.RowId);
+                    connection.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            int savedPartyRowId = Convert.ToInt32(reader.GetValue(0));
+                            bool savedIsSelfContract = Convert.ToBoolean(reader.GetValue(1));
+                            int cloneSourceRowId = Convert.ToInt32(reader.GetValue(2));
+                            bool isClonedContract = cloneSourceRowId > 0;
+                            if (!isClonedContract && savedPartyRowId != partyRowId || savedIsSelfContract != isSelfContract)
+                            {
+                                oRetResponse.Result = -1;
+                                oRetResponse.ErrorMsg = "Party and Is Self Contract cannot be changed after contract details have been added.";
+                                return oRetResponse;
+                            }
+                        }
+                    }
+                }
+            }
 
             if ((lIsNewEntity))
             {
@@ -511,11 +561,34 @@ namespace LogisticsCoreApi.DataServices.Transactions.SalesContract
 
                 // The JSON data (Excel data) received from frontend
                 string jsonData = DataInPackets.ContainsKey("JsonData") ? DataInPackets["JsonData"] : string.Empty;
+                int contractHeadRowId = 0;
+                if (DataInPackets.ContainsKey("ContractHeadRowId"))
+                {
+                    Int32.TryParse(DataInPackets["ContractHeadRowId"], out contractHeadRowId);
+                }
+                string deletedDetailRowIds = DataInPackets.ContainsKey("DeletedDetailRowIds")
+                    ? DataInPackets["DeletedDetailRowIds"]
+                    : string.Empty;
+                int partyRowId = 0;
+                if (DataInPackets.ContainsKey("PartyRowId"))
+                {
+                    Int32.TryParse(DataInPackets["PartyRowId"], out partyRowId);
+                }
+                bool isSelfContract = DataInPackets.ContainsKey("IsSelfContract") &&
+                    (DataInPackets["IsSelfContract"] == "1" ||
+                     DataInPackets["IsSelfContract"].Equals("true", StringComparison.OrdinalIgnoreCase));
 
                 if (string.IsNullOrWhiteSpace(jsonData))
                 {
                     oApiOutputWrap.Result = -1;
                     oApiOutputWrap.ErrorMsg = "No Excel data received.";
+                    return oApiOutputWrap;
+                }
+
+                if (!isSelfContract && partyRowId <= 0)
+                {
+                    oApiOutputWrap.Result = -1;
+                    oApiOutputWrap.ErrorMsg = "Party is required before importing contract details when Is Self Contract is unchecked.";
                     return oApiOutputWrap;
                 }
 
@@ -525,6 +598,10 @@ namespace LogisticsCoreApi.DataServices.Transactions.SalesContract
                     {
                         oSqlCmd.CommandType = CommandType.StoredProcedure;
                         oSqlCmd.Parameters.AddWithValue("@JsonData", jsonData);
+                        oSqlCmd.Parameters.AddWithValue("@ContractHeadRowId", contractHeadRowId);
+                        oSqlCmd.Parameters.AddWithValue("@DeletedDetailRowIds", deletedDetailRowIds);
+                        oSqlCmd.Parameters.AddWithValue("@PartyRowId", partyRowId);
+                        oSqlCmd.Parameters.AddWithValue("@IsSelfContract", isSelfContract);
 
                         oSqlConn.Open();
                         oSqlCmd.CommandTimeout = 360;
@@ -553,6 +630,20 @@ namespace LogisticsCoreApi.DataServices.Transactions.SalesContract
                     }
                 }
             }
+            catch (SqlException ex)
+            {
+                oApiOutputWrap.Result = -1;
+                string procedure = string.IsNullOrWhiteSpace(ex.Procedure)
+                    ? "lgt_sp_getExcelSalesContractData"
+                    : ex.Procedure;
+                oApiOutputWrap.ErrorMsg = String.Format(
+                    "Excel import failed in SQL procedure {0}, SQL line {1} (error {2}): {3}",
+                    procedure,
+                    ex.LineNumber,
+                    ex.Number,
+                    ex.Message
+                );
+            }
             catch (Exception ex)
             {
                 oApiOutputWrap.Result = -1;
@@ -564,7 +655,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.SalesContract
 
 
 
-     
+
 
 
 
