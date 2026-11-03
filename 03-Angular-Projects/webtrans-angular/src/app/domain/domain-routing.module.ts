@@ -3751,10 +3751,7 @@ const routes: Routes = [
           SideBar: true,
         },
       },
-
       {
-<<<<<<< HEAD
-=======
         path: 'StaticRateConfiguration',
         component: StaticRateConfigurationComponent,
         data: {
@@ -3763,9 +3760,7 @@ const routes: Routes = [
           SideBar: true,
         },
       },
-
       {
->>>>>>> e7b2511721a808e2e539fbbaf1c1eaf0f1fa4619
         path: 'VehicleProfitabilityReport',
         component: VehicleProfitabilityComponent,
         data: {
@@ -3774,10 +3769,6 @@ const routes: Routes = [
           SideBar: true,
         },
       },
-<<<<<<< HEAD
-=======
-
->>>>>>> e7b2511721a808e2e539fbbaf1c1eaf0f1fa4619
       {
         path: 'vehicle-trip-report',
         component: VehicleTripReportComponent,
