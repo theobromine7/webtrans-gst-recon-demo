@@ -836,7 +836,7 @@ ion-checkbox {
   div:nth-child(odd) { border-right: 2px solid #b22525; }
   b { font-size: clamp(12px, 3vw, 19px); line-height: 1; }
   span { color: #111; font-weight: 700; text-align: center; overflow-wrap: anywhere; font-size: clamp(10px, 2.7vw, 16px); line-height: 1.15; }
-  div:nth-child(-n + 2) span { text-align: left; font-size: clamp(7px, 1.4vw, 9px); line-height: 1.2; }
+  div:nth-child(-n + 2) span { text-align: left; font-size: clamp(10px, 2.4vw, 16px); line-height: 1.2; }
 }
 
 @media (max-width: 480px) {

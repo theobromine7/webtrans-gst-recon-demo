@@ -278,31 +278,50 @@ export class ShortGCentryPage implements OnInit {
   }
 
   dwbDirection: 0 | 1 = 0;
-  dwbOffsetXmm = 0;
+  dwbOffsetXmm = 6;
   dwbOffsetYmm = 0;
+  dwbBarcodeOffsetYmm = 0;
+  dwbFromToOffsetYmm = 8;
+  dwbPackageOffsetYmm = 2;
+  dwbTotalOffsetYmm = 2;
   dwbGapMm = 3;
 
   rememberDwbSettings(): void {
-    localStorage.setItem('shortgc-dwb-print-settings', JSON.stringify({
-      direction: this.dwbDirection, x: this.dwbOffsetXmm, y: this.dwbOffsetYmm, gap: this.dwbGapMm
+    localStorage.setItem('shortgc-dwb-print-settings-v2', JSON.stringify({
+      direction: this.dwbDirection,
+      x: this.dwbOffsetXmm,
+      y: this.dwbOffsetYmm,
+      barcodeY: this.dwbBarcodeOffsetYmm,
+      fromToY: this.dwbFromToOffsetYmm,
+      packageY: this.dwbPackageOffsetYmm,
+      totalY: this.dwbTotalOffsetYmm,
+      gap: this.dwbGapMm
     }));
   }
 
   private get dwbPrintSettings() {
     this.rememberDwbSettings();
     return {direction: this.dwbDirection, offsetXmm: this.dwbOffsetXmm,
-      offsetYmm: this.dwbOffsetYmm, gapMm: this.dwbGapMm};
+      offsetYmm: this.dwbOffsetYmm, barcodeOffsetYmm: this.dwbBarcodeOffsetYmm,
+      fromToOffsetYmm: this.dwbFromToOffsetYmm, packageOffsetYmm: this.dwbPackageOffsetYmm,
+      totalOffsetYmm: this.dwbTotalOffsetYmm, gapMm: this.dwbGapMm};
   }
 
   showDwbPreview(): void {
     if (this.isEditMode) {
       try {
-        const settings = JSON.parse(localStorage.getItem('shortgc-dwb-print-settings') || 'null');
+        const settings = JSON.parse(localStorage.getItem('shortgc-dwb-print-settings-v2') || 'null');
         if (settings) {
+          const numberOrDefault = (value: unknown, fallback: number) =>
+            Number.isFinite(Number(value)) ? Number(value) : fallback;
           this.dwbDirection = Number(settings.direction) === 1 ? 1 : 0;
-          this.dwbOffsetXmm = Number(settings.x) || 0;
-          this.dwbOffsetYmm = Number(settings.y) || 0;
-          this.dwbGapMm = Number.isFinite(Number(settings.gap)) ? Number(settings.gap) : 3;
+          this.dwbOffsetXmm = numberOrDefault(settings.x, 6);
+          this.dwbOffsetYmm = numberOrDefault(settings.y, 0);
+          this.dwbBarcodeOffsetYmm = numberOrDefault(settings.barcodeY, 0);
+          this.dwbFromToOffsetYmm = numberOrDefault(settings.fromToY, 8);
+          this.dwbPackageOffsetYmm = numberOrDefault(settings.packageY, 2);
+          this.dwbTotalOffsetYmm = numberOrDefault(settings.totalY, 2);
+          this.dwbGapMm = numberOrDefault(settings.gap, 3);
         }
       } catch { /* Keep defaults when stored printer settings are invalid. */ }
       console.log('[DWB Barcode URL]', this.dwbBarcodeUrl);
@@ -324,6 +343,11 @@ export class ShortGCentryPage implements OnInit {
     return this.resolveReferenceText(head.ToBranch, 'BRANCH')
       || this.resolveReferenceText(head.DeliveryArea)
       || this.resolveReferenceText(head.DeliveryAddress);
+  }
+
+  getDwbPreviewTextSize(value: string): number {
+    const textLength = String(value || '').trim().length;
+    return textLength ? Math.max(10, Math.min(16, 160 / textLength)) : 16;
   }
 
   private resolveReferenceText(value: any, appListName?: string): string {

@@ -1071,11 +1071,15 @@
     <div class="sticker-modal-body">
       <div class="dwb-printer-settings">
         <label>Roll orientation<select [(ngModel)]="dwbDirection" (ngModelChange)="rememberDwbSettings()" [disabled]="isPrinterBusy"><option [ngValue]="0">Normal</option><option [ngValue]="1">Reversed · 180°</option></select></label>
-        <label>Horizontal offset (mm)<input type="number" min="-5" max="5" step="0.5" [(ngModel)]="dwbOffsetXmm" (ngModelChange)="rememberDwbSettings()" [disabled]="isPrinterBusy"></label>
-        <label>Vertical offset (mm)<input type="number" min="-5" max="5" step="0.5" [(ngModel)]="dwbOffsetYmm" (ngModelChange)="rememberDwbSettings()" [disabled]="isPrinterBusy"></label>
+        <label>Horizontal offset (mm)<input type="number" min="-10" max="10" step="0.5" [(ngModel)]="dwbOffsetXmm" (ngModelChange)="rememberDwbSettings()" [disabled]="isPrinterBusy"></label>
+        <label>Overall vertical offset (mm)<input type="number" min="-10" max="10" step="0.5" [(ngModel)]="dwbOffsetYmm" (ngModelChange)="rememberDwbSettings()" [disabled]="isPrinterBusy"></label>
+        <label>Barcode vertical offset (mm)<input type="number" min="-10" max="10" step="0.5" [(ngModel)]="dwbBarcodeOffsetYmm" (ngModelChange)="rememberDwbSettings()" [disabled]="isPrinterBusy"></label>
+        <label>From / To vertical offset (mm)<input type="number" min="-10" max="10" step="0.5" [(ngModel)]="dwbFromToOffsetYmm" (ngModelChange)="rememberDwbSettings()" [disabled]="isPrinterBusy"></label>
+        <label>Package No. vertical offset (mm)<input type="number" min="-10" max="10" step="0.5" [(ngModel)]="dwbPackageOffsetYmm" (ngModelChange)="rememberDwbSettings()" [disabled]="isPrinterBusy"></label>
+        <label>Total vertical offset (mm)<input type="number" min="-10" max="10" step="0.5" [(ngModel)]="dwbTotalOffsetYmm" (ngModelChange)="rememberDwbSettings()" [disabled]="isPrinterBusy"></label>
         <label>Label gap (mm)<input type="number" min="0" max="10" step="0.5" [(ngModel)]="dwbGapMm" (ngModelChange)="rememberDwbSettings()" [disabled]="isPrinterBusy"></label>
       </div>
-      <p class="preview-note">Use fresh 70 × 65 mm labels and a 203 dpi TSPL-compatible Bluetooth LE printer. Select the roll orientation, then print one package label to check alignment before bulk printing. Calibrate the printer's gap sensor when changing rolls.</p>
+      <p class="preview-note">Use fresh 70 × 65 mm preprinted labels. Positive offsets move right or down. Defaults start with a 6 mm horizontal shift, From / To at +8 mm, and Package No. / Total at +2 mm; print one label to fine-tune before bulk printing.</p>
       <div class="printer-panel-cn">
         <div class="printer-status-cn">
           <ion-icon name="bluetooth-outline" class="bt-icon"></ion-icon>
@@ -1121,7 +1125,7 @@
           <div class="dwb-preview-sheet">
             <div class="dwb-brand"><strong>CTS <span>EXPRESS</span></strong><small>LOGISTICS PVT LTD</small><small>www.ctsexpress.co.in</small><b>Customer Care: 9595444465</b></div>
             <div class="dwb-number"><b>DWB.NO.</b><strong>{{ oDataEntity?.lrHead?.LrId }}</strong><div class="barcode-preview" aria-label="DWB package barcode"><span *ngFor="let bar of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28]"></span></div></div>
-            <div class="dwb-grid"><div><b>FROM</b><span>{{ dwbOriginText }}</span></div><div><b>TO</b><span>{{ dwbDestinationText }}</span></div><div><b>PKG NO</b><span>1/{{ totalStickerPackages }}</span></div><div><b>TOTAL</b><span>{{ totalStickerPackages }}</span></div></div>
+            <div class="dwb-grid"><div><b>FROM</b><span [style.font-size.px]="getDwbPreviewTextSize(dwbOriginText)">{{ dwbOriginText }}</span></div><div><b>TO</b><span [style.font-size.px]="getDwbPreviewTextSize(dwbDestinationText)">{{ dwbDestinationText }}</span></div><div><b>PKG NO</b><span>1/{{ totalStickerPackages }}</span></div><div><b>TOTAL</b><span>{{ totalStickerPackages }}</span></div></div>
           </div>
         </div>
       </div>

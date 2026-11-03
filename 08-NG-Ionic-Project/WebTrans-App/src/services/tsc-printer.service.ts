@@ -26,6 +26,10 @@ export interface DwbStickerData {
   direction?: 0 | 1;
   offsetXmm?: number;
   offsetYmm?: number;
+  barcodeOffsetYmm?: number;
+  fromToOffsetYmm?: number;
+  packageOffsetYmm?: number;
+  totalOffsetYmm?: number;
   gapMm?: number;
   /**
    * Set only for the two "cover" stickers printed ahead of the numbered package
@@ -251,8 +255,8 @@ export class TscPrinterService {
   private configureDwbPrint(bytes: Uint8Array, data: DwbStickerData): Uint8Array {
     const bounded = (value: number | undefined, fallback: number, min: number, max: number) =>
       Number.isFinite(Number(value)) && value != null ? Math.min(max, Math.max(min, Number(value))) : fallback;
-    const x = Math.round(bounded(data.offsetXmm, 0, -5, 5) * 8);
-    const y = Math.round(bounded(data.offsetYmm, 0, -5, 5) * 8);
+    const x = Math.round(bounded(data.offsetXmm, 6, -10, 10) * 8);
+    const y = Math.round(bounded(data.offsetYmm, 0, -10, 10) * 8);
     const gap = bounded(data.gapMm, 3, 0, 10);
     const commands = new TextDecoder().decode(bytes)
       .replace(/GAP [^\r\n]+/, `GAP ${gap} mm,0 mm`)
@@ -263,32 +267,7 @@ export class TscPrinterService {
     return new TextEncoder().encode(commands);
   }
 
-  /**
-   * Preprinted CTS stock. Two side-by-side attempts at the copy label ("LR
-   * Copy"/"Invoice Copy") kept overlapping the DWB No. text because the
-   * printer's actual font-2 character width runs wider than TSPL's
-   * documented cell size, so any X computed from that spec undershot. To
-   * make this overlap-proof regardless of exact font metrics, the label is
-   * now printed on its OWN line directly under the DWB No. instead of beside
-   * it: DWB No. at Y=230, copy label at Y=258 (font "2", so noticeably
-   * bigger than the old tiny font "1"), barcode at Y=286 — each row has
-   * guaranteed clearance from the next, and the label is double-struck one
-   * dot to the right of itself for a bold/dark look.
-   *
-   * Both LR Copy's and Invoice Copy's barcodes encode just the LR number now.
-   * Invoice Copy briefly encoded the full per-LR report URL (~90 chars) so a
-   * handyscan gun could redirect straight to the LR PDF, but that made the
-   * Code128 barcode too long/dense to print or scan reliably on this label —
-   * reverted back to the short LR-number barcode. If a short-link/redirect
-   * URL from the report server is ever set up (short enough to fit a
-   * Code128 barcode here), set the DWB_BARCODE_URL app variable to it and
-   * pass it into getDwbCoverStickerData's Invoice Copy barcodeUrl again —
-   * this builder itself needs no change either way.
-   *
-   * Note: these X/Y/height values are estimated from the printed photos, not
-   * a physical measurement of the stock — nudge them (in dots, 1mm ≈ 8 dots
-   * at 203dpi) if the next test print is still off.
-   */
+  /** Prints variable DWB fields on CTS preprinted stock without drawing over its fixed artwork. */
   private async buildCtsPreprintedDwbCoverTspl(data: DwbStickerData): Promise<Uint8Array> {
     const dwbNo = this.cleanText(data.dwbNo, 22);
     const copyLabel = this.cleanText(data.copyLabel || '', 20);
@@ -300,14 +279,19 @@ export class TscPrinterService {
     const narrowWidth = Math.max(1, Math.min(2, Math.floor(500 / barcodeModules)));
     const barcodeWidth = barcodeModules * narrowWidth;
     const barcodeX = Math.max(14, 280 - Math.floor(barcodeWidth / 2));
-    const barcodeY = 286;
+    const barcodeOffsetY = Number.isFinite(Number(data.barcodeOffsetYmm))
+      ? Math.min(10, Math.max(-10, Number(data.barcodeOffsetYmm)))
+      : 0;
+    const barcodeY = 286 + Math.round(barcodeOffsetY * 8);
 
-    const dwbNoX = 195;
+    const dwbNoFont = dwbNo.length > 10 ? '1' : '2';
+    const dwbNoCharWidth = dwbNoFont === '2' ? 16 : 8;
+    const barcodeCenter = barcodeX + Math.floor(barcodeWidth / 2);
+    const dwbNoX = Math.max(16, barcodeCenter - Math.floor(dwbNo.length * dwbNoCharWidth / 2));
     const dwbNoY = 230;
-    // Copy label sits on its own line below the DWB No., left-aligned to it —
-    // this can never overlap the number, whatever font width the printer
-    // actually uses.
-    const copyLabelX = dwbNoX;
+    const copyLabelFont = copyLabel.length > 10 ? '1' : '2';
+    const copyLabelCharWidth = copyLabelFont === '2' ? 16 : 8;
+    const copyLabelX = Math.max(16, barcodeCenter - Math.floor(copyLabel.length * copyLabelCharWidth / 2));
     const copyLabelY = 258;
 
     const lines = [
@@ -318,10 +302,10 @@ export class TscPrinterService {
       'SPEED 2',
       'DENSITY 10',
       'CLS',
-      `TEXT ${dwbNoX},${dwbNoY},"2",0,1,1,"${dwbNo}"`,
+      `TEXT ${dwbNoX},${dwbNoY},"${dwbNoFont}",0,1,1,"${dwbNo}"`,
       ...(copyLabel ? [
-        `TEXT ${copyLabelX},${copyLabelY},"2",0,1,1,"${copyLabel}"`,
-        `TEXT ${copyLabelX + 1},${copyLabelY},"2",0,1,1,"${copyLabel}"`,
+        `TEXT ${copyLabelX},${copyLabelY},"${copyLabelFont}",0,1,1,"${copyLabel}"`,
+        `TEXT ${copyLabelX + 1},${copyLabelY},"${copyLabelFont}",0,1,1,"${copyLabel}"`,
       ] : []),
       `BARCODE ${barcodeX},${barcodeY},"128",36,0,0,${narrowWidth},1,"${barcodeValue}"`,
       'PRINT 1,1',
@@ -363,16 +347,26 @@ export class TscPrinterService {
     const packageText = this.cleanText(`${packageNo}/${totalPackages}`, 8);
     const totalText = this.cleanText(String(totalPackages), 8);
 
-    const [originLine1, originLine2] = this.wrapText(origin, 12);
-    const [destLine1, destLine2] = this.wrapText(destination, 12);
+    const [originLine1, originLine2] = this.wrapText(origin, 18);
+    const [destLine1, destLine2] = this.wrapText(destination, 18);
     const centerText = (value: string, center: number, minX: number) => Math.max(minX, center - Math.floor(value.length * 16 / 2));
+    const fontForText = (value: string) => value.length <= 9 ? '2' : '1';
+    const dotsForMm = (value: number | undefined) =>
+      Math.round((Number.isFinite(Number(value)) && value != null ? Math.min(10, Math.max(-10, Number(value))) : 0) * 8);
+    const barcodeOffsetY = dotsForMm(data.barcodeOffsetYmm);
+    const fromToOffsetY = dotsForMm(data.fromToOffsetYmm);
+    const packageOffsetY = dotsForMm(data.packageOffsetYmm);
+    const totalOffsetY = dotsForMm(data.totalOffsetYmm);
     const barcodeModules = (barcodeUrl.length + 2) * 11 + 13;
-    const barcodeNarrowWidth = 2;
+    const barcodeNarrowWidth = Math.max(1, Math.min(2, Math.floor(500 / barcodeModules)));
     const barcodeWidth = barcodeModules * barcodeNarrowWidth;
     const barcodeX = Math.max(28, 280 - Math.floor(barcodeWidth / 2));
+    const barcodeCenter = barcodeX + Math.floor(barcodeWidth / 2);
+    const dwbNoFont = fontForText(dwbNo);
+    const dwbNoCharWidth = dwbNoFont === '2' ? 16 : 8;
+    const dwbNoX = Math.max(28, barcodeCenter - Math.floor(dwbNo.length * dwbNoCharWidth / 2));
 
-    // Preprinted CTS stock: only variable data is emitted. The extra label height and
-    // +70-dot Y correction are based on the supplied physical test print.
+    // Keep variable fields clear of the preprinted artwork; offsets are independently adjustable in millimeters.
     const lines = [
       'SIZE 70 mm,65 mm',
       'GAP 3 mm,0 mm',
@@ -381,14 +375,14 @@ export class TscPrinterService {
       'SPEED 2',
       'DENSITY 10',
       'CLS',
-      `TEXT 230,234,"2",0,1,1,"${dwbNo}"`,
-      `BARCODE ${barcodeX},270,"128",52,0,0,${barcodeNarrowWidth},1,"${barcodeUrl}"`,
-      `TEXT 138,350,"1",0,1,1,"${originLine1}"`,
-      ...(originLine2 ? [`TEXT 138,370,"1",0,1,1,"${originLine2}"`] : []),
-      `TEXT 360,350,"1",0,1,1,"${destLine1}"`,
-      ...(destLine2 ? [`TEXT 360,370,"1",0,1,1,"${destLine2}"`] : []),
-      `TEXT ${centerText(packageText, 220, 150)},458,"2",0,1,1,"${packageText}"`,
-      `TEXT ${centerText(totalText, 445, 370)},458,"2",0,1,1,"${totalText}"`,
+      `TEXT ${dwbNoX},234,"${dwbNoFont}",0,1,1,"${dwbNo}"`,
+      `BARCODE ${barcodeX},${270 + barcodeOffsetY},"128",52,0,0,${barcodeNarrowWidth},1,"${barcodeUrl}"`,
+      `TEXT 138,${350 + fromToOffsetY},"${fontForText(originLine1)}",0,1,1,"${originLine1}"`,
+      ...(originLine2 ? [`TEXT 138,${370 + fromToOffsetY},"${fontForText(originLine2)}",0,1,1,"${originLine2}"`] : []),
+      `TEXT 360,${350 + fromToOffsetY},"${fontForText(destLine1)}",0,1,1,"${destLine1}"`,
+      ...(destLine2 ? [`TEXT 360,${370 + fromToOffsetY},"${fontForText(destLine2)}",0,1,1,"${destLine2}"`] : []),
+      `TEXT ${centerText(packageText, 220, 150)},${458 + packageOffsetY},"${fontForText(packageText)}",0,1,1,"${packageText}"`,
+      `TEXT ${centerText(totalText, 445, 370)},${458 + totalOffsetY},"${fontForText(totalText)}",0,1,1,"${totalText}"`,
       'PRINT 1,1',
       '',
     ];
