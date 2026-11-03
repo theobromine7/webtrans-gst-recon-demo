@@ -292,7 +292,9 @@ import { TdsReportComponent } from './reports/tds-report/tds-report.component';
 import { PayableoutstandingBDComponent } from './reports/payableoutstanding-bd/payableoutstanding-bd.component';
 import { LhsRateListComponent } from './Master/LhsRate/lhs-rate-list/lhs-rate-list.component';
 import { LhsRateEntryComponent } from './Master/LhsRate/lhs-rate-entry/lhs-rate-entry.component';
+import { StaticRateConfigurationComponent } from './Master/StaticRateConfiguration/static-rate-configuration.component';
 import { VehicleTripReportComponent } from './reports/VehicleTripReport/vehicle-trip-report/vehicle-trip-report.component';
+import { VehicleProfitabilityComponent } from './reports/vehicle-profitability/vehicle-profitability.component';
 import { RecievableoutstandingBdComponent } from './reports/recievableoutstanding-bd/recievableoutstanding-bd.component';
 import { GstrnccreportComponent } from './reports/gstrnccreport/gstrnccreport.component';
 import { LrChargesGstreportComponent } from './reports/LrChargesGstreport/lr-charges-gstreport/lr-charges-gstreport.component';
@@ -3683,6 +3685,26 @@ const routes: Routes = [
           componentName: 'LhsRateEntryComponent',
           route: 'LhsRateEntry',
           SideBar: false,
+        },
+      },
+
+      {
+        path: 'StaticRateConfiguration',
+        component: StaticRateConfigurationComponent,
+        data: {
+          componentName: 'StaticRateConfigurationComponent',
+          route: 'StaticRateConfiguration',
+          SideBar: true,
+        },
+      },
+
+      {
+        path: 'VehicleProfitabilityReport',
+        component: VehicleProfitabilityComponent,
+        data: {
+          componentName: 'VehicleProfitabilityComponent',
+          route: 'VehicleProfitabilityReport',
+          SideBar: true,
         },
       },
 

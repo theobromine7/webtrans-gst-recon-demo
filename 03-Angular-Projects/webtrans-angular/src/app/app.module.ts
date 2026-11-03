@@ -369,7 +369,9 @@ import { TdsReportComponent } from './domain/reports/tds-report/tds-report.compo
 import { PayableoutstandingBDComponent } from './domain/reports/payableoutstanding-bd/payableoutstanding-bd.component';
 import { LhsRateListComponent } from './domain/Master/LhsRate/lhs-rate-list/lhs-rate-list.component';
 import { LhsRateEntryComponent } from './domain/Master/LhsRate/lhs-rate-entry/lhs-rate-entry.component';
+import { StaticRateConfigurationComponent } from './domain/Master/StaticRateConfiguration/static-rate-configuration.component';
 import { VehicleTripReportComponent } from './domain/reports/VehicleTripReport/vehicle-trip-report/vehicle-trip-report.component';
+import { VehicleProfitabilityComponent } from './domain/reports/vehicle-profitability/vehicle-profitability.component';
 import { RecievableoutstandingBdComponent } from './domain/reports/recievableoutstanding-bd/recievableoutstanding-bd.component';
 import { GstrnccreportComponent } from './domain/reports/gstrnccreport/gstrnccreport.component';
 import { LrChargesGstreportComponent } from './domain/reports/LrChargesGstreport/lr-charges-gstreport/lr-charges-gstreport.component';
@@ -745,7 +747,9 @@ export function initializeSessionManagement(
     PayableoutstandingBDComponent,
     LhsRateListComponent,
     LhsRateEntryComponent,
+    StaticRateConfigurationComponent,
     VehicleTripReportComponent,
+    VehicleProfitabilityComponent,
     BillsubmissionreportComponent,
     BillsubmissionregisterreportComponent,
     //* dont remove this declare DIALOG_COMPONENTS,
