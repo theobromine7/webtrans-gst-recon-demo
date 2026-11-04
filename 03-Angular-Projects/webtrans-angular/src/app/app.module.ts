@@ -388,7 +388,7 @@ import { PaymentlistoldComponent } from './domain/transactions/Payment_old/payme
 import { ReceiptentryoldComponent } from './domain/transactions/Receiptold/receiptentryold/receiptentryold.component';
 import { ReceiptlistoldComponent } from './domain/transactions/Receiptold/receiptlistold/receiptlistold.component';
 import { ContaineroffloadingComponent } from './domain/Master/containeroffloading/containeroffloading.component';
- 
+
 // Create a list of components you want to be available as dialogs
 const DIALOG_COMPONENTS = [
   VoucherEntryComponent,
@@ -405,7 +405,10 @@ export function initializeSessionManagement(
   return async () => {
     await oSessionManagementService.initialize();
     // Session id passed in the url must be loaded before any component reads the session.
-    await AppComponent.loadWebtransSessionFromUrl(oRestApiService, oLocalStorageService);
+    await AppComponent.loadWebtransSessionFromUrl(
+      oRestApiService,
+      oLocalStorageService,
+    );
   };
 }
 
@@ -580,7 +583,7 @@ export function initializeSessionManagement(
     PodsubmissionentryComponent,
     PodsubmissionlistComponent,
     ManageAssetComponent,
-   DocketcostingNewComponent,
+    DocketcostingNewComponent,
     PurchaseEntryComponent,
     PurchaseViewListComponent,
     PartEntryComponent,
@@ -759,26 +762,27 @@ export function initializeSessionManagement(
     VehicleProfitabilityComponent,
     BillsubmissionreportComponent,
     PaymententryoldComponent,
-     PaymentlistoldComponent,
-     ReceiptentryoldComponent,
-     ReceiptlistoldComponent,
+    PaymentlistoldComponent,
+    ReceiptentryoldComponent,
+    ReceiptlistoldComponent,
     BillsubmissionregisterreportComponent,
+    CashstatementprintComponent,
+    PayableoutstandingBDComponent,
+    RecievableoutstandingBdComponent,
+    GstrnccreportComponent,
+    GcPendingForftlLhsComponent,
+    DeductionReportComponent,
+    DieselReportComponent,
+    ContaineroffloadingComponent,
+    ContaineroffloadingComponent,
+
+    
     //* dont remove this declare DIALOG_COMPONENTS,
     // it is used to auto add new components to the module which will be used as dialog in the grid,
     // if you want to add a new dialog component then just add it to the DIALOG_COMPONENTS array and
     // it will be automatically added to the module and registered in the GlobalDomainUtilityService
     //  and remaining components will be added above as normal declarations
     ...DIALOG_COMPONENTS,
-     CashstatementprintComponent,
-     PayableoutstandingBDComponent,
-     RecievableoutstandingBdComponent,
-     GstrnccreportComponent,
-     GcPendingForftlLhsComponent,
-     DeductionReportComponent,
-     DieselReportComponent,
-     ContaineroffloadingComponent,
-     
-     
   ],
   imports: [
     BrowserModule,
