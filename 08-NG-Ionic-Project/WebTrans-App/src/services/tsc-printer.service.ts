@@ -259,18 +259,17 @@ export class TscPrinterService {
     const barcodeModules = (barcodeValue.length + 2) * 11 + 13;
     const narrowWidth = Math.max(1, Math.min(2, Math.floor(500 / barcodeModules)));
     const barcodeWidth = barcodeModules * narrowWidth;
-    const barcodeX = Math.max(14, 280 - Math.floor(barcodeWidth / 2));
-    const barcodeY = 286;
+    const barcodeX = Math.max(14, 548 - barcodeWidth);
+    const barcodeY = 310;
 
     const dwbNoFont = dwbNo.length > 10 ? '1' : '2';
     const dwbNoCharWidth = dwbNoFont === '2' ? 16 : 8;
-    const barcodeCenter = barcodeX + Math.floor(barcodeWidth / 2);
-    const dwbNoX = Math.max(16, barcodeCenter - Math.floor(dwbNo.length * dwbNoCharWidth / 2));
-    const dwbNoY = 230;
+    const dwbNoX = Math.max(16, 280 - Math.floor(dwbNo.length * dwbNoCharWidth / 2));
+    const dwbNoY = 276;
     const copyLabelFont = copyLabel.length > 10 ? '1' : '2';
     const copyLabelCharWidth = copyLabelFont === '2' ? 16 : 8;
-    const copyLabelX = Math.max(16, barcodeCenter - Math.floor(copyLabel.length * copyLabelCharWidth / 2));
-    const copyLabelY = 258;
+    const copyLabelX = Math.max(16, 445 - Math.floor(copyLabel.length * copyLabelCharWidth / 2));
+    const copyLabelY = dwbNoY;
 
     const lines = [
       'SIZE 70 mm,70 mm',
@@ -346,12 +345,12 @@ export class TscPrinterService {
       'SPEED 2',
       'DENSITY 10',
       'CLS',
-      `TEXT ${dwbNoX},234,"${dwbNoFont}",0,1,1,"${dwbNo}"`,
-      `BARCODE ${barcodeX},270,"128",52,0,0,${barcodeNarrowWidth},1,"${barcodeUrl}"`,
-      `TEXT 138,350,"${fontForText(originLine1)}",0,1,1,"${originLine1}"`,
-      ...(originLine2 ? [`TEXT 138,370,"${fontForText(originLine2)}",0,1,1,"${originLine2}"`] : []),
-      `TEXT 360,350,"${fontForText(destLine1)}",0,1,1,"${destLine1}"`,
-      ...(destLine2 ? [`TEXT 360,370,"${fontForText(destLine2)}",0,1,1,"${destLine2}"`] : []),
+      `TEXT ${dwbNoX},276,"${dwbNoFont}",0,1,1,"${dwbNo}"`,
+      `BARCODE ${barcodeX},310,"128",52,0,0,${barcodeNarrowWidth},1,"${barcodeUrl}"`,
+      `TEXT 138,370,"${fontForText(originLine1)}",0,1,1,"${originLine1}"`,
+      ...(originLine2 ? [`TEXT 138,390,"${fontForText(originLine2)}",0,1,1,"${originLine2}"`] : []),
+      `TEXT 360,370,"${fontForText(destLine1)}",0,1,1,"${destLine1}"`,
+      ...(destLine2 ? [`TEXT 360,390,"${fontForText(destLine2)}",0,1,1,"${destLine2}"`] : []),
       `TEXT ${centerText(packageText, 220, 150)},458,"${fontForText(packageText)}",0,1,1,"${packageText}"`,
       `TEXT ${centerText(totalText, 445, 370)},458,"${fontForText(totalText)}",0,1,1,"${totalText}"`,
       'PRINT 1,1',

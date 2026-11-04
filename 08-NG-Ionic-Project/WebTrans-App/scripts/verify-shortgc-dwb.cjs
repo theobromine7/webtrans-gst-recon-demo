@@ -20,6 +20,15 @@ vm.runInNewContext(ts.transpileModule('class Printer{'+body+'}\nmodule.exports=n
    assert(!text.includes('QRCODE'));
    if(templateId.startsWith('CTS_'))assert(!/^BOX |CTS EXPRESS/gm.test(text));
   }
+  if(templateId.startsWith('CTS_')){
+   const cover=new TextDecoder().decode(await printer.buildDwbCoverTspl({...data,copyLabel:'Invoice Copy'}));
+   assert(cover.includes('TEXT 200,276,"2",0,1,1,"2600500908"'));
+   assert(cover.includes('TEXT 397,276,"1",0,1,1,"Invoice Copy"'));
+   assert.match(cover,/BARCODE (2[0-9]{2}|3[0-9]{2}),310,"128"/);
+   const packageLabel=new TextDecoder().decode(await printer.buildDwbStickerTspl(data,2,2));
+   assert(packageLabel.includes('TEXT 138,370,'));
+   assert(packageLabel.includes('TEXT 360,370,'));
+  }
  }
  await assert.rejects(()=>printer.buildDwbStickerTspl({templateId:'WRONG'},1,1),/Unsupported/);
  const page=fs.readFileSync('src/app/domain/operations/ShortGC/short-gcentry/short-gcentry.page.ts','utf8');
