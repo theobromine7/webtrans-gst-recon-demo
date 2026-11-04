@@ -774,9 +774,9 @@ export function initializeSessionManagement(
     DeductionReportComponent,
     DieselReportComponent,
     ContaineroffloadingComponent,
-    ContaineroffloadingComponent,
+  
 
-    
+
     //* dont remove this declare DIALOG_COMPONENTS,
     // it is used to auto add new components to the module which will be used as dialog in the grid,
     // if you want to add a new dialog component then just add it to the DIALOG_COMPONENTS array and
