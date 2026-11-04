@@ -1069,17 +1069,7 @@
   <div class="sticker-print-modal dwb-preview-modal" *ngIf="isDwbPreviewVisible">
     <div class="fixed-header"><span>DWB Sticker Preview · {{ dwbStickerTemplateId }}</span><ion-button fill="clear" style="color: white" (click)="closeDwbPreview()"><ion-icon name="close-circle"></ion-icon></ion-button></div>
     <div class="sticker-modal-body">
-      <div class="dwb-printer-settings">
-        <label>Roll orientation<select [(ngModel)]="dwbDirection" (ngModelChange)="rememberDwbSettings()" [disabled]="isPrinterBusy"><option [ngValue]="0">Normal</option><option [ngValue]="1">Reversed · 180°</option></select></label>
-        <label>Horizontal offset (mm)<input type="number" min="-10" max="10" step="0.5" [(ngModel)]="dwbOffsetXmm" (ngModelChange)="rememberDwbSettings()" [disabled]="isPrinterBusy"></label>
-        <label>Overall vertical offset (mm)<input type="number" min="-10" max="10" step="0.5" [(ngModel)]="dwbOffsetYmm" (ngModelChange)="rememberDwbSettings()" [disabled]="isPrinterBusy"></label>
-        <label>Barcode vertical offset (mm)<input type="number" min="-10" max="10" step="0.5" [(ngModel)]="dwbBarcodeOffsetYmm" (ngModelChange)="rememberDwbSettings()" [disabled]="isPrinterBusy"></label>
-        <label>From / To vertical offset (mm)<input type="number" min="-10" max="10" step="0.5" [(ngModel)]="dwbFromToOffsetYmm" (ngModelChange)="rememberDwbSettings()" [disabled]="isPrinterBusy"></label>
-        <label>Package No. vertical offset (mm)<input type="number" min="-10" max="10" step="0.5" [(ngModel)]="dwbPackageOffsetYmm" (ngModelChange)="rememberDwbSettings()" [disabled]="isPrinterBusy"></label>
-        <label>Total vertical offset (mm)<input type="number" min="-10" max="10" step="0.5" [(ngModel)]="dwbTotalOffsetYmm" (ngModelChange)="rememberDwbSettings()" [disabled]="isPrinterBusy"></label>
-        <label>Label gap (mm)<input type="number" min="0" max="10" step="0.5" [(ngModel)]="dwbGapMm" (ngModelChange)="rememberDwbSettings()" [disabled]="isPrinterBusy"></label>
-      </div>
-      <p class="preview-note">Use fresh 70 × 65 mm preprinted labels. Positive offsets move right or down. Defaults start with a 6 mm horizontal shift, From / To at +8 mm, and Package No. / Total at +2 mm; print one label to fine-tune before bulk printing.</p>
+      <p class="preview-note">Fixed for 70 × 70 mm stickers with a 2 mm gap. Print one label first and confirm alignment before bulk printing.</p>
       <div class="printer-panel-cn">
         <div class="printer-status-cn">
           <ion-icon name="bluetooth-outline" class="bt-icon"></ion-icon>
