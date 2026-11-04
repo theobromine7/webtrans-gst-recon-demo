@@ -9,8 +9,13 @@ registry DB `WEBTRANS_API`). So an app release applies to **all** clients.
 | **MINOR** | Offered the update once ("Update" / "Later"); the app keeps working | everything else |
 
 ## Where versions live
-- **`app-versions.json`**: every build, oldest first. The **last entry is the build being made**: `android/app/build.gradle`
-  takes `versionCode` and `versionName` from it. Never edit those numbers in Gradle.
+- **`app-versions.json`**: every build, oldest first. The **last entry is the build being made**, and it is the single
+  source of truth for **both** platforms:
+  - **Android**: `android/app/build.gradle` reads `versionCode` / `versionName` from it live at build time.
+  - **iOS**: `scripts/sync-ios-version.mjs` writes them into `ios/App/App.xcodeproj/project.pbxproj`
+    (`CURRENT_PROJECT_VERSION` / `MARKETING_VERSION`). `new-release.mjs` runs it for you, so one release updates both.
+
+  Never hand-edit the version numbers in Gradle or Xcode — change `app-versions.json` instead.
 - **`04-DevProjects/WebTransRegistrationApi/sql/`**: one SQL file per release (`NNN_app_release_<name>_<TYPE>.sql`, next to
   `001_...`, `002_...`), generated with it.
 - **`WEBTRANS_API`** (common DB, `04-DevProjects/WebTransRegistrationApi/sql/002_app_update_versions.sql`):
@@ -20,14 +25,21 @@ registry DB `WEBTRANS_API`). So an app release applies to **all** clients.
 
 ## Steps
 1. `node scripts/new-release.mjs minor "What changed, in words users understand"`, or `major "..."`.
-   This adds the entry to `app-versions.json` and writes `04-DevProjects/WebTransRegistrationApi/sql/NNN_app_release_<name>_<TYPE>.sql`.
-2. Build:
+   This adds the entry to `app-versions.json`, stamps the iOS project (`sync-ios-version.mjs`), and writes
+   `04-DevProjects/WebTransRegistrationApi/sql/NNN_app_release_<name>_<TYPE>.sql`.
+2. Build **Android**:
    ```bash
    npx ng build --configuration production
    npx cap sync android
    cd android && ./gradlew clean bundleRelease assembleRelease
    ```
-3. Upload `android/app/build/outputs/bundle/release/app-release.aab` to Play Console.
+   Build **iOS** (version already stamped by step 1; re-run `node scripts/sync-ios-version.mjs` first if the pbxproj drifted):
+   ```bash
+   npx ng build --configuration production
+   npx cap sync ios
+   open ios/App/App.xcworkspace   # then Product ▸ Archive ▸ Distribute to App Store Connect
+   ```
+3. Upload `android/app/build/outputs/bundle/release/app-release.aab` to Play Console, and the iOS archive to App Store Connect.
 4. Run the generated SQL file on `WEBTRANS_API`. This inserts the release with `IsLive = 0`, so nobody is told yet.
 5. **After Play shows the version as published** (rollout 100%), run the `UPDATE ... SET IsLive = 1` line from that file.
    - **Never make a MAJOR live before Play serves it.** Users would be blocked with nothing to update to.
