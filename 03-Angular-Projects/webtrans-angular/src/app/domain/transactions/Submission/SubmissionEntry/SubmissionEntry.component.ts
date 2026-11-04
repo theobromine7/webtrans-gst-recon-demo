@@ -654,7 +654,9 @@ onInvoiceTypeChange(type: string) {
         if (oGbThis.selectedInvoiceType === 'party') {
           const partyCode = parseInt(oGbThis.oSubmissionDataEntity.billsubmissionHead.Party.Code, 10);
           // An impossible id prevents the party-wise search from returning unrelated invoices.
-          oSearchDataSpec.CustomSearchParms['sCustRowId'] = partyCode > 0 ? partyCode : '-1';
+          // Must be a STRING: CustomSearchParms values deserialize server-side as System.String,
+          // so sending the numeric partyCode throws "JSON value could not be converted to System.String".
+          oSearchDataSpec.CustomSearchParms['sCustRowId'] = partyCode > 0 ? partyCode.toString() : '-1';
         } else {
           oSearchDataSpec.CustomSearchParms['sCustRowId'] = '';
         }

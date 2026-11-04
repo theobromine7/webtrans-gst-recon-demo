@@ -959,10 +959,12 @@ namespace LogisticsCoreApi.DataServices.Transactions.CreditInvoice
                 @sDeletedGcRowIds = '{7}',
                 @sAddedGCRowIds = '{8}',
                 @JsonData = '{9}',
-                @finYearID = '{10}'";
+                @finYearID = '{10}',
+                @ManualInvoiceNo = {11},
+                @InvoiceNo = '{12}'";
 
 
-            if (lIsNewCreditInvoiceEntry)
+            if (lIsNewCreditInvoiceEntry && !oPreProcessedCreditInvoiceEntity.creditinvoicechallenHead.IsManualInvoiceNo)
             {
                 oPreProcessedCreditInvoiceEntity.creditinvoicechallenHead.InvoiceNo = Path.GetRandomFileName().Replace(".", "");
             }
@@ -1069,6 +1071,8 @@ namespace LogisticsCoreApi.DataServices.Transactions.CreditInvoice
                 oLogisticSessionData.LoginBranch.Code, oLogisticSessionData.LoginAccount.Code,
                 oLogisticSessionData.LoginUser.Code, oLogisticSessionData.LoginDept.Code,
                 (@lIsNewCreditInvoiceEntry ? "1" : "0"), oPreSavecreditinvoiceData["LRLastStatusIDs"], oPreSavecreditinvoiceData["DeletedGcRowIds"], oPreSavecreditinvoiceData["AddedGCRowIds"], oPreSavecreditinvoiceData["JsonData"], oLogisticSessionData.FinancialYearObj.Code
+                , (oPreProcessedCreditInvoiceEntity.creditinvoicechallenHead.IsManualInvoiceNo ? "1" : "0"),
+                (oPreProcessedCreditInvoiceEntity.creditinvoicechallenHead.InvoiceNo ?? string.Empty).Replace("'", "''")
               );
 
             sSaveBlock = sSaveBlock.Replace("%CUSTOM-POST-SQL%", sPostSaveSql);

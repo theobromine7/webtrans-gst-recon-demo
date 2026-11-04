@@ -7,7 +7,8 @@ create    PROCEDURE [dbo].[lgt_sp_postSaveTripExpense]
 (     @nRowId INT,         @lIsNewEntry BIT,         @nLoginBranchRowId INT,    @nLoginAccount INT,    
     @nLoginUser INT,    
     @LoginDeptID INT,    
-    @finYearID INT,     @sFinancialYear VARCHAR(4),         @sAddedRowIds VARCHAR(3000),         @sDeletedRowIds VARCHAR(3000),         @sJsonEntity VARCHAR(MAX)  ) AS     BEGIN    
+    @finYearID INT,     @sFinancialYear VARCHAR(4),         @sAddedRowIds VARCHAR(3000),         @sDeletedRowIds VARCHAR(3000),         @sJsonEntity VARCHAR(MAX),
+    @PostTripExpenseOnSave BIT = 1) AS BEGIN    
     SET NOCOUNT ON;    
     
     DECLARE @sCustomErrMsg VARCHAR(500) = '';    
@@ -28,8 +29,15 @@ create    PROCEDURE [dbo].[lgt_sp_postSaveTripExpense]
                  
            
     
-     -- Trip expense posting is performed once by the Trip Closing save, after
-     -- all expense rows and exclusions have been persisted.
+     SELECT @TripHeadRowId = trip_id2trip_head
+     FROM TBL_TRIP_EXPENSE_DETAILS
+     WHERE row_id = @nRowId;
+
+     IF @TripHeadRowId IS NULL
+     BEGIN
+         SET @TripHeadRowId = TRY_CONVERT(INT, JSON_VALUE(@sJsonEntity, '$.expenseHead.TripHead.Code'));
+     END;
+
         IF ISNULL(@sDeletedRowIds, '') <> ''    
         BEGIN    
             DELETE FROM TBL_TRIP_EXPENSE_DETAILS    
@@ -52,6 +60,18 @@ create    PROCEDURE [dbo].[lgt_sp_postSaveTripExpense]
                 @GeneratedSeriesNumber = @sNewExpenseId OUTPUT;    
  update TBL_TRIP_EXPENSE_DETAILS set expense_id=@sNewExpenseId where row_id=@nRowId    
         END    
+
+       IF ISNULL(@PostTripExpenseOnSave, 1) = 1
+          AND ISNULL(@TripHeadRowId, 0) > 0
+       BEGIN
+           EXEC dbo.lgt_sp_posting_exp_trip_closing
+               @nRowId = @TripHeadRowId,
+               @nLoginBranch = @nLoginBranchRowId,
+               @nLoginAccount = @nLoginAccount,
+               @nLoginUser = @nLoginUser,
+               @LoginDeptID = @LoginDeptID,
+               @finYearID = @finYearID;
+       END;
     
         -------------------------------------------------------------------    
         -- Return Head Row Id    

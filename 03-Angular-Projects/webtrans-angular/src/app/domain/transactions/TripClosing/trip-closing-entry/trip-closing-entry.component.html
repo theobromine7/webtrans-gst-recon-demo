@@ -159,6 +159,11 @@
 											min="0" [(ngModel)]="oDataEntity.TripDetail.CloseKm" [disabled]="isTripClosedForEntry()">
 									</div>
 									<div class="trip-header-field">
+										<label for='RunningKm' class="form-label">Running KM</label>
+										<input class="form-control inputs" id='RunningKm' name='RunningKm' type='number'
+											[ngModel]="runningKm" readonly>
+									</div>
+									<div class="trip-header-field">
 										<label #GPSKM for='GPSKM' class="form-label">GPS KM</label>
 										<input maxlength='50' tabindex='9' class="form-control inputs" id='GPSKM' name='GPSKM'
 											type='number' [(ngModel)]="oDataEntity.TripDetail.GpsKm">

@@ -310,6 +310,7 @@ import { PaymententryoldComponent } from './transactions/Payment_old/paymententr
 import { PaymentlistoldComponent } from './transactions/Payment_old/paymentlistold/paymentlistold.component';
 import { ReceiptlistoldComponent } from './transactions/Receiptold/receiptlistold/receiptlistold.component';
 import { ReceiptentryoldComponent } from './transactions/Receiptold/receiptentryold/receiptentryold.component';
+import { ContaineroffloadingComponent } from './Master/containeroffloading/containeroffloading.component';
 
 const routes: Routes = [
   {
@@ -3660,7 +3661,15 @@ const routes: Routes = [
       },
 
       //
-
+      {
+        path: 'containeroffloading',
+        component: ContaineroffloadingComponent,
+        data: {
+          componentName: 'ContaineroffloadingComponent',
+          route: 'containeroffloading',
+          SideBar: true,
+        },
+      },
       {
         path: 'LrGstrReport',
         component: LrChargesGstreportComponent,
@@ -3806,4 +3815,4 @@ const routes: Routes = [
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
 })
-export class DomainRoutingModule {}
+export class DomainRoutingModule { }

@@ -1146,6 +1146,10 @@ export class CreditInvoiceEntryComponent implements OnInit {
     oGbThis.oRafaiOrmWrapper.markDataRecordAsUpdated(oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenHead);
   }
 
+  isCreditInvoiceSaved(): boolean {
+    return Number(this.oCreditInvoiceDataEntity?.creditinvoicechallenHead?.RowId) > 0;
+  }
+
   // onClickRemovedGcNo(oEvent: any) {
   //   let oTarget: any = oEvent.target, sTargetId: string = oTarget.id;
   //   ManageCreditInvoiceGcDataActions.removeSelectedGcFromCreditInvoiceEntity(sTargetId);      
@@ -2160,6 +2164,12 @@ export class CreditInvoiceEntryComponent implements OnInit {
     let isval: boolean = true;
     let aCreditInvoiceGCRecordsCheck: any[] = oGbThis.oRafaiOrmWrapper.getNonDeletedDataRecords(oGbThis.oCreditInvoiceDataEntity.creditinvoicechallendetailSales);
 
+    const invoiceHead = oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenHead;
+    if (invoiceHead.IsManualInvoiceNo &&
+      (!String(invoiceHead.InvoiceNo || '').trim() || String(invoiceHead.InvoiceNo).trim().length > 50)) {
+      ManageMsgPanel.showScreenMessage('error', 'Enter a manual invoice number (maximum 50 characters).', oGbThis);
+      return false;
+    }
 
     if (strString.length < 1) {
       if (oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenHead.Customer.Code < 0) {

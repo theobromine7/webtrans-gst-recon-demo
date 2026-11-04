@@ -63,7 +63,19 @@ BEGIN
         DECLARE @ParentTripId INT;
         DECLARE @StartKm DECIMAL(18,2);
         DECLARE @ParentCloseKm DECIMAL(18,2);
+		DECLARE @openkm decimal(18,2), @ckm decimal(18,2);
 
+SELECT @openkm = start_km,
+       @ckm    = close_km
+FROM   dbo.tbl_trip
+WHERE  row_id = @TripId;
+
+
+
+IF ISNULL(@openkm, 0) < 0 OR ISNULL(@ckm, 0) < 0
+BEGIN
+    THROW 50001, 'Km cannot be negative.', 1;
+END;
         SELECT @ParentTripId = parenttrip,
                @StartKm = start_km
         FROM dbo.tbl_trip

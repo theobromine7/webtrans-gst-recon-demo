@@ -359,7 +359,8 @@ namespace LogisticsCoreApi.DataServices.Transactions.Expense
 	                    @sFinancialYear = '{7}',   
                         @sAddedRowIds = '{8}', 
                         @sDeletedRowIds = '{9}',
-                        @sJsonEntity ='{10}';
+                        @sJsonEntity ='{10}',
+                        @PostTripExpenseOnSave = {11};
                  ";
 
 
@@ -395,7 +396,8 @@ namespace LogisticsCoreApi.DataServices.Transactions.Expense
                     sFinancialYear,
 
                     oPreSaveData["AddedRowIds"], oPreSaveData["DeletedRowIds"],
-                    JsonConvert.SerializeObject(oPreProcessedEntity)
+                    JsonConvert.SerializeObject(oPreProcessedEntity),
+                    (oPreProcessedEntity.PostTripExpenseOnSave ? "1" : "0")
                 );
 
             oSaveBlock = oSaveBlock.Replace("%CUSTOM-POST-SQL%", oPostSaveSql);

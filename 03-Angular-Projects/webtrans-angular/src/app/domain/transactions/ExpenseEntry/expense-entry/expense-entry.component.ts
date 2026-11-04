@@ -374,7 +374,8 @@ private buildExpenseEntityForSave(oChargeRow: any): any {
   console.log('Expense row save payload:', oHead);
 
   return {
-    expenseHead: oHead
+    expenseHead: oHead,
+    PostTripExpenseOnSave: !oGbThis.isModal
   };
 }
   private buildExpenseEntityForSave1(oChargeRow: any): any {
@@ -408,7 +409,10 @@ private buildExpenseEntityForSave(oChargeRow: any): any {
       oHead.ModifiedBy = JSON.parse(JSON.stringify(oGbThis.oLogisticSessionData.LoginUser));
     }
 
-    return { expenseHead: oHead };
+    return {
+      expenseHead: oHead,
+      PostTripExpenseOnSave: !oGbThis.isModal
+    };
   }
 
   private saveExpenseRowsSequentially(aEntities: any[], nIndex: number, aSavedIds: string[]): void {

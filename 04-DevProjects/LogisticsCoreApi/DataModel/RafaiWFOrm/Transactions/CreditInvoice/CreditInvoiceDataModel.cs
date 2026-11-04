@@ -46,6 +46,7 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.CreditInvoice
         public int RowId { get; set; } = -1;      // -1 = new entity as simple identification for UI and API code
         [DBColumn("challen_id")]
         public string? InvoiceNo { get; set; }
+        public bool IsManualInvoiceNo { get; set; }
         [DBColumn("create_dt")]
         public DateTime CEntryDate { get; set; }
         [DBColumn("total_amount")]

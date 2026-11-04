@@ -1,0 +1,69 @@
+<div class="content-wrapper pb-0">
+
+	<!-- Page header -->
+	<div class="page-header flex-wrap mb-3">
+		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+			<div>
+				<div class="page-title white mb-2">LR Document Upload</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="row">
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+				<div class="card-body">
+
+					<!-- Message area (standard message section) -->
+					<div id="dvMessage" class="general-error-message-section mt-1 mb-3" runat="server" *ngIf="sUxMsgHead">
+						<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode_head === 'Error',
+              'warning-message-data': sUxMsgMode_head === 'Warning', 
+              'info-message-data ': sUxMsgMode_head === 'Info'}" data-xtype={{sUxMsgMode_head}}>
+							<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_head === 'Error',
+                        'fa-exclamation-circle': sUxMsgMode_head === 'Warning',
+                        'fa-info-circle': sUxMsgMode_head === 'Info'}" aria-hidden="true"></i>{{ sUxMsgHead }}
+						</div>
+					</div>
+
+					<!-- Row 1 : LR NO + Upload Document (as per Excel template) -->
+					<div class="d-flex flex-wrap align-items-end mb-3" style="gap: 24px;">
+
+						<div style="width: 260px;">
+							<label for="lrno">LR No<span class="star">*</span></label>
+							<input id="lrno" type="text" class="form-control" placeholder="Enter LR No" [(ngModel)]="sLrNo"
+								(keyup.enter)="onSearchLrEntries()" [disabled]="isLoading" autocomplete="off" />
+						</div>
+
+						<div style="width: 320px;">
+							<label for="upload">Upload Document<span class="star">*</span></label>
+							<input type="file" id="upload" class="form-control"
+								accept=".pdf,.xlsx,.xls,.doc,.docx,.jpg,.jpeg,.png" (change)="onFileSelected($event)"
+								[disabled]="isLoading" />
+						</div>
+
+						<div *ngIf="sSelectedFileName" style="font-size: 13px; color: #8c8c8c;">
+							Selected: {{ sSelectedFileName }}
+						</div>
+					</div>
+
+					<!-- Grid View -->
+					<div class="title-with-right-data right-data mb-3 mt-0">
+						<h5 class="mb-0">Grid View</h5>
+					</div>
+
+					<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom" style="width: 100%; height: 380px;"
+						[rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef"
+						[rowSelection]="'multiple'" [suppressRowClickSelection]="true" [pagination]="true"
+						[paginationPageSize]="35" [enableCellTextSelection]="true" [animateRows]="true">
+					</ag-grid-angular>
+
+					<label
+						style="background-color: #e6f7ff; width: 100%; padding: 7px; font-size: 13px; color: #8c8c8c; margin-top: 8px;">
+						Number of entries fetched: &nbsp; &nbsp; {{ rowData.length }}
+					</label>
+
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

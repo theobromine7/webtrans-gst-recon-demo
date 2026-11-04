@@ -31,6 +31,10 @@ namespace LogisticsCoreApi.DataServices.Transactions.TripClosing
                         oApiOutputWrap = TripClosingDataAccess.getEntityGraph(oPostData.DataInPackets["EntityRowId"], oPostData.CoreSessionData!);
                         break;
 
+                    case "getTripPrintData":
+                        oApiOutputWrap = TripClosingDataAccess.getTripPrintData(oPostData.DataInPackets["EntityRowId"]);
+                        break;
+
                     case "saveEntityGraph":
                         oApiOutputWrap = TripClosingDataAccess.saveEntityGraphMain(oPostData.DataInPackets["DataEntity"], oPostData.LogisticSessionData!);
                         break;

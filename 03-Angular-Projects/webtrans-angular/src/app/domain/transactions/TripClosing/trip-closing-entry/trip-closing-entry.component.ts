@@ -61,6 +61,7 @@ interface TripDocumentVM {
   RowId: number;
   DocType: 'LHS' | 'DRS';
   DocId: string;
+  CreatedDate: any;
   Date: string;
   Description: string;
   TouchingBranches: string;
@@ -1331,6 +1332,7 @@ export class TripClosingentryComponent implements OnInit {
   lhsDrsColumnDefs: any[] = [
     this.createActionColumn(false, 'lasindents'),
     { headerName: 'Doc Id', field: 'DocId', minWidth: 145 },
+    { headerName: 'Created Date', valueGetter: (params: any) => this.getDateText(params.data?.CreatedDate), minWidth: 145 },
     { headerName: 'Doc Type', field: 'DocType', minWidth: 105 },
     { headerName: 'From', field: 'Date', minWidth: 145 },
     { headerName: 'To', field: 'Description', minWidth: 145 },
@@ -2733,6 +2735,7 @@ if (
           RowId: oGbThis.getRecordRowId(lhs),
           DocType: 'LHS',
           DocId: lhs.LhsNo || lhs.lhs_no || lhs.DocNo?.Text || '',
+          CreatedDate: lhs.CreatedDate || lhs.create_dt || '',
           Date: getRefText(lhs.FromCity) || getRefText(lhs.OriginalBranch),
           Description: getRefText(lhs.DestinationCity) || getRefText(lhs.FinalBranch),
           TouchingBranches: lhs.TouchingBranches || '',
@@ -2751,6 +2754,7 @@ if (
           RowId: oGbThis.getRecordRowId(drs),
           DocType: 'DRS',
           DocId: drs.DRSNo || drs.temposheet_no || drs.DocNo?.Text || '',
+          CreatedDate: drs.CreateDate || drs.createdatetime || '',
           Date:
             getRefText(drs.FromLocation) ||
             getRefText(drs.CreatedByBranch) ||
@@ -3082,6 +3086,13 @@ oGbThis.oDataEntity.TripDetail.IsSettleNow= 0;
   isStartKmLocked(): boolean {
     const oTrip = oGbThis.oDataEntity?.TripDetail;
     return oGbThis.isTripClosedForEntry() || oTrip?.StartKmLocked === true;
+  }
+
+  get runningKm(): number {
+    const oTrip = oGbThis.oDataEntity?.TripDetail;
+    const nStartKm = Number(oTrip?.StartKm) || 0;
+    const nCloseKm = Number(oTrip?.CloseKm) || 0;
+    return Math.max(0, nCloseKm - nStartKm);
   }
 
   private populateStartKmFromPreviousTrip(): void {

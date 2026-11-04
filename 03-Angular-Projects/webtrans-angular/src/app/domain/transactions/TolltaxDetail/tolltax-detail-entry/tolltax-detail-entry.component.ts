@@ -798,26 +798,32 @@ console.log(sUserEntryTollTaxDetailEntityGraph);
       msg += "Please enter Place. ";
     }
 
-    if (oGbThis.isMissingComboCode(toll.PaymentMode)) {
-      msg += "Please select Payment Mode. ";
+    // Payment Mode / Bank / Transaction fields only exist on the modal view
+    // (opened from Trip Closing). The standalone page does not render them, so
+    // validating them there produced phantom "Please select Payment Mode / Bank
+    // Name / Transaction Id / Transaction Date" errors for fields the user can't see.
+    if (oGbThis.isModal === true) {
+      if (oGbThis.isMissingComboCode(toll.PaymentMode)) {
+        msg += "Please select Payment Mode. ";
+      }
+
+      const sPaymentModeText = oGbThis.getResolvedPaymentModeText().toLowerCase();
+      if (sPaymentModeText !== 'cash' && sPaymentModeText !== 'credit') {
+        if (oGbThis.isMissingComboCode(toll.BankName)) {
+          msg += "Please select Bank Name. ";
+        }
+
+        if (!oGbThis.getTransactionIdValue()) {
+          msg += "Please enter Transaction Id/Cheque. ";
+        }
+
+        if (!oGbThis.getTransactionDateValue()) {
+          msg += "Please select Transaction Date. ";
+        }
+      }
     }
 
-    const sPaymentModeText = oGbThis.getResolvedPaymentModeText().toLowerCase();
-    if (sPaymentModeText !== 'cash' && sPaymentModeText !== 'credit') {
-      if (oGbThis.isMissingComboCode(toll.BankName)) {
-        msg += "Please select Bank Name. ";
-      }
 
-      if (!oGbThis.getTransactionIdValue()) {
-        msg += "Please enter Transaction Id/Cheque. ";
-      }
-
-      if (!oGbThis.getTransactionDateValue()) {
-        msg += "Please select Transaction Date. ";
-      }
-    }
-  
-    
     
     return msg.trim();
   }

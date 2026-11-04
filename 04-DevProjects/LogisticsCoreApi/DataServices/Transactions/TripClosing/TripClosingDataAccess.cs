@@ -141,6 +141,46 @@ namespace LogisticsCoreApi.DataServices.Transactions.TripClosing
             return oRetResponse;
         }
 
+        public static ApiOutputWrap getTripPrintData(string sEntityRowId)
+        {
+            var oResult = new ApiOutputWrap
+            {
+                Result = 1,
+                ErrorMsg = "",
+                DataOutPackets = new Dictionary<string, string>()
+            };
+
+            if (!int.TryParse(sEntityRowId, out int nEntityRowId) || nEntityRowId <= 0)
+            {
+                return new ApiOutputWrap
+                {
+                    Result = -1,
+                    ErrorMsg = "A saved Trip Closing row is required for printing.",
+                    DataOutPackets = new Dictionary<string, string>()
+                };
+            }
+
+            try
+            {
+                ensureTripNumber(nEntityRowId);
+                TripEntity oEntity = getEntityGraph(nEntityRowId, "lgt_sp_getTripSettlementPrintData");
+                if (oEntity.TripDetail == null || oEntity.TripDetail.RowId <= 0)
+                {
+                    throw new InvalidOperationException("Trip Closing data was not found.");
+                }
+
+                oResult.DataOutPackets["DataEntity"] = JsonConvert.SerializeObject(oEntity);
+            }
+            catch (Exception oException)
+            {
+                ApiLogService.writeExceptionApiLog("TripClosingDataAccess.getTripPrintData()", oException);
+                oResult.Result = -1;
+                oResult.ErrorMsg = "Unable to load Trip Closing print data.";
+            }
+
+            return oResult;
+        }
+
         // The UI calls this after a vehicle is selected for a new trip.  Keeping the
         // lookup here makes the previous-trip KM rule authoritative and avoids
         // relying on a value cached in the browser.
@@ -186,7 +226,7 @@ ORDER BY close_date DESC, row_id DESC;";
             oCmd.ExecuteNonQuery();
         }
 
-        private static TripEntity getEntityGraph(int nEntityRowId)
+        private static TripEntity getEntityGraph(int nEntityRowId, string sStoredProcedure = "lgt_sp_getTripEntityGraph")
         {
             TripEntity oTripEntity = new TripEntity();
             List<object> aDataObjects = new List<object>();
@@ -212,7 +252,7 @@ ORDER BY close_date DESC, row_id DESC;";
                 {
                     using (SqlConnection oSqlConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn))
                     {
-                        using (SqlCommand oSqlCmd = new SqlCommand("lgt_sp_getTripEntityGraph", oSqlConn))
+                        using (SqlCommand oSqlCmd = new SqlCommand(sStoredProcedure, oSqlConn))
                         {
                             oSqlCmd.CommandType = CommandType.StoredProcedure;
                             oSqlCmd.Parameters.AddWithValue("@nEntityRowId", nEntityRowId);

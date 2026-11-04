@@ -77,8 +77,19 @@
 											<img src="assets/images/icons/doc.png" alt="GDM-No-Icon" />
 											<strong>Invoice No:</strong>
 											<div>
-												<span
-													class="">{{oCreditInvoiceDataEntity.creditinvoicechallenHead.InvoiceNo}}</span>
+												<label class="form-check-label me-2" for="ManualInvoiceNo">
+													<input id="ManualInvoiceNo" name="ManualInvoiceNo" type="checkbox"
+														[(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.IsManualInvoiceNo"
+														[disabled]="isCreditInvoiceSaved()">
+													Manual
+												</label>
+												<input *ngIf="oCreditInvoiceDataEntity.creditinvoicechallenHead.IsManualInvoiceNo && !isCreditInvoiceSaved()"
+													type="text" class="form-control form-control-sm no-border"
+													name="ManualInvoiceNumber" maxlength="50"
+													[(ngModel)]="oCreditInvoiceDataEntity.creditinvoicechallenHead.InvoiceNo"
+													placeholder="Enter invoice number">
+												<span *ngIf="!oCreditInvoiceDataEntity.creditinvoicechallenHead.IsManualInvoiceNo || isCreditInvoiceSaved()"
+													class="">{{oCreditInvoiceDataEntity.creditinvoicechallenHead.InvoiceNo || 'Generated on save'}}</span>
 											</div>
 										</div>
 

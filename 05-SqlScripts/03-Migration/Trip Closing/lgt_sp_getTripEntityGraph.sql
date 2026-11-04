@@ -1,4 +1,4 @@
-CREATE OR ALTER PROCEDURE [dbo].[lgt_sp_getTripEntityGraph]        
+CREATE OR ALTER PROCEDURE [dbo].[lgt_sp_getTripEntityGraph]         
     @nEntityRowId INT        
 AS        
 BEGIN        
@@ -366,7 +366,7 @@ SELECT
     a.remarks                                 ,--AS Remarks,    
     a.trip_id,                               -- AS TripId    
     a.IsExcluded, touch.TouchingBranches    
-FROM tbl_lhs_head a OUTER APPLY (SELECT STRING_AGG(b.branch_name, ', ') AS TouchingBranches FROM tbl_lhs_det ld INNER JOIN tbl_gdm_head gh ON gh.row_id = ld.lhs_gdm2gdm_head INNER JOIN tbl_branch b ON b.row_id = gh.gdm_to_br2branch WHERE ld.lhs_det2lhs_head = a.row_id) touch    
+FROM tbl_lhs_head a OUTER APPLY (SELECT STRING_AGG(x.branch_name, ', ') AS TouchingBranches FROM (SELECT DISTINCT b.branch_name FROM tbl_lhs_det ld INNER JOIN tbl_gdm_head gh ON gh.row_id = ld.lhs_gdm2gdm_head INNER JOIN tbl_branch b ON b.row_id = gh.gdm_to_br2branch WHERE ld.lhs_det2lhs_head = a.row_id AND NULLIF(LTRIM(RTRIM(b.branch_name)), '') IS NOT NULL) x) touch    
 LEFT JOIN tbl_app_list_elm s   ON s.row_id = a.lhs_state2app_elm    
 LEFT JOIN tbl_app_list_elm st  ON st.row_id = a.lhs_status2app_elm    
 LEFT JOIN tbl_app_list_elm lt  ON lt.row_id = a.load_type2app_list_elm    
@@ -423,6 +423,7 @@ SELECT
     th.IsExcluded,    
     th.drivername                          ,--AS drivername,    
     th.createdatetime                     ,--AS EntryDate,    
+    th.createdatetime AS CreateDate,
     th.tdate                              ,--AS tdate,    
     th.ttime                              ,--AS ttime,    
     th.remarks                            ,--AS Remark,    
@@ -520,6 +521,14 @@ WHERE
         (SELECT lh.lhs_no        
          FROM TBL_LHS_HEAD lh WITH (NOLOCK)         
          WHERE lh.row_id = thead.lhs_id2lhs_head) AS LhsHead_Text,        
+
+        -- Bank ledger must be loaded with the expense row. Trip Closing saves
+        -- its expense collection and would otherwise overwrite this FK as NULL.
+        thead.bankledger2ledger AS BankName_Code,
+        (SELECT ledger.sub_name
+         FROM TBL_LEDGERS ledger WITH (NOLOCK)
+         WHERE ledger.row_id = thead.bankledger2ledger) AS BankName_Text,
+
         -- Trip        
         thead.trip_id2trip_head AS TripHead_Code,        
         (SELECT trip.tripid         
