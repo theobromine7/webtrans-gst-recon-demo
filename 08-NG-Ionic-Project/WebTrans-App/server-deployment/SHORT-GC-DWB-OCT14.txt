@@ -13,25 +13,28 @@ C:\Users\admin\Desktop\Migration App\Migration-Ionic\WebTrans-App\scripts\verify
 List print now opens the DWB preview after the entry loads. List button says DWB Print.
 Entry print menu removes QR Print. Bottom Save and Print uses the DWB save/preview flow.
 Both routes use the existing loaded DWB_STICKER_TEMPLATE app variable:
-CTS_PREPRINTED_70X65 prints variable data only; GENERIC_70X65 draws the layout on blank stock.
-Unknown template identifiers are rejected, rather than silently printing the wrong layout.
+CTS_PREPRINTED_70X70 prints variable data only; GENERIC_70X70 draws the layout on blank stock.
+The existing 70X65 template identifiers remain accepted for configuration compatibility but also
+print at the new 70x70 mm stock size. Unknown template identifiers are rejected, rather than
+silently printing the wrong layout.
 
-Normal/reversed orientation uses explicit DIRECTION 0,0 / 1,0 (no mirror).
-Printer preview includes horizontal/vertical offsets (-5 to +5 mm) and label gap (0–10 mm).
-Settings are remembered on this device and apply to package, range, bulk and cover prints.
-Each DWB job resets reference, shift and feed offset, clears its image buffer, then prints one label.
-Existing CTS field coordinates are retained; no physical measurement was supplied to justify changing them.
+The preview uses a fixed DWB print layout for 70x70 mm stickers with a 2 mm gap; users cannot
+change orientation or alignment in the UI. No alignment offsets or per-device settings are applied.
+These dimensions apply to package, range, bulk and cover prints. Each DWB job sets the fixed
+reference, clears its image buffer, then prints one label. Existing CTS field coordinates are
+retained for the first physical alignment test.
 
 Verification:
-node scripts/verify-shortgc-dwb.cjs tests both templates, both orientations, package/cover labels,
-one barcode and one PRINT per label, offset/gap overrides, invalid template rejection and DWB routing.
+node scripts/verify-shortgc-dwb.cjs tests both templates, package/cover labels,
+one barcode and one PRINT per label, fixed print values, invalid template rejection and DWB routing.
 Physical printer alignment and barcode scan quality have not been verified.
 
 Printer setup:
-Use fresh 70x65 mm labels; measure their gap. Calibrate the printer's label sensor on a new roll.
+Use fresh 70x70 mm stickers with a 2 mm gap. Calibrate the printer's label sensor on a new roll.
 Connect a 203 dpi TSPL-compatible Bluetooth LE printer. Print one package label before bulk printing.
-Choose Reversed when the preprinted face is rotated 180 degrees relative to the normal loading.
-Adjust offsets only after size/gap/sensor calibration is correct.
+The sticker box measurements supplied are 11 mm for the DWB number, 10 mm for From/To and
+10 mm for Package No./Total. Send a clear photo of a test print with the full sticker visible
+before changing the fixed field positions.
 The software cannot detect roll orientation automatically, erase ink from a previously printed label,
 or make a roll work with the thermal face loaded against the wrong side of the print head.
 300/600 dpi, USB-only, Bluetooth Classic-only, ZPL/CPCL/ESC-POS-only printers require a separate profile/transport.

@@ -23,14 +23,6 @@ export interface DwbStickerData {
   destination: string;
   barcodeUrl: string;
   templateId?: string;
-  direction?: 0 | 1;
-  offsetXmm?: number;
-  offsetYmm?: number;
-  barcodeOffsetYmm?: number;
-  fromToOffsetYmm?: number;
-  packageOffsetYmm?: number;
-  totalOffsetYmm?: number;
-  gapMm?: number;
   /**
    * Set only for the two "cover" stickers printed ahead of the numbered package
    * stickers. When present, the sticker prints the DWB/LR number and this label
@@ -39,7 +31,7 @@ export interface DwbStickerData {
   copyLabel?: 'LR Copy' | 'Invoice Copy';
 }
 
-export const DEFAULT_DWB_STICKER_TEMPLATE = 'CTS_PREPRINTED_70X65';
+export const DEFAULT_DWB_STICKER_TEMPLATE = 'CTS_PREPRINTED_70X70';
 
 @Injectable({ providedIn: 'root' })
 export class TscPrinterService {
@@ -225,11 +217,13 @@ export class TscPrinterService {
   private async buildDwbStickerTspl(data: DwbStickerData, packageNo: number, totalPackages: number): Promise<Uint8Array> {
     const templateId = (data.templateId || DEFAULT_DWB_STICKER_TEMPLATE).toUpperCase();
     const templateBuilders: Record<string, () => Promise<Uint8Array>> = {
+      CTS_PREPRINTED_70X70: () => this.buildCtsPreprintedDwbTspl(data, packageNo, totalPackages),
+      GENERIC_70X70: () => this.buildGenericDwbTspl(data, packageNo, totalPackages),
       CTS_PREPRINTED_70X65: () => this.buildCtsPreprintedDwbTspl(data, packageNo, totalPackages),
       GENERIC_70X65: () => this.buildGenericDwbTspl(data, packageNo, totalPackages),
     };
     if (!templateBuilders[templateId]) throw new Error(`Unsupported DWB sticker template: ${templateId}`);
-    return this.configureDwbPrint(await templateBuilders[templateId](), data);
+    return templateBuilders[templateId]();
   }
 
   /**
@@ -245,26 +239,13 @@ export class TscPrinterService {
   private async buildDwbCoverTspl(data: DwbStickerData): Promise<Uint8Array> {
     const templateId = (data.templateId || DEFAULT_DWB_STICKER_TEMPLATE).toUpperCase();
     const templateBuilders: Record<string, () => Promise<Uint8Array>> = {
+      CTS_PREPRINTED_70X70: () => this.buildCtsPreprintedDwbCoverTspl(data),
+      GENERIC_70X70: () => this.buildGenericDwbCoverTspl(data),
       CTS_PREPRINTED_70X65: () => this.buildCtsPreprintedDwbCoverTspl(data),
       GENERIC_70X65: () => this.buildGenericDwbCoverTspl(data),
     };
     if (!templateBuilders[templateId]) throw new Error(`Unsupported DWB sticker template: ${templateId}`);
-    return this.configureDwbPrint(await templateBuilders[templateId](), data);
-  }
-
-  private configureDwbPrint(bytes: Uint8Array, data: DwbStickerData): Uint8Array {
-    const bounded = (value: number | undefined, fallback: number, min: number, max: number) =>
-      Number.isFinite(Number(value)) && value != null ? Math.min(max, Math.max(min, Number(value))) : fallback;
-    const x = Math.round(bounded(data.offsetXmm, 6, -10, 10) * 8);
-    const y = Math.round(bounded(data.offsetYmm, 0, -10, 10) * 8);
-    const gap = bounded(data.gapMm, 3, 0, 10);
-    const commands = new TextDecoder().decode(bytes)
-      .replace(/GAP [^\r\n]+/, `GAP ${gap} mm,0 mm`)
-      .replace(/DIRECTION [^\r\n]+/, `DIRECTION ${data.direction === 1 ? 1 : 0},0`)
-      .replace('REFERENCE 0,0', 'REFERENCE 0,0\r\nSHIFT 0\r\nOFFSET 0 mm')
-      .replace(/^(TEXT|BARCODE) (\d+),(\d+)/gm, (_, command, oldX, oldY) =>
-        `${command} ${Math.max(0, Number(oldX) + x)},${Math.max(0, Number(oldY) + y)}`);
-    return new TextEncoder().encode(commands);
+    return templateBuilders[templateId]();
   }
 
   /** Prints variable DWB fields on CTS preprinted stock without drawing over its fixed artwork. */
@@ -279,10 +260,7 @@ export class TscPrinterService {
     const narrowWidth = Math.max(1, Math.min(2, Math.floor(500 / barcodeModules)));
     const barcodeWidth = barcodeModules * narrowWidth;
     const barcodeX = Math.max(14, 280 - Math.floor(barcodeWidth / 2));
-    const barcodeOffsetY = Number.isFinite(Number(data.barcodeOffsetYmm))
-      ? Math.min(10, Math.max(-10, Number(data.barcodeOffsetYmm)))
-      : 0;
-    const barcodeY = 286 + Math.round(barcodeOffsetY * 8);
+    const barcodeY = 286;
 
     const dwbNoFont = dwbNo.length > 10 ? '1' : '2';
     const dwbNoCharWidth = dwbNoFont === '2' ? 16 : 8;
@@ -295,8 +273,8 @@ export class TscPrinterService {
     const copyLabelY = 258;
 
     const lines = [
-      'SIZE 70 mm,65 mm',
-      'GAP 3 mm,0 mm',
+      'SIZE 70 mm,70 mm',
+      'GAP 2 mm,0 mm',
       'DIRECTION 0',
       'REFERENCE 0,0',
       'SPEED 2',
@@ -324,7 +302,7 @@ export class TscPrinterService {
     const narrowWidth = Math.max(1, Math.min(2, Math.floor(500 / barcodeModules)));
 
     const lines = [
-      'SIZE 70 mm,65 mm', 'GAP 3 mm,0 mm', 'DIRECTION 0', 'REFERENCE 0,0', 'CLS',
+      'SIZE 70 mm,70 mm', 'GAP 2 mm,0 mm', 'DIRECTION 0', 'REFERENCE 0,0', 'CLS',
       'BOX 12,12,548,510,3',
       'TEXT 24,28,"2",0,1,1,"DWB.NO."',
       `TEXT 150,28,"2",0,1,1,"${dwbNo}"`,
@@ -351,12 +329,6 @@ export class TscPrinterService {
     const [destLine1, destLine2] = this.wrapText(destination, 18);
     const centerText = (value: string, center: number, minX: number) => Math.max(minX, center - Math.floor(value.length * 16 / 2));
     const fontForText = (value: string) => value.length <= 9 ? '2' : '1';
-    const dotsForMm = (value: number | undefined) =>
-      Math.round((Number.isFinite(Number(value)) && value != null ? Math.min(10, Math.max(-10, Number(value))) : 0) * 8);
-    const barcodeOffsetY = dotsForMm(data.barcodeOffsetYmm);
-    const fromToOffsetY = dotsForMm(data.fromToOffsetYmm);
-    const packageOffsetY = dotsForMm(data.packageOffsetYmm);
-    const totalOffsetY = dotsForMm(data.totalOffsetYmm);
     const barcodeModules = (barcodeUrl.length + 2) * 11 + 13;
     const barcodeNarrowWidth = Math.max(1, Math.min(2, Math.floor(500 / barcodeModules)));
     const barcodeWidth = barcodeModules * barcodeNarrowWidth;
@@ -366,23 +338,22 @@ export class TscPrinterService {
     const dwbNoCharWidth = dwbNoFont === '2' ? 16 : 8;
     const dwbNoX = Math.max(28, barcodeCenter - Math.floor(dwbNo.length * dwbNoCharWidth / 2));
 
-    // Keep variable fields clear of the preprinted artwork; offsets are independently adjustable in millimeters.
     const lines = [
-      'SIZE 70 mm,65 mm',
-      'GAP 3 mm,0 mm',
+      'SIZE 70 mm,70 mm',
+      'GAP 2 mm,0 mm',
       'DIRECTION 0',
       'REFERENCE 0,0',
       'SPEED 2',
       'DENSITY 10',
       'CLS',
       `TEXT ${dwbNoX},234,"${dwbNoFont}",0,1,1,"${dwbNo}"`,
-      `BARCODE ${barcodeX},${270 + barcodeOffsetY},"128",52,0,0,${barcodeNarrowWidth},1,"${barcodeUrl}"`,
-      `TEXT 138,${350 + fromToOffsetY},"${fontForText(originLine1)}",0,1,1,"${originLine1}"`,
-      ...(originLine2 ? [`TEXT 138,${370 + fromToOffsetY},"${fontForText(originLine2)}",0,1,1,"${originLine2}"`] : []),
-      `TEXT 360,${350 + fromToOffsetY},"${fontForText(destLine1)}",0,1,1,"${destLine1}"`,
-      ...(destLine2 ? [`TEXT 360,${370 + fromToOffsetY},"${fontForText(destLine2)}",0,1,1,"${destLine2}"`] : []),
-      `TEXT ${centerText(packageText, 220, 150)},${458 + packageOffsetY},"${fontForText(packageText)}",0,1,1,"${packageText}"`,
-      `TEXT ${centerText(totalText, 445, 370)},${458 + totalOffsetY},"${fontForText(totalText)}",0,1,1,"${totalText}"`,
+      `BARCODE ${barcodeX},270,"128",52,0,0,${barcodeNarrowWidth},1,"${barcodeUrl}"`,
+      `TEXT 138,350,"${fontForText(originLine1)}",0,1,1,"${originLine1}"`,
+      ...(originLine2 ? [`TEXT 138,370,"${fontForText(originLine2)}",0,1,1,"${originLine2}"`] : []),
+      `TEXT 360,350,"${fontForText(destLine1)}",0,1,1,"${destLine1}"`,
+      ...(destLine2 ? [`TEXT 360,370,"${fontForText(destLine2)}",0,1,1,"${destLine2}"`] : []),
+      `TEXT ${centerText(packageText, 220, 150)},458,"${fontForText(packageText)}",0,1,1,"${packageText}"`,
+      `TEXT ${centerText(totalText, 445, 370)},458,"${fontForText(totalText)}",0,1,1,"${totalText}"`,
       'PRINT 1,1',
       '',
     ];
@@ -395,7 +366,7 @@ export class TscPrinterService {
     const destination = this.cleanText(data.destination, 24);
     const barcode = this.cleanText(data.barcodeUrl, 28);
     const lines = [
-      'SIZE 70 mm,65 mm', 'GAP 3 mm,0 mm', 'DIRECTION 0', 'REFERENCE 0,0', 'CLS',
+      'SIZE 70 mm,70 mm', 'GAP 2 mm,0 mm', 'DIRECTION 0', 'REFERENCE 0,0', 'CLS',
       'BOX 12,12,548,510,3', 'TEXT 24,28,"2",0,1,1,"DWB.NO."',
       `TEXT 170,28,"2",0,1,1,"${dwbNo}"`,
       `BARCODE 150,68,"128",60,0,0,1,1,"${barcode}"`,

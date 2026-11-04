@@ -6,6 +6,7 @@
   "scripts": {
     "ng": "ng",
     "gen-version": "node scripts/gen-version.mjs",
+    "sync-ios-version": "node scripts/sync-ios-version.mjs",
     "prestart": "node scripts/gen-version.mjs",
     "prebuild": "node scripts/gen-version.mjs",
     "start": "ng serve",

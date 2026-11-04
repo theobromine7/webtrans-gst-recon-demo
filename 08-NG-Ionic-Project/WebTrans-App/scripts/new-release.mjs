@@ -9,6 +9,7 @@
 // NNN_app_release_<versionName>_<TYPE>.sql (next free number) and inserts the release NOT live (IsLive = 0);
 // set it live only after Google Play has published that version (see RELEASING.md).
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { execSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -71,4 +72,8 @@ log.releases.push(release);
 writeFileSync(logFile, `${JSON.stringify(log, null, 2)}\n`);
 console.log(`app-versions.json: added ${release.versionName} (versionCode ${release.versionCode}, ${type})`);
 console.log(`wrote ${writeSql(release)}`);
-console.log('next: npx ng build --configuration production && npx cap sync android && (cd android && ./gradlew clean bundleRelease assembleRelease)');
+// Stamp the iOS project from the same source. Android reads app-versions.json live during the Gradle
+// build, but Xcode has the numbers baked into the pbxproj, so write them in now (keeps both in step).
+execSync('node scripts/sync-ios-version.mjs', { cwd: root, stdio: 'inherit' });
+console.log('next (Android): npx ng build --configuration production && npx cap sync android && (cd android && ./gradlew clean bundleRelease assembleRelease)');
+console.log('next (iOS):     npx ng build --configuration production && npx cap sync ios && open ios/App/App.xcworkspace  # then Archive');
