@@ -2,7 +2,7 @@ import {Injectable} from '@angular/core';
 import {Capacitor,registerPlugin} from '@capacitor/core';
 import {Haptics} from '@capacitor/haptics';
 
-const ScanVoice=registerPlugin<{prepare():Promise<void>;scanned():Promise<void>;duplicate():Promise<void>;stop():Promise<void>;beep():Promise<void>}>('ScanVoice');
+const ScanVoice=registerPlugin<{prepare():Promise<void>;scanned():Promise<void>;duplicate():Promise<void>;invalidLr():Promise<void>;stop():Promise<void>;beep():Promise<void>}>('ScanVoice');
 
 @Injectable({providedIn:'root'})
 export class ScanFeedbackService {
@@ -50,7 +50,17 @@ export class ScanFeedbackService {
    if(typeof speechSynthesis!=='undefined'){
     speechSynthesis.cancel();const voice=new SpeechSynthesisUtterance('Already scanned');voice.lang='en';voice.rate=1.15;speechSynthesis.speak(voice);
    }
+   return;
   }
+  if(this.isInvalidLr(message)){
+   if(Capacitor.getPlatform()==='android'){void ScanVoice.prepare().then(()=>{if(this.active)return ScanVoice.invalidLr();return undefined;}).catch(()=>this.fallback('Invalid LR'));return;}
+   if(typeof speechSynthesis!=='undefined'){
+    speechSynthesis.cancel();const voice=new SpeechSynthesisUtterance('Invalid LR');voice.lang='en';voice.rate=1.15;speechSynthesis.speak(voice);
+   }
+  }
+ }
+ private isInvalidLr(message?:string):boolean {
+  return /\b(?:lr|cn)\b.*\b(?:not found|not eligible|not in|is invalid)\b|\b(?:not found|not eligible|invalid)\b.*\b(?:lr|cn)\b|does not contain an lr number/i.test(message||'');
  }
  private fallback(text:string):void {
   this.voiceError='Native voice unavailable. Check Android text-to-speech settings and media volume.';

@@ -41,3 +41,34 @@ describe('ScanFeedbackService.beep (web fallback)', () => {
     }
   });
 });
+
+describe('ScanFeedbackService.error voice feedback', () => {
+  let spoken: SpeechSynthesisUtterance[];
+  let feedback: ScanFeedbackService;
+
+  beforeEach(() => {
+    spoken = [];
+    spyOn(window.speechSynthesis, 'cancel');
+    spyOn(window.speechSynthesis, 'speak').and.callFake(utterance => spoken.push(utterance as SpeechSynthesisUtterance));
+    feedback = new ScanFeedbackService();
+    feedback.prepare();
+  });
+
+  it('announces an LR that is not eligible', () => {
+    feedback.error('CN is not eligible for this GDM.');
+
+    expect(spoken.map(utterance => utterance.text)).toEqual(['Invalid LR']);
+  });
+
+  it('keeps the existing duplicate-scan announcement', () => {
+    feedback.error('Already scanned: LR123 1/2');
+
+    expect(spoken.map(utterance => utterance.text)).toEqual(['Already scanned']);
+  });
+
+  it('does not announce unrelated scan validation errors as invalid LRs', () => {
+    feedback.error('Sticker Total QTY does not match this CN.');
+
+    expect(spoken).toEqual([]);
+  });
+});

@@ -100,6 +100,17 @@ public class ScanVoicePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void invalidLr(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            if (active) {
+                if (ready && speech != null) say("Invalid LR");
+                else pending = "Invalid LR";
+            }
+            call.resolve();
+        });
+    }
+
+    @PluginMethod
     public void stop(PluginCall call) {
         getActivity().runOnUiThread(() -> { silence(); call.resolve(); });
     }
@@ -125,4 +136,3 @@ public class ScanVoicePlugin extends Plugin {
         preparing.clear();
     }
 }
-
