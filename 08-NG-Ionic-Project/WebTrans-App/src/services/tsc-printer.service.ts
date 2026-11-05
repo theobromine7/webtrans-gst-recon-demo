@@ -259,7 +259,7 @@ export class TscPrinterService {
     const barcodeModules = (barcodeValue.length + 2) * 11 + 13;
     const narrowWidth = Math.max(1, Math.min(2, Math.floor(500 / barcodeModules)));
     const barcodeWidth = barcodeModules * narrowWidth;
-    const barcodeX = Math.max(14, 548 - barcodeWidth);
+    const barcodeX = Math.max(28, 280 - Math.floor(barcodeWidth / 2));
     const barcodeY = 310;
 
     const dwbNoFont = dwbNo.length > 10 ? '1' : '2';
