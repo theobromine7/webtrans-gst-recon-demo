@@ -74,7 +74,13 @@ BEGIN
         SELECT
             route.lhs_route2lhs_head AS LhsRowId,
             MIN(route.dispatched_datetime) AS StartDateTime,
-            MAX(route.parked_datetime) AS EndDateTime,
+            -- End = park date & time of the LAST destination (highest seq_no) of the LHS
+            (
+                SELECT TOP (1) lastStop.parked_datetime
+                FROM dbo.tbl_lhs_route_seq lastStop
+                WHERE lastStop.lhs_route2lhs_head = route.lhs_route2lhs_head
+                ORDER BY lastStop.seq_no DESC, lastStop.row_id DESC
+            ) AS EndDateTime,
             SUM(CAST(route.actual_distance_traveled AS FLOAT)) AS ActualKm
         FROM dbo.tbl_lhs_route_seq route
         GROUP BY route.lhs_route2lhs_head
@@ -195,11 +201,24 @@ BEGIN
             fromBranch.branch_name AS LhsFromBranch,
             toBranch.branch_name AS LhsToBranch,
             vehicleType.type_id AS VehicleType,
-            vehicleType.carry_capacity AS VehicleCapacity,
+            -- Vehicle capacity as a number only (e.g. 30000.00), never text.
+            -- Handles plain numbers ("30,000.00") and text like "ASHOK LAYLAND (30,000.00)".
+            CAST(
+                COALESCE(
+                    TRY_CONVERT(DECIMAL(18,2), REPLACE(CAST(vehicleType.carry_capacity AS VARCHAR(100)), ',', '')),
+                    TRY_CONVERT(DECIMAL(18,2), REPLACE(
+                        SUBSTRING(CAST(vehicleType.carry_capacity AS VARCHAR(100)),
+                                  NULLIF(CHARINDEX('(', CAST(vehicleType.carry_capacity AS VARCHAR(100))), 0) + 1,
+                                  NULLIF(CHARINDEX(')', CAST(vehicleType.carry_capacity AS VARCHAR(100))), 0)
+                                    - NULLIF(CHARINDEX('(', CAST(vehicleType.carry_capacity AS VARCHAR(100))), 0) - 1),
+                        ',', ''))
+                ) AS DECIMAL(18,2)) AS VehicleCapacity,
             lhs.lhs_weight AS LhsWeight,
             COALESCE(NULLIF(LTRIM(RTRIM(lhs.driver_name)), ''), employee.name) AS DriverName,
             employee.deposit_amount AS DriverDeposit,
-            COALESCE(travel.StartDateTime, lhs.entry_date, lhs.create_dt) AS LhsStartDateTime,
+            -- Start = LHS create date & time
+            lhs.create_dt AS LhsStartDateTime,
+            -- End = park date & time of the last destination of the LHS
             travel.EndDateTime AS LhsEndDateTime,
             trip.TripStartKm,
             trip.TripCloseKm,

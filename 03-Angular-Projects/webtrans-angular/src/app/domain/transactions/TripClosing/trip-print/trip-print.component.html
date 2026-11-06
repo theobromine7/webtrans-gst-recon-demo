@@ -1,16 +1,10 @@
 <div class="trip-print-page">
   <div class="trip-print-toolbar no-print">
-    <div class="toolbar-caption">
-      <span class="toolbar-indicator"></span>
-      <span>Trip settlement report</span>
-    </div>
+    <span class="toolbar-title">Trip Settlement Sheet</span>
     <div class="toolbar-actions">
-      <button class="btn btn-toolbar-secondary" type="button" (click)="close()">Close</button>
-      <button class="btn btn-toolbar-secondary" type="button" (click)="print()">
-        <i class="mdi mdi-printer-outline"></i> Print
-      </button>
-      <button class="btn btn-toolbar-primary" type="button" (click)="downloadPDF()" [disabled]="isDownloading || isLoading || !trip">
-        <i class="mdi" [ngClass]="isDownloading ? 'mdi-loading mdi-spin' : 'mdi-download-outline'"></i>
+      <button class="btn btn-outline-secondary" type="button" (click)="close()">Close</button>
+      <button class="btn btn-outline-secondary" type="button" (click)="print()">Print</button>
+      <button class="btn btn-primary" type="button" (click)="downloadPDF()" [disabled]="isDownloading || isLoading || !report">
         {{ isDownloading ? 'Preparing PDF...' : 'Download PDF' }}
       </button>
     </div>
@@ -20,176 +14,198 @@
   <div class="trip-print-state" *ngIf="isLoading">Loading Trip Settlement Sheet...</div>
   <div class="trip-print-state trip-print-error" *ngIf="!isLoading && errorMessage">{{ errorMessage }}</div>
 
-  <main #printSheet class="trip-settlement-sheet" *ngIf="!isLoading && trip as entity">
-    <header class="sheet-title">
-      <div class="title-mark"><i class="mdi mdi-truck-fast-outline"></i></div>
-      <div class="title-copy">
-        <span class="report-eyebrow">TRANSPORT OPERATIONS · SETTLEMENT REPORT</span>
+  <main #printSheet class="trip-settlement-sheet" *ngIf="!isLoading && report as data">
+    <header class="report-heading">
+      <div class="report-title">
         <h1>Trip Settlement Sheet</h1>
+        <div class="report-subtitle">
+          Vehicle: <strong>{{ text(data.Header.VehicleNo) }}</strong>
+          <span>Trip Close ID: <strong>{{ text(data.Header.TripCloseId) }}</strong></span>
+        </div>
       </div>
-      <div class="title-trip">
-        <span>TRIP REFERENCE</span>
-        <strong>{{ entity.TripDetail?.TripId }}</strong>
+      <div class="heading-date">
+        <span>From {{ formatDate(data.Header.FromDate) }}</span>
+        <span>To {{ formatDate(data.Header.ToDate) }}</span>
       </div>
     </header>
 
-    <section class="sheet-header-grid">
-      <div class="header-cell"><b>Vehicle</b><span>{{ text(entity.TripDetail?.VehicleNo) || '—' }}</span></div>
-      <div class="header-cell"><b>Driver</b><span>{{ text(entity.TripDetail?.Driver) || entity.TripDetail?.DriverName || '—' }}</span></div>
-      <div class="header-cell"><b>Trip Start Date</b><span>{{ formatDate(entity.TripDetail?.CreateDate) || '—' }}</span></div>
-      <div class="header-cell"><b>Settled Date</b><span>{{ formatDate(entity.TripDetail?.CloseDate) || '—' }}</span></div>
-      <div class="header-cell"><b>Start KM</b><span>{{ entity.TripDetail?.StartKm ?? 0 }}</span></div>
-      <div class="header-cell"><b>End KM</b><span>{{ entity.TripDetail?.CloseKm ?? 0 }}</span></div>
-      <div class="header-cell"><b>GPS KM</b><span>{{ entity.TripDetail?.GpsKm ?? 0 }}</span></div>
-      <div class="header-cell"><b>Payment Mode</b><span>{{ text(entity.TripDetail?.PayMode) || '—' }}</span></div>
-      <div class="header-cell"><b>Trip Status</b><span class="status-chip">{{ entity.TripDetail?.IsFinalClose ? 'Closed' : 'Open' }}</span></div>
-      <div class="header-cell"><b>Loaded KM</b><span>{{ entity.TripDetail?.LoadedKm ?? 0 }}</span></div>
-      <div class="header-cell"><b>Empty Run KM</b><span>{{ entity.TripDetail?.EmptyRunKm ?? 0 }}</span></div>
-      <div class="header-cell"><b>KM Run</b><span class="highlight-value">{{ totalDistance | number:'1.0-2' }} km</span></div>
+    <section class="trip-details">
+      <div><b>Settled Date</b><span>{{ formatDate(data.Header.SettledDate) }}</span></div>
+      <div><b>Driver 1</b><span>{{ text(data.Header.Driver1) }}</span></div>
+      <div><b>Driver 2</b><span>{{ text(data.Header.Driver2) }}</span></div>
+      <div><b>Start KM</b><span>{{ data.Header.StartKm ?? '' }}</span></div>
+      <div><b>End KM</b><span>{{ data.Header.EndKm ?? '' }}</span></div>
+      <div><b>KM Run</b><span>{{ data.Summary.KmRun | number:'1.0-2' }}</span></div>
+      <div><b>Cleaner</b><span>{{ text(data.Header.Cleaner) }}</span></div>
+      <div><b>Route</b><span>{{ text(data.Header.Route) }}</span></div>
+      <div><b>Description</b><span>{{ text(data.Header.Description) }}</span></div>
+      <div><b>Created By</b><span>{{ text(data.Header.CreatedBy || data.Header.TripUser) }}</span></div>
+      <div><b>Created Branch</b><span>{{ text(data.Header.CreatedBranch) }}</span></div>
+      <div><b>Closed By</b><span>{{ text(data.Header.ClosedBy) }}</span></div>
+      <div><b>Closed Branch</b><span>{{ text(data.Header.ClosedBranch || data.Header.ClosingBranch) }}</span></div>
     </section>
 
-    <section class="summary-cards">
-      <article class="summary-card summary-booking">
-        <span class="summary-icon"><i class="mdi mdi-route"></i></span>
-        <span class="summary-label">Booking Amount</span>
-        <strong>{{ bookingAmount | number:'1.2-2' }}</strong>
-        <small>{{ movements.length }} movement{{ movements.length === 1 ? '' : 's' }}</small>
-      </article>
-      <article class="summary-card summary-advance">
-        <span class="summary-icon"><i class="mdi mdi-cash-multiple"></i></span>
-        <span class="summary-label">Advance Paid</span>
-        <strong>{{ advanceTotal | number:'1.2-2' }}</strong>
-        <small>{{ advances.length }} transaction{{ advances.length === 1 ? '' : 's' }}</small>
-      </article>
-      <article class="summary-card summary-expense">
-        <span class="summary-icon"><i class="mdi mdi-receipt-text-outline"></i></span>
-        <span class="summary-label">Trip Expenses</span>
-        <strong>{{ totalTripExpenses | number:'1.2-2' }}</strong>
-        <small>Expense, fuel &amp; Fastag</small>
-      </article>
-      <article class="summary-card summary-settlement">
-        <span class="summary-icon"><i class="mdi mdi-scale-balance"></i></span>
-        <span class="summary-label">Trip Difference</span>
-        <strong>{{ tripDifference | number:'1.2-2' }}</strong>
-        <small>Advance less cash expenses</small>
-      </article>
-    </section>
-
-    <section class="sheet-section">
-      <h2><i class="mdi mdi-map-marker-path"></i> Vehicle Movements <span class="section-count">{{ movements.length }}</span></h2>
+    <section class="report-section movement-section">
+      <h2>Vehicle Movements</h2>
       <div class="table-wrap">
-        <table>
+        <table class="movement-table">
           <thead>
             <tr>
-              <th>Loading Report</th><th>Date</th><th>Party Name</th><th>Route</th>
-              <th>KM</th><th>Basic Freight</th><th>Remark</th>
+              <th class="document-column">Challan No</th>
+              <th>Date</th>
+              <th>Party Name</th>
+              <th>Route</th>
+              <th *ngIf="hasMovementKm" class="numeric">KM</th>
+              <th *ngIf="hasReportUpdateDate">Report Updated</th>
+              <th *ngIf="hasUnloadDate">Unload Date</th>
+              <th class="numeric">Days</th>
+              <th class="numeric">Basic Freight</th>
+              <th *ngIf="hasMovementCharges" class="numeric">Loading</th>
+              <th *ngIf="hasMovementCharges" class="numeric">Unloading</th>
+              <th *ngIf="hasMovementCharges" class="numeric">Detention</th>
+              <th *ngIf="hasMovementCharges" class="numeric">Dala</th>
+              <th class="numeric">Goods Wt</th>
+              <th>Remark</th>
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let row of movements">
-              <td>{{ row.document }}</td><td>{{ formatDate(row.date) }}</td><td>{{ row.party }}</td>
-              <td>{{ row.route }}</td><td class="numeric">{{ row.km }}</td>
-              <td class="numeric">{{ amount(row.freight) | number:'1.2-2' }}</td><td>{{ row.remarks }}</td>
+            <tr *ngFor="let row of data.Movements">
+              <td class="challan-value">
+                <span class="document-type" [ngClass]="'type-' + (row.DocumentType || 'doc').toLowerCase()">
+                  {{ row.DocumentType || 'DOC' }}
+                </span>
+                <span>{{ text(row.ChallanNo) || text(row.LoadingReport) }}</span>
+              </td>
+              <td>{{ formatDate(row.LDate) }}</td>
+              <td>{{ text(row.PartyName) }}</td>
+              <td>{{ text(row.Route) }}</td>
+              <td *ngIf="hasMovementKm" class="numeric">{{ row.KM ?? '' }}</td>
+              <td *ngIf="hasReportUpdateDate">{{ formatDate(row.RptUDate) }}</td>
+              <td *ngIf="hasUnloadDate">{{ formatDate(row.UnloadDate) }}</td>
+              <td class="numeric">{{ row.TripDays ?? '' }}</td>
+              <td class="numeric">{{ row.BasicFreight | number:'1.2-2' }}</td>
+              <td *ngIf="hasMovementCharges" class="numeric">{{ row.Loading | number:'1.2-2' }}</td>
+              <td *ngIf="hasMovementCharges" class="numeric">{{ row.Unloading | number:'1.2-2' }}</td>
+              <td *ngIf="hasMovementCharges" class="numeric">{{ row.Detention | number:'1.2-2' }}</td>
+              <td *ngIf="hasMovementCharges" class="numeric">{{ row.Dala | number:'1.2-2' }}</td>
+              <td class="numeric">{{ row.GoodsWt | number:'1.2-2' }}</td>
+              <td>{{ text(row.Remark) }}</td>
             </tr>
-            <tr *ngIf="!movements.length"><td colspan="7" class="empty-row">No included vehicle movements</td></tr>
-            <tr class="total-row"><td colspan="5">Total</td><td class="numeric">{{ bookingAmount | number:'1.2-2' }}</td><td></td></tr>
+            <tr *ngIf="!data.Movements?.length"><td [attr.colspan]="movementColumnCount" class="empty-row">No vehicle movements</td></tr>
+            <tr class="total-row">
+              <td [attr.colspan]="movementColumnsBeforeFreight">Total Basic Freight</td>
+              <td class="numeric">{{ data.Summary.BookingAmount | number:'1.2-2' }}</td>
+              <td [attr.colspan]="movementColumnsAfterFreight"></td>
+            </tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <div class="sheet-two-column">
-      <section class="sheet-section">
-        <h2><i class="mdi mdi-cash-plus"></i> Trip Advance <span class="section-count">{{ advances.length }}</span></h2>
+    <div class="detail-grid">
+      <section class="report-section advance-section">
+        <h2>Trip Advance</h2>
         <table>
-          <thead><tr><th>Date</th><th>Reference</th><th>Branch</th><th>Remark</th><th class="numeric">Amount</th></tr></thead>
-          <tbody>
-            <tr *ngFor="let row of advances">
-              <td>{{ formatDate(row.PayDate) }}</td><td>{{ text(row.DocNo) }}</td>
-              <td>{{ text(row.PayableAtBranch) }}</td><td>{{ row.Remark || row.Remarks }}</td>
-              <td class="numeric">{{ amount(row.Amount) | number:'1.2-2' }}</td>
+          <thead>
+            <tr>
+              <th class="advance-date">Date</th>
+              <th>Ref No</th>
+              <th>Branch</th>
+              <th>Remark</th>
+              <th class="numeric advance-amount">Amount</th>
             </tr>
-            <tr *ngIf="!advances.length"><td colspan="5" class="empty-row">No advances</td></tr>
-            <tr class="total-row"><td colspan="4">Total</td><td class="numeric">{{ advanceTotal | number:'1.2-2' }}</td></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of data.Advances">
+              <td class="advance-date">{{ formatDate(row.Date) }}</td>
+              <td>{{ text(row.RefNo) }}</td>
+              <td>{{ text(row.BranchPump) }}</td>
+              <td>{{ text(row.Remark) }}</td>
+              <td class="numeric">{{ row.Amount | number:'1.2-2' }}</td>
+            </tr>
+            <tr *ngIf="!data.Advances?.length"><td colspan="5" class="empty-row">No trip advances</td></tr>
+            <tr class="total-row">
+              <td colspan="4">Total Advance</td>
+              <td class="numeric">{{ data.Summary.Advance | number:'1.2-2' }}</td>
+            </tr>
           </tbody>
         </table>
       </section>
 
-      <section class="sheet-section">
-        <h2><i class="mdi mdi-receipt-text-outline"></i> Trip Expense <span class="section-count">{{ expenses.length }}</span></h2>
+      <section class="report-section expense-section">
+        <h2>Trip Expense</h2>
         <table>
-          <thead><tr><th>Expense</th><th>Remark</th><th class="numeric">Amount</th></tr></thead>
+          <thead><tr><th>Expense Charge Head</th><th class="amount-column">Amount</th></tr></thead>
           <tbody>
-            <tr *ngFor="let row of expenses">
-              <td>{{ text(row.ChargeHead) || row.Description }}</td><td>{{ row.Remark || row.Description }}</td>
-              <td class="numeric">{{ amount(row.Amount) | number:'1.2-2' }}</td>
+            <tr *ngFor="let row of data.Expenses">
+              <td class="expense-name">
+                <strong>{{ text(row.ChargeHead) || 'Trip Expense' }}</strong>
+                <small *ngIf="row.Remark || row.PaymentMode">
+                  <span *ngIf="row.Remark">{{ text(row.Remark) }}</span><span *ngIf="row.Remark && row.PaymentMode"> · </span><span *ngIf="row.PaymentMode">{{ text(row.PaymentMode) }}</span>
+                </small>
+              </td>
+              <td class="numeric amount-column">{{ row.Amount | number:'1.2-2' }}</td>
             </tr>
-            <tr *ngIf="!expenses.length"><td colspan="3" class="empty-row">No trip expenses</td></tr>
-            <tr class="total-row"><td colspan="2">Total Expenses</td><td class="numeric">{{ expenseTotal | number:'1.2-2' }}</td></tr>
+            <tr *ngIf="!data.Expenses?.length"><td colspan="2" class="empty-row">No trip expenses</td></tr>
+            <tr class="total-row">
+              <td>Total Trip Expense</td>
+              <td class="numeric amount-column">{{ data.Summary.Expense | number:'1.2-2' }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="toll-summary">
+          <strong>E-Tag / Toll</strong>
+          <span>{{ data.Summary.EToll | number:'1.2-2' }}</span>
+        </div>
+        <div class="total-expenses">
+          <strong>Total Expenses</strong>
+          <span>{{ data.Summary.TotalExpenses | number:'1.2-2' }}</span>
+        </div>
+      </section>
+    </div>
+
+    <div class="settlement-grid">
+      <section class="report-section">
+        <h2>Trip Settlement</h2>
+        <table class="settlement-table">
+          <tbody>
+            <tr><th>Advance</th><td class="numeric">{{ data.Summary.Advance | number:'1.2-2' }}</td></tr>
+            <tr><th>Expense</th><td class="numeric">{{ data.Summary.TotalExpenses | number:'1.2-2' }}</td></tr>
+            <tr class="total-row"><th>Trip Difference</th><td class="numeric">{{ data.Summary.TripDifference | number:'1.2-2' }}</td></tr>
+            <tr><th>Driver Payment</th><td class="numeric">{{ data.Summary.DriverPayment | number:'1.2-2' }}</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="report-section">
+        <h2>Gross Profit</h2>
+        <table class="settlement-table">
+          <tbody>
+            <tr><th>Booking Amount</th><td class="numeric">{{ data.Summary.BookingAmount | number:'1.2-2' }}</td></tr>
+            <tr><th>Trip Expenses</th><td class="numeric">{{ data.Summary.TotalExpenses | number:'1.2-2' }}</td></tr>
+            <tr class="total-row"><th>Gross Profit</th><td class="numeric">{{ data.Summary.GrossProfit | number:'1.2-2' }}</td></tr>
+            <tr><th>Expense %</th><td class="numeric">{{ data.Summary.ExpensePercent | number:'1.2-2' }}</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="report-section">
+        <h2>Trip Analysis</h2>
+        <table class="settlement-table">
+          <tbody>
+            <tr><th>KM Per Day</th><td class="numeric">{{ data.Summary.KmPerDay | number:'1.2-2' }}</td></tr>
+            <tr><th>Freight Per KM</th><td class="numeric">{{ data.Summary.FreightPerKm | number:'1.2-2' }}</td></tr>
+            <tr><th>Cost Per KM</th><td class="numeric">{{ data.Summary.CostPerKm | number:'1.2-2' }}</td></tr>
+            <tr><th>Income Per KM</th><td class="numeric">{{ data.Summary.IncomePerKm | number:'1.2-2' }}</td></tr>
+            <tr><th>KM Per Litre</th><td class="numeric">{{ data.Summary.KmPerLitre | number:'1.2-2' }}</td></tr>
+            <tr><th>Trip Contribution / Day</th><td class="numeric">{{ data.Summary.ContributionPerDay | number:'1.2-2' }}</td></tr>
           </tbody>
         </table>
       </section>
     </div>
 
-    <div class="sheet-two-column">
-      <section class="sheet-section">
-        <h2><i class="mdi mdi-fuel"></i> Fuel <span class="section-count">{{ fuels.length }}</span></h2>
-        <table>
-          <thead><tr><th>Date</th><th>Vendor</th><th class="numeric">Liter</th><th class="numeric">Amount</th></tr></thead>
-          <tbody>
-            <tr *ngFor="let row of fuels">
-              <td>{{ formatDate(row.FuelDate) }}</td><td>{{ text(row.Vendor) }}</td>
-              <td class="numeric">{{ amount(row.Liter) | number:'1.2-2' }}</td>
-              <td class="numeric">{{ amount(row.TotalAmount) | number:'1.2-2' }}</td>
-            </tr>
-            <tr *ngIf="!fuels.length"><td colspan="4" class="empty-row">No fuel entries</td></tr>
-            <tr class="total-row"><td colspan="3">Total Fuel</td><td class="numeric">{{ fuelTotal | number:'1.2-2' }}</td></tr>
-          </tbody>
-        </table>
-      </section>
-
-      <section class="sheet-section">
-        <h2><i class="mdi mdi-highway"></i> Fastag / Toll <span class="section-count">{{ fastags.length }}</span></h2>
-        <table>
-          <thead><tr><th>Date</th><th>Place</th><th>Reference</th><th class="numeric">Amount</th></tr></thead>
-          <tbody>
-            <tr *ngFor="let row of fastags">
-              <td>{{ formatDate(row.FastagDate) }}</td><td>{{ text(row.Place) }}</td>
-              <td>{{ row.ReferenceNo }}</td><td class="numeric">{{ amount(row.Amount) | number:'1.2-2' }}</td>
-            </tr>
-            <tr *ngIf="!fastags.length"><td colspan="4" class="empty-row">No Fastag entries</td></tr>
-            <tr class="total-row"><td colspan="3">Total Fastag</td><td class="numeric">{{ fastagTotal | number:'1.2-2' }}</td></tr>
-          </tbody>
-        </table>
-      </section>
-    </div>
-
-    <div class="sheet-two-column sheet-analysis">
-      <section class="sheet-section">
-        <h2><i class="mdi mdi-chart-box-outline"></i> Gross Profit</h2>
-        <table>
-          <tbody>
-            <tr><th>Booking Amount</th><td class="numeric">{{ bookingAmount | number:'1.2-2' }}</td></tr>
-            <tr><th>Trip Expenses</th><td class="numeric">{{ totalTripExpenses | number:'1.2-2' }}</td></tr>
-            <tr class="total-row"><th>Gross Profit</th><td class="numeric">{{ grossProfit | number:'1.2-2' }}</td></tr>
-          </tbody>
-        </table>
-      </section>
-      <section class="sheet-section">
-        <h2><i class="mdi mdi-chart-timeline-variant"></i> Trip Analysis</h2>
-        <table>
-          <tbody>
-            <tr><th>KM Run</th><td class="numeric">{{ totalDistance | number:'1.0-2' }}</td></tr>
-            <tr><th>Trip Days</th><td class="numeric">{{ tripDays | number:'1.2-2' }}</td></tr>
-            <tr><th>Advance</th><td class="numeric">{{ advanceTotal | number:'1.2-2' }}</td></tr>
-            <tr><th>Total Expenses</th><td class="numeric">{{ totalTripExpenses | number:'1.2-2' }}</td></tr>
-            <tr class="total-row"><th>Trip Difference</th><td class="numeric">{{ tripDifference | number:'1.2-2' }}</td></tr>
-          </tbody>
-        </table>
-      </section>
-    </div>
-
-    <footer class="signature-row"><span>Driver Sign</span><span>Certified By</span><span>Audit By</span></footer>
-    <div class="sheet-footer"><span>Trip Settlement Sheet</span><span>Generated {{ today | date:'dd MMM yyyy, h:mm a' }}</span></div>
+    <footer class="signature-row">
+      <span>Driver Sign</span><span>Certified By</span><span>Audit By</span>
+    </footer>
   </main>
 </div>

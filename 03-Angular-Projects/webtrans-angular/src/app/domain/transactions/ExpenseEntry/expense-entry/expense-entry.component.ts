@@ -29,6 +29,7 @@ export class ExpenseEntryComponent implements OnInit {
   isEditMode: boolean = false;
   @Output() close = new EventEmitter<boolean>();
   @Output() expensesSaved = new EventEmitter<any[]>();
+  @Output() expenseRowsLoaded = new EventEmitter<any[]>();
   @Input() entityRowId: string = null;
   @Input() legacySessionId: string = null;
   @Input() tripid: number = null;
@@ -94,12 +95,12 @@ export class ExpenseEntryComponent implements OnInit {
 
     console.log('oLocalIP', oGbThis.oLocalIP)
   }
-onChargeBankChange(row: any): void {
+onChargeBankChange(row: any, sSelectedCode: string | number = row?.BankName?.Code): void {
   const aBankList = oGbThis.oAppDataLists.BANK_NAME || [];
 
   const oSelectedBank = aBankList.find(
     (bank: any) =>
-      String(bank.Code).trim() === String(row.BankName?.Code).trim()
+      String(bank.Code).trim() === String(sSelectedCode ?? '').trim()
   );
 
   row.BankName = oSelectedBank
@@ -108,8 +109,8 @@ onChargeBankChange(row: any): void {
         Text: oSelectedBank.Text
       }
     : {
-        Code: '-1',
-        Text: ''
+        Code: String(sSelectedCode ?? '-1'),
+        Text: row.BankName?.Text || ''
       };
 }
   GoToExpenseEntry(sEntityRowId: string) {
@@ -179,6 +180,14 @@ onChargeBankChange(row: any): void {
     Remark: row.Remark || ''
   };
 });
+      if (oGbThis.isModal) {
+        const aPersistedExpenseRows = oGbThis.expenseChargeRows.filter(
+          (row: any) => Number(row?.RowId) > 0,
+        );
+        if (aPersistedExpenseRows.length) {
+          oGbThis.expenseRowsLoaded.emit(aPersistedExpenseRows);
+        }
+      }
       oGbThis.applyModalDefaults();
 
       // CRITICAL FIX: Similar to the Asset Allocation component, we must format the date.
@@ -319,24 +328,32 @@ private buildExpenseEntityForSave(oChargeRow: any): any {
   oHead.Amount = Number(oChargeRow.Amount);
 
   // Save the selected Payment Mode for this row.
+  const sPaymentModeCode = String(oChargeRow.PaymentMode?.Code ?? '').trim();
   const selectedPayment = (oGbThis.oAppDataLists.BILL_RECEIPT_TYPES || [])
     .find((x: any) =>
-      String(x.Code).trim() === String(oChargeRow.PaymentMode?.Code).trim()
+      String(x.Code).trim() === sPaymentModeCode
     );
 
   oHead.PaymentMode = selectedPayment
     ? { Code: selectedPayment.Code, Text: selectedPayment.Text }
-    : { Code: '-1', Text: '' };
+    : {
+        Code: sPaymentModeCode || '-1',
+        Text: oChargeRow.PaymentMode?.Text || ''
+      };
 
   // Save the selected Bank Name for this row.
+  const sBankLedgerCode = String(oChargeRow.BankName?.Code ?? '').trim();
   const selectedBank = (oGbThis.oAppDataLists.BANK_NAME || [])
     .find((x: any) =>
-      String(x.Code).trim() === String(oChargeRow.BankName?.Code).trim()
+      String(x.Code).trim() === sBankLedgerCode
     );
 
   oHead.BankName = selectedBank
     ? { Code: selectedBank.Code, Text: selectedBank.Text }
-    : { Code: '-1', Text: '' };
+    : {
+        Code: sBankLedgerCode || '-1',
+        Text: oChargeRow.BankName?.Text || ''
+      };
 
   oHead.TransactionId = oChargeRow.TransactionId || '';
   oHead.TransactionDate = oChargeRow.TransactionDate || null;
@@ -714,15 +731,18 @@ validateForm(): string | null {
 
   const chargeName = row.ChargeHead?.Text || 'Charge Head';
 
-  if (!row.PaymentMode?.Code ||
-      Number(row.PaymentMode.Code) <= 0) {
+  const sPaymentModeCode = String(row.PaymentMode?.Code ?? '').trim();
+  const lPaymentModeExists = (oGbThis.oAppDataLists.BILL_RECEIPT_TYPES || [])
+    .some((option: any) => String(option.Code).trim() === sPaymentModeCode);
+  if (!sPaymentModeCode || Number(sPaymentModeCode) <= 0 || !lPaymentModeExists) {
     return `Payment Mode for ${chargeName}`;
   }
 
   if (oGbThis.isChargeBankPaymentMode(row)) {
-
-    if (!row.BankName?.Code ||
-        Number(row.BankName.Code) <= 0) {
+    const sBankLedgerCode = String(row.BankName?.Code ?? '').trim();
+    const lBankLedgerExists = (oGbThis.oAppDataLists.BANK_NAME || [])
+      .some((bank: any) => String(bank.Code).trim() === sBankLedgerCode);
+    if (!sBankLedgerCode || Number(sBankLedgerCode) <= 0 || !lBankLedgerExists) {
       return `Bank / Ledger for ${chargeName}`;
     }
 

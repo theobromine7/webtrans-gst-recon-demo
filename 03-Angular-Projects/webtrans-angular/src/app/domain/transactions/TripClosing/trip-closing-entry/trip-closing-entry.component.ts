@@ -1817,34 +1817,67 @@ if (
   // }
 
 
-   TripClosingPrint(): void {
-      let sPrintUrl: string = oGbThis.oAppVariables['LGT_TRIP_CLOSING_PRINT_URL'],
-        oSessionData: LogisticSessionData = oGbThis.oLogisticSessionData;
-    
-  
-      sPrintUrl = sPrintUrl.replace('{0}', oGbThis.oDataEntity.TripDetail.TripId);
-     oGbThis.addDebugInfo(sPrintUrl);
-      window.open(sPrintUrl);
+  TripClosingPrint(): void {
+    const nTripRowId = Number(oGbThis.oDataEntity?.TripDetail?.RowId);
+    if (!Number.isInteger(nTripRowId) || nTripRowId <= 0) {
+      ManageMsgPanel.showScreenMessage(
+        MsgType.Error,
+        'Save the Trip Closing entry before printing.',
+        'head',
+      );
+      return;
     }
-  //  TripClosingPrint(): void {
-  //   const nTripRowId = Number(oGbThis.oDataEntity?.TripDetail?.RowId);
-  //   if (!Number.isInteger(nTripRowId) || nTripRowId <= 0) {
-  //     ManageMsgPanel.showScreenMessage(
-  //       MsgType.Error,
-  //       'Save the Trip Closing entry before printing.',
-  //       'head',
-  //     );
-  //     return;
-  //   }
 
-  //   const sPrintUrl = buildLegacyUrl(
-  //     oGbThis.oRouter,
-  //     ['/App', 'TripPrint'],
-  //     sGbLegacySessionId,
-  //     { EntityRowId: String(nTripRowId) },
-  //   );
-  //   window.open(sPrintUrl, '_blank', 'noopener,noreferrer');
-  // }
+    const sUseAngularPrint = String(
+      oGbThis.oAppVariables?.LGT_IS_CALL_ANGULAR_PRINT ?? '',
+    ).trim();
+    if (sUseAngularPrint !== '1') {
+      const sTripId = String(
+        oGbThis.oDataEntity?.TripDetail?.TripId ?? '',
+      ).trim();
+      const sConfiguredPrintUrl = String(
+        oGbThis.oAppVariables?.LGT_TRIP_CLOSING_PRINT_URL ?? '',
+      ).trim();
+
+      if (!sTripId || !sConfiguredPrintUrl) {
+        ManageMsgPanel.showScreenMessage(
+          MsgType.Error,
+          !sTripId
+            ? 'Trip Id is missing. Unable to open the trip report.'
+            : 'Trip Closing print URL is not configured.',
+          'head',
+        );
+        return;
+      }
+
+      let sPrintUrl: string;
+      if (sConfiguredPrintUrl.includes('{0}')) {
+        sPrintUrl = sConfiguredPrintUrl.replace(
+          /\{0\}/g,
+          encodeURIComponent(sTripId),
+        );
+      } else {
+        const oPrintUrl = new URL(sConfiguredPrintUrl, window.location.origin);
+        const sTripIdParameter =
+          Array.from(oPrintUrl.searchParams.keys()).find(
+            (sParameter) => sParameter.toLowerCase() === 'tripid',
+          ) || 'TripId';
+        oPrintUrl.searchParams.set(sTripIdParameter, sTripId);
+        sPrintUrl = oPrintUrl.toString();
+      }
+
+      window.open(sPrintUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
+    const sPrintUrl = buildLegacyUrl(
+      oGbThis.oRouter,
+      ['/App', 'TripPrint'],
+      sGbLegacySessionId,
+      { EntityRowId: String(nTripRowId) },
+    );
+    window.open(sPrintUrl, '_blank', 'noopener,noreferrer');
+  }
 
      addDebugInfo(sDebugText: string) {
     oGbThis.sDebugInfo = new Date() + ":" + oGbThis.sDebugInfo + "\n" + sDebugText;
@@ -2636,6 +2669,9 @@ if (
       return;
     }
 
+    oGbThis.sUxMsgHead = '';
+    oGbThis.sUxMsgMode_head = '';
+
     if (oGbThis.isDetailSaving) {
       ManageMsgPanel.showScreenMessage(
         MsgType.Info,
@@ -2665,8 +2701,16 @@ if (
 
     oGbThis.persistTripDetailChanges('Trip', showExpenseModal, false);
   }
+  onExpenseEntriesLoaded(aLoadedExpenseRows: any[]): void {
+    oGbThis.mergeExpenseRowsIntoTrip(aLoadedExpenseRows);
+  }
+
   onExpenseEntriesSaved(aSavedExpenseRows: any[]): void {
-    if (!Array.isArray(aSavedExpenseRows) || aSavedExpenseRows.length === 0) {
+    oGbThis.mergeExpenseRowsIntoTrip(aSavedExpenseRows);
+  }
+
+  private mergeExpenseRowsIntoTrip(aExpenseRows: any[]): void {
+    if (!Array.isArray(aExpenseRows) || aExpenseRows.length === 0) {
       return;
     }
 
@@ -2674,10 +2718,10 @@ if (
       oGbThis.oDataEntity.ExpenseDetails = [];
     }
 
-    aSavedExpenseRows.forEach((oSavedRow: any) => {
-      const nRowId = Number(oSavedRow?.RowId);
+    aExpenseRows.forEach((oExpenseRow: any) => {
+      const nRowId = Number(oExpenseRow?.RowId);
       if (nRowId <= 0) {
-        console.error('Saved expense row did not include a valid RowId.', oSavedRow);
+        console.error('Persisted expense row did not include a valid RowId.', oExpenseRow);
         return;
       }
 
@@ -2685,9 +2729,9 @@ if (
         (oRow: any) => Number(oRow?.RowId) === nRowId
       );
       if (nExistingIndex >= 0) {
-        oGbThis.oDataEntity.ExpenseDetails[nExistingIndex] = oSavedRow;
+        oGbThis.oDataEntity.ExpenseDetails[nExistingIndex] = oExpenseRow;
       } else {
-        oGbThis.oDataEntity.ExpenseDetails.push(oSavedRow);
+        oGbThis.oDataEntity.ExpenseDetails.push(oExpenseRow);
       }
     });
 
@@ -2779,7 +2823,8 @@ if (
   // ------------------- API: Get Trip Data -------------------
   getTripClosingPageData(): void {
     const oDataInPackets = {
-      AppVariableNames: 'LGT_ADV_ROW_ID,LGT_INVOICE_PRINT_URL,LGT_TRIP_CLOSING_PRINT_URL',
+      AppVariableNames:
+        'LGT_ADV_ROW_ID,LGT_INVOICE_PRINT_URL,LGT_TRIP_CLOSING_PRINT_URL,LGT_IS_CALL_ANGULAR_PRINT',
       AppListRefNames: 'DOCUMENT_TYPE,BILL_RECEIPT_TYPES,EMPTY_RUN_TYPE',
       EntityRowId: sGbEntityRowId,
     };

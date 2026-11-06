@@ -1,4 +1,4 @@
-CREATE OR ALTER PROCEDURE [dbo].[lgt_sp_getTripEntityGraph]         
+CREATE OR ALTER PROCEDURE [dbo].[lgt_sp_getTripEntityGraph]        
     @nEntityRowId INT        
 AS        
 BEGIN        
@@ -32,7 +32,12 @@ WHERE v.row_id = @VehicleId;
         CAST(t.loaded_km AS FLOAT) AS loaded_km,    
         CAST(t.operation_km AS FLOAT) AS operation_km, CAST(t.start_km AS FLOAT) AS start_km, CAST(t.close_km AS FLOAT) AS close_km,    
         t.close_date,  
-        t.createDate,    
+        t.createDate,
+        t.updateDate,
+        t.createdBy,
+        t.updatedBy,
+        t.createdIP,
+        t.updatedIP,
 		
   t.is_final_close,    
   --isnull(t.is_final_close,0)as IsFinaltrip,    
@@ -41,7 +46,12 @@ WHERE v.row_id = @VehicleId;
   ,t.bankledger2ledger as BankLedger_Code  
   ,(select sub_name from TBL_LEDGERS where row_id=t.bankledger2ledger) as BankLedger_Text  
   ,t.driver2employee as Driver_Code  
-   ,(select name from tbl_employee_master where row_id=t.driver2employee) as Driver_Text  
+   ,(select name from tbl_employee_master where row_id=t.driver2employee) as Driver_Text
+   ,t.trip_create2user as TripCreateUser
+   ,t.trip_create2branch as TripCreateBranch_Code
+   ,(select branch_name from tbl_branch where row_id=t.trip_create2branch) as TripCreateBranch_Text
+   ,t.trip_update2branch as TripUpdateBranch_Code
+   ,(select branch_name from tbl_branch where row_id=t.trip_update2branch) as TripUpdateBranch_Text
    ,t.chq_no,t.chq_date,  
    t.paymode2applist as PayMode_Code  
     ,(select name from TBL_APP_LIST_ELM where row_id=t.paymode2applist) as PayMode_Text  
@@ -423,7 +433,6 @@ SELECT
     th.IsExcluded,    
     th.drivername                          ,--AS drivername,    
     th.createdatetime                     ,--AS EntryDate,    
-    th.createdatetime AS CreateDate,
     th.tdate                              ,--AS tdate,    
     th.ttime                              ,--AS ttime,    
     th.remarks                            ,--AS Remark,    
@@ -521,14 +530,6 @@ WHERE
         (SELECT lh.lhs_no        
          FROM TBL_LHS_HEAD lh WITH (NOLOCK)         
          WHERE lh.row_id = thead.lhs_id2lhs_head) AS LhsHead_Text,        
-
-        -- Bank ledger must be loaded with the expense row. Trip Closing saves
-        -- its expense collection and would otherwise overwrite this FK as NULL.
-        thead.bankledger2ledger AS BankName_Code,
-        (SELECT ledger.sub_name
-         FROM TBL_LEDGERS ledger WITH (NOLOCK)
-         WHERE ledger.row_id = thead.bankledger2ledger) AS BankName_Text,
-
         -- Trip        
         thead.trip_id2trip_head AS TripHead_Code,        
         (SELECT trip.tripid         

@@ -92,6 +92,19 @@
 	color: #334155;
 	font-size: 12.5px;
 	border-right: 1px solid #f1f5f9 !important;
+	/* Making the cell a flex container dropped ag-grid's default text clipping,
+	   so long values overflowed into the next column. Clip the cell again. */
+	overflow: hidden;
+}
+
+/* Truncate the cell's text with an ellipsis. min-width:0 lets the value shrink
+   inside the flex cell (otherwise nowrap text refuses to shrink and overflows). */
+::ng-deep .ag-theme-custom .ag-cell .ag-cell-value,
+::ng-deep .ag-theme-custom .ag-cell .ag-group-value {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 ::ng-deep .ag-theme-custom .ag-row {

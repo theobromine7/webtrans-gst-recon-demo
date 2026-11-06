@@ -238,7 +238,12 @@ constructor(
     }
   
     isDateColumn(header: string): boolean {
-      return oGbThis.oRafaiOrmWrapper.isDateColumn(header);
+      // Do not use the shared /date/i check here: "Updated User" and
+      // "Updated Branch" both contain the letters "date" inside "Updated",
+      // which caused their text values to be sent to the date formatter and
+      // rendered as blank. Match only an actual Date/DateTime field token.
+      return /(^|[\s_-])(date|datetime)(?=$|[\s_-])/i.test(header)
+        || /(Date|DateTime)$/.test(header);
     }
   
   // ------------------- Child Entity Helpers -------------------

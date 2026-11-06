@@ -209,7 +209,7 @@
                           <select class="form-select form-control-sm inputs" [id]="'BankName_' + i"
                             [name]="'BankName_' + i" [(ngModel)]="charge.BankName.Code"
                             [disabled]="!isChargeBankPaymentMode(charge)"
-                            (ngModelChange)="onChargeBankChange(charge)">
+                            (ngModelChange)="onChargeBankChange(charge, $event)">
 
                             <option value="-1">Select Bank / Ledger</option>
 

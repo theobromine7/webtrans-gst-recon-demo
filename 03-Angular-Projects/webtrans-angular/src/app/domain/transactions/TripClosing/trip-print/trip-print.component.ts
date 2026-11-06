@@ -4,6 +4,100 @@ import { RestApiService } from 'src/app/framework/core/restapi.service';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 
+interface TripReportHeader {
+  TripCloseId: string | null;
+  VehicleNo: string | null;
+  FromDate: string | null;
+  ToDate: string | null;
+  SettledDate: string | null;
+  Driver1: string | null;
+  Driver2: string | null;
+  StartKm: number | null;
+  EndKm: number | null;
+  KmRun: number | null;
+  Cleaner: string | null;
+  Route: string | null;
+  Description: string | null;
+  TripUser: string | null;
+  ClosingBranch: string | null;
+  CreatedBy: string | null;
+  CreatedBranch: string | null;
+  ClosedBy: string | null;
+  ClosedBranch: string | null;
+}
+
+interface TripReportMovement {
+  DocumentType: 'LHS' | 'DRS' | 'TS' | string | null;
+  LoadingReport: string | null;
+  LDate: string | null;
+  PartyName: string | null;
+  Route: string | null;
+  KM: number | null;
+  RptUDate: string | null;
+  UnloadDate: string | null;
+  TripDays: number | null;
+  BasicFreight: number | null;
+  Loading: number | null;
+  Unloading: number | null;
+  Detention: number | null;
+  Dala: number | null;
+  GoodsWt: number | null;
+  ChallanNo: string | null;
+  Remark: string | null;
+}
+
+interface TripReportAdvance {
+  Date: string | null;
+  RefNo: string | null;
+  BranchPump: string | null;
+  Remark: string | null;
+  Amount: number | null;
+}
+
+interface TripReportExpense {
+  ChargeHead: string | null;
+  Remark: string | null;
+  Amount: number | null;
+  PaymentMode: string | null;
+}
+
+interface TripReportToll {
+  Date: string | null;
+  RefNo: string | null;
+  Place: string | null;
+  Remark: string | null;
+  Amount: number | null;
+}
+
+interface TripReportSummary {
+  BookingAmount: number | null;
+  Advance: number | null;
+  Expense: number | null;
+  EToll: number | null;
+  TotalExpenses: number | null;
+  TripDifference: number | null;
+  DriverPayment: number | null;
+  GrossProfit: number | null;
+  ExpensePercent: number | null;
+  KmRun: number | null;
+  TripDays: number | null;
+  KmPerDay: number | null;
+  FreightPerKm: number | null;
+  CostPerKm: number | null;
+  IncomePerKm: number | null;
+  KmPerLitre: number | null;
+  ContributionPerDay: number | null;
+}
+
+interface TripSettlementReport {
+  Header: TripReportHeader;
+  Movements: TripReportMovement[];
+  Advances: TripReportAdvance[];
+  Expenses: TripReportExpense[];
+  Tolls: TripReportToll[];
+  Summary: TripReportSummary;
+}
+
 @Component({
   selector: 'app-trip-print',
   templateUrl: './trip-print.component.html',
@@ -12,12 +106,49 @@ import html2canvas from 'html2canvas';
 export class TripPrintComponent implements OnInit {
   @ViewChild('printSheet') printSheet?: ElementRef<HTMLElement>;
 
-  trip: any = null;
-  today = new Date();
+  report: TripSettlementReport | null = null;
   isLoading = true;
   errorMessage = '';
   downloadError = '';
   isDownloading = false;
+
+  get hasMovementKm(): boolean {
+    return this.report?.Movements.some((row) => row.KM !== null && row.KM !== undefined) ?? false;
+  }
+
+  get hasReportUpdateDate(): boolean {
+    return this.report?.Movements.some((row) => !!row.RptUDate) ?? false;
+  }
+
+  get hasUnloadDate(): boolean {
+    return this.report?.Movements.some((row) => !!row.UnloadDate) ?? false;
+  }
+
+  get hasMovementCharges(): boolean {
+    return this.report?.Movements.some((row) =>
+      [row.Loading, row.Unloading, row.Detention, row.Dala]
+        .some((value) => value !== null && value !== undefined),
+    ) ?? false;
+  }
+
+  get movementColumnCount(): number {
+    return 8
+      + Number(this.hasMovementKm)
+      + Number(this.hasReportUpdateDate)
+      + Number(this.hasUnloadDate)
+      + (this.hasMovementCharges ? 4 : 0);
+  }
+
+  get movementColumnsBeforeFreight(): number {
+    return 5
+      + Number(this.hasMovementKm)
+      + Number(this.hasReportUpdateDate)
+      + Number(this.hasUnloadDate);
+  }
+
+  get movementColumnsAfterFreight(): number {
+    return 2 + (this.hasMovementCharges ? 4 : 0);
+  }
 
   constructor(
     private route: ActivatedRoute,
@@ -44,150 +175,43 @@ export class TripPrintComponent implements OnInit {
           return;
         }
 
-        const serializedEntity = response?.DataOutPackets?.DataEntity;
-        if (!serializedEntity) {
-          this.errorMessage = 'Trip Closing data was not returned.';
+        const serializedReport = response?.DataOutPackets?.ReportData;
+        if (!serializedReport) {
+          this.errorMessage = 'Trip Closing report data was not returned.';
           return;
         }
 
         try {
-          this.trip = JSON.parse(serializedEntity);
+          const parsedReport = JSON.parse(serializedReport) as Partial<TripSettlementReport>;
+          if (!parsedReport?.Header || !parsedReport?.Summary) {
+            this.report = null;
+            this.errorMessage = 'Trip Closing report data is incomplete.';
+            return;
+          }
+
+          this.report = {
+            Header: parsedReport.Header,
+            Movements: Array.isArray(parsedReport.Movements) ? parsedReport.Movements : [],
+            Advances: Array.isArray(parsedReport.Advances) ? parsedReport.Advances : [],
+            Expenses: Array.isArray(parsedReport.Expenses) ? parsedReport.Expenses : [],
+            Tolls: Array.isArray(parsedReport.Tolls) ? parsedReport.Tolls : [],
+            Summary: parsedReport.Summary,
+          };
         } catch {
-          this.errorMessage = 'Trip Closing data could not be read.';
+          this.errorMessage = 'Trip Closing report data could not be read.';
         }
       },
     );
   }
 
-  get movements(): any[] {
-    return [
-      ...(this.trip?.lhsheadList || []).filter((row: any) => !this.isExcluded(row)).map((row: any) => ({
-        document: row.LhsNo,
-        date: row.EntryDate || row.CreatedDate,
-        party: this.text(row.VehicleVendor) || this.text(row.CreatedForAccount),
-        route: [this.text(row.FromCity), this.text(row.DestinationCity)].filter(Boolean).join(' - '),
-        km: row.RemainingDistance || '',
-        freight: row.DemandAmount || 0,
-        remarks: row.Remarks || '',
-      })),
-      ...(this.trip?.drsheadList || []).filter((row: any) => !this.isExcluded(row)).map((row: any) => ({
-        document: row.DRSNo || row.temposheet_no || '',
-        date: row.TDate || row.CreateDate,
-        party: this.text(row.Customer) || this.text(row.VehicleVendor),
-        route: [this.text(row.FromLocation), this.text(row.ToLocation)].filter(Boolean).join(' - '),
-        km: row.Distance || row.StartKms || '',
-        freight: row.Amount || 0,
-        remarks: row.Remarks || '',
-      })),
-    ];
-  }
-
-  get advances(): any[] {
-    return [
-      ...(this.trip?.LhsAdvances || []),
-      ...(this.trip?.FirstMileCharges || []),
-      ...(this.trip?.DrsCharges || []),
-    ].filter((row: any) => !this.isExcluded(row));
-  }
-
-  get expenses(): any[] {
-    return (this.trip?.ExpenseDetails || []).filter((row: any) => !this.isExcluded(row));
-  }
-
-  get fuels(): any[] {
-    return (this.trip?.Diesels || []).filter((row: any) => !this.isExcluded(row));
-  }
-
-  get fastags(): any[] {
-    return (this.trip?.TollTaxDetails || []).filter((row: any) => !this.isExcluded(row));
-  }
-
-  get totalDistance(): number {
-    const start = Number(this.trip?.TripDetail?.StartKm);
-    const end = Number(this.trip?.TripDetail?.CloseKm);
-    return Number.isFinite(start) && Number.isFinite(end) && end >= start ? end - start : 0;
-  }
-
-  get tripDays(): number {
-    const start = this.trip?.TripDetail?.CreateDate ? new Date(this.trip.TripDetail.CreateDate) : null;
-    const endValue = this.trip?.TripDetail?.CloseDate || this.trip?.TripDetail?.CreateDate;
-    const end = endValue ? new Date(endValue) : null;
-    if (!start || !end || Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return 0;
-    return Math.max(1, Math.ceil((end.getTime() - start.getTime()) / 86400000) + 1);
-  }
-
-  get bookingAmount(): number {
-    return this.movements.reduce((total, row) => total + this.amount(row.freight), 0);
-  }
-
-  get advanceTotal(): number {
-    return this.advances.reduce((total, row) => total + this.amount(row.Amount), 0);
-  }
-
-  get expenseTotal(): number {
-    return this.expenses.reduce((total, row) => total + this.amount(row.Amount), 0);
-  }
-
-  get fuelTotal(): number {
-    return this.fuels.reduce((total, row) => total + this.amount(row.TotalAmount), 0);
-  }
-
-  get fastagTotal(): number {
-    return this.fastags.reduce((total, row) => total + this.amount(row.Amount), 0);
-  }
-
-  get totalTripExpenses(): number {
-    return this.expenseTotal + this.fuelTotal + this.fastagTotal;
-  }
-
-  get grossProfit(): number {
-    return this.bookingAmount - this.totalTripExpenses;
-  }
-
-  get tripDifference(): number {
-    const cashFuel = this.fuels
-      .filter((row: any) => this.paymentModeText(row) === 'CASH')
-      .reduce((total, row) => total + this.amount(row.TotalAmount), 0);
-    const cashFastag = this.fastags
-      .filter((row: any) => this.paymentModeText(row) === 'CASH')
-      .reduce((total, row) => total + this.amount(row.Amount), 0);
-    const cashExpenses = this.expenses
-      .filter((row: any) => this.paymentModeText(row) === 'CASH')
-      .reduce((total, row) => total + this.amount(row.Amount), 0);
-    return this.advanceTotal - cashFuel - cashFastag - cashExpenses;
-  }
-
-  private paymentModeText(record: any): string {
-    return (
-      this.text(record?.PaymentMode || record?.PaymentMethod || record?.PayMode) ||
-      record?.PaymentMode_Text ||
-      record?.PaymentMethod_Text ||
-      record?.PayMode_Text ||
-      ''
-    ).toString().trim().toUpperCase();
-  }
-
-  formatDate(value: any): string {
+  formatDate(value: string | null | undefined): string {
     if (!value) return '';
-    const raw = typeof value === 'object' ? value.EntryValue || value.SqlValue || '' : value;
-    if (!raw) return '';
-    const date = new Date(raw);
-    return Number.isNaN(date.getTime()) ? String(raw) : date.toLocaleDateString('en-GB');
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('en-GB');
   }
 
-  text(value: any): string {
-    if (value === null || value === undefined) return '';
-    if (typeof value === 'object') return value.Text || value.text || value.Name || value.name || '';
-    return String(value);
-  }
-
-  amount(value: any): number {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : 0;
-  }
-
-  isExcluded(record: any): boolean {
-    return record?.Exclude === true || record?.IsExcluded === true;
+  text(value: string | number | null | undefined): string {
+    return value === null || value === undefined ? '' : String(value);
   }
 
   print(): void {
@@ -202,7 +226,7 @@ export class TripPrintComponent implements OnInit {
     this.downloadError = '';
     try {
       const canvas = await html2canvas(element, {
-        scale: 1.6,
+        scale: 2,
         useCORS: true,
         backgroundColor: '#ffffff',
         scrollY: 0,
@@ -211,16 +235,20 @@ export class TripPrintComponent implements OnInit {
       const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
       const pageWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
-      const imageHeight = (canvas.height * pageWidth) / canvas.width;
-      const imageData = canvas.toDataURL('image/jpeg', 0.92);
-      const pageCount = Math.max(1, Math.ceil(imageHeight / pageHeight));
+      const fitScale = Math.min(pageWidth / canvas.width, pageHeight / canvas.height);
+      const imageWidth = canvas.width * fitScale;
+      const imageHeight = canvas.height * fitScale;
+      const imageData = canvas.toDataURL('image/jpeg', 0.94);
+      pdf.addImage(
+        imageData,
+        'JPEG',
+        (pageWidth - imageWidth) / 2,
+        (pageHeight - imageHeight) / 2,
+        imageWidth,
+        imageHeight,
+      );
 
-      for (let page = 0; page < pageCount; page += 1) {
-        if (page > 0) pdf.addPage();
-        pdf.addImage(imageData, 'JPEG', 0, -(page * pageHeight), pageWidth, imageHeight);
-      }
-
-      const tripId = String(this.trip?.TripDetail?.TripId || this.trip?.TripDetail?.RowId || 'Trip')
+      const tripId = String(this.report?.Header.TripCloseId || this.report?.Header.VehicleNo || 'Trip')
         .replace(/[<>:"/\\|?*\x00-\x1F]/g, '_');
       pdf.save(`Trip_Settlement_${tripId}.pdf`);
     } catch (error) {

@@ -766,6 +766,7 @@
 													[entityRowId]="entityRowId" [tripid]="tripId" [triptext]="triptext"
 													[vehicleId]="vehicleId" [vehicleNo]="vehicleNo"
 													[legacySessionId]="legacySessionId"
+													(expenseRowsLoaded)="onExpenseEntriesLoaded($event)"
 													(expensesSaved)="onExpenseEntriesSaved($event)"
 													(close)="closeexpenseModal()">
 												</app-expense-entry>

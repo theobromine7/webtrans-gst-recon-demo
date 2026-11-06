@@ -100,6 +100,15 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.TripClosing
         [DBColumn("updatedBy")]
         public int? UpdatedBy { get; set; }
 
+        [DBColumn("trip_create2user")]
+        public int? TripCreateUser { get; set; }
+
+        [DBColumn("trip_create2branch")]
+        public ObjectReference? TripCreateBranch { get; set; }
+
+        [DBColumn("trip_update2branch")]
+        public ObjectReference? TripUpdateBranch { get; set; }
+
         [DBColumn("createdIP")]
         public string? CreatedIP { get; set; }
 

@@ -112,15 +112,17 @@ export class VehicleTripReportComponent implements OnInit, AfterViewChecked {
 		{ excelRow: 14, label: 'Time Taken', type: 'hours', lhsField: 'LhsTimeTakenHours', totalMode: 'sum', formula: 'End date - Start date, in hours.' },
 		{ excelRow: 15, label: 'Standard Time', type: 'hours', lhsField: 'LhsStandardTimeHours', totalMode: 'sum', formula: 'Matched tbl_route_master.tatdays * 24.' },
 		{ excelRow: 16, label: 'Excess Time if Any', type: 'hours', lhsField: 'LhsExcessTimeHours', totalMode: 'sum', formula: 'Time Taken - Standard Time when greater than 0.' },
+		{ excelRow: 17, label: 'Penalty On Being Late', type: 'money', lhsField: 'LhsLatePenalty', totalMode: 'sum', formula: 'Matched route late penalty, applied only when Excess Time is positive.' },
 		{ excelRow: 18, label: 'Start Km', type: 'number', tripField: 'TripStartKm', totalMode: 'none', formula: 'tbl_trip.start_km (Trip Closing Start KM).' },
 		{ excelRow: 19, label: 'End Km', type: 'number', tripField: 'TripCloseKm', totalMode: 'none', formula: 'tbl_trip.close_km (Trip Closing Close KM).' },
 		{ excelRow: 20, label: 'Total Km', type: 'number', tripField: 'TripKmTravelled', totalMode: 'tripSum', formula: 'End Km - Start Km (tbl_trip.close_km - tbl_trip.start_km), shown per trip.' },
 		{ excelRow: 21, label: 'Standard KM', type: 'number', lhsField: 'LhsStandardKm', totalMode: 'sum', formula: 'Matched tbl_route_master.distance.' },
 		{ excelRow: 22, label: 'Excess KM if any', type: 'number', lhsField: 'LhsExcessKm', totalMode: 'sum', formula: 'Total Km - Standard KM when greater than 0.' },
+		{ excelRow: 23, label: 'Charges for Extra KM', type: 'money', lhsField: 'LhsExtraKmCharge', totalMode: 'sum', formula: 'Excess KM multiplied by the matched route driver penalty per KM.' },
 		{ excelRow: 24, label: 'Diesel In Litres', type: 'number', lhsField: 'LhsDieselLitres', tripField: 'TripDieselLitres', totalMode: 'tripSum', formula: 'tbl_fuel_details.liter, IsExcluded = 0.' },
 		{ excelRow: 25, label: 'Trip Charges', type: 'note', totalMode: 'none' },
-		{ excelRow: 26, label: 'Ex-Diesel Exp', type: 'money', tripField: 'TripExDieselExp', totalMode: 'tripSum', formula: 'Total Trip Cost - Diesel charge head amount.' },
-		{ excelRow: 27, label: 'Ex-Fleet Charges', type: 'money', tripField: 'TripExFleetExp', totalMode: 'tripSum', formula: 'Total Trip Cost - Diesel - Fleet charge head amounts.' },
+		{ excelRow: 26, label: 'Diesel Exp', type: 'money', tripField: 'TripExDieselExp', totalMode: 'tripSum', formula: 'Total Trip Cost - Diesel charge head amount.' },
+		{ excelRow: 27, label: 'Fleet Charges', type: 'money', tripField: 'TripExFleetExp', totalMode: 'tripSum', formula: 'Total Trip Cost - Diesel - Fleet charge head amounts.' },
 		{ excelRow: 28, label: 'Green Tax', type: 'money', lhsField: 'LhsGreenTax', tripField: 'TripGreenTax', totalMode: 'tripSum' },
 		{ excelRow: 29, label: 'Toll Charge', type: 'money', lhsField: 'LhsToll', tripField: 'TripToll', totalMode: 'tripSum' },
 		{ excelRow: 30, label: 'Hamali Charges', type: 'money', lhsField: 'LhsHamali', tripField: 'TripHamali', totalMode: 'tripSum' },
@@ -690,13 +692,9 @@ export class VehicleTripReportComponent implements OnInit, AfterViewChecked {
 				return sFrom && sTo ? sFrom + ' to ' + sTo : sFrom || sTo;
 			}
 			case 'vehicleCapacity': {
-				const sType: string = this.cleanText(oRow.VehicleType);
+				// Show only the capacity value (e.g. 30,000.00), not the vehicle type text.
 				const nCapacity: number | null = this.toNumber(oRow.VehicleCapacity);
-				const sCapacity: string = nCapacity === null ? '' : this.formatNumber(nCapacity, 2);
-				if (!sType && !sCapacity) {
-					return '';
-				}
-				return sCapacity ? (sType || 'Vehicle') + ' (' + sCapacity + ')' : sType;
+				return nCapacity === null ? '' : this.formatNumber(nCapacity, 2);
 			}
 			case 'text':
 				return this.cleanText(oMetric.lhsField ? oRow[oMetric.lhsField] : '');

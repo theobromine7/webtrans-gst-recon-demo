@@ -176,8 +176,10 @@ export class LedgersEntryComponent implements OnInit {
         break;
 
       case 'SelectCostCategoryforLedgers':
-        oGbThis.oLedgersDataEntity.ledgers2CostCategory[0].CostCategory.Code = aSelectedRecords[0].Code;
-        oGbThis.oLedgersDataEntity.ledgers2CostCategory[0].CostCategory.Text = aSelectedRecords[0].Text;
+        // ledgers2CostCategory is a single object (see LedgersEntity model), not a list —
+        // indexing it with [0] gave undefined and threw "Cannot read properties of undefined (reading 'CostCategory')".
+        oGbThis.oLedgersDataEntity.ledgers2CostCategory.CostCategory.Code = aSelectedRecords[0].Code;
+        oGbThis.oLedgersDataEntity.ledgers2CostCategory.CostCategory.Text = aSelectedRecords[0].Text;
         sComboTargetId = 'CostCategory';
         break;
 
@@ -216,7 +218,7 @@ export class LedgersEntryComponent implements OnInit {
         sFieldName = 'Ledgers2Maingroup';
         break;
       case 'SelectCostCategoryforLedgers':
-        oGbThis.oLedgersDataEntity.ledgers2CostCategory[0].CostCategory = oEmptyFk;
+        oGbThis.oLedgersDataEntity.ledgers2CostCategory.CostCategory = oEmptyFk;
         sFieldName = 'CostCategory';
         break;
       // case 'SelectDepartmentforLedgers':

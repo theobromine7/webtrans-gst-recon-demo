@@ -1,4 +1,4 @@
-﻿import { NgModule } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { DomainComponent } from './domain.component';
 import { DashboardComponent } from './dashboards/dashboard/dashboard.component';
@@ -160,6 +160,7 @@ import { LhsTransferEntryComponent } from './transactions/LhsTransfer/lhs-transf
 import { DockateCostingReportComponent } from './reports/DockateCostingReport/dockate-costing-report/dockate-costing-report.component';
 import { TrialBalanceComponent } from './reports/trial-balance/trial-balance.component';
 import { BalanceSheetComponent } from './reports/balance-sheet/balance-sheet.component';
+import { StatementWorkingComponent } from './reports/statement-working/statement-working.component';
 import { LarviewlistcaperComponent } from './transactions/LAR_Caper/larviewlistcaper/larviewlistcaper.component';
 import { LarentrycaperComponent } from './transactions/LAR_Caper/larentrycaper/larentrycaper.component';
 import { ServicedashboardComponent } from './reports/ServiceDashboard/servicedashboard/servicedashboard.component';
@@ -1923,6 +1924,26 @@ const routes: Routes = [
         data: {
           componentName: 'BalanceSheetComponent',
           route: 'BalanceSheet',
+          SideBar: true,
+        },
+      },
+      {
+        path: 'CashFlow',
+        component: StatementWorkingComponent,
+        data: {
+          componentName: 'StatementWorkingComponent',
+          route: 'CashFlow',
+          statementType: 'cash-flow',
+          SideBar: true,
+        },
+      },
+      {
+        path: 'FundFlow',
+        component: StatementWorkingComponent,
+        data: {
+          componentName: 'StatementWorkingComponent',
+          route: 'FundFlow',
+          statementType: 'fund-flow',
           SideBar: true,
         },
       },

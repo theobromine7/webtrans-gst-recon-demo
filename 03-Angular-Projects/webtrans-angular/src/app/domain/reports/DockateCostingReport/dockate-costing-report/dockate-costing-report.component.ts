@@ -75,6 +75,7 @@ summary = {
   //agGrid
   columnDefs: ColDef[] = [
     { field: 'Docket No', headerName: 'Docket No' },
+    { field: 'ReferenceNo', headerName: 'Reference No' },
     { field: 'TotalWeight', headerName: 'Total Weight' },
   
     { field: 'FirstTripNo', headerName: 'First Trip No' },
@@ -477,6 +478,7 @@ prepareGridData(data: any[]) {
 
     finalRows.push({
       DocketNo: `${docket}`,
+      ReferenceNo: g.rows[0]?.ReferenceNo || '',
       
       LrFromBranch: '',
       LrDepartment: '',
@@ -564,6 +566,14 @@ setupColumns() {
       cellRenderer: p => p.data?.isTotalRow
       ? `<b style="color:#000;">${p.value}</b>`
       : p.value
+    },
+    {
+      field: 'ReferenceNo',
+      headerName: 'Reference No',
+      width: 130,
+      cellRenderer: p => p.data?.isTotalRow
+        ? `<b style="color:#000;">${p.value || ''}</b>`
+        : (p.value || '')
     },
     
      {

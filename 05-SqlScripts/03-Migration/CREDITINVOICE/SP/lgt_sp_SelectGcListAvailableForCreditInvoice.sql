@@ -97,6 +97,7 @@ select top 1 @UGS_rowID=row_id from TBL_CHRG_HEAD with(nolock) where chrg_code='
             FROM TBL_LR_CHARGES lc
             WHERE lc.lr_chrg_item2lr_head = a.row_id
               AND (lc.lr_chrg_challan2challen IS NULL or lc.lr_chrg_challan2challen=0)
+			  and ISNULL(lc.amount,0) > 0
 			  and lc.lr_chrg_hd2chrg_hd not in (@CGS_rowID,@SGS_rowID,@IGS_rowID,@UGS_rowID)
         )
     )

@@ -28,9 +28,33 @@ if @ControllingBrWiseLR =1
 		select @LoginBranchControlingbranch = isnull(rep_branch2branch,0) from tbl_branch with(nolock)  where row_id = @sLoginBranchRowId                                                                    
 	end  else begin set @LoginBranchControlingbranch=-1  end   
          
-select top(@nTopRows) a.cust_name as Text,a.row_id as Code ,a.Bill_Report_Name as PrintPath, a.bill_report_path as BillReportPath, a.note as alias, a.note as address 
+select top(@nTopRows)
+       a.cust_name as Text,
+       a.row_id as Code,
+       a.Bill_Report_Name as PrintPath,
+       a.bill_report_path as BillReportPath,
+       a.note as alias,
+       a.note as address,
+       isnull(DefaultAddress.AddressCode,-1) as AddressCode,
+       isnull(DefaultAddress.AddressText,'') as AddressText,
+       isnull(DefaultAddress.SCode,-1) as SCode,
+       isnull(DefaultAddress.SText,'') as SText,
+       isnull(DefaultAddress.GSTNO,'') as GSTNO
 from tbl_bus_cust a  with(nolock) 
 left join tbl_branch CB  with(nolock)    on CB.row_id = a.billing_station2branch
+outer apply
+(
+    select top (1)
+           Ad.row_id as AddressCode,
+           isnull(Ad.line1,'') as AddressText,
+           St.row_id as SCode,
+           isnull(St.state_name,'') as SText,
+           isnull(Ad.gst_no,'') as GSTNO
+    from TBL_ADDRESS Ad with(nolock)
+    left join TBL_STATE St with(nolock) on St.row_id = Ad.address2state
+    where Ad.address2bus_cust = a.row_id
+    order by isnull(Ad.isprimary,0) desc, Ad.row_id asc
+) DefaultAddress
 
 where  
    ( (case when @ControllingBrWiseLR =1 and isnull(a.billing_station2branch,0) <> 0 then    CB.rep_branch2branch   else -1 end) = @LoginBranchControlingbranch

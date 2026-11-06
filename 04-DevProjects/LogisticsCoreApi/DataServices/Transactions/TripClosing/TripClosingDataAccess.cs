@@ -162,14 +162,19 @@ namespace LogisticsCoreApi.DataServices.Transactions.TripClosing
 
             try
             {
-                ensureTripNumber(nEntityRowId);
-                TripEntity oEntity = getEntityGraph(nEntityRowId, "lgt_sp_getTripSettlementPrintData");
-                if (oEntity.TripDetail == null || oEntity.TripDetail.RowId <= 0)
+                using var oConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn);
+                using var oCmd = new SqlCommand("dbo.lgt_sp_getTripSettlementReportData", oConn)
                 {
-                    throw new InvalidOperationException("Trip Closing data was not found.");
-                }
+                    CommandType = CommandType.StoredProcedure
+                };
+                oCmd.Parameters.Add("@TripRowId", SqlDbType.Int).Value = nEntityRowId;
+                oConn.Open();
 
-                oResult.DataOutPackets["DataEntity"] = JsonConvert.SerializeObject(oEntity);
+                var reportData = oCmd.ExecuteScalar() as string;
+                if (string.IsNullOrWhiteSpace(reportData))
+                    throw new InvalidOperationException("Trip Closing report data was not returned.");
+
+                oResult.DataOutPackets["ReportData"] = reportData;
             }
             catch (Exception oException)
             {
@@ -824,6 +829,13 @@ WHERE row_id IN ({sRowIds});";
             LogisticSessionData oLogisticSessionData = AppDataAccess.retrieveLegacyLoginSessionData(oCoreSessionData);
 
             bool lIsNewEntry = (entity.TripDetail.DataState.DBAction == DBActionState.Create);
+            int.TryParse(oLogisticSessionData.LoginUser?.Code, out int nLoginUserRowId);
+            int.TryParse(oLogisticSessionData.LoginBranch?.Code, out int nLoginBranchRowId);
+            var oLoginBranch = new ObjectReference
+            {
+                Code = nLoginBranchRowId > 0 ? nLoginBranchRowId.ToString() : "-1",
+                Text = oLogisticSessionData.LoginBranch?.Text ?? string.Empty
+            };
 
             string sSaveSql = "", sPostSaveSql = "";
             string sSaveBlock = RafaiWFOrmConfig.SAVE_SQL_TEMPLATE.Replace("%SAVE-BLOCK-ID%", "TripClosing Save Block");
@@ -832,9 +844,30 @@ WHERE row_id IN ({sRowIds});";
             object[] oTableObjects = { };
 
             if (lIsNewEntry)
+            {
                 entity.TripDetail.CreateDate = DateTime.UtcNow;
+                entity.TripDetail.CreatedBy = nLoginUserRowId > 0 ? nLoginUserRowId : null;
+                entity.TripDetail.TripCreateUser = nLoginUserRowId > 0 ? nLoginUserRowId : null;
+                entity.TripDetail.TripCreateBranch = oLoginBranch;
+            }
             else
+            {
                 entity.TripDetail.UpdateDate = DateTime.UtcNow;
+                entity.TripDetail.UpdatedBy = nLoginUserRowId > 0 ? nLoginUserRowId : null;
+                if (nLoginBranchRowId > 0)
+                    entity.TripDetail.TripUpdateBranch = oLoginBranch;
+
+                // Older trips may not have creation audit values. Keep the
+                // original values when present and backfill only missing ones.
+                if (!entity.TripDetail.CreatedBy.HasValue || entity.TripDetail.CreatedBy <= 0)
+                    entity.TripDetail.CreatedBy = nLoginUserRowId > 0 ? nLoginUserRowId : null;
+                if (!entity.TripDetail.TripCreateUser.HasValue || entity.TripDetail.TripCreateUser <= 0)
+                    entity.TripDetail.TripCreateUser = entity.TripDetail.CreatedBy;
+                if (entity.TripDetail.TripCreateBranch == null ||
+                    !Int32.TryParse(entity.TripDetail.TripCreateBranch.Code, out int nCreatedBranchId) ||
+                    nCreatedBranchId <= 0)
+                    entity.TripDetail.TripCreateBranch = oLoginBranch;
+            }
             sSaveBlock = @"
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
@@ -1018,6 +1051,7 @@ SET NUMERIC_ROUNDABORT OFF;
                     typeof(TollTaxDetailModel).GetProperties(),
                     entity.TripDetail.RowId));
 
+            restoreMissingExpensePaymentReferences(entity.ExpenseDetails);
             aTableObjects = entity.ExpenseDetails.ToArray();
             oSaveSqls.Add("ExpenseDetails",
                 RafaiWFOrmImplementation.getSaveSql(
@@ -1209,6 +1243,12 @@ WHERE ts.row_id IN ({sDrsDocIds})
                 @ExcLhsHead = @TripClosingExcLhsHead,
                 @ExcDrsHead = @TripClosingExcDrsHead;
 
+            EXEC dbo.lgt_sp_saveTripClosingAudit
+                @nTripRowId = @TripClosingRowId,
+                @nLoginUserRowId = @TripClosingLoginUser,
+                @nLoginBranchRowId = @TripClosingLoginBranchId,
+                @lIsNewEntry = @TripClosingIsNewEntry;
+
             EXEC dbo.lgt_sp_postSaveTripClosingEntity
                 @nRowId = @TripClosingRowId,
                 @lIsNewEntry = @TripClosingIsNewEntry,
@@ -1250,6 +1290,119 @@ EXEC dbo.lgt_sp_call_all_posting_for_trip_closing
 
             return getEntityGraph(entity.TripDetail.RowId);
         }
+
+        private static void restoreMissingExpensePaymentReferences(IEnumerable<ExpenseHead>? aExpenseRows)
+        {
+            if (aExpenseRows == null)
+                return;
+
+            var aRowsToRestore = aExpenseRows
+                .Where(oRow =>
+                    oRow.RowId > 0 &&
+                    (
+                        !int.TryParse(oRow.PaymentMode?.Code, out int nPaymentModeRowId) ||
+                        nPaymentModeRowId <= 0 ||
+                        !int.TryParse(oRow.BankName?.Code, out int nBankLedgerRowId) ||
+                        nBankLedgerRowId <= 0
+                    ))
+                .ToList();
+
+            if (aRowsToRestore.Count == 0)
+                return;
+
+            var aParameters = aRowsToRestore
+                .Select((oRow, nIndex) => new SqlParameter($"@ExpenseRowId{nIndex}", SqlDbType.Int)
+                {
+                    Value = oRow.RowId
+                })
+                .ToArray();
+            string sRowIdParameters = string.Join(", ", aParameters.Select(oParameter => oParameter.ParameterName));
+            string sSql = $@"
+SELECT
+    expense.row_id,
+    expense.payment_mode2app_elm,
+    payment_mode.name AS PaymentModeName,
+    payment_mode.elm_ref AS PaymentModeRef,
+    expense.bankledger2ledger,
+    ledger.sub_name
+FROM dbo.TBL_TRIP_EXPENSE_DETAILS AS expense
+LEFT JOIN dbo.TBL_APP_LIST_ELM AS payment_mode
+    ON payment_mode.row_id = expense.payment_mode2app_elm
+LEFT JOIN dbo.TBL_LEDGERS AS ledger
+    ON ledger.row_id = expense.bankledger2ledger
+WHERE expense.row_id IN ({sRowIdParameters});";
+
+            using var oSqlConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn);
+            using var oSqlCmd = new SqlCommand(sSql, oSqlConn);
+            oSqlCmd.Parameters.AddRange(aParameters);
+            oSqlConn.Open();
+
+            var oPersistedReferences = new Dictionary<int, (ObjectReference? PaymentMode, ObjectReference? BankName, string PaymentModeName)>();
+            using (var oReader = oSqlCmd.ExecuteReader())
+            {
+                while (oReader.Read())
+                {
+                    int nExpenseRowId = Convert.ToInt32(oReader["row_id"]);
+                    ObjectReference? oPaymentMode = null;
+                    if (oReader["payment_mode2app_elm"] != DBNull.Value)
+                    {
+                        oPaymentMode = new ObjectReference
+                        {
+                            Code = Convert.ToString(oReader["payment_mode2app_elm"]) ?? "-1",
+                            Text = oReader["PaymentModeName"] == DBNull.Value
+                                ? string.Empty
+                                : Convert.ToString(oReader["PaymentModeName"]) ?? string.Empty
+                        };
+                    }
+
+                    ObjectReference? oBankName = null;
+                    if (oReader["bankledger2ledger"] != DBNull.Value)
+                    {
+                        oBankName = new ObjectReference
+                        {
+                            Code = Convert.ToString(oReader["bankledger2ledger"]) ?? "-1",
+                            Text = oReader["sub_name"] == DBNull.Value
+                                ? string.Empty
+                                : Convert.ToString(oReader["sub_name"]) ?? string.Empty
+                        };
+                    }
+
+                    oPersistedReferences[nExpenseRowId] = (
+                        oPaymentMode,
+                        oBankName,
+                        $"{Convert.ToString(oReader["PaymentModeRef"]) ?? string.Empty} {Convert.ToString(oReader["PaymentModeName"]) ?? string.Empty}"
+                    );
+                }
+            }
+
+            foreach (var oExpenseRow in aRowsToRestore)
+            {
+                if (!oPersistedReferences.TryGetValue(oExpenseRow.RowId, out var oPersisted))
+                    continue;
+
+                if ((!int.TryParse(oExpenseRow.PaymentMode?.Code, out int nPaymentModeRowId) || nPaymentModeRowId <= 0) &&
+                    oPersisted.PaymentMode != null)
+                {
+                    oExpenseRow.PaymentMode = oPersisted.PaymentMode;
+                }
+
+                string sPaymentModeText = $"{oExpenseRow.PaymentMode?.Text} {oPersisted.PaymentModeName}"
+                    .Trim()
+                    .ToUpperInvariant();
+                bool lBankPaymentRequired =
+                    !sPaymentModeText.Contains("CASH", StringComparison.Ordinal) &&
+                    !sPaymentModeText.Contains("CREDIT", StringComparison.Ordinal);
+                bool lBankLedgerMissing =
+                    !int.TryParse(oExpenseRow.BankName?.Code, out int nBankLedgerRowId) ||
+                    nBankLedgerRowId <= 0;
+
+                if (lBankPaymentRequired && lBankLedgerMissing && oPersisted.BankName != null)
+                {
+                    oExpenseRow.BankName = oPersisted.BankName;
+                }
+            }
+        }
+
         private static int GetChargeHeadRowId(string chrgCode)
         {
             const string sql = "SELECT row_id FROM TBL_CHRG_HEAD WHERE chrg_code = @ChrgCode";

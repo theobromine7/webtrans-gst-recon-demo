@@ -1,0 +1,99 @@
+<main class="content-wrapper pb-0 finance-report-page statement-working-page">
+  <header class="finance-report-header">
+    <div>
+      <div class="finance-brand">WEBTRANS <span>FINANCE</span></div>
+      <div class="finance-report-kicker">FINANCIAL STATEMENTS · WORKING SHEET</div>
+      <h1>{{title}}</h1>
+      <p>{{description}}</p>
+    </div>
+    <div class="finance-header-mark">
+      <i class="mdi" [ngClass]="isFundFlow ? 'mdi-bank-transfer' : 'mdi-swap-horizontal'"></i>
+    </div>
+  </header>
+
+  <section class="finance-filter-card statement-working-controls">
+    <div class="finance-filter-heading">
+      <div>
+        <span class="finance-eyebrow">WORKSHEET DETAILS</span>
+        <h2>Set the reporting context</h2>
+      </div>
+      <span class="statement-offline-badge"><i class="mdi mdi-laptop"></i> Offline working sheet</span>
+    </div>
+    <div class="statement-context-grid">
+      <label class="finance-field">
+        <span>Company / entity</span>
+        <input class="form-control" type="text" [(ngModel)]="companyName"
+          (ngModelChange)="saveWorksheet()" placeholder="Enter company name">
+      </label>
+      <label class="finance-field">
+        <span>Financial year / period</span>
+        <input class="form-control" type="text" [(ngModel)]="period"
+          (ngModelChange)="saveWorksheet()" placeholder="e.g. FY 2025–26">
+      </label>
+      <div class="statement-context-actions">
+        <button type="button" class="btn finance-export-button" (click)="exportCsv()">
+          <i class="mdi mdi-download"></i> Download CSV
+        </button>
+        <button type="button" class="btn finance-export-button" (click)="printWorksheet()">
+          <i class="mdi mdi-printer-outline"></i> Print
+        </button>
+        <button type="button" class="btn statement-clear-button" (click)="clearWorksheet()">
+          <i class="mdi mdi-delete-outline"></i> Clear
+        </button>
+      </div>
+    </div>
+    <div class="statement-local-notice">
+      <i class="mdi mdi-information-outline"></i>
+      This worksheet is not connected to a live report or database. Values are saved only in this browser and are not posted to WebTrans.
+      <span *ngIf="saveMessage">{{saveMessage}}</span>
+    </div>
+  </section>
+
+  <section class="finance-paper statement-working-paper">
+    <div class="finance-paper-heading">
+      <div>
+        <span class="finance-eyebrow">{{isFundFlow ? 'SOURCES, APPLICATIONS & WORKING CAPITAL' : 'OPERATING, INVESTING & FINANCING ACTIVITIES'}}</span>
+        <h2>{{title}} Statement</h2>
+        <p>{{companyName || 'Company / entity not specified'}} <span *ngIf="period"> · {{period}}</span></p>
+      </div>
+      <div class="statement-total-highlight">
+        <span>{{headlineLabel}}</span>
+        <strong>{{headlineAmount | currency:'INR':'symbol':'1.2-2'}}</strong>
+      </div>
+    </div>
+
+    <div class="statement-table-wrap">
+      <table class="statement-entry-table">
+        <thead>
+          <tr><th>Particulars</th><th>Amount (₹)</th></tr>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let row of rows">
+            <tr *ngIf="row.kind === 'section'" class="statement-section-row">
+              <th colspan="2">{{row.label}}</th>
+            </tr>
+            <tr *ngIf="row.kind === 'input'" class="statement-input-row">
+              <td>{{row.label}}</td>
+              <td>
+                <input type="number" step="0.01" inputmode="decimal"
+                  [ngModel]="value(row.key)" (ngModelChange)="onAmountChange(row.key, $event)"
+                  [attr.aria-label]="row.label">
+              </td>
+            </tr>
+            <tr *ngIf="row.kind === 'formula' || row.kind === 'total'"
+              [class.statement-total-row]="row.kind === 'total'"
+              [class.statement-formula-row]="row.kind === 'formula'">
+              <td>{{row.label}}</td>
+              <td class="statement-calculated-value">{{value(row.key) | currency:'INR':'symbol':'1.2-2'}}</td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+    <div class="finance-paper-foot">
+      <i class="mdi mdi-calculator-variant-outline"></i>
+      Enter receipts as positive amounts and payments / uses as negative amounts unless a fund-flow line is explicitly an application.
+      Totals recalculate automatically. Validate figures and classifications before using this working sheet.
+    </div>
+  </section>
+</main>
