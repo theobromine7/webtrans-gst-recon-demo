@@ -2798,7 +2798,10 @@ if (
           RowId: oGbThis.getRecordRowId(drs),
           DocType: 'DRS',
           DocId: drs.DRSNo || drs.temposheet_no || drs.DocNo?.Text || '',
-          CreatedDate: drs.CreateDate || drs.createdatetime || '',
+          // TBL_TEMPOSHEET_HEAD.createdatetime is mapped by DRSHead to
+          // EntryDate. Keep the fallbacks for older/raw response shapes.
+          CreatedDate:
+            drs.EntryDate || drs.CreateDate || drs.createdatetime || drs.TDate || '',
           Date:
             getRefText(drs.FromLocation) ||
             getRefText(drs.CreatedByBranch) ||
