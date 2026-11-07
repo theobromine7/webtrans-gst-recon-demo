@@ -3,8 +3,10 @@
   justify-content: center;
   align-items: center;
   padding: 2rem;
-  align-items: flex-start;
-  /* allow form to start from top */
+  /* Pin children to the container width (not content width) so fields fill it and
+     their inner text-overflow:ellipsis engages; flex-start let long unbreakable
+     values (e.g. Consignor) run off narrow iOS screens. */
+  align-items: stretch;
   overflow-y: auto;
   textarea.custom-remark-area {
     background-color: #fff !important;

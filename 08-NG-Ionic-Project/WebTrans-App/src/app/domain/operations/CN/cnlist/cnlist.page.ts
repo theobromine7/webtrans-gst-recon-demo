@@ -274,7 +274,7 @@ export class CnlistPage implements OnInit {
     const sActiveTab = oGbThis.selectedTab;
     oGbThis.callListSp(sActiveTab, true, (oRows: any[]) => {
       if (nRequest !== oGbThis.nListRequest) { return; }
-      oGbThis.oCnList = oRows;
+      oGbThis.oCnList = oGbThis.sortNewestFirst(oRows);
       oGbThis.lIsProcessEnterKey = true;
       oGbThis.nNoOfIndentEntriedLoaded = oGbThis.oCnList?.length;
       oGbThis.lHasMorePages = oRows.length >= oGbThis.nPageSize;
@@ -287,6 +287,16 @@ export class CnlistPage implements OnInit {
         if (nRequest === oGbThis.nListRequest) { oGbThis.setTabCount(sOtherTab, oRows.length); }
       });
     }
+  }
+
+  /**
+   * Newest CN on top. CN row ids come from seq_lr_head, so a higher RowId is a newer
+   * record; sorting descending guarantees the latest saved CN leads the list regardless
+   * of the order the browse SP returns, and stays consistent with the Math.min(RowId)
+   * next-page lookup in onLoadMore (which pages on the smallest RowId shown).
+   */
+  private sortNewestFirst(oRows: any[]): any[] {
+    return [...(oRows || [])].sort((a, b) => (Number(b?.RowId) || 0) - (Number(a?.RowId) || 0));
   }
 
   private setTabCount(sTab: string, nCount: number | null): void {
@@ -313,7 +323,7 @@ export class CnlistPage implements OnInit {
     oGbThis.callListSp(sTab, false, (oRows: any[]) => {
       event?.target?.complete();
       if (nRequest !== oGbThis.nListRequest || sTab !== oGbThis.selectedTab) { return; }
-      oGbThis.oCnList = [...oGbThis.oCnList, ...oRows];
+      oGbThis.oCnList = oGbThis.sortNewestFirst([...oGbThis.oCnList, ...oRows]);
       oGbThis.nNoOfIndentEntriedLoaded = oGbThis.oCnList.length;
       oGbThis.lHasMorePages = oRows.length >= oGbThis.nPageSize;
       oGbThis.setTabCount(sTab, oGbThis.oCnList.length);

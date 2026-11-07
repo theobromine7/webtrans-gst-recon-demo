@@ -34,6 +34,7 @@ import { SearchDataMode, SearchDataSpec } from 'src/framework/dialogs/combo-dial
 import { ComboDialogService } from 'src/framework/dialogs/combo-dialog.service';
 import { AlertController } from '@ionic/angular';
 import { EntryActionBarComponent } from 'src/app/shared/entry-action-bar.component';
+import { BodyPortalDirective } from 'src/app/shared/body-portal.directive';
 
 let sGbComponentId = 'LGT_INDENT';   // Indent Entry and View list both
 let oGbThis: any = null;
@@ -59,7 +60,8 @@ const EMPTY_OBJECTREF_DATA: ObjectReference = { "Code": "-1", "Text": "" };
     CommonModule,
     FormsModule,
     IonContent, IonHeader, IonTitle,RouterModule, IonToolbar, IonButtons, IonBackButton, IonButton, IonIcon,
-    IonDatetime, IonDatetimeButton, IonModal, IonSelect, IonSelectOption, IonRow, IonCol, IonMenuButton, IonFooter
+    IonDatetime, IonDatetimeButton, IonModal, IonSelect, IonSelectOption, IonRow, IonCol, IonMenuButton, IonFooter,
+    BodyPortalDirective
   ]
 })
 export class IndenentrytPage implements OnInit {

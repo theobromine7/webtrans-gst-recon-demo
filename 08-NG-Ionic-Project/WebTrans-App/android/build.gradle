@@ -29,10 +29,26 @@ allprojects {
  * subproject is pointed at the version pinned in variables.gradle instead, so a build
  * never needs a build-tools download.
  */
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinProjectExtension
+
 subprojects {
     afterEvaluate { project ->
         if (project.hasProperty('android')) {
             project.android.buildToolsVersion rootProject.ext.buildToolsVersion
+            project.android.compileOptions {
+                sourceCompatibility JavaVersion.VERSION_17
+                targetCompatibility JavaVersion.VERSION_17
+            }
+        }
+        def kotlinExt = project.extensions.findByType(KotlinProjectExtension)
+        if (kotlinExt != null) {
+            kotlinExt.jvmToolchain(17)
+        }
+    }
+    tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
         }
     }
 }

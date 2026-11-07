@@ -17,7 +17,10 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Lr
         public List<LrCharge>? lrCharges { get; set; }
     }
 
-    [ObjectInfo(@"db-object: tbl_lr_head;  row-id-seqname: seq_lr_head; update-ignore: LrId, TransportMode, AirDetails;")]
+    // TransportMode removed from update-ignore so edits to the Transport Mode dropdown
+    // (lr_transmode2app_elm) persist on UPDATE; previously it saved only on insert and
+    // came back blank whenever a CN was re-edited.
+    [ObjectInfo(@"db-object: tbl_lr_head;  row-id-seqname: seq_lr_head; update-ignore: LrId, AirDetails;")]
     public class LrHead : BaseDataObject
     {
         [DBColumn("row_id")]

@@ -240,6 +240,23 @@ ion-datetime-button {
   /* Enable vertical scrolling */
 }
 
+/* Two-column paired rows (Qty|Weight, Charged|Units, Invoice No|Invoice Value) inside
+   the portaled sheets. The original rule lived under .form-section, but appBodyPortal
+   teleports these sheets to <body> — outside .form-section — so that descendant selector
+   stopped matching and the fields collapsed to a single column. Scoping it to .modal-popup
+   (which every portaled sheet carries) keeps the layout wherever the node ends up. */
+.modal-popup {
+  .qty-weight-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .qty-weight-row .form-group {
+    flex: 1;
+    margin-bottom: 0.8rem;
+  }
+}
+
 /* Slim, tokenised scrollbars. The old 8px #888 bar read as a black slab
    against the sheet and was the only scrollbar in the app still styled that
    way; these follow the palette and fade into the surface. */

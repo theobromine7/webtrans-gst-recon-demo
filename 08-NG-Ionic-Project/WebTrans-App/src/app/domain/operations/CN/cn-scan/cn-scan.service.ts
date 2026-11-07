@@ -136,8 +136,11 @@ export class CnScanService {
   private extract(imageBase64: string, ewbNumber: string): Promise<CnScanResult> {
     const packets = { ImageBase64: imageBase64, EwbNumber: ewbNumber || '' };
     return new Promise<CnScanResult>((resolve, reject) => {
+      // lShowWaitDlg = false: the AI processing overlay (cn-scan-processing) is already
+      // on screen with its own staged UI; the framework's global "Loading…" dialog would
+      // just stack a second spinner on top of it.
       this.api.getPostApiResponse(
-        CnScanService.COMPONENT_ID, CnScanService.EXTRACT_CONTEXT, packets, true,
+        CnScanService.COMPONENT_ID, CnScanService.EXTRACT_CONTEXT, packets, false,
         (response: any) => {
           try {
             if (response?.Result != null && Number(response.Result) < 0) {

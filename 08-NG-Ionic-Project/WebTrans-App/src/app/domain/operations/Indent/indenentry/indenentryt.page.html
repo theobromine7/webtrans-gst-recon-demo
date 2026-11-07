@@ -356,9 +356,9 @@
       </ion-modal>
     </div>
 
-    <div id="overlay" *ngIf="isModalVisible || isCancelModalVisible" class="modal-overlay"
+    <div id="overlay" *ngIf="isModalVisible || isCancelModalVisible" class="modal-overlay" appBodyPortal
       (click)="isCancelModalVisible ? closeCancelModal() : closeModal()"></div>
-    <div id="cancelModal" class="form-container modal-popup" *ngIf="isCancelModalVisible">
+    <div id="cancelModal" class="form-container modal-popup" *ngIf="isCancelModalVisible" appBodyPortal>
       <div class="input-container">
         <form #activityFormRef="ngForm">
           <div class="modal-dialog modal-dialog-centered">
@@ -419,7 +419,7 @@
         </form>
       </div>
     </div>
-    <div id="Ativitycontainer" class="form-container modal-popup" *ngIf="isModalVisible">
+    <div id="Ativitycontainer" class="form-container modal-popup" *ngIf="isModalVisible" appBodyPortal>
       <div class="input-container">
         <form #activityFormRef="ngForm">
           <!-- Lead Entry Fields -->

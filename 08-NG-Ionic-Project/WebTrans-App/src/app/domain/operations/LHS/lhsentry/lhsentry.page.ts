@@ -37,6 +37,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { UtilityService } from 'src/framework/core/utility.service';
 import { UxMsgService } from 'src/framework/core/uxmsg.service';
 import { EntryActionBarComponent } from 'src/app/shared/entry-action-bar.component';
+import { BodyPortalDirective } from 'src/app/shared/body-portal.directive';
 
 let sGbComponentId = 'LGT_LHS';
 let oGbThis: any = null;
@@ -71,7 +72,7 @@ enum TypeOfLhsRoutes {
   standalone: true,
   imports: [AppDateTimePipe, IonMenuButton, EntryHeaderCardComponent, EntryActionBarComponent, IonSegment, IonSegmentButton, IonList, RouterModule, IonRow, IonCol, IonInput, IonLabel, IonItem, IonBackButton, IonButtons, IonIcon, IonRefresher, IonRefresherContent
     , IonButton, IonContent, IonHeader, IonChip, IonTitle, IonDatetimeButton, IonDatetime, IonModal, IonToolbar, IonSelect, IonSelectOption, CommonModule,
-    FormsModule],
+    FormsModule, BodyPortalDirective],
 })
 export class LhsentryPage implements OnInit {
   isCardView = true;
