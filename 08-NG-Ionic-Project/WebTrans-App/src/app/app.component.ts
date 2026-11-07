@@ -68,6 +68,7 @@ import { AppDatePickerService } from './shared/app-date-picker.service';
 import { BrandSplashComponent } from './shared/brand-splash.component';
 import { UpdateRequiredComponent } from './shared/update-required.component';
 import { AppUpdateService } from 'src/framework/core/app-update.service';
+import { CnScanProcessingComponent } from './domain/operations/CN/cn-scan/cn-scan-processing.component';
 
 
 let sGbComponentId = 'APP_SERVICES';
@@ -80,7 +81,7 @@ let lGotWebtransParms: boolean = false;
   selector: 'app-root',
   templateUrl: 'app.component.html',
   standalone: true,
-  imports: [IonApp, IonRouterOutlet, BranchSwitcherComponent, SidebarComponent, BrandSplashComponent, UpdateRequiredComponent],
+  imports: [IonApp, IonRouterOutlet, BranchSwitcherComponent, SidebarComponent, BrandSplashComponent, UpdateRequiredComponent, CnScanProcessingComponent],
  
 })
 export class AppComponent {

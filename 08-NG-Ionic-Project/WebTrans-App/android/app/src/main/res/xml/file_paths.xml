@@ -2,4 +2,8 @@
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
     <external-path name="my_images" path="." />
     <cache-path name="my_cache_images" path="." />
+    <!-- @capacitor/camera writes the capture temp file to getExternalFilesDir();
+         this root lets FileProvider hand that file to the camera app. Without it,
+         getUriForFile throws on scoped-storage devices and capture crashes. -->
+    <external-files-path name="camera_captures" path="." />
 </paths>

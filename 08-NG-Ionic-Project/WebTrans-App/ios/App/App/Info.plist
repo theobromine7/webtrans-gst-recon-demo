@@ -46,7 +46,7 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Used to scan barcodes and capture proof-of-delivery photos.</string>
+	<string>Used to scan barcodes, capture proof-of-delivery photos, and scan invoices and e-way bills to create consignments.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Used to attach photos to delivery and operation records.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

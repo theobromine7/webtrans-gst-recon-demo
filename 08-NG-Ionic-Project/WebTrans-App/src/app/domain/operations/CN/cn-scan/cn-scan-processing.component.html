@@ -1,0 +1,43 @@
+<div class="cn-scan-overlay" *ngIf="visible()">
+  <div class="cn-scan-card">
+
+    <div class="cn-scan-preview" [class.has-image]="!!image()">
+      <img *ngIf="image()" [src]="image()" alt="Scanned document" />
+      <span class="cn-scan-corner tl"></span>
+      <span class="cn-scan-corner tr"></span>
+      <span class="cn-scan-corner bl"></span>
+      <span class="cn-scan-corner br"></span>
+      <div class="cn-scan-line" *ngIf="!error()"></div>
+    </div>
+
+    <ng-container *ngIf="!error(); else errorTpl">
+      <h2 class="cn-scan-title">Creating your CN</h2>
+
+      <ul class="cn-scan-stages">
+        <li *ngFor="let st of stages; let i = index" [attr.data-state]="statusOf(i)">
+          <span class="cn-scan-dot" aria-hidden="true">
+            <svg *ngIf="statusOf(i) === 'done'" viewBox="0 0 24 24" class="cn-scan-check">
+              <path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.4"
+                stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="cn-scan-spin" *ngIf="statusOf(i) === 'active'"></span>
+          </span>
+          <span class="cn-scan-label">
+            {{ st.label }}
+            <small *ngIf="statusOf(i) === 'active' && st.sub">{{ st.sub }}</small>
+          </span>
+        </li>
+      </ul>
+    </ng-container>
+
+    <ng-template #errorTpl>
+      <h2 class="cn-scan-title error">Couldn't finish the scan</h2>
+      <p class="cn-scan-errmsg">{{ error() }}</p>
+      <div class="cn-scan-actions">
+        <button type="button" class="cn-scan-btn ghost" (click)="close()">Cancel</button>
+        <button type="button" class="cn-scan-btn primary" (click)="retry()">Retry</button>
+      </div>
+    </ng-template>
+
+  </div>
+</div>

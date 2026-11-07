@@ -49,6 +49,9 @@ import { ListStatusTab, ListStatusTabsComponent } from './list-status-tabs.compo
         [activeCount]="count" [ariaLabel]="title + ' status'" (search)="search.emit($event)"
         (dateRangeChange)="dateRangeChange.emit($event)" (tabChange)="tabChange.emit($event)"></app-list-filter-bar>
       <ng-template #compactTools>
+      <!-- ion-toolbar wrapper (not a bare div) so the iOS page transition animates this row with the
+           top toolbar; a plain div inside ion-header drifts out of step and the header looks laggy. -->
+      <ion-toolbar class="list-header__tools-bar">
       <div class="list-header__tools">
         <!-- The inner input fires a native, bubbling "search" event on Enter; it would reach the
              host's (search) binding as an Event and call applySearch(Event). Stop it here. -->
@@ -61,6 +64,7 @@ import { ListStatusTab, ListStatusTabsComponent } from './list-status-tabs.compo
         <app-list-status-tabs *ngIf="tabs?.length" class="list-header__tabs" [options]="tabs || []" [value]="activeTab"
           [ariaLabel]="title + ' status'" [activeCount]="count" (valueChange)="tabChange.emit($event)"></app-list-status-tabs>
       </div>
+      </ion-toolbar>
       </ng-template>
     </ion-header>
   `,
@@ -79,6 +83,9 @@ import { ListStatusTab, ListStatusTabsComponent } from './list-status-tabs.compo
     .list-header__bar ion-buttons ion-menu-button {
       --padding-start:8px; --padding-end:8px; width:40px; height:40px; min-height:40px; margin:0;
     }
+    /* Transparent, content-sized wrapper: the toolbar is only here so the iOS transition animates
+       these tools with the header; .list-header__tools keeps its own padding/layout. */
+    .list-header__tools-bar { --background:transparent; --min-height:0; --padding-top:0; --padding-bottom:0; --padding-start:0; --padding-end:0; --border-width:0; }
     .list-header__tools { display:flex; flex-direction:column; align-items:stretch; gap:8px; padding:0 16px 8px; }
     .list-header__search { padding:0 !important; }
     .list-header__tabs { align-self:flex-start; max-width:100%; }

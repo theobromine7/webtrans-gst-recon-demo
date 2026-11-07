@@ -18,7 +18,7 @@ import {
   arrowForward, briefcaseOutline, businessOutline, calendarOutline, cubeOutline, documentTextOutline, locationOutline, personCircleOutline,
   pieChartOutline, qrCodeOutline, wallet, receiptOutline, searchOutline, addCircleOutline, downloadOutline, calendar, heart, add, attach, trashOutline,
   cloudUploadOutline, addOutline, call, settings,
-  closeCircle, bluetoothOutline, printOutline, pricetagOutline, unlinkOutline, cashOutline, saveOutline, createOutline, cloudDownloadOutline, checkmarkCircleOutline
+  closeCircle, bluetoothOutline, printOutline, pricetagOutline, unlinkOutline, cashOutline, saveOutline, createOutline, cloudDownloadOutline, checkmarkCircleOutline, sparklesOutline
 } from 'ionicons/icons';
 import { LocalStorageService } from 'src/framework/core/localstorage.service';
 
@@ -48,8 +48,10 @@ import { BodyPortalDirective } from 'src/app/shared/body-portal.directive';
 import { statusColorKey } from 'src/app/shared/entry-status';
 import {
   CN_DEFAULT_VAL_APPVAR, CN_FALLBACK_MANDATORY, CN_FIELDS, CN_ITEM_DETAILS_KEY, CN_MANDATORY_APPVAR, CN_MANUAL_CN_KEY, CnFieldScope,
-  isCnFieldEmpty, parseCnDefaults, parseCnMandatory, resolveCnDefault,
+  cnField, isCnFieldEmpty, parseCnDefaults, parseCnMandatory, resolveCnDefault,
 } from './cn-field-config';
+import { CnScanService } from '../cn-scan/cn-scan.service';
+import { CnScanField, CnScanParty, CnScanResult } from '../cn-scan/cn-scan.model';
 
 let sGbComponentId = 'LGT_LR';   // Indent Entry and View list both
 let oGbThis: any = null;
@@ -147,11 +149,12 @@ export class CnentryPage implements OnInit {
     private router: Router,
     private oLocalStorageService: LocalStorageService,
     private scannerService: ScannerService,
+    private cnScanService: CnScanService,
     public tscPrinterService: TscPrinterService,
     // Never injected before: every oGbThis.cdr.detectChanges() call on this page
     // threw "Cannot read properties of undefined".
     private cdr: ChangeDetectorRef) {
-    addIcons({ closeCircle, documentTextOutline, businessOutline, addCircleOutline, call, settings, cloudUploadOutline, trashOutline, addOutline, add, attach, calendarOutline, heart, cubeOutline, pieChartOutline, calendar, searchOutline, downloadOutline, locationOutline, receiptOutline, personCircleOutline, wallet, bluetoothOutline, printOutline, pricetagOutline, unlinkOutline, cashOutline, saveOutline, createOutline, cloudDownloadOutline, qrCodeOutline, checkmarkCircleOutline });
+    addIcons({ closeCircle, documentTextOutline, businessOutline, addCircleOutline, call, settings, cloudUploadOutline, trashOutline, addOutline, add, attach, calendarOutline, heart, cubeOutline, pieChartOutline, calendar, searchOutline, downloadOutline, locationOutline, receiptOutline, personCircleOutline, wallet, bluetoothOutline, printOutline, pricetagOutline, unlinkOutline, cashOutline, saveOutline, createOutline, cloudDownloadOutline, qrCodeOutline, checkmarkCircleOutline, sparklesOutline });
   }
   //oLogisticSessionData: LogisticSessionData = this.oLocalStorageService.getSessionData();
   LoginBranch: ObjectReference | null = null;
@@ -252,6 +255,8 @@ export class CnentryPage implements OnInit {
       sGbEntityRowId = params['EntityRowId']
       sGbEntityIndentRowId = params['EntityIndentRowId'];
       oGbThis.lOpenPrintOnLoad = params['openPrint'] === 'true';
+      // Opened from the dashboard AI scanner: an extracted CN is waiting to overlay.
+      oGbThis.aiPrefillPending = (params['aiPrefill'] === '1' || params['aiPrefill'] === 'true') && oGbThis.cnScanService.hasPending();
       // console.log('Entity Row ID:', sGbEntityRowId);
     });
 
@@ -413,6 +418,8 @@ export class CnentryPage implements OnInit {
         // CN_default_Val_mob (they used to be hard-coded here).
         oGbThis.applyCnDefaults(oGbThis.oDataEntity.lrHead, 'head');
         if (oGbThis.manualCnRequired) { oGbThis.oDataEntity.lrHead.IsManualCN = true; }
+        // Blank entity and client defaults are in place; overlay the AI scan last.
+        oGbThis.applyAiPrefillIfPending();
       }
       else {
         //oGbThis.oRafaiOrmWrapper.markDataRecordAsUpdated(oGbThis.oDataEntity.lrHead);
@@ -2270,6 +2277,14 @@ export class CnentryPage implements OnInit {
      the message shown when a later one does not match. */
   isEwayHeaderLocked: boolean = false;
   sHeaderEwayBillNo: string = '';
+
+  /* AI Scan-to-Create CN: set when this new CN was opened from the dashboard
+     scanner. aiWarnings / aiLowLabels drive the review banner at the top of the
+     form. See applyAiPrefill(). */
+  aiPrefillPending: boolean = false;
+  aiPrefillActive: boolean = false;
+  aiWarnings: string[] = [];
+  aiLowLabels: string[] = [];
   isScanning: boolean = false;
 
   onEwayBillInput(sValue: any, sTarget: 'head' | 'detail'): void {
@@ -2613,6 +2628,151 @@ export class CnentryPage implements OnInit {
     else { oGbThis.sLastFetchedEwayDetail = ''; }
     void oGbThis.showPrinterAlert('E-Way Bill', sMessage || ('Could not read E-Way Bill ' + sEwayBillNo + '.'));
   }
+
+  // ---- AI Scan-to-Create CN: pre-fill from a scanned document ------------
+
+  /** A new CN opened from the dashboard AI scanner carries aiPrefill=1 and an
+   *  extracted CN waiting in CnScanService. Overlay it once the blank entity and
+   *  the client defaults are in place. */
+  private applyAiPrefillIfPending(): void {
+    if (!oGbThis.aiPrefillPending) { return; }
+    oGbThis.aiPrefillPending = false;
+    const oResult = oGbThis.cnScanService.consumePending();
+    if (oResult) { void oGbThis.applyAiPrefill(oResult); }
+  }
+
+  /**
+   * Overlays an AI-extracted CN onto the new entity. This is a DATA OVERLAY only:
+   * it writes the same head references, party names/GSTINs and item lines the
+   * manual E-Way Bill auto-fill writes (applyEwayBillHead / appendEwayBillItems),
+   * and deliberately does not touch the EWB input field, the portal-fetch state,
+   * IsManualCN or CN numbering - so both manual EWB flows behave exactly as before.
+   * The operator reviews every field and saves through the normal saveEntityGraph.
+   */
+  private async applyAiPrefill(oResult: CnScanResult): Promise<void> {
+    const oLrHead = oGbThis.oDataEntity?.lrHead;
+    if (!oLrHead) { return; }
+
+    oGbThis.aiPrefillActive = true;
+    oGbThis.aiLowLabels = [];
+    oGbThis.aiWarnings = Array.isArray(oResult.warnings) ? [...oResult.warnings] : [];
+
+    const oHead = oResult.head || {};
+    oGbThis.cnScanService.setStage('mapping');
+
+    // Party names + GSTINs the save-time duplicate check reads.
+    oGbThis.applyAiParty(oLrHead, oResult.parties?.consignor, 'Consignor', 'ConsignorName', 'ConsignorGstNo');
+    oGbThis.applyAiParty(oLrHead, oResult.parties?.consignee, 'Consignee', 'ConsigneeName', 'ConsigneeGstNo');
+
+    // Vehicle No needs a master pick and the document date needs a date control,
+    // so they are surfaced as notes rather than forced into their fields.
+    const sVehicle = String(oHead['VehicleNo']?.value || '').trim();
+    if (sVehicle && !oGbThis.isResolvedRef(oLrHead.VehicleNo)) {
+      oGbThis.aiWarnings.push('Vehicle read from the document: ' + sVehicle + ' - select it in Vehicle No.');
+    }
+    const sLrDate = String(oHead['LrDate']?.value || '').trim();
+    if (sLrDate) { oGbThis.aiWarnings.push('Document date read: ' + sLrDate + ' - set the CN date if needed.'); }
+
+    // Item lines - same build as appendEwayBillItems (new records from the server template).
+    const aItems = Array.isArray(oResult.items) ? oResult.items : [];
+    const sEwbNo = oResult.ewbUsed ? String(oHead['EwayBillNumber']?.value || '').trim() : '';
+    if (aItems.length) {
+      oGbThis.oDataEntity.lrDetails = oGbThis.oDataEntity.lrDetails || [];
+      aItems.forEach((oRow: Record<string, CnScanField>, nIndex: number) => {
+        const oRecord = JSON.parse(oGbThis.sLRDetailEmptyRecord || '{}');
+        oRecord.RowId = oGbThis.oDataEntity.lrDetails.length + 1;
+        oGbThis.setAiItemField(oRecord, 'PartNo', oRow['PartNo'], nIndex);
+        oGbThis.setAiItemField(oRecord, 'ItemDescription', oRow['ItemDescription'], nIndex);
+        oGbThis.setAiItemField(oRecord, 'ItemQty', oRow['ItemQty'], nIndex);
+        oGbThis.setAiItemField(oRecord, 'InvoiceNo', oRow['InvoiceNo'], nIndex);
+        oGbThis.setAiItemField(oRecord, 'InvoiceAmount', oRow['InvoiceAmount'], nIndex);
+        oGbThis.setAiItemField(oRecord, 'ItemActualWeight', oRow['ItemActualWeight'], nIndex);
+        oGbThis.setAiItemField(oRecord, 'ItemChargedWeight', oRow['ItemChargedWeight'], nIndex);
+        if (sEwbNo) { oRecord.EwayBillNumber = sEwbNo; }
+        oGbThis.applyItemDefaults(oRecord);
+        oGbThis.oDataEntity.lrDetails.push(oRecord);
+      });
+      oGbThis.calculateTotalsAndInvoiceNos();
+    }
+
+    // When the EWB API was the source of truth the header parties are established;
+    // lock it so a later bill is validated against them (as the manual flow does).
+    if (sEwbNo) {
+      oGbThis.isEwayHeaderLocked = true;
+      oGbThis.sHeaderEwayBillNo = sEwbNo;
+    }
+
+    // Route each resolved party through the SAME handler a manual pick uses (selectSuggestion),
+    // so its dependent fields - address, area, from/to branch, billing party - cascade exactly as
+    // if the operator had selected it. The party's full lookup row is fetched first (the party SPs
+    // match on GSTIN) because those dependents live in extra columns the backend resolver omits.
+    // Awaited one after another so each parent's cascade settles before the next.
+    oGbThis.cnScanService.setStage('dependents');
+    await oGbThis.applyAiResolvedParty(oGbThis.searchConsignor, 'Consignor', oResult.parties?.consignor, oHead['Consignor']);
+    await oGbThis.applyAiResolvedParty(oGbThis.searchConsignee, 'Consignee', oResult.parties?.consignee, oHead['Consignee']);
+
+    oGbThis.cnScanService.setStage('completing');
+    oGbThis.ngZone.run(() => oGbThis.cdr.detectChanges());
+    setTimeout(() => oGbThis.cnScanService.clearStage(), 650);
+  }
+
+  /**
+   * Fills a resolved party reference the way a manual pick does: fetch its full lookup
+   * row via the field's own search, then hand that row to selectSuggestion so every
+   * dependent field (address, area, from/to branch, billing party) cascades. Generic -
+   * the same code serves any party field. Falls back to a bare {Code,Text} assignment if
+   * the lookup can't be fetched, so the party still shows.
+   */
+  private async applyAiResolvedParty(
+    oSearch: (sTerm: string) => Promise<any[]>, sFieldType: string,
+    oParty?: CnScanParty, oRefField?: CnScanField): Promise<void> {
+    const sCode = String(oRefField?.code ?? oParty?.code ?? '').trim();
+    if (!oGbThis.isResolvedCode(sCode)) { return; }
+    const sGst = String(oParty?.gstNo ?? '').trim();
+    const sText = String(oRefField?.text ?? oRefField?.value ?? oParty?.text ?? '');
+    try {
+      const aRows = (await oSearch(sGst || sText)) || [];
+      const oRow = aRows.find((r: any) => String(r.Code) === sCode) ?? aRows[0];
+      if (oRow) {
+        oGbThis.selectSuggestion(oRow, sFieldType);
+        if (oRefField?.lowConfidence) { oGbThis.aiLowLabels.push(cnField(sFieldType)?.label || sFieldType); }
+        return;
+      }
+    } catch {
+      // Lookup unavailable - fall through to a direct assignment so the field is not left blank.
+    }
+    oGbThis.oDataEntity.lrHead[sFieldType] = { Code: sCode, Text: sText };
+  }
+
+  private applyAiParty(oLrHead: any, oParty: CnScanParty | undefined,
+                       sRefField: string, sNameField: string, sGstField: string): void {
+    if (!oParty) { return; }
+    if (oParty.text) { oLrHead[sNameField] = oParty.text; }
+    if (oParty.gstNo) { oLrHead[sGstField] = oParty.gstNo; }
+    if (oParty.needsCreation && oParty.text) {
+      oGbThis.aiWarnings.push((cnField(sRefField)?.label || sRefField) + ' "' + oParty.text
+        + '" is not in the party master - select or add it before saving.');
+    }
+  }
+
+  private setAiItemField(oRecord: any, sKey: string, oField: CnScanField | undefined, nIndex: number): void {
+    if (!oField || oField.value == null || String(oField.value).trim() === '') { return; }
+    oRecord[sKey] = oField.value;
+    if (oField.lowConfidence) {
+      oGbThis.aiLowLabels.push((cnField(sKey)?.label || sKey) + ' (line ' + (nIndex + 1) + ')');
+    }
+  }
+
+  private isResolvedCode(sCode: string): boolean {
+    const sValue = (sCode || '').trim();
+    return sValue.length > 0 && sValue !== '-1' && sValue !== '0';
+  }
+
+  private isResolvedRef(oRef: any): boolean {
+    return !!oRef && oGbThis.isResolvedCode(String(oRef.Code ?? ''));
+  }
+
+  dismissAiPrefill(): void { oGbThis.aiPrefillActive = false; }
 
   getEwayBillData(key: string): void {
     let lReadyToCallApi = false,

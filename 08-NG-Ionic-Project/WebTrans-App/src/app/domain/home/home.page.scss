@@ -892,3 +892,30 @@ button {
     }
   }
 }
+
+/* AI Scan button (hero search): a document-AI capture, distinct from the old QR
+   scan. A subtle accent tint + disabled state while capture/extraction runs. */
+.scan-button.ai-scan-button {
+  color: var(--ion-color-primary, #4f7cff);
+  position: relative;
+}
+.scan-button.ai-scan-button[aria-busy='true'] {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* AI scan icon sizing + a dedicated "AI feature" look (gradient chip + soft glow),
+   distinct from an ordinary camera/QR button. */
+.scan-button.ai-scan-button {
+  background: linear-gradient(135deg, rgba(79, 124, 255, 0.18), rgba(139, 92, 246, 0.18));
+  border: 1px solid rgba(79, 124, 255, 0.35);
+  box-shadow: 0 0 0 0 rgba(79, 124, 255, 0.45);
+}
+.scan-button.ai-scan-button .ai-scan-icon {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+.scan-button.ai-scan-button:not([disabled]):active {
+  transform: scale(0.95);
+}

@@ -3,8 +3,8 @@
 # min_api: 24
 # common_typos_disable
 # {"id":"com.android.tools.r8.mapping","version":"2.2"}
-# pg_map_id: 75b75d770a881de2a0d659d056cacaa29b6d4dc9c6e09060eb15af983e78fbf9
-# pg_map_hash: SHA-256 75b75d770a881de2a0d659d056cacaa29b6d4dc9c6e09060eb15af983e78fbf9
+# pg_map_id: 3604d83f12d0f5eb89d0cf70602f66c2b612442e5292f90974a4c2bb99cf90cb
+# pg_map_hash: SHA-256 3604d83f12d0f5eb89d0cf70602f66c2b612442e5292f90974a4c2bb99cf90cb
 android.app.AppComponentFactory -> android.app.AppComponentFactory:
 # {"id":"com.android.tools.r8.synthesized"}
     void <clinit>() -> <clinit>
@@ -255757,37 +255757,42 @@ com.rafai.WebTransV2.ScanVoicePlugin -> com.rafai.WebTransV2.ScanVoicePlugin:
     17:19:void <init>():22:22 -> <init>
     1:14:void beep(com.getcapacitor.PluginCall):78:78 -> beep
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Ltc0;)V"}
-    1:4:void $r8$lambda$G9-2UXdMvPmpC6Wx3d4bfOX7D2o(com.rafai.WebTransV2.ScanVoicePlugin,PluginCall):0:0 -> c
+    1:4:void $r8$lambda$B3MJd9-nk_OM5XrONIHnzFzWWPA(com.rafai.WebTransV2.ScanVoicePlugin,PluginCall):0:0 -> c
       # {"id":"com.android.tools.r8.synthesized"}
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/rafai/WebTransV2/ScanVoicePlugin;Ltc0;)V"}
-    1:4:void $r8$lambda$OEtj0SzPYD1AacId2rT3rYXFXkE(com.rafai.WebTransV2.ScanVoicePlugin,PluginCall):0:0 -> d
+    1:4:void $r8$lambda$IfPyBmfKNMG3uL9TqgiCd44B-yE(com.rafai.WebTransV2.ScanVoicePlugin,PluginCall):0:0 -> d
       # {"id":"com.android.tools.r8.synthesized"}
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/rafai/WebTransV2/ScanVoicePlugin;Ltc0;)V"}
     1:14:void duplicate(com.getcapacitor.PluginCall):93:93 -> duplicate
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Ltc0;)V"}
-    1:4:void $r8$lambda$SRU90lZ6ORfpRy3oNA8cbtbVKHw(com.rafai.WebTransV2.ScanVoicePlugin,PluginCall):0:0 -> e
+    1:4:void $r8$lambda$OEtj0SzPYD1AacId2rT3rYXFXkE(com.rafai.WebTransV2.ScanVoicePlugin,PluginCall):0:0 -> e
       # {"id":"com.android.tools.r8.synthesized"}
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/rafai/WebTransV2/ScanVoicePlugin;Ltc0;)V"}
-    1:4:void $r8$lambda$XzAPmvdHMhPkzqWLNqQHK6kQEV8(com.rafai.WebTransV2.ScanVoicePlugin,PluginCall):0:0 -> f
+    1:4:void $r8$lambda$SRU90lZ6ORfpRy3oNA8cbtbVKHw(com.rafai.WebTransV2.ScanVoicePlugin,PluginCall):0:0 -> f
       # {"id":"com.android.tools.r8.synthesized"}
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/rafai/WebTransV2/ScanVoicePlugin;Ltc0;)V"}
-    1:4:void $r8$lambda$kKjdMSA8oQu5YS0tCK7P-FGzJak(com.rafai.WebTransV2.ScanVoicePlugin,int):0:0 -> g
-      # {"id":"com.android.tools.r8.synthesized"}
-    1:4:void $r8$lambda$vklTc1M9UeDEykahHog7nrdhHEw(com.rafai.WebTransV2.ScanVoicePlugin,PluginCall):0:0 -> h
+    1:4:void $r8$lambda$XzAPmvdHMhPkzqWLNqQHK6kQEV8(com.rafai.WebTransV2.ScanVoicePlugin,PluginCall):0:0 -> g
       # {"id":"com.android.tools.r8.synthesized"}
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/rafai/WebTransV2/ScanVoicePlugin;Ltc0;)V"}
-    1:3:void handleOnDestroy():118:118 -> handleOnDestroy
-    4:11:void handleOnDestroy():119:119 -> handleOnDestroy
-    12:13:void handleOnDestroy():120:120 -> handleOnDestroy
-    14:20:void handleOnDestroy():121:121 -> handleOnDestroy
-    21:23:void handleOnDestroy():122:122 -> handleOnDestroy
-    24:25:void handleOnDestroy():123:123 -> handleOnDestroy
-    26:45:void handleOnDestroy():124:124 -> handleOnDestroy
+    1:4:void $r8$lambda$kKjdMSA8oQu5YS0tCK7P-FGzJak(com.rafai.WebTransV2.ScanVoicePlugin,int):0:0 -> h
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:3:void handleOnDestroy():129:129 -> handleOnDestroy
+    4:11:void handleOnDestroy():130:130 -> handleOnDestroy
+    12:13:void handleOnDestroy():131:131 -> handleOnDestroy
+    14:20:void handleOnDestroy():132:132 -> handleOnDestroy
+    21:23:void handleOnDestroy():133:133 -> handleOnDestroy
+    24:25:void handleOnDestroy():134:134 -> handleOnDestroy
+    26:45:void handleOnDestroy():135:135 -> handleOnDestroy
     46:49:void com.getcapacitor.PluginCall.reject(java.lang.String):165:165 -> handleOnDestroy
-    46:49:void handleOnDestroy():124 -> handleOnDestroy
+    46:49:void handleOnDestroy():135 -> handleOnDestroy
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    50:55:void handleOnDestroy():125:125 -> handleOnDestroy
-    1:4:void handleOnPause():114:114 -> handleOnPause
+    50:55:void handleOnDestroy():136:136 -> handleOnDestroy
+    1:4:void handleOnPause():125:125 -> handleOnPause
+    1:4:void $r8$lambda$vklTc1M9UeDEykahHog7nrdhHEw(com.rafai.WebTransV2.ScanVoicePlugin,PluginCall):0:0 -> i
+      # {"id":"com.android.tools.r8.synthesized"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/rafai/WebTransV2/ScanVoicePlugin;Ltc0;)V"}
+    1:14:void invalidLr(com.getcapacitor.PluginCall):104:104 -> invalidLr
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Ltc0;)V"}
     1:21:void lambda$beep$3(com.getcapacitor.PluginCall):80:80 -> lambda$beep$3
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Ltc0;)V"}
     22:24:void lambda$beep$3(com.getcapacitor.PluginCall):81:81 -> lambda$beep$3
@@ -255802,6 +255807,11 @@ com.rafai.WebTransV2.ScanVoicePlugin -> com.rafai.WebTransV2.ScanVoicePlugin:
     5:18:void lambda$duplicate$4(com.getcapacitor.PluginCall):95:95 -> lambda$duplicate$4
     19:20:void lambda$duplicate$4(com.getcapacitor.PluginCall):96:96 -> lambda$duplicate$4
     21:24:void lambda$duplicate$4(com.getcapacitor.PluginCall):98:98 -> lambda$duplicate$4
+    1:4:void lambda$invalidLr$5(com.getcapacitor.PluginCall):105:105 -> lambda$invalidLr$5
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Ltc0;)V"}
+    5:18:void lambda$invalidLr$5(com.getcapacitor.PluginCall):106:106 -> lambda$invalidLr$5
+    19:20:void lambda$invalidLr$5(com.getcapacitor.PluginCall):107:107 -> lambda$invalidLr$5
+    21:24:void lambda$invalidLr$5(com.getcapacitor.PluginCall):109:109 -> lambda$invalidLr$5
     1:7:void lambda$prepare$0(int):33:33 -> lambda$prepare$0
     8:19:void lambda$prepare$0(int):34:34 -> lambda$prepare$0
     20:36:void lambda$prepare$0(int):36:36 -> lambda$prepare$0
@@ -255829,7 +255839,7 @@ com.rafai.WebTransV2.ScanVoicePlugin -> com.rafai.WebTransV2.ScanVoicePlugin:
     5:18:void lambda$scanned$2(com.getcapacitor.PluginCall):68:68 -> lambda$scanned$2
     19:20:void lambda$scanned$2(com.getcapacitor.PluginCall):69:69 -> lambda$scanned$2
     21:24:void lambda$scanned$2(com.getcapacitor.PluginCall):71:71 -> lambda$scanned$2
-    1:7:void lambda$stop$5(com.getcapacitor.PluginCall):104:104 -> lambda$stop$5
+    1:7:void lambda$stop$6(com.getcapacitor.PluginCall):115:115 -> lambda$stop$6
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Ltc0;)V"}
     1:14:void prepare(com.getcapacitor.PluginCall):27:27 -> prepare
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Ltc0;)V"}
@@ -255839,10 +255849,10 @@ com.rafai.WebTransV2.ScanVoicePlugin -> com.rafai.WebTransV2.ScanVoicePlugin:
     19:27:void say(java.lang.String):61:61 -> say
     1:14:void scanned(com.getcapacitor.PluginCall):66:66 -> scanned
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Ltc0;)V"}
-    2:4:void silence():108:108 -> silence
-    5:6:void silence():109:109 -> silence
-    7:14:void silence():110:110 -> silence
-    1:14:void stop(com.getcapacitor.PluginCall):104:104 -> stop
+    2:4:void silence():119:119 -> silence
+    5:6:void silence():120:120 -> silence
+    7:14:void silence():121:121 -> silence
+    1:14:void stop(com.getcapacitor.PluginCall):115:115 -> stop
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Ltc0;)V"}
 com.rafai.WebTransV2.ScanVoicePlugin$$ExternalSyntheticLambda0 -> yi0:
 # {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
@@ -255857,7 +255867,7 @@ com.rafai.WebTransV2.ScanVoicePlugin$$ExternalSyntheticLambda0 -> yi0:
     1:10:void ScanVoicePlugin$$ExternalSyntheticLambda0.<init>(com.rafai.WebTransV2.ScanVoicePlugin,PluginCall,byte):0:0 -> <init>
       # {"id":"com.android.tools.r8.synthesized"}
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/rafai/WebTransV2/ScanVoicePlugin;Ltc0;B)V"}
-    1:30:void ScanVoicePlugin$$ExternalSyntheticLambda0.run():0:0 -> run
+    1:34:void ScanVoicePlugin$$ExternalSyntheticLambda0.run():0:0 -> run
       # {"id":"com.android.tools.r8.synthesized"}
 com.rafai.WebTransV2.ScanVoicePlugin$$ExternalSyntheticLambda4 -> zi0:
 # {"id":"sourceFile","fileName":"R8$$SyntheticClass"}

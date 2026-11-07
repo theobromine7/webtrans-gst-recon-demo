@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
-import { IonSearchbar } from '@ionic/angular';
+import { IonSearchbar, IonToolbar } from '@ionic/angular';
 import { ListDatePreset, ListDateRange, ListDateRangeComponent, LIST_DATE_PRESETS } from './list-date-range.component';
 import { ListStatusTab, ListStatusTabsComponent } from './list-status-tabs.component';
 
@@ -23,9 +23,13 @@ import { ListStatusTab, ListStatusTabsComponent } from './list-status-tabs.compo
 @Component({
   selector: 'app-list-filter-bar',
   standalone: true,
-  imports: [CommonModule, IonSearchbar, ListDateRangeComponent, ListStatusTabsComponent],
+  imports: [CommonModule, IonSearchbar, IonToolbar, ListDateRangeComponent, ListStatusTabsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    <!-- Wrapped in ion-toolbar (not a plain div) so Ionic's iOS page transition animates this filter
+         row together with the top toolbar. A bare div inside ion-header is NOT animated, so during the
+         back slide it drifted out of step with the toolbar and the header looked like it "lagged". -->
+    <ion-toolbar class="lfb-toolbar">
     <div class="lfb">
       <!-- The inner input fires a native, bubbling "search" event on Enter; stop it so it
            never reaches a (search) binding as an Event. -->
@@ -39,9 +43,13 @@ import { ListStatusTab, ListStatusTabsComponent } from './list-status-tabs.compo
       <app-list-status-tabs *ngIf="tabs?.length" [fill]="true" [options]="tabs || []" [value]="activeTab"
         [ariaLabel]="ariaLabel" [activeCount]="activeCount" (valueChange)="tabChange.emit($event)"></app-list-status-tabs>
     </div>
+    </ion-toolbar>
   `,
   styles: [`
     :host { display:block; }
+    /* Neutralise the toolbar chrome so it is a transparent, content-sized wrapper — the .lfb keeps its
+       own padding. The toolbar exists only so the iOS transition treats this as part of the header. */
+    .lfb-toolbar { --background:transparent; --min-height:0; --padding-top:0; --padding-bottom:0; --padding-start:0; --padding-end:0; --border-width:0; }
     .lfb { display:flex; flex-direction:column; gap:12px; padding:4px 16px 12px; }
   `],
 })

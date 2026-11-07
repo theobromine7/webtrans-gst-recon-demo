@@ -10,7 +10,7 @@ GO
 ---migrattion test clients
 IF NOT EXISTS (SELECT 1 FROM dbo.TBL_CLIENT WHERE ClientCode = 'MIGRATIONLOCAL')
     INSERT dbo.TBL_CLIENT (ClientCode, ClientName, ServiceUrl, LogoImage, PodUrl, GAPI_PodUrl, AppVersion, ForceUpdate)
-    VALUES ('MIGRATIONLOCAL', 'Rafai', 'http://localhost:54992',
+    VALUES ('MIGRATIONLOCAL', 'Rafai',  'http://localhost:54992',
             'http://www.webtransmobileapp.in/IONIC/assets/Webtrans_logo_.png',
             'http://37.27.143.246:4040/api/UiFlowDispatcher/Main',
             'https://webtranspod.in/GoogleDrivePodApi/Api/Drive/FileUploadInFolder?ClientCode=RAFAITECH%26FolderName=PODFolder',
@@ -130,7 +130,7 @@ EXEC dbo.Sp_GetCompanyUrl 'ONKARNGTEST';
 
  
 -- testing
---  update dbo.TBL_CLIENT set ServiceUrl = 'http://178.63.40.241:8989/NG' where ClientCode = 'MIGRATIONTEST';
+--  update dbo.TBL_CLIENT set ServiceUrl = 'http://192.168.1.8:5633' where ClientCode = 'MIGRATIONLOCAL';
 --  update dbo.TBL_CLIENT set ServiceUrl = 'http://178.63.40.238:7050/ONKARROADWAYS/NG' where ClientCode = 'ONKARNGTEST';
 --  update dbo.TBL_CLIENT set ServiceUrl = 'http://localhost:5633' where ClientCode = 'SWAYAMBHULOCAL';
 --  update dbo.TBL_CLIENT set ServiceUrl = 'http://178.63.40.241:5040/NG' where ClientCode = 'A3uat';

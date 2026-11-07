@@ -188,6 +188,28 @@ export class ScannerService {
     }
   }
 
+  /**
+   * Reads any barcode/QR off an already-captured image file (not the live
+   * camera) and returns the first 12-digit e-way bill number found, or '' if
+   * none. Used by the AI Scan-to-Create CN flow: the document photo is decoded
+   * on-device so the EWB number can be sent to the backend alongside the image,
+   * no AI key on the phone. Best-effort - on web, or when the image carries no
+   * readable code, it returns '' and the backend simply reads the whole document.
+   */
+  async readEwayBillFromImage(path:string):Promise<string> {
+    if(!path||this.env.platform()==='web')return '';
+    try{
+      const result=await this.camera.readBarcodesFromImage({path,formats:[...SCAN_FORMATS.ewayBill]});
+      for(const code of result?.barcodes||[]){
+        const match=String(code.rawValue||code.displayValue||'').match(/\d{12}/);
+        if(match)return match[0];
+      }
+    }catch{
+      // No Google scanner module, unreadable image, etc. - the backend full-reads.
+    }
+    return '';
+  }
+
   async isSupported():Promise<boolean> {
     if(this.env.platform()==='web')return false;
     if(this.supported===undefined){
@@ -370,20 +392,24 @@ export class ScannerService {
     torch.onclick=async()=>{try{await this.camera.toggleTorch();torchOn=!torchOn;torch.textContent=torchOn?'Torch on':'Torch';}catch{status.textContent='Torch is unavailable on this device.';}};
     zoom.onclick=async()=>{try{ratio=ratio>=Math.min(2,maxZoom)?1:Math.min(maxZoom,ratio+.5);await this.camera.setZoomRatio({zoomRatio:ratio});zoom.textContent='Zoom '+ratio+'×';}catch{status.textContent='Zoom is unavailable on this device.';}};
     try {
-      listener=await this.camera.addListener('barcodeScanned',event=>{
+      // mlkit 7 renamed this event to 'barcodesScanned' and now delivers an array of
+      // barcodes per event (was a single 'barcodeScanned' / event.barcode in mlkit 6).
+      listener=await this.camera.addListener('barcodesScanned',event=>{
         if(stopped||validationOpen||document.querySelector('.package-history-overlay'))return;
-        const value=(event.barcode.rawValue || event.barcode.displayValue || '').trim();if(!value){this.feedback.error();return;}
-        if(active.has(value))return;
-        const now=Date.now();if(now-(lastRead.get(value)||0)<1800)return;lastRead.set(value,now);
-        if(seen.has(value)){this.feedback.error('Already scanned');status.textContent=value+' — already scanned. Duplicate ignored.';showValidation(status.textContent);return;}
-        // Never block camera callbacks on network lookup. The page journals each read
-        // immediately and shares one lookup across the packages of the same LR.
-        const work=Promise.resolve().then(()=>onScan(value)).then(result=>{
-          if(result.ok)seen.add(value);
-          if(!stopped){if(result.ok&&result.counted!==false)this.feedback.success();else if(!result.ok){this.feedback.error(result.message);showValidation(result.message);}}
-          status.textContent=value+' — '+result.message;if(this.feedback.voiceError)status.textContent+=' '+this.feedback.voiceError;
-        }).catch(()=>{if(!stopped)this.feedback.error();status.textContent=value+' — could not finish. Check pending scans in the draft.';showValidation(status.textContent);}).finally(()=>{active.delete(value);render();});
-        active.set(value,work);render();
+        for(const barcode of event.barcodes||[]){
+          const value=(barcode.rawValue || barcode.displayValue || '').trim();if(!value){this.feedback.error();continue;}
+          if(active.has(value))continue;
+          const now=Date.now();if(now-(lastRead.get(value)||0)<1800)continue;lastRead.set(value,now);
+          if(seen.has(value)){this.feedback.error('Already scanned');status.textContent=value+' — already scanned. Duplicate ignored.';showValidation(status.textContent);continue;}
+          // Never block camera callbacks on network lookup. The page journals each read
+          // immediately and shares one lookup across the packages of the same LR.
+          const work=Promise.resolve().then(()=>onScan(value)).then(result=>{
+            if(result.ok)seen.add(value);
+            if(!stopped){if(result.ok&&result.counted!==false)this.feedback.success();else if(!result.ok){this.feedback.error(result.message);showValidation(result.message);}}
+            status.textContent=value+' — '+result.message;if(this.feedback.voiceError)status.textContent+=' '+this.feedback.voiceError;
+          }).catch(()=>{if(!stopped)this.feedback.error();status.textContent=value+' — could not finish. Check pending scans in the draft.';showValidation(status.textContent);}).finally(()=>{active.delete(value);render();});
+          active.set(value,work);render();
+        }
       });
       scanError=await this.camera.addListener('scanError',event=>{failure=event.message||'Camera scanning stopped.';this.feedback.error();this.finishContinuous?.();});
       back=await this.app.addListener('backButton',()=>this.finishContinuous?.());

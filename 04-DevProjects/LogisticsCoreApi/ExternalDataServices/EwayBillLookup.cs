@@ -409,6 +409,29 @@ namespace LogisticsCoreApi.ExternalDataServices
             string sDetailsJson, int nBusAccRowId, int nLoginBranchRowId,
             Dictionary<string, object?> oHead, List<Dictionary<string, object?>> aItems)
         {
+            // The E-Way Bill path creates any party the portal names but the master
+            // does not yet carry, exactly as before.
+            ResolveEntities(sDetailsJson, nBusAccRowId, nLoginBranchRowId, true, oHead, aItems);
+        }
+
+        /// <summary>
+        /// Runs lgt_sp_ResolveEwayBillEntities over a payload shaped like
+        /// <see cref="toResolverJson"/> (From/To party + ItemList) and reads the
+        /// resolved header row and item rows into the supplied dictionaries.
+        ///
+        /// Exposed so the AI Scan-to-Create CN path can resolve the parties and
+        /// items Claude reads off a document through the same matching/creation
+        /// logic the E-Way Bill auto-fill already uses, rather than a second code
+        /// path. That path passes <paramref name="lCreateMissingParties"/> = false:
+        /// an AI-read consignor is only matched against the master, and anything
+        /// unmatched is flagged "needs creation" for the operator to confirm -
+        /// nothing is created until they Proceed.
+        /// </summary>
+        public static void ResolveEntities(
+            string sDetailsJson, int nBusAccRowId, int nLoginBranchRowId,
+            bool lCreateMissingParties,
+            Dictionary<string, object?> oHead, List<Dictionary<string, object?>> aItems)
+        {
             using (SqlConnection oSqlConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn))
             using (SqlCommand oSqlCmd = new SqlCommand("lgt_sp_ResolveEwayBillEntities", oSqlConn))
             {
@@ -417,7 +440,7 @@ namespace LogisticsCoreApi.ExternalDataServices
                 oSqlCmd.Parameters.Add("@json", SqlDbType.NVarChar, -1).Value = sDetailsJson;
                 oSqlCmd.Parameters.AddWithValue("@nBusAccRowId", nBusAccRowId);
                 oSqlCmd.Parameters.AddWithValue("@nLoginBranchRowId", nLoginBranchRowId);
-                oSqlCmd.Parameters.AddWithValue("@lCreateMissingParties", true);
+                oSqlCmd.Parameters.AddWithValue("@lCreateMissingParties", lCreateMissingParties);
 
                 oSqlConn.Open();
 

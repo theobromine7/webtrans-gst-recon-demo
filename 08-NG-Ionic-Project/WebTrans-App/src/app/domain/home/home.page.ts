@@ -12,17 +12,15 @@ import { environment } from 'src/environments/environment';
 import { addOutline, alertCircleOutline, calendarOutline, carOutline, checkmarkCircle, checkmarkDoneOutline,
   chevronForward, cloudUploadOutline, cubeOutline, documentTextOutline, flashOutline, gitBranchOutline,
   layersOutline, locationOutline,lockClosedOutline, peopleOutline, qrCodeOutline, refreshOutline, searchOutline,
-  statsChartOutline, timeOutline, trendingDownOutline, trendingUpOutline } from 'ionicons/icons';
+  sparklesOutline, statsChartOutline, timeOutline, trendingDownOutline, trendingUpOutline } from 'ionicons/icons';
 import { Subject, Subscription, catchError, finalize, of, switchMap, tap } from 'rxjs';
 import { LogisticSessionData } from 'src/framework/core/core-models';
 import { LocalStorageService } from 'src/framework/core/localstorage.service';
 import { SeedService } from 'src/framework/core/seed.service';
 import { HomeDashboardData, HomeDashboardService, HomeRange } from './home-dashboard.service';
-import { LrLookupService } from 'src/framework/core/lr-lookup.service';
+import { CnScanService } from '../operations/CN/cn-scan/cn-scan.service';
 import { PageAccessService } from 'src/framework/core/page-access.service';
 import { MenuModelService } from 'src/framework/core/menu-model.service';
-import { SCAN_FORMATS, ScannerService } from 'src/framework/scannerServices/scanner.service';
-import { ScanButtonDirective } from 'src/framework/scannerServices/scan-button.directive';
 
 type LoadState = 'loading' | 'ready' | 'error';
 interface HomeTile { title:string; label?:string; subtitle:string; url:string; newUrl?:string; newLabel?:string; icon:string; tone:string; core?:boolean; count?:number|null; countText?:string; countFull?:string; countLabel?:string; }
@@ -32,7 +30,7 @@ interface PendingAction { id:string; party:string; actionType:string; ageDays:nu
 interface RecentItem { id:string; module:string; party:string; createdAt:string; targetRoute?:string; }
 
 @Component({ selector:'app-home', templateUrl:'./home.page.html', styleUrls:['./home.page.scss'], standalone:true,
-  imports: [AppDateTimePipe, ScanButtonDirective, CommonModule, FormsModule, RouterModule, HomeChartsComponent, IonContent, IonIcon, IonMenuButton, IonRefresher, IonRefresherContent, ClientLogoComponent] })
+  imports: [AppDateTimePipe, CommonModule, FormsModule, RouterModule, HomeChartsComponent, IonContent, IonIcon, IonMenuButton, IonRefresher, IonRefresherContent, ClientLogoComponent] })
 export class HomePage implements OnInit, OnDestroy {
   oLogisticSessionData:LogisticSessionData|null=null;
   userName=''; userInitials='—'; branchText=''; deptText=''; financialYear=''; searchText=''; showAll=false; range:HomeRange='7_DAYS';
@@ -113,15 +111,14 @@ export class HomePage implements OnInit, OnDestroy {
   get rangePhrase(){return this.range==='TODAY'?'today':this.range==='7_DAYS'?'in the last 7 days':'this month';}
   get updatedLabel(){if(!this.updatedAt)return'';const seconds=Math.max(0,Math.floor((Date.now()-this.updatedAt.getTime())/1000));return seconds<60?'Updated just now':`Updated ${Math.floor(seconds/60)}m ago`;}
 
-  private scanner=inject(ScannerService);
-  private lrLookup=inject(LrLookupService);
+  private cnScan=inject(CnScanService);
   private alerts=inject(AlertController);
   private access=inject(PageAccessService);
   private menu=inject(MenuModelService);
   constructor(private storage:LocalStorageService,private seed:SeedService,private router:Router,private dashboard:HomeDashboardService){
     addIcons({addOutline,alertCircleOutline,calendarOutline,carOutline,checkmarkCircle,checkmarkDoneOutline,chevronForward,
       cloudUploadOutline,cubeOutline,documentTextOutline,flashOutline,gitBranchOutline,layersOutline,locationOutline,lockClosedOutline,
-      peopleOutline,qrCodeOutline,refreshOutline,searchOutline,statsChartOutline,timeOutline,trendingDownOutline,trendingUpOutline});
+      peopleOutline,qrCodeOutline,refreshOutline,searchOutline,sparklesOutline,statsChartOutline,timeOutline,trendingDownOutline,trendingUpOutline});
     document.addEventListener('visibilitychange',this.onVisible);
     this.dashboardSubscription=this.dashboardRequests.pipe(
       tap(()=>this.beginDashboardLoad()),
@@ -142,20 +139,31 @@ export class HomePage implements OnInit, OnDestroy {
   go(url?:string){if(url)void this.router.navigateByUrl(url);}
   goNew(url?:string){if(url)void this.router.navigate([url],{queryParams:{EntityRowId:-1}});}
   runSearch(){const q=this.searchText.trim();void this.router.navigate(['/domain/CNList'],{queryParams:q?{search:q}:{}});}
-  readonly lrScanFormats=SCAN_FORMATS.lrSticker;
+  aiScanBusy=false;
   /**
-   * Home Scan: read an LR/CN sticker and open that CN's entry. Box QRs
-   * ("LR-2/5") and DWB stickers ("INV-LR", print URLs) resolve to their LR
-   * number through ScannerService.interpretScan, as on the list pages.
+   * Home AI Scan: capture an invoice / e-way bill, read it with the server-side
+   * AI pipeline (context `extractCnFromImage`) and open a NEW CN pre-filled from
+   * it for review. Replaces the old scan-to-open-LR button - LR-by-number lookup
+   * is now the text search above. Nothing is saved here; the operator reviews and
+   * saves on the CN entry page.
    */
-  async onLrScanned(raw:string){
-    const lrNo=this.scanner.interpretScan(raw).lrNo.trim();
-    if(!lrNo){await this.notice('Scan','That code does not contain an LR number.');return;}
+  async onAiScan(){
+    if(this.aiScanBusy)return;
+    this.aiScanBusy=true;
+    // Let the processing overlay's Retry re-run a full scan after an error.
+    this.cnScan.onRetry(()=>void this.onAiScan());
     try{
-      const match=await this.lrLookup.findByLrNo(lrNo);
-      if(!match){await this.notice('LR not found',`LR "${lrNo}" was not found in this branch.`);return;}
-      void this.router.navigate(['/domain/CNEntry'],{queryParams:{EntityRowId:match.rowId}});
-    }catch(error:any){await this.notice('LR lookup failed',error?.message||'Unable to reach the server. Please retry.');}
+      const result=await this.cnScan.captureAndExtract();
+      if(!result){this.cnScan.clearStage();return;} // operator cancelled the camera
+      this.cnScan.setPending(result);
+      // Overlay stays up; the CN entry page advances mapping -> dependents -> completing and dismisses it.
+      void this.router.navigate(['/domain/CNEntry'],{queryParams:{EntityRowId:-1,aiPrefill:1}});
+    }catch(error:any){
+      // Show the failure inside the processing overlay (Retry / Cancel) instead of a bare alert.
+      this.cnScan.setStageError(error?.message||'Could not read the document. Please try again.');
+    }finally{
+      this.aiScanBusy=false;
+    }
   }
   private async notice(header:string,message:string){const alert=await this.alerts.create({header,message,buttons:['OK']});await alert.present();}
   private applyDashboard(data:HomeDashboardData){

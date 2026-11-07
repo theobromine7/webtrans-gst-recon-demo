@@ -72,6 +72,12 @@ namespace LogisticsCoreApi.DataServices.Transactions.Lr
                     case "Get_EwayBillData":
                         oApiOutputWrap = EwayBillLookup.Get_EwayBillData(oPostData, oHttpContext);
                         break;
+                    /* AI Scan-to-Create CN: a document image (and the on-device decoded
+                       EWB number, if any) in -> a pre-filled, confidence-tagged CN out.
+                       Never saves; the phone confirms, then saves via "saveEntityGraph". */
+                    case "extractCnFromImage":
+                        oApiOutputWrap = CnScanExtractionService.Extract(oPostData, oHttpContext);
+                        break;
                     default:
                         break;
                 }

@@ -22,6 +22,25 @@
   </ion-refresher>
 
 <div class="cn-entry-container" *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+
+  <!-- AI Scan-to-Create CN: this CN was pre-filled from a scanned invoice /
+       e-way bill. Nothing is saved until the operator reviews and taps Save. -->
+  <div class="ai-prefill-banner" *ngIf="aiPrefillActive">
+    <ion-icon class="ai-prefill-banner__mark" name="sparkles-outline" aria-hidden="true"></ion-icon>
+    <div class="ai-prefill-banner__body">
+      <strong>Pre-filled from your scan — check every field before saving.</strong>
+      <p class="ai-prefill-banner__low" *ngIf="aiLowLabels.length">
+        Please double-check: {{ aiLowLabels.join(', ') }}.
+      </p>
+      <ul class="ai-prefill-banner__warnings" *ngIf="aiWarnings.length">
+        <li *ngFor="let w of aiWarnings">{{ w }}</li>
+      </ul>
+    </div>
+    <button type="button" class="ai-prefill-banner__close" (click)="dismissAiPrefill()" aria-label="Dismiss">
+      <ion-icon name="close-circle" aria-hidden="true"></ion-icon>
+    </button>
+  </div>
+
   <div class="form-section form-section--entry-header">
 
     <app-entry-header-card
@@ -899,7 +918,10 @@
   <!-- Backdrop is the shared .modal-overlay above. -->
 
   <!-- STICKER PRINT MODAL -->
-  <div class="sticker-print-modal" *ngIf="isStickerModalVisible">
+  <!-- appBodyPortal like the other sheets: it shares the portaled .modal-overlay backdrop, so it must
+       portal to <ion-app> too — otherwise the backdrop (now outside ion-content) paints OVER this
+       non-portaled sheet and dims it, and it would keep the iOS scroll-offset bug. -->
+  <div class="sticker-print-modal" *ngIf="isStickerModalVisible" appBodyPortal>
 
     <div class="fixed-header">
       <span>Sticker Print</span>
