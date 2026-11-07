@@ -426,7 +426,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.BillReceipt
                 from TBL_CHRG_TMPL_DEF definition
                 inner join TBL_CHRG_TMPL_DET detail on detail.chrg_tmpl_det2chrg_tmpl_def=definition.row_id
                 inner join TBL_CHRG_HEAD head on head.row_id=detail.chrg_tmpl_det2chrg_head
-                where definition.tml_id='DEDUCTIONCS';", oSqlConn))
+                where definition.tml_id='LR';", oSqlConn))
             {
                 oSqlConn.Open();
                 using (SqlDataReader r = oSqlCmd.ExecuteReader())
