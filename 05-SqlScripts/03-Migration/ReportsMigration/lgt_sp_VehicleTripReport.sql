@@ -60,6 +60,9 @@ BEGIN
         FROM dbo.tbl_trip t
         WHERE t.createDate >= @dFromDate
           AND t.createDate < @dToDateExclusive
+          -- Closed trips only: a trip is closed once the Trip Closing screen has saved its Close KM.
+          -- Open trips (close_km NULL / 0) are not returned.
+          AND ISNULL(t.close_km, 0) > 0
           AND (
                 @lVehicleFilter = 0
                 OR EXISTS (

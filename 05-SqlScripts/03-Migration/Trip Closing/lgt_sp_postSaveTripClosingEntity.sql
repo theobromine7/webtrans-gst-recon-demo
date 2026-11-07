@@ -185,8 +185,8 @@ END;
             @ComponentName = 'TRIP',          
             @GeneratedSeriesNumber = @GeneratedNewTripNo OUTPUT;          
           
-        INSERT INTO tbl_trip (row_id, vehicle_no, trip_id, is_final_close, is_terminated, createDate, start_km, parenttrip)          
-        VALUES (@NewTripId, @VehicleId, @GeneratedNewTripNo, 0, 0, GETDATE(), (SELECT close_km FROM dbo.tbl_trip WHERE row_id = @TripId), @TripId);          
+        INSERT INTO tbl_trip (row_id, vehicle_no, trip_id, is_final_close, is_terminated, createDate, start_km, parenttrip,trip_create2branch,trip_create2user)          
+        VALUES (@NewTripId, @VehicleId, @GeneratedNewTripNo, 0, 0, GETDATE(), (SELECT close_km FROM dbo.tbl_trip WHERE row_id = @TripId), @TripId,@nLoginBranchRowId,@nLoginUser);          
  print '5'          
         UPDATE tbl_vehicle_master          
         SET row_id2trip = @NewTripId          

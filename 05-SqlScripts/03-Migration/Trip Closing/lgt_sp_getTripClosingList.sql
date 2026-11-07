@@ -26,7 +26,7 @@ BEGIN
         ON createdUser.row_id = COALESCE(NULLIF(t.trip_create2user, 0), NULLIF(t.createdBy, 0))
     LEFT JOIN dbo.tbl_branch createdBranch WITH (NOLOCK)
         ON createdBranch.row_id = t.trip_create2branch
-    LEFT JOIN dbo.tbl_user updatedUser WITH (NOLOCK)
+    LEFT JOIN dbo.TBL_USER updatedUser WITH (NOLOCK)
         ON updatedUser.row_id = t.updatedBy
     LEFT JOIN dbo.tbl_branch updatedBranch WITH (NOLOCK)
         ON updatedBranch.row_id = t.trip_update2branch

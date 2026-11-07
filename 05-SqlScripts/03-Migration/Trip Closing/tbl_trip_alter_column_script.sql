@@ -9,6 +9,7 @@ EXEC lgt_sp_AddColumnIfNotExists @TableName='tbl_trip',@ColumnName='bankledger2l
 EXEC lgt_sp_AddColumnIfNotExists @TableName='tbl_trip',@ColumnName='paymode2applist',@DataType='int',@IsNullable=1;
 EXEC lgt_sp_AddColumnIfNotExists @TableName='tbl_trip',@ColumnName='chq_no',@DataType='varchar(200)',@IsNullable=1;
 EXEC lgt_sp_AddColumnIfNotExists @TableName='tbl_trip',@ColumnName='chq_date',@DataType='datetime2',@IsNullable=1;
+EXEC lgt_sp_AddColumnIfNotExists @TableName='tbl_trip',@ColumnName='trip_update2branch',@DataType='int',@IsNullable=1;
 
 EXEC lgt_sp_AddColumnIfNotExists @TableName='TBL_TRIP_EXPENSE_DETAILS',@ColumnName='bankledger2ledger',@DataType='int',@IsNullable=1;
 
