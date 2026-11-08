@@ -1245,10 +1245,9 @@ export class CnentryPage implements OnInit {
       case 'selectparty_consignee':
         oGbThis.oDataEntity.lrHead.Consignee.Code = aSelectedRecords[0].Code;
         oGbThis.oDataEntity.lrHead.Consignee.Text = aSelectedRecords[0].Text;
-        const selectedConsigneeBranch = oGbThis.getPartyBranch(aSelectedRecords[0]);
-        if (selectedConsigneeBranch) {
-          oGbThis.oDataEntity.lrHead.ToBranch = { ...selectedConsigneeBranch };
-        }
+        // To Branch is intentionally NOT derived from the consignee (client requirement):
+        // it comes from the CN_default_Val_mob default or a manual pick, not the consignee's
+        // branch. Mirrors selectSuggestion('Consignee').
         oGbThis.syncBillingPartyWithPayableBy(aSelectedRecords[0]);
 
         //oGbThis.oDataEntity.lrHead.ToBranch.Code = aSelectedRecords[0].Branch_code;
@@ -3195,10 +3194,11 @@ export class CnentryPage implements OnInit {
 
         oGbThis.oDataEntity.lrHead.DeliveryAddress = { Code: suggestion.AddressCode, Text: suggestion.AddressText };
         oGbThis.oDataEntity.lrHead.DeliveryArea = { Code: suggestion.AreaCode, Text: suggestion.AreaText };
-        const consigneeBranch = oGbThis.getPartyBranch(suggestion);
-        if (consigneeBranch) {
-          oGbThis.oDataEntity.lrHead.ToBranch = { ...consigneeBranch };
-        }
+        // To Branch is intentionally NOT derived from the consignee (client requirement).
+        // It comes from the client's CN_default_Val_mob default (e.g. "A3") on a new CN, or
+        // from a manual pick - so selecting a consignee never changes an already-set To Branch.
+        // Delivery Address / Area still cascade from the consignee. Applies to the AI-scan
+        // path too, since it routes resolved parties through this same handler.
         oGbThis.syncBillingPartyWithPayableBy(suggestion);
 
         oGbThis.filteredConsignees = [];
