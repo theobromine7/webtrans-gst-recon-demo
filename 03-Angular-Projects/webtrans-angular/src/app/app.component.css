@@ -13,29 +13,29 @@
 ::ng-deep .ag-theme-custom {
 	--ag-font-family: 'Roboto', 'Open Sans', 'Arial', sans-serif;
 	--ag-font-size: 12.5px;
-	--ag-header-background-color: #f8fafc;
-	--ag-header-foreground-color: #475569;
-	--ag-border-color: #e2e8f0;
+	--ag-header-background-color: #e8f1fe;
+	--ag-header-foreground-color: #1e40af;
+	--ag-border-color: #dbe7f6;
 	--ag-row-border-color: #eef2f7;
-	--ag-row-hover-color: #f8fafc;
+	--ag-row-hover-color: #f3f8ff;
 	--ag-odd-row-background-color: #ffffff;
-	--ag-selected-row-background-color: #eff6ff;
+	--ag-selected-row-background-color: #e8f1fe;
 	--ag-input-focus-border-color: #93c5fd;
 }
 
-/* Header — light, uppercase, with the inline filter row beneath */
+/* Header — light blue shade, uppercase, with the inline filter row beneath */
 ::ng-deep .ag-theme-custom .ag-header {
-	background-color: #f8fafc !important;
-	color: #475569 !important;
-	border-bottom: 1px solid #e2e8f0 !important;
+	background-color: #e8f1fe !important;
+	color: #1e40af !important;
+	border-bottom: 1px solid #cdddf5 !important;
 }
 
 ::ng-deep .ag-theme-custom .ag-header-cell {
-	border-right: 1px solid #eef2f7 !important;
+	border-right: 1px solid #d8e6f7 !important;
 }
 
 ::ng-deep .ag-theme-custom .ag-header-cell-text {
-	color: #475569 !important;
+	color: #1e40af !important;
 	font-size: 10.5px;
 	font-weight: 700;
 	letter-spacing: 0.06em;
@@ -87,21 +87,22 @@
 
 /* Rows and cells */
 ::ng-deep .ag-theme-custom .ag-cell {
-	display: flex;
-	align-items: center;
 	color: #334155;
 	font-size: 12.5px;
 	border-right: 1px solid #f1f5f9 !important;
-	/* Making the cell a flex container dropped ag-grid's default text clipping,
-	   so long values overflowed into the next column. Clip the cell again. */
+	/* IMPORTANT: do NOT make the cell display:flex. ag-grid renders a plain cell's value
+	   as text directly inside .ag-cell, and text-overflow/ellipsis does NOT truncate the
+	   direct text of a flex container — that is what let long values overflow into the next
+	   column on every grid. Keeping the cell as the default (block) lets the ellipsis work
+	   and ag-grid's own line-height still vertically centres the text. */
 	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
-/* Truncate the cell's text with an ellipsis. min-width:0 lets the value shrink
-   inside the flex cell (otherwise nowrap text refuses to shrink and overflows). */
+/* Grouped / wrapped cells render the value in a child span instead — truncate those too. */
 ::ng-deep .ag-theme-custom .ag-cell .ag-cell-value,
 ::ng-deep .ag-theme-custom .ag-cell .ag-group-value {
-	min-width: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
