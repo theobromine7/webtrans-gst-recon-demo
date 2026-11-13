@@ -10,7 +10,7 @@ namespace LogisticsCoreApi.ExternalDataServices
     /// <summary>
     /// Runtime-editable store for the AI document-reader prompts. Every piece of prompt
     /// text the vision model sees lives in ONE file - <c>vision-prompts.json</c> - sitting
-    /// next to the built API (AppContext.BaseDirectory). Edit that file to tune the model's
+    /// beside appsettings.json (the content root). Edit that file to tune the model's
     /// behaviour; changes are picked up on the next scan, with NO rebuild and NO restart
     /// (the file's last-write time is checked and the prompts reloaded when it changes).
     ///
@@ -58,10 +58,50 @@ namespace LogisticsCoreApi.ExternalDataServices
         private static string PathToFile()
         {
             if (_sPath != null) { return _sPath; }
-            string sBase = AppContext.BaseDirectory;
-            if (string.IsNullOrWhiteSpace(sBase)) { sBase = Directory.GetCurrentDirectory(); }
-            _sPath = Path.Combine(sBase, FileName);
+            _sPath = Path.Combine(ResolveDir(), FileName);
             return _sPath;
+        }
+
+        /// <summary>
+        /// The directory the prompt file lives in: the one that holds appsettings.json (the
+        /// content root), so it sits beside it in both `dotnet run` (the project folder) and a
+        /// published build (the deploy folder). An existing prompt file wins - so the committed
+        /// source copy beside appsettings.json is preferred over the build-output copy - and
+        /// otherwise the appsettings.json folder is chosen (and seeded there on first use).
+        /// </summary>
+        private static string ResolveDir()
+        {
+            List<string> aCandidates = CandidateDirs();
+            foreach (string sDir in aCandidates)
+            {
+                if (File.Exists(Path.Combine(sDir, FileName))) { return sDir; }
+            }
+            foreach (string sDir in aCandidates)
+            {
+                if (File.Exists(Path.Combine(sDir, "appsettings.json"))) { return sDir; }
+            }
+            return Directory.GetCurrentDirectory();
+        }
+
+        private static List<string> CandidateDirs()
+        {
+            List<string> aDirs = new List<string>();
+            void Add(string sDir)
+            {
+                if (!string.IsNullOrWhiteSpace(sDir) && !aDirs.Contains(sDir)) { aDirs.Add(sDir); }
+            }
+            Add(Directory.GetCurrentDirectory());
+            Add(AppContext.BaseDirectory);
+            // Dev run: walk up from bin/<cfg>/<tfm> to the project folder that holds appsettings.json.
+            string sWalk = AppContext.BaseDirectory;
+            for (int i = 0; i < 6 && !string.IsNullOrWhiteSpace(sWalk); i++)
+            {
+                DirectoryInfo oParent = Directory.GetParent(sWalk);
+                if (oParent == null) { break; }
+                Add(oParent.FullName);
+                sWalk = oParent.FullName;
+            }
+            return aDirs;
         }
 
         /// <summary>The active prompts, reloaded from the file whenever it has changed on disk.</summary>

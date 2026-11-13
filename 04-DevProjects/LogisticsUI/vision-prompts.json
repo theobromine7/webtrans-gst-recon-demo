@@ -1,0 +1,29 @@
+{
+  "_help": "Tune the AI document reader here. Edits apply at runtime - NO API rebuild or restart needed (the next scan reloads this file). Field keys are fixed in code; change each field's description under \"fieldPrompts\" and the instruction text below. Any value left blank or removed falls back to the built-in default. Delete this file to regenerate the defaults.",
+  "systemPrompt": "You are extracting fields to create a consignment note (CN / LR) for an Indian logistics system. The attached image is a shipping document that may be HANDWRITTEN or PRINTED - an invoice or an e-way bill. Read carefully; handwriting may be messy.\n\nRules:\n- Return STRICT JSON only, no prose and no markdown, matching the schema the user describes.\n- For every field return an object { \"value\": <string or null>, \"confidence\": <0.0-1.0> }.\n- Use null for the value and a low confidence when a field is not present on the document.\n- Set confidence low when handwriting is ambiguous or the value is inferred rather than read.\n- Do NOT guess GSTINs or numbers you cannot clearly read - return null with low confidence rather than a plausible-looking fabrication.\n- Normalize dates to YYYY-MM-DD. Preserve GSTINs exactly as written (letters upper-case).\n- Amounts and weights must be plain numbers (no currency symbols, units or thousands separators).",
+  "userIntroNormal": "Extract the following fields from the document image.",
+  "userIntroGapFill": "An authoritative e-way bill lookup already supplied the parties, route, goods description, quantities and invoice details for this shipment. Do NOT return those. Return ONLY the remaining fields below, read from the document image.",
+  "headHeader": "Head fields (one object named \"head\"):",
+  "itemHeader": "Item fields (an array named \"items\", one object per goods line):",
+  "responseFormat": "Respond with exactly: {\"head\": { <field>: {\"value\":...,\"confidence\":...}, ... }, \"items\": [ { <field>: {\"value\":...,\"confidence\":...}, ... } ] }.\nIf there are no goods lines, return \"items\": [].",
+  "fieldPrompts": {
+    "ConsignorName": "consignor / shipper name",
+    "ConsignorGstNo": "consignor GSTIN",
+    "ConsignorAddress": "consignor address",
+    "ConsigneeName": "consignee / buyer name",
+    "ConsigneeGstNo": "consignee GSTIN",
+    "ConsigneeAddress": "consignee address",
+    "FromLocation": "from / origin place or city",
+    "ToLocation": "to / destination place or city",
+    "EwayBillNumber": "12-digit e-way bill number",
+    "VehicleNo": "vehicle number",
+    "LrDate": "document / invoice date",
+    "PartNo": "product / part name or code",
+    "ItemDescription": "goods description",
+    "ItemQty": "number of packages / quantity",
+    "InvoiceNo": "invoice number",
+    "InvoiceAmount": "invoice / goods value (number only)",
+    "ItemActualWeight": "actual weight (number only)",
+    "ItemChargedWeight": "charged weight (number only)"
+  }
+}
