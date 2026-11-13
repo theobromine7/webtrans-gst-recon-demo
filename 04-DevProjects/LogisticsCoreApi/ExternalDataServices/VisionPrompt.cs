@@ -15,58 +15,39 @@ namespace LogisticsCoreApi.ExternalDataServices
     /// </summary>
     public static class VisionPrompt
     {
+        // The prompt TEXT now lives in the runtime-editable vision-prompts.json (see
+        // VisionPromptStore) so it can be tuned without rebuilding the API. The field KEYS
+        // and structure stay in CnScanSchema (code), because the parser and CN mapping
+        // depend on them; only each field's description and the surrounding wording are
+        // read from the file, with the built-in defaults filling any gap.
         public static string BuildSystemPrompt()
         {
-            return
-                "You are extracting fields to create a consignment note (CN / LR) for an Indian logistics " +
-                "system. The attached image is a shipping document that may be HANDWRITTEN or PRINTED - an " +
-                "invoice or an e-way bill. Read carefully; handwriting may be messy.\n\n" +
-                "Rules:\n" +
-                "- Return STRICT JSON only, no prose and no markdown, matching the schema the user describes.\n" +
-                "- For every field return an object { \"value\": <string or null>, \"confidence\": <0.0-1.0> }.\n" +
-                "- Use null for the value and a low confidence when a field is not present on the document.\n" +
-                "- Set confidence low when handwriting is ambiguous or the value is inferred rather than read.\n" +
-                "- Do NOT guess GSTINs or numbers you cannot clearly read - return null with low confidence " +
-                "rather than a plausible-looking fabrication.\n" +
-                "- Normalize dates to YYYY-MM-DD. Preserve GSTINs exactly as written (letters upper-case).\n" +
-                "- Amounts and weights must be plain numbers (no currency symbols, units or thousands separators).";
+            return VisionPromptStore.Current().SystemPrompt;
         }
 
         public static string BuildUserPrompt(bool lGapFill)
         {
+            VisionPromptsDoc oDoc = VisionPromptStore.Current();
             StringBuilder oPrompt = new StringBuilder();
 
-            if (lGapFill)
-            {
-                oPrompt.AppendLine(
-                    "An authoritative e-way bill lookup already supplied the parties, route, goods " +
-                    "description, quantities and invoice details for this shipment. Do NOT return those. " +
-                    "Return ONLY the remaining fields below, read from the document image.");
-            }
-            else
-            {
-                oPrompt.AppendLine("Extract the following fields from the document image.");
-            }
+            oPrompt.AppendLine(lGapFill ? oDoc.UserIntroGapFill : oDoc.UserIntroNormal);
 
             oPrompt.AppendLine();
-            oPrompt.AppendLine("Head fields (one object named \"head\"):");
+            oPrompt.AppendLine(oDoc.HeadHeader);
             foreach (CnScanField oField in CnScanSchema.ForScope(CnScanSchema.Head, lGapFill))
             {
-                oPrompt.AppendLine("  - " + oField.Key + ": " + oField.Prompt);
+                oPrompt.AppendLine("  - " + oField.Key + ": " + oDoc.FieldPrompt(oField.Key, oField.Prompt));
             }
 
             oPrompt.AppendLine();
-            oPrompt.AppendLine("Item fields (an array named \"items\", one object per goods line):");
+            oPrompt.AppendLine(oDoc.ItemHeader);
             foreach (CnScanField oField in CnScanSchema.ForScope(CnScanSchema.Item, lGapFill))
             {
-                oPrompt.AppendLine("  - " + oField.Key + ": " + oField.Prompt);
+                oPrompt.AppendLine("  - " + oField.Key + ": " + oDoc.FieldPrompt(oField.Key, oField.Prompt));
             }
 
             oPrompt.AppendLine();
-            oPrompt.AppendLine(
-                "Respond with exactly: {\"head\": { <field>: {\"value\":...,\"confidence\":...}, ... }, " +
-                "\"items\": [ { <field>: {\"value\":...,\"confidence\":...}, ... } ] }.");
-            oPrompt.AppendLine("If there are no goods lines, return \"items\": [].");
+            oPrompt.AppendLine(oDoc.ResponseFormat);
 
             return oPrompt.ToString();
         }
