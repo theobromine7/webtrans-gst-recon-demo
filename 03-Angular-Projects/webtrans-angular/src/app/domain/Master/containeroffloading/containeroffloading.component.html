@@ -4,7 +4,7 @@
 	<div class="page-header flex-wrap mb-3">
 		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
 			<div>
-				<div class="page-title white mb-2">LR Document Upload</div>
+				<div class="page-title white mb-2">Container Offloading</div>
 			</div>
 		</div>
 	</div>
@@ -14,7 +14,7 @@
 			<div class="card">
 				<div class="card-body">
 
-					<!-- Message area (standard message section) -->
+					<!-- Head message area -->
 					<div id="dvMessage" class="general-error-message-section mt-1 mb-3" runat="server" *ngIf="sUxMsgHead">
 						<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode_head === 'Error',
               'warning-message-data': sUxMsgMode_head === 'Warning', 
@@ -25,42 +25,168 @@
 						</div>
 					</div>
 
-					<!-- Row 1 : LR NO + Upload Document (as per Excel template) -->
-					<div class="d-flex flex-wrap align-items-end mb-3" style="gap: 24px;">
+					<!-- ================= HEAD : Doc No + Document Type + Remarks + Upload File + File Name ================= -->
+					<div class="row mb-3">
 
-						<div style="width: 260px;">
-							<label for="lrno">LR No<span class="star">*</span></label>
-							<input id="lrno" type="text" class="form-control" placeholder="Enter LR No" [(ngModel)]="sLrNo"
-								(keyup.enter)="onSearchLrEntries()" [disabled]="isLoading" autocomplete="off" />
+						<div class="col-xxl-3 col-xl-3 col-lg-4 col-md-4">
+							<div class="form-group">
+								<label for="DocNo">Doc No</label>
+								<input type="text" id="DocNo" name="DocNo" class="form-control" [(ngModel)]="sDocNo"
+									readonly />
+							</div>
 						</div>
 
-						<div style="width: 320px;">
-							<label for="upload">Upload Document<span class="star">*</span></label>
-							<input type="file" id="upload" class="form-control"
-								accept=".pdf,.xlsx,.xls,.doc,.docx,.jpg,.jpeg,.png" (change)="onFileSelected($event)"
-								[disabled]="isLoading" />
+						<!-- <div class="col-xxl-3 col-xl-3 col-lg-4 col-md-4">
+							<div class="form-group">
+								<label for="DocType" class="form-label">Document Type<span class="star">*</span></label>
+								<select id="DocType" name="DocType" class="form-select inputs" [(ngModel)]="sDocTypeCode"
+									[disabled]="isLoading">
+									<option *ngFor="let oOption of aDocumentTypes" [value]="oOption.Code">
+										{{oOption.Text}}
+									</option>
+								</select>
+							</div>
+						</div> -->
+
+						<!-- <div class="col-xxl-3 col-xl-3 col-lg-4 col-md-4">
+							<div class="form-group">
+								<label for="Remarks">Remarks</label>
+								<input type="text" id="Remarks" name="Remarks" class="form-control"
+									[(ngModel)]="sRemarks" maxlength="200" autocomplete="off" />
+							</div>
+						</div> -->
+
+						<div class="col-xxl-3 col-xl-3 col-lg-4 col-md-4">
+							<div class="form-group">
+								<label for="upload">Upload File<span class="star">*</span></label>
+								<input type="file" id="upload" class="form-control"
+									accept=".pdf,.xlsx,.xls,.doc,.docx,.jpg,.jpeg,.png" (change)="onFileSelected($event)"
+									[disabled]="isLoading" />
+							</div>
 						</div>
 
-						<div *ngIf="sSelectedFileName" style="font-size: 13px; color: #8c8c8c;">
-							Selected: {{ sSelectedFileName }}
+						<div class="col-xxl-3 col-xl-3 col-lg-4 col-md-4">
+							<div class="form-group">
+								<label for="FileName">File Name</label>
+								<input type="text" id="FileName" name="FileName" class="form-control"
+									[(ngModel)]="sSelectedFileName" readonly />
+							</div>
+						</div>
+
+					</div>
+
+					<!-- ================= UPLOADED DOCUMENTS ================= -->
+					<h5 class="mb-2">Uploaded Documents</h5>
+					<div class="table-responsive mb-4">
+						<table class="table">
+							<thead class="table-dark fixTableHead">
+								<tr>
+									<th style="width: 90px;">Actions</th>
+									<!-- <th>Document Type</th> -->
+									<th>Document No</th>
+									<!-- <th>Issue Date</th> -->
+									<!-- <th>Remarks</th> -->
+									<th>File Name</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr *ngFor="let oDoc of aUploadedDocs; let i = index">
+									<td>
+										<a (click)="openDocument(oDoc)" class="action-icon-table action-btn-table"
+											style="display: inline-block; margin-right: 10px; vertical-align: middle;">
+											<i class="mdi mdi-paperclip text-primary" style="cursor: pointer;"
+												title="View Document" aria-hidden="true"></i>
+										</a>
+										<a>
+											<i (click)="onRemoveDocument(i)"
+												class="mdi mdi-delete text-danger action-icon-table" style="cursor: pointer;"
+												title="Remove"></i>
+										</a>
+									</td>
+									<!-- <td>{{ oDoc.DocumentType.Text }}</td> -->
+									<td>{{ oDoc.DocNo }}</td>
+									<!-- <td>{{ oDoc.IssueDate | date:'dd-MM-yyyy HH:mm' }}</td> -->
+									<!-- <td>{{ oDoc.Remarks }}</td> -->
+									<td>{{ oDoc.FileName }}</td>
+								</tr>
+								<tr *ngIf="!aUploadedDocs.length">
+									<td colspan="6" class="text-center text-muted">No document uploaded</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+
+					<!-- ================= DETAILS ================= -->
+					<div class="title-with-right-data mb-0 mt-0">
+						<div class="d-flex flex-wrap justify-content-between">
+							<ul class="nav nav-tabs custom-tab tab-border-bottom">
+								<li class="nav-item">
+									<a id="Details" class="nav-link active">Details</a>
+								</li>
+							</ul>
 						</div>
 					</div>
 
-					<!-- Grid View -->
-					<!-- <div class="title-with-right-data right-data mb-3 mt-0">
-						<h5 class="mb-0">Grid View</h5>
-					</div> -->
+					<div class="tab-content">
+						<div class="tab-pane fade show active" id="DetailsPane">
 
-					<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom" style="width: 100%; height: 380px;"
-						[rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef"
-						[rowSelection]="'multiple'" [suppressRowClickSelection]="true" [pagination]="true"
-						[paginationPageSize]="35" [enableCellTextSelection]="true" [animateRows]="true">
-					</ag-grid-angular>
+							<!-- Detail message area -->
+							<div id="dvMessageDetail" class="general-error-message-section mt-3 mb-3" runat="server"
+								*ngIf="sUxMsgDetail">
+								<div class="col-12" style="overflow-x: auto; overflow-y: auto;" [ngClass]="{'error-message-data ': sUxMsgMode_detail === 'Error',
+                'warning-message-data': sUxMsgMode_detail === 'Warning', 
+                'info-message-data ': sUxMsgMode_detail === 'Info'}" data-xtype={{sUxMsgMode_detail}}>
+									<i class="fa" [ngClass]="{'fa-times-circle': sUxMsgMode_detail === 'Error',
+                          'fa-exclamation-circle': sUxMsgMode_detail === 'Warning',
+                          'fa-info-circle': sUxMsgMode_detail === 'Info'}" aria-hidden="true"></i>{{ sUxMsgDetail }}
+								</div>
+							</div>
 
-					<label
-						style="background-color: #e6f7ff; width: 100%; padding: 7px; font-size: 13px; color: #8c8c8c; margin-top: 8px;">
-						Number of entries fetched: &nbsp; &nbsp; {{ rowData.length }}
-					</label>
+							<!-- LR combo-box + Search -->
+							<div class="row g-2 align-items-end mt-3" style="margin-left: 5px; margin-right: 5px;">
+
+								<div class="col-xxl-3 col-xl-3 col-lg-4 col-md-4">
+									<div class="form-group mb-0">
+										<label id="lblLrNo" for="LrNo" #LrNo class="combo-dialog-label form-label">
+											LR No<span class="star">*</span>
+										</label>
+										<input class="form-control inputs" name="LrNo" id="LrNo" type="text"
+											[(ngModel)]="oLrEntry.LrNo.Text" data-xcombo="SelectLrForOffloading" />
+									</div>
+								</div>
+
+								<div class="col-auto d-flex align-items-end">
+									<button type="button" id="btnsearch" class="btn btn-primary btn-icon-text" title="Search"
+										(click)="onSearchLrEntries($event)" [disabled]="isLoading">
+										<i class="fa fa-search action-btn-icon-prepend" aria-hidden="true"></i> Search
+									</button>
+								</div>
+
+								<div class="col-auto d-flex align-items-end">
+									<button type="button" id="btnclear" class="btn btn-outline-secondary btn-icon-text"
+										title="Clear" (click)="onClickClear($event)" [disabled]="isLoading">
+										<i class="mdi mdi-close action-btn-icon-prepend"></i> Clear
+									</button>
+								</div>
+							</div>
+
+							<!-- Grid -->
+							<div class="table-responsive mt-4">
+								<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom"
+									style="width: 100%; height: 380px;" [rowData]="rowData" [columnDefs]="columnDefs"
+									[defaultColDef]="defaultColDef" [rowSelection]="'multiple'"
+									[suppressRowClickSelection]="true" [pagination]="true" [paginationPageSize]="35"
+									[enableCellTextSelection]="true" [animateRows]="true">
+								</ag-grid-angular>
+							</div>
+
+							<label
+								style="background-color: #e6f7ff; width: 100%; padding: 7px; font-size: 13px; color: #8c8c8c; margin-top: 8px;">
+								Number of entries fetched: &nbsp; &nbsp; {{ rowData.length }}
+							</label>
+
+						</div>
+					</div>
 
 				</div>
 			</div>

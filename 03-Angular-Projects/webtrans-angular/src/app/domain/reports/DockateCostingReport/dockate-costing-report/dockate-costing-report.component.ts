@@ -445,7 +445,9 @@ prepareGridData(data: any[]) {
       groups[row.DocketNo] = { totalCost: 0, totalLrAmount: 0, rows: [] };
     }
   
-    groups[row.DocketNo].totalCost += Number(row.Costing || 0);
+    if (!row.IsProvisional) {
+      groups[row.DocketNo].totalCost += Number(row.Costing || 0);
+    }
   
     if (groups[row.DocketNo].rows.length === 0) {
       groups[row.DocketNo].totalLrAmount = Number(row.TotalAmount || 0);

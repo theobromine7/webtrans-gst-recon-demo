@@ -311,7 +311,8 @@ import { PaymententryoldComponent } from './transactions/Payment_old/paymententr
 import { PaymentlistoldComponent } from './transactions/Payment_old/paymentlistold/paymentlistold.component';
 import { ReceiptlistoldComponent } from './transactions/Receiptold/receiptlistold/receiptlistold.component';
 import { ReceiptentryoldComponent } from './transactions/Receiptold/receiptentryold/receiptentryold.component';
-import { ContaineroffloadingComponent } from './Master/containeroffloading/containeroffloading.component';
+import { ContaineroffloadingComponent } from './Master/containeroffloading/containeroffloading-entrypage/containeroffloading.component';
+import { ContaineroffloadingViewlistComponent } from './Master/containeroffloading/containeroffloading-viewlist/containeroffloading-viewlist.component';
 
 const routes: Routes = [
   {
@@ -3688,6 +3689,15 @@ const routes: Routes = [
         data: {
           componentName: 'ContaineroffloadingComponent',
           route: 'containeroffloading',
+          SideBar: false,
+        },
+      },
+      {
+        path: 'containeroffloadingviewlist',
+        component: ContaineroffloadingViewlistComponent,
+        data: {
+          componentName: 'ContaineroffloadingViewlistComponent',
+          route: 'containeroffloadingviewlist',
           SideBar: true,
         },
       },
