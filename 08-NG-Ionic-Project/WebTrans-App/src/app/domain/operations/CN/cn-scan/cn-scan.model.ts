@@ -51,11 +51,11 @@ export interface CnScanStageDef {
 }
 
 export const CN_SCAN_STAGES: readonly CnScanStageDef[] = [
-  { key: 'captured',   label: 'Image captured' },
-  { key: 'extracting', label: 'Reading the document', sub: 'Enhancing, detecting and extracting with AI' },
-  { key: 'mapping',    label: 'Filling the form' },
-  { key: 'dependents', label: 'Loading linked details' },
-  { key: 'completing', label: 'Finishing up' },
+  { key: 'captured',   label: 'Document captured',             sub: 'Document captured and enhanced' },
+  { key: 'extracting', label: 'Reading with AI',              sub: 'Detecting & extracting with neural precision' },
+  { key: 'mapping',    label: 'Filling your CN',              sub: 'Placing values into your CN form' },
+  { key: 'dependents', label: 'Linking party & branch details', sub: 'Matching parties, areas and branches' },
+  { key: 'completing', label: 'Almost done',                  sub: 'Finalising your consignment note' },
 ];
 
 export interface CnScanResult {

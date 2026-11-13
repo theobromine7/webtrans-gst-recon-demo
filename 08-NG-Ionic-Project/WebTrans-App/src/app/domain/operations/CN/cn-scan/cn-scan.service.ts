@@ -59,11 +59,50 @@ export class CnScanService {
     const shot = await this.captureImage();
     if (!shot) { return null; }
 
-    this.stageImage.set(shot.base64 ? 'data:image/jpeg;base64,' + shot.base64 : null);
-    this.setStage('captured');
+    // Decode any e-way bill QR off the FULL-resolution file first (a downscaled image can
+    // lose the QR), then shrink the photo for upload.
     const ewbNumber = await this.scanner.readEwayBillFromImage(shot.path);
+
+    // The native scan is often several megapixels; a much smaller JPEG uploads and is read by
+    // the vision model far faster, with no loss that matters for OCR. Falls back to the
+    // original bytes if the resize can't run.
+    const slimBase64 = await this.downscaleJpegBase64(shot.base64);
+    this.stageImage.set(slimBase64 ? 'data:image/jpeg;base64,' + slimBase64 : null);
+    this.setStage('captured');
     this.setStage('extracting');
-    return this.extract(shot.base64, ewbNumber);
+    return this.extract(slimBase64, ewbNumber);
+  }
+
+  /**
+   * Re-encodes a base64 JPEG down to at most `maxDim` on its longest side at the given
+   * quality, using an offscreen canvas in the WebView. Cuts a multi-megapixel scan to a
+   * few hundred KB so the upload + vision read are quick. Returns the original bytes if
+   * anything goes wrong (never blocks the scan on a resize failure).
+   */
+  private downscaleJpegBase64(rawBase64: string, maxDim = 1600, quality = 0.7): Promise<string> {
+    return new Promise<string>((resolve) => {
+      if (!rawBase64) { resolve(rawBase64); return; }
+      try {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+            const w = Math.max(1, Math.round((img.width || 1) * scale));
+            const h = Math.max(1, Math.round((img.height || 1) * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) { resolve(rawBase64); return; }
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            const slim = dataUrl.replace(/^data:[^,]*,/, '');
+            resolve(slim && slim.length ? slim : rawBase64);
+          } catch { resolve(rawBase64); }
+        };
+        img.onerror = () => resolve(rawBase64);
+        img.src = 'data:image/jpeg;base64,' + rawBase64;
+      } catch { resolve(rawBase64); }
+    });
   }
 
   /**
@@ -77,7 +116,7 @@ export class CnScanService {
         responseType: ResponseType.ImageFilePath,
         maxNumDocuments: 1,
         letUserAdjustCrop: false,
-        croppedImageQuality: 90,
+        croppedImageQuality: 70,
       });
       const path = result?.scannedImages?.[0] || '';
       if (!path) { return null; } // operator cancelled the scanner

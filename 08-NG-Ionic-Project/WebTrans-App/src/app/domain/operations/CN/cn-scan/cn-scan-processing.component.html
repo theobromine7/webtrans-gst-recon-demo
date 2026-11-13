@@ -1,41 +1,96 @@
-<div class="cn-scan-overlay" *ngIf="visible()">
-  <div class="cn-scan-card">
+<div class="cn-scan-overlay" *ngIf="visible()" (touchmove)="blockTouch($event)">
+  <div class="cn-scan-aurora" aria-hidden="true"></div>
 
-    <div class="cn-scan-preview" [class.has-image]="!!image()">
-      <img *ngIf="image()" [src]="image()" alt="Scanned document" />
-      <span class="cn-scan-corner tl"></span>
-      <span class="cn-scan-corner tr"></span>
-      <span class="cn-scan-corner bl"></span>
-      <span class="cn-scan-corner br"></span>
-      <div class="cn-scan-line" *ngIf="!error()"></div>
+  <div class="cn-scan-shell">
+
+    <!-- top bar: cancel · AI badge · decorative spark -->
+    <div class="cn-top">
+      <button type="button" class="cn-icon-btn" (click)="close()" aria-label="Cancel scan">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </button>
+      <div class="cn-scan-badge">
+        <svg viewBox="0 0 24 24" class="cn-scan-badge__spark" aria-hidden="true">
+          <path d="M12 2l1.8 5.4L19 9.2l-5.2 1.8L12 16l-1.8-5L5 9.2l5.2-1.8L12 2z" fill="currentColor" />
+        </svg>
+        <span>AI Document Scan</span>
+      </div>
+      <span class="cn-icon-btn ghost" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" fill="currentColor" /></svg>
+      </span>
     </div>
 
     <ng-container *ngIf="!error(); else errorTpl">
-      <h2 class="cn-scan-title">Creating your CN</h2>
 
-      <ul class="cn-scan-stages">
+      <!-- scanned document with live OCR chrome -->
+      <div class="cn-doc" [class.has-image]="!!image()">
+        <img *ngIf="image()" [src]="image()" alt="Scanned document" />
+        <div class="cn-doc-skeleton" *ngIf="!image()" aria-hidden="true">
+          <div class="cn-doc-head"><b>TAX INVOICE / E-WAY BILL</b><i class="cn-doc-grid"></i></div>
+          <span class="l w70"></span><span class="l w90"></span><span class="l w60"></span>
+          <span class="l w80"></span><span class="l w50 hi"></span>
+          <div class="cn-doc-foot"><i class="cn-doc-barcode"></i></div>
+        </div>
+        <span class="cn-bracket tl" aria-hidden="true"></span>
+        <span class="cn-bracket tr" aria-hidden="true"></span>
+        <span class="cn-bracket bl" aria-hidden="true"></span>
+        <span class="cn-bracket br" aria-hidden="true"></span>
+        <div class="cn-beam" aria-hidden="true"></div>
+        <span class="cn-ocr"><i></i> OCR LIVE</span>
+      </div>
+
+      <!-- title + subtitle -->
+      <h2 class="cn-title">{{ activeLabel() }}<span class="cn-live-dot" aria-hidden="true"></span></h2>
+      <p class="cn-sub">{{ activeSub() }}</p>
+
+      <!-- meta row + progress -->
+      <div class="cn-meta">
+        <span class="cn-step-meta">{{ stepOf() }}</span>
+        <span class="cn-pct">{{ progress() }}%</span>
+      </div>
+      <div class="cn-progress" aria-hidden="true"><span [style.width.%]="progress()"></span></div>
+
+      <!-- step list -->
+      <ul class="cn-steps">
         <li *ngFor="let st of stages; let i = index" [attr.data-state]="statusOf(i)">
-          <span class="cn-scan-dot" aria-hidden="true">
-            <svg *ngIf="statusOf(i) === 'done'" viewBox="0 0 24 24" class="cn-scan-check">
-              <path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.4"
+          <span class="cn-step-ic" aria-hidden="true">
+            <svg *ngIf="statusOf(i) === 'done'" viewBox="0 0 24 24" class="cn-check">
+              <path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6"
                 stroke-linecap="round" stroke-linejoin="round" />
             </svg>
-            <span class="cn-scan-spin" *ngIf="statusOf(i) === 'active'"></span>
+            <span class="cn-eye" *ngIf="statusOf(i) === 'active'"><i></i></span>
+            <span class="cn-hollow" *ngIf="statusOf(i) === 'pending'"></span>
           </span>
-          <span class="cn-scan-label">
-            {{ st.label }}
-            <small *ngIf="statusOf(i) === 'active' && st.sub">{{ st.sub }}</small>
+          <span class="cn-step-text">
+            <span class="cn-step-label">{{ st.label }}</span>
+            <small *ngIf="statusOf(i) === 'active'">In progress…</small>
           </span>
+          <span class="cn-pill" [attr.data-state]="statusOf(i)">{{ statusText(i) }}</span>
         </li>
       </ul>
+
+      <!-- footer schema card -->
+      <div class="cn-foot">
+        <span class="cn-foot-ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2l1.8 5.4L19 9.2l-5.2 1.8L12 16l-1.8-5L5 9.2l5.2-1.8L12 2z" fill="currentColor" /></svg>
+        </span>
+        <span class="cn-foot-text">
+          <strong>GST, E-Way &amp; Invoices</strong>
+          <small>Auto-detecting schema fields</small>
+        </span>
+        <span class="cn-foot-pill"><span class="cn-foot-spin" aria-hidden="true"></span> AI</span>
+      </div>
+
     </ng-container>
 
     <ng-template #errorTpl>
-      <h2 class="cn-scan-title error">Couldn't finish the scan</h2>
-      <p class="cn-scan-errmsg">{{ error() }}</p>
-      <div class="cn-scan-actions">
-        <button type="button" class="cn-scan-btn ghost" (click)="close()">Cancel</button>
-        <button type="button" class="cn-scan-btn primary" (click)="retry()">Retry</button>
+      <div class="cn-doc error"><span class="cn-err-glyph">!</span></div>
+      <h2 class="cn-title error">Couldn't finish the scan</h2>
+      <p class="cn-sub">{{ error() }}</p>
+      <div class="cn-actions">
+        <button type="button" class="cn-btn ghost" (click)="close()">Cancel</button>
+        <button type="button" class="cn-btn primary" (click)="retry()">Try again</button>
       </div>
     </ng-template>
 

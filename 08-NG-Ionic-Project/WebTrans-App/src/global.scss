@@ -1609,3 +1609,19 @@ ion-content.has-list-fab {
 .field-with-add app-lookup-field { grid-column:1; grid-row:1; min-width:0; }
 .field-add-icon { grid-column:2; grid-row:1; width:44px; height:44px; display:flex; align-items:center; justify-content:center; border:1px solid var(--app-border); border-radius:12px; color:var(--ion-color-primary); background:var(--app-surface); }
 .field-add-icon ion-icon { font-size:22px; }
+
+/* AI Document Scan overlay is up: freeze the page behind it so a swipe can't scroll the
+   dashboard or trigger its pull-to-refresh. The overlay (cn-scan-processing) adds this
+   class to <body> while visible. */
+body.cn-scan-active {
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+body.cn-scan-active ion-router-outlet {
+  pointer-events: none;
+}
+body.cn-scan-active ion-content {
+  --overflow: hidden;
+  pointer-events: none;
+}
