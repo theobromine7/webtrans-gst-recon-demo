@@ -322,8 +322,13 @@ export class ConsignmentEntryComponent implements OnInit {
           //   oGbThis.oDataEntity.lrHead.MovementType.Code = defaultMOVEMENT_TYPE.Code;
           //   oGbThis.oDataEntity.lrHead.MovementType.Text = defaultMOVEMENT_TYPE.Text;
           // }
+          // Defaults match the option Text case-insensitively: the app lists return
+          // upper-cased names (e.g. "SURFACE", "LOCAL COLLECTION"), so an exact
+          // 'Surface' / 'Local Collection' compare never matched and the hidden,
+          // required Transport Mode stayed unset, blocking every save.
           const defaultDELIVERY_TYPE = oGbThis.oAppDataLists.DELIVERY_TYPE.find(
-            (option) => option.Text === 'Godown Delivery',
+            (option) =>
+              String(option.Text).trim().toUpperCase() === 'GODOWN DELIVERY',
           );
           if (defaultDELIVERY_TYPE) {
             oGbThis.oDataEntity.lrHead.DeliveryType.Code =
@@ -333,7 +338,8 @@ export class ConsignmentEntryComponent implements OnInit {
           }
           const defaultCOLLECTION_TYPE =
             oGbThis.oAppDataLists.COLLECTION_TYPE.find(
-              (option) => option.Text === 'Local Collection',
+              (option) =>
+                String(option.Text).trim().toUpperCase() === 'LOCAL COLLECTION',
             );
           if (defaultCOLLECTION_TYPE) {
             oGbThis.oDataEntity.lrHead.CollectionType.Code =
@@ -343,7 +349,8 @@ export class ConsignmentEntryComponent implements OnInit {
           }
           const defaultTRANSPORT_MODE =
             oGbThis.oAppDataLists.TRANSPORT_MODE.find(
-              (option) => option.Text === 'Surface',
+              (option) =>
+                String(option.Text).trim().toUpperCase() === 'SURFACE',
             );
           if (defaultTRANSPORT_MODE) {
             oGbThis.oDataEntity.lrHead.TransportMode.Code =
@@ -1999,6 +2006,21 @@ export class ConsignmentEntryComponent implements OnInit {
         );
         break;
 
+      case 'DELIVERY_TYPE':
+        // The <select> binds only DeliveryType.Code; this sets the matching Text
+        // so validateForm (which requires DeliveryType.Text) passes. Without this
+        // case Delivery Type never got a Text and every save was blocked with
+        // "Please select Delivery Type". String() compare: native selects yield a
+        // string Code while the option Code may be a number.
+        const DELIVERY_TYPE = oGbThis.oAppDataLists.DELIVERY_TYPE.find(
+          (option) =>
+            String(option.Code) ===
+            String(oGbThis.oDataEntity.lrHead?.DeliveryType.Code),
+        );
+        if (DELIVERY_TYPE) {
+          oGbThis.oDataEntity.lrHead.DeliveryType.Text = DELIVERY_TYPE.Text;
+        }
+        break;
       case 'COLLECTION_TYPE':
         const COLLECTION_TYPE = oGbThis.oAppDataLists.COLLECTION_TYPE.find(
           (option) =>
