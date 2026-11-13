@@ -33,7 +33,7 @@ namespace LogisticsCoreApi.DataServices.Masters.ContainerOffloading
             string sAppListRefNames = oPageDataSpec["AppListRefNames"];
             int nEntityRowId = Int32.Parse(oPageDataSpec["EntityRowId"]);
             Dictionary<string, List<AppDropdownListElement>> oDropdownListData = UtilityDataAccess.getPageDropdownLists(sAppListRefNames);
-            salescontractEntity oEntity = new salescontractEntity();
+            ContainerOffloadingModel oEntity = new ContainerOffloadingModel();
             oEntity = getEntityGraph(nEntityRowId);
 
             oRetValue.Add("AppVariables", AppDataAccess.getAppVariables(sAppVariableNames));
@@ -209,7 +209,7 @@ namespace LogisticsCoreApi.DataServices.Masters.ContainerOffloading
             return oRetResponse;
         }
 
-        private static Dictionary<string, string> managePreSaveData(ContainerOffloadingModel oUserEntryEntity, CoreSessionData oCoreSessionData)
+        private static Dictionary<string, string> managePreSaveData(ContainerOffloadingModel oUserEntryEntity, Boolean lIsNewEntry, CoreSessionData oCoreSessionData)
         {
             Dictionary<string, string> oRetValues = new Dictionary<string, string>();
             ContainerHead oHead = oUserEntryEntity.ContainerHead!;
@@ -266,14 +266,14 @@ namespace LogisticsCoreApi.DataServices.Masters.ContainerOffloading
 
             object[] aTableObjects = { };
 
-            ApiLogService.writeApiLog(LogType.Debug, "saveEntityGraphByOrm() 01", String.Format("Saved Begin. SalesContract Entry mode is '{0}'", oPreProcessedEntity.salescontracthead.DataState.DBAction));
+            ApiLogService.writeApiLog(LogType.Debug, "saveEntityGraphByOrm() 01", String.Format("Saved Begin. SalesContract Entry mode is '{0}'", oPreProcessedEntity.ContainerHead.DataState.DBAction));
 
             sSaveBlock = sSaveBlock.Replace("%SAVE-BLOCK-ID%", "SALESCONTRACT Save Block");
             sSaveBlock = sSaveBlock.Replace("%CUSTOM-DECLARE-SQL%", "");
             sSaveBlock = sSaveBlock.Replace("%CUSTOM-PRE-SQL%", "");
 
             aTableObjects = new List<ContainerHead>() { oPreProcessedEntity.ContainerHead }.ToArray();
-            oSaveSqls.Add("ContainerHeadHead",
+            oSaveSqls.Add("ContainerHead",
                         RafaiWFOrmImplementation.getSaveSql(
                         RafaiWFOrmImplementation.getObjectInfo(typeof(ContainerHead)),
                         aTableObjects,
@@ -285,12 +285,12 @@ namespace LogisticsCoreApi.DataServices.Masters.ContainerOffloading
                         RafaiWFOrmImplementation.getSaveSql(
                         RafaiWFOrmImplementation.getObjectInfo(typeof(ContainerDocument)),
                         aTableObjects,
-                        typeof(ContainerDocument).GetProperties(), oPreProcessedEntity.ContainerDocuments.RowId)
+                        typeof(ContainerDocument).GetProperties(), oPreProcessedEntity.ContainerHead.RowId)
                     );
 
-            sSaveSql = sSaveSql + oSaveSqls["ContainerHeadHead"].DeleteSql;
-            sSaveSql = sSaveSql + oSaveSqls["ContainerHeadHead"].InsertSql;
-            sSaveSql = sSaveSql + oSaveSqls["ContainerHeadHead"].UpdateSql;
+            sSaveSql = sSaveSql + oSaveSqls["ContainerHead"].DeleteSql;
+            sSaveSql = sSaveSql + oSaveSqls["ContainerHead"].InsertSql;
+            sSaveSql = sSaveSql + oSaveSqls["ContainerHead"].UpdateSql;
 
             sSaveSql = sSaveSql + oSaveSqls["ContainerDocumentsDetail"].DeleteSql;
             sSaveSql = sSaveSql + oSaveSqls["ContainerDocumentsDetail"].InsertSql;
