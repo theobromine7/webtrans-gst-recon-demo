@@ -17,13 +17,13 @@ CREATE TABLE [dbo].[tbl_trip](
 	[close_date] [datetime] NULL,
 	[trip_create2user] [int] NULL,
 	[trip_create2branch] [int] NULL,
+	[trip_update2branch] [int] NULL,
 PRIMARY KEY CLUSTERED 
 (
 	[row_id] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-
 
 
 

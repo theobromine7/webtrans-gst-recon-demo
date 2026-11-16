@@ -1,4 +1,4 @@
-import { Component, OnInit, Renderer2, ElementRef, ViewChild, ViewChildren, QueryList } from '@angular/core';
+import { Component, OnInit, Renderer2, ElementRef, ViewChild, ViewChildren, QueryList, Input, Output, EventEmitter } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ColDef, CellClickedEvent } from 'ag-grid-community';
 import { AgGridAngular } from 'ag-grid-angular';
@@ -21,6 +21,9 @@ let ManageMsgPanel: any = {};
 })
 export class ContaineroffloadingComponent implements OnInit {
 
+  @Input() lInModal: boolean = false;                 // true when shown inside the list's modal
+  @Output() onSaved = new EventEmitter<void>();       // emit after a successful Save
+  @Output() onClosed = new EventEmitter<void>();
   @ViewChild('agGrid') agGrid!: AgGridAngular;
   @ViewChildren('LrNo', { read: ElementRef }) aComboDlgControls!: QueryList<ElementRef>;
 
@@ -48,8 +51,10 @@ export class ContaineroffloadingComponent implements OnInit {
 
   isLoading: boolean = false;
   sProcedureName: string = 'lgt_sp_getLrDocumentData';
-  nMaxFileSizeMB: number = 10;
-  aAllowedExtensions: string[] = ['pdf', 'xlsx', 'xls', 'doc', 'docx', 'jpg', 'jpeg', 'png'];
+  nMaxFileSizeMB: number = 5;
+  nMaxTotalSizeMB: number = 15;
+  nMaxFiles: number = 10;
+  aAllowedExtensions: string[] = ['pdf'];
 
   sDebugInfo: string = '';
   sUxMsgMode_detail: string = ''; sUxMsgMode_head: string = '';
@@ -92,6 +97,8 @@ export class ContaineroffloadingComponent implements OnInit {
         oGbThis.comboDialogSetupDoneCallBack, oGbThis.comboDialogResetValueCallBack);
     }
   }
+
+
 
   // ---------- Sample Doc No (yyyyMMdd-HHmmss) ----------
   generateDocNo(): string {
@@ -378,16 +385,114 @@ export class ContaineroffloadingComponent implements OnInit {
       return;
     }
     const oRow = oParams.data;
-    if (!oRow) {
+    if (!oRow || oGbThis.isLoading) {
       return;
     }
-    if (!oGbThis.aUploadedDocs.length) {
+
+    const aDocs: any[] = oGbThis.aUploadedDocs;
+    if (!aDocs.length) {
       ManageMsgPanel.showScreenMessage('Warning', 'Please upload a file before sending.', 'head');
       return;
     }
-    // TODO: Send functionality will be added in the next step.
-    console.log('Send clicked for row:', oRow, 'Documents:', oGbThis.aUploadedDocs);
-    ManageMsgPanel.showScreenMessage(MsgType.Info, `Send clicked for LR No ${oRow.LR_No ?? oRow.LrNo ?? ''}.`, 'detail');
+    if (aDocs.length > oGbThis.nMaxFiles) {
+      ManageMsgPanel.showScreenMessage('Warning', `A maximum of ${oGbThis.nMaxFiles} documents is allowed.`, 'head');
+      return;
+    }
+    const nTotal = aDocs.reduce((t: number, d: any) => t + d.FileSize, 0);
+    if (nTotal > oGbThis.nMaxTotalSizeMB * 1024 * 1024) {
+      ManageMsgPanel.showScreenMessage('Warning', `Total size of documents must be ${oGbThis.nMaxTotalSizeMB} MB or smaller.`, 'head');
+      return;
+    }
+
+    const sLrNo = oGbThis.getRowLrNo(oRow);
+    const sMobile = oGbThis.getRowMobile(oRow);
+    if (!sLrNo) {
+      ManageMsgPanel.showScreenMessage('Warning', 'LR No was not found in the selected row.', 'detail');
+      return;
+    }
+    if (!sMobile) {
+      ManageMsgPanel.showScreenMessage('Warning', `Mobile number is not available for LR No ${sLrNo}.`, 'detail');
+      return;
+    }
+    if (!confirm(`Send ${aDocs.length} document(s) as one WhatsApp message to ${sMobile} for LR No ${sLrNo}?`)) {
+      return;
+    }
+
+    oGbThis.sendLrWhatsApp(sLrNo, sMobile, aDocs);
+  }
+
+  // ---------- WhatsApp : read files, call API ----------
+  sendLrWhatsApp(sLrNo: string, sMobile: string, aDocs: any[]): void {
+    oGbThis.isLoading = true;
+    ManageMsgPanel.showScreenMessage(MsgType.Info, `Sending WhatsApp message for LR No ${sLrNo} ...`, 'detail');
+
+    Promise.all(aDocs.map((oDoc: any) => oGbThis.readFileAsBase64(oDoc.oFile)))
+      .then((aFiles: any[]) => {
+        const sGbComponentId = 'LGT_CONTAINER_OFFLOADING';              // component whose API switch has case "sendLrWhatsApp"
+        const sContext = 'sendLrWhatsApp';
+        const oDataInPackets: any = {
+          LrNo: sLrNo,
+          MobileNo: sMobile,
+          Message: '',                                // empty = API uses "LR <LrNo>" for template variable {{1}}
+          Files: JSON.stringify(aFiles)
+        };
+
+        oGbThis.oRestApiService.getPostApiResponse(
+          sGbComponentId, sContext, oDataInPackets, true,
+          (oApiResponse: any) => {
+            console.log('sendLrWhatsApp response:', oApiResponse);
+            oGbThis.isLoading = false;
+            // Result = 1 success, anything else (0 / -1) is a failure.
+            if (oApiResponse && oApiResponse.Result === 1) {
+              ManageMsgPanel.showScreenMessage(MsgType.Info,
+                `WhatsApp message sent successfully to ${sMobile} for LR No ${sLrNo}.`, 'detail');
+            } else {
+              ManageMsgPanel.showScreenMessage(MsgType.Error,
+                oApiResponse?.ErrorMsg ||
+                oApiResponse?.DataOutPackets?.['Message'] ||
+                'Unable to send the WhatsApp message.', 'detail');
+            }
+          },
+          {
+            errorCallback: (oError: any) => {
+              oGbThis.isLoading = false;
+              ManageMsgPanel.showScreenMessage(MsgType.Error,
+                `WhatsApp send failed: ${oGbThis.getErrorText(oError)}`, 'detail');
+            }
+          }
+        );
+      })
+      .catch(() => {
+        oGbThis.isLoading = false;
+        ManageMsgPanel.showScreenMessage(MsgType.Error, 'Unable to read the uploaded files.', 'detail');
+      });
+  }
+
+  readFileAsBase64(oFile: File): Promise<any> {
+    return new Promise((resolve, reject) => {
+      const oReader = new FileReader();
+      oReader.onload = () => resolve({
+        FileName: oFile.name,
+        FileBase64: String(oReader.result).split(',')[1]
+      });
+      oReader.onerror = () => reject();
+      oReader.readAsDataURL(oFile);
+    });
+  }
+
+  // LR No of a grid row (same key detection already used in getLrData)
+  getRowLrNo(oRow: any): string {
+    const sKey = Object.keys(oRow || {}).find(k => /^lr_?no$/i.test(k));
+    return sKey ? String(oRow[sKey] ?? '').trim() : '';
+  }
+
+  // Mobile of a grid row: first column whose name contains "mobile" (same rule used to place the Send column).
+  // If the cell holds several numbers (comma / semicolon / slash), the first one is used.
+  getRowMobile(oRow: any): string {
+    const sKey = Object.keys(oRow || {}).find(k => /mobile/i.test(k));
+    if (!sKey) { return ''; }
+    const aParts = String(oRow[sKey] ?? '').split(/[,;\/]/).map(s => s.trim()).filter(s => s);
+    return aParts.length ? aParts[0] : '';
   }
 
   // ---------- Helpers ----------

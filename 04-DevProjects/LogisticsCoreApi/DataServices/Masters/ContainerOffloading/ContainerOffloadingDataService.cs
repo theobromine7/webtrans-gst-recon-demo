@@ -1,5 +1,7 @@
 ﻿using LogisticsCoreApi.DataServices.Transactions.SalesContract;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using RafaiWFCore.ApiLogger;
 using RafaiWFCore.BaseDataServices;
 using RafaiWFCore.CoreDesign;
@@ -31,6 +33,22 @@ namespace LogisticsCoreApi.DataServices.Masters.ContainerOffloading
                         break;
                     case "saveEntityGraph":
                         oApiOutputWrap = ContainerOffloadingDataAccess.saveEntityGraphMain(oPostData.DataInPackets["saveEntityGraph"], oPostData.CoreSessionData!);
+                        break;
+                    case "sendLrWhatsApp":
+                        string wLrNo = Convert.ToString(oPostData.DataInPackets["LrNo"]);
+                        string wMobile = Convert.ToString(oPostData.DataInPackets["MobileNo"]);
+                        string wMessage = Convert.ToString(oPostData.DataInPackets["Message"]);
+                        var wFiles = Newtonsoft.Json.JsonConvert.DeserializeObject<List<ExternalDataServices.WaFile>>(
+                                         Convert.ToString(oPostData.DataInPackets["Files"]));
+
+                        IConfiguration oWaConfig = oHttpContext.RequestServices.GetRequiredService<IConfiguration>();
+                        bool bWaSent = ExternalDataServices.WhatsAppService.ProcessLrWhatsApp(
+                                           oWaConfig, wLrNo, wMobile, wMessage, wFiles);
+
+                        oApiOutputWrap.Result = bWaSent ? 1 : -1;
+                        oApiOutputWrap.ErrorMsg = bWaSent ? "" : "WhatsApp message could not be sent for LR " + wLrNo + ".";
+                        oApiOutputWrap.DataOutPackets = new Dictionary<string, string>
+                        { { "Message", bWaSent ? "WhatsApp message sent successfully." : "WhatsApp message could not be sent for LR " + wLrNo + "." }};
                         break;
                 }
             }

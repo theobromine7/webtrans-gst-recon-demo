@@ -1,0 +1,62 @@
+.co-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  overflow-y: auto;
+}
+
+.modal-backdrop.show {
+  z-index: 1990;
+}
+
+.co-modal-dialog {
+  margin: 70px auto 20px;                 /* 70px clears the app top bar */
+  height: calc(100vh - 90px);
+  max-height: calc(100vh - 90px);
+}
+
+.co-modal-content {
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+
+.co-modal-header {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+.co-modal-header .modal-title { font-size: 18px; font-weight: 600; color: #2c2e3e; }
+
+.co-modal-icon { font-size: 24px; color: #4b49ac; margin-right: 10px; }
+
+/* Cross button, top right */
+.co-modal-close {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #6c7293;
+  font-size: 22px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.co-modal-close:hover { background: #fde8e8; color: #dc3545; }
+.co-modal-close:focus-visible { outline: 2px solid #4b49ac; outline-offset: 2px; }
+
+.co-modal-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+}
+
+/* Remove the Entry page's own padding / card styling inside the modal */
+.co-modal-body ::ng-deep .content-wrapper { padding: 16px 20px; background: transparent; }
+.co-modal-body ::ng-deep .card { border: 0; box-shadow: none; background: transparent; }
+.co-modal-body ::ng-deep .card-body { padding: 0; }

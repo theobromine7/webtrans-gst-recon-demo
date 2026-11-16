@@ -1,1 +1,104 @@
-<p>containeroffloading-viewlist works!</p>
+<div *ngIf="lPageDataLoaded | async">
+	<div class="content-wrapper pb-0">
+		<div class="page-header flex-wrap mb-3">
+			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+				<div>
+					<div class="page-title white mb-2">Container Offloading</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-xl-12 stretch-card grid-margin">
+				<div class="card">
+					<div class="card-body">
+						<div class="title-with-right-data mt-0">
+							<div
+								class="d-flex flex-wrap align-items-center justify-content-between flex-nowrap w-100 overflow-auto">
+
+								<ul class="nav nav-tabs custom-tab d-flex flex-nowrap"
+									style="margin-right: 10px; white-space: nowrap;">
+									<li class="nav-item">
+										<a [class.active]="selectedTab === 'Open'" (click)="onTabChange('Open')" class="nav-link"
+											style="cursor: pointer;">
+											<i class="mdi mdi-eye"></i> Open
+										</a>
+									</li>
+									<li class="nav-item">
+										<a [class.active]="selectedTab === 'Closed'" (click)="onTabChange('Closed')"
+											class="nav-link" style="cursor: pointer;">
+											<i class="mdi mdi-eye-off"></i> Closed
+										</a>
+									</li>
+								</ul>
+
+								<div class="d-flex align-items-center flex-nowrap filter-container"
+									style="margin: 2px 2px 2px 5px;">
+									<div class="me-3" style="width: 140px;">
+										<label for="Fromdate">From date</label>
+										<input id="Fromdate" name="Fromdate" [(ngModel)]="fromdate" (keyup.enter)="getListData()"
+											type="date" class="form-control" />
+									</div>
+									<div class="me-3" style="width: 140px;">
+										<label for="Todate">To date</label>
+										<input id="Todate" name="Todate" [(ngModel)]="todate" (keyup.enter)="getListData()"
+											type="date" class="form-control" />
+									</div>
+								</div>
+
+								<div class="d-flex">
+									<button type="button" id="btnsearch"
+										class="btn btn-outline-secondary btn-only-icon filter-btn active mx-2" title="Search"
+										(click)="getListData()">
+										<i class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
+									</button>
+								</div>
+							</div>
+						</div>
+
+						<div *ngIf="sListMsg" class="mt-2 text-muted" style="font-size: 13px;">{{sListMsg}}</div>
+
+						<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom" style="width: 100%; height: 380px;"
+							[rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef" [pagination]="true"
+							[paginationPageSize]="35" [enableCellTextSelection]="true" [animateRows]="true">
+						</ag-grid-angular>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<footer class="footer">
+		<div class="d-sm-flex justify-content-center justify-content-sm-between">
+			<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
+					target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
+		</div>
+	</footer>
+
+	<!-- Entry page in a modal popup (opened by the Open tab) -->
+	<ng-container *ngIf="lShowEntryModal">
+		<div class="modal fade show d-block co-modal" tabindex="-1" role="dialog" aria-modal="true"
+			aria-labelledby="coModalTitle">
+			<div class="modal-dialog modal-xl modal-dialog-scrollable co-modal-dialog" role="document">
+				<div class="modal-content co-modal-content">
+					<div class="modal-header co-modal-header">
+						<div class="d-flex align-items-center">
+							<i class="mdi mdi-truck-delivery co-modal-icon"></i>
+							<h5 class="modal-title mb-0" id="coModalTitle">New Container Offloading</h5>
+						</div>
+						<button type="button" class="co-modal-close" aria-label="Close" title="Close"
+							(click)="onCloseEntryModal()">
+							<i class="mdi mdi-close"></i>
+						</button>
+					</div>
+					<div class="modal-body co-modal-body">
+						<app-containeroffloading [lInModal]="true" (onSaved)="onEntrySaved()"
+							(onClosed)="onCloseEntryModal()">
+						</app-containeroffloading>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="modal-backdrop fade show"></div>
+	</ng-container>
+</div>

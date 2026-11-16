@@ -12,3 +12,8 @@ CREATE TABLE tbl_container_document (
     container_no                  varchar(max)  Null,
     driver_mobile_no              varchar(max)  Null,
 );
+
+Alter table tbl_container_head 
+Add remarks varchar(max) Null;
+Alter table tbl_container_head 
+Add validity_date date Null;

@@ -1,7 +1,7 @@
 <div class="content-wrapper pb-0">
 
 	<!-- Page header -->
-	<div class="page-header flex-wrap mb-3">
+	<div class="page-header flex-wrap mb-3" *ngIf="!lInModal">
 		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
 			<div>
 				<div class="page-title white mb-2">Container Offloading</div>
@@ -31,8 +31,7 @@
 						<div class="col-xxl-3 col-xl-3 col-lg-4 col-md-4">
 							<div class="form-group">
 								<label for="DocNo">Doc No</label>
-								<input type="text" id="DocNo" name="DocNo" class="form-control" [(ngModel)]="sDocNo"
-									readonly />
+								<input type="text" id="DocNo" name="DocNo" class="form-control" [(ngModel)]="sDocNo" readonly />
 							</div>
 						</div>
 
@@ -60,7 +59,7 @@
 							<div class="form-group">
 								<label for="upload">Upload File<span class="star">*</span></label>
 								<input type="file" id="upload" class="form-control"
-									accept=".pdf,.xlsx,.xls,.doc,.docx,.jpg,.jpeg,.png" (change)="onFileSelected($event)"
+									accept=".pdf,application/pdf" (change)="onFileSelected($event)"
 									[disabled]="isLoading" />
 							</div>
 						</div>
@@ -98,9 +97,8 @@
 												title="View Document" aria-hidden="true"></i>
 										</a>
 										<a>
-											<i (click)="onRemoveDocument(i)"
-												class="mdi mdi-delete text-danger action-icon-table" style="cursor: pointer;"
-												title="Remove"></i>
+											<i (click)="onRemoveDocument(i)" class="mdi mdi-delete text-danger action-icon-table"
+												style="cursor: pointer;" title="Remove"></i>
 										</a>
 									</td>
 									<!-- <td>{{ oDoc.DocumentType.Text }}</td> -->

@@ -28,6 +28,10 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Masters.ContainerOffloading
         public string? Attachmentid { get; set; }
         [DBColumn("filename")]
         public string? FileName { get; set; }
+        [DBColumn("remarks")]
+        public string? Remarks { get; set; }
+        [DBColumn("validity_date")]
+        public DateTime? ValidityUpto { get; set; }
     }
 
     [ObjectInfo(@"db-object: tbl_container_details; row-id-seqname: seq_container_details;update-ignore:employee_code;")]
