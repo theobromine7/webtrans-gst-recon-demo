@@ -147,14 +147,19 @@ namespace LogisticsCoreApi.ExternalDataServices
             }
         }
 
-        /// <summary>Returns the first balanced top-level { ... } object in the text.</summary>
+        /// <summary>
+        /// Returns the first balanced top-level { ... } object in the text. If the model's
+        /// reply ends with brackets still open (it occasionally drops the final "}" or "]}")
+        /// the missing closers are appended in the right order; the caller still parses the
+        /// result strictly, so a reply that is genuinely cut off mid-value is still rejected.
+        /// </summary>
         private static string extractJsonObject(string sText)
         {
             if (string.IsNullOrEmpty(sText)) { return ""; }
             int nStart = sText.IndexOf('{');
             if (nStart < 0) { return ""; }
 
-            int nDepth = 0;
+            Stack<char> aOpen = new Stack<char>();
             bool lInString = false;
             bool lEscaped = false;
             for (int i = nStart; i < sText.Length; i++)
@@ -168,14 +173,23 @@ namespace LogisticsCoreApi.ExternalDataServices
                     continue;
                 }
                 if (c == '"') { lInString = true; }
-                else if (c == '{') { nDepth++; }
-                else if (c == '}')
+                else if (c == '{' || c == '[') { aOpen.Push(c); }
+                else if (c == '}' || c == ']')
                 {
-                    nDepth--;
-                    if (nDepth == 0) { return sText.Substring(nStart, i - nStart + 1); }
+                    if (aOpen.Count > 0) { aOpen.Pop(); }
+                    if (aOpen.Count == 0) { return sText.Substring(nStart, i - nStart + 1); }
                 }
             }
-            return "";
+
+            if (lInString || aOpen.Count == 0) { return ""; }
+            // Unclosed at the end of the reply: close what is still open, innermost first.
+            string sBody = sText.Substring(nStart).TrimEnd().TrimEnd('`').TrimEnd();
+            // Ending on "," or ":" means the reply was cut off mid-object, not merely missing
+            // its closers - reject rather than accept a silently partial result.
+            if (sBody.EndsWith(",") || sBody.EndsWith(":")) { return ""; }
+            StringBuilder oRepaired = new StringBuilder(sBody);
+            while (aOpen.Count > 0) { oRepaired.Append(aOpen.Pop() == '{' ? '}' : ']'); }
+            return oRepaired.ToString();
         }
     }
 }

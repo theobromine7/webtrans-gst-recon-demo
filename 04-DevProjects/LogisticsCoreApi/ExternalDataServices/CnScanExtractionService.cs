@@ -313,7 +313,16 @@ namespace LogisticsCoreApi.ExternalDataServices
                 // plain head text fields Claude is asked for are written.
                 if (!aHeadTextKeys.Contains(oField.Key)) { continue; }
                 if (fillOnlyMissing && oHead[oField.Key] != null) { continue; }
-                putText(oHead, oField.Key, oField.Value.Value, oField.Value.Confidence, "ai");
+                string sAiValue = oField.Value.Value;
+                if (oField.Key == "EwayBillNumber")
+                {
+                    // An e-way bill number is exactly 12 digits. Anything else the model put
+                    // here (a GSTIN, an ENRL / enrolment no., a GC no.) is dropped rather than
+                    // pre-filled into the CN.
+                    sAiValue = System.Text.RegularExpressions.Regex.Replace(sAiValue ?? "", "[\\s-]", "");
+                    if (!System.Text.RegularExpressions.Regex.IsMatch(sAiValue, "^\\d{12}$")) { continue; }
+                }
+                putText(oHead, oField.Key, sAiValue, oField.Value.Confidence, "ai");
             }
         }
 

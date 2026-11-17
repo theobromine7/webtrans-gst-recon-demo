@@ -88,7 +88,15 @@ namespace LogisticsCoreApi.ExternalDataServices
                 string sTrimmed = sFallback.Trim();
                 if (sTrimmed.Length > 0 && !aModels.Contains(sTrimmed, StringComparer.OrdinalIgnoreCase)) { aModels.Add(sTrimmed); }
             }
-            int nMaxAttempts = Math.Max(3, aModels.Count);
+            // Every model once, then one more go at the primary.
+            int nMaxAttempts = Math.Max(3, aModels.Count + 1);
+
+            // Hedging: if the model being asked has not answered within HedgeAfterSeconds, the
+            // next model is asked IN PARALLEL and whichever returns a readable result first
+            // wins (the others are cancelled). On a congested free tier one stalled model no
+            // longer holds the operator for the full attempt timeout. 0 disables hedging.
+            int nHedgeSeconds = VisionConfig.ReadIntOne(oConfiguration, sSection + ":HedgeAfterSeconds", 8);
+            const int nMaxInFlight = 2;
 
             string sSystemPrompt = VisionPrompt.BuildSystemPrompt();
             string sUserPrompt = VisionPrompt.BuildUserPrompt(lGapFill);
@@ -96,18 +104,111 @@ namespace LogisticsCoreApi.ExternalDataServices
 
             using var oClient = new HttpClient { Timeout = System.Threading.Timeout.InfiniteTimeSpan };
             Stopwatch oBudget = Stopwatch.StartNew();
-            string sLastFailure = "";
+            List<string> aFailures = new List<string>();
             bool lLastTransient = false;
+            int nStarted = 0;
+            var aRunning = new List<(Task<AttemptOutcome> Task, CancellationTokenSource Cts, string Model)>();
 
-            for (int nAttempt = 1; nAttempt <= nMaxAttempts; nAttempt++)
+            void startNext()
             {
-                string sAttemptModel = aModels[(nAttempt - 1) % aModels.Count];
                 double nRemaining = nTimeoutSeconds - oBudget.Elapsed.TotalSeconds;
-                if (nRemaining < 3) { break; }
+                if (nStarted >= nMaxAttempts || nRemaining < 3) { return; }
+                string sAttemptModel = aModels[nStarted % aModels.Count];
+                nStarted++;
+                var oCts = new CancellationTokenSource(TimeSpan.FromSeconds(Math.Min(nAttemptSeconds, nRemaining)));
+                Task<AttemptOutcome> oTask = attemptAsync(oClient, sApiUrl, sApiKey, sAttemptModel, nMaxTokens, lJsonMode,
+                    sSystemPrompt, sUserPrompt, sImageUrl, nStarted, oCts.Token);
+                aRunning.Add((oTask, oCts, sAttemptModel));
+            }
 
+            try
+            {
+                startNext();
+                while (aRunning.Count > 0)
+                {
+                    double nRemaining = nTimeoutSeconds - oBudget.Elapsed.TotalSeconds;
+                    bool lCanHedge = nHedgeSeconds > 0 && aRunning.Count < nMaxInFlight && nStarted < nMaxAttempts;
+                    TimeSpan oWait = TimeSpan.FromSeconds(Math.Max(0.1, lCanHedge ? Math.Min(nHedgeSeconds, nRemaining) : nRemaining));
+
+                    List<Task> aWaitOn = aRunning.Select(r => (Task)r.Task).ToList();
+                    Task oTimer = Task.Delay(oWait);
+                    aWaitOn.Add(oTimer);
+                    Task oFirst = await Task.WhenAny(aWaitOn);
+
+                    if (oFirst == oTimer)
+                    {
+                        if (oBudget.Elapsed.TotalSeconds >= nTimeoutSeconds) { break; }
+                        if (lCanHedge)
+                        {
+                            ApiLogService.writeApiLog(LogType.Debug, "OpenAiCompatibleVisionProvider",
+                                Name + " no answer from " + string.Join(", ", aRunning.Select(r => r.Model))
+                                + " after " + oBudget.Elapsed.TotalSeconds.ToString("0.0") + "s - also asking the next model");
+                            startNext();
+                        }
+                        continue;
+                    }
+
+                    var oDone = aRunning.First(r => r.Task == oFirst);
+                    aRunning.Remove(oDone);
+                    oDone.Cts.Dispose();
+                    AttemptOutcome oOutcome = await oDone.Task;
+
+                    if (oOutcome.Result != null)
+                    {
+                        if (nStarted > 1)
+                        {
+                            ApiLogService.writeApiLog(LogType.Debug, "OpenAiCompatibleVisionProvider",
+                                Name + " read OK in " + oBudget.Elapsed.TotalSeconds.ToString("0.0") + "s using " + oDone.Model
+                                + (aFailures.Count > 0 ? " after: " + string.Join("; ", aFailures) : " (hedged)"));
+                        }
+                        return oOutcome.Result;
+                    }
+
+                    aFailures.Add(oOutcome.Failure);
+                    lLastTransient = oOutcome.Transient;
+                    if (aRunning.Count < nMaxInFlight)
+                    {
+                        // A slot is free: go to the next model straight away (a short pause if it
+                        // is the same model again, i.e. no fallbacks configured).
+                        if (aModels.Count == 1 && aRunning.Count == 0) { await Task.Delay(TimeSpan.FromMilliseconds(900 * nStarted)); }
+                        startNext();
+                    }
+                }
+            }
+            finally
+            {
+                foreach (var oLeft in aRunning)
+                {
+                    try { oLeft.Cts.Cancel(); } catch { }
+                }
+            }
+
+            ApiLogService.writeApiLog(LogType.Debug, "OpenAiCompatibleVisionProvider",
+                Name + " gave up after " + oBudget.Elapsed.TotalSeconds.ToString("0.0") + "s; "
+                + (aFailures.Count > 0 ? string.Join("; ", aFailures) : "no model answered in time"));
+            // Operator-facing wording only - the model names and codes are in the API log.
+            throw new InvalidOperationException(lLastTransient || aFailures.Count == 0
+                ? "The AI reader is busy right now and could not read the document. Please scan again, or fill in the CN manually."
+                : "The AI reader could not read the document. Please scan again, or fill in the CN manually.");
+        }
+
+        private sealed class AttemptOutcome
+        {
+            public VisionResult? Result;
+            public bool Transient;
+            public string Failure = "";
+        }
+
+        /// <summary>One call to one model. Never throws: failures come back as an outcome.</summary>
+        private async Task<AttemptOutcome> attemptAsync(HttpClient oClient, string sApiUrl, string sApiKey, string sModel,
+            int nMaxTokens, bool lJsonMode, string sSystemPrompt, string sUserPrompt, string sImageUrl, int nAttempt,
+            CancellationToken oToken)
+        {
+            try
+            {
                 JObject oRequestBody = new JObject
                 {
-                    ["model"] = sAttemptModel,
+                    ["model"] = sModel,
                     ["max_tokens"] = nMaxTokens,
                     ["messages"] = JArray.FromObject(new object[]
                     {
@@ -125,7 +226,6 @@ namespace LogisticsCoreApi.ExternalDataServices
                 };
                 if (lJsonMode) { oRequestBody["response_format"] = new JObject { ["type"] = "json_object" }; }
 
-                // An HttpRequestMessage can only be sent once, so it is rebuilt each attempt.
                 using var oRequest = new HttpRequestMessage(HttpMethod.Post, sApiUrl);
                 if (!string.IsNullOrEmpty(sApiKey))
                 {
@@ -133,50 +233,41 @@ namespace LogisticsCoreApi.ExternalDataServices
                 }
                 oRequest.Content = new StringContent(oRequestBody.ToString(Formatting.None), Encoding.UTF8, "application/json");
 
-                using var oCts = new CancellationTokenSource(TimeSpan.FromSeconds(Math.Min(nAttemptSeconds, nRemaining)));
-                int nCode;
-                string sResponseBody;
-                try
+                HttpResponseMessage oResponse = await oClient.SendAsync(oRequest, oToken);
+                string sResponseBody = await oResponse.Content.ReadAsStringAsync(oToken);
+                int nCode = (int)oResponse.StatusCode;
+
+                if (oResponse.IsSuccessStatusCode)
                 {
-                    HttpResponseMessage oResponse = await oClient.SendAsync(oRequest, oCts.Token);
-                    sResponseBody = await oResponse.Content.ReadAsStringAsync(oCts.Token);
-                    nCode = (int)oResponse.StatusCode;
-                    if (oResponse.IsSuccessStatusCode)
+                    try
                     {
-                        if (nAttempt > 1)
-                        {
-                            ApiLogService.writeApiLog(LogType.Debug, "OpenAiCompatibleVisionProvider",
-                                Name + " read OK on attempt " + nAttempt + " using " + sAttemptModel + " after: " + sLastFailure);
-                        }
-                        return VisionPrompt.ParseModelText(extractText(sResponseBody));
+                        return new AttemptOutcome { Result = VisionPrompt.ParseModelText(extractText(sResponseBody)) };
                     }
-                }
-                catch (Exception oEx) when (oEx is OperationCanceledException || oEx is HttpRequestException)
-                {
-                    // Attempt timed out or the connection dropped - treat as transient.
-                    sLastFailure = sAttemptModel + ": " + (oEx is OperationCanceledException ? "timed out" : oEx.Message);
-                    lLastTransient = true;
-                    continue;
+                    catch (Exception oParseEx)
+                    {
+                        // A 200 with an empty / truncated / non-JSON reply (seen intermittently on
+                        // the free Gemini tier) is treated like a busy model: try the next one.
+                        ApiLogService.writeApiLog(LogType.Debug, "OpenAiCompatibleVisionProvider",
+                            Name + " unreadable reply from " + sModel + " (attempt " + nAttempt + "): "
+                            + oParseEx.Message + " | body: " + VisionConfig.Truncate(sResponseBody, 800));
+                        return new AttemptOutcome { Transient = true, Failure = sModel + ": unreadable reply" };
+                    }
                 }
 
                 bool lTransient = nCode == 429 || nCode == 500 || nCode == 502 || nCode == 503 || nCode == 504 || nCode == 529;
-                sLastFailure = sAttemptModel + ": HTTP " + nCode;
-                lLastTransient = lTransient;
                 ApiLogService.writeApiLog(LogType.Debug, "OpenAiCompatibleVisionProvider",
-                    Name + " API error " + nCode + " on " + sAttemptModel + " (attempt " + nAttempt + "): "
+                    Name + " API error " + nCode + " on " + sModel + " (attempt " + nAttempt + "): "
                     + VisionConfig.Truncate(sResponseBody, 500));
-
-                if (!lTransient) { break; }
-                // A different model next: go almost immediately. Same model again: back off.
-                bool lSwitching = aModels.Count > 1;
-                await Task.Delay(TimeSpan.FromMilliseconds(lSwitching ? 250 : 900 * nAttempt));
+                return new AttemptOutcome { Transient = lTransient, Failure = sModel + ": HTTP " + nCode };
             }
-
-            ApiLogService.writeApiLog(LogType.Debug, "OpenAiCompatibleVisionProvider",
-                Name + " gave up after " + oBudget.Elapsed.TotalSeconds.ToString("0.0") + "s; last: " + sLastFailure);
-            throw new InvalidOperationException(
-                "The document reader (" + Name + ") could not read the document (" + sLastFailure + ")."
-                + (lLastTransient ? " It is busy right now - please scan again." : ""));
+            catch (OperationCanceledException)
+            {
+                return new AttemptOutcome { Transient = true, Failure = sModel + ": timed out / cancelled" };
+            }
+            catch (Exception oEx)
+            {
+                return new AttemptOutcome { Transient = true, Failure = sModel + ": " + oEx.Message };
+            }
         }
 
         /// <summary>Pulls the assistant text out of an OpenAI-style chat/completions response.

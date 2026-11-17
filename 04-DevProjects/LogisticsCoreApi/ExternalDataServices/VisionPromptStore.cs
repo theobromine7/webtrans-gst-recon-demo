@@ -215,7 +215,7 @@ namespace LogisticsCoreApi.ExternalDataServices
                     "- Set confidence low when handwriting is ambiguous or the value is inferred rather than read.\n" +
                     "- Do NOT guess GSTINs or numbers you cannot clearly read - return null with low confidence " +
                     "rather than a plausible-looking fabrication.\n" +
-                    "- Normalize dates to YYYY-MM-DD. Preserve GSTINs exactly as written (letters upper-case).\n" +
+                    "- Dates on these Indian documents are written DAY first (DD/MM/YYYY, DD-MM-YY, DD.MM.YYYY): 02/10/2026 is 2 October 2026, never 10 February. Normalize dates to YYYY-MM-DD. Preserve GSTINs exactly as written (letters upper-case).\n" +
                     "- Amounts and weights must be plain numbers (no currency symbols, units or thousands separators).",
                 UserIntroNormal = "Extract the following fields from the document image.",
                 UserIntroGapFill =

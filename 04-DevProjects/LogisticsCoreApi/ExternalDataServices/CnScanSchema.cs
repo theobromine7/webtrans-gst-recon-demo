@@ -55,9 +55,9 @@ namespace LogisticsCoreApi.ExternalDataServices
             new CnScanField("ConsigneeAddress", "consignee address",                         Head, true),
             new CnScanField("FromLocation",     "from / origin place or city",               Head, true),
             new CnScanField("ToLocation",       "to / destination place or city",            Head, true),
-            new CnScanField("EwayBillNumber",   "12-digit e-way bill number",                Head, true),
+            new CnScanField("EwayBillNumber",   "12-digit e-way bill number (EWB No / E-Way Bill No) - digits only. Return null if no 12-digit number is labelled as an e-way bill. NEVER return a GSTIN, PAN, ENRL / enrolment no., transporter ID, GC / LR / docket no. or invoice no. here", Head, true),
             new CnScanField("VehicleNo",        "vehicle number",                            Head, false),
-            new CnScanField("LrDate",           "document / invoice date",                   Head, false),
+            new CnScanField("LrDate",           "document / invoice date (day first: DD/MM/YYYY)",                   Head, false),
 
             // Item (one object per goods line) -----------------------------------
             new CnScanField("PartNo",           "product / part name or code",               Item, true),
