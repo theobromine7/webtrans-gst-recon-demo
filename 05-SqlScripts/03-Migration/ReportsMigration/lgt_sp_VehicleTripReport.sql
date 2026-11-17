@@ -265,7 +265,8 @@ BEGIN
                     ON branch.row_id = touching.lhs_via_br_2branches
                 WHERE touching.lhs_route2lhs_head = lhs.row_id
                   AND touching.lhs_via_br_2branches IS NOT NULL
-                GROUP BY branch.row_id, branch.branch_name
+                  AND touching.parked_datetime IS NOT NULL
+                GROUP BY branch.branch_name
                 ORDER BY MIN(touching.seq_no)
                 FOR XML PATH(''), TYPE
             ).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS TouchingBranches
@@ -314,14 +315,15 @@ BEGIN
     (
         SELECT
             source.*,
+            -- Keep report durations in whole minutes; the UI formats them as hours.minutes.
             CASE
                 WHEN source.LhsStartDateTime IS NULL OR source.LhsEndDateTime IS NULL THEN NULL
-                ELSE DATEDIFF(SECOND, source.LhsStartDateTime, source.LhsEndDateTime) / 3600.0
-            END AS LhsTimeTakenHours,
+                ELSE DATEDIFF_BIG(NANOSECOND, source.LhsStartDateTime, source.LhsEndDateTime) / 60000000000
+            END AS LhsTimeTakenMinutes,
             CASE
                 WHEN source.LhsTatDays IS NULL THEN NULL
-                ELSE source.LhsTatDays * 24.0
-            END AS LhsStandardTimeHours,
+                ELSE CONVERT(BIGINT, FLOOR(CAST(source.LhsTatDays AS DECIMAL(18, 9)) * 1440))
+            END AS LhsStandardTimeMinutes,
             CASE
                 WHEN source.LhsStandardKm IS NULL THEN NULL
                 ELSE source.LhsStandardKm
@@ -334,6 +336,17 @@ BEGIN
                 ELSE NULL
             END AS LhsTotalKm,
             CASE
+                WHEN source.TripStartKm IS NOT NULL
+                     AND ISNULL(source.TripCloseKm, 0) > 0
+                     AND source.TripCloseKm >= source.TripStartKm
+                THEN CAST(source.TripCloseKm AS FLOAT) - CAST(source.TripStartKm AS FLOAT)
+                ELSE NULL
+            END AS TripKmTravelled,
+            SUM(source.LhsStandardKm) OVER (PARTITION BY source.TripRowId) AS TripStandardKm,
+            -- tbl_trip has no route FK; use the route matched to the first LHS for the trip.
+            MAX(CASE WHEN source.LhsOrdinal = 1 THEN source.DriverPenaltyPerKm END)
+                OVER (PARTITION BY source.TripRowId) AS TripDriverPenaltyPerKm,
+            CASE
                 WHEN ISNULL(source.TripActualKm, 0) <> 0 THEN source.TripActualKm
                 ELSE source.OperationKm
             END AS TripTotalKm
@@ -344,19 +357,19 @@ BEGIN
         SELECT
             calculated.*,
             CASE
-                WHEN calculated.LhsTimeTakenHours > calculated.LhsStandardTimeHours
-                THEN calculated.LhsTimeTakenHours - calculated.LhsStandardTimeHours
-                WHEN calculated.LhsTimeTakenHours IS NOT NULL
-                     AND calculated.LhsStandardTimeHours IS NOT NULL THEN 0
+                WHEN calculated.LhsTimeTakenMinutes > calculated.LhsStandardTimeMinutes
+                THEN calculated.LhsTimeTakenMinutes - calculated.LhsStandardTimeMinutes
+                WHEN calculated.LhsTimeTakenMinutes IS NOT NULL
+                     AND calculated.LhsStandardTimeMinutes IS NOT NULL THEN 0
                 ELSE NULL
-            END AS LhsExcessTimeHours,
+            END AS LhsExcessTimeMinutes,
             CASE
-                WHEN calculated.LhsTotalKm > calculated.LhsStandardKmValue
-                THEN calculated.LhsTotalKm - calculated.LhsStandardKmValue
-                WHEN calculated.LhsTotalKm IS NOT NULL
-                     AND calculated.LhsStandardKmValue IS NOT NULL THEN 0
+                WHEN calculated.TripKmTravelled > calculated.TripStandardKm
+                THEN calculated.TripKmTravelled - calculated.TripStandardKm
+                WHEN calculated.TripKmTravelled IS NOT NULL
+                     AND calculated.TripStandardKm IS NOT NULL THEN 0
                 ELSE NULL
-            END AS LhsExcessKm
+            END AS TripExcessKm
         FROM LhsCalculated calculated
     ),
     ReportRows AS
@@ -364,20 +377,23 @@ BEGIN
         SELECT
             penalties.*,
             CASE
-                WHEN penalties.LhsExcessTimeHours > 0
+                WHEN penalties.LhsExcessTimeMinutes > 0
                 THEN penalties.LatePenaltyAmount
                 ELSE NULL
             END AS LhsLatePenalty,
             CASE
-                WHEN penalties.LhsExcessKm > 0
-                THEN penalties.LhsExcessKm * penalties.DriverPenaltyPerKm
+                WHEN penalties.TripExcessKm IS NOT NULL
+                     AND penalties.TripDriverPenaltyPerKm IS NOT NULL
+                THEN penalties.TripExcessKm * penalties.TripDriverPenaltyPerKm
                 ELSE NULL
-            END AS LhsExtraKmCharge,
-            SUM(CASE WHEN penalties.LhsExcessTimeHours > 0
+            END AS TripExtraKmCharge,
+            SUM(CASE WHEN penalties.LhsExcessTimeMinutes > 0
                      THEN ISNULL(penalties.LatePenaltyAmount, 0) ELSE 0 END)
                 OVER (PARTITION BY penalties.TripRowId) AS TripLatePenaltyTotal,
-            SUM(CASE WHEN penalties.LhsExcessKm > 0
-                     THEN penalties.LhsExcessKm * ISNULL(penalties.DriverPenaltyPerKm, 0) ELSE 0 END)
+            SUM(CASE WHEN penalties.LhsOrdinal = 1
+                          AND penalties.TripExcessKm IS NOT NULL
+                          AND penalties.TripDriverPenaltyPerKm IS NOT NULL
+                     THEN penalties.TripExcessKm * penalties.TripDriverPenaltyPerKm ELSE 0 END)
                 OVER (PARTITION BY penalties.TripRowId) AS TripExtraKmChargeTotal,
             SUM(ISNULL(penalties.LhsFreight, 0))
                 OVER (PARTITION BY penalties.TripRowId) AS TripFreight,
@@ -403,9 +419,9 @@ BEGIN
         report.DriverDeposit,
         report.LhsStartDateTime,
         report.LhsEndDateTime,
-        report.LhsTimeTakenHours,
-        report.LhsStandardTimeHours,
-        report.LhsExcessTimeHours,
+        report.LhsTimeTakenMinutes,
+        report.LhsStandardTimeMinutes,
+        report.LhsExcessTimeMinutes,
         report.LhsLatePenalty,
         -- Start / End KM come from tbl_trip.start_km / close_km (same fields the Trip Closing screen
         -- loads via lgt_sp_getTripEntityGraph). 0 / NULL means the KM has not been entered.
@@ -419,17 +435,11 @@ BEGIN
             ELSE CAST(report.TripCloseKm AS FLOAT)
         END AS TripCloseKm,
         -- Total Km = End Km - Start Km (trip level); NULL when either KM is missing or End < Start.
-        CASE
-            WHEN report.TripStartKm IS NOT NULL
-                 AND ISNULL(report.TripCloseKm, 0) > 0
-                 AND report.TripCloseKm >= report.TripStartKm
-            THEN CAST(report.TripCloseKm AS FLOAT) - CAST(report.TripStartKm AS FLOAT)
-            ELSE NULL
-        END AS TripKmTravelled,
+        report.TripKmTravelled,
         report.LhsTotalKm,
         report.LhsStandardKmValue AS LhsStandardKm,
-        report.LhsExcessKm,
-        report.LhsExtraKmCharge,
+        report.TripExcessKm,
+        report.TripExtraKmCharge,
         report.LhsDieselLitres,
         report.TripDieselLitres,
         report.TripAllCharges - ISNULL(report.TripDieselCharges, 0) AS TripExDieselExp,
@@ -471,5 +481,29 @@ BEGIN
     FROM ReportRows report
     ORDER BY report.VehicleNo, report.TripCreateDate, report.TripRowId, report.LhsRowId;
 
+    SELECT
+        trip.row_id AS TripRowId,
+        charge.row_id AS ChargeHeadRowId,
+        charge.title AS ChargeHeadName,
+        SUM(CAST(ISNULL(expense.amount, 0) AS FLOAT)) AS ChargeHeadAmount
+    FROM dbo.tbl_trip trip
+    INNER JOIN dbo.TBL_TRIP_EXPENSE_DETAILS expense
+        ON expense.trip_id2trip_head = trip.row_id
+    INNER JOIN dbo.TBL_CHRG_HEAD charge
+        ON charge.row_id = expense.charge2charge_head
+    WHERE trip.createDate >= @dFromDate
+      AND trip.createDate < @dToDateExclusive
+      AND ISNULL(trip.close_km, 0) > 0
+      AND ISNULL(expense.IsExcluded, 0) = 0
+      AND (
+            @lVehicleFilter = 0
+            OR EXISTS (
+                SELECT 1
+                FROM @VehicleRowIds selectedVehicle
+                WHERE selectedVehicle.RowId = trip.vehicle_no
+            )
+      )
+    GROUP BY trip.row_id, charge.row_id, charge.title
+    ORDER BY trip.row_id, charge.title;
 END
 GO

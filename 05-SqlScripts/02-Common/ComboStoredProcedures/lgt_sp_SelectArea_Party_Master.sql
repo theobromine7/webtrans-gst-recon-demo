@@ -43,13 +43,13 @@ begin try
     
   from tbl_area a    
           
-    inner  JOIN     --left      
+    left  JOIN     --left      
             TBL_CITY ct ON a.area_belongs2city  = ct.row_id   
-     inner JOIN        --left   
+     left JOIN        --left   
             TBL_DISTRICT d ON ct.city2district = d.row_id    
- inner join     --left    
+ left join     --left    
    tbl_state st on d.district2state = st.row_id     
- inner join     --left    
+ left join     --left    
    TBL_COUNTRY country on st.state2country = country.row_id    
       
  where ( @sUserSearchText = '' or @sUserSearchText = '%' or a.name LIKE '%' + @sUserSearchText + '%' or a.pincode LIKE '%' + @sUserSearchText + '%')              
