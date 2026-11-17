@@ -17,7 +17,9 @@ BEGIN
 	cnd.img_extension,
 	cnd.img_name,
 	cnd.attachmentid,
-	cnd.filename
+	cnd.filename,
+	cnd.remarks,
+	cnd.validity_date
     From tbl_container_head cnd      
  
     Where cnd.row_id = @nEntityRowId 

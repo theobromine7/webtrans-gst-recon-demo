@@ -26,6 +26,7 @@
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
 	<FrameworkReference Include="Microsoft.AspNetCore.App" />
 	<PackageReference Include="EntityFramework" Version="6.4.4" />
+	<PackageReference Include="PDFsharp" Version="6.5.0" />
 	<PackageReference Include="RestSharp" Version="113.1.0" />
   </ItemGroup>
 
