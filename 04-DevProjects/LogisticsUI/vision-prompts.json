@@ -5,7 +5,7 @@
   "userIntroGapFill": "An authoritative e-way bill lookup already supplied the parties, route, goods description, quantities and invoice details for this shipment. Do NOT return those. Return ONLY the remaining fields below, read from the document image.",
   "headHeader": "Head fields (one object named \"head\"):",
   "itemHeader": "Item fields (an array named \"items\", one object per goods line):",
-  "responseFormat": "Respond with exactly: {\"head\": { <field>: {\"value\":...,\"confidence\":...}, ... }, \"items\": [ { <field>: {\"value\":...,\"confidence\":...}, ... } ] }.\nIf there are no goods lines, return \"items\": [].",
+  "responseFormat": "Respond with exactly: {\"head\": { <field>: {\"value\":...,\"confidence\":...}, ... }, \"items\": [ { <field>: {\"value\":...,\"confidence\":...}, ... } ] }.\nIf there are no goods lines, return \"items\": [].\nOutput minified JSON on one line (no spaces or line breaks); confidence with at most 2 decimals.",
   "fieldPrompts": {
     "ConsignorName": "consignor / shipper name",
     "ConsignorGstNo": "consignor GSTIN",

@@ -9,6 +9,10 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
+import com.google.android.gms.common.moduleinstall.ModuleInstall;
+import com.google.android.gms.common.moduleinstall.ModuleInstallRequest;
+import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions;
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanning;
 public class MainActivity extends BridgeActivity {
  @Override public void onCreate(Bundle savedInstanceState) {
   registerPlugin(ScanVoicePlugin.class);
@@ -16,6 +20,30 @@ public class MainActivity extends BridgeActivity {
   registerPlugin(StoreLauncherPlugin.class);
   super.onCreate(savedInstanceState);
   applyEdgeToEdge();
+  prewarmDocumentScanner();
+ }
+
+ /**
+  * The ML Kit document scanner (AI Scan-to-Create CN) ships as a Google Play Services module that is
+  * downloaded on first use, which makes the very first scan on a phone slow. Ask Play Services to fetch
+  * it in the background at launch instead. Non-blocking, a no-op once installed, and any failure (no
+  * Play Services, offline) is ignored - the scanner then just downloads on first use as before.
+  */
+ private void prewarmDocumentScanner() {
+  try {
+   GmsDocumentScannerOptions options = new GmsDocumentScannerOptions.Builder()
+     .setGalleryImportAllowed(false)
+     .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
+     .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_BASE)
+     .setPageLimit(1)
+     .build();
+   ModuleInstallRequest request = ModuleInstallRequest.newBuilder()
+     .addApi(GmsDocumentScanning.getClient(options))
+     .build();
+   ModuleInstall.getClient(this).installModules(request).addOnFailureListener(e -> { });
+  } catch (Exception ignored) {
+   // Never let the prewarm affect app start.
+  }
  }
 
  /**

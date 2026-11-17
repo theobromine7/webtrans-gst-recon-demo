@@ -1,8 +1,11 @@
 using System;
+using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json;
@@ -64,67 +67,116 @@ namespace LogisticsCoreApi.ExternalDataServices
                 throw new InvalidOperationException(sSection + ":Model is not configured on the server.");
             }
             int nMaxTokens = VisionConfig.ReadIntOne(oConfiguration, sSection + ":MaxTokens", 4096);
+            // TimeoutSeconds is the budget for the WHOLE read (all attempts together);
+            // AttemptTimeoutSeconds caps one call, so a stalled request is abandoned and
+            // retried on the next model instead of hanging the operator for a full minute.
             int nTimeoutSeconds = VisionConfig.ReadIntOne(oConfiguration, sSection + ":TimeoutSeconds", 60);
-
-            object oRequestBody = new
-            {
-                model = sModel,
-                max_tokens = nMaxTokens,
-                messages = new object[]
-                {
-                    new { role = "system", content = VisionPrompt.BuildSystemPrompt() },
-                    new
-                    {
-                        role = "user",
-                        content = new object[]
-                        {
-                            new { type = "text", text = VisionPrompt.BuildUserPrompt(lGapFill) },
-                            new { type = "image_url", image_url = new { url = VisionPrompt.ToDataUrl(sImageBase64) } },
-                        },
-                    },
-                },
-            };
-
-            string sJsonBody = JsonConvert.SerializeObject(oRequestBody);
-
-            using var oClient = new HttpClient { Timeout = TimeSpan.FromSeconds(nTimeoutSeconds) };
+            int nAttemptSeconds = VisionConfig.ReadIntOne(oConfiguration, sSection + ":AttemptTimeoutSeconds", 25);
+            // JsonMode asks the endpoint to guarantee a JSON object (response_format). Off by
+            // default because not every OpenAI-compatible gateway accepts the field.
+            bool lJsonMode = string.Equals(VisionConfig.ReadOne(oConfiguration, sSection + ":JsonMode"), "true", StringComparison.OrdinalIgnoreCase);
 
             // Free / shared vision endpoints (Gemini especially) intermittently return 503
-            // "model is experiencing high demand"; a couple of quick retries turn most of
-            // those transient failures into a success. The request is rebuilt each attempt
-            // because an HttpRequestMessage can only be sent once.
-            const int nMaxAttempts = 3;
-            for (int nAttempt = 1; ; nAttempt++)
+            // "model is experiencing high demand". That is per-model capacity, so instead of
+            // waiting and asking the same busy model again, the next attempt goes straight to
+            // the next model in FallbackModels (comma-separated); the primary Model is always
+            // tried first. With no fallbacks configured it retries the primary with a backoff.
+            List<string> aModels = new List<string> { sModel };
+            foreach (string sFallback in VisionConfig.ReadOne(oConfiguration, sSection + ":FallbackModels")
+                         .Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries))
             {
+                string sTrimmed = sFallback.Trim();
+                if (sTrimmed.Length > 0 && !aModels.Contains(sTrimmed, StringComparer.OrdinalIgnoreCase)) { aModels.Add(sTrimmed); }
+            }
+            int nMaxAttempts = Math.Max(3, aModels.Count);
+
+            string sSystemPrompt = VisionPrompt.BuildSystemPrompt();
+            string sUserPrompt = VisionPrompt.BuildUserPrompt(lGapFill);
+            string sImageUrl = VisionPrompt.ToDataUrl(sImageBase64);
+
+            using var oClient = new HttpClient { Timeout = System.Threading.Timeout.InfiniteTimeSpan };
+            Stopwatch oBudget = Stopwatch.StartNew();
+            string sLastFailure = "";
+            bool lLastTransient = false;
+
+            for (int nAttempt = 1; nAttempt <= nMaxAttempts; nAttempt++)
+            {
+                string sAttemptModel = aModels[(nAttempt - 1) % aModels.Count];
+                double nRemaining = nTimeoutSeconds - oBudget.Elapsed.TotalSeconds;
+                if (nRemaining < 3) { break; }
+
+                JObject oRequestBody = new JObject
+                {
+                    ["model"] = sAttemptModel,
+                    ["max_tokens"] = nMaxTokens,
+                    ["messages"] = JArray.FromObject(new object[]
+                    {
+                        new { role = "system", content = sSystemPrompt },
+                        new
+                        {
+                            role = "user",
+                            content = new object[]
+                            {
+                                new { type = "text", text = sUserPrompt },
+                                new { type = "image_url", image_url = new { url = sImageUrl } },
+                            },
+                        },
+                    }),
+                };
+                if (lJsonMode) { oRequestBody["response_format"] = new JObject { ["type"] = "json_object" }; }
+
+                // An HttpRequestMessage can only be sent once, so it is rebuilt each attempt.
                 using var oRequest = new HttpRequestMessage(HttpMethod.Post, sApiUrl);
                 if (!string.IsNullOrEmpty(sApiKey))
                 {
                     oRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", sApiKey);
                 }
-                oRequest.Content = new StringContent(sJsonBody, Encoding.UTF8, "application/json");
+                oRequest.Content = new StringContent(oRequestBody.ToString(Formatting.None), Encoding.UTF8, "application/json");
 
-                HttpResponseMessage oResponse = await oClient.SendAsync(oRequest);
-                string sResponseBody = await oResponse.Content.ReadAsStringAsync();
-
-                if (oResponse.IsSuccessStatusCode)
+                using var oCts = new CancellationTokenSource(TimeSpan.FromSeconds(Math.Min(nAttemptSeconds, nRemaining)));
+                int nCode;
+                string sResponseBody;
+                try
                 {
-                    return VisionPrompt.ParseModelText(extractText(sResponseBody));
+                    HttpResponseMessage oResponse = await oClient.SendAsync(oRequest, oCts.Token);
+                    sResponseBody = await oResponse.Content.ReadAsStringAsync(oCts.Token);
+                    nCode = (int)oResponse.StatusCode;
+                    if (oResponse.IsSuccessStatusCode)
+                    {
+                        if (nAttempt > 1)
+                        {
+                            ApiLogService.writeApiLog(LogType.Debug, "OpenAiCompatibleVisionProvider",
+                                Name + " read OK on attempt " + nAttempt + " using " + sAttemptModel + " after: " + sLastFailure);
+                        }
+                        return VisionPrompt.ParseModelText(extractText(sResponseBody));
+                    }
                 }
-
-                int nCode = (int)oResponse.StatusCode;
-                bool lTransient = nCode == 429 || nCode == 500 || nCode == 502 || nCode == 503 || nCode == 504 || nCode == 529;
-                if (lTransient && nAttempt < nMaxAttempts)
+                catch (Exception oEx) when (oEx is OperationCanceledException || oEx is HttpRequestException)
                 {
-                    await Task.Delay(TimeSpan.FromMilliseconds(900 * nAttempt));
+                    // Attempt timed out or the connection dropped - treat as transient.
+                    sLastFailure = sAttemptModel + ": " + (oEx is OperationCanceledException ? "timed out" : oEx.Message);
+                    lLastTransient = true;
                     continue;
                 }
 
+                bool lTransient = nCode == 429 || nCode == 500 || nCode == 502 || nCode == 503 || nCode == 504 || nCode == 529;
+                sLastFailure = sAttemptModel + ": HTTP " + nCode;
+                lLastTransient = lTransient;
                 ApiLogService.writeApiLog(LogType.Debug, "OpenAiCompatibleVisionProvider",
-                    Name + " API error " + nCode + " (attempt " + nAttempt + "): " + VisionConfig.Truncate(sResponseBody, 500));
-                throw new InvalidOperationException(
-                    "The document reader (" + Name + ") returned an error (" + nCode + ")."
-                    + (lTransient ? " It is busy right now - please scan again." : ""));
+                    Name + " API error " + nCode + " on " + sAttemptModel + " (attempt " + nAttempt + "): "
+                    + VisionConfig.Truncate(sResponseBody, 500));
+
+                if (!lTransient) { break; }
+                // A different model next: go almost immediately. Same model again: back off.
+                bool lSwitching = aModels.Count > 1;
+                await Task.Delay(TimeSpan.FromMilliseconds(lSwitching ? 250 : 900 * nAttempt));
             }
+
+            ApiLogService.writeApiLog(LogType.Debug, "OpenAiCompatibleVisionProvider",
+                Name + " gave up after " + oBudget.Elapsed.TotalSeconds.ToString("0.0") + "s; last: " + sLastFailure);
+            throw new InvalidOperationException(
+                "The document reader (" + Name + ") could not read the document (" + sLastFailure + ")."
+                + (lLastTransient ? " It is busy right now - please scan again." : ""));
         }
 
         /// <summary>Pulls the assistant text out of an OpenAI-style chat/completions response.
