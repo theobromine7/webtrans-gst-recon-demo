@@ -38,6 +38,17 @@ type VtrTotalMode = 'sum' | 'tripSum' | 'derived' | 'none';
 
 type VtrDerivedKey = 'kmPerDay' | 'freightPerKm' | 'costPerKm' | 'avgKmPerLitre';
 
+export function formatDurationMinutes(nTotalMinutes: number | null): string {
+	if (nTotalMinutes === null || isNaN(nTotalMinutes) || !isFinite(nTotalMinutes)) {
+		return '';
+	}
+
+	const nWholeMinutes: number = Math.floor(Math.abs(nTotalMinutes));
+	const nHours: number = Math.floor(nWholeMinutes / 60);
+	const nMinutes: number = nWholeMinutes % 60;
+	return (nTotalMinutes < 0 ? '-' : '') + String(nHours) + '.' + ('0' + String(nMinutes)).slice(-2);
+}
+
 interface VtrColumn {
 	key: string;
 	tripRowId: number;
@@ -46,7 +57,14 @@ interface VtrColumn {
 	vehicleNo: string;
 	lhsRowId: number | null;
 	lhsNo: string;
+	chargeHeadAmounts: Map<number, number>;
 	row: any;
+}
+
+interface VtrTripChargeHead {
+	rowId: number;
+	name: string;
+	amountsByTrip: Map<number, number>;
 }
 
 interface VtrTripGroup {
@@ -70,9 +88,11 @@ interface VtrMetricRow {
 	tripField?: string;
 	totalMode: VtrTotalMode;
 	decimals?: number;
+	trimDecimals?: boolean;
 	note?: string;
 	formula?: string;
 	derivedKey?: VtrDerivedKey;
+	chargeHeadRowId?: number;
 }
 
 @Component({
@@ -98,27 +118,27 @@ export class VehicleTripReportComponent implements OnInit, AfterViewChecked {
 	sErrorMessage: string = '';
 	sRunSummary: string = '';
 
-	private oNumberFormatCache: Map<number, Intl.NumberFormat> = new Map<number, Intl.NumberFormat>();
+	private oNumberFormatCache: Map<string, Intl.NumberFormat> = new Map<string, Intl.NumberFormat>();
 
 	/* Keep the workbook's report rows and annotations visible across screen, export, and print. */
 	metrics: VtrMetricRow[] = [
 		{ excelRow: 7, label: 'Trip Details (LHS From to To)', type: 'fromTo', totalMode: 'none' },
 		{ excelRow: 8, label: 'Vehicle Capacity', type: 'vehicleCapacity', totalMode: 'none' },
-		{ excelRow: 9, label: 'Total Carrying Weight', type: 'number', lhsField: 'LhsWeight', totalMode: 'sum' },
+		{ excelRow: 9, label: 'Total Carrying Weight', type: 'number', lhsField: 'LhsWeight', totalMode: 'sum', decimals: 0 },
 		{ excelRow: 10, label: 'Driver Name', type: 'text', lhsField: 'DriverName', totalMode: 'none' },
 		{ excelRow: 11, label: 'Driver Deposit', type: 'money', tripField: 'DriverDeposit', totalMode: 'none', formula: 'tbl_employee_master.deposit_amount for the trip driver.' },
 		{ excelRow: 12, label: 'Start Date', type: 'date', lhsField: 'LhsStartDateTime', totalMode: 'none' },
 		{ excelRow: 13, label: 'End Date', type: 'date', lhsField: 'LhsEndDateTime', totalMode: 'none' },
-		{ excelRow: 14, label: 'Time Taken', type: 'hours', lhsField: 'LhsTimeTakenHours', totalMode: 'sum', formula: 'End date - Start date, in hours.' },
-		{ excelRow: 15, label: 'Standard Time', type: 'hours', lhsField: 'LhsStandardTimeHours', totalMode: 'sum', formula: 'Matched tbl_route_master.tatdays * 24.' },
-		{ excelRow: 16, label: 'Excess Time if Any', type: 'hours', lhsField: 'LhsExcessTimeHours', totalMode: 'sum', formula: 'Time Taken - Standard Time when greater than 0.' },
+		{ excelRow: 14, label: 'Time Taken', type: 'hours', lhsField: 'LhsTimeTakenMinutes', totalMode: 'sum', formula: 'Elapsed time in minutes, displayed as hours.minutes.' },
+		{ excelRow: 15, label: 'Standard Time', type: 'hours', lhsField: 'LhsStandardTimeMinutes', totalMode: 'sum', formula: 'Matched tbl_route_master.tatdays * 24 hours, displayed as hours.minutes.' },
+		{ excelRow: 16, label: 'Excess Time if Any', type: 'hours', lhsField: 'LhsExcessTimeMinutes', totalMode: 'sum', formula: 'Maximum of zero and Time Taken minutes minus Standard Time minutes.' },
 		{ excelRow: 17, label: 'Penalty On Being Late', type: 'money', lhsField: 'LhsLatePenalty', totalMode: 'sum', formula: 'Matched route late penalty, applied only when Excess Time is positive.' },
-		{ excelRow: 18, label: 'Start Km', type: 'number', tripField: 'TripStartKm', totalMode: 'none', formula: 'tbl_trip.start_km (Trip Closing Start KM).' },
-		{ excelRow: 19, label: 'End Km', type: 'number', tripField: 'TripCloseKm', totalMode: 'none', formula: 'tbl_trip.close_km (Trip Closing Close KM).' },
-		{ excelRow: 20, label: 'Total Km', type: 'number', tripField: 'TripKmTravelled', totalMode: 'tripSum', formula: 'End Km - Start Km (tbl_trip.close_km - tbl_trip.start_km), shown per trip.' },
-		{ excelRow: 21, label: 'Standard KM', type: 'number', lhsField: 'LhsStandardKm', totalMode: 'sum', formula: 'Matched tbl_route_master.distance.' },
-		{ excelRow: 22, label: 'Excess KM if any', type: 'number', lhsField: 'LhsExcessKm', totalMode: 'sum', formula: 'Total Km - Standard KM when greater than 0.' },
-		{ excelRow: 23, label: 'Charges for Extra KM', type: 'money', lhsField: 'LhsExtraKmCharge', totalMode: 'sum', formula: 'Excess KM multiplied by the matched route driver penalty per KM.' },
+		{ excelRow: 18, label: 'Start Km', type: 'number', tripField: 'TripStartKm', totalMode: 'none', decimals: 2, trimDecimals: true, formula: 'tbl_trip.start_km (Trip Closing Start KM).' },
+		{ excelRow: 19, label: 'End Km', type: 'number', tripField: 'TripCloseKm', totalMode: 'none', decimals: 2, trimDecimals: true, formula: 'tbl_trip.close_km (Trip Closing Close KM).' },
+		{ excelRow: 20, label: 'Total Km', type: 'number', tripField: 'TripKmTravelled', totalMode: 'tripSum', decimals: 2, trimDecimals: true, formula: 'End Km - Start Km (tbl_trip.close_km - tbl_trip.start_km), shown per trip.' },
+		{ excelRow: 21, label: 'Standard KM', type: 'number', lhsField: 'LhsStandardKm', totalMode: 'sum', decimals: 2, trimDecimals: true, formula: 'Matched tbl_route_master.distance.' },
+		{ excelRow: 22, label: 'Excess KM if any', type: 'number', tripField: 'TripExcessKm', totalMode: 'tripSum', decimals: 2, trimDecimals: true, formula: 'Maximum of zero and trip Total Km minus the sum of its LHS Standard KM values.' },
+		{ excelRow: 23, label: 'Charges for Extra KM', type: 'money', tripField: 'TripExtraKmCharge', totalMode: 'tripSum', decimals: 2, trimDecimals: true, formula: 'Trip Excess KM multiplied by the matched route driver penalty per KM.' },
 		{ excelRow: 24, label: 'Diesel In Litres', type: 'number', lhsField: 'LhsDieselLitres', tripField: 'TripDieselLitres', totalMode: 'tripSum', formula: 'tbl_fuel_details.liter, IsExcluded = 0.' },
 		{ excelRow: 25, label: 'Trip Charges', type: 'note', totalMode: 'none' },
 		{ excelRow: 26, label: 'Diesel Exp', type: 'money', tripField: 'TripExDieselExp', totalMode: 'tripSum', formula: 'Total Trip Cost - Diesel charge head amount.' },
@@ -141,7 +161,7 @@ export class VehicleTripReportComponent implements OnInit, AfterViewChecked {
 		{ excelRow: 43, label: 'Advance to Driver for Road Expenses', type: 'money', lhsField: 'LhsAdvance', totalMode: 'sum', formula: 'tbl_lhs_advance.amount (IsExcluded = 0).' },
 		{ excelRow: 44, label: 'Salary Advance', type: 'money', lhsField: 'LhsSalaryAdvance', tripField: 'TripSalaryAdvance', totalMode: 'tripSum' },
 		{ excelRow: 45, label: 'Penalty On Being Late', type: 'money', lhsField: 'LhsLatePenalty', totalMode: 'sum', formula: 'Matched route late penalty, applied only when Excess Time is positive.' },
-		{ excelRow: 46, label: 'Charges for Extra KM', type: 'money', lhsField: 'LhsExtraKmCharge', totalMode: 'sum', formula: 'Excess KM multiplied by the matched route driver penalty per KM.' },
+		{ excelRow: 46, label: 'Charges for Extra KM', type: 'money', tripField: 'TripExtraKmCharge', totalMode: 'tripSum', decimals: 2, trimDecimals: true, formula: 'Trip Excess KM multiplied by the matched route driver penalty per KM.' },
 		{ excelRow: 47, label: 'Deposit Returned', type: 'blank', totalMode: 'none' },
 		{ excelRow: 48, label: 'Final Payable to Driver', type: 'money', tripField: 'TripFinalPayable', totalMode: 'tripSum', formula: 'Driver Final Salary less traffic challan, RTO charges, road-expense advance, salary advance, late penalty, and extra-KM charge. Deposit Returned is excluded because no source is available.' },
 		{ excelRow: 50, label: 'Total Trip Cost', type: 'money', tripField: 'TripAllCharges', totalMode: 'tripSum', formula: 'Sum of all trip charge heads (including Diesel and Fleet).' },
@@ -244,6 +264,7 @@ export class VehicleTripReportComponent implements OnInit, AfterViewChecked {
 
 		const aRows: any[][] = [];
 		const aMerges: XLSX.Range[] = [];
+		const oExportNumberFormats: Map<number, string> = new Map<number, string>();
 		let nMaxColumns: number = 4;
 
 		aRows.push(['Vehicle Trip Report']);
@@ -289,6 +310,9 @@ export class VehicleTripReportComponent implements OnInit, AfterViewChecked {
 					return;
 				}
 
+				if (this.isNumericRow(oMetric) && oMetric.type !== 'hours') {
+					oExportNumberFormats.set(aRows.length, this.getExcelNumberFormat(oMetric));
+				}
 				const aLine: any[] = [oMetric.label];
 				oBlock.columns.forEach((oColumn: VtrColumn) => {
 					aLine.push(this.getExportCellValue(oMetric, oColumn));
@@ -311,7 +335,7 @@ export class VehicleTripReportComponent implements OnInit, AfterViewChecked {
 				const sAddress: string = XLSX.utils.encode_cell({ r: nRow, c: nColumn });
 				const oCell: XLSX.CellObject = oWorksheet[sAddress];
 				if (oCell && oCell.t === 'n') {
-					oCell.z = '#,##0.00';
+					oCell.z = oExportNumberFormats.get(nRow) || '#,##0.00';
 				}
 			}
 		}
@@ -579,21 +603,92 @@ export class VehicleTripReportComponent implements OnInit, AfterViewChecked {
 
 				const oOutPackets: any = oApiResponse.oDataOutPackets || oApiResponse.DataOutPackets || {};
 				const aResult: any[] = oOutPackets.Result1 || oOutPackets.result1 || [];
-				if (!Array.isArray(aResult)) {
+				const aChargeHeadRows: any[] = oOutPackets.Result2 || oOutPackets.result2;
+				if (!Array.isArray(aResult) || !Array.isArray(aChargeHeadRows)) {
 					oThis.sErrorMessage = 'The report service returned an unexpected data shape.';
 					oThis.vehicleBlocks = [];
 					return;
 				}
 
-				oThis.buildReport(aResult);
+				oThis.buildReport(aResult, aChargeHeadRows);
 			}
 		);
 	}
 
-	private buildReport(aRows: any[]): void {
+	private buildReport(aRows: any[], aChargeHeadRows: any[]): void {
 		const oVehicleMap: Map<string, VtrVehicleBlock> = new Map<string, VtrVehicleBlock>();
 		const oTripMap: Map<string, VtrTripGroup> = new Map<string, VtrTripGroup>();
+		const oChargeHeads: Map<number, VtrTripChargeHead> = new Map<number, VtrTripChargeHead>();
+		const oTripChargeHeadAmounts: Map<number, Map<number, number>> = new Map<number, Map<number, number>>();
 		const aBlocks: VtrVehicleBlock[] = [];
+
+		aChargeHeadRows.forEach((oChargeRow: any) => {
+			const nTripRowId: number | null = this.toNumber(oChargeRow.TripRowId);
+			const nChargeHeadRowId: number | null = this.toNumber(oChargeRow.ChargeHeadRowId);
+			const sChargeHeadName: string = this.cleanText(oChargeRow.ChargeHeadName);
+			const nAmount: number | null = this.toNumber(oChargeRow.ChargeHeadAmount);
+			if (nTripRowId === null || nChargeHeadRowId === null || sChargeHeadName === '' || nAmount === null) {
+				return;
+			}
+
+			let oChargeHead: VtrTripChargeHead = oChargeHeads.get(nChargeHeadRowId);
+			if (!oChargeHead) {
+				oChargeHead = {
+					rowId: nChargeHeadRowId,
+					name: sChargeHeadName,
+					amountsByTrip: new Map<number, number>(),
+				};
+				oChargeHeads.set(nChargeHeadRowId, oChargeHead);
+			}
+			oChargeHead.amountsByTrip.set(
+				nTripRowId,
+				(oChargeHead.amountsByTrip.get(nTripRowId) || 0) + nAmount
+			);
+		});
+
+		oChargeHeads.forEach((oChargeHead: VtrTripChargeHead) => {
+			oChargeHead.amountsByTrip.forEach((nAmount: number, nTripRowId: number) => {
+				let oTripAmounts: Map<number, number> = oTripChargeHeadAmounts.get(nTripRowId);
+				if (!oTripAmounts) {
+					oTripAmounts = new Map<number, number>();
+					oTripChargeHeadAmounts.set(nTripRowId, oTripAmounts);
+				}
+				oTripAmounts.set(oChargeHead.rowId, nAmount);
+			});
+		});
+
+		const aDynamicChargeMetrics: VtrMetricRow[] = [];
+		const aSortedChargeHeads: VtrTripChargeHead[] = Array.from(oChargeHeads.values()).sort(
+			(oLeft: VtrTripChargeHead, oRight: VtrTripChargeHead) => oLeft.name.localeCompare(oRight.name)
+		);
+		if (aSortedChargeHeads.length > 0) {
+			aDynamicChargeMetrics.push({
+				excelRow: 46,
+				label: 'All Trip Charge Heads',
+				type: 'note',
+				totalMode: 'none',
+				note: 'Expense amounts grouped by charge head and trip.',
+			});
+			aSortedChargeHeads.forEach((oChargeHead: VtrTripChargeHead) => {
+				aDynamicChargeMetrics.push({
+					excelRow: 46,
+					label: oChargeHead.name,
+					type: 'money',
+					totalMode: 'tripSum',
+					decimals: 2,
+					chargeHeadRowId: oChargeHead.rowId,
+				});
+			});
+		}
+		const nChargeMetricInsertIndex: number = this.aBaseMetrics.findIndex(
+			(oMetric: VtrMetricRow) => oMetric.excelRow === 47
+		);
+		this.metrics =
+			nChargeMetricInsertIndex < 0
+				? this.aBaseMetrics.concat(aDynamicChargeMetrics)
+				: this.aBaseMetrics
+						.slice(0, nChargeMetricInsertIndex)
+						.concat(aDynamicChargeMetrics, this.aBaseMetrics.slice(nChargeMetricInsertIndex));
 
 		aRows.forEach((oRow: any) => {
 			const nTripRowId: number | null = this.toNumber(oRow.TripRowId);
@@ -639,6 +734,7 @@ export class VehicleTripReportComponent implements OnInit, AfterViewChecked {
 				vehicleNo: sVehicleNo,
 				lhsRowId: nLhsRowId,
 				lhsNo: sLhsNo,
+				chargeHeadAmounts: oTripChargeHeadAmounts.get(nTripRowId) || new Map<number, number>(),
 				row: oRow,
 			};
 
@@ -692,9 +788,9 @@ export class VehicleTripReportComponent implements OnInit, AfterViewChecked {
 				return sFrom && sTo ? sFrom + ' to ' + sTo : sFrom || sTo;
 			}
 			case 'vehicleCapacity': {
-				// Show only the capacity value (e.g. 30,000.00), not the vehicle type text.
+				// Show only the capacity value, not the vehicle type text.
 				const nCapacity: number | null = this.toNumber(oRow.VehicleCapacity);
-				return nCapacity === null ? '' : this.formatNumber(nCapacity, 2);
+				return nCapacity === null ? '' : this.formatNumber(nCapacity, 0);
 			}
 			case 'text':
 				return this.cleanText(oMetric.lhsField ? oRow[oMetric.lhsField] : '');
@@ -704,24 +800,41 @@ export class VehicleTripReportComponent implements OnInit, AfterViewChecked {
 				);
 				return sFormatted || '';
 			}
-			case 'number':
-			case 'hours': {
+			case 'number': {
 				const nValue: number | null = this.getNumericCellValue(oMetric, oColumn);
 				if (nValue === null) {
 					return '';
 				}
-				return this.formatNumber(nValue, oMetric.decimals === undefined ? 2 : oMetric.decimals);
+				return this.formatNumber(
+					nValue,
+					oMetric.decimals === undefined ? 2 : oMetric.decimals,
+					oMetric.trimDecimals === true
+				);
+			}
+			case 'hours': {
+				const nValue: number | null = this.getNumericCellValue(oMetric, oColumn);
+				return nValue === null ? '' : formatDurationMinutes(nValue);
 			}
 			case 'money': {
 				const nValue: number | null = this.getNumericCellValue(oMetric, oColumn);
-				return nValue === null ? '' : this.formatNumber(nValue, oMetric.decimals === undefined ? 2 : oMetric.decimals);
+				return nValue === null
+					? ''
+					: this.formatNumber(
+							nValue,
+							oMetric.decimals === undefined ? 2 : oMetric.decimals,
+							oMetric.trimDecimals === true
+					  );
 			}
 			case 'derived': {
 				const nValue: number | null = this.getDerivedValue(oMetric, oColumn);
 				if (nValue === null) {
 					return '';
 				}
-				return this.formatNumber(nValue, oMetric.decimals === undefined ? 2 : oMetric.decimals);
+				return this.formatNumber(
+					nValue,
+					oMetric.decimals === undefined ? 2 : oMetric.decimals,
+					oMetric.trimDecimals === true
+				);
 			}
 			default:
 				return '';
@@ -742,12 +855,18 @@ export class VehicleTripReportComponent implements OnInit, AfterViewChecked {
 		if (nValue === null) {
 			return '';
 		}
-		return this.formatNumber(nValue, nDecimals);
+		if (oMetric.type === 'hours') {
+			return formatDurationMinutes(nValue);
+		}
+		return this.formatNumber(nValue, nDecimals, oMetric.trimDecimals === true);
 	}
 
 	private getExportCellValue(oMetric: VtrMetricRow, oColumn: VtrColumn): any {
 		if (oMetric.type === 'note') {
 			return oMetric.note || '';
+		}
+		if (oMetric.type === 'hours') {
+			return this.getCellValue(oMetric, oColumn);
 		}
 		if (this.isNumericRow(oMetric)) {
 			const nValue: number | null = this.getNumericCellValue(oMetric, oColumn);
@@ -765,6 +884,9 @@ export class VehicleTripReportComponent implements OnInit, AfterViewChecked {
 		}
 		if (oMetric.totalMode === 'none') {
 			return '';
+		}
+		if (oMetric.type === 'hours') {
+			return this.getTotalValue(oMetric, oBlock);
 		}
 		if (this.isNumericRow(oMetric)) {
 			const nValue: number | null = this.getNumericTotal(oMetric, oBlock);
@@ -853,6 +975,10 @@ export class VehicleTripReportComponent implements OnInit, AfterViewChecked {
 	}
 
 	private getNumericCellValue(oMetric: VtrMetricRow, oColumn: VtrColumn): number | null {
+		if (oMetric.chargeHeadRowId !== undefined) {
+			const nChargeAmount: number | undefined = oColumn.chargeHeadAmounts.get(oMetric.chargeHeadRowId);
+			return nChargeAmount === undefined ? null : nChargeAmount;
+		}
 		if (oMetric.type === 'derived') {
 			return this.getDerivedValue(oMetric, oColumn);
 		}
@@ -942,19 +1068,27 @@ export class VehicleTripReportComponent implements OnInit, AfterViewChecked {
 		return isFinite(nResult) ? nResult : null;
 	}
 
-	private formatNumber(nValue: number, nDecimals: number): string {
+	private formatNumber(nValue: number, nDecimals: number, lTrimDecimals: boolean = false): string {
 		if (nValue === null || nValue === undefined || isNaN(nValue) || !isFinite(nValue)) {
 			return '';
 		}
-		let oFormatter: Intl.NumberFormat | undefined = this.oNumberFormatCache.get(nDecimals);
+		const sFormatterKey: string = String(nDecimals) + (lTrimDecimals ? ':trim' : ':fixed');
+		let oFormatter: Intl.NumberFormat | undefined = this.oNumberFormatCache.get(sFormatterKey);
 		if (!oFormatter) {
 			oFormatter = new Intl.NumberFormat('en-IN', {
-				minimumFractionDigits: nDecimals,
+				minimumFractionDigits: lTrimDecimals ? 0 : nDecimals,
 				maximumFractionDigits: nDecimals,
 			});
-			this.oNumberFormatCache.set(nDecimals, oFormatter);
+			this.oNumberFormatCache.set(sFormatterKey, oFormatter);
 		}
 		return oFormatter.format(nValue);
+	}
+
+	private getExcelNumberFormat(oMetric: VtrMetricRow): string {
+		const nDecimals: number = oMetric.decimals === undefined ? 2 : oMetric.decimals;
+		return nDecimals === 0
+			? '#,##0'
+			: '#,##0.' + new Array(nDecimals + 1).join(oMetric.trimDecimals ? '#' : '0');
 	}
 
 	private cleanText(oValue: any): string {

@@ -388,8 +388,9 @@ import { PaymentlistoldComponent } from './domain/transactions/Payment_old/payme
 import { ReceiptentryoldComponent } from './domain/transactions/Receiptold/receiptentryold/receiptentryold.component';
 import { ReceiptlistoldComponent } from './domain/transactions/Receiptold/receiptlistold/receiptlistold.component';
 import { ContaineroffloadingComponent } from './domain/Master/containeroffloading/containeroffloading-entrypage/containeroffloading.component';
-import { StatementWorkingComponent } from './domain/reports/statement-working/statement-working.component';
 import { ContaineroffloadingViewlistComponent } from './domain/Master/containeroffloading/containeroffloading-viewlist/containeroffloading-viewlist.component';
+import { CashFlowComponent } from './domain/reports/statement-working/cash-flow.component';
+import { FundFlowComponent } from './domain/reports/statement-working/fund-flow.component';
 
 // Create a list of components you want to be available as dialogs
 const DIALOG_COMPONENTS = [
@@ -775,7 +776,9 @@ export function initializeSessionManagement(
     GcPendingForftlLhsComponent,
     DeductionReportComponent,
     DieselReportComponent,
-    StatementWorkingComponent,
+   // StatementWorkingComponent,
+    CashFlowComponent,
+    FundFlowComponent,
     ContaineroffloadingComponent,
     ContaineroffloadingViewlistComponent,
 

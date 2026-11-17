@@ -49,6 +49,13 @@ export const SIDEBAR_STRUCTURE = [
     children: [],
   },
   {
+    id: 'Finance',
+    label: 'Finance',
+    icon: 'assets/images/dashboard-icon/financial.png',
+    iconLight: 'assets/images/dashboard-icon/financial-light.png',
+    children: [],
+  },
+  {
     id: 'Reports',
     label: 'Reports',
     icon: 'assets/images/dashboard-icon/report-1.png',

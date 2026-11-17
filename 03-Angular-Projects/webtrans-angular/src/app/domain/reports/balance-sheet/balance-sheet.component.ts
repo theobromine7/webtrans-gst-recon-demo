@@ -72,8 +72,8 @@ gridApiRight: any;
 	oAppDataLists: any = {};	
 	oLogisticSessionData: LogisticSessionData	= this.oLocalStorageService.getSessionData();
     
-	sFromDate: String = '';
-	sToDate: String = '';
+	sFromDate: string = '';
+	sToDate: string = '';
 
 	aSelectedPayTypes: String[] = [];
   sReportType: String[] = [];
@@ -100,6 +100,8 @@ gridApiRight: any;
   aColumnDefsRight: ColDef[] = [];
 	aReportDataResultLeft: any[] = [];
 aReportDataResultRight: any[] = [];
+  lHasRunReport: boolean = false;
+  lShowSelectedBranches: boolean = false;
   
 	// agGrid related model data  
 
@@ -108,12 +110,34 @@ aReportDataResultRight: any[] = [];
 
   ngOnInit(): void {
     oGbThis = this;
+    this.setDefaultDateRange();
     oGbThis.oActivatedRoute.queryParams.subscribe(params => {
       oGbThis.sGbLegacySessionId = params['LegacySessionId'];
     });	 
 	  let oRefinedSessionData:  LogisticSessionData = oGbThis.oLocalStorageService.getSessionData();		
     oGbThis.sReportType = 'Detail';
     oGbThis.getPayableOutstandingPageData(); 
+  }
+
+  private setDefaultDateRange(): void {
+    const today = new Date();
+    const oneYearAgo = new Date(today);
+    oneYearAgo.setFullYear(today.getFullYear() - 1);
+
+    // Keep the last valid February date when today is 29 February.
+    if (oneYearAgo.getMonth() !== today.getMonth()) {
+      oneYearAgo.setDate(0);
+    }
+
+    this.sFromDate = this.formatInputDate(oneYearAgo);
+    this.sToDate = this.formatInputDate(today);
+  }
+
+  private formatInputDate(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
   
   getRowStyle(params: any) {
@@ -397,6 +421,11 @@ level3.forEach(l3 => {
   getRowHeight(params: RowHeightParams) {
     return params.data?.isChild ? 35 : 45;
   }
+
+  printReport(): void {
+    window.print();
+  }
+
   onClickRunReport(nRunContext: number): void {
     let sCallType: string = (nRunContext === GridReportApiContext.RunReportOnly) ? 'true' : 'false';
     //alert("Is type converts to number is same " + sCallType +  ' ' + GridReportApiContext.RunReportOnly);
@@ -404,7 +433,7 @@ level3.forEach(l3 => {
     
       if (nRunContext === 1)
         {     
-      
+      oGbThis.lHasRunReport = true;
       ManageStandard.getReportResultDataList();
     } 
     else
@@ -632,77 +661,41 @@ oGbThis.aColumnDefsRight = this.prepareColumnDefs('RIGHT');
     return nWhichIndexToRemove;
   },
   getReportResultDataList(): void {
-    let nStatusCode: number = 0, 
-      sStatusMsg: string = '', aLocalResult: any[] = [], nResultSize: number = 0;
-    let sContext: string = 'getGridReportWrapperResult', 
-      oDataInPackets: GridReportParameters = {
+    const sContext = 'getGridReportWrapperResult';
+    const baseSqlParams = ManageStandard.getReportSqlParameters();
+    const createRequest = (sGroup: string, columnDefs: ColDef[]): GridReportParameters => ({
         ReportName: sGbReportName,
-        ReportSqlParameters: JSON.stringify(ManageStandard.getReportSqlParameters()),
+        ReportSqlParameters: JSON.stringify({ ...baseSqlParams, sGroup }),
         ReportApiContext: GridReportApiContext.RunReportOnly.toString(),
 		    ReportLogicalSqlId: oGbThis.oReportConfigMetaData.LogicalSqlId,		  		  
-        ReportDisplayColumns: JSON.stringify(oGbThis.aColumnDefsLeft),
+        ReportDisplayColumns: JSON.stringify(columnDefs),
         ReportUniqueField: oGbThis.oReportConfigMetaData.reportDashboardColumnsConfig.ReportUniqueColumn,  //"GcNo",		  
         ReportResultData: "",
         ReportUseAllData: (oGbThis.lUseAllData) ? "1" : "0"
-      };		
+      });
 
-    console.log(new Date() + ' Debug 01 Dispatching Wrapper API call with  ' + oDataInPackets.ReportApiContext);
+    const handleError = (oApiResponse: any): boolean => {
+      if (oApiResponse.Result >= 0) return false;
+      const statusMsg = `Error occured during run report ${oApiResponse.ErrorMsg}`;
+      oGbThis.oComboDialogService.openConfirmDialog('Error', 'Report Run Status', statusMsg, ['ok']);
+      return true;
+    };
 
-    oGbThis.oRestApiService.getPostApiResponse(sGbComponentId, sContext, oDataInPackets, true, function (oApiResponse: any) { 
-      nStatusCode = oApiResponse.Result;
+    const leftRequest = createRequest('A', oGbThis.aColumnDefsLeft);
+    const rightRequest = createRequest('L', oGbThis.aColumnDefsRight);
 
-      if (nStatusCode < 0) {
-        console.log(new Date() + 
-          "Debug 02 Report data fetch API got exception API Status = '{0}' Exception '{1}'"
-            .replace('{0}',nStatusCode.toString()).replace('{1}',sStatusMsg));
-				
-        sStatusMsg = "Error occured during run report {0} ".replace('{0}', oApiResponse.ErrorMsg);
-        oGbThis.oComboDialogService.openConfirmDialog('Error', 'Report Run Status', sStatusMsg, ['ok']);				
-      } else {
-        aLocalResult = oApiResponse.oDataOutPackets.Result1 || [];
-        
-        console.log(new Date() + "Debug 03 Got report #data records '{0}' assigning to AG Grid data list".replace('{0}',aLocalResult.length.toString()));        
-        aLocalResult=oGbThis.buildHierarchy(aLocalResult);
-        
-        oGbThis.aReportDataResultLeft = aLocalResult;
-        nResultSize = aLocalResult.length;
-       
-        const allCols = oGbThis.agGrid.columnApi.getAllColumns()?.map(col => col.getColId()) || [];
-        oGbThis.agGrid.columnApi.autoSizeColumns(allCols, false);
+    oGbThis.oRestApiService.getPostApiResponse(sGbComponentId, sContext, leftRequest, true, function (oApiResponse: any) {
+      if (handleError(oApiResponse)) return;
 
-        console.log(new Date() + "Debug 04 data is assigned to AG grid control");        
-      }
+      oGbThis.aReportDataResultLeft = oGbThis.buildHierarchy(oApiResponse.oDataOutPackets.Result1 || []);
+      oGbThis.gridApiLeft?.sizeColumnsToFit();
     });
-    let sqlParams = JSON.parse(oDataInPackets.ReportSqlParameters);
 
+    oGbThis.oRestApiService.getPostApiResponse(sGbComponentId, sContext, rightRequest, true, function (oApiResponse: any) {
+      if (handleError(oApiResponse)) return;
 
-sqlParams.sGroup = 'L';   
-
-oDataInPackets.ReportSqlParameters = JSON.stringify(sqlParams);
-    oGbThis.oRestApiService.getPostApiResponse(sGbComponentId, sContext, oDataInPackets, true, function (oApiResponse: any) { 
-      nStatusCode = oApiResponse.Result;
-
-      if (nStatusCode < 0) {
-        console.log(new Date() + 
-          "Debug 02 Report data fetch API got exception API Status = '{0}' Exception '{1}'"
-            .replace('{0}',nStatusCode.toString()).replace('{1}',sStatusMsg));
-				
-        sStatusMsg = "Error occured during run report {0} ".replace('{0}', oApiResponse.ErrorMsg);
-        oGbThis.oComboDialogService.openConfirmDialog('Error', 'Report Run Status', sStatusMsg, ['ok']);				
-      } else {
-        aLocalResult = oApiResponse.oDataOutPackets.Result1 || [];
-        
-        console.log(new Date() + "Debug 03 Got report #data records '{0}' assigning to AG Grid data list".replace('{0}',aLocalResult.length.toString()));        
-        aLocalResult=oGbThis.buildHierarchy(aLocalResult);
-        
-        oGbThis.aReportDataResultRight = aLocalResult;
-        nResultSize = aLocalResult.length;
-       
-        const allCols = oGbThis.agGrid.columnApi.getAllColumns()?.map(col => col.getColId()) || [];
-        oGbThis.agGrid.columnApi.autoSizeColumns(allCols, false);
-
-        console.log(new Date() + "Debug 04 data is assigned to AG grid control");        
-      }
+      oGbThis.aReportDataResultRight = oGbThis.buildHierarchy(oApiResponse.oDataOutPackets.Result1 || []);
+      oGbThis.gridApiRight?.sizeColumnsToFit();
     });
   },  
   

@@ -1,21 +1,25 @@
 <main class="content-wrapper pb-0 finance-report-page statement-working-page">
-  <header class="finance-report-header">
+  <header class="finance-report-header finance-report-title-row">
     <div>
-      <div class="finance-brand">WEBTRANS <span>FINANCE</span></div>
-      <div class="finance-report-kicker">FINANCIAL STATEMENTS · WORKING SHEET</div>
+      <div class="finance-report-kicker">FINANCIAL STATEMENTS</div>
       <h1>{{title}}</h1>
       <p>{{description}}</p>
     </div>
-    <div class="finance-header-mark">
-      <i class="mdi" [ngClass]="isFundFlow ? 'mdi-bank-transfer' : 'mdi-swap-horizontal'"></i>
+    <div class="finance-title-actions">
+      <button type="button" class="btn finance-export-button" (click)="exportCsv()">
+        <i class="mdi mdi-download"></i> Export report CSV
+      </button>
+      <button type="button" class="btn finance-export-button" (click)="printWorksheet()">
+        <i class="mdi mdi-printer-outline"></i> Print / PDF
+      </button>
     </div>
   </header>
 
   <section class="finance-filter-card statement-working-controls">
     <div class="finance-filter-heading">
       <div>
-        <span class="finance-eyebrow">WORKSHEET DETAILS</span>
-        <h2>Set the reporting context</h2>
+        <h2>Report context</h2>
+        <span class="finance-filter-hint">Enter the company and reporting period for this statement.</span>
       </div>
       <span class="statement-offline-badge"><i class="mdi mdi-laptop"></i> Offline working sheet</span>
     </div>
@@ -31,12 +35,6 @@
           (ngModelChange)="saveWorksheet()" placeholder="e.g. FY 2025–26">
       </label>
       <div class="statement-context-actions">
-        <button type="button" class="btn finance-export-button" (click)="exportCsv()">
-          <i class="mdi mdi-download"></i> Download CSV
-        </button>
-        <button type="button" class="btn finance-export-button" (click)="printWorksheet()">
-          <i class="mdi mdi-printer-outline"></i> Print
-        </button>
         <button type="button" class="btn statement-clear-button" (click)="clearWorksheet()">
           <i class="mdi mdi-delete-outline"></i> Clear
         </button>
@@ -49,16 +47,24 @@
     </div>
   </section>
 
+  <div class="finance-info-strip">
+    <i class="mdi mdi-information-outline"></i>
+    Offline working template. Figures are saved only in this browser and are not posted to WebTrans or a filing service.
+  </div>
+
   <section class="finance-paper statement-working-paper">
     <div class="finance-paper-heading">
       <div>
-        <span class="finance-eyebrow">{{isFundFlow ? 'SOURCES, APPLICATIONS & WORKING CAPITAL' : 'OPERATING, INVESTING & FINANCING ACTIVITIES'}}</span>
-        <h2>{{title}} Statement</h2>
-        <p>{{companyName || 'Company / entity not specified'}} <span *ngIf="period"> · {{period}}</span></p>
+        <span class="finance-eyebrow">{{title}} STATEMENT</span>
+        <h2>{{companyName || 'Your company'}}</h2>
+        <p>{{period || 'Reporting period not specified'}}</p>
       </div>
-      <div class="statement-total-highlight">
-        <span>{{headlineLabel}}</span>
-        <strong>{{headlineAmount | currency:'INR':'symbol':'1.2-2'}}</strong>
+      <div class="statement-paper-meta">
+        <div class="statement-legend">
+          <span><i class="statement-legend-dot input-dot"></i> Editable input</span>
+          <span><i class="statement-legend-dot calculated-dot"></i> Calculated</span>
+        </div>
+        <span class="statement-status">{{saveMessage || 'Blank template'}}</span>
       </div>
     </div>
 

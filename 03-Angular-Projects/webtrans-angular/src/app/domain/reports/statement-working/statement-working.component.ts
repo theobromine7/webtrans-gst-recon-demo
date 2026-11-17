@@ -1,5 +1,4 @@
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { Directive, OnInit } from '@angular/core';
 
 interface StatementRow {
   key: string;
@@ -14,13 +13,9 @@ interface SavedWorksheet {
   amounts: { [key: string]: number };
 }
 
-@Component({
-  selector: 'app-statement-working',
-  templateUrl: './statement-working.component.html',
-  styleUrls: ['./statement-working.component.css']
-})
-export class StatementWorkingComponent implements OnInit {
-  statementType = 'cash-flow';
+@Directive()
+export abstract class StatementWorkingBaseComponent implements OnInit {
+  abstract readonly statementType: 'cash-flow' | 'fund-flow';
   title = 'Cash Flow';
   description = 'Indirect-method working sheet for operating, investing and financing cash movements.';
   companyName = '';
@@ -30,12 +25,7 @@ export class StatementWorkingComponent implements OnInit {
   saveMessage = '';
   readonly storageKeyPrefix = 'webtrans.statement-working.';
 
-  constructor(private activatedRoute: ActivatedRoute) {}
-
   ngOnInit(): void {
-    this.statementType = this.activatedRoute.snapshot.data['statementType'] === 'fund-flow'
-      ? 'fund-flow'
-      : 'cash-flow';
     this.configureWorksheet();
     this.loadWorksheet();
   }
