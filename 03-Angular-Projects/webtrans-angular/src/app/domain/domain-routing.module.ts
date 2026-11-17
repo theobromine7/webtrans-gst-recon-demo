@@ -160,7 +160,7 @@ import { LhsTransferEntryComponent } from './transactions/LhsTransfer/lhs-transf
 import { DockateCostingReportComponent } from './reports/DockateCostingReport/dockate-costing-report/dockate-costing-report.component';
 import { TrialBalanceComponent } from './reports/trial-balance/trial-balance.component';
 import { BalanceSheetComponent } from './reports/balance-sheet/balance-sheet.component';
-import { StatementWorkingComponent } from './reports/statement-working/statement-working.component';
+
 import { LarviewlistcaperComponent } from './transactions/LAR_Caper/larviewlistcaper/larviewlistcaper.component';
 import { LarentrycaperComponent } from './transactions/LAR_Caper/larentrycaper/larentrycaper.component';
 import { ServicedashboardComponent } from './reports/ServiceDashboard/servicedashboard/servicedashboard.component';
@@ -313,6 +313,8 @@ import { ReceiptlistoldComponent } from './transactions/Receiptold/receiptlistol
 import { ReceiptentryoldComponent } from './transactions/Receiptold/receiptentryold/receiptentryold.component';
 import { ContaineroffloadingComponent } from './Master/containeroffloading/containeroffloading-entrypage/containeroffloading.component';
 import { ContaineroffloadingViewlistComponent } from './Master/containeroffloading/containeroffloading-viewlist/containeroffloading-viewlist.component';
+import { CashFlowComponent } from './reports/statement-working/cash-flow.component';
+import { FundFlowComponent } from './reports/statement-working/fund-flow.component';
 
 const routes: Routes = [
   {
@@ -1930,21 +1932,19 @@ const routes: Routes = [
       },
       {
         path: 'CashFlow',
-        component: StatementWorkingComponent,
+        component: CashFlowComponent,
         data: {
-          componentName: 'StatementWorkingComponent',
+          componentName: 'CashFlowComponent',
           route: 'CashFlow',
-          statementType: 'cash-flow',
           SideBar: true,
         },
       },
       {
         path: 'FundFlow',
-        component: StatementWorkingComponent,
+        component: FundFlowComponent,
         data: {
-          componentName: 'StatementWorkingComponent',
+          componentName: 'FundFlowComponent',
           route: 'FundFlow',
-          statementType: 'fund-flow',
           SideBar: true,
         },
       },

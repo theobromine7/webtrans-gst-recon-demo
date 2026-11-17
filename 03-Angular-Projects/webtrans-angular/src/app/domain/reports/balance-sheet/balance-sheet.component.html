@@ -1,146 +1,131 @@
+<div class="content-wrapper pb-0 finance-report-page" *ngIf="lPageDataLoaded | async">
+  <header class="finance-report-header finance-report-title-row">
+    <div>
+      <div class="finance-report-kicker">FINANCIAL STATEMENTS</div>
+      <h1>Balance Sheet</h1>
+      <p>Assets, equity and liabilities for the selected reporting period.</p>
+    </div>
+    <div class="finance-title-actions">
+      <button type="button" class="btn finance-export-button" title="Export report CSV"
+        (click)="onClickRunReport(2)">
+        <i class="mdi mdi-download"></i> Export report CSV
+      </button>
+      <button type="button" class="btn finance-export-button" (click)="printReport()">
+        <i class="mdi mdi-printer-outline"></i> Print / PDF
+      </button>
+    </div>
+  </header>
 
-<div>
-	<div class="content-wrapper pb-0" *ngIf="lPageDataLoaded | async">
-		<div class="page-header flex-wrap mb-3">
-			<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
-				<div>
-					<div class="page-title white mb-2">{{oReportConfigMetaData.Title}}</div>
-				</div>
+  <section class="finance-filter-card" aria-label="Balance Sheet report filters">
+    <div class="finance-filter-heading">
+      <div>
+        <h2>Report filters</h2>
+        <span class="finance-filter-hint">Defaults to the last 12 months. Choose optional branches as required.</span>
+      </div>
+      <span class="finance-status"><i class="mdi mdi-database-check-outline"></i> Live report</span>
+    </div>
 
-			</div>
-		</div>
+    <div class="finance-filter-grid">
+      <label class="finance-field">
+        <span>From date</span>
+        <input type="date" id="sFromDate" name="FromDate" class="form-control"
+          [(ngModel)]="sFromDate" [max]="sToDate">
+      </label>
+      <label class="finance-field">
+        <span>To date</span>
+        <input type="date" id="sToDate" name="ToDate" class="form-control"
+          [(ngModel)]="sToDate" [min]="sFromDate">
+      </label>
+      <div class="finance-field finance-branch-field">
+        <div class="finance-field-topline">
+          <label for="iconSelectAllBranches">Branches</label>
+          <div class="finance-branch-summary" *ngIf="aSelectedBranches?.length">
+            <span>{{aSelectedBranches.length}} {{aSelectedBranches.length === 1 ? 'branch' : 'branches'}} selected</span>
+            <button type="button" (click)="lShowSelectedBranches = !lShowSelectedBranches"
+              [attr.aria-expanded]="lShowSelectedBranches">
+              {{lShowSelectedBranches ? 'Hide list' : 'Review'}}
+            </button>
+          </div>
+          <span class="finance-empty-selection" *ngIf="!aSelectedBranches?.length">All branches</span>
+        </div>
+        <button type="button" class="finance-combo-trigger" id="iconSelectAllBranches"
+          #iconSelectAllBranches data-xcombo="SelectAllBranchesForReports">
+          <i class="mdi mdi-source-branch"></i> Choose branches
+        </button>
+        <div class="finance-chip-list" *ngIf="lShowSelectedBranches && aSelectedBranches?.length">
+          <span class="finance-chip" *ngFor="let branch of aSelectedBranches">
+            {{branch.Text}}
+            <button type="button" [id]="branch.Code" title="Remove {{branch.Text}}"
+              (click)="removeClickedBranches(branch.Code, 'Branches')">
+              <i class="mdi mdi-close"></i>
+            </button>
+          </span>
+        </div>
+      </div>
+      <div class="finance-filter-actions">
+        <button type="button" class="btn finance-run-button" (click)="onClickRunReport(1)">
+          <i class="mdi mdi-play"></i> Run report
+        </button>
+      </div>
+    </div>
+  </section>
 
-				<div class="row">
-					<div class="col-xl-12 stretch-card grid-margin">
-						<div class="card">
-							<div class="card-body">
-								
-								<div class="d-flex flex-wrap align-items-end justify-content-Start gap-2 main-btn-wrapper" style="border: 1px solid lightgrey; margin: auto; padding: 3px; margin-bottom: 0px;  height: 110px;">
-									<div class="form-group mb-0 parm-form-flex-extn" style="width: 12%;">
-										
-										
-										<label for="sFromDate" class="form-label">From Date</label><br style="clear: both;">
-										<input type="date" name="FromDate" placeholder="From Date"
-											class="form-control form-control-sm" id="sFromDate" [(ngModel)]="sFromDate">
-																				
-										
-								</div>
-								<div class="form-group mb-0 parm-form-flex-extn" style="width: 14%;">
-										
-										
-									<label for="sToDate" class="form-label">To Date</label><br style="clear: both;">
-									<input type="date" name="FromDate" placeholder="To Date"
-										class="form-control form-control-sm" id="sToDate" [(ngModel)]="sToDate">
-																			
-									
-							</div>
-									
-									<div class="form-group mb-0 parm-form-flex-extn" style="width: 20%;">
-									
-										<label for="iconSelectAllLedgers" class="form-label label-branches">
-											<i #iconSelectAllBranches id="iconSelectAllBranches" data-xcombo='SelectAllBranchesForReports' class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
-											Select Branch
-											<!-- <span class="span-select-all">												
-												<input type="checkbox" id="SelectAllBranches" [(ngModel)]="lIsSelectAllBranches" (change)="onChangeSelectAllBranchesCheckBox($event)">
-												Select all												
-											</span> -->
-										</label>
-										<div class="div-branch-list !important;">
-											<ng-container *ngFor="let oBranchData of aSelectedBranches">
-													  <label class="label-as-branch-item !important;">
-														<i class="fa-solid fa-circle-xmark rwf-delete-icon"
-															id="{{oBranchData.Code}}" title="Delete" (click)="removeClickedBranches(oBranchData.Code,'Branches')"></i>
-														{{oBranchData.Text}}
-													</label>												
-											</ng-container>
-										</div>
-									</div>
-										
-																	
-									
-										
-																	
-									<div class="form-group mb-0 parm-form-flex-extn" style="width: 10%;">
-										<br>
-										<button type="button" class="btn btn-outline-secondary btn-only-icon filter-btn active mx-2" (click)="onClickRunReport(1)">
-											<i class="fa fa-search search-icon mx-0 secondaryoutline-btn-icon-prepend"></i>
-										</button>
-										<button type="button" class="btn btn-outline-secondary btn-only-icon" title="Export" (click)="onClickRunReport(2)">
-											<i	class="mdi mdi-download secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0 export-btn"></i>
-										</button>
-										{{sDebugInfo}}		
-									</div>
-								</div>
-								<br>
-								<div class="row">
-
-  <!-- LEFT GRID : INCOME -->
-  <div class="col-md-6">
-
-    <h5 style="font-weight:600; margin-bottom:10px; color:#2e7d32;">
-      Assets
-    </h5>
-
-    <ag-grid-angular
-      class="ag-theme-alpine ag-theme-custom"
-      style="width:100%;"
-      domLayout="autoHeight"
-      [rowData]="aReportDataResultLeft"
-      [columnDefs]="aColumnDefsLeft"
-      [defaultColDef]="oDefaultColDefLeft"
-      [groupDisplayType]="'singleColumn'"
-      [groupDefaultExpanded]="-1"
-      [animateRows]="true"
-      [getRowHeight]="getRowHeight"
-      [getRowStyle]="getRowStyle"
-      (gridReady)="onGridReadyLeft($event)">
-    </ag-grid-angular>
-
+  <div class="finance-info-strip">
+    <i class="mdi mdi-information-outline"></i>
+    Live financial statement based on the selected period, branches and configured ledger mappings. Review classifications before finalisation.
   </div>
 
-  <!-- RIGHT GRID : EXPENSES -->
-  <div class="col-md-6">
+  <section class="finance-paper">
+    <div class="finance-paper-heading">
+      <div>
+        <span class="finance-eyebrow">STATEMENT OF FINANCIAL POSITION</span>
+        <h2>Balance Sheet</h2>
+        <p>Assets and equity/liabilities presented in the report currency.</p>
+      </div>
+      <div class="finance-period-badge">
+        <i class="mdi mdi-calendar-range"></i>
+        <span>{{sFromDate || 'Start date'}} <b>to</b> {{sToDate || 'End date'}}</span>
+      </div>
+    </div>
 
-    <h5 style="font-weight:600; margin-bottom:10px; color:#c62828;">
-      Liabilities
-    </h5>
+    <div class="finance-statement-grid">
+      <section class="finance-statement-column">
+        <div class="finance-column-heading finance-assets-heading">
+          <span class="finance-column-icon"><i class="mdi mdi-domain"></i></span>
+          <div><h3>Assets</h3><span>Resources owned or controlled</span></div>
+        </div>
+        <ag-grid-angular class="ag-theme-alpine ag-theme-custom finance-report-grid"
+          [class.finance-report-grid-empty-data]="!aReportDataResultLeft?.length"
+          [rowData]="aReportDataResultLeft" [columnDefs]="aColumnDefsLeft"
+          [defaultColDef]="oDefaultColDefLeft" [groupDisplayType]="'singleColumn'"
+          [groupDefaultExpanded]="-1" [animateRows]="true" [getRowHeight]="getRowHeight"
+          [getRowStyle]="getRowStyle" (gridReady)="onGridReadyLeft($event)">
+        </ag-grid-angular>
+        <div class="finance-grid-empty" *ngIf="!aReportDataResultLeft?.length">
+          {{lHasRunReport ? 'No asset rows were returned for the selected filters.' : 'Run the report to view asset balances.'}}
+        </div>
+      </section>
 
-    <ag-grid-angular
-      class="ag-theme-alpine ag-theme-custom"
-      style="width:100%;"
-      domLayout="autoHeight"
-      [rowData]="aReportDataResultRight"
-      [columnDefs]="aColumnDefsRight"
-      [defaultColDef]="oDefaultColDefRight"
-      [groupDisplayType]="'singleColumn'"
-      [groupDefaultExpanded]="-1"
-      [animateRows]="true"
-      [getRowHeight]="getRowHeight"
-      [getRowStyle]="getRowStyle"
-      (gridReady)="onGridReadyRight($event)">
-    </ag-grid-angular>
-
-  </div>
-
+      <section class="finance-statement-column">
+        <div class="finance-column-heading finance-liability-heading">
+          <span class="finance-column-icon"><i class="mdi mdi-bank-outline"></i></span>
+          <div><h3>Equity &amp; Liabilities</h3><span>Capital, obligations and provisions</span></div>
+        </div>
+        <ag-grid-angular class="ag-theme-alpine ag-theme-custom finance-report-grid"
+          [class.finance-report-grid-empty-data]="!aReportDataResultRight?.length"
+          [rowData]="aReportDataResultRight" [columnDefs]="aColumnDefsRight"
+          [defaultColDef]="oDefaultColDefRight" [groupDisplayType]="'singleColumn'"
+          [groupDefaultExpanded]="-1" [animateRows]="true" [getRowHeight]="getRowHeight"
+          [getRowStyle]="getRowStyle" (gridReady)="onGridReadyRight($event)">
+        </ag-grid-angular>
+        <div class="finance-grid-empty" *ngIf="!aReportDataResultRight?.length">
+          {{lHasRunReport ? 'No equity or liability rows were returned for the selected filters.' : 'Run the report to view equity and liability balances.'}}
+        </div>
+      </section>
+    </div>
+    <div class="finance-paper-foot">
+      <i class="mdi mdi-information-outline"></i>
+      Figures are based on the selected filters. Review grouping and ledger mappings before finalisation.
+    </div>
+  </section>
 </div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-
-			<footer class="footer">
-				<div class="d-sm-flex justify-content-center justify-content-sm-between">
-					<span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2023 <a href="#"
-							target="_blank">RAFAi Technologies Pvt. Ltd.</a> All Rights Reserved.</span>
-					<span class="float-none float-sm-right d-block mt-1 mt-sm-0 justify-content-end">
-						<div class="d-flex text-muted">
-							<a href="#" class="ps-4">About</a>
-							<a href="#" class="ps-4">Help</a>
-							<a href="#" class="ps-4">Support</a>
-						</div>
-					</span>
-				</div>
-			</footer>
-		</div>
-	
