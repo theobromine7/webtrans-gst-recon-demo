@@ -50,7 +50,7 @@ export class ExpenseEntryComponent implements OnInit {
     private oUxMsgService: UxMsgService
   ) { }
 
-  @ViewChildren('Vehicle,LhsHead,TripHead', { read: ElementRef }) aComboDlgControls: QueryList<ElementRef>;   // # in label
+  @ViewChildren('Vehicle,LhsHead,DocNo,TripHead', { read: ElementRef }) aComboDlgControls: QueryList<ElementRef>;   // # in label
  
 
   sUxMsg: string = '';
@@ -128,7 +128,7 @@ onChargeBankChange(row: any, sSelectedCode: string | number = row?.BankName?.Cod
     let lReadyToCallApi = false, sContext = 'getEntryPageData';
     let oDataInPackets: any = {
       "AppVariableNames": "",
-      "AppListRefNames": "PAYMENT_MODE,BILL_RECEIPT_TYPES,BANK_NAME",
+      "AppListRefNames": "PAYMENT_MODE,BILL_RECEIPT_TYPES,BANK_NAME,DOCUMENT_TYPE",
       "EntityRowId": sGbEntityRowId
     };
     console.log("EntityRowId", oGbThis.sGbEntityRowId);
@@ -189,6 +189,7 @@ onChargeBankChange(row: any, sSelectedCode: string | number = row?.BankName?.Cod
         }
       }
       oGbThis.applyModalDefaults();
+      oGbThis.initializeExpenseDocumentSelection();
 
       // CRITICAL FIX: Similar to the Asset Allocation component, we must format the date.
       // The database returns a full timestamp, but the HTML date input only accepts YYYY-MM-DD.
@@ -221,6 +222,8 @@ onChargeBankChange(row: any, sSelectedCode: string | number = row?.BankName?.Cod
     [
       'Vehicle',
       'LhsHead',
+      'DocType',
+      'DocNo',
       'TripHead',
       'ChargeHead',
       'BankName',
@@ -254,6 +257,39 @@ onChargeBankChange(row: any, sSelectedCode: string | number = row?.BankName?.Cod
       oGbThis.oDataEntity.expenseHead.Vehicle.Code = oGbThis.vehicleId;
       oGbThis.oDataEntity.expenseHead.Vehicle.Text = oGbThis.vehicleNo || '';
     }
+  }
+
+  private normalizeExpenseDocumentType(value: any): string {
+    const documentType = String(value?.Text ?? value ?? '').trim().toUpperCase();
+    return documentType === 'TS' || documentType === 'DRS' ? 'TS' : 'LHS';
+  }
+
+  private findExpenseDocumentTypeReference(documentType: string): any {
+    const normalizedType = oGbThis.normalizeExpenseDocumentType(documentType);
+    return (oGbThis.oAppDataLists.DOCUMENT_TYPE || []).find((option: any) =>
+      oGbThis.normalizeExpenseDocumentType(option) === normalizedType
+    ) || { Code: '-1', Text: normalizedType === 'TS' ? 'DRS' : 'LHS' };
+  }
+
+  private initializeExpenseDocumentSelection(): void {
+    oGbThis.ensureExpenseHeadObjects();
+    const head = oGbThis.oDataEntity.expenseHead;
+    const hasGenericDocument = Number(head.DocNo?.Code || -1) > 0;
+    oGbThis.expenseDocumentType = hasGenericDocument
+      ? oGbThis.normalizeExpenseDocumentType(head.DocType)
+      : 'LHS';
+
+    if (!hasGenericDocument && Number(head.LhsHead?.Code || -1) > 0) {
+      head.DocNo = { Code: head.LhsHead.Code, Text: head.LhsHead.Text };
+      head.DocType = oGbThis.findExpenseDocumentTypeReference('LHS');
+    }
+  }
+
+  onExpenseDocumentTypeChange(): void {
+    oGbThis.ensureExpenseHeadObjects();
+    oGbThis.oDataEntity.expenseHead.DocType = oGbThis.findExpenseDocumentTypeReference(oGbThis.expenseDocumentType);
+    oGbThis.oDataEntity.expenseHead.DocNo = { Code: '-1', Text: '' };
+    oGbThis.oDataEntity.expenseHead.LhsHead = { Code: '-1', Text: '' };
   }
 
 
@@ -305,6 +341,8 @@ private buildExpenseEntityForSave(oChargeRow: any): any {
   const aCommonFields = [
     'Vehicle',
     'LhsHead',
+    'DocType',
+    'DocNo',
     'TripHead',
     'CreatedDate',
     'ApprovalStatus',
@@ -399,7 +437,7 @@ private buildExpenseEntityForSave(oChargeRow: any): any {
     const oCommon = oGbThis.oDataEntity.expenseHead;
     const oHead = JSON.parse(JSON.stringify(oChargeRow));
     const aCommonFields = [
-      'Vehicle', 'LhsHead', 'TripHead', 'CreatedDate', 'ApprovalStatus',
+      'Vehicle', 'LhsHead', 'DocType', 'DocNo', 'TripHead', 'CreatedDate', 'ApprovalStatus',
       'OpsStatus', 'CreateBranch', 'Dept', 'BusAccount', 'FinancialYear'
     ];
 
@@ -555,6 +593,12 @@ comboDialogSetupDoneCallBack(): void {
                    //console.log("oSearchDataSpecApplist", oSearchDataSpec)
        // oSearchDataSpec.CustomSearchParms['sSelectedAppListElm'] = oGbThis.oDataEntity.expenseHead.AssigneeType.Code || '';  // or appropriate value
         break;
+      case 'SelectDocumentTypeAdvance':
+        oSearchDataSpec.CustomSearchParms['DocType'] =
+          oGbThis.expenseDocumentType === 'TS' ? 'DRS' : 'LHS';
+        oSearchDataSpec.CustomSearchParms['VehicleId'] = String(oGbThis.vehicleId || oGbThis.oDataEntity.expenseHead.Vehicle.Code || '-1');
+        oSearchDataSpec.CustomSearchParms['TripId'] = String(oGbThis.tripid ?? oGbThis.oDataEntity.expenseHead.TripHead.Code ?? '-1');
+        break;
         case 'SelectChargehead':
           //  console.log("oSearchDataSpec", oSearchDataSpec)
           break;
@@ -593,8 +637,22 @@ comboDialogSetupDoneCallBack(): void {
             case 'SelectLhsForTripExpense':
               oGbThis.oDataEntity.expenseHead.LhsHead.Code = aSelectedRecords[0].Code;
               oGbThis.oDataEntity.expenseHead.LhsHead.Text = aSelectedRecords[0].Text;
+              oGbThis.oDataEntity.expenseHead.DocNo = { Code: aSelectedRecords[0].Code, Text: aSelectedRecords[0].Text };
+              oGbThis.oDataEntity.expenseHead.DocType = oGbThis.findExpenseDocumentTypeReference('LHS');
               sComboTargetId = 'LhsHead';
               break;//SelectCommonBankName
+            case 'SelectDocumentTypeAdvance':
+              const selectedDocument = aSelectedRecords[0];
+              const selectedType = oGbThis.normalizeExpenseDocumentType(selectedDocument.DocType || oGbThis.expenseDocumentType);
+              const selectedNumber = selectedDocument.DocNo || selectedDocument.Text || '';
+              oGbThis.expenseDocumentType = selectedType;
+              oGbThis.oDataEntity.expenseHead.DocType = oGbThis.findExpenseDocumentTypeReference(selectedType);
+              oGbThis.oDataEntity.expenseHead.DocNo = { Code: selectedDocument.Code, Text: selectedNumber };
+              oGbThis.oDataEntity.expenseHead.LhsHead = selectedType === 'LHS'
+                ? { Code: selectedDocument.Code, Text: selectedNumber }
+                : { Code: '-1', Text: '' };
+              sComboTargetId = 'DocNo';
+              break;
 
       case 'SelectCommonBankName':
         if (oGbThis.activeBankExpenseRow && aSelectedRecords[0]) {
@@ -627,7 +685,13 @@ comboDialogSetupDoneCallBack(): void {
 
       case 'SelectLhsForTripExpense':
         oGbThis.oDataEntity.expenseHead.LhsHead = oEmptyFk;
+        oGbThis.oDataEntity.expenseHead.DocNo = oEmptyFk;
         sFieldName = 'LhsHead';
+        break;
+      case 'SelectDocumentTypeAdvance':
+        oGbThis.oDataEntity.expenseHead.DocNo = oEmptyFk;
+        oGbThis.oDataEntity.expenseHead.LhsHead = oEmptyFk;
+        sFieldName = 'DocNo';
         break;
       case 'SelectCommonBankName':
         if (oGbThis.activeBankExpenseRow) {
@@ -711,7 +775,11 @@ validateForm(): string | null {
 
     const requiredFields = [
       { textValue: expenseHead?.Vehicle?.Text, codeValue: expenseHead?.Vehicle?.Code, name: 'Vehicle' },
-      { textValue: expenseHead?.LhsHead?.Text, codeValue: expenseHead?.LhsHead?.Code, name: 'DOC' },
+      {
+        textValue: oGbThis.isModal ? expenseHead?.DocNo?.Text : expenseHead?.LhsHead?.Text,
+        codeValue: oGbThis.isModal ? expenseHead?.DocNo?.Code : expenseHead?.LhsHead?.Code,
+        name: 'DOC'
+      },
       { textValue: expenseHead?.TripHead?.Text, codeValue: expenseHead?.TripHead?.Code, name: 'Trip' }
     ];
 

@@ -142,6 +142,24 @@ h1 {
 	width: 100%;
 }
 
+.trip-document-filter-note {
+	align-items: center;
+	background: #eef6ff;
+	border: 1px solid #cfe2f8;
+	border-radius: 6px;
+	color: #345878;
+	display: flex;
+	font-size: 12px;
+	gap: 7px;
+	margin-bottom: 8px;
+	padding: 8px 11px;
+}
+
+.trip-document-filter-note strong {
+	color: #1f4f80;
+	margin-left: auto;
+}
+
 .trip-details-heading {
 	align-items: center;
 	border-bottom: 1px solid #e5edf6;
@@ -928,9 +946,78 @@ h1 {
   color: #9a3412;
 }
 
+.trip-excluded-doc-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.trip-excluded-doc-filter > label {
+  margin: 0;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.trip-excluded-doc-filter-input {
+  position: relative;
+  width: min(100%, 320px);
+}
+
+.trip-excluded-doc-filter-input > .mdi-magnify {
+  position: absolute;
+  top: 50%;
+  left: 11px;
+  z-index: 1;
+  color: #64748b;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.trip-excluded-doc-filter-input .form-control {
+  height: 36px;
+  padding-right: 36px;
+  padding-left: 34px;
+  font-size: 13px;
+}
+
+.trip-excluded-doc-filter-clear {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  color: #64748b;
+  transform: translateY(-50%);
+}
+
+.trip-excluded-doc-filter > small {
+  color: #64748b;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
 .trip-excluded-doc-grid {
   max-height: 58vh;
   overflow: auto;
+}
+
+@media (max-width: 576px) {
+  .trip-excluded-doc-filter {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .trip-excluded-doc-filter-input {
+    width: 100%;
+  }
 }
 
 .trip-tab-add-btn {

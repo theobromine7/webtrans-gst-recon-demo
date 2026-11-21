@@ -28,6 +28,12 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.Expense
         [DBColumn("lhs_id2lhs_head")]
         public ObjectReference? LhsHead { get; set; }   
 
+        [DBColumn("Doc_Type2app_list")]
+        public ObjectReference? DocType { get; set; }
+
+        [DBColumn("Doc_Id")]
+        public ObjectReference? DocNo { get; set; }
+
         [DBColumn("trip_id2trip_head")]
         public ObjectReference? TripHead { get; set; } 
 

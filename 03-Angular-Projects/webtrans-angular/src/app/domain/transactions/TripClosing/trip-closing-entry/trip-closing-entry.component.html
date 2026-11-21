@@ -195,6 +195,18 @@
 										<input maxlength='50' tabindex='9' class="form-control inputs" id='OperationKM'
 											name='OperationKM' type='number' [(ngModel)]="oDataEntity.TripDetail.OperationKm">
 									</div>
+									<div class="trip-header-field" *ngIf="isTripClosingDateFilterEnabled()">
+										<label for="DocumentFromDate" class="form-label">Document From Date</label>
+										<input type="date" class="form-control inputs" id="DocumentFromDate"
+											name="DocumentFromDate" [(ngModel)]="documentFromDate"
+											(ngModelChange)="onDocumentDateFilterChange()" [disabled]="isTripClosedForEntry()">
+									</div>
+									<div class="trip-header-field" *ngIf="isTripClosingDateFilterEnabled()">
+										<label for="DocumentToDate" class="form-label">Document To Date</label>
+										<input type="date" class="form-control inputs" id="DocumentToDate"
+											name="DocumentToDate" [(ngModel)]="documentToDate"
+											(ngModelChange)="onDocumentDateFilterChange()" [disabled]="isTripClosedForEntry()">
+									</div>
 									<!-- <div class="trip-header-field">
 										<label for='TripPayMode' class="form-label">Pay Mode<span class="text-danger">*</span></label>
 										<select tabindex='9' id='TripPayMode' name='TripPayMode' class="form-select"
@@ -322,6 +334,12 @@
 								<!-- LAS / Indents tab -->
 								<!-- ===== LAS / Indents (Edit Only) ===== -->
 								<div *ngIf="selectedTab === 'lasindents'">
+									<div class="trip-document-filter-note"
+										*ngIf="isTripClosingDateFilterEnabled() && (documentFromDate || documentToDate)">
+										<i class="mdi mdi-calendar-filter"></i>
+										<span>Showing documents within the selected date range.</span>
+										<strong>{{autoExcludedDocumentCount}} outside-range document(s) excluded</strong>
+									</div>
 									<div class="trip-tab-actionbar trip-doc-actionbar">
 										<label class="form-check trip-exclude-all-documents">
 											<input class="form-check-input" type="checkbox"
@@ -362,15 +380,36 @@
 													<button type="button" class="btn-close" (click)="closeExcludedDocumentsModal()"></button>
 												</div>
 												<div class="modal-body">
+												<div class="trip-excluded-doc-filter">
+													<label for="excludedDocumentIdFilter">Doc ID</label>
+													<div class="trip-excluded-doc-filter-input">
+														<!-- <i class="mdi mdi-magnify"></i> -->
+														<input id="excludedDocumentIdFilter" type="text" class="form-control"
+															placeholder="Filter by Doc ID"
+															[(ngModel)]="excludedDocumentIdFilter">
+														<button type="button" class="btn trip-excluded-doc-filter-clear"
+															*ngIf="excludedDocumentIdFilter"
+															(click)="excludedDocumentIdFilter = ''" title="Clear Doc ID filter">
+															<i class="mdi mdi-close"></i>
+														</button>
+													</div>
+													<small *ngIf="excludedDocumentIdFilter">
+														{{FilteredExcludedUnionList.length}} of {{ExcludedUnionList.length}} documents
+													</small>
+												</div>
 													<ag-grid-angular class="ag-theme-alpine ag-theme-custom trip-tab-grid trip-excluded-doc-grid"
-														[rowData]="ExcludedUnionList" [columnDefs]="lhsDrsColumnDefs"
+													[rowData]="FilteredExcludedUnionList" [columnDefs]="excludedLhsDrsColumnDefs"
 														[defaultColDef]="tripGridDefaultColDef" [domLayout]="'autoHeight'"
 														[suppressCellFocus]="true"
 														(cellClicked)="onTripTabGridCellClicked('lasindents', $event)">
 													</ag-grid-angular>
-													<div class="trip-grid-empty" *ngIf="ExcludedUnionList.length === 0">
+												<div class="trip-grid-empty" *ngIf="ExcludedUnionList.length === 0">
 														No excluded documents for this trip.
 													</div>
+												<div class="trip-grid-empty"
+													*ngIf="ExcludedUnionList.length > 0 && FilteredExcludedUnionList.length === 0">
+													No excluded documents match this Doc ID.
+												</div>
 												</div>
 												<div class="modal-footer">
 													<button type="button" class="btn btn-outline-secondary" (click)="closeExcludedDocumentsModal()">Close</button>

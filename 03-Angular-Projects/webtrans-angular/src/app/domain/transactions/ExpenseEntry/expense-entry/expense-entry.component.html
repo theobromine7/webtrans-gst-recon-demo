@@ -95,21 +95,22 @@
                     Document type <span class="star">*</span>
                   </label>
                   <select id="ExpenseDocumentType" name="ExpenseDocumentType" class="form-select inputs"
-                    [(ngModel)]="expenseDocumentType">
+                    [(ngModel)]="expenseDocumentType" (ngModelChange)="onExpenseDocumentTypeChange()">
                     <option value="LHS">LHS</option>
+                    <option value="TS">TS</option>
                   </select>
                 </div>
                 <div class="expense-document-number">
-                  <label #LhsHead for="LhsHead" class="combo-dialog-label form-label expense-field-label">
-                    Document number <span class="star">*</span>
+                  <label #DocNo for="DocNo" class="combo-dialog-label form-label expense-field-label">
+                    {{expenseDocumentType}} number <span class="star">*</span>
                   </label>
-                  <input tabindex="1" class="form-control inputs" data-xcombo="SelectLhsForTripExpense" id="LhsHead"
-                    name="LhsHead" type="text" [(ngModel)]="oDataEntity.expenseHead.LhsHead.Text"
-                    placeholder="Enter 2 characters">
+                  <input tabindex="1" class="form-control inputs" data-xcombo="SelectDocumentTypeAdvance" id="DocNo"
+                    name="DocNo" type="text" [(ngModel)]="oDataEntity.expenseHead.DocNo.Text"
+                    [placeholder]="'Search valid ' + expenseDocumentType + ' number'">
                 </div>
                 <div class="expense-document-hint">
                   <i class="mdi mdi-information-outline" aria-hidden="true"></i>
-                  Select the document this expense belongs to.
+                  Only {{expenseDocumentType}} documents linked to this trip are available.
                 </div>
               </div>
 

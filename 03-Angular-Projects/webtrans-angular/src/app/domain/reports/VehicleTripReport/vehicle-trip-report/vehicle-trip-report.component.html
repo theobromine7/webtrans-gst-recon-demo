@@ -117,7 +117,7 @@
 									<div class="vtr-row vtr-metric-row" *ngFor="let oMetric of metrics"
 										[ngClass]="getMetricRowClass(oMetric)">
 										<div class="vtr-cell vtr-label-cell"
-											[title]="oMetric.formula || oMetric.note || oMetric.label">
+											[title]="oMetric.label">
 											<span class="vtr-label-text">{{oMetric.label}}</span>
 										</div>
 									</div>
@@ -148,9 +148,8 @@
 
 										<div class="vtr-row vtr-metric-row" *ngFor="let oMetric of metrics"
 											[ngClass]="getMetricRowClass(oMetric)">
-											<ng-container *ngIf="oMetric.type === 'note'; else vtrValueCells">
-												<div class="vtr-cell vtr-note-cell" [style.grid-column]="'1 / -1'" [title]="oMetric.note">
-													<span class="vtr-note-text">{{oMetric.note}}</span>
+											<ng-container *ngIf="oMetric.type === 'section'; else vtrValueCells">
+												<div class="vtr-cell vtr-section-cell" [style.grid-column]="'1 / -1'">
 												</div>
 											</ng-container>
 

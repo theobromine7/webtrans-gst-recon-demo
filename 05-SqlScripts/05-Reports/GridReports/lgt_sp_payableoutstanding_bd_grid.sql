@@ -1,4 +1,3 @@
-
 IF EXISTS
 (
     SELECT 1
@@ -10,7 +9,7 @@ BEGIN
     DROP PROCEDURE dbo.lgt_sp_payableoutstanding_bd_grid;
 END
 GO
--- lgt_sp_payableoutstanding_bd_grid '2026-10-01','2026-10-26',0;
+-- lgt_sp_payableoutstanding_bd_grid '2026-04-01','2026-11-20',100009
 CREATE PROCEDURE dbo.lgt_sp_payableoutstanding_bd_grid
 (
     @sFromDate VARCHAR(10) = '',
@@ -20,6 +19,9 @@ CREATE PROCEDURE dbo.lgt_sp_payableoutstanding_bd_grid
 AS
 BEGIN
     SET NOCOUNT ON;
+
+	DECLARE @nRefTypeBilling  BIGINT = 268435682;
+    DECLARE @nRefTypeAdjusted BIGINT = 268435683;
 
     -------------------------------------------------------
     -- Stage 0 - Validate input parameters
@@ -79,6 +81,7 @@ BEGIN
         FROM dbo.TBL_REFERENCE AS R
         WHERE
             R._f_obj_id = 46
+			AND R.ref_type2app_elm = @nRefTypeBilling
             AND ISNULL(R.parent_ref2Reference, 0) = 0
             AND
             (
@@ -121,6 +124,10 @@ BEGIN
         INNER JOIN dbo.TBL_REFERENCE AS R
             ON R.row_id = M.MainReferenceRowId
             OR R.parent_ref2Reference = M.MainReferenceRowId
+			OR (    R.ref_type2app_elm = @nRefTypeAdjusted      -- NEW: orphan adjustments
+                AND R._f_obj_id        = 46
+                AND R._f_row_id        = M.LhsRowId
+                AND R.referenceid      = M.referenceid )
     ),
 
     -------------------------------------------------------
@@ -199,6 +206,12 @@ BEGIN
                     RR.ReferenceRowId
             ) AS RowSequence,
 
+            -- CHANGE 1: number of lines per Ref. No. (last line = closing balance)
+            COUNT(*) OVER
+            (
+                PARTITION BY RR.MainReferenceRowId
+            ) AS LineCount,
+
             RR.MainReferenceRowId,
             RR.referenceid,
             RR.MainReferenceDate,
@@ -238,59 +251,107 @@ BEGIN
             ) AS LhsRowSequence
 
         FROM ReportRows AS RR
+    ),
+
+    -------------------------------------------------------
+    -- Stage 05 - Detail lines + Total line
+    -- CHANGE 2: new CTE (note the comma after FinalReport above)
+    -------------------------------------------------------
+    OutputRows AS
+    (
+        -- detail lines (same columns and logic as before)
+        SELECT
+            0 AS SortGrp,
+            FR.MainReferenceDate AS SortDate,
+            FR.MainReferenceRowId AS SortRef,
+            FR.RowSequence AS SortSeq,
+
+            RIGHT(
+                '0000' + CONVERT(VARCHAR(20),
+                    ROW_NUMBER() OVER
+                    (
+                        ORDER BY
+                            FR.MainReferenceDate,
+                            FR.MainReferenceRowId,
+                            FR.RowSequence
+                    )
+                ),
+                4
+            ) AS Srl,
+
+            FR.MainReferenceDate AS [Date],
+            ISNULL(FR.BillNo, '') AS [Bill No],
+
+            CASE
+                WHEN FR.LhsRowSequence = 1
+                    THEN ISNULL(FR.VehicleNo, '')
+                ELSE ''
+            END AS Vehicle,
+
+            'LORRY HIRE ACCOUNT' AS Particulars,
+            FR.referenceid AS [Ref No.],
+
+            CAST(
+                CASE
+                    WHEN FR.RowSequence = 1
+                        THEN ISNULL(FR.MainAmount, 0)
+                    ELSE 0
+                END
+                AS DECIMAL(19, 2)
+            ) AS Billing,
+
+            CAST(ISNULL(FR.Adjusted, 0) AS DECIMAL(19, 2))
+                AS Adjusted,
+
+            CAST(FR.Outstanding AS DECIMAL(19, 2))
+                AS Outstanding,
+
+            FR.PayMode AS [Mode of Pay]
+
+        FROM FinalReport AS FR
+
+        UNION ALL
+
+        -- total line (always the last row)
+        SELECT
+            1, NULL, NULL, NULL,
+            '',            -- Srl
+            NULL,          -- Date
+            '',            -- Bill No
+            '',            -- Vehicle
+            '',            -- Particulars
+            'Total :',     -- Ref No.
+            CAST(ISNULL(SUM(CASE WHEN FR.RowSequence = 1
+                                 THEN FR.MainAmount ELSE 0 END), 0) AS DECIMAL(19, 2)),
+            CAST(ISNULL(SUM(FR.Adjusted), 0) AS DECIMAL(19, 2)),
+            -- closing balance of each Ref. No. = Outstanding on its last line
+            CAST(ISNULL(SUM(CASE WHEN FR.RowSequence = FR.LineCount
+                                 THEN FR.Outstanding ELSE 0 END), 0) AS DECIMAL(19, 2)),
+            NULL           -- Mode of Pay
+        FROM FinalReport AS FR
     )
 
     -------------------------------------------------------
-    -- Stage 05 - Return data in UI column order
+    -- Stage 06 - Return data in UI column order
+    -- CHANGE 3: final SELECT now reads from OutputRows
     -------------------------------------------------------
     SELECT
-        RIGHT(
-            '0000' + CONVERT(VARCHAR(20),
-                ROW_NUMBER() OVER
-                (
-                    ORDER BY
-                        FR.MainReferenceDate,
-                        FR.MainReferenceRowId,
-                        FR.RowSequence
-                )
-            ),
-            4
-        ) AS Srl,
-
-        FR.MainReferenceDate AS [Date],
-        ISNULL(FR.BillNo, '') AS [Bill No],
-
-        CASE
-            WHEN FR.LhsRowSequence = 1
-                THEN ISNULL(FR.VehicleNo, '')
-            ELSE ''
-        END AS Vehicle,
-
-        'LORRY HIRE ACCOUNT' AS Particulars,
-        FR.referenceid AS [Ref. No.],
-
-        CAST(
-            CASE
-                WHEN FR.RowSequence = 1
-                    THEN ISNULL(FR.MainAmount, 0)
-                ELSE 0
-            END
-            AS DECIMAL(19, 2)
-        ) AS Billing,
-
-        CAST(ISNULL(FR.Adjusted, 0) AS DECIMAL(19, 2))
-            AS Adjusted,
-
-        CAST(FR.Outstanding AS DECIMAL(19, 2))
-            AS Outstanding,
-
-        FR.PayMode AS [Mode of Pay]
-
-    FROM FinalReport AS FR
+        Srl,
+        [Date],
+        [Bill No],
+        Vehicle,
+        Particulars,
+        [Ref No.],
+        Billing,
+        Adjusted,
+        Outstanding,
+        [Mode of Pay]
+    FROM OutputRows
     ORDER BY
-        FR.MainReferenceDate,
-        FR.MainReferenceRowId,
-        FR.RowSequence;
+        SortGrp,
+        SortDate,
+        SortRef,
+        SortSeq;
 
     PRINT CONCAT(
         CONVERT(VARCHAR(19), GETDATE(), 120),
@@ -298,4 +359,3 @@ BEGIN
     );
 END;
 GO
-

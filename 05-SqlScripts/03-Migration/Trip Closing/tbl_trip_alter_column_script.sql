@@ -87,6 +87,8 @@ EXEC lgt_sp_AddColumnIfNotExists @TableName='TBL_VEHICLE_DOCUMENTS',@ColumnName=
 EXEC lgt_sp_AddColumnIfNotExists @TableName='tbl_vehicle_master',@ColumnName='attachment_id',@DataType='varchar(max)',@IsNullable=1;
 EXEC lgt_sp_AddColumnIfNotExists @TableName='tbl_vehicle_master',@ColumnName='uploadimg_cnt',@DataType='int',@IsNullable=1;
 
+EXEC lgt_sp_AddColumnIfNotExists @TableName='tbl_trip',@ColumnName='document_from_date',@DataType='date',@IsNullable=1;
+EXEC lgt_sp_AddColumnIfNotExists @TableName='tbl_trip',@ColumnName='document_to_date ',@DataType='date',@IsNullable=1;
 
 
 EXEC lgt_sp_AddColumnIfNotExists @TableName='tbl_trip',@ColumnName='parenttrip',@DataType='int',@IsNullable=1;
@@ -151,3 +153,37 @@ BEGIN
 END;
 
 COMMIT TRANSACTION;
+EXEC lgt_sp_AddColumnIfNotExists @TableName='TBL_TRIP_EXPENSE_DETAILS',@ColumnName='Doc_Type2app_list',@DataType='int',@IsNullable=1;
+EXEC lgt_sp_AddColumnIfNotExists @TableName='TBL_TRIP_EXPENSE_DETAILS',@ColumnName='Doc_Id',@DataType='int',@IsNullable=1;
+
+/*
+    Trip Closing expense document support.
+    Keeps lhs_id2lhs_head for backward compatibility and adds the generic
+    document reference used by LHS and TS/DRS expense rows.
+*/
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+
+IF COL_LENGTH('dbo.TBL_TRIP_EXPENSE_DETAILS', 'Doc_Type2app_list') IS NULL
+BEGIN
+    ALTER TABLE dbo.TBL_TRIP_EXPENSE_DETAILS
+        ADD Doc_Type2app_list int NULL;
+END;
+
+IF COL_LENGTH('dbo.TBL_TRIP_EXPENSE_DETAILS', 'Doc_Id') IS NULL
+BEGIN
+    ALTER TABLE dbo.TBL_TRIP_EXPENSE_DETAILS
+        ADD Doc_Id int NULL;
+END;
+ --ALTER TABLE dbo.TBL_TRIP_EXPENSE_DETAILS
+ --       ADD Doc_Id int NULL;
+/* Backfill existing LHS expense rows without changing their legacy link. */
+UPDATE e
+SET e.Doc_Id = e.lhs_id2lhs_head
+FROM dbo.TBL_TRIP_EXPENSE_DETAILS e
+WHERE e.Doc_Id IS NULL
+  AND e.lhs_id2lhs_head IS NOT NULL;
+
+COMMIT TRANSACTION;
+GO
+

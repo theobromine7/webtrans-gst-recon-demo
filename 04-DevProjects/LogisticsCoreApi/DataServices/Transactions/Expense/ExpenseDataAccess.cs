@@ -86,17 +86,26 @@ namespace LogisticsCoreApi.DataServices.Transactions.Expense
             {
                 using var oSqlConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn);
                 using var oSqlCmd = new SqlCommand(@"
-                    DECLARE @TripId int, @LhsId int;
+                    DECLARE @TripId int, @LhsId int, @DocTypeId int, @DocId int;
 
                     SELECT @TripId = trip_id2trip_head,
-                           @LhsId = lhs_id2lhs_head
+                           @LhsId = lhs_id2lhs_head,
+                           @DocTypeId = Doc_Type2app_list,
+                           @DocId = Doc_Id
                     FROM dbo.TBL_TRIP_EXPENSE_DETAILS WITH (NOLOCK)
                     WHERE row_id = @EntityRowId;
 
                     SELECT row_id
                     FROM dbo.TBL_TRIP_EXPENSE_DETAILS WITH (NOLOCK)
                     WHERE trip_id2trip_head = @TripId
-                      AND lhs_id2lhs_head = @LhsId
+                      AND
+                      (
+                          (@DocId IS NOT NULL
+                           AND Doc_Id = @DocId
+                           AND ISNULL(Doc_Type2app_list, -1) = ISNULL(@DocTypeId, -1))
+                          OR
+                          (@DocId IS NULL AND lhs_id2lhs_head = @LhsId)
+                      )
                       AND ISNULL(IsExcluded, 0) = 0
                     ORDER BY charge2charge_head, row_id;", oSqlConn);
                 oSqlCmd.Parameters.Add("@EntityRowId", SqlDbType.Int).Value = nEntityRowId;
@@ -235,7 +244,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.Expense
             ExpenseEntity? oSavedEntity = null;
             string oStatusMsg = "";
             Boolean lIsNewEntry = false;
-            
+
 
             try
             {
@@ -252,7 +261,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.Expense
                     oPreSaveData = managePreSaveData(oEntryEntity!, oCoreSessionData);
                     oSavedEntity = saveEntityGraphByOrm(oEntryEntity!, oPreSaveData, oCoreSessionData);
                     oRetData.Add("DocRowId", String.Format("{0}", oSavedEntity.expenseHead.RowId));
-                   
+
                     oRetData.Add("StatusMsg", String.Format(oStatusMsg, oSavedEntity.expenseHead.RowId!));
 
                     // Return the persisted row for creates as well as updates so

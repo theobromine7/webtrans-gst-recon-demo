@@ -7,7 +7,7 @@ BEGIN
     DROP PROCEDURE dbo.lgt_sp_receivableoutstanding_bd_grid;
 END
 GO
--- lgt_sp_receivableoutstanding_bd_grid '2026-07-01','2026-10-26',1879177139
+-- lgt_sp_receivableoutstanding_bd_grid '2026-04-01','2026-11-20',269150849
 CREATE PROCEDURE dbo.lgt_sp_receivableoutstanding_bd_grid
 (
     @sFromDate varchar(10) = '',
@@ -94,7 +94,8 @@ BEGIN
         INNER JOIN dbo.TBL_REFERENCE AS R
             ON  R.referenceid = M.referenceid
             AND R.ref_type2app_elm IN (@nRefTypeBilling, @nRefTypeAdjusted)
-            AND (R._f_row_id IS NULL OR R._f_row_id = M.ChallanRowId)
+            AND ISNULL(R._f_obj_id, 0) <> 46 
+			AND ISNULL(R.Ref_FromDocument, '') <> 'LHS'
     ),
 
     -------------------------------------------------------
@@ -139,6 +140,10 @@ BEGIN
     (
         SELECT
             RR.*,
+
+            -- CHANGE 1: number of lines per Ref. No. (last line = closing balance)
+            COUNT(*) OVER (PARTITION BY RR.MainReferenceRowId) AS LineCount,
+
             ROW_NUMBER() OVER
             (
                 PARTITION BY RR.MainReferenceRowId
@@ -154,24 +159,67 @@ BEGIN
                 ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
             ) AS Outstanding
         FROM ReportRows AS RR
+    ),
+
+    -------------------------------------------------------
+    -- Stage 05 - Detail lines + Total line
+    -- CHANGE 2: new CTE (note the comma after FinalReport above)
+    -------------------------------------------------------
+    OutputRows AS
+    (
+        -- detail lines (same columns and logic as before)
+        SELECT
+            0                                        AS SortGrp,
+            FR.MainReferenceDate                     AS SortDate,
+            FR.MainReferenceRowId                    AS SortRef,
+            FR.RowSequence                           AS SortSeq,
+            RIGHT('0000' + CONVERT(varchar(20),
+                DENSE_RANK() OVER (ORDER BY FR.MainReferenceDate, FR.MainReferenceRowId)), 4) AS [Srl No],
+            FR.EntryDate                             AS [Date],
+            ISNULL(FR.BillNo, '')                    AS [Bill No],
+            FR.Particulars                           AS Particulars,
+            FR.referenceid                           AS [Ref. No.],
+            FR.BillingAmt                            AS Billing,
+            FR.AdjustedAmt                           AS Adjusted,
+            CAST(FR.Outstanding AS DECIMAL(19,2))    AS Outstanding,
+            FR.PayMode                               AS [Mode of Pay]
+        FROM FinalReport AS FR
+
+        UNION ALL
+
+        -- total line (always the last row)
+        SELECT
+            1, NULL, NULL, NULL,
+            '',            -- Srl No
+            NULL,          -- Date
+            '',            -- Bill No
+            '',            -- Particulars
+            'Total :',     -- Ref. No.
+            CAST(ISNULL(SUM(FR.BillingAmt), 0) AS DECIMAL(19,2)),
+            CAST(ISNULL(SUM(FR.AdjustedAmt), 0) AS DECIMAL(19,2)),
+            -- closing balance of each Ref. No. = Outstanding on its last line
+            CAST(ISNULL(SUM(CASE WHEN FR.RowSequence = FR.LineCount
+                                 THEN FR.Outstanding ELSE 0 END), 0) AS DECIMAL(19,2)),
+            NULL           -- Mode of Pay
+        FROM FinalReport AS FR
     )
 
     -------------------------------------------------------
-    -- Stage 05 - Output (One Srl per Ref. No.)
+    -- Stage 06 - Output (One Srl per Ref. No.)
+    -- CHANGE 3: final SELECT now reads from OutputRows
     -------------------------------------------------------
     SELECT
-        RIGHT('0000' + CONVERT(varchar(20),
-            DENSE_RANK() OVER (ORDER BY FR.MainReferenceDate, FR.MainReferenceRowId)), 4) AS [Srl No],
-        FR.EntryDate                             AS [Date],
-        ISNULL(FR.BillNo, '')                    AS [Bill No],
-        FR.Particulars                           AS Particulars,
-        FR.referenceid                           AS [Ref. No.],
-        FR.BillingAmt                            AS Billing,
-        FR.AdjustedAmt                           AS Adjusted,
-        CAST(FR.Outstanding AS DECIMAL(19,2))    AS Outstanding,
-        FR.PayMode                               AS [Mode of Pay]
-    FROM FinalReport AS FR
-    ORDER BY FR.MainReferenceDate, FR.MainReferenceRowId, FR.RowSequence;
+        [Srl No],
+        [Date],
+        [Bill No],
+        Particulars,
+        [Ref. No.],
+        Billing,
+        Adjusted,
+        Outstanding,
+        [Mode of Pay]
+    FROM OutputRows
+    ORDER BY SortGrp, SortDate, SortRef, SortSeq;
 
     PRINT CONCAT(CONVERT(varchar(19), GETDATE(), 120),
         ' Debug 01 Receivable Outstanding report execution completed');

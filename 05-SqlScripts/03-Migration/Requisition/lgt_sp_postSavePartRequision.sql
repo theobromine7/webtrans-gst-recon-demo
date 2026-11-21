@@ -39,6 +39,8 @@ BEGIN
     ------------------------------------------------------------
     DECLARE @IssueInitiated INT = dbo.rwf_fn_getAppListElmRowId('PARTS_REQUIRED','ISSUE_INITIATED');
     DECLARE @IssuedStatus INT = dbo.rwf_fn_getAppListElmRowId('PARTS_REQUIRED','ISSUED');
+	        DECLARE @RejectedStatusId INT=dbo.rwf_fn_getAppListElmRowId('REQUISION_STATUS','REJECTED');
+
     DECLARE @ApprovedStatusId INT=dbo.rwf_fn_getAppListElmRowId('REQUISION_STATUS','APPROVED');
 	DECLARE @OutOfStock INT=dbo.rwf_fn_getAppListElmRowId('REQUISITION_STOCK_STATUS','OUT_OF_STOCK'); 
 	DECLARE @LowStock INT=dbo.rwf_fn_getAppListElmRowId('REQUISITION_STOCK_STATUS','LOW_STOCK');
@@ -130,7 +132,54 @@ END
 declare @nRequisitionStatus int ,@tableid varchar(20);
  SELECT @nRequisitionStatus = req_status2app_list_elm    FROM TBL_REQUISITION_HEAD     WHERE row_id = @nRowId
 SELECT @tableid =(SELECT TOP 1 tbl_id FROM tbl_nms WHERE name = 'REQ_HEAD')   
+if (@nRequisitionStatus = @RejectedStatusId)
+begin
+    -- remember which part / branch each deleted inventory row belonged to
+    DECLARE @RejAffected TABLE (PartId BIGINT, BranchId BIGINT);
 
+    DELETE FROM TBL_INVENTORY
+    OUTPUT deleted.stock_det2item_master, deleted.branch2branch
+      INTO @RejAffected (PartId, BranchId)
+    WHERE _f_obj = 'REQ'
+      AND _f_row_id = @nRowId;
+
+    -- recalculate the balance once per part + branch, from what is left in tbl_inventory
+    DECLARE @RejBalances TABLE (PartId BIGINT, BranchId BIGINT, Bal DECIMAL(18,2));
+
+    INSERT INTO @RejBalances (PartId, BranchId, Bal)
+    SELECT d.PartId, d.BranchId,
+           dbo.lgt_fn_GetItemBalanceStock(d.PartId, d.BranchId)
+    FROM  (SELECT DISTINCT PartId, BranchId
+           FROM @RejAffected
+           WHERE PartId IS NOT NULL AND BranchId IS NOT NULL) d;
+
+    -- update existing stock balance rows
+    UPDATE sb
+    SET sb.quantity = b.Bal,
+        sb.status2app_elm =
+            CASE WHEN b.Bal <= 0 THEN @OutOfStock
+                 WHEN b.Bal > 0  THEN @InStock
+                 ELSE @LowStock END,
+        sb.LastUpdated = GETDATE()
+    FROM tbl_inventory_StockBalance sb
+    JOIN @RejBalances b
+      ON sb.Item2Item_purchase = b.PartId
+     AND sb.branch2branch      = b.BranchId;
+
+    
+    INSERT INTO tbl_inventory_StockBalance
+           (row_id, Item2Item_purchase, branch2branch, quantity, status2app_elm, LastUpdated)
+    SELECT NEXT VALUE FOR seq_INVENTORY_STOCKBALANCE,
+           b.PartId, b.BranchId, b.Bal,
+           CASE WHEN b.Bal <= 0 THEN @OutOfStock
+                WHEN b.Bal > 0  THEN @InStock
+                ELSE @LowStock END,
+           GETDATE()
+    FROM @RejBalances b
+    WHERE NOT EXISTS (SELECT 1 FROM tbl_inventory_StockBalance sb
+                      WHERE sb.Item2Item_purchase = b.PartId
+                        AND sb.branch2branch      = b.BranchId);
+end
 IF @nRequisitionStatus=@ApprovedStatusId 
 
 BEGIN

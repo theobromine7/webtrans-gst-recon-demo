@@ -7,10 +7,10 @@ end
 
 go
 
-  -- lgt_sp_SelectPartyForPayableoutstandingbd 200 ,'%','%',''
+  -- lgt_sp_SelectPartyForPayableoutstandingbd 1000 ,'%','%',''
 CREATE  PROCEDURE lgt_sp_SelectPartyForPayableoutstandingbd   
 (  
-    @nTopRows INT = 10,                      
+    @nTopRows INT ,                      
     @sUserSearchText VARCHAR(30) = '',                      
     @sUmbrellaSearchText VARCHAR(30) = '',                      
     @sExcludeRowIds VARCHAR(2000) = NULL                              
@@ -28,7 +28,7 @@ BEGIN TRY
        set @nTopRows =500  
     END;  
     -- Fetch the top rows  
-    SELECT distinct TOP 200                      
+    SELECT distinct TOP (@nTopRows)                      
            
        h.row_id AS Code
 		,h.cust_name Text

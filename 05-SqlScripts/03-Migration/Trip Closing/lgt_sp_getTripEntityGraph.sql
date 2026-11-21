@@ -32,6 +32,8 @@ WHERE v.row_id = @VehicleId;
         CAST(t.loaded_km AS FLOAT) AS loaded_km,    
         CAST(t.operation_km AS FLOAT) AS operation_km, CAST(t.start_km AS FLOAT) AS start_km, CAST(t.close_km AS FLOAT) AS close_km,    
         t.close_date,  
+        t.document_from_date,
+        t.document_to_date,
         t.createDate,
         t.updateDate,
         t.createdBy,
@@ -432,8 +434,8 @@ SELECT
     th.temposheet_no                   ,--AS DRSNo,    
     th.IsExcluded,    
     th.drivername                          ,--AS drivername,    
-    --th.tdate                   ,--AS EntryDate,    
-    th.tdate    as createdatetime                          ,--AS tdate,    
+    th.createdatetime                     ,--AS EntryDate,    
+    th.tdate                              ,--AS tdate,    
     th.ttime                              ,--AS ttime,    
     th.remarks                            ,--AS Remark,    
     th.contactno                          ,--AS DriverNumber,    
@@ -530,6 +532,23 @@ WHERE
         (SELECT lh.lhs_no        
          FROM TBL_LHS_HEAD lh WITH (NOLOCK)         
          WHERE lh.row_id = thead.lhs_id2lhs_head) AS LhsHead_Text,        
+        thead.Doc_Type2app_list AS DocType_Code,
+        CASE
+            WHEN thead.lhs_id2lhs_head IS NOT NULL THEN 'LHS'
+            WHEN EXISTS (SELECT 1 FROM TBL_TEMPOSHEET_HEAD ts WITH (NOLOCK) WHERE ts.row_id = thead.Doc_Id) THEN 'DRS'
+            WHEN EXISTS (SELECT 1 FROM TBL_LHS_HEAD lh WITH (NOLOCK) WHERE lh.row_id = thead.Doc_Id) THEN 'LHS'
+            ELSE COALESCE((SELECT elm.name FROM TBL_APP_LIST_ELM elm WITH (NOLOCK)
+                           WHERE elm.row_id = thead.Doc_Type2app_list), '')
+        END AS DocType_Text,
+        COALESCE(thead.Doc_Id, thead.lhs_id2lhs_head) AS DocNo_Code,
+        CASE
+            WHEN thead.lhs_id2lhs_head IS NULL
+                 AND EXISTS (SELECT 1 FROM TBL_TEMPOSHEET_HEAD ts WITH (NOLOCK) WHERE ts.row_id = thead.Doc_Id)
+                THEN (SELECT ts.temposheet_no FROM TBL_TEMPOSHEET_HEAD ts WITH (NOLOCK)
+                      WHERE ts.row_id = thead.Doc_Id)
+            ELSE (SELECT lh.lhs_no FROM TBL_LHS_HEAD lh WITH (NOLOCK)
+                  WHERE lh.row_id = COALESCE(thead.Doc_Id, thead.lhs_id2lhs_head))
+        END AS DocNo_Text,
         -- Trip        
         thead.trip_id2trip_head AS TripHead_Code,        
         (SELECT trip.tripid         

@@ -468,7 +468,7 @@ GROUP BY LhsRowId;";
                 return sDocumentType switch
                 {
                     "LHS" => aLhsIds.Contains(nDocumentId),
-                    "DRS" => aDrsIds.Contains(nDocumentId),
+                    "DRS" or "TS" => aDrsIds.Contains(nDocumentId),
                     // First-mile documents are not part of the DOC grid.
                     // Preserve them so existing first-mile workflow is unchanged.
                     _ => true
@@ -482,7 +482,7 @@ GROUP BY LhsRowId;";
                 .Where(x => isDocumentInDocTab(x.DocType, x.DocNo, x.LhsId2LhsHead))
                 .ToList();
             oTripEntity.ExpenseDetails = oTripEntity.ExpenseDetails
-                .Where(x => isDocumentInDocTab(null, null, x.LhsHead))
+                .Where(x => isDocumentInDocTab(x.DocType, x.DocNo, x.LhsHead))
                 .ToList();
         }
 
@@ -1071,7 +1071,22 @@ SET NUMERIC_ROUNDABORT OFF;
             }
 
 
-            sPostSaveSql = "";
+            // The generic ORM omits nullable values from UPDATE statements.
+            // Apply these two nullable header dates explicitly so clearing a
+            // previously saved date persists as SQL NULL, not the old value.
+            string sDocumentFromDateSql = entity.TripDetail.DocumentFromDate.HasValue
+                ? $"CONVERT(date, '{entity.TripDetail.DocumentFromDate.Value:yyyy-MM-dd}', 23)"
+                : "NULL";
+            string sDocumentToDateSql = entity.TripDetail.DocumentToDate.HasValue
+                ? $"CONVERT(date, '{entity.TripDetail.DocumentToDate.Value:yyyy-MM-dd}', 23)"
+                : "NULL";
+
+            sPostSaveSql = $@"
+UPDATE dbo.tbl_trip
+SET document_from_date = {sDocumentFromDateSql},
+    document_to_date = {sDocumentToDateSql}
+WHERE row_id = {entity.TripDetail.RowId};
+";
 
             List<int> aFirstMileDocIds = new();
             foreach (var charge in entity.FirstMileCharges)

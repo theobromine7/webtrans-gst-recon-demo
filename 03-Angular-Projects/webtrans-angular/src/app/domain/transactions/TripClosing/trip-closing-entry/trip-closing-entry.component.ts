@@ -70,6 +70,7 @@ interface TripDocumentVM {
 
   // optional helpers
   _sourceRef?: any; // original object
+  _autoExcludedByDate?: boolean;
 }
 
 let ManageMsgPanel: any = {};
@@ -730,6 +731,10 @@ export class TripClosingentryComponent implements OnInit {
     return this.isExcludedFromTripTotal(rec);
   }
 
+  isDocumentAutoExcluded(rec: any): boolean {
+    return rec?._autoExcludedByDate === true || rec?._sourceRef?._autoExcludedByDate === true;
+  }
+
   areAllDocumentsExcluded(): boolean {
     const aDocuments = [
       ...oGbThis.getActiveRows(oGbThis.oDataEntity?.lhsheadList),
@@ -753,6 +758,9 @@ export class TripClosingentryComponent implements OnInit {
       ...oGbThis.getActiveRows(oGbThis.oDataEntity?.drsheadList),
     ];
     aDocuments.forEach((oDocument: any) => {
+      if (!lExclude && oGbThis.isDocumentAutoExcluded(oDocument)) {
+        return;
+      }
       oDocument.Exclude = lExclude;
       oDocument.IsExcluded = lExclude;
       oGbThis.markRecordAsUpdated(oDocument);
@@ -772,6 +780,15 @@ export class TripClosingentryComponent implements OnInit {
 
   setRecordExcluded(rec: any, lIsExcluded: boolean): void {
     if (!rec) {
+      return;
+    }
+
+    if (oGbThis.isDocumentAutoExcluded(rec)) {
+      ManageMsgPanel.showScreenMessage(
+        MsgType.Info,
+        'This document is outside the selected date range and must remain excluded.',
+        'head',
+      );
       return;
     }
 
@@ -1079,6 +1096,13 @@ export class TripClosingentryComponent implements OnInit {
       oGbThis.oDataEntity.TripDetail.TransactionDate = sTransactionDate.toString().substring(0, 10);
     }
 
+    ['DocumentFromDate', 'DocumentToDate'].forEach((sFieldName: string) => {
+      const sDateValue = oGbThis.oDataEntity.TripDetail[sFieldName];
+      if (sDateValue) {
+        oGbThis.oDataEntity.TripDetail[sFieldName] = sDateValue.toString().substring(0, 10);
+      }
+    });
+
     if (!oGbThis.oDataEntity.TripDetail.Driver.Text && oGbThis.oDataEntity.TripDetail.DriverName) {
       oGbThis.oDataEntity.TripDetail.Driver.Text = oGbThis.oDataEntity.TripDetail.DriverName;
     }
@@ -1223,6 +1247,14 @@ export class TripClosingentryComponent implements OnInit {
         (lIsFinalClose || nCloseKm > 0) && nCloseKm < nStartKm) {
       aErrors.push('Close KM cannot be less than Start KM.');
     }
+
+    if (oGbThis.isTripClosingDateFilterEnabled()) {
+      const documentFromDate = oGbThis.parseDocumentDate(oTripDetail.DocumentFromDate);
+      const documentToDate = oGbThis.parseDocumentDate(oTripDetail.DocumentToDate);
+      if (documentFromDate && documentToDate && documentFromDate.getTime() > documentToDate.getTime()) {
+        aErrors.push('Document From Date cannot be later than Document To Date.');
+      }
+    }
     // if (oGbThis.isMissingCombo(oTripDetail.PayMode)) {
     //   aErrors.push('Please select Pay Mode.');
     // }
@@ -1341,6 +1373,18 @@ export class TripClosingentryComponent implements OnInit {
     this.createExcludeColumn(),
   ];
 
+  excludedLhsDrsColumnDefs: any[] = [
+    this.createActionColumn(false, 'lasindents'),
+    this.createExcludeColumn(true),
+    { headerName: 'Doc Id', field: 'DocId', minWidth: 145 },
+    { headerName: 'Created Date', valueGetter: (params: any) => this.getDateText(params.data?.CreatedDate), minWidth: 145 },
+    { headerName: 'Doc Type', field: 'DocType', minWidth: 105 },
+    { headerName: 'From', field: 'Date', minWidth: 145 },
+    { headerName: 'To', field: 'Description', minWidth: 145 },
+    { headerName: 'Touching Branches', field: 'TouchingBranches', minWidth: 220 },
+    { headerName: 'Run Distance', field: 'Amount', minWidth: 120 },
+  ];
+
   emptyRunColumnDefs: any[] = [
     this.createActionColumn(true, 'emptyrun'),
     { headerName: 'KM', field: 'Km', minWidth: 120 },
@@ -1406,13 +1450,14 @@ export class TripClosingentryComponent implements OnInit {
     this.createActionColumn(true, 'expenses'),
     { headerName: 'Date', valueGetter: (params: any) => this.getDateText(params.data?.CreatedDate || params.data?.ExpenseDate), minWidth: 140 },
     { headerName: 'Expense Head', valueGetter: (params: any) => this.getDisplayText(params.data?.ChargeHead), minWidth: 220 },
+    { headerName: 'Document Type', valueGetter: (params: any) => this.getDisplayText(params.data?.DocType), minWidth: 150 },
+    { headerName: 'Document ID', valueGetter: (params: any) => this.getDocNoText(params.data), minWidth: 175 },
     { headerName: 'Description', field: 'Description', minWidth: 220 },
     { headerName: 'Amount', field: 'Amount', minWidth: 130 },
     { headerName: 'Payment Mode', valueGetter: (params: any) => this.getDisplayText(params.data?.PaymentMode), minWidth: 155 },
     { headerName: 'Transaction ID', field: 'TransactionId', minWidth: 165 },
     { headerName: 'Transaction Date', valueGetter: (params: any) => this.getDateText(params.data?.TransactionDate), minWidth: 165 },
     { headerName: 'Vehicle', valueGetter: (params: any) => this.getDisplayText(params.data?.Vehicle), minWidth: 160 },
-    { headerName: 'LHS', valueGetter: (params: any) => this.getDisplayText(params.data?.LhsHead), minWidth: 160 },
     { headerName: 'Remarks', valueGetter: (params: any) => params.data?.Remark || params.data?.Remarks || '', minWidth: 240 },
     this.createExcludeColumn(),
   ];
@@ -1533,30 +1578,43 @@ export class TripClosingentryComponent implements OnInit {
     };
   }
 
-  private createExcludeColumn(): any {
+  private createExcludeColumn(lPinned: boolean = false): any {
     return {
       headerName: 'Exclude',
       width: 92,
       minWidth: 92,
       maxWidth: 100,
+      pinned: lPinned ? 'left' : undefined,
+      suppressSizeToFit: lPinned,
       cellClass: 'trip-grid-exclude-cell',
       cellRenderer: (params: any) => {
         const lTripLocked = this.isTripClosedForEntry();
+        const lDateLocked = this.isDocumentAutoExcluded(params.data);
         const oCheckbox = document.createElement('input');
         oCheckbox.type = 'checkbox';
         oCheckbox.className = 'trip-grid-exclude-check';
         oCheckbox.setAttribute('data-action', 'exclude');
         oCheckbox.checked = this.isRecordExcluded(params.data);
-        oCheckbox.disabled = lTripLocked;
-        oCheckbox.title = lTripLocked ? 'Trip is closed. Exclusion cannot be changed.' : '';
+        oCheckbox.disabled = lTripLocked || lDateLocked;
+        oCheckbox.title = lTripLocked
+          ? 'Trip is closed. Exclusion cannot be changed.'
+          : lDateLocked
+            ? 'Outside the selected document date range.'
+            : '';
         oCheckbox.addEventListener('click', (oEvent: MouseEvent) => {
           oEvent.stopPropagation();
         });
         oCheckbox.addEventListener('change', (oEvent: Event) => {
           oEvent.stopPropagation();
-          if (this.isTripClosedForEntry()) {
+          if (this.isTripClosedForEntry() || this.isDocumentAutoExcluded(params.data)) {
             oCheckbox.checked = this.isRecordExcluded(params.data);
-            ManageMsgPanel.showScreenMessage(MsgType.Error, 'Trip is closed. Existing trip details cannot be modified.', 'head');
+            ManageMsgPanel.showScreenMessage(
+              this.isTripClosedForEntry() ? MsgType.Error : MsgType.Info,
+              this.isTripClosedForEntry()
+                ? 'Trip is closed. Existing trip details cannot be modified.'
+                : 'This document is outside the selected date range and must remain excluded.',
+              'head',
+            );
             return;
           }
           this.setRecordExcluded(params.data, oCheckbox.checked);
@@ -1896,9 +1954,46 @@ if (
   }
   UnionList: TripDocumentVM[] = [];
   ExcludedUnionList: TripDocumentVM[] = [];
+  get documentFromDate(): string {
+    return this.oDataEntity?.TripDetail?.DocumentFromDate || '';
+  }
+
+  set documentFromDate(value: string) {
+    this.oDataEntity = this.oDataEntity || {};
+    this.oDataEntity.TripDetail = this.oDataEntity.TripDetail || {};
+    this.oDataEntity.TripDetail.DocumentFromDate = value || null;
+  }
+
+  get documentToDate(): string {
+    return this.oDataEntity?.TripDetail?.DocumentToDate || '';
+  }
+
+  set documentToDate(value: string) {
+    this.oDataEntity = this.oDataEntity || {};
+    this.oDataEntity.TripDetail = this.oDataEntity.TripDetail || {};
+    this.oDataEntity.TripDetail.DocumentToDate = value || null;
+  }
+
+  isTripClosingDateFilterEnabled(): boolean {
+    const value = this.oAppVariables?.LGT_IS_SHOW_TRIP_CLOSING_DATE_FILTER;
+    return value === 1 || value === true || String(value ?? '').trim() === '1';
+  }
   showExcludedDocumentsModal: boolean = false;
+  excludedDocumentIdFilter: string = '';
+
+  get FilteredExcludedUnionList(): TripDocumentVM[] {
+    const sFilter = (oGbThis.excludedDocumentIdFilter || '').trim().toLowerCase();
+    if (!sFilter) {
+      return oGbThis.ExcludedUnionList;
+    }
+
+    return oGbThis.ExcludedUnionList.filter((oDocument: TripDocumentVM) =>
+      String(oDocument?.DocId || '').toLowerCase().includes(sFilter),
+    );
+  }
 
   openExcludedDocumentsModal(): void {
+    oGbThis.excludedDocumentIdFilter = '';
     oGbThis.showExcludedDocumentsModal = true;
   }
 
@@ -2760,6 +2855,112 @@ if (
     }
   }
 
+  get autoExcludedDocumentCount(): number {
+    return [
+      ...oGbThis.getActiveRows(oGbThis.oDataEntity?.lhsheadList),
+      ...oGbThis.getActiveRows(oGbThis.oDataEntity?.drsheadList),
+    ].filter((oDocument: any) => oDocument?._autoExcludedByDate === true).length;
+  }
+
+  clearDocumentDateFilter(): void {
+    oGbThis.documentFromDate = '';
+    oGbThis.documentToDate = '';
+    oGbThis.markRecordAsUpdated(oGbThis.oDataEntity?.TripDetail);
+    oGbThis.applyDocumentDateFilter();
+  }
+
+  onDocumentDateFilterChange(): void {
+    oGbThis.markRecordAsUpdated(oGbThis.oDataEntity?.TripDetail);
+    oGbThis.applyDocumentDateFilter();
+  }
+
+  private parseDocumentDate(value: any): Date | null {
+    if (!value) return null;
+    if (value instanceof Date && !isNaN(value.getTime())) {
+      return new Date(value.getFullYear(), value.getMonth(), value.getDate());
+    }
+
+    const raw = value.EntryValue || value.SqlValue || value.Value || value;
+    if (!raw) return null;
+    const textValue = String(raw).trim();
+    let match = textValue.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
+    let parsed: Date;
+    if (match) {
+      parsed = new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]));
+    } else {
+      match = textValue.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (match) {
+        parsed = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+      } else {
+        const timestamp = Date.parse(textValue);
+        if (isNaN(timestamp)) return null;
+        const dateValue = new Date(timestamp);
+        parsed = new Date(dateValue.getFullYear(), dateValue.getMonth(), dateValue.getDate());
+      }
+    }
+    return isNaN(parsed.getTime()) ? null : parsed;
+  }
+
+  private getTripDocumentCreatedDate(oDocument: any): any {
+    return oDocument?.CreatedDate || oDocument?.create_dt || oDocument?.EntryDate ||
+      oDocument?.CreateDate || oDocument?.createdatetime || oDocument?.TDate || null;
+  }
+
+  applyDocumentDateFilter(): void {
+    const fromDate = oGbThis.parseDocumentDate(oGbThis.documentFromDate);
+    const toDate = oGbThis.parseDocumentDate(oGbThis.documentToDate);
+    if (fromDate && toDate && fromDate.getTime() > toDate.getTime()) {
+      ManageMsgPanel.showScreenMessage(
+        MsgType.Error,
+        'Document From Date cannot be later than To Date.',
+        'head',
+      );
+      return;
+    }
+
+    const hasDateFilter = !!fromDate || !!toDate;
+    const documents = [
+      ...oGbThis.getActiveRows(oGbThis.oDataEntity?.lhsheadList),
+      ...oGbThis.getActiveRows(oGbThis.oDataEntity?.drsheadList),
+    ];
+
+    documents.forEach((oDocument: any) => {
+      const documentDate = oGbThis.parseDocumentDate(oGbThis.getTripDocumentCreatedDate(oDocument));
+      const isOutsideRange = hasDateFilter && (
+        !documentDate ||
+        (!!fromDate && documentDate.getTime() < fromDate.getTime()) ||
+        (!!toDate && documentDate.getTime() > toDate.getTime())
+      );
+
+      if (isOutsideRange) {
+        if (oDocument._autoExcludedByDate !== true) {
+          oDocument._excludedBeforeDateFilter = oGbThis.isRecordExcluded(oDocument);
+        }
+        oDocument._autoExcludedByDate = true;
+        oDocument.Exclude = true;
+        oDocument.IsExcluded = true;
+        oGbThis.markRecordAsUpdated(oDocument);
+      } else if (oDocument._autoExcludedByDate === true) {
+        const previousState = oDocument._excludedBeforeDateFilter === true;
+        oDocument._autoExcludedByDate = false;
+        oDocument.Exclude = previousState;
+        oDocument.IsExcluded = previousState;
+        delete oDocument._excludedBeforeDateFilter;
+        oGbThis.markRecordAsUpdated(oDocument);
+      }
+    });
+
+    oGbThis.buildUnionList();
+    oGbThis.oChangeDetectorRef.detectChanges();
+    ManageMsgPanel.showScreenMessage(
+      MsgType.Info,
+      hasDateFilter
+        ? `${oGbThis.autoExcludedDocumentCount} document(s) outside the selected date range were excluded.`
+        : 'Document date filter cleared. All documents are available.',
+      'head',
+    );
+  }
+
   buildUnionList() {
     const result: TripDocumentVM[] = [];
     const getRefText = (oRef: any): string =>
@@ -2784,7 +2985,8 @@ if (
           Description: getRefText(lhs.DestinationCity) || getRefText(lhs.FinalBranch),
           TouchingBranches: lhs.TouchingBranches || '',
           Amount: lhs.TripDistance || lhs.RemainingDistance || '',
-          Exclude: lhs.Exclude,
+          Exclude: oGbThis.isRecordExcluded(lhs),
+          _autoExcludedByDate: lhs._autoExcludedByDate === true,
           _sourceRef: lhs,
         });
       }
@@ -2809,7 +3011,8 @@ if (
           Description: getRefText(drs.ToLocation),
           TouchingBranches: '',
           Amount: drs.Distance || drs.StartKms || '',
-          Exclude: drs.Exclude,
+          Exclude: oGbThis.isRecordExcluded(drs),
+          _autoExcludedByDate: drs._autoExcludedByDate === true,
           _sourceRef: drs,
         });
       }
@@ -2827,7 +3030,7 @@ if (
   getTripClosingPageData(): void {
     const oDataInPackets = {
       AppVariableNames:
-        'LGT_ADV_ROW_ID,LGT_INVOICE_PRINT_URL,LGT_TRIP_CLOSING_PRINT_URL,LGT_IS_CALL_ANGULAR_PRINT',
+        'LGT_ADV_ROW_ID,LGT_INVOICE_PRINT_URL,LGT_TRIP_CLOSING_PRINT_URL,LGT_IS_CALL_ANGULAR_PRINT,LGT_IS_SHOW_TRIP_CLOSING_DATE_FILTER',
       AppListRefNames: 'DOCUMENT_TYPE,BILL_RECEIPT_TYPES,EMPTY_RUN_TYPE',
       EntityRowId: sGbEntityRowId,
     };
@@ -2891,6 +3094,9 @@ if (
         );
 
         oGbThis.buildUnionList();
+        if (oGbThis.isTripClosingDateFilterEnabled() && (oGbThis.documentFromDate || oGbThis.documentToDate)) {
+          oGbThis.applyDocumentDateFilter();
+        }
         oGbThis.buildAdvanceVMList();
         oGbThis.refreshTripTabGridRows();
         ManageMsgPanel.showScreenMessage(
@@ -3003,6 +3209,9 @@ else{
           oGbThis.oDataEntity.Exclusions = oSavedExclusions;
           oGbThis.applySavedExclusionState(oSavedExclusions);
           oGbThis.buildUnionList();
+          if (oGbThis.isTripClosingDateFilterEnabled() && (oGbThis.documentFromDate || oGbThis.documentToDate)) {
+            oGbThis.applyDocumentDateFilter();
+          }
           oGbThis.buildAdvanceVMList();
           oGbThis.refreshTripTabGridRows();
         }
@@ -3081,6 +3290,9 @@ oGbThis.oDataEntity.TripDetail.IsSettleNow= 0;
             oGbThis.normalizeTripDetailHeaderFields();
             oGbThis.normalizeTripClosingDocumentFields();
             oGbThis.buildUnionList();
+            if (oGbThis.isTripClosingDateFilterEnabled() && (oGbThis.documentFromDate || oGbThis.documentToDate)) {
+              oGbThis.applyDocumentDateFilter();
+            }
             oGbThis.buildAdvanceVMList();
             oGbThis.refreshTripTabGridRows();
             const statusMessage = oApiResponse.DataOutPackets.StatusMsg;

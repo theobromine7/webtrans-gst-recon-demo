@@ -138,6 +138,12 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.TripClosing
 
         public int? IsFinaltrip { get; set; } = 0;
 
+        [DBColumn("document_from_date")]
+        public DateTime? DocumentFromDate { get; set; }
+
+        [DBColumn("document_to_date")]
+        public DateTime? DocumentToDate { get; set; }
+
         //
     }
 

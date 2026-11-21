@@ -276,6 +276,8 @@
 
 .vtr-data-cell {
 	min-width: var(--vtr-col-w);
+	text-align: right;
+	justify-content: flex-end;
 }
 
 .vtr-label-cell {
@@ -376,43 +378,22 @@
 }
 
 /* ---- metric rows --------------------------------------------------------- */
-.vtr-note-row .vtr-label-cell {
+.vtr-section-row .vtr-label-cell {
 	background: #fffbe8;
 	color: #6d5d21;
 	font-style: italic;
 }
 
-.vtr-note-row .vtr-cell {
+.vtr-section-row .vtr-cell {
 	background: #fffdf2;
 }
 
-.vtr-note-row .vtr-label-cell {
-	background: #fffbe8;
-}
-
-.vtr-note-cell {
+.vtr-section-cell {
 	flex: 1 1 0;
 	min-width: 0;
 	position: relative;
 	padding: 0;
 	white-space: normal;
-}
-
-/* absolutely positioned so the long note never widens the scrollable area */
-.vtr-note-text {
-	position: absolute;
-	top: 0;
-	right: 8px;
-	bottom: 0;
-	left: 8px;
-	display: -webkit-box;
-	/* -webkit-line-clamp: 2; */
-	-webkit-box-orient: vertical;
-	overflow: hidden;
-	align-items: center;
-	font-size: 11px;
-	line-height: 1.3;
-	color: #5f6b76;
 	padding-top: 4px;
 }
 

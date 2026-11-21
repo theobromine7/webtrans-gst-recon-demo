@@ -31,6 +31,7 @@ BEGIN
     END;
 
     SET @DocType = NULLIF(UPPER(LTRIM(RTRIM(ISNULL(@DocType, '')))), '');
+    IF @DocType = 'TS' SET @DocType = 'DRS';
 
     SELECT TOP (@nTopRows) Code, DocNo, DocType
     FROM

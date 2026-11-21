@@ -101,8 +101,11 @@ BEGIN
     (
         SELECT
             fuel.trip_id2trip_head AS TripRowId,
-            SUM(CAST(fuel.liter AS FLOAT)) AS DieselLitres
+            SUM(CAST(fuel.liter AS FLOAT)) AS DieselLitres,
+            SUM(CAST(ISNULL(fuel.total_amount, 0) AS FLOAT)) AS DieselExpenseAmount
         FROM dbo.tbl_fuel_details fuel
+        INNER JOIN FilteredTrips filtered
+            ON filtered.TripRowId = fuel.trip_id2trip_head
         WHERE ISNULL(fuel.IsExcluded, 0) = 0
         GROUP BY fuel.trip_id2trip_head
     ),
@@ -114,69 +117,6 @@ BEGIN
         FROM dbo.tbl_lhs_advance advance
         WHERE ISNULL(advance.IsExcluded, 0) = 0
         GROUP BY advance.lhs_advance2lhs_head
-    ),
-    TripAdvance AS
-    (
-        SELECT
-            lhs.lhs_head2trip AS TripRowId,
-            SUM(CAST(ISNULL(advance.amount, 0) AS FLOAT)) AS AdvanceAmount
-        FROM dbo.tbl_lhs_advance advance
-        INNER JOIN dbo.tbl_lhs_head lhs
-            ON lhs.row_id = advance.lhs_advance2lhs_head
-        WHERE ISNULL(advance.IsExcluded, 0) = 0
-          AND lhs.lhs_head2trip IS NOT NULL
-          AND ISNULL(lhs.IsExcluded, 0) = 0
-        GROUP BY lhs.lhs_head2trip
-    ),
-    TripCharges AS
-    (
-        SELECT
-            expense.trip_id2trip_head AS TripRowId,
-            SUM(CAST(expense.amount AS FLOAT)) AS AllCharges,
-            SUM(CASE WHEN charge.title LIKE '%DIESEL%'
-                     THEN CAST(expense.amount AS FLOAT) END) AS DieselCharges,
-            SUM(CASE WHEN charge.title LIKE '%FLEET%'
-                     THEN CAST(expense.amount AS FLOAT) END) AS FleetCharges,
-            SUM(CASE WHEN charge.title LIKE '%GREEN%TAX%'
-                     THEN CAST(expense.amount AS FLOAT) END) AS GreenTax,
-            SUM(CASE WHEN charge.title LIKE '%TOLL%'
-                     THEN CAST(expense.amount AS FLOAT) END) AS Toll,
-            SUM(CASE WHEN charge.title LIKE '%HAMALI%'
-                     THEN CAST(expense.amount AS FLOAT) END) AS Hamali,
-            SUM(CASE WHEN charge.title LIKE '%LUNCH%'
-                     THEN CAST(expense.amount AS FLOAT) END) AS Lunch,
-            SUM(CASE WHEN charge.title LIKE '%ROAD%'
-                     THEN CAST(expense.amount AS FLOAT) END) AS Road,
-            SUM(CASE WHEN charge.title LIKE '%WEIGH%'
-                     THEN CAST(expense.amount AS FLOAT) END) AS WeighBridge,
-            SUM(CASE WHEN charge.title LIKE '%DRIVER%SALARY%'
-                           AND charge.title NOT LIKE '%FINAL%'
-                     THEN CAST(expense.amount AS FLOAT) END) AS DriverSalary,
-            SUM(CASE WHEN charge.title LIKE '%REIMBURS%'
-                     THEN CAST(expense.amount AS FLOAT) END) AS DriverReimbursement,
-            SUM(CASE WHEN charge.title LIKE '%TYRE%PUNCTURE%'
-                     THEN CAST(expense.amount AS FLOAT) END) AS TyrePuncture,
-            SUM(CASE WHEN charge.title LIKE '%INCENTIVE%'
-                     THEN CAST(expense.amount AS FLOAT) END) AS Incentives,
-            SUM(CASE WHEN charge.title LIKE '%TYRE%PURCHASE%'
-                     THEN CAST(expense.amount AS FLOAT) END) AS TyrePurchase,
-            SUM(CASE WHEN charge.title LIKE '%MAINT%'
-                     THEN CAST(expense.amount AS FLOAT) END) AS Maintenance,
-            SUM(CASE WHEN charge.title LIKE '%FINAL%SALARY%'
-                           OR charge.title LIKE '%SALARY%FINAL%'
-                     THEN CAST(expense.amount AS FLOAT) END) AS DriverFinalSalary,
-            SUM(CASE WHEN charge.title LIKE '%TRAFFIC%CHALLAN%'
-                     THEN CAST(expense.amount AS FLOAT) END) AS TrafficChallan,
-            SUM(CASE WHEN charge.title LIKE '%RTO%'
-                     THEN CAST(expense.amount AS FLOAT) END) AS RTO,
-            SUM(CASE WHEN charge.title LIKE '%SALARY%ADVANCE%'
-                           OR charge.title LIKE '%ADVANCE%SALARY%'
-                     THEN CAST(expense.amount AS FLOAT) END) AS SalaryAdvance
-        FROM dbo.TBL_TRIP_EXPENSE_DETAILS expense
-        LEFT JOIN dbo.TBL_CHRG_HEAD charge
-            ON charge.row_id = expense.charge2charge_head
-        WHERE ISNULL(expense.IsExcluded, 0) = 0
-        GROUP BY expense.trip_id2trip_head
     ),
     TripActualKm AS
     (
@@ -234,27 +174,7 @@ BEGIN
             route.LatePenaltyAmount,
             route.DriverPenaltyPerKm,
             ISNULL(tripFuel.DieselLitres, 0) AS TripDieselLitres,
-            charges.AllCharges AS TripAllCharges,
-            charges.DieselCharges AS TripDieselCharges,
-            charges.FleetCharges AS TripFleetCharges,
-            charges.GreenTax AS TripGreenTax,
-            charges.Toll AS TripToll,
-            charges.Hamali AS TripHamali,
-            charges.Lunch AS TripLunch,
-            charges.Road AS TripRoad,
-            charges.WeighBridge AS TripWeighBridge,
-            charges.DriverSalary AS TripDriverSalary,
-            charges.DriverReimbursement AS TripDriverReimbursement,
-            charges.TyrePuncture AS TripTyrePuncture,
-            charges.Incentives AS TripIncentives,
-            charges.TyrePurchase AS TripTyrePurchase,
-            charges.Maintenance AS TripMaintenance,
-            charges.DriverFinalSalary AS TripDriverFinalSalary,
-            charges.TrafficChallan AS TripTrafficChallan,
-            charges.RTO AS TripRTO,
-            charges.SalaryAdvance AS TripSalaryAdvance,
-            charges.Maintenance AS TripMaintenanceCost,
-            ISNULL(tripAdvance.AdvanceAmount, 0) AS TripAdvanceTotal,
+            ISNULL(tripFuel.DieselExpenseAmount, 0) AS TripDieselExpenseAmount,
             tripActualKm.ActualKm AS TripActualKm,
             trip.OperationKm,
             ROW_NUMBER() OVER (PARTITION BY trip.TripRowId ORDER BY lhs.row_id) AS LhsOrdinal,
@@ -292,10 +212,6 @@ BEGIN
             ON advance.LhsRowId = lhs.row_id
         LEFT JOIN TripFuel tripFuel
             ON tripFuel.TripRowId = trip.TripRowId
-        LEFT JOIN TripCharges charges
-            ON charges.TripRowId = trip.TripRowId
-        LEFT JOIN TripAdvance tripAdvance
-            ON tripAdvance.TripRowId = trip.TripRowId
         LEFT JOIN TripActualKm tripActualKm
             ON tripActualKm.TripRowId = trip.TripRowId
         OUTER APPLY
@@ -318,7 +234,14 @@ BEGIN
             -- Keep report durations in whole minutes; the UI formats them as hours.minutes.
             CASE
                 WHEN source.LhsStartDateTime IS NULL OR source.LhsEndDateTime IS NULL THEN NULL
-                ELSE DATEDIFF_BIG(NANOSECOND, source.LhsStartDateTime, source.LhsEndDateTime) / 60000000000
+                ELSE CONVERT(
+                    BIGINT,
+                    ROUND(
+                        CAST(DATEDIFF_BIG(NANOSECOND, source.LhsStartDateTime, source.LhsEndDateTime) AS DECIMAL(38, 0))
+                            / 60000000000.0,
+                        0
+                    )
+                )
             END AS LhsTimeTakenMinutes,
             CASE
                 WHEN source.LhsTatDays IS NULL THEN NULL
@@ -387,14 +310,6 @@ BEGIN
                 THEN penalties.TripExcessKm * penalties.TripDriverPenaltyPerKm
                 ELSE NULL
             END AS TripExtraKmCharge,
-            SUM(CASE WHEN penalties.LhsExcessTimeMinutes > 0
-                     THEN ISNULL(penalties.LatePenaltyAmount, 0) ELSE 0 END)
-                OVER (PARTITION BY penalties.TripRowId) AS TripLatePenaltyTotal,
-            SUM(CASE WHEN penalties.LhsOrdinal = 1
-                          AND penalties.TripExcessKm IS NOT NULL
-                          AND penalties.TripDriverPenaltyPerKm IS NOT NULL
-                     THEN penalties.TripExcessKm * penalties.TripDriverPenaltyPerKm ELSE 0 END)
-                OVER (PARTITION BY penalties.TripRowId) AS TripExtraKmChargeTotal,
             SUM(ISNULL(penalties.LhsFreight, 0))
                 OVER (PARTITION BY penalties.TripRowId) AS TripFreight,
             MIN(penalties.LhsStartDateTime)
@@ -442,34 +357,8 @@ BEGIN
         report.TripExtraKmCharge,
         report.LhsDieselLitres,
         report.TripDieselLitres,
-        report.TripAllCharges - ISNULL(report.TripDieselCharges, 0) AS TripExDieselExp,
-        report.TripAllCharges - ISNULL(report.TripDieselCharges, 0) - ISNULL(report.TripFleetCharges, 0) AS TripExFleetExp,
-        report.TripGreenTax,
-        report.TripToll,
-        report.TripHamali,
-        report.TripLunch,
-        report.TripRoad,
-        report.TripWeighBridge,
-        report.TripDriverSalary,
-        report.TripDriverReimbursement,
-        report.TripTyrePuncture,
-        report.TripIncentives,
-        report.TripTyrePurchase,
-        report.TripMaintenance,
-        report.TripDriverFinalSalary,
-        report.TripTrafficChallan,
-        report.TripRTO,
+        report.TripDieselExpenseAmount,
         report.LhsAdvance,
-        report.TripSalaryAdvance,
-        ISNULL(report.TripDriverFinalSalary, 0)
-            - ISNULL(report.TripTrafficChallan, 0)
-            - ISNULL(report.TripRTO, 0)
-            - ISNULL(report.TripAdvanceTotal, 0)
-            - ISNULL(report.TripSalaryAdvance, 0)
-            - ISNULL(report.TripLatePenaltyTotal, 0)
-            - ISNULL(report.TripExtraKmChargeTotal, 0) AS TripFinalPayable,
-        report.TripAllCharges,
-        report.TripMaintenanceCost,
         report.TripTotalKm,
         CASE
             WHEN report.TripStartDateTime IS NULL OR report.TripEndDateTime IS NULL THEN NULL
@@ -481,29 +370,119 @@ BEGIN
     FROM ReportRows report
     ORDER BY report.VehicleNo, report.TripCreateDate, report.TripRowId, report.LhsRowId;
 
+    ;WITH FilteredTrips AS
+    (
+        SELECT trip.row_id AS TripRowId
+        FROM dbo.tbl_trip trip
+        WHERE trip.createDate >= @dFromDate
+          AND trip.createDate < @dToDateExclusive
+          AND ISNULL(trip.close_km, 0) > 0
+          AND (
+                @lVehicleFilter = 0
+                OR EXISTS (
+                    SELECT 1
+                    FROM @VehicleRowIds selectedVehicle
+                    WHERE selectedVehicle.RowId = trip.vehicle_no
+                )
+          )
+    ),
+    TripChargeAmounts AS
+    (
+        SELECT
+            trip.TripRowId,
+            expense.charge2charge_head AS ChargeHeadRowId,
+            SUM(CAST(ISNULL(expense.amount, 0) AS FLOAT)) AS ChargeHeadAmount
+        FROM FilteredTrips trip
+        INNER JOIN dbo.TBL_TRIP_EXPENSE_DETAILS expense
+            ON expense.trip_id2trip_head = trip.TripRowId
+        WHERE ISNULL(expense.IsExcluded, 0) = 0
+        GROUP BY trip.TripRowId, expense.charge2charge_head
+    ),
+    TemplateChargeHeads AS
+    (
+        SELECT
+            detail.chrg_tmpl_det2chrg_head AS ChargeHeadRowId,
+            MIN(detail.[rank]) AS ChargeHeadSequence
+        FROM dbo.tbl_chrg_tmpl_def template WITH (NOLOCK)
+        INNER JOIN dbo.tbl_chrg_tmpl_det detail WITH (NOLOCK)
+            ON detail.chrg_tmpl_det2chrg_tmpl_def = template.row_id
+        WHERE template.tml_id = 'TRIPENTRY'
+        GROUP BY detail.chrg_tmpl_det2chrg_head
+    ),
+    -- Heads of the TRIPENTRY template PLUS any head that actually has an expense on a filtered trip.
+    -- Previously only template heads were returned, so expenses saved under other heads were dropped
+    -- and Total Trip Cost showed 0 for those trips.
+    TripEntryChargeHeads AS
+    (
+        SELECT
+            charge.row_id AS ChargeHeadRowId,
+            charge.title AS ChargeHeadName,
+            MIN(heads.ChargeHeadSequence) AS ChargeHeadSequence
+        FROM
+        (
+            SELECT ChargeHeadRowId, ChargeHeadSequence FROM TemplateChargeHeads
+            UNION ALL
+            SELECT DISTINCT ChargeHeadRowId, CAST(NULL AS INT) FROM TripChargeAmounts
+        ) heads
+        INNER JOIN dbo.TBL_CHRG_HEAD charge WITH (NOLOCK)
+            ON charge.row_id = heads.ChargeHeadRowId
+        GROUP BY charge.row_id, charge.title
+    ),
+    TripFastagAmounts AS
+    (
+        SELECT
+            trip.TripRowId,
+            SUM(CAST(ISNULL(fastag.amount, 0) AS FLOAT)) AS FastagAmount
+        FROM dbo.tbl_toll_tax_detail fastag
+        CROSS APPLY
+        (
+            SELECT COALESCE(NULLIF(fastag.trip2trip, 0), fastag.trip_id2trip_head) AS TripRowId
+        ) fastagTrip
+        INNER JOIN FilteredTrips trip
+            ON trip.TripRowId = fastagTrip.TripRowId
+        WHERE ISNULL(fastag.IsExcluded, 0) = 0
+        GROUP BY trip.TripRowId
+    ),
+    TripDieselAmounts AS
+    (
+        SELECT
+            trip.TripRowId,
+            SUM(CAST(ISNULL(fuel.total_amount, 0) AS FLOAT)) AS DieselAmount
+        FROM dbo.tbl_fuel_details fuel
+        INNER JOIN FilteredTrips trip
+            ON trip.TripRowId = fuel.trip_id2trip_head
+        WHERE ISNULL(fuel.IsExcluded, 0) = 0
+        GROUP BY trip.TripRowId
+    )
     SELECT
-        trip.row_id AS TripRowId,
-        charge.row_id AS ChargeHeadRowId,
-        charge.title AS ChargeHeadName,
-        SUM(CAST(ISNULL(expense.amount, 0) AS FLOAT)) AS ChargeHeadAmount
-    FROM dbo.tbl_trip trip
-    INNER JOIN dbo.TBL_TRIP_EXPENSE_DETAILS expense
-        ON expense.trip_id2trip_head = trip.row_id
-    INNER JOIN dbo.TBL_CHRG_HEAD charge
-        ON charge.row_id = expense.charge2charge_head
-    WHERE trip.createDate >= @dFromDate
-      AND trip.createDate < @dToDateExclusive
-      AND ISNULL(trip.close_km, 0) > 0
-      AND ISNULL(expense.IsExcluded, 0) = 0
-      AND (
-            @lVehicleFilter = 0
-            OR EXISTS (
-                SELECT 1
-                FROM @VehicleRowIds selectedVehicle
-                WHERE selectedVehicle.RowId = trip.vehicle_no
-            )
-      )
-    GROUP BY trip.row_id, charge.row_id, charge.title
-    ORDER BY trip.row_id, charge.title;
+        trip.TripRowId,
+        chargeHead.ChargeHeadRowId,
+        chargeHead.ChargeHeadName,
+        chargeHead.ChargeHeadSequence,
+        CASE
+            WHEN UPPER(LTRIM(RTRIM(chargeHead.ChargeHeadName))) = 'FASTAG'
+                THEN COALESCE(fastagAmounts.FastagAmount, amounts.ChargeHeadAmount, 0)
+            WHEN UPPER(LTRIM(RTRIM(chargeHead.ChargeHeadName))) IN ('DIESEL EXP CALH', 'DIESEL EXP CDLH')
+                THEN 0
+            WHEN UPPER(LTRIM(RTRIM(chargeHead.ChargeHeadName))) IN ('DIESEL EXP', 'DIESEL EXPENSE')
+                THEN COALESCE(dieselAmounts.DieselAmount, amounts.ChargeHeadAmount, 0)
+            WHEN chargeHead.ChargeHeadName LIKE '%DIESEL%'
+                THEN COALESCE(dieselAmounts.DieselAmount, amounts.ChargeHeadAmount, 0)
+            ELSE ISNULL(amounts.ChargeHeadAmount, 0)
+        END AS ChargeHeadAmount
+    FROM FilteredTrips trip
+    CROSS JOIN TripEntryChargeHeads chargeHead
+    LEFT JOIN TripChargeAmounts amounts
+        ON amounts.TripRowId = trip.TripRowId
+       AND amounts.ChargeHeadRowId = chargeHead.ChargeHeadRowId
+    LEFT JOIN TripFastagAmounts fastagAmounts
+        ON fastagAmounts.TripRowId = trip.TripRowId
+    LEFT JOIN TripDieselAmounts dieselAmounts
+        ON dieselAmounts.TripRowId = trip.TripRowId
+    ORDER BY
+        trip.TripRowId,
+        CASE WHEN chargeHead.ChargeHeadSequence IS NULL THEN 1 ELSE 0 END,
+        chargeHead.ChargeHeadSequence,
+        chargeHead.ChargeHeadRowId;
 END
 GO
