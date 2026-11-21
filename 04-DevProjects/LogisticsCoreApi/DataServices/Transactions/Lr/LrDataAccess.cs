@@ -124,12 +124,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.Lr
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** Indent saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("Indent saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Indent saveEntityGraphMain()", oRetData);
             }
 
             return oRetResponse;
@@ -258,12 +253,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.Lr
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** Indent saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetValue.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetValue };
-                ApiLogService.writeExceptionApiLog("Indent saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Indent saveEntityGraphMain()", oRetValue);
             }
 
             return oRetResponse;
@@ -392,12 +382,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.Lr
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** Indent saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("Indent saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Indent saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }

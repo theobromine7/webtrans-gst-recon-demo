@@ -9,6 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Masters.City
 {
     public class CityDataService : BaseUiDataServicesHandler
@@ -43,10 +44,8 @@ namespace LogisticsCoreApi.DataServices.Masters.City
             }
             catch (Exception pException)
             {
-                string sExceptionMsg = "Error in City Master API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, pException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add(oPostData.FlowContext!, sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(pException, "Error in City Master API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets[oPostData.FlowContext!] = oApiOutputWrap.ErrorMsg;
             }
             return oApiOutputWrap;
         }

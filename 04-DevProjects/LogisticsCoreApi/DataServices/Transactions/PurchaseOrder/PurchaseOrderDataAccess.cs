@@ -88,12 +88,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.PurchaseOrder
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** PurchaseOrder saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("PurchaseOrder saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "PurchaseOrder saveEntityGraphMain()", oRetData);
             }
 
             return oRetResponse;
@@ -230,12 +225,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.PurchaseOrder
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** Purchase Order saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("Party saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Purchase Order saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }
@@ -318,12 +308,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.PurchaseOrder
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** getNewEntryData() Exception Info **", oException.Message);
-
-                oRetValue.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = "Error occured in getting GST calculation Data ", DataOutPackets = oRetValue };
-                ApiLogService.writeExceptionApiLog("getNewEntryData()", oException);
+                oRetResponse = ApiResult.Failed(oException, "getNewEntryData()", oRetValue);
             }
             return oRetResponse;
         }

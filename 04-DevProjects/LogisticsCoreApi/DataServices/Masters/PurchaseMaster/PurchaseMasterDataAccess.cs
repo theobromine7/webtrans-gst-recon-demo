@@ -127,11 +127,7 @@ namespace LogisticsCoreApi.DataServices.Masters.PurchaseMaster
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** POC saveEntityGraphMain() Exception Info **", oException.Message);
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("Purchase saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "POC saveEntityGraphMain()", oRetData);
             }
 
             return oRetResponse;
@@ -188,27 +184,7 @@ namespace LogisticsCoreApi.DataServices.Masters.PurchaseMaster
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-
-                // Handle duplicate Part No
-                if (sErrorMsg.Contains("UQ_Part_no"))
-                {
-                    sErrorMsg = "Part No already exists. Please enter a different Part No.";
-                }
-
-                ApiLogService.writeApiLog(LogType.Debug, "** saveEntityGraphMain() Exception Info **", oException.Message);
-
-                // Same structure as first code
-                oRetData.Add("StatusMsg", sErrorMsg);
-
-                oRetResponse = new ApiOutputWrap()
-                {
-                    Result = -1,        // this makes UI show RED error
-                    ErrorMsg = sErrorMsg,
-                    DataOutPackets = oRetData
-                };
-
-                ApiLogService.writeExceptionApiLog("saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }
@@ -249,12 +225,7 @@ namespace LogisticsCoreApi.DataServices.Masters.PurchaseMaster
             }
             catch (Exception ex)
             {
-                string sErrorMsg = ex.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** managePreSaveValidations() Exception Info **", ex.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", ex.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("managePreSaveValidations()", ex);
+                oRetResponse = ApiResult.Failed(ex, "managePreSaveValidations()", oRetData);
             }
 
             return oRetResponse;

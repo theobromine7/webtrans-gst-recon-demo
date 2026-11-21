@@ -9,6 +9,7 @@ using RafaiWFCore.ApiLogger;
 using RafaiWFCore.BaseDataServices;
 using RafaiWFCore.CoreDesign;
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Transactions.Voucher
 {
     public class VoucherDataService : BaseUiDataServicesHandler
@@ -44,10 +45,8 @@ namespace LogisticsCoreApi.DataServices.Transactions.Voucher
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in BillReceipt API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add(oPostData.FlowContext!, sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(oException, "Error in BillReceipt API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets[oPostData.FlowContext!] = oApiOutputWrap.ErrorMsg;
             }
 
             return oApiOutputWrap;

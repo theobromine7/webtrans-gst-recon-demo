@@ -1,4 +1,4 @@
-using LogisticsCoreApi.DataModel.DotNetCoreOrm.Transactions.LhsRate;
+﻿using LogisticsCoreApi.DataModel.DotNetCoreOrm.Transactions.LhsRate;
 using LogisticsCoreApi.DataServices.Domain;
 using Newtonsoft.Json;
 using Microsoft.Data.SqlClient;
@@ -152,10 +152,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.LhsRate
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("LhsRate saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "LhsRate saveEntityGraphMain()", oRetData);
             }
 
             return oRetResponse;

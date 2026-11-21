@@ -390,20 +390,13 @@ namespace LogisticsCoreApi.DataServices.Transactions.FleetLhs
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
+                oRetApiResponse = ApiResult.Failed(oException, "saveFleetLhsEntityGraphMain()", new Dictionary<string, string>());
+
+                /* The screen reads its message out of EntitySaveResponse, so put the
+                   same sentence there rather than the exception. */
                 EntitySaveResponse oSaveErrorData = new EntitySaveResponse();
-                oSaveErrorData.StatusMsg = String.Format("Unexpected error occurred during Fleet LHS save: '{0}'", sErrorMsg);
-
-                oRetApiResponse = new ApiOutputWrap()
-                {
-                    Result = -1,
-                    ErrorMsg = sErrorMsg,
-                    DataOutPackets = new Dictionary<string, string>()
-                { { "EntitySaveResponse", JsonConvert.SerializeObject(oSaveErrorData) } }
-                };
-
-                ApiLogService.writeApiLog(LogType.Debug, "** saveFleetLhsEntityGraphMain() Exception Info **", oException.Message);
-                ApiLogService.writeExceptionApiLog("saveFleetLhsEntityGraphMain()", oException);
+                oSaveErrorData.StatusMsg = oRetApiResponse.ErrorMsg;
+                oRetApiResponse.DataOutPackets["EntitySaveResponse"] = JsonConvert.SerializeObject(oSaveErrorData);
             }
 
             return oRetApiResponse;

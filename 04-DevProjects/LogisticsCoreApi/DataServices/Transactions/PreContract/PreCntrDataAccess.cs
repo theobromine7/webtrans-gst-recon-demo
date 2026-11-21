@@ -230,12 +230,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.PreContract
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** savePreCntrEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("savePreCntrEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "savePreCntrEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }
@@ -422,10 +417,8 @@ namespace LogisticsCoreApi.DataServices.Transactions.PreContract
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in Pre Cntr API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add("PartyHistoryList", sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(oException, "Error in Pre Cntr API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets["PartyHistoryList"] = oApiOutputWrap.ErrorMsg;
             }
 
             return oApiOutputWrap;

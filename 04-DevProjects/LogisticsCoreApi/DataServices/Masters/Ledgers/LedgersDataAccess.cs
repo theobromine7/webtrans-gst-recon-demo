@@ -15,6 +15,7 @@ using RafaiWFOrm.RafaiWFOrm.Implementation;
 using System.Data;
 
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Masters.Ledgers
 {
     public class LedgersDataAccess
@@ -83,12 +84,7 @@ namespace LogisticsCoreApi.DataServices.Masters.Ledgers
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** Ledgers saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("Ledgers saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Ledgers saveEntityGraphMain()", oRetData);
             }
 
             return oRetResponse;
@@ -214,12 +210,7 @@ namespace LogisticsCoreApi.DataServices.Masters.Ledgers
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** Ledgers  saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog(" Ledgers saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Ledgers saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }

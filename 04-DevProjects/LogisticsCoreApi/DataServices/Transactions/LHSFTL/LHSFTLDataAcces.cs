@@ -603,11 +603,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** getNewLhsEntryRouteData() Exception Info **", oException.Message);
-
-                oRetValue.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = "Error occured in getting configured routes", DataOutPackets = oRetValue };
+                oRetResponse = ApiResult.Failed(oException, "getNewLhsEntryRouteData()", oRetValue);
                 ApiLogService.writeExceptionApiLog("getNewLhsEntryRouteData()", oException);
             }
 
@@ -659,11 +655,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** getNewLhsEntryRouteData() Exception Info **", oException.Message);
-
-                oRetValue.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = "Error occured in getting configured routes", DataOutPackets = oRetValue };
+                oRetResponse = ApiResult.Failed(oException, "getNewLhsEntryRouteData()", oRetValue);
                 ApiLogService.writeExceptionApiLog("getNewLhsEntryRouteData()", oException);
             }
             return oRetResponse;
@@ -713,17 +705,15 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
                     {
                         oRetData.Add("DataEntity", JsonConvert.SerializeObject(oSavedLhsEntity));
                     }
-                    oRetResponse = new ApiOutputWrap() { Result = 1, ErrorMsg = "", DataOutPackets = oRetData };
+                    oRetResponse = ApiResult.Ok(oRetData);
                 }
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** saveLhsEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("saveLhsEntityGraphMain()", oException);
+                /* ApiResult decides what the user is told: a [USER] message from
+                   SQL is shown as written, anything else becomes a reference code
+                   and the detail goes to the log.  It also logs. */
+                oRetResponse = ApiResult.Failed(oException, "saveLhsEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }
@@ -790,7 +780,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
                     //        {
                     //            oRetData.Add("DataEntity", JsonConvert.SerializeObject(oSavedLhsEntity));
                     //        }
-                    //        oRetResponse = new ApiOutputWrap() { Result = 1, ErrorMsg = "", DataOutPackets = oRetData };
+                    //        oRetResponse = ApiResult.Ok(oRetData);
                     //    }
                     //}
                     if (nEwayBillResultFlag > 1)  // It means save success and consolidate ewaybill failed
@@ -815,7 +805,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
                         {
                             oRetData.Add("DataEntity", JsonConvert.SerializeObject(oSavedLhsEntity));
                         }
-                        oRetResponse = new ApiOutputWrap() { Result = 1, ErrorMsg = "", DataOutPackets = oRetData };
+                        oRetResponse = ApiResult.Ok(oRetData);
                     }
                     else                        // else it means save and eway bill generation both success 
                     {
@@ -831,18 +821,16 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
                         {
                             oRetData.Add("DataEntity", JsonConvert.SerializeObject(oSavedLhsEntity));
                         }
-                        oRetResponse = new ApiOutputWrap() { Result = 1, ErrorMsg = "", DataOutPackets = oRetData };
+                        oRetResponse = ApiResult.Ok(oRetData);
                     }
                 }
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** saveLhsEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("saveLhsEntityGraphMain()", oException);
+                /* ApiResult decides what the user is told: a [USER] message from
+                   SQL is shown as written, anything else becomes a reference code
+                   and the detail goes to the log.  It also logs. */
+                oRetResponse = ApiResult.Failed(oException, "saveLhsEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }
@@ -1543,23 +1531,20 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
 
                 if (!isResolvedSession(oLogisticSessionData))
                 {
-                    oRetData.Add("StatusMsg", "Your session has expired. Please sign in again.");
-                    return new ApiOutputWrap() { Result = -1, ErrorMsg = "Session expired", DataOutPackets = oRetData };
+                    return ApiResult.Invalid("Your session has expired. Please sign in again.", oRetData);
                 }
 
                 LhsApprovalRequest? oRequest = JsonConvert.DeserializeObject<LhsApprovalRequest>(sLhsApprovalRequest);
 
                 if (oRequest == null || String.IsNullOrWhiteSpace(oRequest.EntityJson))
                 {
-                    oRetData.Add("StatusMsg", "The LHS request payload is missing.");
-                    return new ApiOutputWrap() { Result = -1, ErrorMsg = "Invalid LHS request", DataOutPackets = oRetData };
+                    return ApiResult.Invalid("The LHS request could not be read. Please reopen the screen and try again.", oRetData);
                 }
 
                 LhsWithGdmEntity? oLhsEntity = JsonConvert.DeserializeObject<LhsWithGdmEntity>(oRequest.EntityJson);
                 if (oLhsEntity == null || oLhsEntity.lhsHead == null)
                 {
-                    oRetData.Add("StatusMsg", "The LHS entity could not be read from the request.");
-                    return new ApiOutputWrap() { Result = -1, ErrorMsg = "Invalid LHS entity", DataOutPackets = oRetData };
+                    return ApiResult.Invalid("The LHS details could not be read. Please reopen the screen and try again.", oRetData);
                 }
 
                 ApiLogService.writeApiLog(LogType.Debug, "submitLhsApproval() 01", sLhsApprovalRequest);
@@ -1569,23 +1554,20 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
                 {
                     if (String.IsNullOrWhiteSpace(oRequest.VehicleNo))
                     {
-                        oRetData.Add("StatusMsg", "Vehicle number is required for a pay on account request.");
-                        return new ApiOutputWrap() { Result = -1, ErrorMsg = "Vehicle required", DataOutPackets = oRetData };
+                        return ApiResult.Invalid("Vehicle number is required for a pay on account request.", oRetData);
                     }
 
                     int nOnAccountRowId = insertLhsApprovalRow(oRequest, oLhsEntity, oLogisticSessionData, "PENDING", 0, 0, -1);
 
                     oRetData.Add("ApprovalRowId", String.Format("{0}", nOnAccountRowId));
                     oRetData.Add("ApprovalStatus", "PENDING");
-                    oRetData.Add("StatusMsg", "Pay on account request submitted for approval.");
-                    return new ApiOutputWrap() { Result = 1, ErrorMsg = "", DataOutPackets = oRetData };
+                    return ApiResult.Ok(oRetData, "Pay on account request submitted for approval.");
                 }
 
                 /* ---------------------------------------- the contract must have been applied first */
                 if (Convert.ToInt32(oLhsEntity.lhsHead.AppliedContractCount) < 1)
                 {
-                    oRetData.Add("StatusMsg", "Apply the purchase contract before saving.");
-                    return new ApiOutputWrap() { Result = -1, ErrorMsg = "Contract not applied", DataOutPackets = oRetData };
+                    return ApiResult.Invalid("Apply the purchase contract before saving.", oRetData);
                 }
 
                 double dRequestedTotal = getDisplayedChargeTotal(oLhsEntity);
@@ -1606,7 +1588,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
                     oRetData.Add("StatusMsg", String.Format(
                         "Advance charges of {0:N2} exceed the applied contract of {1:N2}. LHS request submitted for approval.",
                         dRequestedTotal, dContractTotal));
-                    return new ApiOutputWrap() { Result = 1, ErrorMsg = "", DataOutPackets = oRetData };
+                    return ApiResult.Ok(oRetData);
                 }
 
                 /* ------------------- within contract: create the LHS now through the existing chain */
@@ -1632,11 +1614,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
             }
             catch (Exception oException)
             {
-                string sErrorMsg = "Error in submitting the LHS request";
-                ApiLogService.writeExceptionApiLog("submitLhsApproval()", oException);
-
-                oRetData["StatusMsg"] = sErrorMsg + " - " + oException.Message;
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
+                oRetResponse = ApiResult.Failed(oException, "submitLhsApproval()", oRetData);
             }
 
             return oRetResponse;
@@ -1681,15 +1659,11 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
                 oRetData.Add("LhsApprovalList", JsonConvert.SerializeObject(aDataObjects.Cast<LhsApprovalViewList>().ToList()));
                 oRetData.Add("IsApprover", lIsApprover ? "true" : "false");
                 oRetData.Add("StatusMsg", String.Format("Found '{0}' LHS requests", aDataObjects.Count));
-                oRetResponse = new ApiOutputWrap() { Result = 1, ErrorMsg = "", DataOutPackets = oRetData };
+                oRetResponse = ApiResult.Ok(oRetData);
             }
             catch (Exception oException)
             {
-                string sErrorMsg = "Error in loading the LHS request list";
-                ApiLogService.writeExceptionApiLog("getLhsApprovalList()", oException);
-
-                oRetData["StatusMsg"] = sErrorMsg + " - " + oException.Message;
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
+                oRetResponse = ApiResult.Failed(oException, "getLhsApprovalList()", oRetData);
             }
 
             return oRetResponse;
@@ -1724,15 +1698,11 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
                 oRetData.Add("ApprovalRecord", JsonConvert.SerializeObject(oApprovalRecord));
                 oRetData.Add("IsApprover", isLhsApprover(oLogisticSessionData) ? "true" : "false");
                 oRetData.Add("StatusMsg", String.Format("LHS request '{0}' loaded", oApprovalRecord.RequestNo));
-                oRetResponse = new ApiOutputWrap() { Result = 1, ErrorMsg = "", DataOutPackets = oRetData };
+                oRetResponse = ApiResult.Ok(oRetData);
             }
             catch (Exception oException)
             {
-                string sErrorMsg = "Error in loading the LHS request";
-                ApiLogService.writeExceptionApiLog("getLhsApproval()", oException);
-
-                oRetData["StatusMsg"] = sErrorMsg + " - " + oException.Message;
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
+                oRetResponse = ApiResult.Failed(oException, "getLhsApproval()", oRetData);
             }
 
             return oRetResponse;
@@ -1950,7 +1920,6 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
             }
             catch (Exception oException)
             {
-                string sErrorMsg = "Error in recording the LHS approval decision";
                 ApiLogService.writeExceptionApiLog("decideLhsApproval()", oException);
 
                 if (lIsClaimed && nApprovalRowId > 0)
@@ -1969,8 +1938,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
                     }
                 }
 
-                oRetData["StatusMsg"] = sErrorMsg + " - " + oException.Message;
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
+                oRetResponse = ApiResult.Failed(oException, "decideLhsApproval()", oRetData);
             }
 
             return oRetResponse;

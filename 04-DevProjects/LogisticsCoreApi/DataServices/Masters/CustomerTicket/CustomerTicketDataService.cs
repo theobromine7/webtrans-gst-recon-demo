@@ -8,6 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Masters.CustomerTicket
 {
     public class CustomerTicketDataService : BaseUiDataServicesHandler
@@ -38,10 +39,8 @@ namespace LogisticsCoreApi.DataServices.Masters.CustomerTicket
             }
             catch (Exception pException)
             {
-                string sExceptionMsg = "Error in Customer Ticket API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, pException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add(oPostData.FlowContext!, sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(pException, "Error in Customer Ticket API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets[oPostData.FlowContext!] = oApiOutputWrap.ErrorMsg;
             }
             return oApiOutputWrap;
         }

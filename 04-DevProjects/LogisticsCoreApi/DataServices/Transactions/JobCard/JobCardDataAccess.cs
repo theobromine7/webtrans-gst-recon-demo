@@ -126,12 +126,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.JobCard
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** JobCard_WorkOrder saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetValue.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetValue };
-                ApiLogService.writeExceptionApiLog("JobCard_WorkOrder saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "JobCard_WorkOrder saveEntityGraphMain()", oRetValue);
             }
 
             return oRetResponse;
@@ -230,17 +225,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.JobCard
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** JobCard GetJobCardEntityGraph() Exception **", sErrorMsg);
-
-                oRetData.Add("StatusMsg", string.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap()
-                {
-                    Result = -1,
-                    ErrorMsg = sErrorMsg,
-                    DataOutPackets = oRetData
-                };
-                ApiLogService.writeExceptionApiLog("JobCard GetJobCardEntityGraph()", oException);
+                oRetResponse = ApiResult.Failed(oException, "JobCard GetJobCardEntityGraph()", oRetData);
             }
 
             return oRetResponse;
@@ -400,12 +385,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.JobCard
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** JobCard SaveJobCardEntityGraph() Exception **", sErrorMsg);
-
-                oRetData.Add("StatusMsg", string.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("JobCard SaveJobCardEntityGraph()", oException);
+                oRetResponse = ApiResult.Failed(oException, "JobCard SaveJobCardEntityGraph()", oRetData);
             }
             return oRetResponse;
         }

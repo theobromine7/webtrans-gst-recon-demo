@@ -117,10 +117,8 @@ namespace LogisticsCoreApi.DataServices.Tools
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in Tools API DataAccess Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add("GetStoredProcedureData", sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(oException, "Error in Tools API DataAccess Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets["GetStoredProcedureData"] = oApiOutputWrap.ErrorMsg;
             }
 
             return oApiOutputWrap;
@@ -202,10 +200,8 @@ namespace LogisticsCoreApi.DataServices.Tools
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in Tools API DataAccess Handler "+ oException.Message;
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add("ExecuteProcedure", sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(oException, "ExecuteProcedure()", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets["ExecuteProcedure"] = oApiOutputWrap.ErrorMsg;
             }
 
             return oApiOutputWrap;
@@ -278,8 +274,7 @@ namespace LogisticsCoreApi.DataServices.Tools
             }
             catch (Exception ex)
             {
-                oApiOutputWrap.Result = -1;
-                oApiOutputWrap.ErrorMsg = "Exception: " + ex.Message;
+                oApiOutputWrap = ApiResult.Failed(ex, "ExecuteProcedureWithStatus()", oApiOutputWrap.DataOutPackets);
             }
 
             return oApiOutputWrap;
@@ -472,8 +467,7 @@ namespace LogisticsCoreApi.DataServices.Tools
             }
             catch (Exception ex)
             {
-                oApiOutputWrap.Result = -1;
-                oApiOutputWrap.ErrorMsg = "Error parsing JSON data: " + ex.Message;
+                oApiOutputWrap = ApiResult.Failed(ex, "StockImport() reading the uploaded JSON", oApiOutputWrap.DataOutPackets);
                 return oApiOutputWrap;
             }
 
@@ -556,8 +550,7 @@ namespace LogisticsCoreApi.DataServices.Tools
                     }
                     catch (Exception ex)
                     {
-                        oApiOutputWrap.Result = -1;
-                        oApiOutputWrap.ErrorMsg = "General Error: " + ex.Message;
+                        oApiOutputWrap = ApiResult.Failed(ex, "StockImport()", oApiOutputWrap.DataOutPackets);
                     }
                 }
             }
@@ -581,8 +574,7 @@ namespace LogisticsCoreApi.DataServices.Tools
             }
             catch (Exception ex)
             {
-                oApiOutputWrap.Result = -1;
-                oApiOutputWrap.ErrorMsg = "Error parsing JSON data: " + ex.Message;
+                oApiOutputWrap = ApiResult.Failed(ex, "VehicleImport() reading the uploaded JSON", oApiOutputWrap.DataOutPackets);
                 return oApiOutputWrap;
             }
 
@@ -648,8 +640,7 @@ namespace LogisticsCoreApi.DataServices.Tools
                     }
                     catch (Exception ex)
                     {
-                        oApiOutputWrap.Result = -1;
-                        oApiOutputWrap.ErrorMsg = "General Error: " + ex.Message;
+                        oApiOutputWrap = ApiResult.Failed(ex, "VehicleImport()", oApiOutputWrap.DataOutPackets);
                     }
                 }
             }
@@ -679,8 +670,7 @@ namespace LogisticsCoreApi.DataServices.Tools
             }
             catch (Exception ex)
             {
-                oApiOutputWrap.Result = -1;
-                oApiOutputWrap.ErrorMsg = "Error parsing JSON data: " + ex.Message;
+                oApiOutputWrap = ApiResult.Failed(ex, "BranchUpload() reading the uploaded JSON", oApiOutputWrap.DataOutPackets);
                 return oApiOutputWrap;
             }
            
@@ -774,8 +764,7 @@ namespace LogisticsCoreApi.DataServices.Tools
                     }
                     catch (Exception ex)
                     {
-                        oApiOutputWrap.Result = -1;
-                        oApiOutputWrap.ErrorMsg = "General Error during import: " + ex.Message;
+                        oApiOutputWrap = ApiResult.Failed(ex, "BranchUpload()", oApiOutputWrap.DataOutPackets);
                     }
                 }
             }
@@ -845,8 +834,7 @@ namespace LogisticsCoreApi.DataServices.Tools
             }
             catch (Exception ex)
             {
-                oApiOutputWrap.Result = -1;
-                oApiOutputWrap.ErrorMsg = "Error parsing JSON data: " + ex.Message;
+                oApiOutputWrap = ApiResult.Failed(ex, "PartyUpload() reading the uploaded JSON", oApiOutputWrap.DataOutPackets);
                 return oApiOutputWrap;
             }
 
@@ -940,8 +928,7 @@ namespace LogisticsCoreApi.DataServices.Tools
                     }
                     catch (Exception ex)
                     {
-                        oApiOutputWrap.Result = -1;
-                        oApiOutputWrap.ErrorMsg = "General Error during import: " + ex.Message;
+                        oApiOutputWrap = ApiResult.Failed(ex, "PartyUpload()", oApiOutputWrap.DataOutPackets);
                     }
                 }
             }

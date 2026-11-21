@@ -18,6 +18,7 @@ using Microsoft.AspNetCore.Mvc.Routing;
 using System.Net.Http;
 using Azure.Core;
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Reports.BookingRegister
 {
     public class BookingRegisterDataService : BaseUiDataServicesHandler
@@ -45,10 +46,8 @@ namespace LogisticsCoreApi.DataServices.Reports.BookingRegister
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in Booking Register API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add(oPostData.FlowContext!, sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(oException, "Error in Booking Register API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets[oPostData.FlowContext!] = oApiOutputWrap.ErrorMsg;
             }
 
             return oApiOutputWrap;

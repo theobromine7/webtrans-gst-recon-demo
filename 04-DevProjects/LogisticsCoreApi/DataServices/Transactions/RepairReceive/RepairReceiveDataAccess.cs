@@ -17,6 +17,7 @@ using System.Data;
 
 
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Transactions.RepairReceive
 {
     internal class RepairReceiveDataAccess
@@ -80,12 +81,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.RepairReceive
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** RepairReceive saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("RepairReceive saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "RepairReceive saveEntityGraphMain()", oRetData);
             }
 
             return oRetResponse;
@@ -213,12 +209,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.RepairReceive
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** Repair Receive saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("Repair Receive saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Repair Receive saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }
@@ -425,16 +416,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.RepairReceive
             }
             catch (Exception oException)
             {
-                ApiLogService.writeExceptionApiLog(
-                    "Exception in getRADetailsForRepairReceive()", oException
-                );
-
-                oRetResponse = new ApiOutputWrap()
-                {
-                    Result = -1,
-                    ErrorMsg = oException.Message,
-                    DataOutPackets = new Dictionary<string, string>()
-                };
+                oRetResponse = ApiResult.Failed(oException, "Exception in getRADetailsForRepairReceive()", new Dictionary<string, string>());
             }
 
             return oRetResponse;

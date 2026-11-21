@@ -77,10 +77,8 @@ namespace LogisticsCoreApi.DataServices.Transactions.DRS
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in DRS API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add("GetDRSList", sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(oException, "Error in DRS API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets["GetDRSList"] = oApiOutputWrap.ErrorMsg;
             }
 
             return oApiOutputWrap;

@@ -78,12 +78,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.BillForwarding
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* BillFwd getEntityGraph() Exception *", oException.Message);
-
-                oRetData.Add("StatusMsg", sErrorMsg);
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("BillForwarded getEntityGraph()", oException);
+                oRetResponse = ApiResult.Failed(oException, "BillFwd getEntityGraph()", oRetData);
             }
 
             return oRetResponse;
@@ -233,17 +228,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.BillForwarding
             }
             catch (Exception ex)
             {
-                string sErrorMsg = ex.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* bill Forwarding Save Exception Info *", ex.Message);
-
-                oRetData.Add("StatusMsg", sErrorMsg);
-                oRetResponse = new ApiOutputWrap()
-                {
-                    Result = -1,
-                    ErrorMsg = sErrorMsg,
-                    DataOutPackets = oRetData
-                };
-                ApiLogService.writeExceptionApiLog("BillFwdService.SavePodFwdEntityGraph()", ex);
+                oRetResponse = ApiResult.Failed(ex, "bill Forwarding Save", oRetData);
             }
 
             return oRetResponse;

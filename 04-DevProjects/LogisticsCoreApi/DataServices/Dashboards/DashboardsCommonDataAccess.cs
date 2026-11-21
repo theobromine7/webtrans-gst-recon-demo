@@ -113,11 +113,7 @@ namespace LogisticsCoreApi.DataServices.Dashboards
                     String.Format("Sending data for portlets = {0} using SQL ids = {1}", 
                         String.Join(',', oRetResult.oDataOutPackets.Keys), String.Join(',',aLogicalSqlIds)));
             } catch (Exception oException) {
-                ApiLogService.writeExceptionApiLog(oException.Message, oException);
-                oRetResult = new ApiOutputWrap() { Result = -1, 
-                    DataOutPackets = null!, oDataOutPackets = new Dictionary<string, object>(), 
-                    ErrorMsg = oException.Message
-                };
+                oRetResult = ApiResult.Failed(oException, "unhandled", null!);
             }
             return oRetResult;
           }

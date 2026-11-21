@@ -95,10 +95,14 @@ namespace LogisticsCoreApi.DataServices.Transactions.ParkDispatch
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in Parkdispatch API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-               // oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                //oApiOutputWrap.DataOutPackets.Add("GetParkdispatchList", sExceptionMsg);
+                ApiLogService.writeExceptionApiLog("GetPArkDispatchList()", oException);
+
+                /* This method hands back the packets, not a reply, so it cannot
+                   report the failure itself - the lines that once did are the
+                   commented-out ones this replaces, and without them the screen
+                   quietly received half a list and no message. Let it out: the
+                   service handler above turns it into a proper error reply. */
+                throw;
             }
 
             return oRetValue;
@@ -158,10 +162,8 @@ namespace LogisticsCoreApi.DataServices.Transactions.ParkDispatch
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in Parkdispatch API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add("CheckSequesnce_LHS_PARK", sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(oException, "Error in Parkdispatch API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets["CheckSequesnce_LHS_PARK"] = oApiOutputWrap.ErrorMsg;
             }
 
             return oApiOutputWrap;
@@ -221,10 +223,8 @@ namespace LogisticsCoreApi.DataServices.Transactions.ParkDispatch
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in Parkdispatch API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add("CheckLHSGDMClosed", sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(oException, "Error in Parkdispatch API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets["CheckLHSGDMClosed"] = oApiOutputWrap.ErrorMsg;
             }
 
             return oApiOutputWrap;
@@ -283,12 +283,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.ParkDispatch
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** UpdateParkLHSGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("UpdateParkLHSGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "UpdateParkLHSGraphMain()", oRetData);
             }
             return oRetResponse;
         }
@@ -348,12 +343,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.ParkDispatch
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** UpdateDISPATCHEDLHSGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("UpdateDISPATCHEDLHSGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "UpdateDISPATCHEDLHSGraphMain()", oRetData);
             }
             return oRetResponse;
         }

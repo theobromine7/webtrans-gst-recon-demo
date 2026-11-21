@@ -63,13 +63,10 @@ namespace LogisticsCoreApi.DataServices.Transactions.Submission
                 
             }
             catch (Exception oException)
-            { 
-                string sExceptionMsg = "Error in Submission API Handler";  
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add("GetSubmissionList", sExceptionMsg); 
-              
-            }
+            {
+ oApiOutputWrap = ApiResult.Failed(oException, "Error in Submission API Handler", new Dictionary<string, string>());
+ oApiOutputWrap.DataOutPackets["GetSubmissionList"] = oApiOutputWrap.ErrorMsg;
+}
             return oApiOutputWrap; 
         }
     }

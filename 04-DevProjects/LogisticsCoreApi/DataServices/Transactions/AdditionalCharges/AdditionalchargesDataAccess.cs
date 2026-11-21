@@ -178,11 +178,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.AdditionalCharges
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** POC saveEntityGraphMain() Exception Info **", oException.Message);
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("ROUT saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "POC saveEntityGraphMain()", oRetData);
             }
 
             return oRetResponse;
@@ -239,27 +235,16 @@ namespace LogisticsCoreApi.DataServices.Transactions.AdditionalCharges
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-
-                // Map duplicate SQL error to friendly message
-                if (sErrorMsg.Contains("Duplicate entry"))
-                {
-                    sErrorMsg = "Duplicate entry detected: The same Charge Head, Doc Type, and LR already exists in this branch.";
-                }
-
-                ApiLogService.writeApiLog(LogType.Debug, "** saveEntityGraphMain() Exception Info **", oException.Message);
-
                 oRetData.Clear();
-                oRetData.Add("StatusMsg", sErrorMsg);
-                oRetData.Add("ErrorDetails", oException.Message); // optional, for logs or debugging
-                oRetResponse = new ApiOutputWrap()
+                if (oException.Message.Contains("Duplicate entry"))
                 {
-                    Result = -1,
-                    ErrorMsg = sErrorMsg,
-                    DataOutPackets = oRetData
-                };
-
-                ApiLogService.writeExceptionApiLog("saveEntityGraphMain()", oException);
+                    oRetResponse = ApiResult.Invalid(
+                        "The same Charge Head, Doc Type and LR already exists in this branch.", oRetData);
+                }
+                else
+                {
+                    oRetResponse = ApiResult.Failed(oException, "saveEntityGraphMain()", oRetData);
+                }
             }
             return oRetResponse;
         }

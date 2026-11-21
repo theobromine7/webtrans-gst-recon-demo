@@ -16,6 +16,7 @@ using System;
 using System.Collections.Generic;
 using static LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.DistanceMaster.DistanceMasterDataModel;
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Masters.TDS
 {
    
@@ -71,12 +72,7 @@ namespace LogisticsCoreApi.DataServices.Masters.TDS
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** TDS saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("TDS saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "TDS saveEntityGraphMain()", oRetData);
             }
 
             return oRetResponse;
@@ -201,26 +197,7 @@ namespace LogisticsCoreApi.DataServices.Masters.TDS
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-
-                // 🔹 Handle Duplicate Title Error
-                if (sErrorMsg.Contains("UQ_TDS_MASTER_Title"))
-                {
-                    sErrorMsg = "Title already exists. Please enter a unique Title.";
-                }
-
-                ApiLogService.writeApiLog(LogType.Debug, "** TDS Master saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", sErrorMsg);
-
-                oRetResponse = new ApiOutputWrap()
-                {
-                    Result = -1,
-                    ErrorMsg = sErrorMsg,
-                    DataOutPackets = oRetData
-                };
-
-                ApiLogService.writeExceptionApiLog("TDS save EntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "TDS save EntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }

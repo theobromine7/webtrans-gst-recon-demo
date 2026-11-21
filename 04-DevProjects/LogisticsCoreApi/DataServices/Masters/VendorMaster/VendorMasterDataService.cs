@@ -4,6 +4,7 @@ using RafaiWFCore.ApiLogger;
 using RafaiWFCore.BaseDataServices;
 using RafaiWFCore.CoreDesign;
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Masters.VendorMaster
 {
     public class VendorDataService : BaseUiDataServicesHandler
@@ -38,10 +39,8 @@ namespace LogisticsCoreApi.DataServices.Masters.VendorMaster
             }
             catch (Exception pException)
             {
-                string sExceptionMsg = "Error in Party Master API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, pException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add(oPostData.FlowContext!, sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(pException, "Error in Party Master API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets[oPostData.FlowContext!] = oApiOutputWrap.ErrorMsg;
             }
             return oApiOutputWrap;
         }

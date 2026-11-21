@@ -129,13 +129,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.LAR
             }
             catch (Exception oException)
             {
-
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** saveLAREntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("saveLAREntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "saveLAREntityGraphMain()", oRetData);
             }
 
             return oRetResponse;
@@ -200,13 +194,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.LAR
             }
             catch (Exception oException)
             {
-
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** GetUploadImage() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("GetUploadImage()", oException);
+                oRetResponse = ApiResult.Failed(oException, "GetUploadImage()", oRetData);
             }
 
             return oRetResponse;
@@ -255,13 +243,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.LAR
             }
             catch (Exception oException)
             {
-
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** saveLAREntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("saveLAREntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "saveLAREntityGraphMain()", oRetData);
             }
 
             return oRetResponse;
@@ -943,12 +925,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.LAR
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** saveLAREntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("saveLAREntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "saveLAREntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }

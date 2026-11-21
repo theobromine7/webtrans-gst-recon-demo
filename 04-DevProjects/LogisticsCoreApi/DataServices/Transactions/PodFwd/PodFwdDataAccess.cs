@@ -81,12 +81,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.PodFwd
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* PodFwd getEntityGraph() Exception *", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("PodForwarded getEntityGraph()", oException);
+                oRetResponse = ApiResult.Failed(oException, "PodFwd getEntityGraph()", oRetData);
             }
 
             return oRetResponse;
@@ -309,17 +304,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.PodFwd
             }
             catch (Exception ex)
             {
-                string sErrorMsg = ex.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* POD Forwarding Save Exception Info *", ex.Message);
-
-                oRetData.Add("StatusMsg", sErrorMsg);
-                oRetResponse = new ApiOutputWrap()
-                {
-                    Result = -1,
-                    ErrorMsg = sErrorMsg,
-                    DataOutPackets = oRetData
-                };
-                ApiLogService.writeExceptionApiLog("PodFwdService.SavePodFwdEntityGraph()", ex);
+                oRetResponse = ApiResult.Failed(ex, "POD Forwarding Save", oRetData);
             }
 
             return oRetResponse;

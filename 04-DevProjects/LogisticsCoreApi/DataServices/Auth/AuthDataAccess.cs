@@ -20,6 +20,7 @@ using System.Text.Json;
 using LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.Poc;
 
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Auth
 {
     internal class AuthDataAccess
@@ -92,12 +93,7 @@ namespace LogisticsCoreApi.DataServices.Auth
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** Indent saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetValue.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetValue };
-                ApiLogService.writeExceptionApiLog("Indent saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Indent saveEntityGraphMain()", oRetValue);
             }
             return oRetResponse;
         }
@@ -201,10 +197,7 @@ namespace LogisticsCoreApi.DataServices.Auth
             }
             catch (Exception ex)
             {
-                string sErrorMsg = ex.Message;
-                oRetValue.Add("StatusMsg", $"Error occurred: {sErrorMsg}");
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetValue };
-                ApiLogService.writeExceptionApiLog("ChangePassword()", ex);
+                oRetResponse = ApiResult.Failed(ex, "ChangePassword()", oRetValue);
             }
 
             return oRetValue;

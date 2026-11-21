@@ -51,11 +51,7 @@ namespace LogisticsCoreApi.DataServices.Masters.VehicleTAT
 
             catch (Exception vehicleException)
             {
-                string vehicleErrorMsg = vehicleException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** Vehicle saveEntityGraphMain() Exception Info **", vehicleException.Message);
-                vehicleRetData.Add("StatusMsg", String.Format(vehicleErrorMsg + " '{0}'", vehicleException.Message));
-                vehicleRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = vehicleErrorMsg, DataOutPackets = vehicleRetData };
-                ApiLogService.writeExceptionApiLog("Vehicle saveEntityGraphMain()", vehicleException);
+                vehicleRetResponse = ApiResult.Failed(vehicleException, "Vehicle saveEntityGraphMain()", vehicleRetData);
             }
             return vehicleRetResponse;
         }
@@ -137,12 +133,7 @@ namespace LogisticsCoreApi.DataServices.Masters.VehicleTAT
             }
             catch (Exception vehicleException)
             {
-                string vehicleErrorMsg = vehicleException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** Vehicle saveEntityGraphMain() Exception Info **", vehicleException.Message);
-
-                vehicleRetData.Add("StatusMsg", String.Format(vehicleErrorMsg + " '{0}'", vehicleException.Message));
-                vehicleRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = vehicleErrorMsg, DataOutPackets = vehicleRetData };
-                ApiLogService.writeExceptionApiLog("Vehicle saveEntityGraphMain()", vehicleException);
+                vehicleRetResponse = ApiResult.Failed(vehicleException, "Vehicle saveEntityGraphMain()", vehicleRetData);
             }
             return vehicleRetResponse;
         }

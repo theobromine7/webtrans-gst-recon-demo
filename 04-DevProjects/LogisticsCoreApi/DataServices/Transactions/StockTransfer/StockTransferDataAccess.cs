@@ -238,12 +238,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.StockTransfer
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** StockTransfer saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("StockTransfer saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "StockTransfer saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }

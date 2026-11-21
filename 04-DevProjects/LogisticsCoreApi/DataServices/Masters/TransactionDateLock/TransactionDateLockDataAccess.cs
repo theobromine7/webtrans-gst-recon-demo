@@ -51,11 +51,7 @@ namespace LogisticsCoreApi.DataServices.Masters.TransactionDateLock
             }
             catch (Exception tException)
             {
-                string sErrorMsg = tException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** Transaction Date Lock saveEntityGraphMain() Exception Info **", tException.Message);
-                tRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", tException.Message));
-                tRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = tRetData };
-                ApiLogService.writeExceptionApiLog("Transaction Date Lock saveEntityGraphMain()", tException);
+                tRetResponse = ApiResult.Failed(tException, "Transaction Date Lock saveEntityGraphMain()", tRetData);
             }
 
             return tRetResponse;
@@ -138,12 +134,7 @@ namespace LogisticsCoreApi.DataServices.Masters.TransactionDateLock
             }
             catch (Exception tException)
             {
-                string tErrorMsg = tException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** Transaction Date Lock saveEntityGraphMain() Exception Info **", tException.Message);
-
-                tRetData.Add("StatusMsg", String.Format(tErrorMsg + " '{0}'", tException.Message));
-                tRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = tErrorMsg, DataOutPackets = tRetData };
-                ApiLogService.writeExceptionApiLog("Transaction Date Lock saveEntityGraphMain()", tException);
+                tRetResponse = ApiResult.Failed(tException, "Transaction Date Lock saveEntityGraphMain()", tRetData);
             }
             return tRetResponse;
         }

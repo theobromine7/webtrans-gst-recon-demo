@@ -130,12 +130,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.TripClosing
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* TripClosing getEntityGraph() Exception *", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("TripClosing getEntityGraph()", oException);
+                oRetResponse = ApiResult.Failed(oException, "TripClosing getEntityGraph()", oRetData);
             }
 
             return oRetResponse;
@@ -643,12 +638,7 @@ WHERE row_id IN ({sRowIds});";
             }
             catch (Exception ex)
             {
-                string sErrorMsg = ex.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* TripClosing saveEntityGraphMain() Exception Info *", ex.Message);
-
-                oRetData.Add("StatusMsg", sErrorMsg);
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("TripClosing saveEntityGraphMain()", ex);
+                oRetResponse = ApiResult.Failed(ex, "TripClosing saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }
@@ -816,8 +806,7 @@ WHERE row_id IN ({sRowIds});";
             }
             catch (Exception ex)
             {
-                oApiOutputWrap.Result = -1;
-                oApiOutputWrap.ErrorMsg = "Error while processing Excel import: " + ex.Message;
+                oApiOutputWrap = ApiResult.Failed(ex, "TripClosing ExcelImport()", oApiOutputWrap.DataOutPackets);
             }
 
             return oApiOutputWrap;

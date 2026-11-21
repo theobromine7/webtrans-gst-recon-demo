@@ -99,12 +99,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.BranchVasuli
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* BillSubmission getEntityGraph() Exception *", sErrorMsg);
-
-                oRetData.Add("StatusMsg", sErrorMsg);
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("BillSubmission getEntityGraph()", oException);
+                oRetResponse = ApiResult.Failed(oException, "BillSubmission getEntityGraph()", oRetData);
             }
 
             return oRetResponse;
@@ -362,12 +357,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.BranchVasuli
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** saveLhsEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("saveLhsEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "saveLhsEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }

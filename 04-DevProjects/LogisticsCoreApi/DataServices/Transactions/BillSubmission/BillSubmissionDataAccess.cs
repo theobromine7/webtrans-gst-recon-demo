@@ -69,12 +69,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.BillSubmission
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* BillSubmission getEntityGraph() Exception *", sErrorMsg);
-
-                oRetData.Add("StatusMsg", sErrorMsg);
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("BillSubmission getEntityGraph()", oException);
+                oRetResponse = ApiResult.Failed(oException, "BillSubmission getEntityGraph()", oRetData);
             }
 
             return oRetResponse;
@@ -178,12 +173,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.BillSubmission
             }
             catch (Exception ex)
             {
-                string sErrorMsg = ex.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* Bill Submission Save Exception *", sErrorMsg);
-
-                oRetData.Add("StatusMsg", sErrorMsg);
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("BillSubmissionService.SaveEntityGraph()", ex);
+                oRetResponse = ApiResult.Failed(ex, "Bill Submission Save", oRetData);
             }
 
             return oRetResponse;

@@ -21,6 +21,7 @@ using System.Threading.Tasks;
 
 
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Transactions.CreditInvoice
 {
    public class CreditInvoiceDataService: BaseUiDataServicesHandler
@@ -67,10 +68,8 @@ namespace LogisticsCoreApi.DataServices.Transactions.CreditInvoice
             }
             catch (Exception oException) 
             {
-                string sExceptionMsg = "Error in CreditInvoice API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add(oPostData.FlowContext!, sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(oException, "Error in CreditInvoice API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets[oPostData.FlowContext!] = oApiOutputWrap.ErrorMsg;
             }  
             return oApiOutputWrap;
         }

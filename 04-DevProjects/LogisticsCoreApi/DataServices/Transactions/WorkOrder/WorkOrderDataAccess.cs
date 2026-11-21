@@ -110,17 +110,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.WorkOrder
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** WorkOrder GetWorkOrderEntityGraph() Exception **", sErrorMsg);
-
-                oRetData.Add("StatusMsg", string.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap()
-                {
-                    Result = -1,
-                    ErrorMsg = sErrorMsg,
-                    DataOutPackets = oRetData
-                };
-                ApiLogService.writeExceptionApiLog("WorkOrder GetWorkOrderEntityGraph()", oException);
+                oRetResponse = ApiResult.Failed(oException, "WorkOrder GetWorkOrderEntityGraph()", oRetData);
             }
 
             return oRetResponse;
@@ -272,12 +262,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.WorkOrder
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** WorkOrder SaveWorkOrderEntityGraph() Exception **", sErrorMsg);
-
-                oRetData.Add("StatusMsg", string.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("WorkOrder SaveWorkOrderEntityGraph()", oException);
+                oRetResponse = ApiResult.Failed(oException, "WorkOrder SaveWorkOrderEntityGraph()", oRetData);
             }
             return oRetResponse;
         }

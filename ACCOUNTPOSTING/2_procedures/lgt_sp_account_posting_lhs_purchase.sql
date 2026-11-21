@@ -123,7 +123,7 @@ BEGIN
 
     SET @vendor_ledger = dbo.lgt_fn_party_ledger(@vendor_id);
     IF @vendor_ledger = 0
-        THROW 51003, 'Vendor is not linked to a ledger; save process aborted.', 1;
+        THROW 51003, '[USER]Vendor is not linked to a ledger; save process aborted.', 1;
 
     SET @own_vehicle     = dbo.rwf_fn_getAppListElmRowId('VEHICLE_OWNER_TYPE','OWNED');
     SET @dont_stop_own   = dbo.lgt_fn_app_var_int('LGT_DONT_STOP_OWNVEHICLE_POST');
@@ -198,9 +198,37 @@ BEGIN
              JOIN dbo.tbl_chrg_head c ON c.row_id = l.lhs_chrg_hd2chrg_hd
              WHERE l.lhs_chrg_det2lhs_head = @nLhsHeadRowId
                AND ISNULL(c.chrg_expenses2ledger,0) = 0);
-        DECLARE @m1 varchar(400) = 'Charge head ' + ISNULL(@unlinked,'')
+        DECLARE @m1 varchar(400) = '[USER]Charge head ' + ISNULL(@unlinked,'')
                                  + ' is not linked with a ledger; save process aborted.';
         THROW 51004, @m1, 1;
+    END
+
+    /*  The ledger a charge head points at must exist in THIS database.  row_id
+        values are per database (lgt_sp_CreateRowID = 2^28 * site + offset), so a
+        charge-head master copied in from another client's database carries ledger
+        ids that mean nothing here.  The framework refuses such a line anyway, but
+        it can only name the ledger id - 'line 2 points at ledger 268435491'.  This
+        names the charge head instead, which is the thing the user can go and fix.
+
+        Only charges that actually post are checked: a zero amount produces no
+        voucher line, so a head left unmapped but unused must not block the save.  */
+    IF EXISTS (SELECT 1 FROM @charges
+               WHERE amt <> 0 AND dbo.lgt_fn_ledger_exists(ledger_id) = 0)
+    BEGIN
+        DECLARE @dangling varchar(300) =
+            (SELECT STRING_AGG(CONVERT(varchar(max), c.title), ', ')
+             FROM   (SELECT DISTINCT ledger_id FROM @charges
+                     WHERE amt <> 0 AND dbo.lgt_fn_ledger_exists(ledger_id) = 0) b
+             JOIN   dbo.TBL_CHRG_HEAD c ON c.chrg_expenses2ledger = b.ledger_id);
+        /* One head or several - say it so it reads properly either way. */
+        DECLARE @lMany bit = CASE WHEN @dangling LIKE '%,%' THEN 1 ELSE 0 END;
+        DECLARE @m3 varchar(500) =
+              '[USER]' + CASE WHEN @lMany = 1 THEN 'These charge heads point at expense ledgers that do not exist: '
+                              ELSE 'This charge head points at an expense ledger that does not exist: ' END
+            + ISNULL(@dangling,'')
+            + CASE WHEN @lMany = 1 THEN '. Set them in Master > Charge Head and save again.'
+                   ELSE '. Set it in Master > Charge Head and save again.' END;
+        THROW 51012, @m3, 1;
     END
 
     SELECT @total_amount = ISNULL(SUM(amt),0) FROM @charges;
@@ -379,7 +407,23 @@ BEGIN
             GROUP BY ch.chrg_expenses2ledger HAVING SUM(ISNULL(lc.amount,0)) > 0;
 
             IF EXISTS (SELECT 1 FROM @lines WHERE ISNULL(ledger_id,0) = 0)
-                THROW 51005, 'Munshiyana charge head is not linked to a ledger.', 1;
+                THROW 51005, '[USER]Munshiyana charge head is not linked to a ledger.', 1;
+
+            /*  Same reasoning as the freight block: the ledger has to exist in THIS
+                database, and naming the charge head beats naming a row id.  Every
+                line here posts - the HAVING above already dropped the zero amounts -
+                so all are checked except line 1, the vendor ledger, which was
+                validated when @vendor_ledger was resolved.  */
+            IF EXISTS (SELECT 1 FROM @lines
+                       WHERE line_no > 1 AND dbo.lgt_fn_ledger_exists(ledger_id) = 0)
+            BEGIN
+                DECLARE @mun_head varchar(200) =
+                    (SELECT TOP 1 title FROM dbo.TBL_CHRG_HEAD WHERE chrg_code = '@MUN');
+                DECLARE @m4 varchar(500) = '[USER]Charge head ' + ISNULL(@mun_head,'MUNSHIYANA')
+                                         + ' points at an expense ledger that does not exist; '
+                                         + 'set it in Master > Charge Head. Save process aborted.';
+                THROW 51013, @m4, 1;
+            END
 
             DECLARE @rm varchar(max) = ' LHS NO.- ' + ISNULL(@lhsno,'') + 'MUNSHIYANA PAID.-' + @remarks;
             IF EXISTS (SELECT 1 FROM @lines)
@@ -414,7 +458,19 @@ BEGIN
             GROUP BY ch.chrg_expenses2ledger HAVING SUM(ISNULL(lc.amount,0)) > 0;
 
             IF EXISTS (SELECT 1 FROM @lines WHERE ISNULL(ledger_id,0) = 0)
-                THROW 51006, 'Bilty charge head is not linked to a ledger.', 1;
+                THROW 51006, '[USER]Bilty charge head is not linked to a ledger.', 1;
+
+            /*  As in the munshiyana block above.  */
+            IF EXISTS (SELECT 1 FROM @lines
+                       WHERE line_no > 1 AND dbo.lgt_fn_ledger_exists(ledger_id) = 0)
+            BEGIN
+                DECLARE @bilty_head varchar(200) =
+                    (SELECT TOP 1 title FROM dbo.TBL_CHRG_HEAD WHERE chrg_code = '@BILTY');
+                DECLARE @m5 varchar(500) = '[USER]Charge head ' + ISNULL(@bilty_head,'BILTY')
+                                         + ' points at an expense ledger that does not exist; '
+                                         + 'set it in Master > Charge Head. Save process aborted.';
+                THROW 51014, @m5, 1;
+            END
 
             IF EXISTS (SELECT 1 FROM @lines)
             BEGIN
@@ -437,7 +493,7 @@ BEGIN
         BEGIN
             SET @trip_add_ledger = dbo.lgt_fn_app_var_int('LGT_TRIP_ADDITIONAL_EXP_LEDGER');
             IF @trip_add_ledger = 0
-                THROW 51007, 'Ledger not available for Additional Charges Expense; save process aborted.', 1;
+                THROW 51007, '[USER]Ledger not available for Additional Charges Expense; save process aborted.', 1;
 
             DELETE FROM @lines;
             INSERT INTO @lines (line_no, ledger_id, dr_cr, amount, narration,
@@ -458,7 +514,7 @@ BEGIN
 
             IF EXISTS (SELECT 1 FROM @lines WHERE ISNULL(ledger_id,0)=0
                        OR dbo.lgt_fn_ledger_exists(ledger_id)=0)
-                THROW 51010, 'Ledger not available for an additional-expense charge head.', 1;
+                THROW 51010, '[USER]Ledger not available for an additional-expense charge head.', 1;
 
             IF EXISTS (SELECT 1 FROM @lines)
             BEGIN
@@ -485,7 +541,7 @@ BEGIN
             IF ISNULL(@tds_ledger,0) = 0
                 SET @tds_ledger = dbo.lgt_fn_charge_expense_ledger('@TDS');
             IF dbo.lgt_fn_ledger_exists(@tds_ledger) = 0
-                THROW 51008, 'Ledger not available for TDS.', 1;
+                THROW 51008, '[USER]Ledger not available for TDS.', 1;
 
             DELETE FROM @lines;
             INSERT INTO @lines (line_no, ledger_id, dr_cr, amount, narration,
@@ -591,7 +647,7 @@ BEGIN
                                           ELSE @adv_bank END;
 
                 IF dbo.lgt_fn_ledger_exists(@credit_ledger) = 0
-                    THROW 51009, 'Branch or bank ledger for the LHS advance is not linked.', 1;
+                    THROW 51009, '[USER]Branch or bank ledger for the LHS advance is not linked.', 1;
 
                 SET @advance_debit_ledger=@vendor_ledger;
                 SET @trip_applicable=dbo.lgt_fn_app_var_int('LGT_IS_TRIP_APPLICABLE');
@@ -599,7 +655,7 @@ BEGIN
                 BEGIN
                     SET @trip_ledger=dbo.lgt_fn_app_var_int('LGT_IS_TRIP_APPLICABLE_LEDGER');
                     IF dbo.lgt_fn_ledger_exists(@trip_ledger)=0
-                        THROW 51011, 'LGT_IS_TRIP_APPLICABLE_LEDGER is missing or invalid.', 1;
+                        THROW 51011, '[USER]The ledger for trip advances is not set up (app variable LGT_IS_TRIP_APPLICABLE_LEDGER). Please ask your accounts team to configure it.', 1;
                     SET @advance_debit_ledger=@trip_ledger;
                 END
 

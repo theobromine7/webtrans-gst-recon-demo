@@ -77,12 +77,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.PodSubmission
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* PodSubmission getEntityGraph() Exception *", sErrorMsg);
-
-                oRetData.Add("StatusMsg", sErrorMsg);
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("PodSubmission getEntityGraph()", oException);
+                oRetResponse = ApiResult.Failed(oException, "PodSubmission getEntityGraph()", oRetData);
             }
 
             return oRetResponse;
@@ -257,17 +252,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.PodSubmission
             }
             catch (Exception ex)
             {
-                string sErrorMsg = ex.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* POD Submission Save Exception Info *", ex.Message);
-
-                oRetData.Add("StatusMsg", sErrorMsg);
-                oRetResponse = new ApiOutputWrap()
-                {
-                    Result = -1,
-                    ErrorMsg = sErrorMsg,
-                    DataOutPackets = oRetData
-                };
-                ApiLogService.writeExceptionApiLog("PodSUBService.SavePodSUBEntityGraph()", ex);
+                oRetResponse = ApiResult.Failed(ex, "POD Submission Save", oRetData);
             }
 
             return oRetResponse;
@@ -321,12 +306,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.PodSubmission
             }
             catch (Exception ex)
             {
-                string sErrorMsg = ex.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* POD Submission Save Exception *", sErrorMsg);
-
-                oRetData.Add("StatusMsg", sErrorMsg);
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("PodSubmissionService.SaveEntityGraph()", ex);
+                oRetResponse = ApiResult.Failed(ex, "POD Submission Save", oRetData);
             }
 
             return oRetResponse;

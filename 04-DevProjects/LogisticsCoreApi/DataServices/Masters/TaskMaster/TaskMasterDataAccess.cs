@@ -19,6 +19,7 @@ using LogisticsCoreApi.DataModel.RafaiWFOrm.Masters.PartyMaster;
 using LogisticsCoreApi.DataModel.RafaiWFOrm.Masters.PartMaster;
 using LogisticsCoreApi.DataModel.RafaiWFOrm.Masters.TDSNature;
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Masters.TaskMaster
 {
   
@@ -76,12 +77,7 @@ namespace LogisticsCoreApi.DataServices.Masters.TaskMaster
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** Task Master saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("Task Master saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Task Master saveEntityGraphMain()", oRetData);
             }
 
             return oRetResponse;
@@ -198,12 +194,7 @@ namespace LogisticsCoreApi.DataServices.Masters.TaskMaster
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** TaskMaster Inventory saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog(" TaskMaster saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "TaskMaster Inventory saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }

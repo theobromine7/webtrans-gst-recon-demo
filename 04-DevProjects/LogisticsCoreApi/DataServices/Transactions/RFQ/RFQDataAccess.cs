@@ -101,12 +101,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.RFQ
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** RFQ saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("RFQ saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "RFQ saveEntityGraphMain()", oRetData);
             }
 
             return oRetResponse;
@@ -198,12 +193,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.RFQ
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** RFQ getIndendInfoForRFQ() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("RFQ getIndendInfoForRFQ()", oException);
+                oRetResponse = ApiResult.Failed(oException, "RFQ getIndendInfoForRFQ()", oRetData);
             }
 
             return oRetResponse;
@@ -355,12 +345,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.RFQ
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** RFQ saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("RFQ saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "RFQ saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }

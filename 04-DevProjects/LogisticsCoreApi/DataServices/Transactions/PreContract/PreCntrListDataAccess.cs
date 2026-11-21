@@ -74,10 +74,8 @@ namespace LogisticsCoreApi.DataServices.Transactions.PreContract
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in Pre Cntr API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add("GetPreCntrList", sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(oException, "Error in Pre Cntr API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets["GetPreCntrList"] = oApiOutputWrap.ErrorMsg;
             }
 
             return oApiOutputWrap;

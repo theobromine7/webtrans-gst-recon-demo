@@ -16,6 +16,7 @@ using RafaiWFCore.Utility;
 using LogisticsCoreApi.DataServices.Transactions.Gdm;
 
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Transactions.BranchVasuli
 {
     public class BranchVasuliDataService : BaseUiDataServicesHandler
@@ -67,10 +68,8 @@ namespace LogisticsCoreApi.DataServices.Transactions.BranchVasuli
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in Lhs API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add(oPostData.FlowContext!, sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(oException, "Error in Lhs API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets[oPostData.FlowContext!] = oApiOutputWrap.ErrorMsg;
             }
 
             return oApiOutputWrap;

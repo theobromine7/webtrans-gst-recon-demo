@@ -65,12 +65,7 @@ namespace LogisticsCoreApi.DataServices.Masters.EmployeeMaster
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* Employee getEntityGraph Exception *", oException.Message);
-
-                oRetData.Add("StatusMsg", sErrorMsg);
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("Employee getEntityGraph", oException);
+                oRetResponse = ApiResult.Failed(oException, "Employee getEntityGraph", oRetData);
             }
 
             return oRetResponse;
@@ -198,36 +193,7 @@ namespace LogisticsCoreApi.DataServices.Masters.EmployeeMaster
             //}
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-
-                // ✅ Handle duplicate badge error
-                if (sErrorMsg.Contains("UQ_empl_badge_no"))
-                {
-                    sErrorMsg = "Badge No already exists. Please enter a unique Badge No.";
-                }
-                else if (sErrorMsg.Contains("UQ_empl_pan_no"))
-                {
-                    sErrorMsg = "PAN No already exists.";
-                }
-                else if (sErrorMsg.Contains("UQ_empl_aadhaar_no"))
-                {
-                    sErrorMsg = "Aadhaar No already exists.";
-                }
-                else if (sErrorMsg.Contains("UQ_empl_license_no"))
-                {
-                    sErrorMsg = "License No already exists.";
-                }
-
-                oRetData.Add("StatusMsg", sErrorMsg);
-
-                oRetResponse = new ApiOutputWrap()
-                {
-                    Result = -1,
-                    ErrorMsg = sErrorMsg,
-                    DataOutPackets = oRetData
-                };
-
-                ApiLogService.writeExceptionApiLog("saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }

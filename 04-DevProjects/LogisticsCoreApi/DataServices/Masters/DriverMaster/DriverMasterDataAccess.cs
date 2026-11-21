@@ -71,12 +71,7 @@ namespace LogisticsCoreApi.DataServices.Masters.DriverMaster
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* Driver getEntityGraph Exception *", oException.Message);
-
-                oRetData.Add("StatusMsg", sErrorMsg);
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("Driver getEntityGraph", oException);
+                oRetResponse = ApiResult.Failed(oException, "Driver getEntityGraph", oRetData);
             }
 
             return oRetResponse;
@@ -209,12 +204,7 @@ namespace LogisticsCoreApi.DataServices.Masters.DriverMaster
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** POC saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("POC saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "POC saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }

@@ -14,6 +14,7 @@ using System.Data;
 using System.Security;
 using System.Text;
 using UPI_API_INTEGRATION;
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Transactions
 {
     public class WalletRechargeDataAccess
@@ -48,11 +49,7 @@ namespace LogisticsCoreApi.DataServices.Transactions
             }
             catch (Exception oException)
             {
-                string oErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "*Charge Head saveEntityGraphMain() Exception Info *", oException.Message);
-                oRetData.Add("StatusMsg", String.Format(oErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = oErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("Charge Head saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Charge Head saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }
@@ -283,11 +280,7 @@ namespace LogisticsCoreApi.DataServices.Transactions
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* Charge Head saveEntityGraphMain() Exception Info *", oException.Message);
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("Charge Head saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Charge Head saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }
@@ -327,12 +320,7 @@ namespace LogisticsCoreApi.DataServices.Transactions
             }
             catch (Exception ex)
             {
-                string sErrorMsg = ex.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** managePreSaveValidations() Exception Info **", ex.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", ex.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("managePreSaveValidations()", ex);
+                oRetResponse = ApiResult.Failed(ex, "managePreSaveValidations()", oRetData);
             }
 
             return oRetResponse;
@@ -534,17 +522,7 @@ namespace LogisticsCoreApi.DataServices.Transactions
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** CheckPaymentStatus() Exception Info **", oException.Message);
-
-                oRetData["StatusMsg"] = $"Error: {sErrorMsg}";
-                oRetResponse = new ApiOutputWrap()
-                {
-                    Result = -1,
-                    ErrorMsg = sErrorMsg,
-                    DataOutPackets = oRetData
-                };
-                ApiLogService.writeExceptionApiLog("CheckPaymentStatus()", oException);
+                oRetResponse = ApiResult.Failed(oException, "CheckPaymentStatus()", oRetData);
             }
 
             return oRetResponse;

@@ -116,12 +116,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.ServiceEntry
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** Indent saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetValue.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetValue };
-                ApiLogService.writeExceptionApiLog("Indent saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Indent saveEntityGraphMain()", oRetValue);
             }
 
             return oRetResponse;
@@ -220,17 +215,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.ServiceEntry
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** ServiceEntry GetServiceEntryEntityGraph() Exception **", sErrorMsg);
-
-                oRetData.Add("StatusMsg", string.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap()
-                {
-                    Result = -1,
-                    ErrorMsg = sErrorMsg,
-                    DataOutPackets = oRetData
-                };
-                ApiLogService.writeExceptionApiLog("ServiceEntry GetServiceEntryEntityGraph()", oException);
+                oRetResponse = ApiResult.Failed(oException, "ServiceEntry GetServiceEntryEntityGraph()", oRetData);
             }
 
             return oRetResponse;
@@ -352,12 +337,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.ServiceEntry
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** ServiceEntry SaveServiceEntryEntityGraph() Exception **", sErrorMsg);
-
-                oRetData.Add("StatusMsg", string.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("ServiceEntry SaveServiceEntryEntityGraph()", oException);
+                oRetResponse = ApiResult.Failed(oException, "ServiceEntry SaveServiceEntryEntityGraph()", oRetData);
             }
             return oRetResponse;
         }

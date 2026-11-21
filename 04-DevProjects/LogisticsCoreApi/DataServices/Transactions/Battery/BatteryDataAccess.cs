@@ -16,6 +16,7 @@ using RafaiWFOrm.RafaiWFOrm.Implementation;
 using LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.Battery;
 using Microsoft.Data.SqlClient;
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Transactions.Battery
 {
     public class BatteryDataAccess
@@ -69,12 +70,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.Battery
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** batteryInventory saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("BatteryInventory saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "batteryInventory saveEntityGraphMain()", oRetData);
             }
 
             return oRetResponse;
@@ -192,12 +188,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.Battery
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** Battery Inventory saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog(" Battery saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Battery Inventory saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }
@@ -401,23 +392,14 @@ namespace LogisticsCoreApi.DataServices.Transactions.Battery
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in BatteryUpload: " + oException.Message;
+                /* A unique-key clash is the user uploading the same rows twice. */
+                bool lAlreadyUploaded = oException is SqlException oSqlException
+                                        && oSqlException.Number == 2627
+                                        && oSqlException.Message.Contains("UK_TBL_Battery_INVENTORY_DETAIL");
 
-                if (oException is SqlException sqlException && sqlException.Number == 2627)
-                {
-                    if (sqlException.Message.Contains("UK_TBL_Battery_INVENTORY_DETAIL"))
-                    {
-                        sExceptionMsg = "Records already exist.";
-                    }
-                }
-
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oRetResponse = new ApiOutputWrap()
-                {
-                    Result = -1,
-                    ErrorMsg = sExceptionMsg,
-                    DataOutPackets = new Dictionary<string, string>()
-                };
+                oRetResponse = lAlreadyUploaded
+                    ? ApiResult.Invalid("These records already exist.", new Dictionary<string, string>())
+                    : ApiResult.Failed(oException, "BatteryUpload()", new Dictionary<string, string>());
             }
 
             return oRetResponse;

@@ -283,13 +283,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.DRS
             }
             catch (Exception oException)
             {
-                oRetResponse = new ApiOutputWrap()
-                {
-                    Result = -1,
-                    ErrorMsg = "Error while fetching additonal information for scanned GC to add into GDM",
-                    DataOutPackets = new Dictionary<string, string>()
-                };
-                ApiLogService.writeExceptionApiLog("getExtendedInfoForScannedGcs()", oException);
+                oRetResponse = ApiResult.Failed(oException, "getExtendedInfoForScannedGcs()", new Dictionary<string, string>());
             }
 
             oRetResponse.DataOutPackets.Add("StatusMsg", sStatusMsg);
@@ -829,12 +823,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.DRS
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** savedrsEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("savedrsEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "savedrsEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }

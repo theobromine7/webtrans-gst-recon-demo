@@ -8,6 +8,7 @@ using RafaiWFCore.ApiLogger;
 using RafaiWFCore.BaseDataServices;
 using RafaiWFCore.CoreDesign;
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Masters.TripCategory
 {
     public class TripCategoryDataService : BaseUiDataServicesHandler
@@ -35,10 +36,8 @@ namespace LogisticsCoreApi.DataServices.Masters.TripCategory
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in TripCategory API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add(oPostData.FlowContext!, oException.InnerException.ToString());
+                oApiOutputWrap = ApiResult.Failed(oException, "Error in TripCategory API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets[oPostData.FlowContext!] = oApiOutputWrap.ErrorMsg;
             }
             return oApiOutputWrap;
         }

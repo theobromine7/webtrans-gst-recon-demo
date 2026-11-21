@@ -701,12 +701,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.Settlement
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** saveSettlementEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("saveSettlementEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "saveSettlementEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }

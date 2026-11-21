@@ -1,10 +1,11 @@
-using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Http;
 using RafaiWFCore.ApiLogger;
 using RafaiWFCore.BaseDataServices;
 using RafaiWFCore.CoreDesign;
 using System;
 using System.Collections.Generic;
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Transactions.LhsRate
 {
     public class LhsRateDataService : BaseUiDataServicesHandler
@@ -32,10 +33,8 @@ namespace LogisticsCoreApi.DataServices.Transactions.LhsRate
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in LHS Rate Master API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add(oPostData.FlowContext!, sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(oException, "Error in LHS Rate Master API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets[oPostData.FlowContext!] = oApiOutputWrap.ErrorMsg;
             }
 
             return oApiOutputWrap;

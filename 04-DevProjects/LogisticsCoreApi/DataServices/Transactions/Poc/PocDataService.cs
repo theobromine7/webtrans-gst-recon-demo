@@ -15,6 +15,7 @@ using LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.Poc;
 using System.Text.Json;
 using RafaiWFCore.Utility;
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Transactions.Poc
 {
     public class PocDataService : BaseUiDataServicesHandler
@@ -58,10 +59,9 @@ namespace LogisticsCoreApi.DataServices.Transactions.Poc
                         break;
                 }
             } catch (Exception oException) {
-                sExceptionMsg = String.Format("Exception Occured {0}\n{1}", oException.Message, oException.StackTrace);
-                ApiLogService.writeApiLog(LogType.Exception, "Exception at server", sExceptionMsg);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add(oPostData.FlowContext!, sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(oException, "Poc service handler", new Dictionary<string, string>());
+                sExceptionMsg = oApiOutputWrap.ErrorMsg;
+                oApiOutputWrap.DataOutPackets[oPostData.FlowContext!] = sExceptionMsg;
             }
 
             return oApiOutputWrap;

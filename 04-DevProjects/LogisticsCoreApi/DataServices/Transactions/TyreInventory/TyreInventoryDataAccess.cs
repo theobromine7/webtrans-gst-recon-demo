@@ -71,12 +71,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.TyreInventory
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** Tyre Inventory save EntityGraph Main() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("Tyre Inventory save Entity GraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Tyre Inventory save EntityGraph Main()", oRetData);
             }
 
             return oRetResponse;
@@ -198,12 +193,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.TyreInventory
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** Tyre Inventory save EntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog(" Tyre save Entity Graph Main()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Tyre Inventory save EntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }
@@ -388,9 +378,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.TyreInventory
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in ScheduleUpload: " + oException.Message;
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                userRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
+                userRetResponse = ApiResult.Failed(oException, "ScheduleUpload()", new Dictionary<string, string>());
             }
             return userRetResponse;
         }
@@ -481,23 +469,14 @@ namespace LogisticsCoreApi.DataServices.Transactions.TyreInventory
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in TyreUpload: " + oException.Message;
+                /* A unique-key clash is the user uploading the same rows twice. */
+                bool lAlreadyUploaded = oException is SqlException oSqlException
+                                        && oSqlException.Number == 2627
+                                        && oSqlException.Message.Contains("UK_TBL_TYRE_INVENTORY_DETAIL");
 
-                if (oException is SqlException sqlException && sqlException.Number == 2627)
-                {
-                    if (sqlException.Message.Contains("UK_TBL_TYRE_INVENTORY_DETAIL"))
-                    {
-                        sExceptionMsg = "Records already exist.";
-                    }
-                }
-
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                userRetResponse = new ApiOutputWrap()
-                {
-                    Result = -1,
-                    ErrorMsg = sExceptionMsg,
-                    DataOutPackets = new Dictionary<string, string>()
-                };
+                userRetResponse = lAlreadyUploaded
+                    ? ApiResult.Invalid("These records already exist.", new Dictionary<string, string>())
+                    : ApiResult.Failed(oException, "TyreUpload()", new Dictionary<string, string>());
             }
 
             return userRetResponse;

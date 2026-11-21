@@ -13,6 +13,7 @@ using RafaiWFOrm.RafaiWFOrm.Design;
 using RafaiWFOrm.RafaiWFOrm.Implementation;
 using LogisticsCoreApi.DataModel.RafaiWFOrm.Masters.VehicleMaster;
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Masters.BranchMaster
 {
     public class BranchMasterDataAcceess
@@ -211,11 +212,7 @@ namespace LogisticsCoreApi.DataServices.Masters.BranchMaster
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** POC saveEntityGraphMain() Exception Info **", oException.Message);
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("ROUT saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "POC saveEntityGraphMain()", oRetData);
             }
 
             return oRetResponse;
@@ -268,11 +265,7 @@ namespace LogisticsCoreApi.DataServices.Masters.BranchMaster
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* Branch Master saveEntityGraphMain() Exception Info *", oException.Message);
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("Branch Master saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Branch Master saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }

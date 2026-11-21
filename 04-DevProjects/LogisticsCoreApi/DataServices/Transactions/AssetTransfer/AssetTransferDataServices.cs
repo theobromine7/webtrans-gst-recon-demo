@@ -3,6 +3,7 @@ using RafaiWFCore.ApiLogger;
 using RafaiWFCore.BaseDataServices;
 using RafaiWFCore.CoreDesign;
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Transactions.AssetTransfer
 {
     public class AssetTransferDataServices : BaseUiDataServicesHandler
@@ -33,10 +34,8 @@ namespace LogisticsCoreApi.DataServices.Transactions.AssetTransfer
             }
             catch (Exception pException)
             {
-                string sExceptionMsg = "Error in Asset Transfer API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, pException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add(oPostData.FlowContext!, sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(pException, "Error in Asset Transfer API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets[oPostData.FlowContext!] = oApiOutputWrap.ErrorMsg;
             }
             return oApiOutputWrap;
         }

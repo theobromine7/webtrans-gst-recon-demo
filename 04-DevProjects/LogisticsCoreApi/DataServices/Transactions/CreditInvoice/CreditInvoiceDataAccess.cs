@@ -793,13 +793,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.CreditInvoice
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** saveEntityGraph() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("saveEntityGraph()", oException);
-
+                oRetResponse = ApiResult.Failed(oException, "saveEntityGraph()", oRetData);
             }
             return oRetResponse;
         }
@@ -1176,14 +1170,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.CreditInvoice
             }
             catch (Exception oException)
             {
-                ApiLogService.writeExceptionApiLog("Exception in CancelCreditInvoiceData()", oException);
-
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** CancelCreditInvoiceData() Exception Info **", oException.Message);
-
-                oRetValue.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetValue };
-                ApiLogService.writeExceptionApiLog("CancelCreditInvoiceData()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Exception in CancelCreditInvoiceData()", oRetValue);
             }
             return oRetResponse;
         }
@@ -1239,12 +1226,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.CreditInvoice
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** RevertCreditInvoiceData() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("RevertCreditInvoiceData()", oException);
+                oRetResponse = ApiResult.Failed(oException, "RevertCreditInvoiceData()", oRetData);
             }
             return oRetResponse;
         }

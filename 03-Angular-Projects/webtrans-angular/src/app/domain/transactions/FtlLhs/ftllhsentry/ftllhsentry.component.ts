@@ -10,6 +10,7 @@ import { LocalStorageService } from 'src/app/framework/core/localstorage.service
 import { UtilityService } from 'src/app/framework/core/utility.service';
 import { ObjectReference, LogisticSessionData, MsgType, ControlType, EnableDisableEntry, ObjectDateTime } from 'src/app/framework/core/core-models';
 import { UxMsgService } from 'src/app/framework/core/uxmsg.service';
+import { ApiMessageService } from 'src/app/framework/core/api-message.service';
 
 let sGbComponentId = 'LGT_FTLLHS';           // Lhs Entry and View list both
 let sGbCallApiContext = 'CALL-API';       // Call API context for small API call methods to manage in same function
@@ -58,7 +59,8 @@ export class FtllhsentryComponent implements OnInit {
     private oRenderer: Renderer2,
     private oManageClientData: ManageClientData,
     private oLocalStorageService: LocalStorageService,
-    private oUxMsgService: UxMsgService
+    private oUxMsgService: UxMsgService,
+    public oApiMessageService: ApiMessageService
   ) { }
 
   @ViewChildren('FinalBranch,ChargeExp,DestinationCity,VehicleRtoNo,VehicleVendor,VehicleType,PetrolPumpVendor,TouchingBranch,BalancePayableAtBranch,PayableAtBranch,btnSelectGdmListAvailableForLhs,btnSelectGcListAvailableForGdm,BankName', { read: ElementRef }) aComboDlgControls: QueryList<ElementRef>;
@@ -261,7 +263,7 @@ export class FtllhsentryComponent implements OnInit {
       //   `Please enter  or Select valid ${msg.join(", ")}.`,
       //   oGbThis
       // );
-      oGbThis.oUxMsgService.showUxMessage(MsgType.Error, `Please enter  or Select valid ${msg.join(", ")}.`, oGbThis);
+      oGbThis.oApiMessageService.showText('Validation', `Please enter  or Select valid ${msg.join(", ")}.`, oGbThis);
 
 
       return;
@@ -982,7 +984,7 @@ export class FtllhsentryComponent implements OnInit {
       sValidationsFailedMsg: string = ManagePreSaveValidations.isLhsEntryValidToSave();
 
     if (sValidationsFailedMsg.length > 0) {
-      oGbThis.oUxMsgService.showUxMessage(MsgType.Error, `${sValidationsFailedMsg}.  Cannot save Lhs.`, oGbThis);
+      oGbThis.oApiMessageService.showText('Validation', `${sValidationsFailedMsg}.  Cannot save Lhs.`, oGbThis);
 
       /*  Pradeep 29-09-2024
         Apply Purchase contract context 3 - If app vairable set to '0' and LHS contract not applicable to customer then simply 
@@ -1008,19 +1010,24 @@ export class FtllhsentryComponent implements OnInit {
   }
 
   lhsEntryProcessSaveApiResponse(oApiResponse: any) {
-    let sStatusMsg = oApiResponse.DataOutPackets["StatusMsg"],
+    /* The reply says which of the three things happened - see ApiMessageService.
+       A rule the user can fix no longer looks like the server falling over. */
+    let oMessage = oGbThis.oApiMessageService.read(oApiResponse),
       lIsNewDataEntity: boolean = oGbThis.oRafaiOrmWrapper.isDataRecordMarkedAsCreate(oGbThis.oLhsDataEntity.lhsHead),
       sApplyContractMsg: string = (ManageLhsApplyContract.isApplyContractNotApplicable()) ? '' : ' Purchase contract applied again during save.';
     let oLhsInfoForPrint: any = {};
+    let sStatusMsg = oMessage.text;
 
-    if (oApiResponse.Result < 0) {
-      oGbThis.oUxMsgService.showUxMessage(MsgType.Error, oApiResponse.ErrorMsg, oGbThis);
+    /* Nothing was saved: say so and stop. Reading DataEntity here is what used
+       to blow up, because a failed save does not return one. */
+    if (oMessage.type !== 'Success') {
+      oGbThis.oApiMessageService.present(oMessage, oGbThis);
 
     } else if (lIsNewDataEntity) {
       oGbThis.oLhsDataEntity = JSON.parse(oApiResponse.DataOutPackets["DataEntity"]);
       sStatusMsg = sStatusMsg + sApplyContractMsg;
       oGbThis.oComboDialogService.openConfirmDialog('dummy', 'Save Status', sStatusMsg, ['ok']);
-      oGbThis.oUxMsgService.showUxMessage(MsgType.Info, sStatusMsg, oGbThis);
+      oGbThis.oApiMessageService.showText('Success', sStatusMsg, oGbThis);
       ManageLhsEntityState.reloadAllComboData();
 
       if (oGbThis.lDirectPrintNewLhs) {
@@ -1031,7 +1038,7 @@ export class FtllhsentryComponent implements OnInit {
     } else {
       sStatusMsg = sStatusMsg + sApplyContractMsg;
       oGbThis.oLhsDataEntity = JSON.parse(oApiResponse.DataOutPackets["DataEntity"]);
-      oGbThis.oUxMsgService.showUxMessage(MsgType.Info, sStatusMsg, oGbThis);
+      oGbThis.oApiMessageService.showText('Success', sStatusMsg, oGbThis);
     }
   }
 
@@ -1040,12 +1047,14 @@ export class FtllhsentryComponent implements OnInit {
     let sContext = "getNewLhsEntityGraph", oDataInPackets: any = {};
 
     oGbThis.oRestApiService.getPostApiResponse(sGbComponentId, sContext, oDataInPackets, true, function (oApiResponse: any) {
-      if (oApiResponse.Result < 0) {
-        oGbThis.oUxMsgService.showUxMessage(MsgType.Error, oApiResponse.ErrorMsg, oGbThis);
+      const oMessage = oGbThis.oApiMessageService.read(oApiResponse);
+
+      if (oMessage.type !== 'Success') {
+        oGbThis.oApiMessageService.present(oMessage, oGbThis);
 
       } else {
         oGbThis.oLhsDataEntity = JSON.parse(oApiResponse.DataOutPackets["DataEntity"]);
-        oGbThis.oUxMsgService.showUxMessage(MsgType.Info, oApiResponse.DataOutPackets["StatusMsg"], oGbThis);
+        oGbThis.oApiMessageService.present(oMessage, oGbThis);
         ManageLhsEntityState.reloadAllComboData();
       }
     });
@@ -1099,12 +1108,21 @@ export class FtllhsentryComponent implements OnInit {
           oGbThis.oRestApiService.getPostApiResponse(sGbComponentId, 'getNewLhsEntryRouteData', oDataInPackets, true, function (oApiResponse: any) {
             let aFoundRoutes: any[] = [];
 
+            const oMessage = oGbThis.oApiMessageService.read(oApiResponse);
+
+            /* A failed call returns no route data, so the parse below used to
+               throw and the user was shown a JSON error. */
+            if (oMessage.type !== 'Success') {
+              oGbThis.oApiMessageService.present(oMessage, oGbThis);
+              return;
+            }
+
             try {
               aFoundRoutes = JSON.parse(oApiResponse.DataOutPackets["NewLhsEntryRouteData"]);
               oGbThis.oLhsDataEntity.lhsRoutes = aFoundRoutes;
-              oGbThis.oUxMsgService.showUxMessage(MsgType.Info, oApiResponse.DataOutPackets["StatusMsg"], oGbThis);
+              oGbThis.oApiMessageService.present(oMessage, oGbThis);
             } catch (oError) {
-              oGbThis.oUxMsgService.showUxMessage(MsgType.Error, oError.message, oGbThis);
+              oGbThis.oApiMessageService.showText('Error', 'The routes could not be read from the server reply.', oGbThis);
             }
           });
         }
@@ -1421,7 +1439,7 @@ ManageLhsApplyContract = {
       ManageLhsApplyContract.CalledViaSaveClick = false;
       oGbThis.invokeLhsDataService('saveLhsEntityGraph', oDataInPackets);
     } else {
-      oGbThis.oUxMsgService.showUxMessage(MsgType.Info, oApiResponse.DataOutPackets["StatusMsg"], oGbThis);
+      oGbThis.oApiMessageService.show(oApiResponse, oGbThis);
     }
   },
   applyContractRates: function (oLhsApplyContractResult: any) {

@@ -15,6 +15,7 @@ using Newtonsoft.Json;
 using RafaiWFCore.Utility;
 using LogisticsCoreApi.DataServices.Transactions.Lhs;
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Transactions.FleetLhs
 {
     public class FleetLhsDataService : BaseUiDataServicesHandler
@@ -48,10 +49,8 @@ namespace LogisticsCoreApi.DataServices.Transactions.FleetLhs
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in Fleet Lhs API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add(oPostData.FlowContext!, sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(oException, "Error in Fleet Lhs API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets[oPostData.FlowContext!] = oApiOutputWrap.ErrorMsg;
             }
 
             return oApiOutputWrap;

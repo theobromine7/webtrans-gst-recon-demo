@@ -77,12 +77,7 @@ namespace LogisticsCoreApi.DataServices.Masters.Area
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** VEHICLE saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("VEHICLE saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "VEHICLE saveEntityGraphMain()", oRetData);
             }
 
             return oRetResponse;
@@ -186,12 +181,7 @@ namespace LogisticsCoreApi.DataServices.Masters.Area
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** AREA saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("AREA saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "AREA saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }

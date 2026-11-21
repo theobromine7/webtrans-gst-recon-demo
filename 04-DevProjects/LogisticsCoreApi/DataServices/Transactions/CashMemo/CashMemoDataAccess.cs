@@ -488,10 +488,8 @@ namespace LogisticsCoreApi.DataServices.Transactions.CashMemo
             }
             catch (Exception ex)
             {
-                string sExceptionMsg = "Error in DeleteCashMemo API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, ex);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add("DeleteCashMemo", sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(ex, "Error in DeleteCashMemo API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets["DeleteCashMemo"] = oApiOutputWrap.ErrorMsg;
             }
 
             return oApiOutputWrap;
@@ -565,12 +563,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.CashMemo
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** savecashEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("savecashEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "savecashEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }
@@ -740,17 +733,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.CashMemo
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** CheckPaymentStatus() Exception Info **", oException.Message);
-
-                oRetData["StatusMsg"] = $"Error: {sErrorMsg}";
-                oRetResponse = new ApiOutputWrap()
-                {
-                    Result = -1,
-                    ErrorMsg = sErrorMsg,
-                    DataOutPackets = oRetData
-                };
-                ApiLogService.writeExceptionApiLog("CheckPaymentStatus()", oException);
+                oRetResponse = ApiResult.Failed(oException, "CheckPaymentStatus()", oRetData);
             }
 
             return oRetResponse;
@@ -1023,15 +1006,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.CashMemo
             }
             catch (Exception oException)
             {
-                ApiLogService.writeExceptionApiLog("Exception in CancelCashInvoiceData()", oException);
-
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** CancelCashInvoiceData() Exception Info **", oException.Message);
-
-                oRetValue.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetValue };
-                ApiLogService.writeExceptionApiLog("CancelCashInvoiceData()", oException);
-
+                oRetResponse = ApiResult.Failed(oException, "Exception in CancelCashInvoiceData()", oRetValue);
             }
 
 
@@ -1098,10 +1073,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.CashMemo
             }
             catch (Exception ex)
             {
-                string sExceptionMsg = "Error in PostSaveCsApprove: " + ex.Message;
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, ex);
-                oApiOutputWrap.Result = -1;
-                oApiOutputWrap.ErrorMsg = sExceptionMsg;
+                oApiOutputWrap = ApiResult.Failed(ex, "PostSaveCsApprove()", oApiOutputWrap.DataOutPackets);
             }
 
             return oApiOutputWrap;
@@ -1127,10 +1099,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.CashMemo
             }
             catch (Exception ex)
             {
-                string sExceptionMsg = "Error in CheckCsApprovalEligibility: " + ex.Message;
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, ex);
-                oApiOutputWrap.Result = -1;
-                oApiOutputWrap.ErrorMsg = sExceptionMsg;
+                oApiOutputWrap = ApiResult.Failed(ex, "CheckCsApprovalEligibility()", oApiOutputWrap.DataOutPackets);
             }
 
             return oApiOutputWrap;
@@ -1262,11 +1231,7 @@ SELECT CASE WHEN EXISTS
             }
             catch (Exception ex)
             {
-                string sExceptionMsg = "Error in UpdateCsApprovalReceiptDetails: " + ex.Message;
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, ex);
-                oApiOutputWrap.Result = -1;
-                oApiOutputWrap.ErrorMsg = sExceptionMsg;
-                oApiOutputWrap.DataOutPackets = oRetData;
+                oApiOutputWrap = ApiResult.Failed(ex, "UpdateCsApprovalReceiptDetails()", oRetData);
             }
 
             return oApiOutputWrap;

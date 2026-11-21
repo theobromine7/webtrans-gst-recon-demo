@@ -69,12 +69,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.LARC1
 
             catch (Exception oException)
             {
-                string larErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* LAR saveEntityGraphMain() Exception Info *", oException.Message);
-
-                larRetData.Add("StatusMsg", String.Format(larErrorMsg + " '{0}'", oException.Message));
-                larRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = larErrorMsg, DataOutPackets = larRetData };
-                ApiLogService.writeExceptionApiLog("LAR saveEntityGraphMain()", oException);
+                larRetResponse = ApiResult.Failed(oException, "LAR saveEntityGraphMain()", larRetData);
             }
             return larRetResponse;
         }
@@ -195,11 +190,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.LARC1
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* LAR saveEntityGraphMain() Exception Info *", oException.Message);
-                larRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                larRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = larRetData };
-                ApiLogService.writeExceptionApiLog("LAR saveEntityGraphMain()", oException);
+                larRetResponse = ApiResult.Failed(oException, "LAR saveEntityGraphMain()", larRetData);
             }
             return larRetResponse;
         }

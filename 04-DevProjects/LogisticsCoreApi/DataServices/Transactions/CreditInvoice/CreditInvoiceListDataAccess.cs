@@ -106,10 +106,8 @@ namespace LogisticsCoreApi.DataServices.Transactions.CreditInvoice
             }
             catch (Exception oException) 
             {
-                string sExceptionMsg = "Error in CreditInvoice API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add("GetViewList", sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(oException, "Error in CreditInvoice API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets["GetViewList"] = oApiOutputWrap.ErrorMsg;
             }
             return oApiOutputWrap;
             }

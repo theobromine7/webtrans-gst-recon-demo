@@ -82,10 +82,8 @@ namespace LogisticsCoreApi.DataServices.Dashboards
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in Dashboard API DataAccess Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add("GetStoredProcedureData", sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(oException, "Error in Dashboard API DataAccess Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets["GetStoredProcedureData"] = oApiOutputWrap.ErrorMsg;
             }
 
             return oApiOutputWrap;

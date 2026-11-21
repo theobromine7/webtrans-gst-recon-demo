@@ -77,12 +77,7 @@ namespace LogisticsCoreApi.DataServices.Masters.City
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** CITY saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("CITY saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "CITY saveEntityGraphMain()", oRetData);
             }
 
             return oRetResponse;
@@ -185,12 +180,7 @@ namespace LogisticsCoreApi.DataServices.Masters.City
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** CITY saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("CITY saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "CITY saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }

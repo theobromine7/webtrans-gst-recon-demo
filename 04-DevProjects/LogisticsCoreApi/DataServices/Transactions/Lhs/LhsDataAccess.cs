@@ -486,12 +486,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.Lhs
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** getNewLhsEntryRouteData() Exception Info **", oException.Message);
-
-                oRetValue.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = "Error occured in getting configured routes", DataOutPackets = oRetValue };
-                ApiLogService.writeExceptionApiLog("getNewLhsEntryRouteData()", oException);
+                oRetResponse = ApiResult.Failed(oException, "getNewLhsEntryRouteData()", oRetValue);
             }
 
             return oRetResponse;
@@ -542,12 +537,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.Lhs
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** getNewLhsEntryRouteData() Exception Info **", oException.Message);
-
-                oRetValue.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = "Error occured in getting configured routes", DataOutPackets = oRetValue };
-                ApiLogService.writeExceptionApiLog("getNewLhsEntryRouteData()", oException);
+                oRetResponse = ApiResult.Failed(oException, "getNewLhsEntryRouteData()", oRetValue);
             }
             return oRetResponse;
         }
@@ -624,12 +614,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.Lhs
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** saveLhsEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("saveLhsEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "saveLhsEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }
@@ -688,13 +673,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.Lhs
             }
             catch (Exception ex)
             {
-                oRetData.Add("StatusMsg", $"Error while generating trip for LHS No: {lhsNo}. {ex.Message}");
-                oRetResponse = new ApiOutputWrap()
-                {
-                    Result = -1,
-                    ErrorMsg = ex.Message,
-                    DataOutPackets = oRetData
-                };
+                oRetResponse = ApiResult.Failed(ex, "unhandled", oRetData);
             }
 
             return oRetResponse;

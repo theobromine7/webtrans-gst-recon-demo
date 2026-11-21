@@ -190,12 +190,7 @@ namespace LogisticsCoreApi.DataServices.Masters.PartyMaster
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* Party saveEntityGraphMain() Exception Info *", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("Party saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Party saveEntityGraphMain()", oRetData);
             }
 
             return oRetResponse;
@@ -364,12 +359,7 @@ namespace LogisticsCoreApi.DataServices.Masters.PartyMaster
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* Party saveEntityGraphMain() Exception Info *", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("Party saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Party saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }

@@ -17,6 +17,7 @@ using RafaiWFOrm.RafaiWFOrm.Configuration;
 using RafaiWFOrm.RafaiWFOrm.Design;
 using RafaiWFOrm.RafaiWFOrm.Implementation;
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Masters.TripCategory
 {
     public class TripCategoryDataAccess
@@ -72,12 +73,7 @@ namespace LogisticsCoreApi.DataServices.Masters.TripCategory
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** TripCategory  saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("TripCategory  saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "TripCategory saveEntityGraphMain()", oRetData);
             }
 
             return oRetResponse;
@@ -192,12 +188,7 @@ namespace LogisticsCoreApi.DataServices.Masters.TripCategory
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** TripCategory  Inventory saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog(" TripCategory  saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "TripCategory Inventory saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }

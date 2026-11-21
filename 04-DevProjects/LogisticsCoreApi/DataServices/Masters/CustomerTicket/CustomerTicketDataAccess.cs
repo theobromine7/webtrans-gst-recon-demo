@@ -11,6 +11,7 @@ using RafaiWFOrm.RafaiWFOrm.Design;
 using RafaiWFOrm.RafaiWFOrm.Implementation;
 using System.Data;
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Masters.CustomerTicket
 {
     public class CustomerTicketDataAccess
@@ -52,11 +53,7 @@ namespace LogisticsCoreApi.DataServices.Masters.CustomerTicket
             }
             catch (Exception oException)
             {
-                string oErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "*Customer Ticket saveEntityGraphMain() Exception Info *", oException.Message);
-                oRetData.Add("StatusMsg", String.Format(oErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = oErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("Customer Ticket saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Customer Ticket saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }
@@ -162,11 +159,7 @@ namespace LogisticsCoreApi.DataServices.Masters.CustomerTicket
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* Customer Ticket saveEntityGraphMain() Exception Info *", oException.Message);
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("Customer Ticket saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Customer Ticket saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }
@@ -304,12 +297,7 @@ namespace LogisticsCoreApi.DataServices.Masters.CustomerTicket
             }
             catch (Exception ex)
             {
-                string sErrorMsg = ex.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** managePreSaveValidations() Exception Info **", ex.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", ex.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("managePreSaveValidations()", ex);
+                oRetResponse = ApiResult.Failed(ex, "managePreSaveValidations()", oRetData);
             }
 
             return oRetResponse;

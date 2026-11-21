@@ -192,11 +192,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.SalesContract
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** POC saveEntityGraphMain() Exception Info **", oException.Message);
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("ROUT saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "POC saveEntityGraphMain()", oRetData);
             }
 
             return oRetResponse;
@@ -285,45 +281,22 @@ namespace LogisticsCoreApi.DataServices.Transactions.SalesContract
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
+                string sDuplicateMsg = "";
 
-                // 🔹 Handle Duplicate Contract Error from SP
-                if (sErrorMsg.Contains("Duplicate contract exists"))
-                {
-                    sErrorMsg = "Duplicate contract exists for same Customer, Date Range and Contract Status.";
-                }
-                // 🔹 Handle Duplicate Contract Detail
-                else if (sErrorMsg.Contains("Duplicate contract detail"))
-                {
-                    sErrorMsg = "Duplicate contract detail found. Same configuration with same KM range already exists.";
-                }
-                // 🔹 Handle Contract Id duplicate
-                else if (sErrorMsg.Contains("UQ_tbl_contract_head_sales_contract_id")
-                    || sErrorMsg.Contains("UNIQUE KEY constraint")
-                    || sErrorMsg.Contains("duplicate key"))
-                {
-                    sErrorMsg = "Contract Id already exists.";
-                }
-                // 🔹 Handle Unit Range Overlap (new)
-                else if (sErrorMsg.Contains("Duplicate configuration found. Unit range overlaps"))
-                {
-                    sErrorMsg = "Duplicate configuration found: The weight/unit range overlaps with an existing configuration.";
-                }
+                if (oException.Message.Contains("Duplicate contract exists"))
+                    sDuplicateMsg = "Duplicate contract exists for same Customer, Date Range and Contract Status.";
+                else if (oException.Message.Contains("Duplicate contract detail"))
+                    sDuplicateMsg = "Duplicate contract detail found. Same configuration with same KM range already exists.";
+                else if (oException.Message.Contains("UQ_tbl_contract_head_sales_contract_id")
+                      || oException.Message.Contains("UNIQUE KEY constraint")
+                      || oException.Message.Contains("duplicate key"))
+                    sDuplicateMsg = "Contract Id already exists.";
+                else if (oException.Message.Contains("Duplicate configuration found. Unit range overlaps"))
+                    sDuplicateMsg = "Duplicate configuration found: the weight/unit range overlaps an existing configuration.";
 
-                ApiLogService.writeApiLog(LogType.Debug,
-                    "** saveEntityGraphMain() Exception Info **",
-                    oException.ToString());
-
-                oRetData.Add("StatusMsg", sErrorMsg);
-
-                oRetResponse = new ApiOutputWrap
-                {
-                    Result = -1,
-                    ErrorMsg = sErrorMsg,
-                    DataOutPackets = oRetData
-                };
-
-                ApiLogService.writeExceptionApiLog("saveEntityGraphMain()", oException);
+                oRetResponse = (sDuplicateMsg.Length > 0)
+                    ? ApiResult.Invalid(sDuplicateMsg, oRetData)
+                    : ApiResult.Failed(oException, "SalesContract saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }
@@ -646,8 +619,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.SalesContract
             }
             catch (Exception ex)
             {
-                oApiOutputWrap.Result = -1;
-                oApiOutputWrap.ErrorMsg = "Error while processing Excel import: " + ex.Message;
+                oApiOutputWrap = ApiResult.Failed(ex, "SalesContract ExcelImport()", oApiOutputWrap.DataOutPackets);
             }
 
             return oApiOutputWrap;
@@ -714,11 +686,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.SalesContract
             }
             catch (Exception oException)
             {
-                oRetResponse = new ApiOutputWrap()
-                {
-                    Result = -1,
-                    ErrorMsg = oException.Message
-                };
+                oRetResponse = ApiResult.Failed(oException, "cloneSalesContract()", null);
             }
 
             return oRetResponse;

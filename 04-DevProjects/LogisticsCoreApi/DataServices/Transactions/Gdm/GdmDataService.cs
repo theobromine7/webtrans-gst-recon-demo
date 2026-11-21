@@ -17,6 +17,7 @@ using RafaiWFCore.Utility;
 using LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.Gdm;
 using Newtonsoft.Json;
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Transactions.Gdm
 {
     public class GdmDataService : BaseUiDataServicesHandler
@@ -69,10 +70,8 @@ namespace LogisticsCoreApi.DataServices.Transactions.Gdm
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in Gdm API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add(oPostData.FlowContext!, sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(oException, "Error in Gdm API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets[oPostData.FlowContext!] = oApiOutputWrap.ErrorMsg;
             }
 
             return oApiOutputWrap;

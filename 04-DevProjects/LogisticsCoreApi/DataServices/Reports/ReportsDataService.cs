@@ -110,10 +110,8 @@ namespace LogisticsCoreApi.DataServices.Reports{
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in Reports API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiReportResultWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiReportResultWrap.DataOutPackets.Add(oPostData.FlowContext!, sExceptionMsg);
+                oApiReportResultWrap = ApiResult.Failed(oException, "Error in Reports API Service Handler", new Dictionary<string, string>());
+                oApiReportResultWrap.DataOutPackets[oPostData.FlowContext!] = oApiReportResultWrap.ErrorMsg;
             }
             return oApiReportResultWrap;
         }

@@ -89,12 +89,7 @@ namespace LogisticsCoreApi.DataServices.Masters
                 oRetResponse.DataOutPackets = oRetData;
                 ApiLogService.writeApiLog(LogType.Debug, "saveNewVehicle() 02", JsonConvert.SerializeObject(oRetResponse));
             } catch (Exception oException)  {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** saveNewVehicle() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("saveNewVehicle()", oException);
+                oRetResponse = ApiResult.Failed(oException, "saveNewVehicle()", oRetData);
             }
             return oRetResponse;
         }

@@ -321,13 +321,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.PendingForBilling
             catch (Exception oException)
             {
                 Ret = 0;
-                ApiLogService.writeExceptionApiLog("Exception in SaveBookingChargestLRWise()", oException);
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** SaveBookingChargestLRWise() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("SaveBookingChargestLRWise()", oException);
+                oRetResponse = ApiResult.Failed(oException, "SaveBookingChargestLRWise()", oRetData);
             }
 
             return oRetResponse;
@@ -412,12 +406,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.PendingForBilling
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** GenerateBulkBill() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("GenerateBulkBill()", oException);
+                oRetResponse = ApiResult.Failed(oException, "GenerateBulkBill()", oRetData);
             }
             return oRetResponse;
         }

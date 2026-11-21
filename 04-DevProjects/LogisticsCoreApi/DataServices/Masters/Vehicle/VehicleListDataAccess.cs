@@ -66,10 +66,8 @@ namespace LogisticsCoreApi.DataServices.Masters.Vehicle
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in Gdm API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add("GetGDMList", sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(oException, "Error in Gdm API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets["GetGDMList"] = oApiOutputWrap.ErrorMsg;
             }
 
             return oApiOutputWrap;
@@ -123,14 +121,8 @@ namespace LogisticsCoreApi.DataServices.Masters.Vehicle
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in VehicleList API Service Handler";
-                oApiOutputWrap = new ApiOutputWrap()
-                {
-                    Result = -1,
-                    ErrorMsg = sExceptionMsg,
-                    DataOutPackets = new Dictionary<string, string>()
-                };
-                oApiOutputWrap.DataOutPackets.Add("GetVehicleList", sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(oException, "Error in VehicleList API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets["GetVehicleList"] = oApiOutputWrap.ErrorMsg;
             }
 
             return oApiOutputWrap;

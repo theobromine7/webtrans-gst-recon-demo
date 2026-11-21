@@ -192,12 +192,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.RFQ
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** RFQ Trans saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("RFQ saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "RFQ Trans saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }

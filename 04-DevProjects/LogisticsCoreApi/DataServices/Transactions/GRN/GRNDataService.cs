@@ -16,6 +16,7 @@ using RafaiWFCore.Utility;
 using LogisticsCoreApi.DataServices.Transactions.GRN;
 using LogisticsCoreApi.DataServices.Transactions.Lhs;
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Transactions.GRN
 {
     public class GRNDataService : BaseUiDataServicesHandler
@@ -56,10 +57,8 @@ namespace LogisticsCoreApi.DataServices.Transactions.GRN
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in Tools API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add(oPostData.FlowContext!, oException.InnerException.ToString());
+                oApiOutputWrap = ApiResult.Failed(oException, "Error in Tools API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets[oPostData.FlowContext!] = oApiOutputWrap.ErrorMsg;
             }
 
             return oApiOutputWrap;

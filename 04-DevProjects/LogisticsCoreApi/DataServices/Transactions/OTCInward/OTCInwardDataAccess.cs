@@ -95,12 +95,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.OTCInward
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** Otcinward saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("Otcinward saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Otcinward saveEntityGraphMain()", oRetData);
             }
 
             return oRetResponse;
@@ -270,12 +265,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.OTCInward
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** OTCInward saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("OTCInward saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "OTCInward saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }
@@ -521,16 +511,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.OTCInward
             }
             catch (Exception oException)
             {
-                ApiLogService.writeExceptionApiLog(
-                    "Exception in getOTCLRList()", oException
-                );
-
-                oRetResponse = new ApiOutputWrap()
-                {
-                    Result = -1,
-                    ErrorMsg = oException.Message,
-                    DataOutPackets = new Dictionary<string, string>()
-                };
+                oRetResponse = ApiResult.Failed(oException, "Exception in getOTCLRList()", new Dictionary<string, string>());
             }
 
             return oRetResponse;

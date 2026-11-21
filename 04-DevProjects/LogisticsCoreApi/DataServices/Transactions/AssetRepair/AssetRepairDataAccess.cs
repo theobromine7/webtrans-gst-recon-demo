@@ -64,11 +64,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.AssetRepair
             }
             catch (Exception oException)
             {
-                string oErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* Asset Repair saveEntityGraphMain() Exception Info *", oException.Message);
-                oRetData.Add("StatusMsg", String.Format(oErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = oErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("Asset Repair saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Asset Repair saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }
@@ -172,11 +168,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.AssetRepair
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* Asset Repair saveEntityGraphMain() Exception Info *", oException.Message);
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("Asset Repair saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Asset Repair saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }

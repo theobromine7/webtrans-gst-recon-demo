@@ -55,11 +55,7 @@ namespace LogisticsCoreApi.DataServices.Masters.DocketTAT
 
             catch (Exception docketException)
             {
-                string sErrorMsg = docketException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** Docket saveEntityGraphMain() Exception Info **", docketException.Message);
-                docketRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", docketException.Message));
-                docketRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = docketRetData };
-                ApiLogService.writeExceptionApiLog("Docket saveEntityGraphMain()", docketException);
+                docketRetResponse = ApiResult.Failed(docketException, "Docket saveEntityGraphMain()", docketRetData);
             }
 
             return docketRetResponse;
@@ -134,12 +130,7 @@ namespace LogisticsCoreApi.DataServices.Masters.DocketTAT
             }
             catch (Exception docketException)
             {
-                string docketErrorMsg = docketException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** Docket saveEntityGraphMain() Exception Info **", docketException.Message);
-
-                docketRetData.Add("StatusMsg", String.Format(docketErrorMsg + " '{0}'", docketException.Message));
-                docketRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = docketErrorMsg, DataOutPackets = docketRetData };
-                ApiLogService.writeExceptionApiLog("Docket saveEntityGraphMain()", docketException);
+                docketRetResponse = ApiResult.Failed(docketException, "Docket saveEntityGraphMain()", docketRetData);
             }
             return docketRetResponse;
         }

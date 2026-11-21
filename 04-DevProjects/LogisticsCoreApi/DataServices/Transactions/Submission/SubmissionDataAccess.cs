@@ -245,12 +245,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.Submission
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** savesubmissionEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + "'{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("savesubmissionEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "savesubmissionEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }

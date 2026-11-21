@@ -21,6 +21,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Transactions.OTCInward
 {
     public class OTCInwardDataService : BaseUiDataServicesHandler
@@ -65,10 +66,8 @@ namespace LogisticsCoreApi.DataServices.Transactions.OTCInward
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in OTCInward API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add(oPostData.FlowContext!, sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(oException, "Error in OTCInward API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets[oPostData.FlowContext!] = oApiOutputWrap.ErrorMsg;
             }
 
             return oApiOutputWrap;

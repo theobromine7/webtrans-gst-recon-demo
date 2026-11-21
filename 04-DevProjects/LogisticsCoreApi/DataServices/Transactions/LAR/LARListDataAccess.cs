@@ -77,10 +77,8 @@ namespace LogisticsCoreApi.DataServices.Transactions.LAR
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in LAR API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add("GetLARList", sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(oException, "Error in LAR API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets["GetLARList"] = oApiOutputWrap.ErrorMsg;
             }
 
             return oApiOutputWrap;

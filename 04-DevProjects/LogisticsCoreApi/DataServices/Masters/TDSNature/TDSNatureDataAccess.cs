@@ -17,6 +17,7 @@ using Microsoft.Data.SqlClient;
 using LogisticsCoreApi.DataModel.RafaiWFOrm.Masters.TDSNature;
 
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Masters.TDSNature
 {
 
@@ -65,12 +66,7 @@ namespace LogisticsCoreApi.DataServices.Masters.TDSNature
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** TDS Nature saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("TDS Nature saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "TDS Nature saveEntityGraphMain()", oRetData);
             }
 
             return oRetResponse;
@@ -179,12 +175,7 @@ namespace LogisticsCoreApi.DataServices.Masters.TDSNature
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** TDS Nature Inventory saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog(" TDS Nature saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "TDS Nature Inventory saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }

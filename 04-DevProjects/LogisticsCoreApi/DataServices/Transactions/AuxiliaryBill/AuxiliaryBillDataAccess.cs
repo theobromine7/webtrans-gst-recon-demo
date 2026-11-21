@@ -524,13 +524,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.AuxiliaryBill
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** saveEntityGraph() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("saveEntityGraph()", oException);
-
+                oRetResponse = ApiResult.Failed(oException, "saveEntityGraph()", oRetData);
             }
             return oRetResponse;
         }
@@ -779,14 +773,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.AuxiliaryBill
             }
             catch (Exception oException)
             {
-                ApiLogService.writeExceptionApiLog("Exception in CancelAuxiliaryBillData()", oException);
-
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** CancelAuxiliaryBillData() Exception Info **", oException.Message);
-
-                oRetValue.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetValue };
-                ApiLogService.writeExceptionApiLog("CancelAuxiliaryBillData()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Exception in CancelAuxiliaryBillData()", oRetValue);
             }
             return oRetResponse;
         }
@@ -842,12 +829,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.AuxiliaryBill
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** RevertAuxiliaryBillData() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("RevertAuxiliaryBillData()", oException);
+                oRetResponse = ApiResult.Failed(oException, "RevertAuxiliaryBillData()", oRetData);
             }
             return oRetResponse;
         }

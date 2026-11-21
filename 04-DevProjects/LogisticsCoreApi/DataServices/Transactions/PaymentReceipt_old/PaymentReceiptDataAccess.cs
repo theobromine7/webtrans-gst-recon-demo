@@ -212,12 +212,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.PaymentReceipt_old
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** Bill Receipt saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("Bill Receipt saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Bill Receipt saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }
@@ -498,10 +493,8 @@ namespace LogisticsCoreApi.DataServices.Transactions.PaymentReceipt_old
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in Bill receipt GetViewList() API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add("ViewList", sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(oException, "Error in Bill receipt GetViewList() API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets["ViewList"] = oApiOutputWrap.ErrorMsg;
             }
 
             return oApiOutputWrap;

@@ -16,6 +16,7 @@ using RafaiWFOrm.RafaiWFOrm.Configuration;
 using RafaiWFOrm.RafaiWFOrm.Design;
 using RafaiWFOrm.RafaiWFOrm.Implementation;
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Masters.StationryMaster
 {
     public class StationryMasterDataAccess
@@ -50,11 +51,7 @@ namespace LogisticsCoreApi.DataServices.Masters.StationryMaster
             }
             catch (Exception oException)
             {
-                string oErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "*Stationry Master saveEntityGraphMain() Exception Info *", oException.Message);
-                oRetData.Add("StatusMsg", String.Format(oErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = oErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("Stationry Master saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Stationry Master saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }
@@ -149,11 +146,7 @@ namespace LogisticsCoreApi.DataServices.Masters.StationryMaster
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* Stationry Master saveEntityGraphMain() Exception Info *", oException.Message);
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("Stationry Master saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "Stationry Master saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }
@@ -193,12 +186,7 @@ namespace LogisticsCoreApi.DataServices.Masters.StationryMaster
             }
             catch (Exception ex)
             {
-                string sErrorMsg = ex.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** managePreSaveValidations() Exception Info **", ex.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", ex.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("managePreSaveValidations()", ex);
+                oRetResponse = ApiResult.Failed(ex, "managePreSaveValidations()", oRetData);
             }
 
             return oRetResponse;

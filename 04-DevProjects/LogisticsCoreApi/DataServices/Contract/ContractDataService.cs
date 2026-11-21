@@ -17,6 +17,7 @@ using RafaiWFCore.Utility;
 using Newtonsoft.Json;
 using LogisticsCoreApi.DataServices.Transactions.Gdm;
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Contract
 {
     public class ContractDataService : BaseUiDataServicesHandler
@@ -41,10 +42,8 @@ namespace LogisticsCoreApi.DataServices.Contract
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in contract API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add(oPostData.FlowContext!, sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(oException, "Error in contract API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets[oPostData.FlowContext!] = oApiOutputWrap.ErrorMsg;
             }
 
             return oApiOutputWrap;

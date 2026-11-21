@@ -198,13 +198,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.Gdm
             }
             catch (Exception oException)
             {
-                oRetResponse = new ApiOutputWrap()
-                {
-                    Result = -1,
-                    ErrorMsg = "Error while fetching reporting branches",
-                    DataOutPackets = new Dictionary<string, string>()
-                };
-                ApiLogService.writeExceptionApiLog("getReportingBranchesForSelectingGcs()", oException);
+                oRetResponse = ApiResult.Failed(oException, "getReportingBranchesForSelectingGcs()", new Dictionary<string, string>());
             }
             ApiLogService.writeApiLog(LogType.Debug, "getReportingBranchesForSelectingGcs() 02", String.Format(sStatusMsg, aQryResult[0].Count));
             return oRetResponse;
@@ -288,13 +282,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.Gdm
             }
             catch (Exception oException)
             {
-                oRetResponse = new ApiOutputWrap()
-                {
-                    Result = -1,
-                    ErrorMsg = "Error while fetching additonal information for scanned GC to add into GDM",
-                    DataOutPackets = new Dictionary<string, string>()
-                };
-                ApiLogService.writeExceptionApiLog("getExtendedInfoForScannedGcs()", oException);
+                oRetResponse = ApiResult.Failed(oException, "getExtendedInfoForScannedGcs()", new Dictionary<string, string>());
             }
 
             ApiLogService.writeApiLog(LogType.Debug, "getExtendedInfoForScannedGcs() 02", sStatusMsg);
@@ -336,13 +324,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.Gdm
             }
             catch (Exception oException)
             {
-                oRetResponse = new ApiOutputWrap()
-                {
-                    Result = -1,
-                    ErrorMsg = "Error while fetching Configured Gdm Routes",
-                    DataOutPackets = new Dictionary<string, string>()
-                };
-                ApiLogService.writeExceptionApiLog("isGdmRoutesConfigured()", oException);
+                oRetResponse = ApiResult.Failed(oException, "isGdmRoutesConfigured()", new Dictionary<string, string>());
             }
             ApiLogService.writeApiLog(LogType.Debug, "isGdmRoutesConfigured() 01",
                     String.Format("No of GDM configured routes, from branch {0} to branch {1} = {2}",
@@ -401,13 +383,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.Gdm
             }
             catch (Exception oException)
             {
-                oRetResponse = new ApiOutputWrap()
-                {
-                    Result = -1,
-                    ErrorMsg = "Error while fetching Lhs No",
-                    DataOutPackets = new Dictionary<string, string>()
-                };
-                ApiLogService.writeExceptionApiLog("getLhsNoToLinkGdm()", oException);
+                oRetResponse = ApiResult.Failed(oException, "getLhsNoToLinkGdm()", new Dictionary<string, string>());
             }
             ApiLogService.writeApiLog(LogType.Debug, "getLhsNoToLinkGdm() 02", String.Format("Result {0}", JsonConvert.SerializeObject(oRetResponse)));
 
@@ -521,12 +497,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.Gdm
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** saveGdmEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("saveGdmEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "saveGdmEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }

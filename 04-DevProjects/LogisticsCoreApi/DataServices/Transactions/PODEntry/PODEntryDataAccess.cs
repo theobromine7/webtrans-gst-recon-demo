@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Transactions.PODEntry
 {
     public class PODEntryDataAccess
@@ -70,12 +71,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.PODEntry
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** PODEntryInventory saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog("PODEntryInventory saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "PODEntryInventory saveEntityGraphMain()", oRetData);
             }
 
             return oRetResponse;
@@ -193,12 +189,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.PODEntry
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "** PODEntry Inventory saveEntityGraphMain() Exception Info **", oException.Message);
-
-                oRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                oRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = oRetData };
-                ApiLogService.writeExceptionApiLog(" PODEntry saveEntityGraphMain()", oException);
+                oRetResponse = ApiResult.Failed(oException, "PODEntry Inventory saveEntityGraphMain()", oRetData);
             }
             return oRetResponse;
         }

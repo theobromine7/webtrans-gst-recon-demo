@@ -9,6 +9,7 @@ using RafaiWFCore.BaseDataServices;
 using RafaiWFCore.CoreDesign;
 
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Masters.LocalRoute
 {
     public class LocalRouteDataService : BaseUiDataServicesHandler
@@ -36,10 +37,8 @@ namespace LogisticsCoreApi.DataServices.Masters.LocalRoute
 
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in Local Route API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add(oPostData.FlowContext!, oException.InnerException.ToString());
+                oApiOutputWrap = ApiResult.Failed(oException, "Error in Local Route API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets[oPostData.FlowContext!] = oApiOutputWrap.ErrorMsg;
             }
             return oApiOutputWrap;
         }

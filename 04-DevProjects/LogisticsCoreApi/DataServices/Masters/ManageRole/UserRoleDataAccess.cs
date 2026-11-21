@@ -58,11 +58,7 @@ namespace LogisticsCoreApi.DataServices.Masters.ManageRole
             }
             catch (Exception oException)
             {
-                string userErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* User Role saveEntityGraphMain() Exception Info *", oException.Message);
-                userRetData.Add("StatusMsg", String.Format(userErrorMsg + " '{0}'", oException.Message));
-                userRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = userErrorMsg, DataOutPackets = userRetData };
-                ApiLogService.writeExceptionApiLog("User Role saveEntityGraphMain()", oException);
+                userRetResponse = ApiResult.Failed(oException, "User Role saveEntityGraphMain()", userRetData);
             }
             return userRetResponse;
         }
@@ -180,11 +176,7 @@ namespace LogisticsCoreApi.DataServices.Masters.ManageRole
 
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* User Role saveEntityGraphMain() Exception Info *", oException.Message);
-                userRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                userRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = userRetData };
-                ApiLogService.writeExceptionApiLog("User Role saveEntityGraphMain()", oException);
+                userRetResponse = ApiResult.Failed(oException, "User Role saveEntityGraphMain()", userRetData);
             }
             return userRetResponse;
         }

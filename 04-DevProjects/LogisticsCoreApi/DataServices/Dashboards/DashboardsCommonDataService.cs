@@ -47,10 +47,8 @@ namespace LogisticsCoreApi.DataServices.Dashboards {
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in Dashboard API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiDashboardResultWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiDashboardResultWrap.DataOutPackets.Add(oPostData.FlowContext!, sExceptionMsg);
+                oApiDashboardResultWrap = ApiResult.Failed(oException, "Error in Dashboard API Service Handler", new Dictionary<string, string>());
+                oApiDashboardResultWrap.DataOutPackets[oPostData.FlowContext!] = oApiDashboardResultWrap.ErrorMsg;
             }
             return oApiDashboardResultWrap;
         }

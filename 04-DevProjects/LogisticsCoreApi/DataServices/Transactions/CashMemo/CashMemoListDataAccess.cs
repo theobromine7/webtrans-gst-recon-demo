@@ -77,10 +77,8 @@ namespace LogisticsCoreApi.DataServices.Transactions.CashMemo
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in CashMemo API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add("GetCashMemoList", sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(oException, "Error in CashMemo API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets["GetCashMemoList"] = oApiOutputWrap.ErrorMsg;
             }
 
             return oApiOutputWrap;

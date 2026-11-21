@@ -17,6 +17,7 @@ using RafaiWFCore.Utility;
 
 
 
+using LogisticsCoreApi.DomainDesign;
 namespace LogisticsCoreApi.DataServices.Transactions.Settlement
 {
     public class SettlementDataService: BaseUiDataServicesHandler
@@ -57,10 +58,8 @@ namespace LogisticsCoreApi.DataServices.Transactions.Settlement
             }
             catch (Exception oException)
             {
-                string sExceptionMsg = "Error in Settlement API Service Handler";
-                ApiLogService.writeExceptionApiLog(sExceptionMsg, oException);
-                oApiOutputWrap = new ApiOutputWrap() { Result = -1, ErrorMsg = sExceptionMsg, DataOutPackets = new Dictionary<string, string>() };
-                oApiOutputWrap.DataOutPackets.Add(oPostData.FlowContext!, sExceptionMsg);
+                oApiOutputWrap = ApiResult.Failed(oException, "Error in Settlement API Service Handler", new Dictionary<string, string>());
+                oApiOutputWrap.DataOutPackets[oPostData.FlowContext!] = oApiOutputWrap.ErrorMsg;
             }
 
             return oApiOutputWrap;

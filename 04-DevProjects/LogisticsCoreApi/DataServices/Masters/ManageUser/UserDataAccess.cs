@@ -80,11 +80,7 @@ namespace LogisticsCoreApi.DataServices.Masters
             }
             catch (Exception oException)
             {
-                string userErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* User saveEntityGraphMain() Exception Info *", oException.Message);
-                userRetData.Add("StatusMsg", String.Format(userErrorMsg + " '{0}'", oException.Message));
-                userRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = userErrorMsg, DataOutPackets = userRetData };
-                ApiLogService.writeExceptionApiLog("User saveEntityGraphMain()", oException);
+                userRetResponse = ApiResult.Failed(oException, "User saveEntityGraphMain()", userRetData);
             }
             return userRetResponse;
         }   
@@ -216,11 +212,7 @@ namespace LogisticsCoreApi.DataServices.Masters
             }
             catch (Exception oException)
             {
-                string sErrorMsg = oException.Message;
-                ApiLogService.writeApiLog(LogType.Debug, "* User saveEntityGraphMain() Exception Info *", oException.Message);
-                userRetData.Add("StatusMsg", String.Format(sErrorMsg + " '{0}'", oException.Message));
-                userRetResponse = new ApiOutputWrap() { Result = -1, ErrorMsg = sErrorMsg, DataOutPackets = userRetData };
-                ApiLogService.writeExceptionApiLog("User saveEntityGraphMain()", oException);
+                userRetResponse = ApiResult.Failed(oException, "User saveEntityGraphMain()", userRetData);
             }
             return userRetResponse;
         }

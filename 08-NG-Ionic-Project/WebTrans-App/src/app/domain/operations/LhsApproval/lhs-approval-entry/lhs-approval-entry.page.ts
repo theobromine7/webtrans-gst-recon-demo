@@ -12,6 +12,7 @@ import {
   IonTitle, IonToolbar,
 } from '@ionic/angular';
 import { LocalStorageService } from 'src/framework/core/localstorage.service';
+import { ApiMessageService } from 'src/framework/core/api-message.service';
 import { LookupService } from 'src/framework/core/lookup.service';
 import { UtilityService } from 'src/framework/core/utility.service';
 import { RestApiService } from 'src/services/api.service';
@@ -79,6 +80,7 @@ export class LhsApprovalEntryPage implements OnInit {
     private storage: LocalStorageService,
     private lookup: LookupService,
     private alerts: AlertController,
+    private apiMessages: ApiMessageService,
     private route: ActivatedRoute,
     private router: Router,
   ) {
@@ -188,7 +190,7 @@ export class LhsApprovalEntryPage implements OnInit {
     }, true, (response: any) => {
       if (response.Result !== 1) {
         this.loading = false;
-        this.message(response.DataOutPackets?.StatusMsg || 'The request could not be loaded.');
+        this.apiMessages.show(response, 'LHS Approval', 'The request could not be loaded.');
         return;
       }
 
@@ -483,8 +485,8 @@ export class LhsApprovalEntryPage implements OnInit {
       head.AppliedContractCount = Number(head.AppliedContractCount || 0) + 1;
       this.recalculate();
 
-      await this.message(response.DataOutPackets?.StatusMsg
-        || `Contract applied to ${applied.length} charge head(s).`);
+      await this.apiMessages.show(response, 'LHS Approval',
+        `Contract applied to ${applied.length} charge head(s).`);
     });
   }
 
@@ -543,8 +545,8 @@ export class LhsApprovalEntryPage implements OnInit {
       LhsApprovalRequest: JSON.stringify(request),
     }, true, async (response: any) => {
       this.saving = false;
-      await this.message(response.DataOutPackets?.StatusMsg || 'Request saved.');
-      if (response.Result === 1) { this.goToList(); }
+      const shown = await this.apiMessages.show(response, 'LHS Approval', 'Request saved.');
+      if (shown.type === 'Success') { this.goToList(); }
     });
   }
 
@@ -577,8 +579,8 @@ export class LhsApprovalEntryPage implements OnInit {
       LhsApprovalDecision: JSON.stringify(payload),
     }, true, async (response: any) => {
       this.saving = false;
-      await this.message(response.DataOutPackets?.StatusMsg || 'Decision saved.');
-      if (response.Result === 1) { this.goToList(); }
+      const shown = await this.apiMessages.show(response, 'LHS Approval', 'Decision saved.');
+      if (shown.type === 'Success') { this.goToList(); }
     });
   }
 
@@ -586,8 +588,9 @@ export class LhsApprovalEntryPage implements OnInit {
     this.router.navigate(['/domain/lhs-approval-list']);
   }
 
+  /* Checks this screen makes itself are validations too - same presenter, so
+     they look exactly like the ones the server sends back. */
   private async message(text: string): Promise<void> {
-    const alert = await this.alerts.create({ header: 'LHS Approval', message: text, buttons: ['OK'] });
-    await alert.present();
+    await this.apiMessages.showText('Validation', text, 'LHS Approval');
   }
 }
