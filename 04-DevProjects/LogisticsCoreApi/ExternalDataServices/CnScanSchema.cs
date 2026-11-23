@@ -8,9 +8,10 @@ namespace LogisticsCoreApi.ExternalDataServices
     /// nothing else. This is deliberately a subset of the phone's CN_FIELDS registry
     /// (cn-field-config.ts): only fields a scanned invoice / e-way bill actually
     /// carries are here. Operator choices that never appear on a document - To Branch,
-    /// Payable By, Billing Type, Collection/Delivery Type, Transport Mode, GC Type,
-    /// Packing Type, Units, Vehicle Type - are intentionally omitted; the operator
-    /// still picks those (or their client defaults apply) on the confirmation screen.
+    /// Collection/Delivery Type, Transport Mode, GC Type, Packing Type, Units, Vehicle
+    /// Type - are intentionally omitted; the operator still picks those (or their client
+    /// defaults apply) on the confirmation screen. Billing Type and Payable By ARE read
+    /// (PayType / PayableBy), because a GC prints them ("To Pay", "GC payable by Consignee").
     ///
     /// HSN is intentionally absent: the CN has no HSN field, so there is nowhere to
     /// store it (decided with the product owner).
@@ -60,6 +61,9 @@ namespace LogisticsCoreApi.ExternalDataServices
             new CnScanField("FromLocation",     "from / origin place or city",               Head, true),
             new CnScanField("ToLocation",       "to / destination place or city",            Head, true),
             new CnScanField("EwayBillNumber",   "12-digit e-way bill number (EWB No / E-Way Bill No) - digits only. Return null if no 12-digit number is labelled as an e-way bill. NEVER return a GSTIN, PAN, ENRL / enrolment no., transporter ID, GC / LR / docket no. or invoice no. here", Head, true),
+            // Freight terms printed on a GC / LR. Not on an e-way bill, so asked in gap-fill too.
+            new CnScanField("PayType",          "freight pay type / payment type printed on the document: exactly one of \"To Pay\", \"Paid\" or \"TBB\" (to be billed). Return null if not printed", Head, false),
+            new CnScanField("PayableBy",        "who pays the freight (\"GC payable by\"): exactly one of \"Consignor\", \"Consignee\" or \"Billing Party\". Return null if not printed", Head, false),
             new CnScanField("VehicleNo",        "vehicle number",                            Head, false),
             new CnScanField("LrDate",           "document / invoice date (day first: DD/MM/YYYY)",                   Head, false),
 
