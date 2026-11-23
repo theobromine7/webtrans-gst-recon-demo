@@ -2719,8 +2719,17 @@ export class CnentryPage implements OnInit {
     // match on GSTIN) because those dependents live in extra columns the backend resolver omits.
     // Awaited one after another so each parent's cascade settles before the next.
     oGbThis.cnScanService.setStage('dependents');
+    // Billing Type and Payable By printed on the GC go in first: picking the parties then
+    // derives the billing party / branch from the payable-by side (syncBillingPartyWithPayableBy).
+    oGbThis.applyAiListRef(oLrHead, 'PaymentType', 'LR_PAYMENT_TYPES', oHead['PaymentType']);
+    oGbThis.applyAiListRef(oLrHead, 'PayableBy', 'GC_PAYABLE_BY', oHead['PayableBy']);
     await oGbThis.applyAiResolvedParty(oGbThis.searchConsignor, 'Consignor', oResult.parties?.consignor, oHead['Consignor']);
     await oGbThis.applyAiResolvedParty(oGbThis.searchConsignee, 'Consignee', oResult.parties?.consignee, oHead['Consignee']);
+    // From / To Location: the party's own address area wins; the place printed on the
+    // document fills it when the party has none (or was just created from this scan).
+    oGbThis.applyAiArea(oLrHead, 'CollectionArea', oHead['CollectionArea'], oHead['Consignor']);
+    oGbThis.applyAiArea(oLrHead, 'DeliveryArea', oHead['DeliveryArea'], oHead['Consignee']);
+    oGbThis.syncBillingPartyWithPayableBy();
 
     oGbThis.cnScanService.setStage('completing');
     oGbThis.ngZone.run(() => oGbThis.cdr.detectChanges());
@@ -2767,6 +2776,31 @@ export class CnentryPage implements OnInit {
         field: sRefField, party: oParty, busy: false,
       });
     }
+  }
+
+  /**
+   * Sets a list-backed head field (Billing Type, Payable By) from the scan. Only a code
+   * that exists in the screen's own option list is taken, so a value this client does
+   * not offer leaves the field on its default.
+   */
+  private applyAiListRef(oLrHead: any, sField: string, sList: string, oRef?: CnScanField): void {
+    const sCode = String(oRef?.code ?? '').trim();
+    if (!oGbThis.isResolvedCode(sCode)) { return; }
+    const aOptions: any[] = oGbThis.oAppDataLists?.[sList] || [];
+    const oOption = aOptions.find((o: any) => String(o.Code) === sCode);
+    if (!oOption) { return; }
+    oLrHead[sField] = { Code: oOption.Code, Text: oOption.Text };
+    oGbThis.oRafaiOrmWrapper.markDataRecordAsUpdated(oLrHead);
+    if (oRef?.lowConfidence) { oGbThis.aiLowLabels.push(cnField(sField)?.label || sField); }
+  }
+
+  /** From / To Location from the scan, when the party cascade left it empty or the party is new. */
+  private applyAiArea(oLrHead: any, sField: string, oArea?: CnScanField, oPartyRef?: CnScanField): void {
+    const sCode = String(oArea?.code ?? '').trim();
+    if (!oGbThis.isResolvedCode(sCode)) { return; }
+    if (oGbThis.isResolvedRef(oLrHead[sField]) && oPartyRef?.source !== 'created') { return; }
+    oLrHead[sField] = { Code: sCode, Text: String(oArea?.text ?? oArea?.value ?? '') };
+    oGbThis.oRafaiOrmWrapper.markDataRecordAsUpdated(oLrHead);
   }
 
   /** Pending parties still to show: hidden once the operator picks a party for that field. */

@@ -1,13 +1,16 @@
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using RafaiWFCore.ApiLogger;
 using RafaiWFCore.CoreDesign;
+using RafaiWFOrm.RafaiWFOrm.Configuration;
 
 namespace LogisticsCoreApi.ExternalDataServices
 {
@@ -165,6 +168,8 @@ namespace LogisticsCoreApi.ExternalDataServices
             // Head extras the EWB API does not return. EWB-provided fields are already
             // on oHead; only fill what is still missing (EWB wins on any overlap).
             mergeAiHead(oHead, oAi.Head, fillOnlyMissing: true);
+            // Pay type / payable by are printed on the GC, never on the e-way bill.
+            applyAiPayTerms(oHead, oAi.Head, fillOnlyMissing: true);
 
             // Merge Claude weights into the EWB item lines by position.
             for (int i = 0; i < aItems.Count && i < oAi.Items.Count; i++)
@@ -191,6 +196,7 @@ namespace LogisticsCoreApi.ExternalDataServices
             if (oAi == null) { return; }
 
             mergeAiHead(oHead, oAi.Head, fillOnlyMissing: false);
+            applyAiPayTerms(oHead, oAi.Head, fillOnlyMissing: false);
             foreach (Dictionary<string, VisionField> oRow in oAi.Items)
             {
                 JObject oItem = new JObject();
@@ -211,6 +217,8 @@ namespace LogisticsCoreApi.ExternalDataServices
             public string Address = "";
             public string Pincode = "";
             public string Place = "";
+            /// <summary>The area master row the printed place name resolved to, when no PIN was read.</summary>
+            public PlaceArea? Area;
 
             /// <summary>
             /// Only a party whose GSTIN passes the format + checksum test is created
@@ -256,6 +264,11 @@ namespace LogisticsCoreApi.ExternalDataServices
             };
             oConsignee.Pincode = pincodeOf(aiValue(oAi.Head, "ConsigneePincode"), oConsignee.Address);
 
+            // A GC often prints only "FROM DEWAS NAKA / TO SOLAPUR", no address or PIN. The
+            // resolver works off PIN codes, so turn the printed place into an area (and its PIN).
+            resolvePlace(oConsignor);
+            resolvePlace(oConsignee);
+
             validateGstin("consignor", oConsignor.Gstin, aWarnings);
             validateGstin("consignee", oConsignee.Gstin, aWarnings);
 
@@ -293,7 +306,24 @@ namespace LogisticsCoreApi.ExternalDataServices
                     string sAreaKey = sSide == "Consignor" ? "CollectionArea" : "DeliveryArea";
                     oResolved[sAreaKey + "Code"] = oCreated.TryGetValue(sAreaKey + "Code", out object? oArea) ? oArea : null;
                     oResolved[sAreaKey + "Text"] = oCreated.TryGetValue(sAreaKey + "Text", out object? oAreaText) ? oAreaText : null;
+
+                    AiPartySide oCreatedSide = sSide == "Consignor" ? oConsignor : oConsignee;
+                    if (isTrue(oResolved[sSide + "IsNew"]))
+                    {
+                        pinAddressToPlace(dictStr(oResolved, sSide + "AddressCode"), oCreatedSide);
+                    }
                 }
+            }
+
+            // The printed place is what the document says the route is: when it resolved to an
+            // area, use that area for From / To Location rather than the first area of its PIN.
+            foreach (string sSide in new[] { "Consignor", "Consignee" })
+            {
+                AiPartySide oSide = sSide == "Consignor" ? oConsignor : oConsignee;
+                if (oSide.Area == null) { continue; }
+                string sAreaKey = sSide == "Consignor" ? "CollectionArea" : "DeliveryArea";
+                oResolved[sAreaKey + "Code"] = oSide.Area.AreaId;
+                oResolved[sAreaKey + "Text"] = oSide.Area.AreaName;
             }
 
             // 3. Head refs + party summary for each side.
@@ -367,6 +397,166 @@ namespace LogisticsCoreApi.ExternalDataServices
             return oHeadRow;
         }
 
+        // ---- Place name -> area master ----------------------------------------
+
+        /// <summary>An area master row with the city / district / state / country above it.</summary>
+        private sealed class PlaceArea
+        {
+            public string AreaId = "";
+            public string AreaName = "";
+            public string Pincode = "";
+            public object? CityId, DistrictId, StateId, CountryId;
+        }
+
+        /// <summary>
+        /// When no PIN was read for a party but its place was ("FROM DEWAS NAKA"), finds that
+        /// place in the area master and adopts the area's PIN, so the resolver can fill the
+        /// area / city / state exactly as it does from an e-way bill PIN. An exact area-name
+        /// match wins over a city-name match; the state from the party's GSTIN breaks ties.
+        /// </summary>
+        private static void resolvePlace(AiPartySide oSide)
+        {
+            if (oSide.Pincode.Length > 0 || oSide.Place.Length == 0) { return; }
+            try
+            {
+                string sStateCode = oSide.Gstin.Length == 15 ? oSide.Gstin.Substring(0, 2) : "";
+                const string sQuery = @"
+                    select top (1) a.row_id, ltrim(rtrim(a.name)) as area_name, ltrim(rtrim(a.pincode)) as pincode,
+                           c.row_id as city_id, d.row_id as district_id, s.row_id as state_id, s.state2country as country_id
+                    from TBL_AREA a
+                    left join TBL_CITY c on c.row_id = a.area_belongs2city
+                    left join TBL_DISTRICT d on d.row_id = coalesce(c.city2district, a.area_belongs2district)
+                    left join TBL_STATE s on s.row_id = d.district2state
+                    where isnull(ltrim(rtrim(a.pincode)), '') <> ''
+                      and (upper(ltrim(rtrim(a.name))) = @sPlace or upper(ltrim(rtrim(c.city_name))) = @sPlace)
+                    order by case when @sState <> '' and s.state_code = @sState then 0 else 1 end,
+                             case when upper(ltrim(rtrim(a.name))) = @sPlace then 0 else 1 end,
+                             a.row_id;";
+                using SqlConnection oConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn);
+                using SqlCommand oCmd = new SqlCommand(sQuery, oConn) { CommandTimeout = 30 };
+                oCmd.Parameters.Add("@sPlace", SqlDbType.VarChar, 200).Value = oSide.Place.ToUpperInvariant();
+                oCmd.Parameters.Add("@sState", SqlDbType.VarChar, 2).Value = sStateCode;
+                oConn.Open();
+                using SqlDataReader oReader = oCmd.ExecuteReader();
+                if (!oReader.Read()) { return; }
+                oSide.Area = new PlaceArea
+                {
+                    AreaId = Convert.ToString(oReader["row_id"]) ?? "",
+                    AreaName = Convert.ToString(oReader["area_name"]) ?? "",
+                    Pincode = Convert.ToString(oReader["pincode"]) ?? "",
+                    CityId = oReader["city_id"] is DBNull ? null : oReader["city_id"],
+                    DistrictId = oReader["district_id"] is DBNull ? null : oReader["district_id"],
+                    StateId = oReader["state_id"] is DBNull ? null : oReader["state_id"],
+                    CountryId = oReader["country_id"] is DBNull ? null : oReader["country_id"],
+                };
+                if (System.Text.RegularExpressions.Regex.IsMatch(oSide.Area.Pincode, "^[1-9]\\d{5}$"))
+                {
+                    oSide.Pincode = oSide.Area.Pincode;
+                }
+            }
+            catch (Exception oException)
+            {
+                // A failed lookup only means the address stays without an area, as before.
+                ApiLogService.writeExceptionApiLog("CnScanExtractionService.resolvePlace(" + oSide.Place + ")", oException);
+            }
+        }
+
+        /// <summary>
+        /// The resolver gives a new address the FIRST area of its PIN (452010 alone has 22
+        /// areas). When the party's place resolved to a specific area, point the new address
+        /// at that area and its city / district / state instead. Only touches the address the
+        /// resolver just created for this scan (IsAutoCreatedFromEway = 1).
+        /// </summary>
+        private static void pinAddressToPlace(string sAddressCode, AiPartySide oSide)
+        {
+            if (oSide.Area == null || !int.TryParse(sAddressCode, out int nAddressRowId) || nAddressRowId <= 0) { return; }
+            try
+            {
+                const string sQuery = @"
+                    update tbl_address
+                       set address2area = @nArea, address2city = @nCity, address2district = @nDistrict,
+                           address2state = @nState, address2country = @nCountry,
+                           pincode = coalesce(nullif(pincode, ''), @sPincode), updatedate = sysdatetime()
+                     where row_id = @nAddress and IsAutoCreatedFromEway = 1;";
+                using SqlConnection oConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn);
+                using SqlCommand oCmd = new SqlCommand(sQuery, oConn) { CommandTimeout = 30 };
+                oCmd.Parameters.AddWithValue("@nArea", int.Parse(oSide.Area.AreaId));
+                oCmd.Parameters.AddWithValue("@nCity", oSide.Area.CityId ?? DBNull.Value);
+                oCmd.Parameters.AddWithValue("@nDistrict", oSide.Area.DistrictId ?? DBNull.Value);
+                oCmd.Parameters.AddWithValue("@nState", oSide.Area.StateId ?? DBNull.Value);
+                oCmd.Parameters.AddWithValue("@nCountry", oSide.Area.CountryId ?? DBNull.Value);
+                oCmd.Parameters.Add("@sPincode", SqlDbType.VarChar, 10).Value = oSide.Area.Pincode;
+                oCmd.Parameters.AddWithValue("@nAddress", nAddressRowId);
+                oConn.Open();
+                oCmd.ExecuteNonQuery();
+            }
+            catch (Exception oException)
+            {
+                ApiLogService.writeExceptionApiLog("CnScanExtractionService.pinAddressToPlace(" + sAddressCode + ")", oException);
+            }
+        }
+
+        // ---- Freight terms ------------------------------------------------------
+
+        /// <summary>
+        /// Maps the pay type and "payable by" printed on a GC onto the CN's Billing Type
+        /// (LR_PAYMENT_TYPES) and Payable By (GC_PAYABLE_BY) list elements, as head refs.
+        /// Anything the model returned that is not one of the known values is ignored, so
+        /// the CN keeps its client default.
+        /// </summary>
+        private static void applyAiPayTerms(JObject oHead, Dictionary<string, VisionField> oAiHead, bool fillOnlyMissing)
+        {
+            mapListRef(oHead, "PaymentType", "LR_PAYMENT_TYPES", oAiHead, "PayType", fillOnlyMissing, sValue =>
+            {
+                string s = System.Text.RegularExpressions.Regex.Replace(sValue.ToUpperInvariant(), "[^A-Z]", "");
+                if (s == "TOPAY" || s == "TOPAID" || s == "TP") { return "TO_PAY"; }
+                if (s == "PAID") { return "PAID"; }
+                if (s == "TBB" || s == "TOBEBILLED" || s == "BILLED") { return "TBB"; }
+                return "";
+            });
+            mapListRef(oHead, "PayableBy", "GC_PAYABLE_BY", oAiHead, "PayableBy", fillOnlyMissing, sValue =>
+            {
+                string s = System.Text.RegularExpressions.Regex.Replace(sValue.ToUpperInvariant(), "[^A-Z]", "");
+                if (s.StartsWith("CONSIGNOR")) { return "CONSIGNOR"; }
+                if (s.StartsWith("CONSIGNEE")) { return "CONSIGNEE"; }
+                if (s.StartsWith("BILLING")) { return "BILLING_PARTY"; }
+                return "";
+            });
+        }
+
+        private static void mapListRef(JObject oHead, string sHeadKey, string sListRef,
+            Dictionary<string, VisionField> oAiHead, string sAiKey, bool fillOnlyMissing, Func<string, string> fnToElmRef)
+        {
+            if (fillOnlyMissing && oHead[sHeadKey] != null) { return; }
+            if (!oAiHead.TryGetValue(sAiKey, out VisionField? oField) || string.IsNullOrWhiteSpace(oField.Value)) { return; }
+            string sElmRef = fnToElmRef(oField.Value);
+            if (sElmRef.Length == 0) { return; }
+            try
+            {
+                const string sQuery = @"
+                    select top (1) e.row_id, ltrim(rtrim(e.name)) as name
+                    from tbl_app_list l
+                    join tbl_app_list_elm e on e.list_elm2app_list = l.row_id
+                    where l.list_ref = @sList and ltrim(rtrim(e.elm_ref)) = @sElm
+                    order by e.row_id;";
+                using SqlConnection oConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn);
+                using SqlCommand oCmd = new SqlCommand(sQuery, oConn) { CommandTimeout = 30 };
+                oCmd.Parameters.Add("@sList", SqlDbType.VarChar, 100).Value = sListRef;
+                oCmd.Parameters.Add("@sElm", SqlDbType.VarChar, 100).Value = sElmRef;
+                oConn.Open();
+                using SqlDataReader oReader = oCmd.ExecuteReader();
+                if (oReader.Read())
+                {
+                    putRef(oHead, sHeadKey, Convert.ToString(oReader["row_id"]), Convert.ToString(oReader["name"]),
+                        oField.Confidence, "ai");
+                }
+            }
+            catch (Exception oException)
+            {
+                ApiLogService.writeExceptionApiLog("CnScanExtractionService.mapListRef(" + sListRef + ")", oException);
+            }
+        }
+
         // ---- Operator-confirmed party creation ---------------------------------
 
         /// <summary>
@@ -396,6 +586,7 @@ namespace LogisticsCoreApi.ExternalDataServices
                     Place = readPacket(oPostData, "Place").Trim(),
                 };
                 oSide.Pincode = pincodeOf(readPacket(oPostData, "Pincode"), oSide.Address);
+                resolvePlace(oSide);
 
                 if (oSide.Name.Length == 0)
                 {
@@ -426,15 +617,18 @@ namespace LogisticsCoreApi.ExternalDataServices
                     return fail(oApiOutput, "The party could not be added to the master.");
                 }
 
+                bool lIsNew = isTrue(oRow.TryGetValue(sSide + "IsNew", out object? oIsNew) ? oIsNew : null);
+                if (lIsNew) { pinAddressToPlace(dictStr(oRow, sSide + "AddressCode"), oSide); }
+
                 JObject oParty = new JObject
                 {
                     ["role"] = sRole,
                     ["code"] = sCode,
                     ["text"] = firstNonEmpty(dictStr(oRow, sSide + "Text"), oSide.Name),
                     ["gstNo"] = oSide.Gstin,
-                    ["isNew"] = isTrue(oRow.TryGetValue(sSide + "IsNew", out object? oIsNew) ? oIsNew : null),
-                    ["areaCode"] = dictStr(oRow, sAreaKey + "Code"),
-                    ["areaText"] = dictStr(oRow, sAreaKey + "Text"),
+                    ["isNew"] = lIsNew,
+                    ["areaCode"] = oSide.Area?.AreaId ?? dictStr(oRow, sAreaKey + "Code"),
+                    ["areaText"] = oSide.Area?.AreaName ?? dictStr(oRow, sAreaKey + "Text"),
                 };
                 oApiOutput.Result = 1;
                 oApiOutput.DataOutPackets["Party"] = oParty.ToString(Formatting.None);
