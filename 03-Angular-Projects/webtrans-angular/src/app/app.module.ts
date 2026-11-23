@@ -288,7 +288,7 @@ import { PartRequisitionListComponent } from './domain/transactions/PartsRequisi
 import { RequisitionPrintComponent } from './Components/Print/requisition-print/requisition-print.component';
 import { JobCardPrintComponent } from './Components/Print/job-card-print/job-card-print.component';
 import { GeneralLedgerComponent } from './domain/reports/generalledger/generalledger.component';
-
+import { PrintConfigurationComponent } from './Components/Print/print-configuration/print-configuration.component';
 // Import the routes array from domain-routing.module
 //import { routes as domainRoutes } from './domain/domain-routing.module';
 import { GlobalDomainUtilityService } from './domain/global/global-domain-utility.service';
@@ -429,6 +429,7 @@ export function initializeSessionManagement(
     LhsentryComponent,
     LhsviewlistComponent,
     CashMemoEntryComponent,
+    
     CashMemoListComponent,
     SettlementListComponent,
     SettlementEntryComponent,
@@ -526,6 +527,7 @@ export function initializeSessionManagement(
     CreditrecoverylistComponent,
     CreditrecoveryentryComponent,
     LhsprintComponent,
+    PrintConfigurationComponent,
     IndentlistComponent,
     IndentComponent,
     StocksummaryComponent,

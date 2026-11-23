@@ -27,7 +27,7 @@ BEGIN
     SET @ewayBillNo = ''
 END
 
-IF LEN(ISNULL(@dktId,'')) > 4
+IF ISNULL(@dktId,'') <> ''
 BEGIN
     INSERT INTO @lrrowid
     SELECT row_id FROM tbl_lr_head WHERE lr_id = @dktId

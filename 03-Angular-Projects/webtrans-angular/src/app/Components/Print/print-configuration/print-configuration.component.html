@@ -1,0 +1,130 @@
+<div class="configuration-page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">Administration</span>
+      <h1>Print configuration</h1>
+      <p>Manage client-specific layouts and verify every template change before saving.</p>
+    </div>
+    <button class="btn btn-primary primary-action" type="button" (click)="newConfiguration()">
+      <span class="button-icon" aria-hidden="true">＋</span> New configuration
+    </button>
+  </header>
+
+  <div class="alert alert-success status-message" *ngIf="message">{{ message }}</div>
+  <div class="alert alert-danger status-message" *ngIf="error">{{ error }}</div>
+
+  <div class="workspace">
+    <aside class="configuration-list surface-card">
+      <div class="list-heading">
+        <div><span class="eyebrow">Saved layouts</span><div class="list-title">Configurations</div></div>
+        <span class="count">{{ configurations.length }}</span>
+      </div>
+      <button type="button" class="configuration-item" *ngFor="let item of configurations"
+        [class.selected]="model.RowID === item.RowID" (click)="edit(item.RowID)">
+        <span class="item-title">{{ item.ComponentName }}</span>
+        <span class="client-badge">{{ item.ClientName }}</span>
+        <span class="component-code">{{ item.ComponentID }}</span>
+        <small>{{ item.BranchRowID || 'All branches' }} · {{ item.IsActive ? 'Active' : 'Inactive' }}</small>
+      </button>
+      <p class="empty" *ngIf="!configurations.length && !busy">No configurations found.</p>
+    </aside>
+
+    <main>
+      <section class="surface-card details-card">
+        <div class="section-header">
+          <div class="section-identity"><span class="step">1</span><div><div class="section-title">Configuration details</div><p>Choose the component, client, and data source.</p></div></div>
+          <label class="active-switch"><input type="checkbox" [(ngModel)]="model.IsActive" name="active"><span>Active</span></label>
+        </div>
+        <div class="fields">
+          <label>Component ID <span class="required">*</span>
+            <input class="form-control" list="printComponentIds" [(ngModel)]="model.ComponentID" name="componentId">
+            <datalist id="printComponentIds"><option value="LGT_LHS_PRINT">LHS Print</option></datalist>
+          </label>
+          <label>Component name <span class="required">*</span>
+            <input class="form-control" [(ngModel)]="model.ComponentName" name="componentName">
+          </label>
+          <label>Client name <span class="required">*</span>
+            <input class="form-control uppercase" maxlength="50" placeholder="CTS or SNGT" [(ngModel)]="model.ClientName" name="clientName">
+            <small>Unique for this component and branch.</small>
+          </label>
+          <label>Stored procedure <span class="required">*</span>
+            <input class="form-control code-input" [(ngModel)]="model.SPUsed" name="spUsed">
+          </label>
+          <!-- <label>Branch RowID <small>(optional)</small>
+            <input class="form-control" type="number" placeholder="All branches" [(ngModel)]="model.BranchRowID" name="branchRowId">
+          </label> -->
+        </div>
+      </section>
+
+      <section class="surface-card template-card">
+        <div class="template-summary">
+          <div class="template-symbol" aria-hidden="true">&lt;/&gt;</div>
+          <div class="template-copy">
+            <div class="section-title">HTML print template</div>
+            <p>Edit the full source in a focused workspace. Changes update both previews immediately.</p>
+            <div class="template-meta"><span>{{ templateSize() }}</span><span>HTML + print CSS</span><span>Dynamic bindings enabled</span></div>
+          </div>
+          <button type="button" class="btn btn-outline-primary template-button" (click)="openTemplateModal()">
+            <span aria-hidden="true">&lt;/&gt;</span> Template Code
+          </button>
+        </div>
+      </section>
+
+      <section class="surface-card test-card">
+        <div class="section-header compact-header">
+          <div class="section-identity"><span class="step">2</span><div><div class="section-title">Preview data</div><p>Parameters expected by the stored procedure.</p></div></div>
+        </div>
+        <div class="test-row">
+          <label>Stored-procedure parameters (JSON)
+            <textarea class="form-control parameters" [(ngModel)]="sampleParameters" name="sampleParameters" spellcheck="false"></textarea>
+          </label>
+          <button class="btn btn-outline-primary refresh-button" type="button" [disabled]="busy" (click)="testWithData()">Refresh preview with data</button>
+        </div>
+      </section>
+
+      <div class="save-bar">
+        <div><strong>{{ model.ComponentName || 'New configuration' }}</strong><span>{{ model.ClientName || 'Client not selected' }}</span></div>
+        <button class="btn btn-primary save-button" type="button" [disabled]="busy" (click)="save()">Save configuration</button>
+      </div>
+
+      <section class="surface-card preview-card">
+        <div class="section-header preview-header">
+          <div class="section-identity"><span class="step">3</span><div><div class="section-title">Live preview</div><p>Always reflects the current template code and loaded data.</p></div></div>
+          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="openTemplateModal()">Edit template</button>
+        </div>
+        <div class="preview-surface"><iframe #previewFrame title="Live print preview"></iframe></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="template-modal-backdrop" *ngIf="showTemplateModal" (click)="closeTemplateModal()">
+  <section class="template-modal" role="dialog" aria-modal="true" aria-labelledby="templateModalTitle" (click)="$event.stopPropagation()">
+    <header class="modal-header">
+      <div><span class="eyebrow">Template workspace</span><div id="templateModalTitle" class="modal-title">{{ model.ComponentName || 'HTML template' }} <span>{{ model.ClientName || 'No client' }}</span></div></div>
+      <button type="button" class="close-button" aria-label="Close template editor" (click)="closeTemplateModal()">×</button>
+    </header>
+
+    <div class="modal-toolbar">
+      <div class="binding-help"><strong>Bindings</strong><code>{{ '{{Field}}' }}</code><code>{{ '{{#each Result1}}' }}</code><code>{{ '{{date Field}}' }}</code></div>
+      <span class="character-count">{{ templateSize() }}</span>
+    </div>
+
+    <div class="modal-workspace">
+      <div class="modal-editor-pane">
+        <div class="pane-heading"><span>Template code</span><small>HTML and print CSS</small></div>
+        <textarea class="template-code-editor" [(ngModel)]="model.HTMLTemplate" (ngModelChange)="updatePreview()"
+          name="modalHtmlTemplate" spellcheck="false" aria-label="HTML template source"></textarea>
+      </div>
+      <div class="modal-preview-pane">
+        <div class="pane-heading"><span>Live preview</span><small>Updates while typing</small></div>
+        <div class="modal-preview-surface"><iframe #modalPreviewFrame title="Template modal live preview"></iframe></div>
+      </div>
+    </div>
+
+    <footer class="modal-footer">
+      <span>Press Esc to close. Your edits remain in the form until you save the configuration.</span>
+      <div><button type="button" class="btn btn-outline-secondary" (click)="closeTemplateModal()">Done editing</button><button type="button" class="btn btn-primary" [disabled]="busy" (click)="save()">Save configuration</button></div>
+    </footer>
+  </section>
+</div>

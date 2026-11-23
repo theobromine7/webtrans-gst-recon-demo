@@ -11,8 +11,8 @@ import { RafaiMimetypeHandlar } from 'src/app/framework/core/rafaiMimeTypeHandla
 import { MatDialogRef } from '@angular/material/dialog';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 
-import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
+//import jsPDF from 'jspdf';
+//import html2canvas from 'html2canvas';
 
 let oGbThis: any = null;
 let sGbComponentId = 'LGT_TOOLS';
@@ -51,32 +51,32 @@ export class LoadingMemoComponent implements OnInit {
     const element = document.querySelector('.container') as HTMLElement;
     if (!element) return;
 
-    html2canvas(element, {
-      scale: 2, // higher scale = better quality
-      useCORS: true
-    }).then(canvas => {
-      const imgData = canvas.toDataURL('image/png');
-      const pdf = new jsPDF('p', 'mm', 'a4');
+    // html2canvas(element, {
+    //   scale: 2, // higher scale = better quality
+    //   useCORS: true
+    // }).then(canvas => {
+    //   const imgData = canvas.toDataURL('image/png');
+    //   const pdf = new jsPDF('p', 'mm', 'a4');
 
-      const imgWidth = 210; // A4 width in mm
-      const pageHeight = 295; // A4 height in mm
-      const imgHeight = canvas.height * imgWidth / canvas.width;
+    //   const imgWidth = 210; // A4 width in mm
+    //   const pageHeight = 295; // A4 height in mm
+    //   const imgHeight = canvas.height * imgWidth / canvas.width;
 
-      let heightLeft = imgHeight;
-      let position = 0;
+    //   let heightLeft = imgHeight;
+    //   let position = 0;
 
-      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-      heightLeft -= pageHeight;
+    //   pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+    //   heightLeft -= pageHeight;
 
-      while (heightLeft > 0) {
-        position = heightLeft - imgHeight;
-        pdf.addPage();
-        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-        heightLeft -= pageHeight;
-      }
+    //   while (heightLeft > 0) {
+    //     position = heightLeft - imgHeight;
+    //     pdf.addPage();
+    //     pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+    //     heightLeft -= pageHeight;
+    //   }
 
-      pdf.save(`LoadingMemo_${this.data.ID}.pdf`);
-    });
+    //   pdf.save(`LoadingMemo_${this.data.ID}.pdf`);
+    // });
   }
   closepage(): void {
     oGbThis.dialogRef.close();
