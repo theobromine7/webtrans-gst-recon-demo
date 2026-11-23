@@ -79,6 +79,12 @@ namespace LogisticsCoreApi.DataServices.Transactions.Lr
                     case "extractCnFromImage":
                         oApiOutputWrap = CnScanExtractionService.Extract(oPostData, oHttpContext);
                         break;
+                    /* AI scan review banner: "Create party" for a consignor/consignee the
+                       scan read but could not add on its own (no / invalid GSTIN). Same
+                       resolver SP and sequences as the E-Way Bill path. */
+                    case "createPartyFromScan":
+                        oApiOutputWrap = CnScanExtractionService.CreateParty(oPostData);
+                        break;
                     default:
                         break;
                 }

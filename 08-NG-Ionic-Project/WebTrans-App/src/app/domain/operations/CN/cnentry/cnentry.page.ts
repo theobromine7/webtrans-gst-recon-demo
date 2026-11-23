@@ -10,7 +10,7 @@ import {
   IonChip,
   IonContent, IonHeader, IonTitle, IonToolbar, IonCardTitle, IonCard, IonCardHeader, IonCardContent, IonButton, IonIcon, IonButtons, IonRefresher, IonRefresherContent,
   IonBackButton, IonMenuButton, IonFooter, IonTextarea, IonItem, IonLabel, IonInput, IonCol, IonGrid, IonRow, IonDatetimeButton, IonDatetime, IonModal, IonList,
-  IonText, IonImg, IonSelect, IonSelectOption, ModalController, IonTab, IonTabButton, IonTabs, IonTabBar, IonSegmentButton, IonSegment
+  IonText, IonImg, IonSelect, IonSelectOption, ModalController, IonTab, IonTabButton, IonTabs, IonTabBar, IonSegmentButton, IonSegment, IonSpinner
 } from '@ionic/angular';
 import { FormsModule } from '@angular/forms';
 import { addIcons } from 'ionicons';
@@ -51,7 +51,15 @@ import {
   cnField, isCnFieldEmpty, parseCnDefaults, parseCnMandatory, resolveCnDefault,
 } from './cn-field-config';
 import { CnScanService } from '../cn-scan/cn-scan.service';
-import { CnScanField, CnScanParty, CnScanResult } from '../cn-scan/cn-scan.model';
+import { CnScanField, CnScanParty, CnScanPartyDraft, CnScanResult } from '../cn-scan/cn-scan.model';
+
+/** A party the AI scan read but could not add to the master on its own. */
+interface AiPendingParty {
+  role: 'consignor' | 'consignee';
+  field: 'Consignor' | 'Consignee';
+  party: CnScanParty;
+  busy: boolean;
+}
 
 let sGbComponentId = 'LGT_LR';   // Indent Entry and View list both
 let oGbThis: any = null;
@@ -78,7 +86,7 @@ const EMPTY_OBJECTREF_DATA: ObjectReference = { "Code": "-1", "Text": "" };
   styleUrls: ['./cnentry.page.scss'],
   standalone: true,
   imports: [ScanButtonDirective, IonSegment, IonSegmentButton, IonList, RouterModule, IonRow, IonCol, IonInput, IonLabel, IonItem, IonBackButton, IonButtons, IonIcon, IonRefresher, IonRefresherContent
-    , IonButton, IonMenuButton, IonContent, IonFooter, IonHeader, IonChip, IonTitle, IonDatetimeButton, IonDatetime, IonModal, IonToolbar, CommonModule,
+    , IonButton, IonMenuButton, IonContent, IonFooter, IonHeader, IonChip, IonTitle, IonDatetimeButton, IonDatetime, IonModal, IonToolbar, IonSpinner, CommonModule,
     FormsModule, QRCodeModule, LookupFieldComponent, PrintMenuButtonComponent, EntryHeaderCardComponent, EntryActionBarComponent, BodyPortalDirective],
 })
 export class CnentryPage implements OnInit {
@@ -2284,6 +2292,9 @@ export class CnentryPage implements OnInit {
   aiPrefillActive: boolean = false;
   aiWarnings: string[] = [];
   aiLowLabels: string[] = [];
+  /* Parties the scan read but could not add on its own (no / invalid GSTIN); the
+     banner offers "Create party" for each. See onCreateAiParty(). */
+  aiPendingParties: AiPendingParty[] = [];
   isScanning: boolean = false;
 
   onEwayBillInput(sValue: any, sTarget: 'head' | 'detail'): void {
@@ -2654,6 +2665,7 @@ export class CnentryPage implements OnInit {
 
     oGbThis.aiPrefillActive = true;
     oGbThis.aiLowLabels = [];
+    oGbThis.aiPendingParties = [];
     oGbThis.aiWarnings = Array.isArray(oResult.warnings) ? [...oResult.warnings] : [];
 
     const oHead = oResult.head || {};
@@ -2748,10 +2760,99 @@ export class CnentryPage implements OnInit {
     if (!oParty) { return; }
     if (oParty.text) { oLrHead[sNameField] = oParty.text; }
     if (oParty.gstNo) { oLrHead[sGstField] = oParty.gstNo; }
-    if (oParty.needsCreation && oParty.text) {
-      oGbThis.aiWarnings.push((cnField(sRefField)?.label || sRefField) + ' "' + oParty.text
-        + '" is not in the party master - select or add it before saving.');
+    if (oParty.needsCreation && oParty.text && (sRefField === 'Consignor' || sRefField === 'Consignee')) {
+      // Shown in the banner with a "Create party" button (see onCreateAiParty).
+      oGbThis.aiPendingParties.push({
+        role: sRefField === 'Consignor' ? 'consignor' : 'consignee',
+        field: sRefField, party: oParty, busy: false,
+      });
     }
+  }
+
+  /** Pending parties still to show: hidden once the operator picks a party for that field. */
+  get visibleAiPendingParties(): AiPendingParty[] {
+    return oGbThis.aiPendingParties.filter((p: AiPendingParty) => !oGbThis.isResolvedRef(oGbThis.oDataEntity?.lrHead?.[p.field]));
+  }
+
+  aiPartyLabel(oPending: AiPendingParty): string {
+    return cnField(oPending.field)?.label || oPending.field;
+  }
+
+  /**
+   * "Create party" in the scan review banner. The operator confirms or corrects the
+   * name / GSTIN the scan read, then the backend adds the party (with its address and
+   * branch link) through the same resolver the E-Way Bill path uses. The new party is
+   * then picked into the field like a manual selection, so address, area and branches
+   * cascade. The CN itself is still only saved when the operator taps Save.
+   */
+  async onCreateAiParty(oPending: AiPendingParty): Promise<void> {
+    if (oPending.busy) { return; }
+    const oParty = oPending.party;
+    const sLabel = oGbThis.aiPartyLabel(oPending);
+    const sWhere = [oParty.address, oParty.pincode].filter(s => !!(s || '').trim()).join(', ');
+
+    const oAlert = await oGbThis.alertController.create({
+      header: 'Add ' + sLabel.toLowerCase() + ' to party master',
+      message: sWhere ? 'Address read from the document: ' + sWhere : 'No address was read from the document.',
+      inputs: [
+        { name: 'name', type: 'text', value: oParty.text || '', placeholder: 'Party name' },
+        { name: 'gstin', type: 'text', value: oParty.gstNo || '', placeholder: 'GSTIN (leave blank if unregistered)' },
+      ],
+      buttons: [
+        { text: 'Cancel', role: 'cancel' },
+        { text: 'Create party', role: 'confirm' },
+      ],
+    });
+    await oAlert.present();
+    const { role, data } = await oAlert.onDidDismiss();
+    if (role !== 'confirm') { return; }
+
+    const oValues = data?.values || {};
+    const oDraft: CnScanPartyDraft = {
+      name: String(oValues.name ?? '').trim(),
+      gstin: String(oValues.gstin ?? '').trim().toUpperCase(),
+      address: oParty.address || '',
+      pincode: oParty.pincode || '',
+      place: oParty.place || '',
+    };
+    if (!oDraft.name) {
+      await oGbThis.showSimpleAlert('Party not created', 'Enter the party name.');
+      return;
+    }
+
+    oPending.busy = true;
+    try {
+      const oCreated = await oGbThis.cnScanService.createParty(oPending.role, oDraft);
+      oGbThis.aiPendingParties = oGbThis.aiPendingParties.filter((p: AiPendingParty) => p !== oPending);
+      oGbThis.aiWarnings.push(oCreated.isNew
+        ? sLabel + ' "' + oCreated.text + '" was added to the party master.'
+        : sLabel + ' "' + oCreated.text + '" was already in the party master and has been selected.');
+
+      const oCreatedParty: CnScanParty = {
+        ...oParty, code: oCreated.code, text: oCreated.text, gstNo: oCreated.gstNo,
+        matched: true, needsCreation: false, isNew: oCreated.isNew,
+      };
+      const oRef: CnScanField = {
+        value: oCreated.text, code: oCreated.code, text: oCreated.text,
+        confidence: 1, lowConfidence: false, source: 'created',
+      };
+      const oLrHead = oGbThis.oDataEntity.lrHead;
+      oLrHead[oPending.field + 'Name'] = oCreated.text;
+      if (oCreated.gstNo) { oLrHead[oPending.field + 'GstNo'] = oCreated.gstNo; }
+      await oGbThis.applyAiResolvedParty(
+        oPending.field === 'Consignor' ? oGbThis.searchConsignor : oGbThis.searchConsignee,
+        oPending.field, oCreatedParty, oRef);
+    } catch (oError: any) {
+      await oGbThis.showSimpleAlert('Party not created', oError?.message || 'The party could not be added.');
+    } finally {
+      oPending.busy = false;
+      oGbThis.ngZone.run(() => oGbThis.cdr.detectChanges());
+    }
+  }
+
+  private async showSimpleAlert(sHeader: string, sMessage: string): Promise<void> {
+    const oAlert = await oGbThis.alertController.create({ header: sHeader, message: sMessage, buttons: ['OK'] });
+    await oAlert.present();
   }
 
   private setAiItemField(oRecord: any, sKey: string, oField: CnScanField | undefined, nIndex: number): void {

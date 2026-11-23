@@ -50,9 +50,13 @@ namespace LogisticsCoreApi.ExternalDataServices
             new CnScanField("ConsignorName",    "consignor / shipper name",                 Head, true),
             new CnScanField("ConsignorGstNo",   "consignor GSTIN",                           Head, true),
             new CnScanField("ConsignorAddress", "consignor address",                         Head, true),
+            // PIN codes let a party created from the scan get its area/city/state, and
+            // pick the collection / delivery area, exactly like the e-way bill path.
+            new CnScanField("ConsignorPincode", "consignor 6-digit PIN code (from the consignor address) - digits only", Head, true),
             new CnScanField("ConsigneeName",    "consignee / buyer name",                    Head, true),
             new CnScanField("ConsigneeGstNo",   "consignee GSTIN",                           Head, true),
             new CnScanField("ConsigneeAddress", "consignee address",                         Head, true),
+            new CnScanField("ConsigneePincode", "consignee 6-digit PIN code (from the consignee address) - digits only", Head, true),
             new CnScanField("FromLocation",     "from / origin place or city",               Head, true),
             new CnScanField("ToLocation",       "to / destination place or city",            Head, true),
             new CnScanField("EwayBillNumber",   "12-digit e-way bill number (EWB No / E-Way Bill No) - digits only. Return null if no 12-digit number is labelled as an e-way bill. NEVER return a GSTIN, PAN, ENRL / enrolment no., transporter ID, GC / LR / docket no. or invoice no. here", Head, true),

@@ -419,13 +419,11 @@ namespace LogisticsCoreApi.ExternalDataServices
         /// <see cref="toResolverJson"/> (From/To party + ItemList) and reads the
         /// resolved header row and item rows into the supplied dictionaries.
         ///
-        /// Exposed so the AI Scan-to-Create CN path can resolve the parties and
-        /// items Claude reads off a document through the same matching/creation
-        /// logic the E-Way Bill auto-fill already uses, rather than a second code
-        /// path. That path passes <paramref name="lCreateMissingParties"/> = false:
-        /// an AI-read consignor is only matched against the master, and anything
-        /// unmatched is flagged "needs creation" for the operator to confirm -
-        /// nothing is created until they Proceed.
+        /// Exposed so the AI Scan-to-Create CN path can resolve the parties it reads
+        /// off a document through the same matching/creation logic the E-Way Bill
+        /// auto-fill already uses, rather than a second code path. That path matches
+        /// first (<paramref name="lCreateMissingParties"/> = false), then creates only
+        /// the unmatched sides with a valid GSTIN, or a side the operator confirmed.
         /// </summary>
         public static void ResolveEntities(
             string sDetailsJson, int nBusAccRowId, int nLoginBranchRowId,

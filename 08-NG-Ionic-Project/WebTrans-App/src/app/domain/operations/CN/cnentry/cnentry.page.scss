@@ -1385,6 +1385,20 @@ ion-toolbar.app-toolbar ion-title {
   line-height: 1.4;
 }
 .ai-prefill-banner__warnings li { margin: 2px 0; }
+.ai-prefill-banner__party {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(79, 124, 255, 0.3);
+  font-size: 0.85rem;
+}
+.ai-prefill-banner__party-text { display: flex; flex-direction: column; min-width: 0; }
+.ai-prefill-banner__party-text small { color: var(--ion-color-medium, #92949c); }
+.ai-prefill-banner__party ion-button { --border-radius: 8px; margin: 0; }
 .ai-prefill-banner__close {
   flex: 0 0 auto;
   background: none;

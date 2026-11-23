@@ -17,7 +17,8 @@ export interface CnScanField {
   confidence: number;
   /** True when confidence is below the backend's threshold - highlight it. */
   lowConfidence: boolean;
-  /** 'ewb' (E-Way Bill API), 'match' (party resolver) or 'ai' (vision). */
+  /** 'ewb' (E-Way Bill API), 'match' (party resolver), 'created' (party added to the
+   *  master by this scan) or 'ai' (vision). */
   source: string;
 }
 
@@ -30,9 +31,37 @@ export interface CnScanParty {
   /** true valid, false invalid checksum/format, null unregistered (URP/blank). */
   gstinValid: boolean | null;
   matched: boolean;
+  /** Not in the master and not created by the scan (no / invalid GSTIN): the review
+   *  banner offers "Create party" for it. */
   needsCreation: boolean;
-  /** EWB path only: the party was newly created in the master by the EWB resolver. */
+  /** The party was created in the master by this scan (EWB walk-in, or an AI-read
+   *  party with a valid GSTIN). */
   isNew: boolean;
+  /** AI path only: what was read for the party, sent back on "Create party". */
+  address?: string;
+  pincode?: string;
+  place?: string;
+}
+
+/** What `createPartyFromScan` returns in DataOutPackets["Party"]. */
+export interface CnScanCreatedParty {
+  role: 'consignor' | 'consignee';
+  code: string;
+  text: string;
+  gstNo: string;
+  /** false when the name/GSTIN matched a party already in the master (no duplicate made). */
+  isNew: boolean;
+  areaCode: string;
+  areaText: string;
+}
+
+/** The details the operator confirms before a party is created from a scan. */
+export interface CnScanPartyDraft {
+  name: string;
+  gstin: string;
+  address: string;
+  pincode: string;
+  place: string;
 }
 
 /**

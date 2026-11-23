@@ -5,7 +5,7 @@ import { Filesystem } from '@capacitor/filesystem';
 import { DocumentScanner, ResponseType } from '@capgo/capacitor-document-scanner';
 import { RestApiService } from 'src/services/api.service';
 import { ScannerService } from 'src/framework/scannerServices/scanner.service';
-import { CnScanResult, CnScanStage } from './cn-scan.model';
+import { CnScanCreatedParty, CnScanPartyDraft, CnScanResult, CnScanStage } from './cn-scan.model';
 
 /**
  * AI Scan-to-Create CN - the phone half of the flow.
@@ -34,6 +34,7 @@ export class CnScanService {
   /** The LR dispatcher component (same id the CN entry page posts under). */
   private static readonly COMPONENT_ID = 'LGT_LR';
   private static readonly EXTRACT_CONTEXT = 'extractCnFromImage';
+  private static readonly CREATE_PARTY_CONTEXT = 'createPartyFromScan';
 
   private readonly scanner = inject(ScannerService);
   private readonly api = inject(RestApiService);
@@ -203,6 +204,42 @@ export class CnScanService {
             resolve(JSON.parse(raw) as CnScanResult);
           } catch (error: any) {
             reject(new Error(error?.message || 'Could not read the scan result.'));
+          }
+        },
+        { onError: (error: any) => reject(new Error(typeof error === 'string' ? error : 'Could not reach the server. Please retry.')) },
+      );
+    });
+  }
+
+  /**
+   * Adds a consignor/consignee the scan read but could not create on its own (no or
+   * invalid GSTIN) to the party master, after the operator confirmed its details.
+   * Same resolver SP and sequences as the E-Way Bill path; an existing match is
+   * returned instead of a duplicate. Does not save the CN.
+   */
+  createParty(role: 'consignor' | 'consignee', draft: CnScanPartyDraft): Promise<CnScanCreatedParty> {
+    const packets = {
+      Role: role, Name: draft.name, Gstin: draft.gstin,
+      Address: draft.address, Pincode: draft.pincode, Place: draft.place,
+    };
+    return new Promise<CnScanCreatedParty>((resolve, reject) => {
+      this.api.getPostApiResponse(
+        CnScanService.COMPONENT_ID, CnScanService.CREATE_PARTY_CONTEXT, packets, true,
+        (response: any) => {
+          try {
+            if (response?.Result != null && Number(response.Result) < 0) {
+              reject(new Error(response.ErrorMsg || response?.DataOutPackets?.StatusMsg
+                || 'The party could not be added.'));
+              return;
+            }
+            const raw = response?.DataOutPackets?.Party;
+            if (!raw) {
+              reject(new Error(response?.DataOutPackets?.StatusMsg || 'The server did not return the new party.'));
+              return;
+            }
+            resolve(JSON.parse(raw) as CnScanCreatedParty);
+          } catch (error: any) {
+            reject(new Error(error?.message || 'Could not read the server reply.'));
           }
         },
         { onError: (error: any) => reject(new Error(typeof error === 'string' ? error : 'Could not reach the server. Please retry.')) },

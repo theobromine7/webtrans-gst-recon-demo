@@ -22,7 +22,11 @@ namespace LogisticsCoreApi.ExternalDataServices
     ///                  (weights, vehicle, date). On any overlap the EWB value wins.
     ///   No EWB      -> Claude extracts every CN field, and the parties it reads are
     ///                  matched against the master through the same resolver SP the
-    ///                  EWB path uses (match-only: nothing is created here).
+    ///                  EWB path uses. A missing party with a valid GSTIN is created
+    ///                  there and then (party + address + branch link, like an EWB
+    ///                  walk-in); any other missing party waits for the operator's
+    ///                  "Create party" (see <see cref="CreateParty"/>). The CN itself
+    ///                  is still never saved here.
     ///
     /// GSTINs are format+checksum validated before they are trusted. Low-confidence
     /// fields are flagged so the confirmation screen can highlight them.
@@ -194,95 +198,253 @@ namespace LogisticsCoreApi.ExternalDataServices
                 if (oItem.HasValues) { aItems.Add(oItem); }
             }
 
-            // Match the parties Claude read against the master (match-only: create nothing).
+            // Match the parties the model read against the master; create the ones with a valid GSTIN.
             resolveAiParties(oPostData, oAi, oHead, oParties, aWarnings);
         }
 
+        /// <summary>One AI-read party, in the shape the resolver SP takes for each side.</summary>
+        private sealed class AiPartySide
+        {
+            public string Role = "";       // "consignor" / "consignee"
+            public string Name = "";
+            public string Gstin = "";
+            public string Address = "";
+            public string Pincode = "";
+            public string Place = "";
+
+            /// <summary>
+            /// Only a party whose GSTIN passes the format + checksum test is created
+            /// without asking: the GSTIN is a strong identity, so a misread name cannot
+            /// spawn a duplicate. Anything else waits for the operator's "Create party".
+            /// </summary>
+            public bool CanAutoCreate => !GstinValidator.IsUnregistered(Gstin) && GstinValidator.IsValid(Gstin);
+            public bool IsEmpty => Name.Length == 0 && Gstin.Length == 0;
+        }
+
         /// <summary>
-        /// Builds the resolver payload (same shape the EWB path serializes) from the
-        /// AI-read parties and runs lgt_sp_ResolveEwayBillEntities match-only, so an
-        /// unmatched consignor/consignee is flagged "needs creation" rather than
-        /// created. Fills the resolved Code/Text onto the head when matched.
+        /// Matches the AI-read consignor/consignee against the party master through
+        /// lgt_sp_ResolveEwayBillEntities - the same SP, sequences and insert logic the
+        /// E-Way Bill fetch uses - and creates the ones that are missing:
+        ///   1. match-only over both sides;
+        ///   2. a second call in create mode for each still-unmatched side whose GSTIN is
+        ///      valid (party + primary/billing address + branch link, stamped
+        ///      IsAutoCreatedFromEway like an e-way bill walk-in);
+        ///   3. anything left (no GSTIN, or one that fails the checksum) is returned as
+        ///      "needs creation" with its address/PIN, for the operator's Create button.
+        /// Fills the resolved Code/Text and collection/delivery area onto the head.
         /// </summary>
         private static void resolveAiParties(
             ApiInputWrap oPostData, VisionResult oAi, JObject oHead, JObject oParties, List<string> aWarnings)
         {
-            string sConsignorGst = aiValue(oAi.Head, "ConsignorGstNo");
-            string sConsigneeGst = aiValue(oAi.Head, "ConsigneeGstNo");
-            validateGstin("consignor", sConsignorGst, aWarnings);
-            validateGstin("consignee", sConsigneeGst, aWarnings);
-
-            var oPayload = new
+            AiPartySide oConsignor = new AiPartySide
             {
-                // The resolver SP hard-rejects an empty EwayBillNo (it is built for the
-                // EWB flow), yet it matches parties purely on GSTIN/name and, in match-only
-                // mode (lCreateMissingParties=false), never persists this value. So the AI
-                // path passes a clearly-synthetic marker just to clear that guard.
-                EwayBillNo = "AI-SCAN",
-                DocNo = aiFirstItemValue(oAi, "InvoiceNo"),
-                DocDate = aiValue(oAi.Head, "LrDate"),
-                FromGstin = sConsignorGst,
-                FromTrdName = aiValue(oAi.Head, "ConsignorName"),
-                FromAddr1 = aiValue(oAi.Head, "ConsignorAddress"),
-                FromPlace = aiValue(oAi.Head, "FromLocation"),
-                ToGstin = sConsigneeGst,
-                ToTrdName = aiValue(oAi.Head, "ConsigneeName"),
-                ToAddr1 = aiValue(oAi.Head, "ConsigneeAddress"),
-                ToPlace = aiValue(oAi.Head, "ToLocation"),
-                VehicleNo = aiValue(oAi.Head, "VehicleNo"),
-                ItemList = oAi.Items.Select((oRow, nIndex) => new
-                {
-                    ItemNo = nIndex + 1,
-                    ProductName = aiValue(oRow, "PartNo"),
-                    ProductDesc = aiValue(oRow, "ItemDescription"),
-                    Quantity = aiValue(oRow, "ItemQty"),
-                    TaxableAmount = aiValue(oRow, "InvoiceAmount"),
-                }).ToList(),
+                Role = "consignor",
+                Name = aiValue(oAi.Head, "ConsignorName").Trim(),
+                Gstin = cleanGstin(aiValue(oAi.Head, "ConsignorGstNo")),
+                Address = aiValue(oAi.Head, "ConsignorAddress").Trim(),
+                Place = aiValue(oAi.Head, "FromLocation").Trim(),
             };
+            oConsignor.Pincode = pincodeOf(aiValue(oAi.Head, "ConsignorPincode"), oConsignor.Address);
+
+            AiPartySide oConsignee = new AiPartySide
+            {
+                Role = "consignee",
+                Name = aiValue(oAi.Head, "ConsigneeName").Trim(),
+                Gstin = cleanGstin(aiValue(oAi.Head, "ConsigneeGstNo")),
+                Address = aiValue(oAi.Head, "ConsigneeAddress").Trim(),
+                Place = aiValue(oAi.Head, "ToLocation").Trim(),
+            };
+            oConsignee.Pincode = pincodeOf(aiValue(oAi.Head, "ConsigneePincode"), oConsignee.Address);
+
+            validateGstin("consignor", oConsignor.Gstin, aWarnings);
+            validateGstin("consignee", oConsignee.Gstin, aWarnings);
 
             int nBusAccRowId = toInt(oPostData.LogisticSessionData?.LoginAccount?.Code);
             int nLoginBranchRowId = toInt(oPostData.LogisticSessionData?.LoginBranch?.Code);
             if (nBusAccRowId <= 0)
             {
                 aWarnings.Add("Could not match parties to the master (no business account on the session).");
-                addParty(oParties, "consignor", "", oPayload.FromTrdName, sConsignorGst, false, aWarnings);
-                addParty(oParties, "consignee", "", oPayload.ToTrdName, sConsigneeGst, false, aWarnings);
+                addParty(oParties, oConsignor, "", "", false);
+                addParty(oParties, oConsignee, "", "", false);
                 return;
             }
 
-            Dictionary<string, object?> oResolvedHead = new Dictionary<string, object?>();
-            List<Dictionary<string, object?>> aResolvedItems = new List<Dictionary<string, object?>>();
+            // 1. Match both sides; create nothing.
+            Dictionary<string, object?> oResolved = runResolver(oConsignor, oConsignee, nBusAccRowId, nLoginBranchRowId,
+                false, aWarnings, "Could not match parties to the master.");
+
+            // 2. Create the unmatched sides that carry a valid GSTIN. The other side is
+            //    blanked out of this payload so the SP cannot create it as well.
+            bool lCreateConsignor = !isResolved(dictStr(oResolved, "ConsignorCode")) && oConsignor.CanAutoCreate;
+            bool lCreateConsignee = !isResolved(dictStr(oResolved, "ConsigneeCode")) && oConsignee.CanAutoCreate;
+            if (lCreateConsignor || lCreateConsignee)
+            {
+                Dictionary<string, object?> oCreated = runResolver(
+                    lCreateConsignor ? oConsignor : null, lCreateConsignee ? oConsignee : null,
+                    nBusAccRowId, nLoginBranchRowId, true, aWarnings, "Could not add the new party to the master.");
+                foreach (string sSide in new[] { "Consignor", "Consignee" })
+                {
+                    bool lTake = sSide == "Consignor" ? lCreateConsignor : lCreateConsignee;
+                    if (!lTake || !isResolved(dictStr(oCreated, sSide + "Code"))) { continue; }
+                    foreach (string sField in new[] { "Code", "Text", "IsNew", "AddressCode" })
+                    {
+                        oResolved[sSide + sField] = oCreated.TryGetValue(sSide + sField, out object? oValue) ? oValue : null;
+                    }
+                    string sAreaKey = sSide == "Consignor" ? "CollectionArea" : "DeliveryArea";
+                    oResolved[sAreaKey + "Code"] = oCreated.TryGetValue(sAreaKey + "Code", out object? oArea) ? oArea : null;
+                    oResolved[sAreaKey + "Text"] = oCreated.TryGetValue(sAreaKey + "Text", out object? oAreaText) ? oAreaText : null;
+                }
+            }
+
+            // 3. Head refs + party summary for each side.
+            applySide(oHead, oParties, oResolved, oConsignor, "Consignor", "CollectionArea", aWarnings);
+            applySide(oHead, oParties, oResolved, oConsignee, "Consignee", "DeliveryArea", aWarnings);
+        }
+
+        private static void applySide(
+            JObject oHead, JObject oParties, Dictionary<string, object?> oResolved, AiPartySide oSide,
+            string sSide, string sAreaKey, List<string> aWarnings)
+        {
+            string sCode = dictStr(oResolved, sSide + "Code");
+            string sText = firstNonEmpty(dictStr(oResolved, sSide + "Text"), oSide.Name);
+            bool lIsNew = isTrue(oResolved.TryGetValue(sSide + "IsNew", out object? oIsNew) ? oIsNew : null);
+
+            if (isResolved(sCode))
+            {
+                string sSource = lIsNew ? "created" : "match";
+                putRef(oHead, sSide, sCode, sText, 1.0, sSource);
+                putRef(oHead, sAreaKey, dictStr(oResolved, sAreaKey + "Code"), dictStr(oResolved, sAreaKey + "Text"), 1.0, sSource);
+                if (lIsNew)
+                {
+                    aWarnings.Add("New " + oSide.Role + " \"" + sText + "\" (GSTIN " + oSide.Gstin
+                        + ") was added to the party master from this scan - check its address before saving.");
+                }
+            }
+
+            addParty(oParties, oSide, sCode, sText, lIsNew);
+        }
+
+        /// <summary>
+        /// Runs the resolver over one or both sides. A null side is sent blank, which the
+        /// SP neither matches nor creates. Returns the head row (empty on failure).
+        /// </summary>
+        private static Dictionary<string, object?> runResolver(
+            AiPartySide? oConsignor, AiPartySide? oConsignee, int nBusAccRowId, int nLoginBranchRowId,
+            bool lCreateMissingParties, List<string>? aWarnings, string sFailureWarning)
+        {
+            var oPayload = new
+            {
+                // The resolver SP hard-rejects an empty EwayBillNo (it is built for the EWB
+                // flow). It never stores this value - only party/address rows are written -
+                // so the AI path passes a clearly-synthetic marker to clear that guard.
+                EwayBillNo = "AI-SCAN",
+                FromGstin = oConsignor?.Gstin ?? "",
+                FromTrdName = oConsignor?.Name ?? "",
+                FromAddr1 = oConsignor?.Address ?? "",
+                FromPlace = oConsignor?.Place ?? "",
+                FromPincode = oConsignor?.Pincode ?? "",
+                ToGstin = oConsignee?.Gstin ?? "",
+                ToTrdName = oConsignee?.Name ?? "",
+                ToAddr1 = oConsignee?.Address ?? "",
+                ToPlace = oConsignee?.Place ?? "",
+                ToPincode = oConsignee?.Pincode ?? "",
+                ItemList = new object[0],
+            };
+
+            Dictionary<string, object?> oHeadRow = new Dictionary<string, object?>();
             try
             {
                 EwayBillLookup.ResolveEntities(JsonConvert.SerializeObject(oPayload),
-                    nBusAccRowId, nLoginBranchRowId, false, oResolvedHead, aResolvedItems);
+                    nBusAccRowId, nLoginBranchRowId, lCreateMissingParties, oHeadRow, new List<Dictionary<string, object?>>());
             }
             catch (Exception oException)
             {
-                ApiLogService.writeExceptionApiLog("CnScanExtractionService.resolveAiParties()", oException);
-                aWarnings.Add("Could not match parties to the master.");
+                ApiLogService.writeExceptionApiLog("CnScanExtractionService.runResolver(create="
+                    + lCreateMissingParties + ")", oException);
+                aWarnings?.Add(sFailureWarning);
+                if (aWarnings == null) { throw; }
             }
+            return oHeadRow;
+        }
 
-            string sConsignorCode = dictStr(oResolvedHead, "ConsignorCode");
-            string sConsigneeCode = dictStr(oResolvedHead, "ConsigneeCode");
+        // ---- Operator-confirmed party creation ---------------------------------
 
-            if (isResolved(sConsignorCode))
+        /// <summary>
+        /// "Create party" from the scan review banner, for a party the scan could not
+        /// create on its own (no GSTIN, or one that failed the checksum). The operator
+        /// confirms or corrects the name/GSTIN first. Runs the same resolver in create
+        /// mode for that one side, so an existing match (e.g. a second tap) is returned
+        /// instead of a duplicate. Never touches the CN itself.
+        /// </summary>
+        public static ApiOutputWrap CreateParty(ApiInputWrap oPostData)
+        {
+            ApiOutputWrap oApiOutput = new ApiOutputWrap { DataOutPackets = new Dictionary<string, string>() };
+            try
             {
-                putRef(oHead, "Consignor", sConsignorCode, dictStr(oResolvedHead, "ConsignorText"), 1.0, "match");
-                putRef(oHead, "CollectionArea", dictStr(oResolvedHead, "CollectionAreaCode"),
-                    dictStr(oResolvedHead, "CollectionAreaText"), 1.0, "match");
-            }
-            if (isResolved(sConsigneeCode))
-            {
-                putRef(oHead, "Consignee", sConsigneeCode, dictStr(oResolvedHead, "ConsigneeText"), 1.0, "match");
-                putRef(oHead, "DeliveryArea", dictStr(oResolvedHead, "DeliveryAreaCode"),
-                    dictStr(oResolvedHead, "DeliveryAreaText"), 1.0, "match");
-            }
+                string sRole = readPacket(oPostData, "Role").Trim().ToLowerInvariant();
+                if (sRole != "consignor" && sRole != "consignee")
+                {
+                    return fail(oApiOutput, "Say whether the party is the consignor or the consignee.");
+                }
 
-            addParty(oParties, "consignor", sConsignorCode,
-                firstNonEmpty(dictStr(oResolvedHead, "ConsignorText"), oPayload.FromTrdName), sConsignorGst, false, aWarnings);
-            addParty(oParties, "consignee", sConsigneeCode,
-                firstNonEmpty(dictStr(oResolvedHead, "ConsigneeText"), oPayload.ToTrdName), sConsigneeGst, false, aWarnings);
+                AiPartySide oSide = new AiPartySide
+                {
+                    Role = sRole,
+                    Name = readPacket(oPostData, "Name").Trim(),
+                    Gstin = cleanGstin(readPacket(oPostData, "Gstin")),
+                    Address = readPacket(oPostData, "Address").Trim(),
+                    Place = readPacket(oPostData, "Place").Trim(),
+                };
+                oSide.Pincode = pincodeOf(readPacket(oPostData, "Pincode"), oSide.Address);
+
+                if (oSide.Name.Length == 0)
+                {
+                    return fail(oApiOutput, "Enter the party name.");
+                }
+                if (oSide.Gstin.Length > 0 && !GstinValidator.IsUnregistered(oSide.Gstin) && !GstinValidator.IsValid(oSide.Gstin))
+                {
+                    return fail(oApiOutput, "GSTIN " + oSide.Gstin + " is not valid. Correct it, or leave it blank for an unregistered party.");
+                }
+                if (GstinValidator.IsUnregistered(oSide.Gstin)) { oSide.Gstin = ""; }
+
+                int nBusAccRowId = toInt(oPostData.LogisticSessionData?.LoginAccount?.Code);
+                int nLoginBranchRowId = toInt(oPostData.LogisticSessionData?.LoginBranch?.Code);
+                if (nBusAccRowId <= 0)
+                {
+                    return fail(oApiOutput, "No business account on the session; sign in again.");
+                }
+
+                bool lConsignor = sRole == "consignor";
+                Dictionary<string, object?> oRow = runResolver(lConsignor ? oSide : null, lConsignor ? null : oSide,
+                    nBusAccRowId, nLoginBranchRowId, true, null, "");
+
+                string sSide = lConsignor ? "Consignor" : "Consignee";
+                string sAreaKey = lConsignor ? "CollectionArea" : "DeliveryArea";
+                string sCode = dictStr(oRow, sSide + "Code");
+                if (!isResolved(sCode))
+                {
+                    return fail(oApiOutput, "The party could not be added to the master.");
+                }
+
+                JObject oParty = new JObject
+                {
+                    ["role"] = sRole,
+                    ["code"] = sCode,
+                    ["text"] = firstNonEmpty(dictStr(oRow, sSide + "Text"), oSide.Name),
+                    ["gstNo"] = oSide.Gstin,
+                    ["isNew"] = isTrue(oRow.TryGetValue(sSide + "IsNew", out object? oIsNew) ? oIsNew : null),
+                    ["areaCode"] = dictStr(oRow, sAreaKey + "Code"),
+                    ["areaText"] = dictStr(oRow, sAreaKey + "Text"),
+                };
+                oApiOutput.Result = 1;
+                oApiOutput.DataOutPackets["Party"] = oParty.ToString(Formatting.None);
+            }
+            catch (Exception oException)
+            {
+                ApiLogService.writeExceptionApiLog("CnScanExtractionService.CreateParty()", oException);
+                return fail(oApiOutput, "Could not add the party. " + oException.Message);
+            }
+            return oApiOutput;
         }
 
         // ---- Claude + merge helpers -------------------------------------------
@@ -385,6 +547,21 @@ namespace LogisticsCoreApi.ExternalDataServices
             };
         }
 
+        /// <summary>
+        /// The party summary for an AI-read side. Carries the address/PIN/place it was
+        /// read with, so the phone's "Create party" can send them back unchanged.
+        /// </summary>
+        private static void addParty(JObject oParties, AiPartySide oSide, string? sCode, string? sText, bool lIsNew)
+        {
+            addParty(oParties, oSide.Role, sCode, firstNonEmpty(sText, oSide.Name), oSide.Gstin, lIsNew, new List<string>());
+            JObject oParty = (JObject)oParties[oSide.Role]!;
+            oParty["address"] = oSide.Address;
+            oParty["pincode"] = oSide.Pincode;
+            oParty["place"] = oSide.Place;
+            // Nothing to create for a side the document did not name at all.
+            if (oSide.IsEmpty) { oParty["needsCreation"] = false; }
+        }
+
         private static void validateGstin(string sRole, string? sGstin, List<string> aWarnings)
         {
             if (GstinValidator.IsUnregistered(sGstin)) { return; }
@@ -434,6 +611,32 @@ namespace LogisticsCoreApi.ExternalDataServices
         {
             return oDict.TryGetValue(sKey, out object? oValue) && oValue != null
                 ? Convert.ToString(oValue, System.Globalization.CultureInfo.InvariantCulture) ?? "" : "";
+        }
+
+        private static bool isTrue(object? oValue)
+        {
+            if (oValue == null) { return false; }
+            if (oValue is bool lValue) { return lValue; }
+            string sValue = Convert.ToString(oValue, System.Globalization.CultureInfo.InvariantCulture)?.Trim().ToLowerInvariant() ?? "";
+            return sValue == "1" || sValue == "true";
+        }
+
+        /// <summary>Upper-cases a read GSTIN and drops the spaces / dashes OCR often leaves in it.</summary>
+        private static string cleanGstin(string? sRaw)
+        {
+            return System.Text.RegularExpressions.Regex.Replace((sRaw ?? "").ToUpperInvariant(), "[\\s\\-.]", "");
+        }
+
+        /// <summary>
+        /// A 6-digit Indian PIN code: the model's own pincode field if it holds one,
+        /// otherwise the last 6-digit run in the address it read. "" when neither does.
+        /// </summary>
+        private static string pincodeOf(string? sPincodeField, string? sAddress)
+        {
+            string sDigits = System.Text.RegularExpressions.Regex.Replace(sPincodeField ?? "", "\\s", "");
+            if (System.Text.RegularExpressions.Regex.IsMatch(sDigits, "^[1-9]\\d{5}$")) { return sDigits; }
+            var aMatches = System.Text.RegularExpressions.Regex.Matches(sAddress ?? "", "(?<!\\d)[1-9]\\d{2}\\s?\\d{3}(?!\\d)");
+            return aMatches.Count > 0 ? aMatches[aMatches.Count - 1].Value.Replace(" ", "") : "";
         }
 
         private static string firstTwelveDigits(string sRaw)

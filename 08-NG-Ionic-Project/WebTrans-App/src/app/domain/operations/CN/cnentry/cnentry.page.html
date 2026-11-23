@@ -35,6 +35,18 @@
       <ul class="ai-prefill-banner__warnings" *ngIf="aiWarnings.length">
         <li *ngFor="let w of aiWarnings">{{ w }}</li>
       </ul>
+      <!-- Parties the scan could not add on its own (no / invalid GSTIN). Hidden once a
+           party is picked for that field. -->
+      <div class="ai-prefill-banner__party" *ngFor="let p of visibleAiPendingParties">
+        <div class="ai-prefill-banner__party-text">
+          <span>{{ aiPartyLabel(p) }} <b>"{{ p.party.text }}"</b> is not in the party master.</span>
+          <small *ngIf="p.party.gstNo">GSTIN {{ p.party.gstNo }}<ng-container *ngIf="p.party.gstinValid === false"> (not valid)</ng-container></small>
+        </div>
+        <ion-button size="small" fill="solid" [disabled]="p.busy" (click)="onCreateAiParty(p)">
+          <ion-spinner *ngIf="p.busy" name="crescent" slot="start"></ion-spinner>
+          Create party
+        </ion-button>
+      </div>
     </div>
     <button type="button" class="ai-prefill-banner__close" (click)="dismissAiPrefill()" aria-label="Dismiss">
       <ion-icon name="close-circle" aria-hidden="true"></ion-icon>
