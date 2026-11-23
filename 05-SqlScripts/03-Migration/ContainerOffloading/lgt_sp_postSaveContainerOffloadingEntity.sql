@@ -21,7 +21,7 @@ Begin
         @sNewFranchiseContractNo VARCHAR(20) = '';
 
     select row_id 
-    from tbl_employee_master 
+    from tbl_container_head 
     where row_id = @nContainerOffloadingHeadRowId;
 
 	GOTO Normal_Exit;    

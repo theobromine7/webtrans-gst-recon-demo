@@ -64,7 +64,7 @@ namespace LogisticsCoreApi.DataServices.Masters.ContainerOffloading
                 {
                     oEntity.ContainerHead = (ContainerHead)RafaiWFOrmImplementation.getNewDataObject(typeof(ContainerHead));
                     oEntity.ContainerDocuments = new List<ContainerDocument>();
-
+                    oEntity.ContainerAttachments = new List<ContainerAttachment>();
 
                 }
                 else
@@ -91,6 +91,13 @@ namespace LogisticsCoreApi.DataServices.Masters.ContainerOffloading
                                 aDataObjects = RafaiWFOrmImplementation.getSqlToObject(typeof(ContainerDocument), typeof(ContainerDocument).GetProperties(), oSqlReader);
                                 oEntity.ContainerDocuments = aDataObjects.Cast<ContainerDocument>().ToList();
                                 oEntity.ContainerDocuments.ForEach(detail => detail.DataState.DBAction = DBActionState.Update);
+
+                                // Result set 3: attachments (skipped safely if the stored procedure does not return it yet)
+                                oSqlReader.NextResult();
+                                aDataObjects = RafaiWFOrmImplementation.getSqlToObject(typeof(ContainerAttachment), typeof(ContainerAttachment).GetProperties(), oSqlReader);
+                                oEntity.ContainerAttachments = aDataObjects.Cast<ContainerAttachment>().ToList();
+                                oEntity.ContainerAttachments.ForEach(att => att.DataState.DBAction = DBActionState.Update);
+                                
 
                             }
                         }
@@ -155,15 +162,13 @@ namespace LogisticsCoreApi.DataServices.Masters.ContainerOffloading
                 oRetResponse = managePreSaveValidations(oUserEntryEntity, lIsNewEntry, oLogisticSessionData);
                 if (oRetResponse.Result == 1)
                 {
-                    sStatusMsg = (lIsNewEntry) ?
-                        "New Container Offloading Entry created successfully with SalesContract No as '{0}'." :
-                        "Existing Container Offloading Entry with No '{0}' saved successfully.";
+                    sStatusMsg = (lIsNewEntry) ? "New Container Offloading Entry created successfully with Remarks  as '{0}'." : "Existing Container Offloading Entry with Remarks '{0}' saved successfully.";
 
                     oPreSaveData = managePreSaveData(oUserEntryEntity!, lIsNewEntry, oLogisticSessionData);
                     oSavedEntity = saveEntityGraphByOrm(oUserEntryEntity!, oPreSaveData, oLogisticSessionData);
 
                     oRetData.Add("DocRowId", String.Format("{0}", oSavedEntity.ContainerHead.RowId));
-                    oRetData.Add("StatusMsg", String.Format(sStatusMsg, oSavedEntity.ContainerHead.FileName!));
+                    oRetData.Add("StatusMsg", String.Format(sStatusMsg, oSavedEntity.ContainerHead.Remarks!));
                     oRetData.Add("DataEntity", JsonConvert.SerializeObject(oSavedEntity));
                     oRetResponse = new ApiOutputWrap() { Result = 1, ErrorMsg = "", DataOutPackets = oRetData };
                 }
@@ -237,31 +242,46 @@ namespace LogisticsCoreApi.DataServices.Masters.ContainerOffloading
             return oRetValues;
         }
 
-        private static ContainerOffloadingModel saveEntityGraphByOrm(ContainerOffloadingModel oPreProcessedEntity, Dictionary<string, string> oPreSaveData, LogisticSessionData oLogisticSessionData)
+        private static ContainerOffloadingModel saveEntityGraphByOrm(ContainerOffloadingModel oPreProcessedEntity, Dictionary<string, string> oPreSaveData, CoreSessionData oCoreSessionData)
         {
-            ContainerOffloadingModel oSavedEntity = new ContainerOffloadingModel();
+
             Dictionary<string, SaveSql> oSaveSqls = new Dictionary<string, SaveSql>();
+            LogisticSessionData oLogisticSessionData = new LogisticSessionData();
+            oLogisticSessionData = AppDataAccess.retrieveLegacyLoginSessionData(oCoreSessionData);
+
             Boolean lIsNewEntry = (oPreProcessedEntity.ContainerHead.DataState.DBAction == DBActionState.Create) ? true : false;
             string sFinancialYear = oLogisticSessionData.FinancialYear.Substring(oLogisticSessionData.FinancialYear.Length - 2);
-
-            if (!string.IsNullOrEmpty(oLogisticSessionData.FinancialYear)
-                && oLogisticSessionData.FinancialYear.Length >= 2)
-            {
-                sFinancialYear = oLogisticSessionData.FinancialYear
-                    .Substring(oLogisticSessionData.FinancialYear.Length - 2);
-            }
-
-            Dictionary<string, string> oBigParmValues = new Dictionary<string, string>();
             string sSaveSql = "", sPostSaveSql = "";
-            string sSaveBlock = RafaiWFOrmConfig.SAVE_SQL_TEMPLATE.Replace("%SAVE-BLOCK-ID%", "SALESCONTRACT Save Block");
+            string sSaveBlock = RafaiWFOrmConfig.SAVE_SQL_TEMPLATE.Replace("%SAVE-BLOCK-ID%", "party Save Block");
 
             object[] aTableObjects = { };
+            ContainerOffloadingModel oRetValue = new ContainerOffloadingModel();
 
             ApiLogService.writeApiLog(LogType.Debug, "saveEntityGraphByOrm() 01", String.Format("Saved Begin. SalesContract Entry mode is '{0}'", oPreProcessedEntity.ContainerHead.DataState.DBAction));
 
-            sSaveBlock = sSaveBlock.Replace("%SAVE-BLOCK-ID%", "SALESCONTRACT Save Block");
+            sSaveBlock = sSaveBlock.Replace("%SAVE-BLOCK-ID%", "party Save Block");
             sSaveBlock = sSaveBlock.Replace("%CUSTOM-DECLARE-SQL%", "");
             sSaveBlock = sSaveBlock.Replace("%CUSTOM-PRE-SQL%", "");
+
+            sPostSaveSql = @" 
+                        exec lgt_sp_postSaveContainerOffloadingEntity
+                        @nContainerOffloadingHeadRowId = {0},
+                        @lIsNewEntry = {1},
+                        @nLoginBranchRowId = {2},
+                        @sFinancialYear = '{3}',   
+                        @sAddedRowIds = '{4}', 
+                        @sDeletedRowIds = '{5}',
+                        @sJsonEntity = '{6}' 
+                         ";
+
+            if (lIsNewEntry)
+            {
+
+            }
+            else
+            {
+
+            }
 
             aTableObjects = new List<ContainerHead>() { oPreProcessedEntity.ContainerHead }.ToArray();
             oSaveSqls.Add("ContainerHead",
@@ -279,6 +299,14 @@ namespace LogisticsCoreApi.DataServices.Masters.ContainerOffloading
                         typeof(ContainerDocument).GetProperties(), oPreProcessedEntity.ContainerHead.RowId)
                     );
 
+            aTableObjects = oPreProcessedEntity.ContainerAttachments.ToArray();
+            oSaveSqls.Add("ContainerAttachmentsDetail",
+                        RafaiWFOrmImplementation.getSaveSql(
+                        RafaiWFOrmImplementation.getObjectInfo(typeof(ContainerAttachment)),
+                        aTableObjects,
+                        typeof(ContainerAttachment).GetProperties(), oPreProcessedEntity.ContainerHead.RowId)
+                    );
+
             sSaveSql = sSaveSql + oSaveSqls["ContainerHead"].DeleteSql;
             sSaveSql = sSaveSql + oSaveSqls["ContainerHead"].InsertSql;
             sSaveSql = sSaveSql + oSaveSqls["ContainerHead"].UpdateSql;
@@ -287,18 +315,9 @@ namespace LogisticsCoreApi.DataServices.Masters.ContainerOffloading
             sSaveSql = sSaveSql + oSaveSqls["ContainerDocumentsDetail"].InsertSql;
             sSaveSql = sSaveSql + oSaveSqls["ContainerDocumentsDetail"].UpdateSql;
 
-
-
-            sPostSaveSql = @" 
-                        exec lgt_sp_postSaveContainerOffloadingEntity
-                        @nContainerOffloadingHeadRowId = {0},
-                        @lIsNewEntry = {1},
-                        @nLoginBranchRowId = {2},
-                        @sFinancialYear = '{3}',   
-                        @sAddedRowIds = '{4}', 
-                        @sDeletedRowIds = '{5}',
-                        @sJsonEntity = '{6}' 
-                         ";
+            sSaveSql = sSaveSql + oSaveSqls["ContainerAttachmentsDetail"].DeleteSql;
+            sSaveSql = sSaveSql + oSaveSqls["ContainerAttachmentsDetail"].InsertSql;
+            sSaveSql = sSaveSql + oSaveSqls["ContainerAttachmentsDetail"].UpdateSql;
 
 
 
@@ -312,22 +331,14 @@ namespace LogisticsCoreApi.DataServices.Masters.ContainerOffloading
             sSaveBlock = sSaveBlock.Replace("%CUSTOM-POST-SQL%", sPostSaveSql);
             sSaveBlock = sSaveBlock.Replace("%SAVE-SQL%", sSaveSql);
 
-            oBigParmValues.Add("@sJsonEntity", JsonConvert.SerializeObject(oPreProcessedEntity));
-            ApiLogService.writeApiLog(LogType.Debug, "saveEntityGraphByOrm() 02",
-                String.Format("About to exec SQL generated block: \n{0}\n{1}", oBigParmValues["@sJsonEntity"].Length, sSaveBlock));
+            ApiLogService.writeApiLog(LogType.Debug, "savepartyEntityGraphByOrm() 02", String.Format("About to exec SQL generated block: {0}", sSaveBlock));
 
-            // RafaiWFOrmImplementation.execSaveSql(ref sSaveBlock, oBigParmValues);
-            //RafaiWFOrmImplementation.execSaveSql(ref sSaveBlock);
+            RafaiWFOrmImplementation.execSaveSql(ref sSaveBlock);
+            oRetValue = getEntityGraph(oPreProcessedEntity.ContainerHead.RowId);
 
-            //oSavedEntity = getEntityGraph(oPreProcessedEntity.salescontracthead.RowId, oLogisticSessionData);
+            ApiLogService.writeApiLog(LogType.Debug, "savePartyEntityGraphByOrm() 03", String.Format("Save Done"));
 
-            RafaiWFOrmImplementation.execSaveSql(ref sSaveBlock, oBigParmValues);
-            oSavedEntity = getEntityGraph(oPreProcessedEntity.ContainerHead.RowId);
-
-            ApiLogService.writeApiLog(LogType.Debug, "saveEntityGraphByOrm() 03",
-                String.Format("Save Done. Row Id, SalesContract No are {0} ", oSavedEntity.ContainerHead.RowId));
-
-            return oSavedEntity;
+            return oRetValue;
         }
     }
 }

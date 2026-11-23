@@ -13,6 +13,7 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Masters.ContainerOffloading
     {
         public ContainerHead? ContainerHead { get; set; }
         public List<ContainerDocument>? ContainerDocuments { get; set; }
+        public List<ContainerAttachment>? ContainerAttachments { get; set; }
     }
 
     [ObjectInfo(@"db-object: tbl_container_head; row-id-seqname: seq_container_head;update-ignore:employee_code;")]
@@ -20,14 +21,10 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Masters.ContainerOffloading
     {
         [DBColumn("row_id")]
         public int RowId { get; set; }
-        [DBColumn("img_extension")]
-        public string? ImageExtension { get; set; }
-        [DBColumn("img_name")]
-        public string? ImageName { get; set; }
+        [DBColumn("create_dt")]
+        public DateTime? CreateDt { get; set; }
         [DBColumn("attachmentid")]
         public string? Attachmentid { get; set; }
-        [DBColumn("filename")]
-        public string? FileName { get; set; }
         [DBColumn("remarks")]
         public string? Remarks { get; set; }
         [DBColumn("validity_date")]
@@ -47,5 +44,22 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Masters.ContainerOffloading
         public string? ContainerNo { get; set; }
         [DBColumn("driver_mobile_no")]
         public string? DriverMobileNo { get; set; }
+    }
+
+    [ObjectInfo(@"db-object: tbl_container_attachments; row-id-seqname: seq_container_attachments;")]
+    public class ContainerAttachment : BaseDataObject
+    {
+        [DBColumn("row_id")]
+        public int RowId { get; set; }
+        [DBColumn("containerattachment2container_head")]
+        public int? ParentRowId { get; set; }
+        [DBColumn("attachmentid")]
+        public string? Attachmentid { get; set; }
+        [DBColumn("img_name")]
+        public string? ImageName { get; set; }
+        [DBColumn("img_extension")]
+        public string? ImageExtension { get; set; }
+        [DBColumn("filename")]
+        public string? FileName { get; set; }
     }
 }

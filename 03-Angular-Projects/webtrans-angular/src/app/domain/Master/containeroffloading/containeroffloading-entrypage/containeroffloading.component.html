@@ -1,4 +1,4 @@
-<div class="content-wrapper pb-0">
+<div class="content-wrapper pb-0" *ngIf="lPageDataLoaded | async">
 
 	<!-- Page header -->
 	<div class="page-header flex-wrap mb-3" *ngIf="!lInModal">
@@ -13,6 +13,12 @@
 		<div class="col-xl-12 stretch-card grid-margin">
 			<div class="card">
 				<div class="card-body">
+
+					<div class="d-flex justify-content-end mb-3">
+						<button id="btnsave" type="button" class="btn btn-primary btn-icon-text btn-fw"
+							(click)="SaveEntity($event)">
+							<i class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+					</div>
 
 					<!-- Head message area -->
 					<div id="dvMessage" class="general-error-message-section mt-1 mb-3" runat="server" *ngIf="sUxMsgHead">
@@ -32,6 +38,23 @@
 							<div class="form-group">
 								<label for="DocNo">Doc No</label>
 								<input type="text" id="DocNo" name="DocNo" class="form-control" [(ngModel)]="sDocNo" readonly />
+							</div>
+						</div>
+
+						<div class="col-xxl-3 col-xl-3 col-lg-4 col-md-4">
+							<div class="form-group">
+								<label for="ValidityUpto">Validity Upto<span class="star">*</span></label>
+								<input type="date" id="ValidityUpto" name="ValidityUpto" class="form-control"
+									[(ngModel)]="oDataEntity.ContainerHead.ValidityUpto" [disabled]="isLoading" />
+							</div>
+						</div>
+
+						<div class="col-xxl-3 col-xl-3 col-lg-4 col-md-4">
+							<div class="form-group">
+								<label for="Remarks">Remarks</label>
+								<input type="text" id="Remarks" name="Remarks" class="form-control"
+									[(ngModel)]="oDataEntity.ContainerHead.Remarks" maxlength="200" autocomplete="off"
+									[disabled]="isLoading" />
 							</div>
 						</div>
 
@@ -58,9 +81,8 @@
 						<div class="col-xxl-3 col-xl-3 col-lg-4 col-md-4">
 							<div class="form-group">
 								<label for="upload">Upload File<span class="star">*</span></label>
-								<input type="file" id="upload" class="form-control"
-									accept=".pdf,application/pdf" (change)="onFileSelected($event)"
-									[disabled]="isLoading" />
+								<input type="file" id="upload" class="form-control" accept=".pdf,application/pdf"
+									(change)="onFileSelected($event)" [disabled]="isLoading" />
 							</div>
 						</div>
 
@@ -83,8 +105,8 @@
 									<th style="width: 90px;">Actions</th>
 									<!-- <th>Document Type</th> -->
 									<th>Document No</th>
-									<!-- <th>Issue Date</th> -->
-									<!-- <th>Remarks</th> -->
+									<th>Validity Date</th>
+									<th>Remarks</th>
 									<th>File Name</th>
 								</tr>
 							</thead>
@@ -96,6 +118,12 @@
 											<i class="mdi mdi-paperclip text-primary" style="cursor: pointer;"
 												title="View Document" aria-hidden="true"></i>
 										</a>
+										<a (click)="onEditDocument(i, oDoc)" class="action-icon-table action-btn-table"
+											style="display: inline-block; margin-right: 10px; vertical-align: middle;">
+											<i class="mdi mdi-pencil text-primary" style="cursor: pointer;"
+												title="Edit / Replace Document" aria-hidden="true">
+											</i>
+										</a>
 										<a>
 											<i (click)="onRemoveDocument(i)" class="mdi mdi-delete text-danger action-icon-table"
 												style="cursor: pointer;" title="Remove"></i>
@@ -103,8 +131,8 @@
 									</td>
 									<!-- <td>{{ oDoc.DocumentType.Text }}</td> -->
 									<td>{{ oDoc.DocNo }}</td>
-									<!-- <td>{{ oDoc.IssueDate | date:'dd-MM-yyyy HH:mm' }}</td> -->
-									<!-- <td>{{ oDoc.Remarks }}</td> -->
+									<td>{{ oDataEntity?.ContainerHead?.ValidityUpto | date:'dd-MM-yyyy' }}</td>
+									<td>{{ oDataEntity?.ContainerHead?.Remarks }}</td>
 									<td>{{ oDoc.FileName }}</td>
 								</tr>
 								<tr *ngIf="!aUploadedDocs.length">
@@ -149,7 +177,7 @@
 											LR No<span class="star">*</span>
 										</label>
 										<input class="form-control inputs" name="LrNo" id="LrNo" type="text"
-											[(ngModel)]="oLrEntry.LrNo.Text" data-xcombo="SelectLrForOffloading" />
+											[(ngModel)]="oLrGridDetailEmptyRecord.LrId.Text" data-xcombo="SelectLrForOffloading" />
 									</div>
 								</div>
 

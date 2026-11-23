@@ -1,10 +1,11 @@
 import { Component, OnInit, ViewChild, HostListener } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { ColDef } from 'ag-grid-community';
 import { AgGridAngular } from 'ag-grid-angular';
 import { RestApiService } from 'src/app/framework/core/restapi.service';
 import { RafaiOrmWrapper } from 'src/app/framework/core/rafaiormwrapper-service';
+import { Location } from '@angular/common';
 
 let sGbComponentId = 'LGT_TOOLS';
 let oGbThis: any = null;
@@ -29,6 +30,7 @@ export class ContaineroffloadingViewlistComponent implements OnInit {
   fromdate: string = '';
   todate: string = '';
   lShowEntryModal: boolean = false;
+  nEntityRowId: number = -1;
   isLoading: boolean = false;
   sListMsg: string = '';
   // agGrid
@@ -45,11 +47,13 @@ export class ContaineroffloadingViewlistComponent implements OnInit {
   constructor(
     private oActivatedRoute: ActivatedRoute,
     public oRestApiService: RestApiService,
-    public oRafaiOrmWrapper: RafaiOrmWrapper
+    public oRafaiOrmWrapper: RafaiOrmWrapper,
+    private oLocation: Location
   ) { }
 
   ngOnInit(): void {
     oGbThis = this;
+    oGbThis.setEntityRowIdInUrl(false);
     oGbThis.oActivatedRoute.queryParams.subscribe(params => {
       oGbThis.sGbLegacySessionId = params['LegacySessionId'];
     });
@@ -64,9 +68,25 @@ export class ContaineroffloadingViewlistComponent implements OnInit {
     oGbThis.getListData();
   }
 
-  setEntryModal(lShow: boolean): void {
+  setEntryModal(lShow: boolean, nRowId: number = -1): void {
+    oGbThis.nEntityRowId = lShow ? nRowId : -1;
     oGbThis.lShowEntryModal = lShow;
     document.body.classList.toggle('modal-open', lShow);
+    oGbThis.setEntityRowIdInUrl(lShow, oGbThis.nEntityRowId);
+  }
+
+  setEntityRowIdInUrl(lShow: boolean, nRowId: number = -1): void {
+    const sFull: string = oGbThis.oLocation.path();
+    const nQ: number = sFull.indexOf('?');
+    const sPath: string = nQ >= 0 ? sFull.substring(0, nQ) : sFull;
+    const oParams = new URLSearchParams(nQ >= 0 ? sFull.substring(nQ + 1) : '');
+
+    if (lShow) {
+      oParams.set('EntityRowId', String(nRowId));
+    } else {
+      oParams.delete('EntityRowId');
+    }
+    oGbThis.oLocation.replaceState(sPath, oParams.toString());
   }
 
   onTabChange(sTab: string): void {
@@ -160,7 +180,7 @@ export class ContaineroffloadingViewlistComponent implements OnInit {
             <span style="cursor: pointer;">
               <i class="mdi mdi-pencil text-primary" title="View"></i>
             </span>`,
-          onCellClicked: (params) => oGbThis.GoToEntry(params.data?.RowId),
+          onCellClicked: (params) => oGbThis.onClickGoToContainerOffloadingEntry(params.data?.RowId),
           sortable: false,
           filter: false,
           floatingFilter: false,
@@ -183,6 +203,15 @@ export class ContaineroffloadingViewlistComponent implements OnInit {
           oGbThis.sListMsg = `Could not load the list: ${oGbThis.getErrorText(oError)}`;
         }
       });
+  }
+
+  onClickGoToContainerOffloadingEntry(sEntityRowId: any) {
+    const nRowId: number = Number(sEntityRowId);
+    if (!nRowId || nRowId < 1) {
+      return;
+    }
+    oGbThis.selectedTab = 'Open';
+    oGbThis.setEntryModal(true, nRowId);      
   }
 
   // ---------- Helpers ----------

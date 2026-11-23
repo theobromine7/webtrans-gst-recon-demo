@@ -23,10 +23,8 @@ begin try
     select top (1)
            nullif(ltrim(rtrim(convert(nvarchar(50), lh.driver_contact))), N'') as Driver_Mobile_No
     from   tbl_gdm_details gd
-    inner join tbl_lhs_det ld
-            on ld.lhs_gdm2gdm_head = gd.gdm_det2gdm_head
-    inner join tbl_lhs_head lh
-            on lh.row_id = ld.lhs_det2lhs_head
+    inner join tbl_lhs_det ld on ld.lhs_gdm2gdm_head = gd.gdm_det2gdm_head
+    inner join tbl_lhs_head lh on lh.row_id = ld.lhs_det2lhs_head
     where  gd.lr_dispatched2lr_head = h.row_id
       and  lh.cancelled_on is null                                   -- ignore cancelled LHS
       and  nullif(ltrim(rtrim(convert(nvarchar(50), lh.driver_contact))), N'') is not null

@@ -1,14 +1,14 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿
+using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using PdfSharp.Pdf;
-using PdfSharp.Pdf.IO;
+using PdfSharpCore.Pdf;
+using PdfSharpCore.Pdf.IO;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net.Http;
 using System.Net.Http.Headers;
-using System.Reflection.PortableExecutable;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -23,244 +23,656 @@ namespace LogisticsCoreApi.ExternalDataServices
 
     public static class WhatsAppService
     {
-        private static readonly HttpClient _http = new HttpClient { Timeout = TimeSpan.FromSeconds(90) };
+        private static readonly HttpClient _http =
+            new HttpClient { Timeout = TimeSpan.FromSeconds(90) };
 
-        // Throws on every failure. Returns true only when the provider accepted the message.
-        public static bool ProcessLrWhatsApp(IConfiguration configuration, string lrNo,
-            string mobileNo, string message, List<WaFile> files)
+        // Main entry point.
+        // Retrieves the supplied PDFs, merges them, uploads the merged PDF,
+        // and sends one approved WhatsApp template message.
+        public static bool ProcessLrWhatsApp(
+            IConfiguration configuration,
+            string lrNo,
+            string mobileNo,
+            string message,
+            List<WaFile> files)
         {
+            if (configuration == null)
+                throw new ArgumentNullException(nameof(configuration));
+
             if (string.IsNullOrWhiteSpace(lrNo))
                 throw new ArgumentException("LR No is required.");
+
             if (files == null || files.Count == 0)
-                throw new ArgumentException("At least one PDF document is required.");
+                throw new ArgumentException(
+                    "At least one PDF document is required.");
 
             var sender = new WhatsAppSender(configuration);
 
             if (files.Count > sender.MaxFiles)
-                throw new ArgumentException("A maximum of " + sender.MaxFiles + " documents is allowed.");
+            {
+                throw new ArgumentException(
+                    "A maximum of " + sender.MaxFiles +
+                    " documents is allowed.");
+            }
 
             string phone = sender.NormalizePhone(mobileNo);
-            byte[] merged = sender.MergePdfs(files);
-            string fileName = "LR_" + SafeName(lrNo) + ".pdf";
 
-            string mediaId = sender.UploadMedia(merged, fileName);
-            return sender.Send(phone, lrNo, message, mediaId, fileName);   // ONE template message
+            // Step 1: Merge all supplied PDFs.
+            byte[] merged = sender.MergePdfs(files);
+
+            string fileName =
+                "LR_" + SafeName(lrNo) + ".pdf";
+
+            // Step 2: Upload merged PDF to GreenSMS.
+            string mediaId = sender.UploadMedia(
+                merged,
+                fileName);
+
+            // Step 3: Send one approved WhatsApp template message.
+            return sender.Send(
+                phone,
+                lrNo,
+                message,
+                mediaId,
+                fileName);
         }
 
         private static string SafeName(string n)
         {
-            n = string.IsNullOrWhiteSpace(n) ? "document" : n;
-            foreach (char c in Path.GetInvalidFileNameChars()) n = n.Replace(c, '_');
-            return n.Length > 60 ? n.Substring(0, 60) : n;
+            n = string.IsNullOrWhiteSpace(n)
+                ? "document"
+                : n;
+
+            foreach (char c in Path.GetInvalidFileNameChars())
+                n = n.Replace(c, '_');
+
+            return n.Length > 60
+                ? n.Substring(0, 60)
+                : n;
         }
 
         private class WhatsAppSender
         {
-            private readonly string _baseUrl, _version, _phoneNumberId, _token;
-            private readonly string _template, _lang, _uploadPath;
-            private readonly long _maxFileBytes, _maxTotalBytes;
+            private readonly string _baseUrl;
+            private readonly string _version;
+            private readonly string _phoneNumberId;
+            private readonly string _token;
+
+            private readonly string _template;
+            private readonly string _lang;
+            private readonly string _uploadPath;
+
+            private readonly long _maxFileBytes;
+            private readonly long _maxTotalBytes;
+
             public int MaxFiles { get; }
 
             public WhatsAppSender(IConfiguration config)
             {
                 var s = config.GetSection("WhatsAppSettings");
+
                 _baseUrl = (s["BaseUrl"] ?? "").TrimEnd('/');
                 _version = s["Version"];
                 _phoneNumberId = s["PhoneNumberId"];
                 _token = s["AccessToken"];
                 _template = s["TemplateName"];
-                _lang = string.IsNullOrWhiteSpace(s["LanguageCode"]) ? "en" : s["LanguageCode"];
-                _uploadPath = string.IsNullOrWhiteSpace(s["MediaUploadPath"])
-                    ? "{version}/{phoneNumberId}/media" : s["MediaUploadPath"];
-                _maxFileBytes = long.Parse(string.IsNullOrWhiteSpace(s["MaxFileSizeMB"]) ? "5" : s["MaxFileSizeMB"]) * 1024 * 1024;
-                _maxTotalBytes = long.Parse(string.IsNullOrWhiteSpace(s["MaxTotalSizeMB"]) ? "15" : s["MaxTotalSizeMB"]) * 1024 * 1024;
-                MaxFiles = int.Parse(string.IsNullOrWhiteSpace(s["MaxFiles"]) ? "10" : s["MaxFiles"]);
 
-                if (string.IsNullOrWhiteSpace(_baseUrl) || string.IsNullOrWhiteSpace(_version) ||
-                    string.IsNullOrWhiteSpace(_phoneNumberId) || string.IsNullOrWhiteSpace(_token) ||
+                _lang = string.IsNullOrWhiteSpace(s["LanguageCode"])
+                    ? "en"
+                    : s["LanguageCode"];
+
+                _uploadPath = string.IsNullOrWhiteSpace(
+                    s["MediaUploadPath"])
+                    ? "{version}/{phoneNumberId}/media"
+                    : s["MediaUploadPath"];
+
+                int maxFileMB;
+                int maxTotalMB;
+                int maxFiles;
+
+                if (!int.TryParse(s["MaxFileSizeMB"], out maxFileMB))
+                    maxFileMB = 5;
+
+                if (!int.TryParse(s["MaxTotalSizeMB"], out maxTotalMB))
+                    maxTotalMB = 15;
+
+                if (!int.TryParse(s["MaxFiles"], out maxFiles))
+                    maxFiles = 10;
+
+                if (maxFileMB <= 0 ||
+                    maxTotalMB <= 0 ||
+                    maxFiles <= 0)
+                {
+                    throw new Exception(
+                        "WhatsApp file size and file count settings must be greater than zero.");
+                }
+
+                _maxFileBytes =
+                    (long)maxFileMB * 1024 * 1024;
+
+                _maxTotalBytes =
+                    (long)maxTotalMB * 1024 * 1024;
+
+                MaxFiles = maxFiles;
+
+                if (string.IsNullOrWhiteSpace(_baseUrl) ||
+                    string.IsNullOrWhiteSpace(_version) ||
+                    string.IsNullOrWhiteSpace(_phoneNumberId) ||
+                    string.IsNullOrWhiteSpace(_token) ||
                     string.IsNullOrWhiteSpace(_template))
-                    throw new Exception("WhatsAppSettings is not fully configured (BaseUrl/Version/PhoneNumberId/AccessToken/TemplateName).");
+                {
+                    throw new Exception(
+                        "WhatsAppSettings is not fully configured " +
+                        "(BaseUrl/Version/PhoneNumberId/AccessToken/TemplateName).");
+                }
+
+                if (!Regex.IsMatch(_version ?? string.Empty, @"^V\d+(\.\d+)?$", RegexOptions.IgnoreCase))
+                {
+                    throw new Exception("Invalid WhatsApp API Version. Expected format: v1");
+                }
+
+                if (!Uri.TryCreate(
+                    _baseUrl,
+                    UriKind.Absolute,
+                    out Uri baseUri) ||
+                    baseUri.Scheme != Uri.UriSchemeHttps)
+                {
+                    throw new Exception(
+                        "WhatsApp BaseUrl must be a valid HTTPS URL.");
+                }
+
+                if (_uploadPath.Contains(".."))
+                {
+                    throw new Exception(
+                        "Invalid WhatsApp MediaUploadPath.");
+                }
             }
 
-            // Meta format: country code + number, digits only (91XXXXXXXXXX).
+            // Normalizes Indian mobile numbers into 91XXXXXXXXXX.
             public string NormalizePhone(string raw)
             {
                 string digits = Regex.Replace(raw ?? "", @"\D", "");
-                if (digits.Length == 11 && digits.StartsWith("0")) digits = digits.Substring(1);
-                if (digits.Length == 10) digits = "91" + digits;
-                if (digits.Length != 12 || !digits.StartsWith("91"))
-                    throw new Exception("Invalid mobile number: " + raw);
+
+                if (digits.Length == 11 && digits.StartsWith("0"))
+                    digits = digits.Substring(1);
+
+                if (digits.Length == 10)
+                    digits = "91" + digits;
+
+                if (digits.Length != 12 ||
+                    !digits.StartsWith("91"))
+                {
+                    throw new Exception(
+                        "Invalid Indian mobile number: " + raw);
+                }
+
                 return digits;
             }
 
-            // Validates every file, then merges all PDFs in the given order into one PDF.
+            // Validates and merges all supplied PDF files.
             public byte[] MergePdfs(List<WaFile> files)
             {
-                var output = new PdfDocument();
-                long total = 0;
-
-                foreach (var f in files)
+                if (files == null || files.Count == 0)
                 {
-                    string name = f?.FileName ?? "";
-                    string b64 = f?.FileBase64 ?? "";
+                    throw new ArgumentException(
+                        "At least one PDF document is required.");
+                }
 
-                    if (!name.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
-                        throw new Exception("'" + name + "' is not a PDF. Only PDF files are allowed.");
+                using (var output = new PdfDocument())
+                {
+                    long total = 0;
 
-                    int comma = b64.IndexOf(',');
-                    if (b64.StartsWith("data:") && comma > 0) b64 = b64.Substring(comma + 1);
-
-                    byte[] bytes;
-                    try { bytes = Convert.FromBase64String(b64); }
-                    catch { throw new Exception("'" + name + "' is not a valid file."); }
-
-                    if (bytes.Length == 0) throw new Exception("'" + name + "' is empty.");
-                    if (bytes.Length > _maxFileBytes)
-                        throw new Exception("'" + name + "' exceeds " + (_maxFileBytes / 1024 / 1024) + " MB.");
-
-                    total += bytes.Length;
-                    if (total > _maxTotalBytes)
-                        throw new Exception("Total size of documents exceeds " + (_maxTotalBytes / 1024 / 1024) + " MB.");
-
-                    try
+                    foreach (var f in files)
                     {
-                        using (var ms = new MemoryStream(bytes))
+                        string name = f?.FileName ?? "";
+                        string b64 = f?.FileBase64 ?? "";
+
+                        if (string.IsNullOrWhiteSpace(name) ||
+                            !name.EndsWith(
+                                ".pdf",
+                                StringComparison.OrdinalIgnoreCase))
                         {
-                            var input = PdfReader.Open(ms, PdfDocumentOpenMode.Import);
-                            foreach (PdfPage page in input.Pages)
-                                output.AddPage(page);
+                            throw new Exception(
+                                "'" + name +
+                                "' is not a PDF. Only PDF files are allowed.");
+                        }
+
+                        if (string.IsNullOrWhiteSpace(b64))
+                        {
+                            throw new Exception(
+                                "'" + name + "' has no file content.");
+                        }
+
+                        int comma = b64.IndexOf(',');
+
+                        if (b64.StartsWith(
+                            "data:",
+                            StringComparison.OrdinalIgnoreCase) &&
+                            comma >= 0)
+                        {
+                            b64 = b64.Substring(comma + 1);
+                        }
+
+                        byte[] bytes;
+
+                        try
+                        {
+                            bytes = Convert.FromBase64String(b64);
+                        }
+                        catch (FormatException)
+                        {
+                            throw new Exception(
+                                "'" + name +
+                                "' is not a valid Base64 file.");
+                        }
+
+                        if (bytes.Length == 0)
+                        {
+                            throw new Exception(
+                                "'" + name + "' is empty.");
+                        }
+
+                        // Validate PDF signature.
+                        if (bytes.Length < 5 ||
+                            bytes[0] != 0x25 ||
+                            bytes[1] != 0x50 ||
+                            bytes[2] != 0x44 ||
+                            bytes[3] != 0x46 ||
+                            bytes[4] != 0x2D)
+                        {
+                            throw new Exception(
+                                "'" + name +
+                                "' does not contain a valid PDF signature.");
+                        }
+
+                        if (bytes.Length > _maxFileBytes)
+                        {
+                            throw new Exception(
+                                "'" + name + "' exceeds " +
+                                (_maxFileBytes / 1024 / 1024) +
+                                " MB.");
+                        }
+
+                        total += bytes.Length;
+
+                        if (total > _maxTotalBytes)
+                        {
+                            throw new Exception(
+                                "Total size of documents exceeds " +
+                                (_maxTotalBytes / 1024 / 1024) +
+                                " MB.");
+                        }
+
+                        try
+                        {
+                            using (var inputStream =
+                                new MemoryStream(bytes))
+                            using (var input = PdfReader.Open(
+                                inputStream,
+                                PdfDocumentOpenMode.Import))
+                            {
+                                foreach (PdfPage page in input.Pages)
+                                {
+                                    output.AddPage(page);
+                                }
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            throw new Exception(
+                                "'" + name +
+                                "' could not be merged " +
+                                "(invalid or password-protected PDF): " +
+                                ex.Message,
+                                ex);
                         }
                     }
-                    catch (Exception ex)
+
+                    if (output.PageCount == 0)
                     {
-                        throw new Exception("'" + name + "' could not be merged (invalid or password-protected PDF): " + ex.Message);
+                        throw new Exception(
+                            "The merged PDF contains no pages.");
+                    }
+
+                    using (var outputStream = new MemoryStream())
+                    {
+                        output.Save(outputStream, false);
+
+                        byte[] mergedBytes = outputStream.ToArray();
+
+                        if (mergedBytes.Length == 0)
+                        {
+                            throw new Exception(
+                                "PDF merge produced an empty document.");
+                        }
+
+                        if (mergedBytes.Length > _maxTotalBytes)
+                        {
+                            throw new Exception(
+                                "Merged PDF exceeds the configured maximum upload size of " +
+                                (_maxTotalBytes / 1024 / 1024) +
+                                " MB.");
+                        }
+
+                        return mergedBytes;
                     }
                 }
-
-                using (var outMs = new MemoryStream())
-                {
-                    output.Save(outMs, false);
-                    return outMs.ToArray();
-                }
             }
 
-            // Uploads the merged PDF to the provider and returns the media id.
+            // Uploads the merged PDF to GreenSMS.
+            // API: POST /{version}/{phoneNumberId}/media
+            // Content-Type: multipart/form-data
+            // File field: file
+            // Returns the media ID.
+
             public string UploadMedia(byte[] bytes, string fileName)
             {
-                string url = _baseUrl + "/" + _uploadPath
-                                .Replace("{version}", _version)
-                                .Replace("{phoneNumberId}", _phoneNumberId);
+                if (bytes == null || bytes.Length == 0)
+                    throw new ArgumentException("PDF file is empty.");
+
+                if (string.IsNullOrWhiteSpace(fileName))
+                    throw new ArgumentException("PDF filename is required.");
+
+                if (!fileName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+                    throw new ArgumentException("Only PDF files can be uploaded.");
+
+                string uploadPath = _uploadPath
+                    .Replace("{version}", _version)
+                    .Replace("{phoneNumberId}", _phoneNumberId)
+                    .Trim('/');
+
+                string url = _baseUrl.TrimEnd('/') + "/" + uploadPath;
+
+                Log("WhatsApp Media Upload Started | URL: " + url
+                    + " | FileName: " + fileName
+                    + " | FileSize: " + bytes.Length);
 
                 using (var form = new MultipartFormDataContent())
+                using (var fileContent = new ByteArrayContent(bytes))
                 {
-                    form.Add(new StringContent("whatsapp"), "messaging_product");
-                    form.Add(new StringContent("application/pdf"), "type");
+                    fileContent.Headers.ContentType =
+                        new MediaTypeHeaderValue("application/pdf");
 
-                    var filePart = new ByteArrayContent(bytes);
-                    filePart.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
-                    form.Add(filePart, "file", fileName);
+                    // This field name matches the successful GreenSMS cURL test.
+                    form.Add(fileContent, "file", fileName);
 
-                    var req = new HttpRequestMessage(HttpMethod.Post, url) { Content = form };
-                    req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _token);
+                    using (var request = new HttpRequestMessage(HttpMethod.Post, url))
+                    {
+                        request.Headers.Authorization =
+                            new AuthenticationHeaderValue("Bearer", _token);
 
-                    string body = Execute(req, "Media upload");
-                    Log("MEDIA UPLOAD | " + body);
+                        request.Content = form;
 
-                    string id = null;
-                    try { id = JObject.Parse(body)["id"]?.ToString(); } catch (JsonException) { }
-                    if (string.IsNullOrWhiteSpace(id))
-                        throw new Exception("Media upload did not return a media id: " + body);
-                    return id;
+                        string responseBody = Execute(
+                            request,
+                            "WhatsApp media upload");
+
+                        Log("WhatsApp Media Upload Response: " + responseBody);
+
+                        JObject result;
+
+                        try
+                        {
+                            result = JObject.Parse(responseBody);
+                        }
+                        catch (JsonException ex)
+                        {
+                            throw new Exception(
+                                "Invalid WhatsApp media upload response: "
+                                + responseBody,
+                                ex);
+                        }
+
+                        if (result["error"] != null &&
+                            result["error"].Type != JTokenType.Null)
+                        {
+                            throw new Exception(
+                                "WhatsApp media upload rejected: "
+                                + result["error"].ToString());
+                        }
+
+                        string mediaId = result["id"]?.ToString();
+
+                        if (string.IsNullOrWhiteSpace(mediaId))
+                        {
+                            throw new Exception(
+                                "GreenSMS did not return a media ID: "
+                                + responseBody);
+                        }
+
+                        Log("WhatsApp Media Upload Successful | Media ID: " + mediaId);
+
+                        return mediaId;
+                    }
                 }
             }
 
-            // Sends the approved template: Document header + body variable {{1}}.
-            public bool Send(string phone, string lrNo, string message, string mediaId, string fileName)
-            {
-                string url = _baseUrl + "/" + _version + "/" + _phoneNumberId + "/messages";
 
-                // Template variables cannot contain new lines, tabs or 4+ consecutive spaces.
-                string text = string.IsNullOrWhiteSpace(message) ? "LR " + lrNo : message;
-                text = Regex.Replace(text, @"[\r\n\t]+", " ");
-                text = Regex.Replace(text, @" {2,}", " ").Trim();
-                if (text.Length > 300) text = text.Substring(0, 300);
+            // Sends the approved template with its dynamic PDF document header.
+            // API: POST /{version}/{phoneNumberId}/messages
+
+
+            public bool Send(
+                string phone,
+                string lrNo,
+                string message,
+                string mediaId,
+                string fileName)
+            {
+                if (string.IsNullOrWhiteSpace(mediaId))
+                {
+                    throw new ArgumentException(
+                        "GreenSMS media ID is required.");
+                }
+
+                if (string.IsNullOrWhiteSpace(phone))
+                {
+                    throw new ArgumentException(
+                        "Recipient mobile number is required.");
+                }
+
+                if (string.IsNullOrWhiteSpace(fileName) ||
+                    !fileName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new ArgumentException(
+                        "A valid PDF filename is required.");
+                }
+
+                // GreenSMS template message endpoint.
+                string url = _baseUrl.TrimEnd('/')
+                    + "/" + _version
+                    + "/" + _phoneNumberId
+                    + "/messages";
 
                 var payload = new
                 {
                     messaging_product = "whatsapp",
+                    recipient_type = "individual",
                     to = phone,
                     type = "template",
+
                     template = new
                     {
                         name = _template,
-                        language = new { code = _lang },
+
+                        language = new
+                        {
+                            code = _lang
+                        },
+
                         components = new object[]
                         {
-                            new {
-                                type = "header",
-                                parameters = new object[] {
-                                    new { type = "document", document = new { id = mediaId, filename = fileName } }
-                                }
-                            },
-                            new {
-                                type = "body",
-                                parameters = new object[] { new { type = "text", text = text } }
+                // Document header.
+                new
+                {
+                    type = "header",
+
+                    parameters = new object[]
+                    {
+                        new
+                        {
+                            type = "document",
+
+                            document = new
+                            {
+                                // Use the ID returned by UploadMedia().
+                                id = mediaId,
+
+                                filename = fileName
                             }
+                        }
+                    }
+                },
+
+                // Empty body parameters, matching your Postman test.
+                new
+                {
+                    type = "body",
+                    parameters = new object[0]
+                }
                         }
                     }
                 };
 
-                var req = new HttpRequestMessage(HttpMethod.Post, url)
+                string requestJson = JsonConvert.SerializeObject(payload);
+
+                Log(
+                    "WhatsApp Message Request | LR: " + lrNo
+                    + " | Mobile: " + phone
+                    + " | Media ID: " + mediaId
+                    + " | URL: " + url
+                );
+
+                using (var req = new HttpRequestMessage(HttpMethod.Post, url))
                 {
-                    Content = new StringContent(JsonConvert.SerializeObject(payload), Encoding.UTF8, "application/json")
-                };
-                req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _token);
+                    req.Headers.Authorization =
+                        new AuthenticationHeaderValue("Bearer", _token);
 
-                string body = Execute(req, "Send message");
-                Log("LR " + lrNo + " -> " + phone + " | " + body);
+                    req.Content = new StringContent(
+                        requestJson,
+                        Encoding.UTF8,
+                        "application/json");
 
-                JObject j;
-                try { j = JObject.Parse(body); }
-                catch (JsonException) { throw new Exception("WhatsApp API returned an unexpected response: " + body); }
+                    string responseBody = Execute(
+                        req,
+                        "WhatsApp template message");
 
-                if (j["error"] != null)
-                    throw new Exception("WhatsApp API reported failure: " + body);
-                if (j["messages"]?[0]?["id"] == null)
-                    throw new Exception("WhatsApp API did not return a message id: " + body);
+                    Log(
+                        "WhatsApp Message Response | LR: "
+                        + lrNo + " | Response: " + responseBody
+                    );
 
-                return true;
+                    JObject result;
+
+                    try
+                    {
+                        result = JObject.Parse(responseBody);
+                    }
+                    catch (JsonException ex)
+                    {
+                        throw new Exception(
+                            "WhatsApp API returned an invalid response: "
+                            + responseBody,
+                            ex);
+                    }
+
+                    if (result["error"] != null &&
+                        result["error"].Type != JTokenType.Null)
+                    {
+                        throw new Exception(
+                            "WhatsApp API reported failure: "
+                            + result["error"].ToString());
+                    }
+
+                    JArray messages = result["messages"] as JArray;
+
+                    if (messages == null ||
+                        messages.Count == 0 ||
+                        string.IsNullOrWhiteSpace(
+                            messages[0]?["id"]?.ToString()))
+                    {
+                        throw new Exception(
+                            "WhatsApp API did not return a message ID: "
+                            + responseBody);
+                    }
+
+                    string whatsappMessageId =
+                        messages[0]["id"].ToString();
+
+                    Log(
+                        "WhatsApp Message Accepted | LR: " + lrNo
+                        + " | Mobile: " + phone
+                        + " | WhatsApp Message ID: " + whatsappMessageId
+                    );
+
+                    return true;
+                }
             }
 
+
+
+            // Executes the HTTP request and handles provider errors.
             private string Execute(HttpRequestMessage req, string step)
             {
                 try
                 {
-                    var resp = _http.SendAsync(req).GetAwaiter().GetResult();
-                    string body = resp.Content.ReadAsStringAsync().GetAwaiter().GetResult();
-                    if (!resp.IsSuccessStatusCode)
-                        throw new Exception(step + " rejected (" + (int)resp.StatusCode + "): " + body);
-                    return body;
+                    using (HttpResponseMessage resp = _http.SendAsync(req).GetAwaiter() .GetResult())
+                    {
+                        string body = resp.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+
+                        if (!resp.IsSuccessStatusCode)
+                        {
+                            throw new Exception( step + " rejected (" + (int)resp.StatusCode +"): " +body);
+                        }
+
+                        return body;
+                    }
                 }
                 catch (HttpRequestException ex)
                 {
-                    throw new Exception(step + " - WhatsApp API not reachable: " + ex.Message);
+                    throw new Exception(
+                        step +
+                        " - WhatsApp API not reachable: " +
+                        ex.Message,
+                        ex);
                 }
-                catch (TaskCanceledException)
+                catch (TaskCanceledException ex)
                 {
-                    throw new Exception(step + " - WhatsApp API timed out.");
+                    throw new Exception(
+                        step +
+                        " - WhatsApp API timed out.",
+                        ex);
                 }
             }
 
+            // Writes service logs without interrupting the main operation.
             private static void Log(string msg)
             {
                 try
                 {
-                    string dir = Path.Combine(AppContext.BaseDirectory, "LogFiles");
+                    string dir = Path.Combine(
+                        AppContext.BaseDirectory,
+                        "LogFiles");
+
                     Directory.CreateDirectory(dir);
-                    File.AppendAllText(Path.Combine(dir, "WhatsApp_" + DateTime.Now.ToString("d MMM yyyy") + ".txt"),
-                        DateTime.Now.ToString("HH:mm:ss") + " | " + msg + Environment.NewLine);
+
+                    string logFile = Path.Combine(
+                        dir,
+                        "WhatsApp_" +
+                        DateTime.Now.ToString("d MMM yyyy") +
+                        ".txt");
+
+                    File.AppendAllText(
+                        logFile,
+                        DateTime.Now.ToString("HH:mm:ss") +
+                        " | " +
+                        msg +
+                        Environment.NewLine);
                 }
-                catch { }
+                catch
+                {
+                    // Logging failure must not interrupt WhatsApp processing.
+                }
             }
         }
     }

@@ -15,6 +15,15 @@
   The old LGT_STOP_OWN_VEH_PURCHASE_POSTING variable is no longer used here: the
   previous version already overrode it with a hard stop for own vehicles.
 
+  ADVANCE DUPLICATE-PREVENTION CHANGE
+  ---------------------------------------------------------------------------
+    * The canonical source_detail_id is tbl_lhs_advance.row_id.
+    * Excluded advance rows are not posted.
+    * When exactly one legacy ADVANCE voucher exists with NULL transaction type
+      and source_detail_id 0, it is safely adopted to the canonical key before
+      posting. This makes an edit update that voucher instead of inserting a
+      duplicate.
+
   ACCOUNTING (unchanged)
   ---------------------------------------------------------------------------
     FREIGHT        Purchase   CR vendor  total booking charges  + NEW reference
@@ -610,6 +619,7 @@ BEGIN
             FROM dbo.tbl_lhs_advance la
             LEFT JOIN dbo.TBL_APP_LIST_ELM pm ON pm.row_id=la.pay_mode2app_list_elm
             WHERE la.lhs_advance2lhs_head=@nLhsHeadRowId
+              AND ISNULL(la.isexcluded,0)<>1
               AND ISNULL(la.amount,0)<>0;
 
             DECLARE @first_cash_seq int=
@@ -671,6 +681,70 @@ BEGIN
                 DECLARE @ra varchar(max) = ' LHS NO.- ' + ISNULL(@lhsno,'')
                                          + '  ADVANCE PAID TO VEH NO.- ' + ISNULL(@vehicle_no,'');
                 DECLARE @advance_vch_date datetime2=ISNULL(@adv_pay_date,@chlndate);
+
+                /* Resolve the stable ADVANCE purpose used by lgt_sp_post_voucher. */
+                DECLARE @advance_purpose_id int =
+                (
+                    SELECT e.row_id
+                    FROM dbo.TBL_APP_LIST_ELM e
+                    JOIN dbo.TBL_APP_LIST l ON l.row_id=e.list_elm2app_list
+                    WHERE l.list_ref='TRANS_ADV_TYPE'
+                      AND e.elm_ref='ADVANCE'
+                );
+
+                IF @advance_purpose_id IS NULL
+                    THROW 51015, '[USER]TRANS_ADV_TYPE/ADVANCE is not configured.', 1;
+
+                /*
+                  Legacy adoption is intentionally narrow:
+                    - a real advance child row is being posted;
+                    - the LHS has exactly one active, non-zero advance;
+                    - no voucher already has the canonical ADVANCE/advance-row key;
+                    - exactly one pre-framework Payment voucher exists with
+                      Trans_type2app_list NULL and source_detail_id 0.
+
+                  Under only those conditions the old header is assigned the
+                  canonical key, so AUTO updates it rather than inserting again.
+                */
+                IF @adv_id > 0
+                   AND
+                   (
+                       SELECT COUNT(*)
+                       FROM dbo.tbl_lhs_advance
+                       WHERE lhs_advance2lhs_head=@nLhsHeadRowId
+                         AND ISNULL(isexcluded,0)<>1
+                         AND ISNULL(amount,0)<>0
+                   )=1
+                   AND NOT EXISTS
+                   (
+                       SELECT 1
+                       FROM dbo.TBL_VMASTER
+                       WHERE _f_obj_id=@OBJ_ID
+                         AND _f_row_id=@nLhsHeadRowId
+                         AND vmaster2vouchertype=@vt_payment
+                         AND Trans_type2app_list=@advance_purpose_id
+                         AND source_detail_id=@adv_id
+                   )
+                   AND
+                   (
+                       SELECT COUNT(*)
+                       FROM dbo.TBL_VMASTER
+                       WHERE _f_obj_id=@OBJ_ID
+                         AND _f_row_id=@nLhsHeadRowId
+                         AND vmaster2vouchertype=@vt_payment
+                         AND Trans_type2app_list IS NULL
+                         AND ISNULL(source_detail_id,0)=0
+                   )=1
+                BEGIN
+                    UPDATE dbo.TBL_VMASTER
+                       SET Trans_type2app_list=@advance_purpose_id,
+                           source_detail_id=@adv_id
+                     WHERE _f_obj_id=@OBJ_ID
+                       AND _f_row_id=@nLhsHeadRowId
+                       AND vmaster2vouchertype=@vt_payment
+                       AND Trans_type2app_list IS NULL
+                       AND ISNULL(source_detail_id,0)=0;
+                END
 
                 IF EXISTS (SELECT 1 FROM @lines)
                 BEGIN
@@ -734,3 +808,4 @@ GO
 
 SET NOEXEC OFF;   -- release the preflight guard
 GO
+

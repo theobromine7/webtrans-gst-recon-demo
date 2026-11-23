@@ -1,47 +1,70 @@
-if exists(select 1 from sys.objects where lower(name) = lower('lgt_sp_getContainerOffloadingList') and type = 'P')
-begin
-   drop procedure lgt_sp_getContainerOffloadingList;
-end
-go
-
-create procedure lgt_sp_getContainerOffloadingList
-(
- @sFromDate nvarchar(20),     -- yyyy-MM-dd
- @sToDate   nvarchar(20)      -- yyyy-MM-dd
+IF EXISTS (
+    SELECT 1
+    FROM sys.objects
+    WHERE LOWER(name) = LOWER('lgt_sp_getContainerOffloadingList')
+      AND type = 'P'
 )
-as
-begin try
- declare @sErrMsg as nvarchar(1000), @nErrServ as smallint, @nErrState as smallint;
- declare @dFrom date = try_convert(date, @sFromDate, 23);
- declare @dTo   date = try_convert(date, @sToDate, 23);
+BEGIN
+    DROP PROCEDURE lgt_sp_getContainerOffloadingList;
+END
+GO
 
- select  h.row_id                                    as RowId,
-         h.filename                                  as File_Name,
-         stuff((select distinct N', ' + convert(nvarchar(50), l.lr_id)
-                from   tbl_container_document d
-                inner join tbl_lr_head l on l.row_id = d.lr_no2lr_head
-                where  d.containerdocument2_container = h.row_id
-                for xml path(N''), type).value(N'.', N'nvarchar(max)'), 1, 2, N'')   as LR_Nos,
-         stuff((select distinct N', ' + convert(nvarchar(100), d.container_no)
-                from   tbl_container_document d
-                where  d.containerdocument2_container = h.row_id
-                  and  nullif(ltrim(rtrim(d.container_no)), N'') is not null
-                for xml path(N''), type).value(N'.', N'nvarchar(max)'), 1, 2, N'')   as Container_Nos,
-         stuff((select distinct N', ' + convert(nvarchar(50), d.driver_mobile_no)
-                from   tbl_container_document d
-                where  d.containerdocument2_container = h.row_id
-                  and  nullif(ltrim(rtrim(d.driver_mobile_no)), N'') is not null
-                for xml path(N''), type).value(N'.', N'nvarchar(max)'), 1, 2, N'')   as Driver_Mobile_Nos,
-         convert(varchar(10), h.create_dt, 23)       as [Date]
- from    tbl_container_head h
- where   h.status = 1                                -- Closed = saved entries
-   and   (@dFrom is null or cast(h.create_dt as date) >= @dFrom)
-   and   (@dTo   is null or cast(h.create_dt as date) <= @dTo)
- order by h.create_dt desc, h.row_id desc;
+-- lgt_sp_getContainerOffloadingList @sFromDate = '2026-11-01', @sToDate = '2026-11-18'
+CREATE PROCEDURE lgt_sp_getContainerOffloadingList
+(
+    @sFromDate NVARCHAR(20) = NULL,      
+    @sToDate   NVARCHAR(20) = NULL       
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
 
-end try
-begin catch
- select @sErrMsg = error_message(), @nErrServ = error_severity(), @nErrState = error_state();
- raiserror (@sErrMsg, @nErrServ, @nErrState) with nowait;
-end catch;
-go
+    DECLARE @dFrom DATE;
+    DECLARE @dTo DATE;
+
+    
+    SET @dFrom = TRY_CONVERT(DATE, NULLIF(LTRIM(RTRIM(@sFromDate)), ''), 23);
+    SET @dTo   = TRY_CONVERT(DATE, NULLIF(LTRIM(RTRIM(@sToDate)), ''), 23);
+
+    SELECT h.row_id AS RowId,
+           ISNULL(lr.LrNos, '') AS LR_Nos,
+           ISNULL(cn.ContainerNos, '') AS Container_Nos,
+           ISNULL(dm.DriverMobileNos, '') AS Driver_Mobile_Nos,
+           ISNULL(fl.FileNames, '') AS File_Names,
+           ISNULL(h.remarks, '') AS Remarks,
+           ISNULL(CONVERT(VARCHAR(10), h.validity_date, 23), '') AS Validity_Date,
+           ISNULL(CONVERT(VARCHAR(10), h.create_dt, 23), '') AS [Date]
+    FROM tbl_container_head h WITH (NOLOCK)
+    OUTER APPLY (
+        SELECT STUFF((SELECT DISTINCT N', ' + CONVERT(NVARCHAR(50), l.lr_id)
+                      FROM tbl_container_details d WITH (NOLOCK)
+                      INNER JOIN tbl_lr_head l WITH (NOLOCK) ON l.row_id = d.lr_no2lr_head
+                      WHERE d.containerdocument2_container = h.row_id
+                      FOR XML PATH(N''), TYPE).value(N'.', N'NVARCHAR(MAX)'), 1, 2, N'') AS LrNos
+    ) lr
+    OUTER APPLY (
+        SELECT STUFF((SELECT DISTINCT N', ' + CONVERT(NVARCHAR(100), d.container_no)
+                      FROM tbl_container_details d WITH (NOLOCK)
+                      WHERE d.containerdocument2_container = h.row_id
+                        AND NULLIF(LTRIM(RTRIM(d.container_no)), N'') IS NOT NULL
+                      FOR XML PATH(N''), TYPE).value(N'.', N'NVARCHAR(MAX)'), 1, 2, N'') AS ContainerNos
+    ) cn
+    OUTER APPLY (
+        SELECT STUFF((SELECT DISTINCT N', ' + CONVERT(NVARCHAR(50), d.driver_mobile_no)
+                      FROM tbl_container_details d WITH (NOLOCK)
+                      WHERE d.containerdocument2_container = h.row_id
+                        AND NULLIF(LTRIM(RTRIM(d.driver_mobile_no)), N'') IS NOT NULL
+                      FOR XML PATH(N''), TYPE).value(N'.', N'NVARCHAR(MAX)'), 1, 2, N'') AS DriverMobileNos
+    ) dm
+    OUTER APPLY (
+        SELECT STUFF((SELECT DISTINCT N', ' + a.filename
+                      FROM tbl_container_attachments a WITH (NOLOCK)
+                      WHERE a.containerattachment2container_head = h.row_id
+                        AND NULLIF(LTRIM(RTRIM(a.filename)), N'') IS NOT NULL
+                      FOR XML PATH(N''), TYPE).value(N'.', N'NVARCHAR(MAX)'), 1, 2, N'') AS FileNames
+    ) fl
+    WHERE (@dFrom IS NULL OR CAST(h.create_dt AS DATE) >= @dFrom)
+      AND (@dTo IS NULL OR CAST(h.create_dt AS DATE) <= @dTo)
+    ORDER BY h.create_dt DESC, h.row_id DESC;
+END
+GO

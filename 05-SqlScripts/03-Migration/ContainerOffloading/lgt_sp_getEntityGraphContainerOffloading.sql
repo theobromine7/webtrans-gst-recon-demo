@@ -3,7 +3,7 @@ BEGIN
     DROP Procedure lgt_sp_getEntityGraphContainerOffloading;
 End
 GO
--- lgt_sp_getEntityGraphContainerOffloading 2000
+-- lgt_sp_getEntityGraphContainerOffloading 2002
 CREATE PROCEDURE lgt_sp_getEntityGraphContainerOffloading  
 (
     @nEntityRowId INT   
@@ -27,11 +27,22 @@ BEGIN
  select     
     doc.row_id,
 	doc.containerdocument2_container,
-	doc.lr_no2lr_head,
+	doc.lr_no2lr_head as LrId_Code,
+	lrhead.lr_id as LrId_Text,
 	doc.container_no,
 	doc.driver_mobile_no
- From tbl_container_document doc      
+ From tbl_container_details doc  
+ left Join TBL_LR_HEAD lrhead with(nolock) On lrhead.row_id = doc.lr_no2lr_head
  Where containerdocument2_container=@nEntityRowId  
+
+ SELECT a.row_id,
+       a.containerattachment2container_head,
+       a.attachmentid,
+       a.img_name,
+       a.img_extension,
+       a.filename
+FROM   tbl_container_attachments a
+WHERE  a.containerattachment2container_head = @nEntityRowId;
      
 End 
 

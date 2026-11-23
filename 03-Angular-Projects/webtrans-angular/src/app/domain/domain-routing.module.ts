@@ -315,6 +315,8 @@ import { ContaineroffloadingComponent } from './Master/containeroffloading/conta
 import { ContaineroffloadingViewlistComponent } from './Master/containeroffloading/containeroffloading-viewlist/containeroffloading-viewlist.component';
 import { CashFlowComponent } from './reports/statement-working/cash-flow.component';
 import { FundFlowComponent } from './reports/statement-working/fund-flow.component';
+import { LhsprintComponent } from '../Components/Lhs-print/lhsprint/lhsprint.component';
+import { PrintConfigurationComponent } from '../Components/Print/print-configuration/print-configuration.component';
 
 const routes: Routes = [
   {
@@ -1016,6 +1018,16 @@ const routes: Routes = [
           route: 'TripPrint',
           SideBar: false,
         },
+      },
+       {
+        path: 'DynamicPrint',
+        component: LhsprintComponent,
+        data: { componentName: 'LhsprintComponent', route: 'DynamicPrint', SideBar: false, bypass: true },
+      },
+      {
+        path: 'PrintConfiguration',
+        component: PrintConfigurationComponent,
+        data: { componentName: 'PrintConfigurationComponent', route: 'PrintConfiguration', SideBar: true },
       },
       {
         path: 'BillForwardinglist',
