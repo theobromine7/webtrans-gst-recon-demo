@@ -1188,14 +1188,24 @@ export class FirstmilecommonComponent implements OnInit {
   onPrintDRSClick(oEntityInfo: any): void {
     console.log('onPrintDRSClick')
     let sId: string = (Object.keys(oEntityInfo).length < 1) ? oGbThis.oDataEntity.firstmileHead.DRSNo : oEntityInfo;
-    let sPrintUrl: string = oGbThis.oAppVariables['LGT_DRS_PRINT_URL'],
-      oSessionData: LogisticSessionData = oGbThis.oLogisticSessionData;
+    oGbThis.openDynamicDrsPrint(sId);
+  }
 
-    sPrintUrl = sPrintUrl.replace('{0}', sId).replace('{1}', oSessionData.LoginBranch.Code);
-    sPrintUrl = sPrintUrl.replace('{2}', oSessionData.LoginUser.Text).replace('{3}', oSessionData.LoginGodown.Code);
-
+  openDynamicDrsPrint(sId: string): void {
+    const oSessionData: LogisticSessionData = oGbThis.oLogisticSessionData;
+    const sDrsNo: string = (sId || '').trim().length < 1
+      ? String(oGbThis.oDataEntity.firstmileHead.DRSNo || '').trim()
+      : (sId || '').trim();
+    const sPrintUrl = oGbThis.oRouter.serializeUrl(oGbThis.oRouter.createUrlTree(['/App/DynamicPrint'], {
+      queryParams: {
+        componentId: 'LGT_DRS_PRINT',
+        branchRowId: oSessionData.LoginBranch.Code,
+        parameters: JSON.stringify({ DRSNo: sDrsNo }),
+        LegacySessionId: sGbLegacySessionId
+      }
+    }));
     oGbThis.addDebugInfo('PrintURL', sPrintUrl);
-    window.open(sPrintUrl);
+    window.open(sPrintUrl, '_blank');
   }
 
   onPrintGatepassClick(oEntityInfo: any): void {

@@ -44,6 +44,7 @@ export class ContaineroffloadingComponent implements OnInit {
   sDocNo: string = '';
   sSelectedFileName: string = '';
   sDocTypeCode: string = '1';
+  Currentdatetime: string = '';
   sRemarks: string = '';
   aDocumentTypes: any[] = [
     { Code: '1', Text: 'LR Copy' },
@@ -104,6 +105,7 @@ export class ContaineroffloadingComponent implements OnInit {
       oGbThis.sGbEntityRowId = sGbEntityRowId;
     });
     // oGbThis.setEntityRowIdInUrl();
+    oGbThis.Currentdatetime = oGbThis.oRafaiOrmWrapper.formatInputDateTime(new Date());
     oGbThis.getEntryPageData();
     oGbThis.sDocNo = oGbThis.generateDocNo();
   }
@@ -167,6 +169,10 @@ export class ContaineroffloadingComponent implements OnInit {
       oGbThis.sLrGridDetailEmptyRecord = oApiResponse.DataOutPackets["DetailEmptyRecord"];
       console.log("DataEntity:", oApiResponse.DataOutPackets["DataEntity"]);
       console.log("LrGridEmptyRecord", oGbThis.oLrGridDetailEmptyRecord);
+      if (sGbEntityRowId == '-1'){
+        oGbThis.oDataEntity.ContainerHead.CreateDt = oGbThis.Currentdatetime;
+      }
+      
       if (oGbThis.isEditMode) {
         oGbThis.loadEditModeData();
       }

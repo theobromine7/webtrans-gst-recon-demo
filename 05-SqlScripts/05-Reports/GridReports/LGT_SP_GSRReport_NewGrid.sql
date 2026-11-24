@@ -1,202 +1,189 @@
- create or alter PROC               
-[dbo].[LGT_SP_GSRReport_NewGrid]  --    SP_GSRReport_NewGrid   '01/01/2026','06/06/2026'                                               
-@frombranchId varchar(max)='',                                                    
-@FromDate datetime,                                                    
-@ToDate datetime 
-,@nLoginBranch int=null
-,@nLoginUser int =null
-as                                                    
-begin                                                    
-with temp as (    
-      
-                             
-            
-select DISTINCT             
-             
-  0 as Sr_No,              
-             
- GCL.LR_ID  AS BillNo,            
-             
- GCL.creation_dt as BillDate,                                                
-                                                  
- buscustState.state_name  AS  Party_State,                    
-chalbadst.state_name  AS  Bill_From_State,                   
-chlb.branch_name as Bill_From_Branch,                   
-                         
- stg.GSTIN  as Bill_GSTIn,                                      
-                                              
- chalpt.cust_name as Party_Name,                                                    
-'REGISTER' as prtytype,chalpt.billing_party_gst_no AS Party_GSTIn,            
-                            
-(            
-SELECT SUM(AMOUNT) AS DELIGST  FROM  TBL_LR_HEAD LR WITH (NOLOCK) INNER JOIN             
- tbl_lr_charges WITH (NOLOCK) ON LR.ROW_ID =tbl_lr_charges.LR_CHRG_ITEM2LR_HEAD               
- INNER JOIN                                                                   
---TBL_CHALLEN_HEAD CDD WITH (NOLOCK) ON CDD.row_id = lr_chrg_challan2challen    INNER JOIN                                                            
-TBL_APP_LIST_ELM AP WITH (NOLOCK) ON AP.ROW_ID = TBL_LR_CHARGES.lr_chrg_bp2app_elm    INNER JOIN                                                            
-TBL_CHRG_HEAD CHD WITH (NOLOCK) ON CHD.ROW_ID = TBL_LR_CHARGES.lr_chrg_hd2chrg_hd                                                                
-WHERE  elm_ref IN ('BOOKING_BP')    AND LR_ID =GCL.LR_ID                                                               
---AND   CDD.CHALLEN_ID = VBLR.CHALLENNO             
-)  AS Invoice_Value ,                             
---'996511' as sac1,                                                    
-           
-  '996511'                                  
-as sac,                                
-                                
-0 as gstrate1 ,'Yes' as rcm,                                             
-                                            
-12                                            
-  AS  gstrate,                                            
-                
- (            
- SELECT SUM(isnull(AMOUNT,0)) AS DELCGST  FROM  TBL_LR_HEAD LR WITH (NOLOCK) INNER JOIN             
- tbl_lr_charges WITH (NOLOCK)      ON LR.ROW_ID =tbl_lr_charges.LR_CHRG_ITEM2LR_HEAD   INNER JOIN                                                                   
---TBL_CHALLEN_HEAD CDD WITH (NOLOCK) ON CDD.row_id = lr_chrg_challan2challen    INNER JOIN                                                            
-TBL_APP_LIST_ELM AP WITH (NOLOCK) ON AP.ROW_ID = TBL_LR_CHARGES.lr_chrg_bp2app_elm    INNER JOIN                                                            
-TBL_CHRG_HEAD CHD WITH (NOLOCK) ON CHD.ROW_ID = TBL_LR_CHARGES.lr_chrg_hd2chrg_hd                                                                
-WHERE  elm_ref IN ('BOOKING_BP') AND CHD.CHRG_CODE='@CGS'  AND LR_ID =GCL.LR_ID                                                               
---AND   CDD.CHALLEN_ID = VBLR.CHALLENNO             
- )   CGST ,             
-            
-  (            
- SELECT SUM(isnull(AMOUNT,0)) AS DELSGST  FROM  TBL_LR_HEAD LR WITH (NOLOCK) INNER JOIN             
- tbl_lr_charges WITH (NOLOCK)      ON LR.ROW_ID =tbl_lr_charges.LR_CHRG_ITEM2LR_HEAD   INNER JOIN                                                                   
---TBL_CHALLEN_HEAD CDD WITH (NOLOCK) ON CDD.row_id = lr_chrg_challan2challen    INNER JOIN                                                            
-TBL_APP_LIST_ELM AP WITH (NOLOCK) ON AP.ROW_ID = TBL_LR_CHARGES.lr_chrg_bp2app_elm    INNER JOIN                                                            
-TBL_CHRG_HEAD CHD WITH (NOLOCK) ON CHD.ROW_ID = TBL_LR_CHARGES.lr_chrg_hd2chrg_hd                                                                
-WHERE  elm_ref IN ('BOOKING_BP') AND CHD.CHRG_CODE='@SGS'  AND LR_ID =GCL.LR_ID                                                               
---AND   CDD.CHALLEN_ID = VBLR.CHALLENNO              
- )AS SGST ,             
-            
-   (            
- SELECT SUM(isnull(AMOUNT,0)) AS DELIGST  FROM  TBL_LR_HEAD LR WITH (NOLOCK) INNER JOIN             
- tbl_lr_charges WITH (NOLOCK)      ON LR.ROW_ID =tbl_lr_charges.LR_CHRG_ITEM2LR_HEAD   INNER JOIN                                                                   
---TBL_CHALLEN_HEAD CDD WITH (NOLOCK) ON CDD.row_id = lr_chrg_challan2challen    INNER JOIN                                                            
-TBL_APP_LIST_ELM AP WITH (NOLOCK) ON AP.ROW_ID = TBL_LR_CHARGES.lr_chrg_bp2app_elm    INNER JOIN                                                            
-TBL_CHRG_HEAD CHD WITH (NOLOCK) ON CHD.ROW_ID = TBL_LR_CHARGES.lr_chrg_hd2chrg_hd                                                                
-WHERE  elm_ref IN ('BOOKING_BP') AND CHD.CHRG_CODE='@IGS'  AND LR_ID =GCL.LR_ID                                                               
---AND   CDD.CHALLEN_ID = VBLR.CHALLENNO              
-)AS IGST ,                     
-             
-  (            
- SELECT SUM(isnull(AMOUNT,0)) AS DELUGST FROM  TBL_LR_HEAD LR WITH (NOLOCK) INNER JOIN             
- tbl_lr_charges WITH (NOLOCK)      ON LR.ROW_ID =tbl_lr_charges.LR_CHRG_ITEM2LR_HEAD   INNER JOIN                                                                   
---TBL_CHALLEN_HEAD CDD WITH (NOLOCK) ON CDD.row_id = lr_chrg_challan2challen    INNER JOIN                                                            
-TBL_APP_LIST_ELM AP WITH (NOLOCK) ON AP.ROW_ID = TBL_LR_CHARGES.lr_chrg_bp2app_elm    INNER JOIN                                                            
-TBL_CHRG_HEAD CHD WITH (NOLOCK) ON CHD.ROW_ID = TBL_LR_CHARGES.lr_chrg_hd2chrg_hd                                                                
-WHERE  elm_ref IN ('BOOKING_BP') AND CHD.CHRG_CODE='@UGS'  AND LR_ID =GCL.LR_ID                                                               
---AND   CDD.CHALLEN_ID = VBLR.CHALLENNO             
-)AS UGST ,                     
-             
-                          
- '' AS BillStatus,                             
- 'LR'  AS BillType  ,                                    
- ''     as VchNo,                                    
- ''    as VchDate ,                    
- '' AS auxi_no                   
-                      
- ,isnull(lrcDed.Discountamt,0) as Discount               
- , (            
-SELECT SUM(isnull(AMOUNT,0)) AS Taxable_Value  FROM  TBL_LR_HEAD LR WITH (NOLOCK) INNER JOIN             
- tbl_lr_charges WITH (NOLOCK)      ON LR.ROW_ID =tbl_lr_charges.LR_CHRG_ITEM2LR_HEAD   INNER JOIN                                                                   
---TBL_CHALLEN_HEAD CDD WITH (NOLOCK) ON CDD.row_id = lr_chrg_challan2challen    INNER JOIN                                                            
-TBL_APP_LIST_ELM AP WITH (NOLOCK) ON AP.ROW_ID = TBL_LR_CHARGES.lr_chrg_bp2app_elm    INNER JOIN                                                            
-TBL_CHRG_HEAD CHD WITH (NOLOCK) ON CHD.ROW_ID = TBL_LR_CHARGES.lr_chrg_hd2chrg_hd                                                                
-WHERE  elm_ref IN ('BOOKING_BP')   AND CHD.CHRG_CODE not in ('@CGS','@SGS','@IGS','@UGS')  AND LR_ID =GCL.LR_ID                                                               
---AND   CDD.CHALLEN_ID = VBLR.CHALLENNO             
-)  AS Taxable_Value              
-            
-, (            
-SELECT SUM(isnull(AMOUNT,0)) AS Taxable_Value  FROM  TBL_LR_HEAD LR WITH (NOLOCK) INNER JOIN           
- tbl_lr_charges WITH (NOLOCK)      ON LR.ROW_ID =tbl_lr_charges.LR_CHRG_ITEM2LR_HEAD   INNER JOIN                                                                   
---TBL_CHALLEN_HEAD CDD WITH (NOLOCK) ON CDD.row_id = lr_chrg_challan2challen    INNER JOIN                                                         
-TBL_APP_LIST_ELM AP WITH (NOLOCK) ON AP.ROW_ID = TBL_LR_CHARGES.lr_chrg_bp2app_elm    INNER JOIN                                                            
-TBL_CHRG_HEAD CHD WITH (NOLOCK) ON CHD.ROW_ID = TBL_LR_CHARGES.lr_chrg_hd2chrg_hd                                                                
-WHERE  elm_ref IN ('BOOKING_BP')    AND LR_ID =GCL.LR_ID                                                               
---AND   CDD.CHALLEN_ID = VBLR.CHALLENNO             
-)  AS Grand_Total   ,  
-ISNULL(tds.TDS,0) TDS           
-            
- from                             
- --VIEW_GCFORGSTR VBLR WITH (NOLOCK)  INNER JOIN        
- TBL_LR_HEAD GCL WITH (NOLOCK)   INNER JOIN            
- tbl_branch fb with (nolock) on fb.row_id = gcl.lr_frm2branch  INNER JOIN             
---TBL_LR_CHARGES LC WITH (NOLOCK) ON LC.LR_CHRG_ITEM2LR_HEAD = LR.ROW_ID  INNER JOIN                                     
---dbo.TBL_CHALLEN_HEAD ch  WITH (NOLOCK)  ON VBLR.CHALLENNO =  CH.CHALLEN_ID INNER JOIN                                                   
-dbo.TBL_BRANCH chlb WITH (NOLOCK)  on chlb.row_id=gcl.lr_frm2branch inner join                                                    
-dbo.TBL_ADDRESS chlbad  WITH (NOLOCK) on chlbad.row_id=fb.br_primary_add2address inner join                                                    
-dbo.TBL_STATE chalbadst  WITH (NOLOCK) on chalbadst.row_id=chlbad.address2state LEFT OUTER join                        
-TBL_STATEWISEUSERDATA stg with (nolock) on stg.STATEROW_ID  =chalbadst.row_id    LEFT OUTER join                                               
-dbo.TBL_BUS_CUST chalpt  WITH (NOLOCK) on chalpt.row_id =GCL.lr_billingparty2bc_cust  left outer join                                   
-dbo.TBL_ADDRESS buscustadd  WITH (NOLOCK) on buscustadd.row_id=chalpt.bc2primary_addr LEFT OUTER join                                                              
-dbo.TBL_STATE buscustState  WITH (NOLOCK) on buscustState.row_id=buscustadd.address2state left outer join                                                
-dbo.TBL_app_list_elm ptyp  WITH (NOLOCK) on ptyp.row_id=chalpt.bc_type2app_elm   left outer join                                  
-                   
-              
-(  select sum(isnull(lc.amount,0)) as Discountamt,lr_chrg_item2lr_head                                                     
-from tbl_lr_charges lc WITH (NOLOCK)  inner join                                                    
-TBL_app_list_elm ap  WITH (NOLOCK) on ap.row_id =lc.lr_chrg_bp2app_elm                                             
- INNER JOIN                                                            
-TBL_CHRG_HEAD CHD WITH (NOLOCK) ON CHD.ROW_ID = lc.lr_chrg_hd2chrg_hd                                                  
- --INNER JOIN TBL_CHALLEN_HEAD CH  WITH (NOLOCK) ON CH.row_id = LC.lr_chrg_challan2challen                               
- --LEFT OUTER JOIN TBL_AUXILIARY_HEAD AX  WITH (NOLOCK) ON AX.auxi_no = CH.challen_id                                                     
-where ap.elm_ref in ('DEDUCTION')  --AND AX.auxi_no IS NULL                               
-AND CHD.CHRG_CODE NOT IN ('@UGS' ,'@CGS'   ,'@SGS'   ,'@IGS'   )                               
---AND CH.challen_id  NOT IN (SELECT auxi_no FROM TBL_AUXILIARY_HEAD WITH (NOLOCK))                              
-group by lr_chrg_item2lr_head                                                     
-)lrcDed on lrcDed.lr_chrg_item2lr_head=GCL.row_id              
-left outer join  
-              
-( select sum(isnull(lc.amount,0)) as TDS,lr_chrg_item2lr_head                                                     
-from tbl_lr_charges lc WITH (NOLOCK)  inner join                                                    
-TBL_app_list_elm ap  WITH (NOLOCK) on ap.row_id =lc.lr_chrg_bp2app_elm                                             
- INNER JOIN                                                            
-TBL_CHRG_HEAD CHD WITH (NOLOCK) ON CHD.ROW_ID = lc.lr_chrg_hd2chrg_hd                                                          
-where ap.elm_ref in ('TDS')                               
-AND CHD.CHRG_CODE NOT IN ('@UGS' ,'@CGS'   ,'@SGS'   ,'@IGS'   )                               
- group by lr_chrg_item2lr_head                                                     
-)tds on tds.lr_chrg_item2lr_head=GCL.row_id                   
-                                                   
-where             
-               
-  --   (convert(date,GCL.creation_dt) between @FromDate and @ToDate)      
-  --AND ISNULL(gcl.IsNonGST ,0)=0   
-  
-     (convert(date,GCL.creation_dt) between @FromDate and @ToDate)
-  AND ISNULL(gcl.IsNonGST ,0)=0
-  AND ( ISNULL(@frombranchId,'') = ''
-        OR ',' + REPLACE(@frombranchId,' ','') + ','
-           LIKE '%,' + CAST(gcl.lr_frm2branch AS varchar(20)) + ',%' )
-                                                
-)                                                          
-                                        
-select ISNULL(t.Sr_No, 0) AS Sr_No,  
-    ISNULL(t.BillNo, '') AS BillNo,  
-    ISNULL(t.BillDate, '') AS BillDate,  
-    ISNULL(t.Party_State, '') AS Party_State,  
-    ISNULL(t.Bill_From_State, '') AS Bill_From_State,  
-    ISNULL(t.Bill_From_Branch, '') AS Bill_From_Branch,  
-    ISNULL(t.Bill_GSTIn, '') AS Bill_GSTIn,  
-    ISNULL(t.Party_Name, '') AS Party_Name,  
-    ISNULL(t.prtytype, '') AS prtytype,  
-    ISNULL(t.Party_GSTIn, '') AS Party_GSTIn,  
-    ISNULL(t.Invoice_Value, 0) AS Invoice_Value,  
-    ISNULL(t.sac, '') AS sac,  
-    ISNULL(t.gstrate1, 0) AS gstrate1,  
-    ISNULL(t.rcm, '') AS rcm,  
-    ISNULL(t.gstrate, 0) AS gstrate,  
-    ISNULL(t.CGST, 0) AS CGST,  
-    ISNULL(t.SGST, 0) AS SGST,  
-    ISNULL(t.IGST, 0) AS IGST,  
-    ISNULL(t.UGST, 0) AS UGST,  
-    ISNULL(t.BillStatus, '') AS BillStatus,  
-    ISNULL(t.BillType, '') AS BillType,  
-    ISNULL(t.VchNo, '') AS VchNo,  
-    ISNULL(t.VchDate, '') AS VchDate,  
-    ISNULL(t.auxi_no, '') AS auxi_no,  
-    ISNULL(t.Discount, 0) AS Discount,  
-    ISNULL(t.Taxable_Value, 0) AS Taxable_Value,  
-    ISNULL(t.Grand_Total, 0) AS Grand_Total,  
- ISNULL(t.TDS,0) TDS from temp t left join TBL_LR_HEAD lrh on lrh.lr_id=t.BillNo left join TBL_APP_LIST_ELM ape on lrh.lr_ops_status2app_elm = ape.row_id             
-  where  isnull(ape.elm_ref ,0) not in ('CANCELLED')  ORDER BY  BillDate                                                 
-end
+
+
+/*
+    GSTR report at Credit Invoice grain.
+
+    Replaces the LR-based implementation which returned TBL_LR_HEAD.LR_ID as BillNo.
+    One row is returned per Credit Invoice and GST rate. The parameter contract is
+    unchanged so GstrreportComponent can continue calling this procedure directly.
+*/
+CREATE OR ALTER PROCEDURE [dbo].[LGT_SP_GSRReport_NewGrid]
+    @frombranchId varchar(max) = '',
+    @FromDate datetime,
+    @ToDate datetime,
+    @nLoginBranch int = NULL,
+    @nLoginUser int = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    IF @FromDate IS NULL OR @ToDate IS NULL OR CONVERT(date, @FromDate) > CONVERT(date, @ToDate)
+    BEGIN
+        THROW 51000, 'From Date and To Date are required, and From Date cannot be after To Date.', 1;
+    END;
+
+    DECLARE @FromDateInclusive date = CONVERT(date, @FromDate);
+    DECLARE @ToDateExclusive date = DATEADD(day, 1, CONVERT(date, @ToDate));
+
+    DECLARE @Branches table
+    (
+        branch_row_id int NOT NULL PRIMARY KEY
+    );
+
+    INSERT INTO @Branches (branch_row_id)
+    SELECT DISTINCT TRY_CONVERT(int, LTRIM(RTRIM(value)))
+    FROM STRING_SPLIT(ISNULL(@frombranchId, ''), ',')
+    WHERE NULLIF(LTRIM(RTRIM(value)), '') IS NOT NULL
+      AND TRY_CONVERT(int, LTRIM(RTRIM(value))) IS NOT NULL;
+
+    ;WITH BillDetail AS
+    (
+        SELECT
+            d.chal_for2chal_head AS bill_row_id,
+            CONVERT(decimal(18, 4), ISNULL(d.Rate, 0)) AS gst_rate,
+            SUM(CONVERT(decimal(19, 4), ISNULL(d.CGST, 0))) AS CGST,
+            SUM(CONVERT(decimal(19, 4), ISNULL(d.SGST, 0))) AS SGST,
+            SUM(CONVERT(decimal(19, 4), ISNULL(d.IGST, 0))) AS IGST,
+            SUM(CONVERT(decimal(19, 4), ISNULL(d.UGST, 0))) AS UGST,
+            SUM(CONVERT(decimal(19, 4), ISNULL(d.Discount, 0))) AS Discount,
+            SUM(CONVERT(decimal(19, 4), ISNULL(d.TDS, 0))) AS TDS,
+            SUM
+            (
+                CONVERT(decimal(19, 4), ISNULL(d.grand_Total, 0))
+                - CONVERT(decimal(19, 4), ISNULL(d.CGST, 0))
+                - CONVERT(decimal(19, 4), ISNULL(d.SGST, 0))
+                - CONVERT(decimal(19, 4), ISNULL(d.IGST, 0))
+                - CONVERT(decimal(19, 4), ISNULL(d.UGST, 0))
+            ) AS Taxable_Value,
+            SUM(CONVERT(decimal(19, 4), ISNULL(d.grand_Total, 0))) AS Grand_Total
+        FROM dbo.TBL_CHALLEN_DETAILS_SALES AS d
+        GROUP BY
+            d.chal_for2chal_head,
+            CONVERT(decimal(18, 4), ISNULL(d.Rate, 0))
+    ),
+    CreditInvoice AS
+    (
+        SELECT
+            h.row_id AS bill_row_id,
+            h.challen_id AS BillNo,
+            h.create_dt AS BillDate,
+            COALESCE(v.vmaster2branch, h.chal_createdby2branch) AS bill_branch_id,
+            h.chal_for2bus_cust AS party_id,
+            h.part2state AS bill_party_state_id,
+            h.partygstno AS header_party_gstin,
+            h.hsnsac_no AS SAC,
+            h.chal_sale_sub_type,
+            h.inv_status2app_elm,
+            h.chal_status,
+            v.voucher_no,
+            v.doc_num,
+            v.vch_date,
+            v.vch_remarks
+        FROM dbo.TBL_CHALLEN_HEAD_SALES AS h
+        INNER JOIN dbo.TBL_APP_LIST_ELM AS invoice_type
+            ON invoice_type.row_id = h.chal_type2app_elm
+           AND UPPER(invoice_type.elm_ref) = 'CREDITINVOICE'
+        LEFT JOIN dbo.TBL_APP_LIST_ELM AS bill_status
+            ON bill_status.row_id = h.chal_status
+        OUTER APPLY
+        (
+            SELECT TOP (1)
+                vm.vmaster2branch,
+                vm.voucher_no,
+                vm.doc_num,
+                vm.vch_date,
+                vm.vch_remarks
+            FROM dbo.TBL_VMASTER AS vm
+            WHERE vm._f_row_id = h.row_id
+            ORDER BY
+                CASE
+                    WHEN vm.doc_num = h.challen_id OR vm.voucher_no = h.challen_id THEN 0
+                    ELSE 1
+                END,
+                vm.row_id DESC
+        ) AS v
+        WHERE h.create_dt >= @FromDateInclusive
+          AND h.create_dt < @ToDateExclusive
+          AND UPPER(ISNULL(bill_status.elm_ref, '')) NOT IN
+              ('REVERT', 'REVERTED', 'CANCELLED', 'CANCELED')
+          AND
+          (
+              NOT EXISTS (SELECT 1 FROM @Branches)
+              OR EXISTS
+              (
+                  SELECT 1
+                  FROM @Branches AS selected_branch
+                  WHERE selected_branch.branch_row_id = COALESCE(v.vmaster2branch, h.chal_createdby2branch)
+              )
+          )
+    )
+    SELECT
+        ROW_NUMBER() OVER
+        (
+            ORDER BY invoice.BillDate, invoice.BillNo, detail.gst_rate, invoice.bill_row_id
+        ) AS Sr_No,
+        ISNULL(invoice.BillNo, '') AS BillNo,
+        invoice.BillDate AS BillDate,
+        ISNULL(party_state.state_name, '') AS Party_State,
+        ISNULL(branch_state.state_name, '') AS Bill_From_State,
+        ISNULL(branch.branch_name, '') AS Bill_From_Branch,
+        COALESCE(NULLIF(branch_address.gst_no, ''), NULLIF(state_gstin.GSTIN, ''), '') AS Bill_GSTIn,
+        ISNULL(party.cust_name, '') AS Party_Name,
+        ISNULL(party_type.name, '') AS prtytype,
+        COALESCE(NULLIF(invoice.header_party_gstin, ''), NULLIF(party.billing_party_gst_no, ''), '') AS Party_GSTIn,
+        ISNULL(detail.Grand_Total, 0) AS Invoice_Value,
+        ISNULL(invoice.SAC, '') AS sac,
+        CONVERT(decimal(18, 4), 0) AS gstrate1,
+        'Yes' AS rcm,
+        ISNULL(detail.gst_rate, 0) AS gstrate,
+        ISNULL(detail.CGST, 0) AS CGST,
+        ISNULL(detail.SGST, 0) AS SGST,
+        ISNULL(detail.IGST, 0) AS IGST,
+        ISNULL(detail.UGST, 0) AS UGST,
+        COALESCE(invoice_status.name, bill_status.name, '') AS BillStatus,
+        'CREDIT INVOICE' AS BillType,
+        COALESCE(NULLIF(invoice.voucher_no, ''), NULLIF(invoice.doc_num, ''), invoice.BillNo, '') AS VchNo,
+        invoice.vch_date AS VchDate,
+        '' AS auxi_no,
+        ISNULL(detail.Discount, 0) AS Discount,
+        ISNULL(detail.Taxable_Value, 0) AS Taxable_Value,
+        ISNULL(detail.Grand_Total, 0) AS Grand_Total,
+        ISNULL(detail.TDS, 0) AS TDS,
+        ISNULL(invoice.vch_remarks, '') AS Narration
+    FROM CreditInvoice AS invoice
+    INNER JOIN BillDetail AS detail
+        ON detail.bill_row_id = invoice.bill_row_id
+    LEFT JOIN dbo.TBL_BRANCH AS branch
+        ON branch.row_id = invoice.bill_branch_id
+    LEFT JOIN dbo.TBL_ADDRESS AS branch_address
+        ON branch_address.row_id = branch.br_primary_add2address
+    LEFT JOIN dbo.TBL_STATE AS branch_state
+        ON branch_state.row_id = branch_address.address2state
+    OUTER APPLY
+    (
+        SELECT TOP (1) state_data.GSTIN
+        FROM dbo.TBL_STATEWISEUSERDATA AS state_data
+        WHERE state_data.STATEROW_ID = branch_state.row_id
+        ORDER BY state_data.id DESC
+    ) AS state_gstin
+    LEFT JOIN dbo.TBL_BUS_CUST AS party
+        ON party.row_id = invoice.party_id
+    LEFT JOIN dbo.TBL_APP_LIST_ELM AS party_type
+        ON party_type.row_id = party.bc_type2app_elm
+    LEFT JOIN dbo.TBL_ADDRESS AS party_address
+        ON party_address.row_id = party.bc2primary_addr
+    LEFT JOIN dbo.TBL_STATE AS party_state
+        ON party_state.row_id = COALESCE(invoice.bill_party_state_id, party_address.address2state)
+    LEFT JOIN dbo.TBL_APP_LIST_ELM AS invoice_status
+        ON invoice_status.row_id = invoice.inv_status2app_elm
+    LEFT JOIN dbo.TBL_APP_LIST_ELM AS bill_status
+        ON bill_status.row_id = invoice.chal_status
+    ORDER BY
+        invoice.BillDate,
+        invoice.BillNo,
+        detail.gst_rate,
+        invoice.bill_row_id;
+END;
+GO
+

@@ -1663,14 +1663,7 @@ export class DrsentrycommonComponent implements OnInit {
 
 
   DrsPrint(): void {
-    // let sDrsPrintUrl: string = oGbThis.oAppVariables['LGT_Drs_PRINT_URL'],
-    //   oSessionData: LogisticSessionData = oGbThis.oLogisticSessionData;
-
-    // sDrsPrintUrl = sDrsPrintUrl.replace('{0}', oGbThis.oDRSDataEntity.drsHead.DrsId).replace('{1}', oSessionData.LoginUser.Code);
-    // sDrsPrintUrl = sDrsPrintUrl.replace('{2}', oSessionData.LoginUser.Text).replace('{3}', oSessionData.LoginBranch.Code);
-
-    // oGbThis.addDebugInfo(sDrsPrintUrl);
-    // window.open(sDrsPrintUrl);
+    oGbThis.openDynamicDrsPrint(oGbThis.oDRSDataEntity.drsHead.DRSNo);
   }
   // BalanceDisble(item)
   // {
@@ -1732,15 +1725,29 @@ export class DrsentrycommonComponent implements OnInit {
   }
   onPrintDRSClick(oEntityInfo: any): void {
     console.log('onPrintDRSClick')
-    let sId: string = (Object.keys(oEntityInfo).length < 1) ? oGbThis.oDRSDataEntity.drsHead.DRSNo : oEntityInfo;
-    let sPrintUrl: string = oGbThis.oAppVariables['LGT_DRS_PRINT_URL'],
-      oSessionData: LogisticSessionData = oGbThis.oLogisticSessionData;
+    const sId: string = (oEntityInfo == null || Object.keys(oEntityInfo).length < 1)
+      ? oGbThis.oDRSDataEntity.drsHead.DRSNo
+      : (typeof oEntityInfo === 'object'
+        ? (oEntityInfo.DRSNo || oEntityInfo.DocEntityId || oEntityInfo.RowId || '')
+        : String(oEntityInfo));
+    oGbThis.openDynamicDrsPrint(sId);
+  }
 
-    sPrintUrl = sPrintUrl.replace('{0}', sId).replace('{1}', oSessionData.LoginBranch.Code);
-    sPrintUrl = sPrintUrl.replace('{2}', oSessionData.LoginUser.Text).replace('{3}', oSessionData.LoginGodown.Code);
-
+  openDynamicDrsPrint(sId: string): void {
+    const oSessionData: LogisticSessionData = oGbThis.oLogisticSessionData;
+    const sDrsNo: string = (sId || '').trim().length < 1
+      ? String(oGbThis.oDRSDataEntity.drsHead.DRSNo || '').trim()
+      : (sId || '').trim();
+    const sPrintUrl = oGbThis.oRouter.serializeUrl(oGbThis.oRouter.createUrlTree(['/App/DynamicPrint'], {
+      queryParams: {
+        componentId: 'LGT_DRS_PRINT',
+        branchRowId: oSessionData.LoginBranch.Code,
+        parameters: JSON.stringify({ DRSNo: sDrsNo }),
+        LegacySessionId: sGbLegacySessionId
+      }
+    }));
     oGbThis.addDebugInfo('PrintURL', sPrintUrl);
-    window.open(sPrintUrl);
+    window.open(sPrintUrl, '_blank');
   }
 
   onPrintGatepassClick(oEntityInfo: any): void {

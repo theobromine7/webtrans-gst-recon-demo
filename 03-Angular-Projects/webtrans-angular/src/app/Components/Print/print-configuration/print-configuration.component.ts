@@ -25,6 +25,24 @@ export class PrintConfigurationComponent implements OnInit, AfterViewInit {
   ngOnInit(): void { this.refresh(); }
   ngAfterViewInit(): void { this.viewReady = true; this.updatePreview(); }
 
+  onComponentIdChange(componentID: string): void {
+    const value = (componentID || '').trim().toUpperCase();
+    if (value === 'LGT_DRS_PRINT') {
+      if (!this.model.ComponentName?.trim() || this.model.ComponentName === 'LHS Print')
+        this.model.ComponentName = 'DRS Print';
+      if (!this.model.SPUsed?.trim() || this.model.SPUsed === 'dbo.SP_LHSPrint')
+        this.model.SPUsed = 'dbo.SP_DRSPrint';
+      this.sampleParameters = '{\n  "DRSNo": ""\n}';
+      this.updatePreview();
+    } else if (value === 'LGT_LHS_PRINT') {
+      if (!this.model.ComponentName?.trim() || this.model.ComponentName === 'DRS Print')
+        this.model.ComponentName = 'LHS Print';
+      if (!this.model.SPUsed?.trim() || this.model.SPUsed === 'dbo.SP_DRSPrint')
+        this.model.SPUsed = 'dbo.SP_LHSPrint';
+      this.sampleParameters = '{\n  "LHSno": ""\n}';
+    }
+  }
+
   async refresh(): Promise<void> {
     this.busy = true;
     try { this.configurations = await this.printEngine.getConfigurationList(); }
@@ -133,6 +151,7 @@ export class PrintConfigurationComponent implements OnInit, AfterViewInit {
   private sampleContext(): any {
     return { now: new Date().toLocaleString(), CompanyName: 'Sample Company', Result1: [] };
   }
+
   private nullableNumber(value: any): number | null { const result = Number(value); return value !== '' && value != null && result > 0 ? result : null; }
   private toBoolean(value: any): boolean { return value === true || value === 1 || value === '1'; }
   private clearStatus(): void { this.message = ''; this.error = ''; }
