@@ -60,6 +60,10 @@ BEGIN
         (SELECT elm.name   
          FROM TBL_APP_LIST_ELM elm WITH (NOLOCK)   
          WHERE elm.row_id = thead.payment_mode2app_elm) AS PaymentMode_Text,  
+        thead.bankledger2ledger AS BankName_Code,
+        (SELECT l.sub_name FROM TBL_LEDGERS l WITH (NOLOCK)
+         WHERE l.row_id = thead.bankledger2ledger) AS BankName_Text,
+        ISNULL(thead.IsExcluded, 0) AS Exclude,
   
         thead.transaction_date,  
         thead.transaction_id,  

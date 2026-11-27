@@ -19,7 +19,8 @@ create    PROCEDURE [dbo].[lgt_sp_postSaveTripExpense]
         -------------------------------------------------------------------    
         DECLARE @VehicleRowId INT,    
           @sNewExpenseId VARCHAR(20),    
-                @TripHeadRowId INT,    
+                @TripHeadRowId INT,
+                @LhsHeadRowId INT,
                 @ChargeHeadRowId INT,    
                 @Amount FLOAT,    
                 @PaymentMode INT,    
@@ -29,7 +30,10 @@ create    PROCEDURE [dbo].[lgt_sp_postSaveTripExpense]
                  
            
     
-     SELECT @TripHeadRowId = trip_id2trip_head
+     SELECT @TripHeadRowId = trip_id2trip_head,
+            @LhsHeadRowId = COALESCE(NULLIF(lhs_id2lhs_head, 0),
+                CASE WHEN Doc_Type2app_list = dbo.rwf_fn_getAppListElmRowId('CHALLAN_DOC_TYPE', 'LHS')
+                     THEN Doc_Id END)
      FROM TBL_TRIP_EXPENSE_DETAILS
      WHERE row_id = @nRowId;
 
@@ -37,6 +41,9 @@ create    PROCEDURE [dbo].[lgt_sp_postSaveTripExpense]
      BEGIN
          SET @TripHeadRowId = TRY_CONVERT(INT, JSON_VALUE(@sJsonEntity, '$.expenseHead.TripHead.Code'));
      END;
+
+     IF ISNULL(@LhsHeadRowId, 0) <= 0
+         SET @LhsHeadRowId = TRY_CONVERT(INT, JSON_VALUE(@sJsonEntity, '$.expenseHead.LhsHead.Code'));
 
         IF ISNULL(@sDeletedRowIds, '') <> ''    
         BEGIN    
@@ -62,10 +69,11 @@ create    PROCEDURE [dbo].[lgt_sp_postSaveTripExpense]
         END    
 
        IF ISNULL(@PostTripExpenseOnSave, 1) = 1
-          AND ISNULL(@TripHeadRowId, 0) > 0
+          AND (ISNULL(@TripHeadRowId, 0) > 0 OR ISNULL(@LhsHeadRowId, 0) > 0)
        BEGIN
            EXEC dbo.lgt_sp_posting_exp_trip_closing
                @nRowId = @TripHeadRowId,
+               @nLhsHeadRowId = @LhsHeadRowId,
                @nLoginBranch = @nLoginBranchRowId,
                @nLoginAccount = @nLoginAccount,
                @nLoginUser = @nLoginUser,

@@ -46,7 +46,7 @@ export class VehicleentryComponent implements OnInit {
     private sanitizer: DomSanitizer,
     private dialog: MatDialog) { }
 
-  @ViewChildren('VendorVehicle,VehicleType,VehicleOwner,CostCenter,VehicleRegisterState,PartNO,BankName2Bank,Branch', { read: ElementRef }) aComboDlgControls: QueryList<ElementRef>;
+  @ViewChildren('VendorVehicle,VehicleType,VehicleOwner,VehicleDriver,VehicleLedger,CostCenter,VehicleRegisterState,PartNO,BankName2Bank,Branch', { read: ElementRef }) aComboDlgControls: QueryList<ElementRef>;
 
   @ViewChild('fileInputBulk') fileInputBulk!: ElementRef<HTMLInputElement>;
 
@@ -140,6 +140,12 @@ export class VehicleentryComponent implements OnInit {
       oGbThis.oAppVariables = JSON.parse(oApiResponse.DataOutPackets["AppVariables"]);
       oGbThis.oAppDataLists = JSON.parse(oApiResponse.DataOutPackets["DropdownList"]);
       oGbThis.oDataEntity = JSON.parse(oApiResponse.DataOutPackets["DataEntity"]);
+      const oVehicle: any = oGbThis.oDataEntity.vehicleMasterDataModel;
+      oVehicle.Driver = oVehicle.Driver || { Code: '-1', Text: '' };
+      oVehicle.VehicleLedger = oVehicle.VehicleLedger || { Code: '-1', Text: '' };
+      if (!oVehicle.Driver.Text && oVehicle.DriverName) {
+        oVehicle.Driver.Text = oVehicle.DriverName;
+      }
       // oGbThis.oDetailEmptyRecord = oApiResponse.DataOutPackets["DetailEmptyRecord"];
       oGbThis.sDetailEmpty = oApiResponse.DataOutPackets["DetailEmptyRecord"];
       oGbThis.DetailEmptyRecord = JSON.parse(oGbThis.sDetailEmpty);
@@ -597,6 +603,9 @@ oGbThis.oDataEntity.vehicleMasterDataModel.UpdatedDateDisplay =
       case 'SelectLinkToBranchForVehicle':
         // oSearchDataSpec.CustomSearchParms['sLoginBranchRowId'] = oSessionData.LoginBranch.Code;
         break;
+      case 'selectDriverForFuel':
+        oSearchDataSpec.CustomSearchParms['sLoginBranchRowId'] = oSessionData.LoginBranch.Code;
+        break;
       default:
     }
     return oSearchDataSpec;
@@ -660,6 +669,15 @@ oGbThis.oDataEntity.vehicleMasterDataModel.UpdatedDateDisplay =
         oGbThis.oDataEntity.vehicleMasterDataModel.Branch.Text = aSelectedRecords[0].Text;
         lCallGstApi = true;
         break;
+      case 'selectDriverForFuel':
+        oGbThis.oDataEntity.vehicleMasterDataModel.Driver.Code = aSelectedRecords[0].Code;
+        oGbThis.oDataEntity.vehicleMasterDataModel.Driver.Text = aSelectedRecords[0].Text;
+        oGbThis.oDataEntity.vehicleMasterDataModel.DriverName = aSelectedRecords[0].Text || '';
+        break;
+      case 'SelectLedgerForParty_Master':
+        oGbThis.oDataEntity.vehicleMasterDataModel.VehicleLedger.Code = aSelectedRecords[0].Code;
+        oGbThis.oDataEntity.vehicleMasterDataModel.VehicleLedger.Text = aSelectedRecords[0].Text;
+        break;
       default:
     }
   }
@@ -708,6 +726,15 @@ oGbThis.oDataEntity.vehicleMasterDataModel.UpdatedDateDisplay =
       case 'SelectLinkToBranchForVehicle':
         oGbThis.oDataEntity.vehicleMasterDataModel.Branch = oEmptyFk;
         sFieldName = 'LinkToBranch';
+        break;
+      case 'selectDriverForFuel':
+        oGbThis.oDataEntity.vehicleMasterDataModel.Driver = oEmptyFk;
+        oGbThis.oDataEntity.vehicleMasterDataModel.DriverName = '';
+        sFieldName = 'VehicleDriver';
+        break;
+      case 'SelectLedgerForParty_Master':
+        oGbThis.oDataEntity.vehicleMasterDataModel.VehicleLedger = oEmptyFk;
+        sFieldName = 'VehicleLedger';
         break;
 
       default:
@@ -1401,6 +1428,9 @@ oGbThis.oDataEntity.vehicleMasterDataModel.UpdatedDateDisplay =
 
     // }
       const drv = oGbThis.oDataEntity.vehicleMasterDataModel;
+  drv.Driver = drv.Driver || { Code: '-1', Text: '' };
+ // drv.VehicleLedger = drv.VehicleLedger || { Code: '-1', Text: '' };
+  drv.DriverName = drv.Driver.Text || '';
   if (sGbEntityRowId === '-1') {
     drv.CreatedBy = {
       Code: oGbThis.oLogisticSessionData.LoginUser.Code,

@@ -59,7 +59,8 @@
               "src/assets/vendors/select2-bootstrap-theme/select2-bootstrap.min.css",
               "ag-grid-community/dist/styles/ag-grid.css",
               "ag-grid-community/dist/styles/ag-theme-alpine.css",
-              "src/icon-font-overrides.css"
+              "src/icon-font-overrides.css",
+              "src/assets/css/finance-reports.css"
             ],
             "scripts": [
               "node_modules/jquery/dist/jquery.js",

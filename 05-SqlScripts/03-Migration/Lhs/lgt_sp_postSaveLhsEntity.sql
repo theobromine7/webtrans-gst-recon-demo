@@ -184,17 +184,34 @@ declare @nVehicleReadyToload int = dbo.rwf_fn_getAppListElmRowId('VEHICLE_STATUS
     WHERE lhs.row_id = @nLhsHeadRowId
     AND vm.vehicle_ownership2app_elm <> @nVehicleTypeOwn;
 	
-    UPDATE lhs
-    SET lhs.lhs_head2trip = t.row_id
-    FROM tbl_lhs_head lhs
-    JOIN tbl_vehicle_master vm
-    ON vm.row_id = lhs.veh_no2vehicle_master
-    JOIN tbl_trip t
-    ON t.vehicle_no = vm.row_id
-    AND t.is_final_close = 0              -- ? or active status condition
-    WHERE lhs.row_id = @nLhsHeadRowId
-    AND vm.vehicle_ownership2app_elm = @nVehicleTypeOwn;
+    --UPDATE lhs
+    --SET lhs.lhs_head2trip = t.row_id
+    --FROM tbl_lhs_head lhs
+    --JOIN tbl_vehicle_master vm
+    --ON vm.row_id = lhs.veh_no2vehicle_master
+    --JOIN tbl_trip t
+    --ON t.vehicle_no = vm.row_id
+    --AND t.is_final_close = 0              -- ? or active status condition
+    --WHERE lhs.row_id = @nLhsHeadRowId
+    --AND vm.vehicle_ownership2app_elm = @nVehicleTypeOwn;
 
+	UPDATE lh
+SET lh.lhs_head2trip = vm.row_id2trip
+FROM dbo.tbl_lhs_head lh
+INNER JOIN dbo.TBL_VEHICLE_MASTER vm
+    ON vm.row_id = lh.veh_no2vehicle_master
+INNER JOIN dbo.tbl_trip t
+    ON t.row_id = vm.row_id2trip
+WHERE lh.row_id = @nLhsHeadRowId
+  AND vm.vehicle_ownership2app_elm =
+      dbo.rwf_fn_getAppListElmRowId(
+          'VEHICLE_OWNER_TYPE',
+          'OWNED'
+      )
+  AND ISNULL(lh.lhs_head2trip, 0) = 0
+  AND vm.row_id2trip IS NOT NULL
+  AND ISNULL(t.is_final_close, 0) = 0
+  AND ISNULL(t.is_terminated, 0) = 0;
       
    if (@lIsNewLhsEntry > 0) begin
       exec lgt_sp_getNewLhsNo 

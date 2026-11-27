@@ -132,6 +132,12 @@ insert-ignore:UpdateDate,UpdatedBy;")]
         [DBColumn("drivername")]
         public string? DriverName { get; set; }
 
+        [DBColumn("driver2drivermaster")]
+        public ObjectReference? Driver { get; set; }
+
+        [DBColumn("veh2ledger")]
+        public ObjectReference? VehicleLedger { get; set; }
+
         [DBColumn("vehicledriver2contact")]
         public ObjectReference? DriverContact { get; set; }
 

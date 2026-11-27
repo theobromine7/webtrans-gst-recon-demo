@@ -63,7 +63,7 @@ export class FtllhsentryComponent implements OnInit {
     public oApiMessageService: ApiMessageService
   ) { }
 
-  @ViewChildren('FinalBranch,ChargeExp,DestinationCity,VehicleRtoNo,VehicleVendor,VehicleType,PetrolPumpVendor,TouchingBranch,BalancePayableAtBranch,PayableAtBranch,btnSelectGdmListAvailableForLhs,btnSelectGcListAvailableForGdm,BankName', { read: ElementRef }) aComboDlgControls: QueryList<ElementRef>;
+  @ViewChildren('FinalBranch,DestinationCity,VehicleRtoNo,VehicleVendor,VehicleType,Driver,PetrolPumpVendor,TouchingBranch,BalancePayableAtBranch,PayableAtBranch,btnSelectGdmListAvailableForLhs,btnSelectGcListAvailableForGdm,BankName', { read: ElementRef }) aComboDlgControls: QueryList<ElementRef>;
 
   sDebugInfo: string = '';
   sUxMsg: string = 'User validation, information messages will appear here';
@@ -92,6 +92,8 @@ export class FtllhsentryComponent implements OnInit {
   aSkipChargesInDisplay: string[] = ['ADV', 'BAL', 'TDS'];
   oAppVariables: any = {};
   oAppDataLists: any = {};
+  lhsAdvanceChargeHeads: ObjectReference[] = [];
+  lhsExpenseChargeHeads: ObjectReference[] = [];
   sApiCallContext: string = "";
   sApiOutput: string = 'API JSON output text';
   sEnableDisableTest: string = null;
@@ -154,7 +156,7 @@ export class FtllhsentryComponent implements OnInit {
     let sContext = 'getLhsEntryPageData',
       oDataInPackets: any = {
         "AppVariableNames": "CHECKGDM_EWAYBILL,IsRouteComp,vech_owner_mkt_min_frt,MaxWeight,PurchaseCntrOnPartyArea,Mkt_Fr_percent_ratio,vech_market_percentage,APPLY_CONTRACTLHS_LAR,LGT_LHS_PRINT_URL,CHARGESEDIT,LGT_IS_FRT_AND_OTH_CHR,LGT_ISAUTOSET_LRDATA_TOLHS",
-        "AppListRefNames": "GEN_UNITS,GDM_TYPE,LHS_STATUS,LHS_ROUTE_STATUS,LHS_DEMAND_STATUS,VEHICLE_OWNER_TYPE,BILL_RECEIPT_TYPES,CHALLEN_TYPE,CHALLAN_DOC_TYPE",
+        "AppListRefNames": "GEN_UNITS,GDM_TYPE,LHS_STATUS,LHS_ROUTE_STATUS,LHS_DEMAND_STATUS,VEHICLE_OWNER_TYPE,BILL_RECEIPT_TYPES,BANK_NAME,CHALLEN_TYPE,CHALLAN_DOC_TYPE",
         "EntityRowId": sGbEntityRowId
       };
 
@@ -167,8 +169,15 @@ export class FtllhsentryComponent implements OnInit {
       oGbThis.oLogisticSessionData = oRefinedSessionData;
 
       oGbThis.oLhsDataEntity = JSON.parse(oApiResponse.DataOutPackets["LhsDataEntity"]);
+      const oHead: any = oGbThis.oLhsDataEntity.lhsHead;
+      oHead.Driver = oHead.Driver || { Code: '-1', Text: '' };
+      if (!oHead.Driver.Text && oHead.DriverName) {
+        oHead.Driver.Text = oHead.DriverName;
+      }
       oGbThis.oAppVariables = JSON.parse(oApiResponse.DataOutPackets["AppVariables"]);
       oGbThis.oAppDataLists = JSON.parse(oApiResponse.DataOutPackets["DropdownList"]);
+      oGbThis.lhsAdvanceChargeHeads = JSON.parse(oApiResponse.DataOutPackets["LhsAdvanceChargeHeads"]);
+      oGbThis.lhsExpenseChargeHeads = JSON.parse(oApiResponse.DataOutPackets["LhsExpenseChargeHeads"]);
       console.log(" oGbThis.oAppVariables", oGbThis.oAppVariables);
       //   oGbThis.oAppDataLists.GEN_UNITS =
       // oGbThis.oAppDataLists.GEN_UNITS.filter(
@@ -207,6 +216,16 @@ export class FtllhsentryComponent implements OnInit {
       oGbThis.oLhsDataEntity.lhsHead.CreateDate = fullDateTime.substring(0, 16);
       oGbThis.sAddExpDetailEmpty = oApiResponse.DataOutPackets["AddExpDetailEmptyRecord"];
       oGbThis.AddExpEmptyRecord = JSON.parse(oGbThis.sAddExpDetailEmpty);
+      oGbThis.initializeLhsPaymentDefaults();
+      (oGbThis.oLhsDataEntity.lhsAddExp || []).forEach((oExpense: any) => {
+        oExpense.CreatedDate = oGbThis.oRafaiOrmWrapper.formatInputDateTime(oExpense.CreatedDate || oExpense.TransactionDate);
+        oExpense.PaymentMode = oExpense.PaymentMode || { Code: '-1', Text: '' };
+        oExpense.BankName = oExpense.BankName || { Code: '-1', Text: '' };
+        oExpense.TransactionId = oExpense.TransactionId || '';
+        oExpense.TransactionDate = oExpense.TransactionDate
+          ? oExpense.TransactionDate.toString().substring(0, 10)
+          : '';
+      });
 
       oGbThis.GdmDetailEmptyRecord = JSON.parse(oGbThis.sGdmDetailEmpty);
       oGbThis.lPageDataLoaded = Promise.resolve(true);
@@ -226,6 +245,102 @@ export class FtllhsentryComponent implements OnInit {
       oGbThis.sDebugInfo = oGbThis.sDebugInfo + '\n' + JSON.stringify(oGbThis.oAppDataLists) + '\n\n' + JSON.stringify(oGbThis.oLhsEmptyRecords["LhsAdvance"]);
     });
   }
+
+  private initializeLhsPaymentDefaults(): void {
+    const lhsDate = new Date(this.oLhsDataEntity.lhsHead.CreateDate);
+    if (isNaN(lhsDate.getTime())) {
+      return;
+    }
+
+    const pad = (value: number) => String(value).padStart(2, '0');
+    const advanceDate = `${pad(lhsDate.getDate())}/${pad(lhsDate.getMonth() + 1)}/${lhsDate.getFullYear()}`;
+    const expenseDate = this.oRafaiOrmWrapper.formatInputDateTime(lhsDate);
+    const defaultCharge = this.lhsAdvanceChargeHeads.find(head => (head.Text || '').toUpperCase() === 'ADVANCE')
+      || this.lhsAdvanceChargeHeads[0];
+    const applyAdvanceDefaults = (advance: any) => {
+      if (!advance) return;
+      advance.ChargeHead = advance.ChargeHead || { Code: '-1', Text: '' };
+      if (Number(advance.ChargeHead.Code) < 1 && defaultCharge) {
+        advance.ChargeHead = { Code: defaultCharge.Code, Text: defaultCharge.Text };
+      }
+      if (advance.PayDate && !advance.PayDate.EntryValue) {
+        advance.PayDate.EntryValue = advanceDate;
+        advance.PayDate.SqlValue = UtilityService.convertEntryDateToSqlString(advanceDate);
+      }
+    };
+
+    applyAdvanceDefaults(this.oLhsEmptyRecords["LhsAdvance"]);
+    (this.oLhsDataEntity.lhsAdvances || []).forEach(applyAdvanceDefaults);
+    if (this.AddExpEmptyRecord && !this.AddExpEmptyRecord.CreatedDate) {
+      this.AddExpEmptyRecord.CreatedDate = expenseDate;
+      this.AddExpEmptyRecord.TransactionDate = expenseDate;
+    }
+    if (this.AddExpEmptyRecord) {
+      this.AddExpEmptyRecord.PaymentMode = this.AddExpEmptyRecord.PaymentMode || { Code: '-1', Text: '' };
+      this.AddExpEmptyRecord.BankName = this.AddExpEmptyRecord.BankName || { Code: '-1', Text: '' };
+      this.AddExpEmptyRecord.TransactionId = this.AddExpEmptyRecord.TransactionId || '';
+      this.AddExpEmptyRecord.TransactionDate = this.AddExpEmptyRecord.TransactionDate
+        ? this.AddExpEmptyRecord.TransactionDate.toString().substring(0, 10)
+        : '';
+    }
+  }
+
+  onAdvanceChargeHeadChange(): void {
+    const selected = this.lhsAdvanceChargeHeads.find(head => String(head.Code) === String(this.oAdvanceActiveFormData.ChargeHead.Code));
+    if (selected) {
+      this.oAdvanceActiveFormData.ChargeHead = { Code: selected.Code, Text: selected.Text };
+    }
+  }
+
+  onExpenseChargeHeadChange(): void {
+    const selected = this.lhsExpenseChargeHeads.find(head => String(head.Code) === String(this.AddExpEmptyRecord.ChargeHead.Code));
+    if (selected) {
+      this.AddExpEmptyRecord.ChargeHead = { Code: selected.Code, Text: selected.Text };
+    }
+  }
+
+  getExpensePaymentModeText(record: any): string {
+    const selected = (this.oAppDataLists.BILL_RECEIPT_TYPES || []).find(
+      (option: any) => String(option.Code).trim() === String(record?.PaymentMode?.Code ?? '').trim()
+    );
+    return [selected?.Text, selected?.RefText, record?.PaymentMode?.Text]
+      .filter((value: any) => value !== null && value !== undefined)
+      .join(' ')
+      .trim()
+      .toUpperCase();
+  }
+
+  isExpenseBankPaymentMode(record: any): boolean {
+    const tokens = this.getExpensePaymentModeText(record)
+      .split(/[^A-Z0-9]+/)
+      .filter((token: string) => token.length > 0);
+    return tokens.some((token: string) => ['CHEQUE', 'CHECK', 'NEFT', 'RTGS'].includes(token));
+  }
+
+  onExpensePaymentModeChange(): void {
+    const selected = (this.oAppDataLists.BILL_RECEIPT_TYPES || []).find(
+      (option: any) => String(option.Code).trim() === String(this.AddExpEmptyRecord?.PaymentMode?.Code ?? '').trim()
+    );
+    this.AddExpEmptyRecord.PaymentMode = selected
+      ? { Code: selected.Code, Text: selected.Text }
+      : { Code: '-1', Text: '' };
+
+    if (!this.isExpenseBankPaymentMode(this.AddExpEmptyRecord)) {
+      this.AddExpEmptyRecord.BankName = { Code: '-1', Text: '' };
+      this.AddExpEmptyRecord.TransactionId = '';
+      this.AddExpEmptyRecord.TransactionDate = '';
+    }
+  }
+
+  onExpenseBankChange(): void {
+    const selected = (this.oAppDataLists.BANK_NAME || []).find(
+      (option: any) => String(option.Code).trim() === String(this.AddExpEmptyRecord?.BankName?.Code ?? '').trim()
+    );
+    this.AddExpEmptyRecord.BankName = selected
+      ? { Code: selected.Code, Text: selected.Text }
+      : { Code: '-1', Text: '' };
+  }
+
   onRemoveAdv(index: number): void {
     oGbThis.oRafaiOrmWrapper.markOrDeleteDataRecord(index, oGbThis.oLhsDataEntity.lhsAdvances)
 
@@ -238,20 +353,30 @@ export class FtllhsentryComponent implements OnInit {
 
 
 
-    if (!record.LinkedDate) {
+    if (!record.CreatedDate) {
       msg.push("Date");
     }
 
-    if (!record.ChargeExp || !record.ChargeExp.Text || record.ChargeExp.Code == '-1') {
+    if (!record.ChargeHead || !record.ChargeHead.Text || Number(record.ChargeHead.Code) < 1) {
       msg.push("Expence");
-    }
-
-    if (!record.Rate || record.Rate <= 0) {
-      msg.push("Rate");
     }
 
     if (!record.Amount || record.Amount <= 0) {
       msg.push("Amount");
+    }
+    const paymentModeExists = (this.oAppDataLists.BILL_RECEIPT_TYPES || []).some(
+      (option: any) => String(option.Code).trim() === String(record?.PaymentMode?.Code ?? '').trim()
+    );
+    if (!paymentModeExists) {
+      msg.push("Payment Mode");
+    }
+    if (this.isExpenseBankPaymentMode(record)) {
+      const bankExists = (this.oAppDataLists.BANK_NAME || []).some(
+        (option: any) => String(option.Code).trim() === String(record?.BankName?.Code ?? '').trim()
+      );
+      if (!bankExists) msg.push("Bank / Ledger");
+      if (!(record.TransactionId || '').trim()) msg.push("Transaction ID / Cheque");
+      if (!record.TransactionDate) msg.push("Transaction Date");
     }
     // if (!record.Curency || record.Curency.Code === "-1") {
     //   msg.push("Currency");
@@ -268,6 +393,13 @@ export class FtllhsentryComponent implements OnInit {
 
       return;
     }
+
+    if (!this.isExpenseBankPaymentMode(record)) {
+      record.BankName = { Code: '-1', Text: '' };
+      record.TransactionId = '';
+      record.TransactionDate = record.CreatedDate;
+    }
+    record.Description = record.Description || '';
 
     // ---- ADD or UPDATE logic (same as document) ----
     if (this.editingAddExpinIndex !== null) {
@@ -305,12 +437,7 @@ export class FtllhsentryComponent implements OnInit {
 
     this.AddExpEmptyRecord = JSON.parse(this.sAddExpDetailEmpty);
     this.AddExpEmptyRecord.RowId = UtilityService.getRandomRowId();
-
-    $("input[name='ChargeExp_input']").val('');
-    $("input[name='ChargeExp_input']")
-      .parent()
-      .find(".k-clear-value")
-      .addClass('k-hidden');
+    this.initializeLhsPaymentDefaults();
 
     console.log("Fuel Expense List:", this.oLhsDataEntity.lhsAddExp);
   }
@@ -322,8 +449,7 @@ export class FtllhsentryComponent implements OnInit {
   onEditAddexp(index: number, fuel: any) {
     this.editingAddExpinIndex = index;
 
-    this.AddExpEmptyRecord = { ...fuel };
-    oGbThis.oComboDialogService.autoPopulateComboTexts(oGbThis.AddExpEmptyRecord, 'ChargeExp', 'ChargeExp');
+    this.AddExpEmptyRecord = JSON.parse(JSON.stringify(fuel));
 
   }
   ngAfterViewChecked() {
@@ -331,7 +457,7 @@ export class FtllhsentryComponent implements OnInit {
       oGbThis.nComboSetupStage = 1;
       oGbThis.oComboDialogService.subscribeComboDialogs(oGbThis.aComboDlgControls,
         oGbThis.comboDialogFilterCallBack, oGbThis.comboDialogCloseCallBack, oGbThis.oRenderer,
-        oGbThis.comboDialogSetupDoneCallBack);
+        oGbThis.comboDialogSetupDoneCallBack, oGbThis.comboDialogResetValueCallBack);
     }
   }
 
@@ -383,6 +509,9 @@ export class FtllhsentryComponent implements OnInit {
         break;
       case 'Select_Expence_Charge':
         oSearchDataSpec.UserSearchText = '%' + oSearchDataSpec.UserSearchText + '%';
+        break;
+      case 'selectDriverForFuel':
+        oSearchDataSpec.CustomSearchParms['sLoginBranchRowId'] = oSessionData.LoginBranch.Code;
         break;
 
       case 'SelectGdmListAvailableForLhs':
@@ -439,8 +568,33 @@ export class FtllhsentryComponent implements OnInit {
     return lHasComboValue(oHead.VehicleRtoNo) ||
       lHasComboValue(oHead.VehicleType) ||
       lHasComboValue(oHead.VehicleVendor) ||
+      lHasComboValue(oHead.Driver) ||
       lHasComboValue(oHead.DestinationCity) ||
       Number(oFreight && oFreight.Amount || 0) !== 0;
+  }
+
+  private setFtlDriver(oCode: any, sText: any, sMobile: any, lClearWhenMissing: boolean = false): boolean {
+    const nCode: number = Number(oCode);
+    if (isNaN(nCode) || nCode < 1) {
+      if (lClearWhenMissing) {
+        const oHead: any = oGbThis.oLhsDataEntity.lhsHead;
+        oHead.Driver = { Code: '-1', Text: '' };
+        oHead.DriverName = '';
+        oHead.DriverCellNo = '';
+      }
+      return false;
+    }
+
+    const oHead: any = oGbThis.oLhsDataEntity.lhsHead;
+    oHead.Driver = oHead.Driver || { Code: '-1', Text: '' };
+    oHead.Driver.Code = oCode;
+    oHead.Driver.Text = sText || '';
+    oHead.DriverName = sText || '';
+    if (sMobile !== undefined && sMobile !== null && String(sMobile).trim().length > 0) {
+      oHead.DriverCellNo = String(sMobile).trim();
+    }
+    oGbThis.oComboDialogService.autoPopulateComboTexts(oHead, 'Driver', 'Driver');
+    return true;
   }
 
   private setFtlHeaderFromFirstLr(oSelectedLr: any): void {
@@ -459,12 +613,14 @@ export class FtllhsentryComponent implements OnInit {
     };
 
     lSetCombo('VehicleRtoNo', oSelectedLr.VehicleRtoNo_Code, oSelectedLr.VehicleRtoNo_Text);
+    lSetCombo('Driver', oSelectedLr.Driver_Code, oSelectedLr.Driver_Text);
     lSetCombo('VehicleType', oSelectedLr.VehicleType_Code, oSelectedLr.VehicleType_Text);
     const lVehicleVendorUpdated: boolean = lSetCombo(
       'VehicleVendor', oSelectedLr.VehicleVendor_Code, oSelectedLr.VehicleVendor_Text
     );
     lSetCombo('VehicleNature', oSelectedLr.VehicleNature_Code, oSelectedLr.VehicleNature_Text);
     lSetCombo('DestinationCity', oSelectedLr.DestinationCity_Code, oSelectedLr.DestinationCity_Text);
+    oGbThis.setFtlDriver(oSelectedLr.Driver_Code, oSelectedLr.Driver_Text, oSelectedLr.DriverNumber, true);
 
     if (lHasValidCode(oSelectedLr.VehicleNature_Code)) {
       oHead.IsAttachedVehicle = ((oSelectedLr.VehicleNature_Text || '').toUpperCase() === 'ATTACHED');
@@ -511,6 +667,7 @@ export class FtllhsentryComponent implements OnInit {
     if (Number(oFirstLr.VehicleRtoNo_Code) > 0) { aAvailableFields.push('Vehicle No'); }
     if (Number(oFirstLr.VehicleType_Code) > 0) { aAvailableFields.push('Vehicle Type'); }
     if (Number(oFirstLr.VehicleVendor_Code) > 0) { aAvailableFields.push('Vehicle Vendor'); }
+    if (Number(oFirstLr.Driver_Code) > 0) { aAvailableFields.push('Driver Name'); }
     if (Number(oFirstLr.DestinationCity_Code) > 0) { aAvailableFields.push('Destination City'); }
     if (oFirstLr.LrGrandTotal !== null && oFirstLr.LrGrandTotal !== undefined && oFirstLr.LrGrandTotal !== '') {
       aAvailableFields.push('FREIGHT');
@@ -638,8 +795,13 @@ export class FtllhsentryComponent implements OnInit {
         //console.log('Is attached vehicle ' + oGbThis.oLhsDataEntity.lhsHead.IsAttachedVehicle);
         //console.log("Vendor Is Attached vehicle / TDS % = " + ((aSelectedRecords[0].TdsPercentage) ? parseFloat(aSelectedRecords[0].TdsPercentage) : 0.0));
         oGbThis.oLhsDataEntity.lhsHead.TdsPercentage = (aSelectedRecords[0].TdsPercentage) ? parseFloat(aSelectedRecords[0].TdsPercentage) : 0.0;
+        oGbThis.setFtlDriver(aSelectedRecords[0].Driver_Code, aSelectedRecords[0].Driver_Text, aSelectedRecords[0].DriverNumber, true);
         oGbThis.oComboDialogService.autoPopulateComboTexts(oGbThis.oLhsDataEntity.lhsHead, 'VehicleVendor,VehicleType', 'VehicleVendor,VehicleType');
         lCallGstApi = true;
+        break;
+
+      case 'selectDriverForFuel':
+        oGbThis.setFtlDriver(aSelectedRecords[0].Code, aSelectedRecords[0].Text, aSelectedRecords[0].DriverNumber);
         break;
 
       case 'SelectCommonVehicleVendor':
@@ -664,18 +826,23 @@ export class FtllhsentryComponent implements OnInit {
         oGbThis.oAdvanceActiveFormData.BankName.Code = aSelectedRecords[0].Code;
         oGbThis.oAdvanceActiveFormData.BankName.Text = aSelectedRecords[0].Text;
         break;
-      case 'Select_Expence_Charge':
-        oGbThis.AddExpEmptyRecord.ChargeExp.Code = aSelectedRecords[0].Code;
-        oGbThis.AddExpEmptyRecord.ChargeExp.Text = aSelectedRecords[0].Text;
-        // lCallGstApi = true;
-        break;
-
       default:
     }
 
     if (lCallGstApi) {
       ManageGstCalc.getGstCalculationData(1, (aSelectedRecords[0].IsGstApplicable === '1' ? true : false));
     }
+  }
+
+  comboDialogResetValueCallBack(sSearchDataConfigId: string, sFieldName: string): any {
+    const oPageFkFieldsKeys: any = {};
+    if (sSearchDataConfigId === 'selectDriverForFuel') {
+      oGbThis.oLhsDataEntity.lhsHead.Driver = { Code: '-1', Text: '' };
+      oGbThis.oLhsDataEntity.lhsHead.DriverName = '';
+      oGbThis.oLhsDataEntity.lhsHead.DriverCellNo = '';
+      sFieldName = 'Driver';
+    }
+    return oPageFkFieldsKeys;
   }
 
   /* Centralized form change event for all controls on screen */
@@ -979,6 +1146,8 @@ export class FtllhsentryComponent implements OnInit {
   }
 
   lhsEntryInvokeSaveApi(oEvent: any): void {
+    oGbThis.oLhsDataEntity.lhsHead.Driver = oGbThis.oLhsDataEntity.lhsHead.Driver || { Code: '-1', Text: '' };
+    oGbThis.oLhsDataEntity.lhsHead.DriverName = oGbThis.oLhsDataEntity.lhsHead.Driver.Text || '';
     let sUserEntryLhsEntityGraph: string = JSON.stringify(oGbThis.oLhsDataEntity),
       oDataInPackets: any = { "saveLhsEntityGraph": sUserEntryLhsEntityGraph },
       sValidationsFailedMsg: string = ManagePreSaveValidations.isLhsEntryValidToSave();

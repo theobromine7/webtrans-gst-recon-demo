@@ -12,7 +12,7 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Masters.VehicleMaster
     {
         public int RowId { get; set; }
         public string VehicleNumber { get; set; } 
-        public int ChassisNumber { get; set; }
+        public string? ChassisNumber { get; set; }
         public string PermitDate { get; set; }
         public string RtoRegisterationNumber { get; set; }
         public string PucDate { get; set; }

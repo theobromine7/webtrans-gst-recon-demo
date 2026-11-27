@@ -151,10 +151,11 @@
                                        class="form-control inputs" id='VehicleVendor' name='VehicleVendor' type='text'
                                        [(ngModel)]="oLhsDataEntity.lhsHead.VehicleVendor.Text">
 
-                                    <label #DriverName for='DriverName' class="form-label">Driver Name</label><span
+                                    <label #Driver for='Driver' class="combo-dialog-label form-label">Driver Name</label><span
                                        class="star">*</span>
-                                    <input maxlength='50' tabindex='9' class="form-control inputs" id='DriverName'
-                                       name='DriverName' type='text' [(ngModel)]="oLhsDataEntity.lhsHead.DriverName">
+                                    <input maxlength='50' tabindex='9' data-xcombo='selectDriverForFuel'
+                                       class="form-control inputs" id='Driver' name='Driver' type='text'
+                                       [(ngModel)]="oLhsDataEntity.lhsHead.Driver.Text">
 
                                     <label #BalancePayableAtBranch for='BalancePayableAtBranch'
                                        class="combo-dialog-label form-label">Balance Payable At</label><span
@@ -329,6 +330,15 @@
                                  style='margin-top: 3px;' id="testAdvance">
                                  <!--<ng-container *ngIf="(oLhsDataEntity.lhsAdvances.length > 0)">-->
                                  <div>
+                                     <label for='AdvanceChargeHead' class="form-label">Advance Charge Head</label>
+                                     <select id='AdvanceChargeHead' name='AdvanceChargeHead' class="form-select"
+                                        [(ngModel)]="oAdvanceActiveFormData.ChargeHead.Code"
+                                        (ngModelChange)="onAdvanceChargeHeadChange()">
+                                        <option *ngFor="let oOption of lhsAdvanceChargeHeads" [value]="oOption.Code">
+                                           {{oOption.Text}}
+                                        </option>
+                                     </select>
+
                                     <label #Amount for='Amount' class="combo-dialog-label form-label">Amount</label>
                                     <input tabindex='25' class="form-control inputs rwf-align-number" id='Amount'
                                        name='Amount' min='0' type='number'
@@ -401,6 +411,7 @@
                                        <tr>
                                           <th></th>
                                           <th>No</th>
+                                           <th>Charge Head</th>
                                           <th>Amount</th>
                                           <th>Mode of Pay</th>
                                           <th>Pay Date</th>
@@ -449,6 +460,7 @@
                                              </td>
 
                                              <td>{{oLhsAdvance.AdvanceIndexNo+1}}</td>
+                                              <td>{{oLhsAdvance.ChargeHead.Text}}</td>
                                              <td>{{oLhsAdvance.Amount | number: '1.2-2'}}</td>
                                              <td>{{oLhsAdvance.PayMode.Text}}</td>
                                              <td>{{oLhsAdvance.PayDate.EntryValue}}</td>
@@ -529,12 +541,12 @@
                                  <div class="form-group col-md-3">
                                     <label for="LinkedDate">Date</label>
                                     <input class="form-control" id="LinkedDate" name="LinkedDate" type="datetime-local"
-                                       [(ngModel)]="AddExpEmptyRecord.LinkedDate">
+                                       [(ngModel)]="AddExpEmptyRecord.CreatedDate">
                                  </div>
                                  <div class="form-group col-md-3">
                                     <label for="Perticulars">Perticulars<span class="star">*</span></label>
-                                    <input class="form-control" id="SequenceId" name="Perticulars" type="text"
-                                       [(ngModel)]="AddExpEmptyRecord.Perticulars">
+                                    <input class="form-control" id="ExpenseDescription" name="ExpenseDescription" type="text"
+                                       [(ngModel)]="AddExpEmptyRecord.Description">
                                  </div>
                                  <div class="form-group col-md-3">
                                     <!-- <label #ChargeExp for='ChargeExp'
@@ -544,17 +556,22 @@
                                        [(ngModel)]="AddExpEmptyRecord.ChargeExp.Text"> -->
 
 
-                                    <label for="ChargeExp" #ChargeExp class="combo-dialog-label form-label"
+                                    <label for="ChargeExp" class="form-label"
                                        id="exp">Expence<span class="star">*</span></label>
-                                    <input data-xcombo="Select_Expence_Charge" class="form-control inputs"
-                                       id="ChargeExp" name="ChargeExp" type="text"
-                                       [(ngModel)]="AddExpEmptyRecord.ChargeExp.Text">
+                                    <select class="form-select" id="ChargeExp" name="ChargeExp"
+                                       [(ngModel)]="AddExpEmptyRecord.ChargeHead.Code"
+                                       (ngModelChange)="onExpenseChargeHeadChange()">
+                                       <option value="-1">Please Select</option>
+                                       <option *ngFor="let oOption of lhsExpenseChargeHeads" [value]="oOption.Code">
+                                          {{oOption.Text}}
+                                       </option>
+                                    </select>
 
 
                                  </div>
                                  <div class="form-group col-md-3">
                                     <label for="Perticulars">Remark</label>
-                                    <input class="form-control" id="SequenceId" name="Perticulars" type="text"
+                                    <input class="form-control" id="ExpenseRemark" name="ExpenseRemark" type="text"
                                        [(ngModel)]="AddExpEmptyRecord.Remark">
                                  </div>
                                  <!-- <div class="form-group col-md-3">
@@ -570,14 +587,48 @@
                                     </div> -->
 
                                  <div class="form-group col-md-3">
-                                    <label for="CurrentRate">Rate</label>
-                                    <input class="form-control" id="CurrentRate" name="CurrentRate" type="number"
-                                       [(ngModel)]="AddExpEmptyRecord.Rate">
-                                 </div>
-                                 <div class="form-group col-md-3">
                                     <label for="Amount">Total Amount</label>
                                     <input class="form-control" id="Amount" name="Amount" type="number"
                                        [(ngModel)]="AddExpEmptyRecord.Amount">
+                                 </div>
+
+                                 <div class="form-group col-md-3">
+                                    <label for="ExpensePaymentMode">Payment Mode<span class="star">*</span></label>
+                                    <select class="form-select" id="ExpensePaymentMode" name="ExpensePaymentMode"
+                                       [(ngModel)]="AddExpEmptyRecord.PaymentMode.Code"
+                                       (ngModelChange)="onExpensePaymentModeChange()">
+                                       <option value="-1">Select Payment Mode</option>
+                                       <option *ngFor="let option of oAppDataLists.BILL_RECEIPT_TYPES" [value]="option.Code">
+                                          {{option.Text}}
+                                       </option>
+                                    </select>
+                                 </div>
+
+                                 <div class="form-group col-md-3">
+                                    <label for="ExpenseBankName">Bank / Ledger</label>
+                                    <select class="form-select" id="ExpenseBankName" name="ExpenseBankName"
+                                       [(ngModel)]="AddExpEmptyRecord.BankName.Code"
+                                       (ngModelChange)="onExpenseBankChange()"
+                                       [disabled]="!isExpenseBankPaymentMode(AddExpEmptyRecord)">
+                                       <option value="-1">Select Bank / Ledger</option>
+                                       <option *ngFor="let bank of oAppDataLists.BANK_NAME" [value]="bank.Code">
+                                          {{bank.Text}}
+                                       </option>
+                                    </select>
+                                 </div>
+
+                                 <div class="form-group col-md-3">
+                                    <label for="ExpenseTransactionId">Transaction ID / Cheque</label>
+                                    <input class="form-control" id="ExpenseTransactionId" name="ExpenseTransactionId"
+                                       type="text" [(ngModel)]="AddExpEmptyRecord.TransactionId"
+                                       [disabled]="!isExpenseBankPaymentMode(AddExpEmptyRecord)">
+                                 </div>
+
+                                 <div class="form-group col-md-3">
+                                    <label for="ExpenseTransactionDate">Transaction Date</label>
+                                    <input class="form-control" id="ExpenseTransactionDate" name="ExpenseTransactionDate"
+                                       type="date" [(ngModel)]="AddExpEmptyRecord.TransactionDate"
+                                       [disabled]="!isExpenseBankPaymentMode(AddExpEmptyRecord)">
                                  </div>
 
                                  <div class="form-group col-md-3 text-start">
@@ -598,8 +649,11 @@
 
                                           <th>Perticulars</th>
                                           <th>Remark</th>
+                                          <th>Payment Mode</th>
+                                          <th>Bank / Ledger</th>
+                                          <th>Transaction ID</th>
+                                          <th>Transaction Date</th>
                                           <!-- <th>Currency</th> -->
-                                          <th class="text-end">Rate</th>
                                           <th class="text-end">Amount</th>
                                        </tr>
                                     </thead>
@@ -627,13 +681,16 @@
                                                 </a>
                                              </td>
 
-                                             <td>{{ fuel.LinkedDate | date:'dd/MM/yyyy HH:mm' }}</td>
-                                             <td>{{ fuel.ChargeExp.Text}}</td>
+                                             <td>{{ fuel.CreatedDate | date:'dd/MM/yyyy HH:mm' }}</td>
+                                             <td>{{ fuel.ChargeHead.Text}}</td>
                                              <!-- <td>{{ fuel.Curency.Text}}</td> -->
-                                             <td>{{ fuel.Perticulars }}</td>
+                                             <td>{{ fuel.Description }}</td>
                                              <td>{{ fuel.Remark }}</td>
+                                             <td>{{ fuel.PaymentMode?.Text }}</td>
+                                             <td>{{ fuel.BankName?.Text }}</td>
+                                             <td>{{ fuel.TransactionId }}</td>
+                                             <td>{{ fuel.TransactionDate | date:'dd/MM/yyyy' }}</td>
                                              <!-- <td class="text-end">{{ fuel.Curency.Text }}</td> -->
-                                             <td class="text-end">{{ fuel.Rate | number:'1.2-2' }}</td>
                                              <td class="text-end">{{ fuel.Amount | number:'1.2-2' }}</td>
 
                                           </ng-container>

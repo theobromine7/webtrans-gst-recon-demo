@@ -99,7 +99,11 @@ gridApiRight: any;
 	aColumnDefsLeft: ColDef[] = [];
   aColumnDefsRight: ColDef[] = [];
 	aReportDataResultLeft: any[] = [];
-aReportDataResultRight: any[] = [];
+  aReportDataResultRight: any[] = [];
+  aReportDataResult: any[] = [];
+  totalAssets: number = 0;
+  totalEquityLiabilities: number = 0;
+  balanceDifference: number = 0;
   lHasRunReport: boolean = false;
   lShowSelectedBranches: boolean = false;
   
@@ -141,6 +145,22 @@ aReportDataResultRight: any[] = [];
   }
   
   getRowStyle(params: any) {
+
+    const rowType = params.data?.__rowType;
+    if (rowType === 'section') {
+      return { backgroundColor: '#edf4fa', color: '#203854', fontWeight: '700' };
+    }
+    if (rowType === 'subtotal') {
+      return { backgroundColor: '#f5f7fa', color: '#263d57', fontWeight: '700', borderTop: '1px solid #dbe3eb' };
+    }
+    if (rowType === 'result') {
+      return {
+        backgroundColor: Math.abs(params.data?.__balanceDifference || 0) < 0.01 ? '#edf8f3' : '#fff5e8',
+        color: Math.abs(params.data?.__balanceDifference || 0) < 0.01 ? '#1f765b' : '#9a651f',
+        fontWeight: '800',
+        borderTop: '2px solid #b8c7d6'
+      };
+    }
 
     const level = params.data?.Level;
   
@@ -328,6 +348,8 @@ aReportDataResultRight: any[] = [];
 
 onGridReadyLeft(params) {
   oGbThis.gridApiLeft = params.api;
+  oGbThis.gridApi = params.api;
+  params.api.sizeColumnsToFit();
 }
 
 onGridReadyRight(params) {
@@ -335,9 +357,8 @@ onGridReadyRight(params) {
 }
  
 
- flattenData(type:string) {
-const finalType = type || this._activeType || 'LEFT';
-
+ flattenData(type?: string) {
+    const finalType = type || this._activeType || 'LEFT';
     const rows: any[] = [];
   
     const pushChildren = (nodes: any[]) => {
@@ -359,6 +380,65 @@ const finalType = type || this._activeType || 'LEFT';
     pushChildren(this.aReportDataResultLeft);
   }
     return rows;
+  }
+
+  private getStatementField(preferredNames: string[], fallbackIndex: number): string {
+    const columns = this.aColumnDefsLeft || [];
+    const preferred = columns.find((column: any) => {
+      const field = String(column.field || '').toLowerCase();
+      const header = String(column.headerName || '').toLowerCase();
+      return preferredNames.some(name => field === name || field.includes(name) || header.includes(name));
+    });
+    return (preferred && preferred.field) || (columns[fallbackIndex] && columns[fallbackIndex].field) || '';
+  }
+
+  private createStatementRow(rowType: string, label: string, amount?: number, amountType?: string): any {
+    const row: any = { __rowType: rowType, __label: label, Level: 0 };
+    const labelField = this.getStatementField(['main_group', 'particular', 'ledger_name'], 0);
+    const amountField = this.getStatementField(['amount'], Math.max(0, this.aColumnDefsLeft.length - 2));
+    const amountTypeField = this.getStatementField(['amount_type'], -1);
+
+    if (labelField) row[labelField] = label;
+    if (amountField && amount !== undefined) row[amountField] = Math.abs(amount);
+    if (amountTypeField && amountTypeField !== amountField && amountType) row[amountTypeField] = amountType;
+    return row;
+  }
+
+  private calculateSectionTotal(rows: any[], normalAmountType: 'Dr' | 'Cr'): number {
+    return Math.abs(rows
+      .filter((item: any) => Number(item.Level) === 1)
+      .reduce((sum: number, item: any) => {
+        const amount = Number(item.amount) || 0;
+        return sum + (item.amount_type === normalAmountType ? amount : -amount);
+      }, 0));
+  }
+
+  rebuildStatementRows(): void {
+    const liabilityRows = this.flattenData('RIGHT');
+    const assetRows = this.flattenData('LEFT');
+    const isBalanced = Math.abs(this.balanceDifference) < 0.01;
+    const balanceRow = this.createStatementRow(
+      'result',
+      isBalanced ? 'BALANCE CHECK — BALANCED' : 'BALANCE DIFFERENCE',
+      this.balanceDifference,
+      this.balanceDifference === 0 ? '' : (this.balanceDifference > 0 ? 'Dr' : 'Cr')
+    );
+    balanceRow.__balanceDifference = this.balanceDifference;
+
+    this.aReportDataResult = [
+      this.createStatementRow('section', 'EQUITY & LIABILITIES'),
+      ...liabilityRows,
+      this.createStatementRow('subtotal', 'TOTAL EQUITY & LIABILITIES', this.totalEquityLiabilities, 'Cr'),
+      this.createStatementRow('section', 'ASSETS'),
+      ...assetRows,
+      this.createStatementRow('subtotal', 'TOTAL ASSETS', this.totalAssets, 'Dr'),
+      balanceRow
+    ];
+
+    if (this.gridApi) {
+      this.gridApi.setRowData(this.aReportDataResult);
+      this.gridApi.sizeColumnsToFit();
+    }
   }
   buildHierarchy(data: any[]) {
 
@@ -419,6 +499,8 @@ level3.forEach(l3 => {
   }
  
   getRowHeight(params: RowHeightParams) {
+    if (params.data?.__rowType === 'section') return 46;
+    if (params.data?.__rowType === 'subtotal' || params.data?.__rowType === 'result') return 42;
     return params.data?.isChild ? 35 : 45;
   }
 
@@ -491,6 +573,10 @@ oGbThis.aColumnDefsRight = this.prepareColumnDefs('RIGHT');
 
   const spec = col.columnDrilldownSpec;
 
+  if (params.data?.__rowType) {
+    return `<span class="finance-statement-label">${params.value ?? params.data.__label ?? ''}</span>`;
+  }
+
   if (spec?.navigateType === 'expandable') {
     if (!params.data?.children) return params.value;
 
@@ -520,21 +606,17 @@ oGbThis.aColumnDefsRight = this.prepareColumnDefs('RIGHT');
       newCol.onCellClicked = (params: any) => {
 
         const spec = col.columnDrilldownSpec;
+        if (params.data?.__rowType) return;
 
         // --------------------------------
         // ✅ EXPAND LOGIC
         // --------------------------------
         if (spec.navigateType === 'expandable') {
 
-          if (!params.data?.children) return;
+          if (params.data?.__rowType || !params.data?.children) return;
 
           params.data.expanded = !params.data.expanded;
-
-          if (type === 'LEFT') {
-            oGbThis.gridApiLeft.setRowData(oGbThis.flattenData('LEFT'));
-          } else {
-            oGbThis.gridApiRight.setRowData(oGbThis.flattenData('RIGHT'));
-          }
+          oGbThis.rebuildStatementRows();
 
           return; // 🔥 IMPORTANT: stop further execution
         }
@@ -688,42 +770,38 @@ oGbThis.aColumnDefsRight = this.prepareColumnDefs('RIGHT');
       if (handleError(oApiResponse)) return;
 
       oGbThis.aReportDataResultLeft = oGbThis.buildHierarchy(oApiResponse.oDataOutPackets.Result1 || []);
-      oGbThis.gridApiLeft?.sizeColumnsToFit();
+      oGbThis.totalAssets = oGbThis.calculateSectionTotal(oGbThis.aReportDataResultLeft, 'Dr');
+      oGbThis.balanceDifference = oGbThis.totalAssets - oGbThis.totalEquityLiabilities;
+      oGbThis.rebuildStatementRows();
     });
 
     oGbThis.oRestApiService.getPostApiResponse(sGbComponentId, sContext, rightRequest, true, function (oApiResponse: any) {
       if (handleError(oApiResponse)) return;
 
       oGbThis.aReportDataResultRight = oGbThis.buildHierarchy(oApiResponse.oDataOutPackets.Result1 || []);
-      oGbThis.gridApiRight?.sizeColumnsToFit();
+      oGbThis.totalEquityLiabilities = oGbThis.calculateSectionTotal(oGbThis.aReportDataResultRight, 'Cr');
+      oGbThis.balanceDifference = oGbThis.totalAssets - oGbThis.totalEquityLiabilities;
+      oGbThis.rebuildStatementRows();
     });
   },  
   
   handleCsvExport(): void {   
-    let sContext: string = 'getGridReportWrapperResult', nColumnLen: number = oGbThis.aColumnDefsLeft.length,
-      oDataInPackets: GridReportParameters = {
-        ReportName: sGbReportName,
-        ReportSqlParameters: JSON.stringify(ManageStandard.getReportSqlParameters()),
-        ReportApiContext: GridReportApiContext.RunReportAndExportCsv.toString(),
-        ReportLogicalSqlId: oGbThis.oReportConfigMetaData.LogicalSqlId,
-        ReportDisplayColumns: JSON.stringify(oGbThis.aColumnDefsLeft),
-        ReportUniqueField: oGbThis.oReportConfigMetaData.reportDashboardColumnsConfig.ReportUniqueColumn,  //"GcNo",
-        ReportResultData: "",
-        ReportUseAllData: (oGbThis.lUseAllData) ? "1" : "0"
-      };    
+    if (!oGbThis.gridApi || !oGbThis.aReportDataResult?.length) {
+      oGbThis.oComboDialogService.openConfirmDialog(
+        'dummy',
+        'CSV Export Status',
+        'Run the report before exporting the Balance Sheet.',
+        ['ok']
+      );
+      return;
+    }
 
-    oGbThis.oRestApiService.getPostApiResponse(sGbComponentId, sContext, oDataInPackets, true, function (oApiResponse: any) { 
-      let nResult: number = oApiResponse.Result, sDownloadUrl: string = '', sErrMsg: string = "";
-
-      if (nResult > 0) {
-        sDownloadUrl = oApiResponse.DataOutPackets["RetValue"].split(',')[1];
-        console.log(sDownloadUrl);
-        window.location.assign(sDownloadUrl);
-      } else {
-        sErrMsg = "Error occured during export CSV {0} ".replace('{0}', oApiResponse.ErrorMsg);
-        oGbThis.oComboDialogService.openConfirmDialog('dummy', 'CSV Export Status', sErrMsg, ['ok']);
-      }
-    });   
+    oGbThis.gridApi.exportDataAsCsv({
+      fileName: `Balance_Sheet_${oGbThis.sFromDate}_to_${oGbThis.sToDate}.csv`,
+      allColumns: true,
+      onlySelected: false,
+      skipColumnGroupHeaders: false
+    });
   },
   getSelectedControllingBranches: function(sWhichBranchType: string): string {
     let sRetValue: string = '', aSelectedBranches: string[] = [];

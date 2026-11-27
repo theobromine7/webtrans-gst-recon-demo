@@ -102,7 +102,8 @@ FinalOutPut : String='';
 	aColumnDefsLeft: ColDef[] = [];
   aColumnDefsRight: ColDef[] = [];
 	aReportDataResultLeft: any[] = [];
-aReportDataResultRight: any[] = [];
+  aReportDataResultRight: any[] = [];
+  aReportDataResult: any[] = [];
   lHasRunReport: boolean = false;
 lShowSelectedBranches: boolean = false;
   
@@ -144,6 +145,22 @@ lShowSelectedBranches: boolean = false;
   }
   
   getRowStyle(params: any) {
+
+    const rowType = params.data?.__rowType;
+    if (rowType === 'section') {
+      return { backgroundColor: '#edf4fa', color: '#203854', fontWeight: '700' };
+    }
+    if (rowType === 'subtotal') {
+      return { backgroundColor: '#f5f7fa', color: '#263d57', fontWeight: '700', borderTop: '1px solid #dbe3eb' };
+    }
+    if (rowType === 'result') {
+      return {
+        backgroundColor: params.data?.__label === 'NET LOSS' ? '#fff1f1' : '#edf8f3',
+        color: params.data?.__label === 'NET LOSS' ? '#a43f3f' : '#1f765b',
+        fontWeight: '800',
+        borderTop: '2px solid #b8c7d6'
+      };
+    }
 
     const level = params.data?.Level;
   
@@ -331,6 +348,8 @@ lShowSelectedBranches: boolean = false;
 
 onGridReadyLeft(params) {
   oGbThis.gridApiLeft = params.api;
+  oGbThis.gridApi = params.api;
+  params.api.sizeColumnsToFit();
 }
 
 onGridReadyRight(params) {
@@ -338,9 +357,8 @@ onGridReadyRight(params) {
 }
  
 
- flattenData(type:string) {
-const finalType = type || this._activeType || 'LEFT';
-
+ flattenData(type?: string) {
+    const finalType = type || this._activeType || 'LEFT';
     const rows: any[] = [];
   
     const pushChildren = (nodes: any[]) => {
@@ -362,6 +380,49 @@ const finalType = type || this._activeType || 'LEFT';
     pushChildren(this.aReportDataResultLeft);
   }
     return rows;
+  }
+
+  private getStatementField(preferredNames: string[], fallbackIndex: number): string {
+    const columns = this.aColumnDefsLeft || [];
+    const preferred = columns.find((column: any) => {
+      const field = String(column.field || '').toLowerCase();
+      const header = String(column.headerName || '').toLowerCase();
+      return preferredNames.some(name => field === name || field.includes(name) || header.includes(name));
+    });
+    return (preferred && preferred.field) || (columns[fallbackIndex] && columns[fallbackIndex].field) || '';
+  }
+
+  private createStatementRow(rowType: string, label: string, amount?: number, amountType?: string): any {
+    const row: any = { __rowType: rowType, __label: label, Level: 0 };
+    const labelField = this.getStatementField(['main_group', 'particular', 'ledger_name'], 0);
+    const amountField = this.getStatementField(['amount'], Math.max(0, this.aColumnDefsLeft.length - 2));
+    const amountTypeField = this.getStatementField(['amount_type'], -1);
+
+    if (labelField) row[labelField] = label;
+    if (amountField && amount !== undefined) row[amountField] = Math.abs(amount);
+    if (amountTypeField && amountTypeField !== amountField && amountType) row[amountTypeField] = amountType;
+    return row;
+  }
+
+  rebuildStatementRows(): void {
+    const incomeRows = this.flattenData('LEFT');
+    const expenseRows = this.flattenData('RIGHT');
+    const resultLabel = this.profitLoss < 0 ? 'NET LOSS' : 'NET PROFIT';
+
+    this.aReportDataResult = [
+      this.createStatementRow('section', 'INCOME'),
+      ...incomeRows,
+      this.createStatementRow('subtotal', 'TOTAL INCOME', this.totalIncome, 'Cr'),
+      this.createStatementRow('section', 'EXPENSES'),
+      ...expenseRows,
+      this.createStatementRow('subtotal', 'TOTAL EXPENSES', this.totalExpenses, 'Dr'),
+      this.createStatementRow('result', resultLabel, this.profitLoss, this.profitLoss < 0 ? 'Dr' : 'Cr')
+    ];
+
+    if (this.gridApi) {
+      this.gridApi.setRowData(this.aReportDataResult);
+      this.gridApi.sizeColumnsToFit();
+    }
   }
   buildHierarchy(data: any[]) {
 
@@ -422,6 +483,8 @@ level3.forEach(l3 => {
   }
  
   getRowHeight(params: RowHeightParams) {
+    if (params.data?.__rowType === 'section') return 46;
+    if (params.data?.__rowType === 'subtotal' || params.data?.__rowType === 'result') return 42;
     return params.data?.isChild ? 35 : 45;
   }
 
@@ -498,6 +561,10 @@ oGbThis.aColumnDefsRight = this.prepareColumnDefs('RIGHT');
 
   const spec = col.columnDrilldownSpec;
 
+  if (params.data?.__rowType) {
+    return `<span class="finance-statement-label">${params.value ?? params.data.__label ?? ''}</span>`;
+  }
+
   if (spec?.navigateType === 'expandable') {
     if (!params.data?.children) return params.value;
 
@@ -527,21 +594,17 @@ oGbThis.aColumnDefsRight = this.prepareColumnDefs('RIGHT');
       newCol.onCellClicked = (params: any) => {
 
         const spec = col.columnDrilldownSpec;
+        if (params.data?.__rowType) return;
 
         // --------------------------------
         // ✅ EXPAND LOGIC
         // --------------------------------
         if (spec.navigateType === 'expandable') {
 
-          if (!params.data?.children) return;
+          if (params.data?.__rowType || !params.data?.children) return;
 
           params.data.expanded = !params.data.expanded;
-
-          if (type === 'LEFT') {
-            oGbThis.gridApiLeft.setRowData(oGbThis.flattenData('LEFT'));
-          } else {
-            oGbThis.gridApiRight.setRowData(oGbThis.flattenData('RIGHT'));
-          }
+          oGbThis.rebuildStatementRows();
 
           return; // 🔥 IMPORTANT: stop further execution
         }
@@ -716,7 +779,7 @@ oGbThis.aColumnDefsRight = this.prepareColumnDefs('RIGHT');
           return sum + (item.amount_type === 'Dr' ? -amount : amount);
         }, 0);
       updateProfitLossSummary();
-      oGbThis.gridApiLeft?.sizeColumnsToFit();
+      oGbThis.rebuildStatementRows();
     });
 
     oGbThis.oRestApiService.getPostApiResponse(sGbComponentId, sContext, rightRequest, true, function (oApiResponse: any) {
@@ -731,35 +794,27 @@ oGbThis.aColumnDefsRight = this.prepareColumnDefs('RIGHT');
           return sum + (item.amount_type === 'Dr' ? -amount : amount);
         }, 0);
       updateProfitLossSummary();
-      oGbThis.gridApiRight?.sizeColumnsToFit();
+      oGbThis.rebuildStatementRows();
     });
   },  
   
   handleCsvExport(): void {   
-    let sContext: string = 'getGridReportWrapperResult', nColumnLen: number = oGbThis.aColumnDefsLeft.length,
-      oDataInPackets: GridReportParameters = {
-        ReportName: sGbReportName,
-        ReportSqlParameters: JSON.stringify(ManageStandard.getReportSqlParameters()),
-        ReportApiContext: GridReportApiContext.RunReportAndExportCsv.toString(),
-        ReportLogicalSqlId: oGbThis.oReportConfigMetaData.LogicalSqlId,
-        ReportDisplayColumns: JSON.stringify(oGbThis.aColumnDefsLeft),
-        ReportUniqueField: oGbThis.oReportConfigMetaData.reportDashboardColumnsConfig.ReportUniqueColumn,  //"GcNo",
-        ReportResultData: "",
-        ReportUseAllData: (oGbThis.lUseAllData) ? "1" : "0"
-      };    
+    if (!oGbThis.gridApi || !oGbThis.aReportDataResult?.length) {
+      oGbThis.oComboDialogService.openConfirmDialog(
+        'dummy',
+        'CSV Export Status',
+        'Run the report before exporting the Profit and Loss statement.',
+        ['ok']
+      );
+      return;
+    }
 
-    oGbThis.oRestApiService.getPostApiResponse(sGbComponentId, sContext, oDataInPackets, true, function (oApiResponse: any) { 
-      let nResult: number = oApiResponse.Result, sDownloadUrl: string = '', sErrMsg: string = "";
-
-      if (nResult > 0) {
-        sDownloadUrl = oApiResponse.DataOutPackets["RetValue"].split(',')[1];
-        console.log(sDownloadUrl);
-        window.location.assign(sDownloadUrl);
-      } else {
-        sErrMsg = "Error occured during export CSV {0} ".replace('{0}', oApiResponse.ErrorMsg);
-        oGbThis.oComboDialogService.openConfirmDialog('dummy', 'CSV Export Status', sErrMsg, ['ok']);
-      }
-    });   
+    oGbThis.gridApi.exportDataAsCsv({
+      fileName: `Profit_and_Loss_${oGbThis.sFromDate}_to_${oGbThis.sToDate}.csv`,
+      allColumns: true,
+      onlySelected: false,
+      skipColumnGroupHeaders: false
+    });
   },
   getSelectedControllingBranches: function(sWhichBranchType: string): string {
     let sRetValue: string = '', aSelectedBranches: string[] = [];

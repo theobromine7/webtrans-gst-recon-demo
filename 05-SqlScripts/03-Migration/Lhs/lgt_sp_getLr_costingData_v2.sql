@@ -78,6 +78,7 @@ BEGIN
     (
         LrRowId INT NOT NULL PRIMARY KEY,
         DocketNo VARCHAR(100) NULL,
+        ReferenceNo VARCHAR(100) NULL,
         DocketDate VARCHAR(30) NULL,
         manualDocketNo VARCHAR(100) NULL,
         LrFromCity VARCHAR(200) NULL,
@@ -95,13 +96,14 @@ BEGIN
 
     INSERT INTO #BaseLr
     (
-        LrRowId, DocketNo, DocketDate, manualDocketNo, LrFromCity, LrToCity,
+        LrRowId, DocketNo, ReferenceNo, DocketDate, manualDocketNo, LrFromCity, LrToCity,
         TotalAmount, TotalWeight, CurrentBranchRowId, ToBranchRowId,
         CurrentLocation, LrStatus, LrFromBranch, LrDepartment, LrCustomer
     )
     SELECT
         LR.row_id AS LrRowId,
         CAST(LR.lr_id AS VARCHAR(100)) AS DocketNo,
+        ISNULL(LR.reference_no, '') AS ReferenceNo,
         CONVERT(VARCHAR(10), LR.creation_dt, 110) AS DocketDate,
         ISNULL(LR.cust_lr_id, '') AS manualDocketNo,
         ISNULL(CT1.city_name, '') AS LrFromCity,
@@ -191,6 +193,7 @@ BEGIN
     (
         LrRowId INT NULL,
         DocketNo VARCHAR(100) NULL,
+        ReferenceNo VARCHAR(100) NULL,
         DocketDate VARCHAR(30) NULL,
         manualDocketNo VARCHAR(100) NULL,
         LrFromCity VARCHAR(200) NULL,
@@ -219,6 +222,7 @@ BEGIN
         SELECT DISTINCT
             BL.LrRowId,
             BL.DocketNo,
+            BL.ReferenceNo,
             BL.DocketDate,
             BL.manualDocketNo,
             BL.LrFromCity,
@@ -271,13 +275,13 @@ BEGIN
     )
     INSERT INTO #AllRows
     (
-        LrRowId, DocketNo, DocketDate, manualDocketNo, LrFromCity, LrToCity,
+        LrRowId, DocketNo, ReferenceNo, DocketDate, manualDocketNo, LrFromCity, LrToCity,
         TotalAmount, TotalWeight, CurrentBranchRowId, ToBranchRowId,
         CurrentLocation, LrStatus, LrFromBranch, LrDepartment, LrCustomer,
         LHSNo, TripDate, VendorName, FromBranch, ToBranch, Costing, TripNo, IsProvisional
     )
     SELECT
-        LrRowId, DocketNo, DocketDate, manualDocketNo, LrFromCity, LrToCity,
+        LrRowId, DocketNo, ReferenceNo, DocketDate, manualDocketNo, LrFromCity, LrToCity,
         TotalAmount, TotalWeight, CurrentBranchRowId, ToBranchRowId,
         CurrentLocation, LrStatus, LrFromBranch, LrDepartment, LrCustomer,
         LHSNo, TripDate, VendorName, FromBranch, ToBranch, Costing,
@@ -325,7 +329,7 @@ BEGIN
 
         INSERT INTO #AllRows
         (
-            LrRowId, DocketNo, DocketDate, manualDocketNo, LrFromCity, LrToCity,
+            LrRowId, DocketNo, ReferenceNo, DocketDate, manualDocketNo, LrFromCity, LrToCity,
             TotalAmount, TotalWeight, CurrentBranchRowId, ToBranchRowId,
             CurrentLocation, LrStatus, LrFromBranch, LrDepartment, LrCustomer,
             LHSNo, TripDate, VendorName, FromBranch, ToBranch, Costing, TripNo, IsProvisional
@@ -333,6 +337,7 @@ BEGIN
         SELECT
             BL.LrRowId,
             BL.DocketNo,
+            BL.ReferenceNo,
             BL.DocketDate,
             BL.manualDocketNo,
             BL.LrFromCity,
@@ -376,12 +381,13 @@ BEGIN
         SELECT
             DocketNo,
             MAX(TotalAmount) AS RevenueAmount,
-            SUM(Costing) AS TotalCost
+            SUM(CASE WHEN IsProvisional = 0 THEN ISNULL(Costing, 0) ELSE 0 END) AS TotalCost
         FROM #AllRows
         GROUP BY DocketNo
     )
     SELECT
         R.DocketNo,
+        R.ReferenceNo,
         R.DocketDate,
         R.manualDocketNo,
         R.TotalWeight,

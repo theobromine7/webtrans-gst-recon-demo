@@ -5,25 +5,15 @@ import { RafaiOrmWrapper } from 'src/app/framework/core/rafaiormwrapper-service'
 import { ComboDialogService } from 'src/app/framework/dialogs/combo-dialog.service';
 import { ManageClientData } from 'src/app/framework/core/manageclientdata.service';
 import { LocalStorageService } from 'src/app/framework/core/localstorage.service';
-import { GridReportParameters, GridReportApiContext, LogisticSessionData } from 'src/app/framework/core/core-models';
+import { LogisticSessionData } from 'src/app/framework/core/core-models';
 import { ColDef } from 'ag-grid-community';
 import { RafaiMimetypeHandlar } from 'src/app/framework/core/rafaiMimeTypeHandlar-service';
 import { WaitDialogService } from 'src/app/framework/dialogs/wait-dialog.service';
-import { GlobalDomainUtilityService } from '../../global/global-domain-utility.service';
-import { Console } from 'console';
 import { MatDialog } from '@angular/material/dialog';
 import { MimeViewerComponent } from 'src/app/Components/mime-viewer/mime-viewer.component';
 
 
 let oGbThis: any = null;
-let sGbComponentId = 'LGT_REPORTS_ALL';
-let sGbReportName = 'tracking_cn';
-let sGbReportNameBill = 'bill_tracking_main';
-let sGbReportNameLhs = 'tracking_lhs_main';
-let sGbReportNameGdm = 'tracking_gdm_main';
-let sGbReportNameLar = 'tracking_lar_main';
-let sGbReportNameFirstMile = 'tracking_firstmile_main';
-let sGbReportNameDrs = 'tracking_drs_main';
 
 
 
@@ -195,7 +185,6 @@ export class TrackingComponent implements OnInit {
   larDetailsColumnDefs: ColDef[] = [];
   larExtraDetailsColumnDefs: ColDef[] = [];
 
-  oReportConfigMetaDataLar: any = {};
 
 
 
@@ -215,7 +204,6 @@ export class TrackingComponent implements OnInit {
   firstMileHeadColumnDefs: ColDef[] = [];
   firstMileDetailsColumnDefs: ColDef[] = [];
 
-  oReportConfigMetaDataFirstMile: any = {};
 
 
   // DRS TAB
@@ -229,7 +217,6 @@ export class TrackingComponent implements OnInit {
   drsHeadColumnDefs: ColDef[] = [];
   drsDetailsColumnDefs: ColDef[] = [];
 
-  oReportConfigMetaDataDrs: any = {};
 
   defaultColDef: ColDef = {
     resizable: true,
@@ -248,14 +235,6 @@ export class TrackingComponent implements OnInit {
 
   lPageDataLoaded: Promise<boolean>;
 
-  oReportConfigMetaDataCN: any = {};
-  oReportConfigMetaDataBill: any = {};
-  oReportConfigMetaDataLhs: any = {};
-  oReportConfigMetaDataGdm: any = {};
-  oReportConfigMetaDataLhsLar: any = {};
-
-  oAppVariables: any = {};
-  oAppDataLists: any = {};
   oLogisticSessionData: LogisticSessionData = this.oLocalStorageService.getSessionData();
 
   ngOnInit(): void {
@@ -265,13 +244,8 @@ export class TrackingComponent implements OnInit {
       oGbThis.sGbLegacySessionId = params['LegacySessionId'];
     });
 
-    oGbThis.getPageData('Docket');
-    oGbThis.getPageDataBill('BillTracking');
-    oGbThis.getPageDataLhs('LHS_TRACKING');
-    oGbThis.getPageDataGdm('GDM_TRACKING');
-    oGbThis.getPageDataLar('LAR_TRACKING');
-    oGbThis.getPageDataFirstMile('FIRSTMILE_TRACKING');
-    oGbThis.getPageDataDrs('DRS_TRACKING');
+    oGbThis.lPageDataLoaded = Promise.resolve(true);
+    // Tracking grids execute their stored procedures directly through LGT_TOOLS.
   }
 
   changeTab(tab: string) {
@@ -539,259 +513,6 @@ export class TrackingComponent implements OnInit {
   }
 
 
-  getPageData(gridType?: string): void {
-    const oDataInPackets: any = {
-      ReportName: sGbReportName,
-      AppVariableNames: 'LGT_USE_ALL_DATA_PRIV_CLASSES',
-      AppListRefNames: 'LR_PAYMENT_TYPES'
-    };
-
-    oGbThis.oRestApiService.getPostApiResponse(
-      sGbComponentId,
-      'getGridReportPageData',
-      oDataInPackets,
-      true,
-      // (res: any) => {
-      //   oGbThis.lPageDataLoaded = Promise.resolve(true);
-
-      //   oGbThis.oAppVariables = JSON.parse(res.DataOutPackets['AppVariables']);
-      //   oGbThis.oAppDataLists = JSON.parse(res.DataOutPackets['DropdownList']);
-      //   oGbThis.oReportConfigMetaData = JSON.parse(res.DataOutPackets['ReportConfigMetaData']);
-
-      //   ManageStandard.setup(gridType);
-      // }
-
-      (res: any) => {
-
-        console.log('FULL RESPONSE => ', res);
-        console.log('DataOutPackets => ', res.DataOutPackets);
-
-        oGbThis.lPageDataLoaded = Promise.resolve(true);
-
-        oGbThis.oAppVariables =
-          res?.DataOutPackets?.['AppVariables']
-            ? JSON.parse(res.DataOutPackets['AppVariables'])
-            : {};
-
-        oGbThis.oAppDataLists =
-          res?.DataOutPackets?.['DropdownList']
-            ? JSON.parse(res.DataOutPackets['DropdownList'])
-            : {};
-
-        oGbThis.oReportConfigMetaDataCN =
-          res?.DataOutPackets?.['ReportConfigMetaData']
-            ? JSON.parse(res.DataOutPackets['ReportConfigMetaData'])
-            : {};
-
-        ManageStandard.setup(gridType);
-      }
-    );
-  }
-
-  getPageDataBill(gridType?: string): void {
-    const oDataInPackets: any = {
-      ReportName: sGbReportNameBill,
-      AppVariableNames: 'LGT_USE_ALL_DATA_PRIV_CLASSES',
-      AppListRefNames: 'LR_PAYMENT_TYPES'
-    };
-
-    oGbThis.oRestApiService.getPostApiResponse(
-      sGbComponentId,
-      'getGridReportPageData',
-      oDataInPackets,
-      true,
-
-      (res: any) => {
-
-        console.log('FULL RESPONSE => ', res);
-        console.log('DataOutPackets => ', res.DataOutPackets);
-
-        oGbThis.lPageDataLoaded = Promise.resolve(true);
-
-        oGbThis.oAppVariables =
-          res?.DataOutPackets?.['AppVariables']
-            ? JSON.parse(res.DataOutPackets['AppVariables'])
-            : {};
-
-        oGbThis.oAppDataLists =
-          res?.DataOutPackets?.['DropdownList']
-            ? JSON.parse(res.DataOutPackets['DropdownList'])
-            : {};
-
-        oGbThis.oReportConfigMetaDataBill = res?.DataOutPackets?.['ReportConfigMetaData'] ? JSON.parse(res.DataOutPackets['ReportConfigMetaData']) : {};
-
-        ManageStandard.setup(gridType);
-      }
-    );
-  }
-
-  getPageDataLhs(gridType?: string): void {
-    const oDataInPackets: any = {
-      ReportName: sGbReportNameLhs,
-      AppVariableNames: '',
-      AppListRefNames: ''
-    };
-
-    oGbThis.oRestApiService.getPostApiResponse(
-      sGbComponentId,
-      'getGridReportPageData',
-      oDataInPackets,
-      true,
-
-      (res: any) => {
-
-        console.log('FULL RESPONSE => ', res);
-        console.log('DataOutPackets => ', res.DataOutPackets);
-
-        oGbThis.lPageDataLoaded = Promise.resolve(true);
-
-        oGbThis.oAppVariables =
-          res?.DataOutPackets?.['AppVariables']
-            ? JSON.parse(res.DataOutPackets['AppVariables'])
-            : {};
-
-        oGbThis.oAppDataLists =
-          res?.DataOutPackets?.['DropdownList']
-            ? JSON.parse(res.DataOutPackets['DropdownList'])
-            : {};
-
-        oGbThis.oReportConfigMetaDataLhs = res?.DataOutPackets?.['ReportConfigMetaData'] ? JSON.parse(res.DataOutPackets['ReportConfigMetaData']) : {};
-
-        ManageStandard.setup(gridType);
-      }
-    );
-  }
-
-  getPageDataGdm(gridType?: string): void {
-
-    const oDataInPackets: any = {
-
-      ReportName: sGbReportNameGdm,
-      AppVariableNames: '',
-      AppListRefNames: ''
-    };
-
-    oGbThis.oRestApiService.getPostApiResponse(
-
-      sGbComponentId,
-      'getGridReportPageData',
-      oDataInPackets,
-      true,
-
-      (res: any) => {
-
-        console.log('GDM PAGE DATA => ', res);
-
-        oGbThis.lPageDataLoaded = Promise.resolve(true);
-
-        oGbThis.oAppVariables =
-          res?.DataOutPackets?.['AppVariables']
-            ? JSON.parse(res.DataOutPackets['AppVariables'])
-            : {};
-
-        oGbThis.oAppDataLists =
-          res?.DataOutPackets?.['DropdownList']
-            ? JSON.parse(res.DataOutPackets['DropdownList'])
-            : {};
-
-        oGbThis.oReportConfigMetaDataGdm =
-          res?.DataOutPackets?.['ReportConfigMetaData']
-            ? JSON.parse(res.DataOutPackets['ReportConfigMetaData'])
-            : {};
-
-        ManageStandard.setup(gridType);
-      }
-    );
-  }
-  getPageDataLar(gridType?: string): void {
-
-    const oDataInPackets: any = {
-
-      ReportName: sGbReportNameLar,
-      AppVariableNames: '',
-      AppListRefNames: ''
-    };
-
-    oGbThis.oRestApiService.getPostApiResponse(
-
-      sGbComponentId,
-      'getGridReportPageData',
-      oDataInPackets,
-      true,
-
-      (res: any) => {
-
-        oGbThis.lPageDataLoaded = Promise.resolve(true);
-
-        oGbThis.oReportConfigMetaDataLar =
-          res?.DataOutPackets?.['ReportConfigMetaData']
-            ? JSON.parse(res.DataOutPackets['ReportConfigMetaData'])
-            : {};
-
-        ManageStandard.setup(gridType);
-      }
-    );
-  }
-  getPageDataFirstMile(gridType?: string): void {
-
-    const oDataInPackets: any = {
-
-      ReportName: sGbReportNameFirstMile,
-      AppVariableNames: '',
-      AppListRefNames: ''
-    };
-
-    oGbThis.oRestApiService.getPostApiResponse(
-
-      sGbComponentId,
-      'getGridReportPageData',
-      oDataInPackets,
-      true,
-
-      (res: any) => {
-
-        oGbThis.lPageDataLoaded = Promise.resolve(true);
-
-        oGbThis.oReportConfigMetaDataFirstMile =
-          res?.DataOutPackets?.['ReportConfigMetaData']
-            ? JSON.parse(res.DataOutPackets['ReportConfigMetaData'])
-            : {};
-
-        ManageStandard.setup(gridType);
-      }
-    );
-  }
-
-  getPageDataDrs(gridType?: string): void {
-
-    const oDataInPackets: any = {
-
-      ReportName: sGbReportNameDrs,
-      AppVariableNames: '',
-      AppListRefNames: ''
-    };
-
-    oGbThis.oRestApiService.getPostApiResponse(
-
-      sGbComponentId,
-      'getGridReportPageData',
-      oDataInPackets,
-      true,
-
-      (res: any) => {
-
-        oGbThis.lPageDataLoaded = Promise.resolve(true);
-
-        oGbThis.oReportConfigMetaDataDrs =
-          res?.DataOutPackets?.['ReportConfigMetaData']
-            ? JSON.parse(res.DataOutPackets['ReportConfigMetaData'])
-            : {};
-
-        ManageStandard.setup(gridType);
-      }
-    );
-  }
-
   openPOD(rowData: any) {
 
     const docNumber =
@@ -843,427 +564,118 @@ export class TrackingComponent implements OnInit {
 
   }
 
+  buildTrackingColumns(rows: any[], gridType: string): ColDef[] {
+    if (!Array.isArray(rows) || rows.length === 0) {
+      return [];
+    }
+
+    const hiddenFields = new Set([
+      'row_id', 'lr_row_id', 'lhs_row_id', 'gdm_row_id', 'gdm_no_row_id',
+      'pod_row_id', 'lar_row_id', 'drs_row_id', 'cm_row_id', 'bill_row_id',
+      'doc_id'
+    ]);
+
+    const headerOverrides: any = {
+      lr_no: 'LR No', lrno: 'LR No', lhs_no: 'LHS No', gdm_no: 'GDM No',
+      drs_no: 'DRS No', lar_number: 'LAR No', challen_id: 'Cash Memo No',
+      billno: 'Bill No', transferno: 'Transfer No', transdate: 'Transfer Date',
+      park_date: 'Park Date', pay_type: 'Pay Type', rec_mode: 'Rec Mode',
+      eway_bill_no: 'Eway Bill No', reference_no: 'Reference No'
+    };
+
+    const formatHeader = (field: string): string => {
+      const override = headerOverrides[field.toLowerCase()];
+      if (override) return override;
+      return field
+        .replace(/_/g, ' ')
+        .replace(/([a-z])([A-Z])/g, '$1 $2')
+        .replace(/\b\w/g, (value: string) => value.toUpperCase());
+    };
+
+    const columns: ColDef[] = Object.keys(rows[0])
+      .filter((field: string) => !hiddenFields.has(field.toLowerCase()))
+      .map((field: string) => {
+        const lowerField = field.toLowerCase();
+        const isDate = lowerField.includes('date') || lowerField.endsWith('_dt');
+        const column: ColDef = {
+          headerName: formatHeader(field),
+          field,
+          minWidth: 150,
+          width: 200,
+          valueFormatter: (params: any) => {
+            if (params.value === undefined || params.value === null) return '';
+            return isDate
+              ? oGbThis.oRafaiOrmWrapper.formatDisplayDate(params.value)
+              : params.value;
+          }
+        };
+
+        if (gridType === 'STOCK_TRANSR' && lowerField === 'transferno') {
+          column.cellRenderer = (params: any) => {
+            const value = params.value ?? '';
+            const entityRowId = params.data?.row_id;
+            if (!entityRowId) return value;
+            const sessionId = encodeURIComponent(oGbThis.sGbLegacySessionId || '');
+            const href = `/App/StockTransferEntry?LegacySessionId=${sessionId}&EntityRowId=${encodeURIComponent(entityRowId)}&PageSource=TRANSFER`;
+            const anchor = document.createElement('a');
+            anchor.href = href;
+            anchor.target = '_blank';
+            anchor.rel = 'noopener noreferrer';
+            anchor.textContent = value;
+            anchor.style.color = '#006bd6';
+            anchor.style.textDecoration = 'underline';
+            return anchor;
+          };
+        }
+
+        return column;
+      });
+
+    if (gridType === 'Docket') {
+      columns.unshift({
+        headerName: 'Actions',
+        field: 'actions',
+        width: 130,
+        minWidth: 130,
+        cellRenderer: (params: any) => {
+          if (params.data?.is_pod_created != 1) return '';
+          const button = document.createElement('button');
+          button.innerText = 'Show POD';
+          button.className = 'btn btn-sm btn-outline-primary';
+          button.addEventListener('click', () => oGbThis.openPOD(params.data));
+          return button;
+        }
+      });
+    }
+
+    return columns;
+  }
+
 
 }
 
 let ManageStandard: any = {
 
-  setup: function (gridType?: string): void {
-
-    let cols: any[] = [];
-
-    // =========================
-    // PICK CORRECT METADATA
-    // =========================
-
-    if (
-      gridType === 'BillTracking' ||
-      gridType === 'BILLTRACKINGDETAILS' ||
-      gridType === 'BILLFORWARD' ||
-      gridType === 'BILLSUBMISSION' ||
-      gridType === 'RECEIPT'
-    ) {
-
-      cols =
-        oGbThis.oReportConfigMetaDataBill?.reportDashboardColumnsConfig
-          ?.ColumnDefinations || [];
-
-    }
-    else if (
-      gridType === 'LHS_TRACKING' ||
-      gridType === 'LHS_TRACKING_DETAILS' ||
-      gridType === 'LHS_LAR_DETAILS' ||
-      gridType === 'LHS_PAYMENT_DETAILS'
-      
-    ) {
-
-      cols =
-        oGbThis.oReportConfigMetaDataLhs?.reportDashboardColumnsConfig
-          ?.ColumnDefinations || [];
-
-    }
-    else if (
-      gridType === 'GDM_TRACKING' ||
-      gridType === 'GDM_TRACKING_DETAILS' ||
-      gridType === 'GDM_LAR_DETAILS'
-    ) {
-
-      cols =
-        oGbThis.oReportConfigMetaDataGdm?.reportDashboardColumnsConfig
-          ?.ColumnDefinations || [];
-
-    }
-    else if (
-      gridType === 'LAR_TRACKING' ||
-      gridType === 'LAR_TRACKING_DETAILS' ||
-      gridType === 'LAR_TRACKING_EXTRA_DETAILS'
-    ) {
-
-      cols =
-        oGbThis.oReportConfigMetaDataLar?.reportDashboardColumnsConfig
-          ?.ColumnDefinations || [];
-    }
-    else if (
-      gridType === 'FIRSTMILE_TRACKING' ||
-      gridType === 'FIRSTMILE_TRACKING_DETAILS'
-    ) {
-
-      cols =
-        oGbThis.oReportConfigMetaDataFirstMile
-          ?.reportDashboardColumnsConfig
-          ?.ColumnDefinations || [];
-    }
-    else if (
-      gridType === 'DRS_TRACKING' ||
-      gridType === 'DRS_TRACKING_DETAILS'
-    ) {
-
-      cols =
-        oGbThis.oReportConfigMetaDataDrs
-          ?.reportDashboardColumnsConfig
-          ?.ColumnDefinations || [];
-    }
-
-    else {
-
-      cols =
-        oGbThis.oReportConfigMetaDataCN?.reportDashboardColumnsConfig
-          ?.ColumnDefinations || [];
-
-    }
-
-    // =========================
-    // PROCESS COLUMN DEFINITIONS
-    // =========================
-
-    GlobalDomainUtilityService.processAgGridColumnDefinations(
-      cols,
-      oGbThis.sGbLegacySessionId,
-      oGbThis.oRouter,
-      oGbThis
-    );
-
-    cols = cols.map((col: ColDef) => ({
-      ...col,
-      width: col.width || 200,
-      minWidth: col.minWidth || 150,
-      flex: undefined,
-      maxWidth: col.maxWidth || undefined,
-      cellClass: [col.cellClass, 'tracking-grid-cell'].filter(Boolean).join(' ')
-    }));
-
-    if (gridType === 'LAR' || gridType === 'LARDETAILS') {
-      cols = cols.map((col: any) => {
-        if (col.field === 'lar_number' || col.field === 'lar_no') {
-          return {
-            ...col,
-            cellRenderer: (params: any) => {
-              const value = params.value || params.data?.lar_number || params.data?.lar_no || '';
-              const entityRowId = params.data?.lar_row_id || params.data?.lar_rowid || params.data?.EntityRowId;
-              const gdmId = params.data?.gdm_no || params.data?.gdm_id || params.data?.GDMID || params.data?.gdm_no_row_id;
-
-              if (!entityRowId) {
-                return value;
-              }
-
-              const sessionId = encodeURIComponent(oGbThis.sGbLegacySessionId || '');
-              let href = `/App/LAREntry?LegacySessionId=${sessionId}&EntityRowId=${encodeURIComponent(entityRowId)}`;
-              if (gdmId) {
-                href += `&GDMID=${encodeURIComponent(gdmId)}`;
-              }
-
-              const anchor = document.createElement('a');
-              anchor.href = href;
-              anchor.target = '_blank';
-              anchor.rel = 'noopener noreferrer';
-              anchor.textContent = value;
-              anchor.style.color = '#7b7dfa';
-              anchor.style.textDecoration = 'underline';
-              anchor.style.cursor = 'pointer';
-
-              anchor.addEventListener('click', (event: MouseEvent) => {
-                event.preventDefault();
-                event.stopPropagation();
-                window.open(href, '_blank', 'noopener');
-              });
-
-              return anchor;
-            }
-          };
-        }
-
-        return col;
-      });
-    }
-
-    if (gridType === 'STOCK_TRANSR') {
-      cols = cols.map((col: any) => {
-        if (col.field === 'transferno') {
-          return {
-            ...col,
-            cellRenderer: (params: any) => {
-              const value = params.value || params.data?.transferno || '';
-              const entityRowId = params.data?.row_id;
-
-              if (!entityRowId) {
-                return value;
-              }
-
-              const sessionId = encodeURIComponent(oGbThis.sGbLegacySessionId || '');
-              const href = `/App/StockTransferEntry?LegacySessionId=${sessionId}&EntityRowId=${encodeURIComponent(entityRowId)}&PageSource=TRANSFER`;
-
-              const anchor = document.createElement('a');
-              anchor.href = href;
-              anchor.target = '_blank';
-              anchor.rel = 'noopener noreferrer';
-              anchor.textContent = value;
-              anchor.style.color = '#7b7dfa';
-              anchor.style.textDecoration = 'underline';
-              anchor.style.cursor = 'pointer';
-
-              anchor.addEventListener('click', (event: MouseEvent) => {
-                event.preventDefault();
-                event.stopPropagation();
-                window.open(href, '_blank', 'noopener');
-              });
-
-              return anchor;
-            }
-          };
-        }
-
-        return col;
-      });
-    }
-
-    // =========================
-    // CN TAB
-    // =========================
-
-    // Add Show POD button first
-
-    if (gridType === 'Docket') {
-
-      cols.unshift({
-
-        headerName: 'Actions',
-
-        field: 'actions',
-
-        width: 130,
-
-        cellRenderer: (params: any) => {
-
-          if (params.data?.is_pod_created == 1) {
-
-            const button = document.createElement('button');
-
-            button.innerText = "Show POD";
-
-            button.className = "btn btn-sm btn-outline-primary";
-
-
-            button.addEventListener('click', () => {
-
-              oGbThis.openPOD(params.data);
-
-            });
-
-
-            return button;
-          }
-
-
-          return '';
-
-        }
-
-      });
-
-
-      oGbThis.dktColumnDefs = [...cols];
-
-    }
-
-    if (gridType === 'LHS') {
-      oGbThis.lhsColumnDefs = [...cols];
-    }
-
-    if (gridType === 'Bill') {
-      oGbThis.billColumnDefs = [...cols];
-    }
-
-    if (gridType === 'POD') {
-      oGbThis.podColumnDefs = [...cols];
-    }
-
-    if (gridType === 'LR') {
-      oGbThis.lrColumnDefs = [...cols];
-    }
-
-    if (gridType === 'DRS') {
-      oGbThis.drsColumnDefs = [...cols];
-    }
-
-    if (gridType === 'CM') {
-      oGbThis.cashmemoColumnDefs = [...cols];
-    }
-
-    if (gridType === 'LARDETAILS') {
-      oGbThis.lardetailsColumnDefs = [...cols];
-    }
-
-    if (gridType === 'LAR') {
-      oGbThis.unloadingColumnDefs = [...cols];
-    }
-    if (gridType === 'CNFIRSTMILE') {
-      oGbThis.cnFirstMileColumnDefs = [...cols];
-    }
-
-    if (gridType === 'STOCK_TRANSR') {
-      oGbThis.stockTransferColumnDefs = [...cols];
-    }
-
-    // =========================
-    // BILL TAB
-    // =========================  
-
-    if (gridType === 'BillTracking') {
-      oGbThis.billTrackingColumnDefs = [...cols];
-    }
-
-    if (gridType === 'BILLTRACKINGDETAILS') {
-      oGbThis.billTrackingItemColumnDefs = [...cols];
-    }
-
-    if (gridType === 'BILLFORWARD') {
-      oGbThis.billForwardColumnDefs = [...cols];
-    }
-
-    if (gridType === 'BILLSUBMISSION') {
-      oGbThis.billSubmissionColumnDefs = [...cols];
-    }
-
-    if (gridType === 'RECEIPT') {
-      oGbThis.receiptColumnDefs = [...cols];
-    }
-
-    // =========================
-    // LHS TAB
-    // =========================
-
-    if (gridType === 'LHS_TRACKING') {
-      oGbThis.lhsTabColumnDefs = [...cols];
-    }
-
-    if (gridType === 'LHS_TRACKING_DETAILS') {
-      oGbThis.lhsTabDetailsColumnDefs = [...cols];
-    }
-
-    if (gridType === 'LHS_LAR_DETAILS') {
-
-      oGbThis.lhsLarDetailsColumnDefs = [...cols];
-
-    }
-
-     if (gridType === 'LHS_PAYMENT_DETAILS') {
-
-      oGbThis.lhsPaymentColumnDefs = [...cols];
-
-    }
-
-    
-
-    // Gdm tab
-
-    if (gridType === 'GDM_TRACKING') {
-      oGbThis.gdmHeadColumnDefs = [...cols];
-    }
-
-    if (gridType === 'GDM_TRACKING_DETAILS') {
-      oGbThis.gdmDetailsColumnDefs = [...cols];
-    }
-    if (gridType === 'GDM_LAR_DETAILS') {
-      oGbThis.gdmLarDetailsColumnDefs = [...cols];
-    }
-
-    // Lar tab
-    if (gridType === 'LAR_TRACKING') {
-      oGbThis.larHeadColumnDefs = [...cols];
-    }
-
-    if (gridType === 'LAR_TRACKING_DETAILS') {
-      oGbThis.larDetailsColumnDefs = [...cols];
-    }
-    if (gridType === 'LAR_TRACKING_EXTRA_DETAILS') {
-      oGbThis.larExtraDetailsColumnDefs = [...cols];
-    }
-
-    // First Mile tab
-    if (gridType === 'FIRSTMILE_TRACKING') {
-      oGbThis.firstMileHeadColumnDefs = [...cols];
-    }
-
-    if (gridType === 'FIRSTMILE_TRACKING_DETAILS') {
-      oGbThis.firstMileDetailsColumnDefs = [...cols];
-    }
-    if (gridType === 'DRS_TRACKING') {
-      oGbThis.drsHeadColumnDefs = [...cols];
-    }
-
-    if (gridType === 'DRS_TRACKING_DETAILS') {
-      oGbThis.drsDetailsColumnDefs = [...cols];
-    }
-
-  },
-
-
-
   getReportResultDataList(): void {
-    sGbReportName = "tracking_lhs";
-    oGbThis.getPageData('LHS')
-    sGbReportName = "tracking_pod";
-    oGbThis.getPageData('POD')
-    sGbReportName = "tracking_bill";
-    oGbThis.getPageData('Bill')
-    sGbReportName = "tracking_cn";     // --
-    oGbThis.getPageData('LR')
-    sGbReportName = "tracking_drs";
-    oGbThis.getPageData('DRS')
-    sGbReportName = "tracking_cm";
-    oGbThis.getPageData('CM')
-    sGbReportName = "tracking_lar_details";
-    oGbThis.getPageData('LARDETAILS')
-    sGbReportName = "tracking_lar";
-    oGbThis.getPageData('LAR')
-    sGbReportName = "tracking_firstmile_cn";
-    oGbThis.getPageData('CNFIRSTMILE');
-    sGbReportName = "tracking_stock_transfer";
-    oGbThis.getPageData('STOCK_TRANSR');
+    const oInputParms: any = {
+      dktId: (oGbThis.searchModel.dktId || '').trim(),
+      refNo: (oGbThis.searchModel.refNo || '').trim(),
+      ewayBillNo: (oGbThis.searchModel.ewayBillNo || '').trim()
+    };
 
-    const oDataInPackets: GridReportParameters = {
-      ReportName: sGbReportName,
-      ReportSqlParameters: JSON.stringify({
-        ewayBillNo: oGbThis.searchModel.ewayBillNo,
-        refNo: oGbThis.searchModel.refNo,
-        dktId: oGbThis.searchModel.dktId
-      }),
-      ReportApiContext: GridReportApiContext.RunReportOnly.toString(),
-      ReportLogicalSqlId: oGbThis.oReportConfigMetaDataCN.LogicalSqlId,
-      ReportDisplayColumns: "",
-      ReportUniqueField: oGbThis.oReportConfigMetaDataCN.reportDashboardColumnsConfig.ReportUniqueColumn,
-      ReportResultData: '',
-      ReportUseAllData: '0'
+    const oDataInPackets: any = {
+      ProcedureName: 'lgt_sp_tracking',
+      Parms: JSON.stringify(oInputParms),
+      SendSessionData: 'false'
     };
 
     oGbThis.oRestApiService.getPostApiResponse(
-      sGbComponentId,
-      'getGridReportWrapperResult',
+      'LGT_TOOLS',
+      'executesp',
       oDataInPackets,
       true,
       (res: any) => {
-
-        const data = res.oDataOutPackets?.Result1 || [];
+        const packets = res?.oDataOutPackets || {};
 
         oGbThis.showPOD = false;
         oGbThis.showBill = false;
@@ -1274,516 +686,161 @@ let ManageStandard: any = {
         oGbThis.showlardetails = false;
         oGbThis.showStockTransfer = false;
 
-        if (data.length > 0) {
+        oGbThis.dktDetails = packets.Result1 || [];
+        oGbThis.lhsDetails = packets.Result2 || [];
+        oGbThis.podDetails = packets.Result3 || [];
+        oGbThis.CnFirstMileDetails = packets.Result4 || [];
+        oGbThis.unloadingDetails = packets.Result5 || [];
+        oGbThis.larDetails = packets.Result6 || [];
+        oGbThis.drsDetails = packets.Result7 || [];
+        oGbThis.cashmemoDetails = packets.Result8 || [];
+        oGbThis.billDetails = packets.Result9 || [];
+        oGbThis.stockTransferDetails = packets.Result10 || [];
 
-          oGbThis.dktDetails = res.oDataOutPackets?.Result1 || [];
-          oGbThis.lhsDetails = res.oDataOutPackets?.Result2 || [];
-          oGbThis.podDetails = res.oDataOutPackets?.Result3 || [];
-          oGbThis.CnFirstMileDetails = res.oDataOutPackets?.Result4 || [];
-          oGbThis.unloadingDetails = res.oDataOutPackets?.Result5 || [];
-          oGbThis.larDetails = res.oDataOutPackets?.Result6 || [];
-          oGbThis.drsDetails = res.oDataOutPackets?.Result7 || [];
-          oGbThis.cashmemoDetails = res.oDataOutPackets?.Result8 || [];
-          oGbThis.billDetails = res.oDataOutPackets?.Result9 || [];
-          oGbThis.stockTransferDetails = res.oDataOutPackets?.Result10 || [];
+        oGbThis.dktColumnDefs = oGbThis.buildTrackingColumns(oGbThis.dktDetails, 'Docket');
+        oGbThis.lhsColumnDefs = oGbThis.buildTrackingColumns(oGbThis.lhsDetails, 'LHS');
+        oGbThis.podColumnDefs = oGbThis.buildTrackingColumns(oGbThis.podDetails, 'POD');
+        oGbThis.cnFirstMileColumnDefs = oGbThis.buildTrackingColumns(oGbThis.CnFirstMileDetails, 'CNFIRSTMILE');
+        oGbThis.unloadingColumnDefs = oGbThis.buildTrackingColumns(oGbThis.unloadingDetails, 'LAR');
+        oGbThis.lardetailsColumnDefs = oGbThis.buildTrackingColumns(oGbThis.larDetails, 'LARDETAILS');
+        oGbThis.drsColumnDefs = oGbThis.buildTrackingColumns(oGbThis.drsDetails, 'DRS');
+        oGbThis.cashmemoColumnDefs = oGbThis.buildTrackingColumns(oGbThis.cashmemoDetails, 'CM');
+        oGbThis.billColumnDefs = oGbThis.buildTrackingColumns(oGbThis.billDetails, 'Bill');
+        oGbThis.stockTransferColumnDefs = oGbThis.buildTrackingColumns(oGbThis.stockTransferDetails, 'STOCK_TRANSR');
 
-          console.log('Data Out Packets All Result Lr => ',  res.oDataOutPackets);
-          console.log('Lr Tracking => ', oGbThis.dktDetails);
-          console.log('First Mile Details => ', oGbThis.CnFirstMileDetails);
-          console.log('CN LHS Details => ', oGbThis.lhsDetails);
-          console.log('lhsDetails length', oGbThis.lhsDetails.length);
-          console.log('Stock Transfer Details', oGbThis.stockTransferDetails);
-
-
-          oGbThis.showPOD = oGbThis.podDetails.length > 0;
-          oGbThis.showBill = oGbThis.billDetails.length > 0;
-          oGbThis.showLhs = oGbThis.lhsDetails.length > 0;
-          oGbThis.showUnloading = oGbThis.unloadingDetails.length > 0;
-          oGbThis.showdrs = oGbThis.drsDetails.length > 0;
-          oGbThis.showcashmemo = oGbThis.cashmemoDetails.length > 0;
-          oGbThis.showlardetails = oGbThis.larDetails.length > 0;
-          oGbThis.showCnFirstMile = oGbThis.CnFirstMileDetails.length > 0;
-          oGbThis.showStockTransfer = oGbThis.stockTransferDetails.length > 0;
-
-        } else {
-
-          oGbThis.dktDetails = data;
-          oGbThis.collectionDetails = [];
-          oGbThis.transferDetails = [];
-          oGbThis.lhsDetails = [];
-          oGbThis.podDetails = [];
-          oGbThis.CnFirstMileDetails = [];
-          oGbThis.unloadingDetails = [];
-          oGbThis.larDetails = [];
-          oGbThis.drsDetails = [];
-          oGbThis.cashmemoDetails = [];
-          oGbThis.billDetails = [];
-          oGbThis.stockTransferDetails = [];
-        }
+        oGbThis.showPOD = oGbThis.podDetails.length > 0;
+        oGbThis.showBill = oGbThis.billDetails.length > 0;
+        oGbThis.showLhs = oGbThis.lhsDetails.length > 0;
+        oGbThis.showUnloading = oGbThis.unloadingDetails.length > 0;
+        oGbThis.showdrs = oGbThis.drsDetails.length > 0;
+        oGbThis.showcashmemo = oGbThis.cashmemoDetails.length > 0;
+        oGbThis.showlardetails = oGbThis.larDetails.length > 0;
+        oGbThis.showCnFirstMile = oGbThis.CnFirstMileDetails.length > 0;
+        oGbThis.showStockTransfer = oGbThis.stockTransferDetails.length > 0;
       }
     );
   },
 
   getBillTrackingResultDataList(): void {
-    sGbReportNameBill = "bill_tracking_main";
-    oGbThis.getPageDataBill('BillTracking');
-    sGbReportNameBill = "bill_tracking_details";
-    oGbThis.getPageDataBill('BILLTRACKINGDETAILS');
-    sGbReportNameBill = "bill_forwd_tracking";
-    oGbThis.getPageDataBill('BILLFORWARD');
-    sGbReportNameBill = "bill_submission_tracking";
-    oGbThis.getPageDataBill('BILLSUBMISSION');
-    sGbReportNameBill = "receipt_tracking";
-    oGbThis.getPageDataBill('RECEIPT')
-
-    const oDataPagePackets: any = {
-      ReportName: sGbReportNameBill,
-      AppVariableNames: '',
-      AppListRefNames: ''
+    const request: any = {
+      ProcedureName: 'lgt_sp_BillTracking',
+      Parms: JSON.stringify({ sBillNo: (oGbThis.searchModelBill.BillNo || '').trim() }),
+      SendSessionData: 'false'
     };
-
-    oGbThis.oRestApiService.getPostApiResponse(
-      sGbComponentId,
-      'getGridReportPageData',
-      oDataPagePackets,
-      true,
-
-      (pageRes: any) => {
-
-        oGbThis.oReportConfigMetaDataBill = pageRes?.DataOutPackets?.['ReportConfigMetaData'] ? JSON.parse(pageRes.DataOutPackets['ReportConfigMetaData']) : {};
-        const oDataInPackets: GridReportParameters = {
-          ReportName: sGbReportNameBill,
-          ReportSqlParameters: JSON.stringify({ sBillNo: oGbThis.searchModelBill.BillNo }),
-          ReportApiContext: GridReportApiContext.RunReportOnly.toString(),
-          ReportLogicalSqlId: oGbThis.oReportConfigMetaDataBill?.LogicalSqlId,
-          ReportDisplayColumns: "",
-          ReportUniqueField: oGbThis.oReportConfigMetaDataBill?.reportDashboardColumnsConfig?.ReportUniqueColumn,
-          ReportResultData: '',
-          ReportUseAllData: '0'
-        };
-
-        oGbThis.oRestApiService.getPostApiResponse(
-
-          sGbComponentId,
-          'getGridReportWrapperResult',
-          oDataInPackets,
-          true,
-
-          (res: any) => {
-
-            console.log('BILL RESULT => ', res);
-
-            oGbThis.billTrackingDetails = res?.oDataOutPackets?.Result1 || [];       // Head
-            oGbThis.billTrackingItemDetails = res?.oDataOutPackets?.Result2 || [];   // Details
-
-
-            console.log('Result3 billTrackingItemDetails Data =>', oGbThis.billTrackingItemDetails);
-            console.log('Result3 billTrackingItemDetails Count =>', oGbThis.billTrackingItemDetails.length);
-            console.log('billTrackingItemDetails Columns =>', oGbThis.drsDetailsColumnDefs);
-            console.log('Show billTrackingItemDetails Grid =>', oGbThis.showBillTrackingItem);
-
-            oGbThis.billForwardDetails = res?.oDataOutPackets?.Result3 || [];
-            oGbThis.billSubmissionDetails = res?.oDataOutPackets?.Result4 || [];
-            oGbThis.receiptDetails = res?.oDataOutPackets?.Result5 || [];
-
-
-            oGbThis.showBillTracking = oGbThis.billTrackingDetails.length > 0;
-            oGbThis.showBillTrackingItem = oGbThis.billTrackingItemDetails.length > 0;
-            oGbThis.showBillForward = oGbThis.billForwardDetails.length > 0;
-            oGbThis.showBillSubmission = oGbThis.billSubmissionDetails.length > 0;
-            oGbThis.showReceipt = oGbThis.receiptDetails.length > 0;
-
-          }
-        );
-      }
-    );
+    oGbThis.oRestApiService.getPostApiResponse('LGT_TOOLS', 'executesp', request, true, (res: any) => {
+      const p = res?.oDataOutPackets || {};
+      oGbThis.billTrackingDetails = p.Result1 || [];
+      oGbThis.billTrackingItemDetails = p.Result2 || [];
+      oGbThis.billForwardDetails = p.Result3 || [];
+      oGbThis.billSubmissionDetails = p.Result4 || [];
+      oGbThis.receiptDetails = p.Result5 || [];
+      oGbThis.billTrackingColumnDefs = oGbThis.buildTrackingColumns(oGbThis.billTrackingDetails, 'BillTracking');
+      oGbThis.billTrackingItemColumnDefs = oGbThis.buildTrackingColumns(oGbThis.billTrackingItemDetails, 'BILLTRACKINGDETAILS');
+      oGbThis.billForwardColumnDefs = oGbThis.buildTrackingColumns(oGbThis.billForwardDetails, 'BILLFORWARD');
+      oGbThis.billSubmissionColumnDefs = oGbThis.buildTrackingColumns(oGbThis.billSubmissionDetails, 'BILLSUBMISSION');
+      oGbThis.receiptColumnDefs = oGbThis.buildTrackingColumns(oGbThis.receiptDetails, 'RECEIPT');
+      oGbThis.showBillTracking = oGbThis.billTrackingDetails.length > 0;
+      oGbThis.showBillTrackingItem = oGbThis.billTrackingItemDetails.length > 0;
+      oGbThis.showBillForward = oGbThis.billForwardDetails.length > 0;
+      oGbThis.showBillSubmission = oGbThis.billSubmissionDetails.length > 0;
+      oGbThis.showReceipt = oGbThis.receiptDetails.length > 0;
+    });
   },
 
   getLhsTrackingResultDataList(): void {
-
-    sGbReportNameLhs = "tracking_lhs_main";
-    oGbThis.getPageDataLhs('LHS_TRACKING');
-    sGbReportNameLhs = "tracking_lhs_details_main";
-    oGbThis.getPageDataLhs('LHS_TRACKING_DETAILS');
-    sGbReportNameLhs = "tracking_lhs_lar_details";
-    oGbThis.getPageDataLhs('LHS_LAR_DETAILS');
-     sGbReportNameLhs = "tracking_lhs_payment_details";
-    oGbThis.getPageDataLhs('LHS_PAYMENT_DETAILS');
-
-
-    const oDataPagePackets: any = { ReportName: sGbReportNameLhs, AppVariableNames: '', AppListRefNames: '' };
-
-    oGbThis.oRestApiService.getPostApiResponse(sGbComponentId, 'getGridReportPageData', oDataPagePackets, true,
-
-      (pageRes: any) => {
-
-        console.log('LHS PAGE DATA => ', pageRes);
-
-        oGbThis.oReportConfigMetaDataLhs = pageRes?.DataOutPackets?.['ReportConfigMetaData']
-          ? JSON.parse(pageRes.DataOutPackets['ReportConfigMetaData']) : {};
-
-        const oDataInPackets: GridReportParameters = {
-
-          ReportName: sGbReportNameLhs,
-          ReportSqlParameters: JSON.stringify({ sLhsNo: oGbThis.searchModelLhs.LhsNo }),
-          ReportApiContext: GridReportApiContext.RunReportOnly.toString(),
-          ReportLogicalSqlId: oGbThis.oReportConfigMetaDataLhs?.LogicalSqlId,
-          ReportDisplayColumns: "",
-          ReportUniqueField: oGbThis.oReportConfigMetaDataLhs?.reportDashboardColumnsConfig?.ReportUniqueColumn || "",
-          ReportResultData: '',
-          ReportUseAllData: '0'
-        };
-
-        oGbThis.oRestApiService.getPostApiResponse(sGbComponentId, 'getGridReportWrapperResult', oDataInPackets, true,
-
-          (res: any) => {
-
-            console.log('LHS RESULT => ', res);
-
-            oGbThis.LhsheadTab = [...(res?.oDataOutPackets?.Result1 || [])];
-            oGbThis.LhsDetailsTab = [...(res?.oDataOutPackets?.Result2 || [])];
-            oGbThis.LhsLarDetails = [...(res?.oDataOutPackets?.Result3 || [])];
-            oGbThis.LhspaymentDetails = [...(res?.oDataOutPackets?.Result4 || [])];
-
-
-            oGbThis.showLhsHeadTab = oGbThis.LhsheadTab.length > 0;
-            oGbThis.showLhsDetailsTab = oGbThis.LhsDetailsTab.length > 0;
-            oGbThis.showLhsLarDetails = oGbThis.LhsLarDetails.length > 0;
-            oGbThis.showLhsPayment = oGbThis.LhspaymentDetails.length > 0;
-
-            console.log('Result 2 => ', oGbThis.LhsDetailsTab);
-
-          }
-        );
-      }
-    );
+    const request: any = {
+      ProcedureName: 'lgt_sp_Lhs_Tracking',
+      Parms: JSON.stringify({ sLhsNo: (oGbThis.searchModelLhs.LhsNo || '').trim() }),
+      SendSessionData: 'false'
+    };
+    oGbThis.oRestApiService.getPostApiResponse('LGT_TOOLS', 'executesp', request, true, (res: any) => {
+      const p = res?.oDataOutPackets || {};
+      oGbThis.LhsheadTab = p.Result1 || [];
+      oGbThis.LhsDetailsTab = p.Result2 || [];
+      oGbThis.LhsLarDetails = p.Result3 || [];
+      oGbThis.LhspaymentDetails = p.Result4 || [];
+      oGbThis.lhsTabColumnDefs = oGbThis.buildTrackingColumns(oGbThis.LhsheadTab, 'LHS_TRACKING');
+      oGbThis.lhsTabDetailsColumnDefs = oGbThis.buildTrackingColumns(oGbThis.LhsDetailsTab, 'LHS_TRACKING_DETAILS');
+      oGbThis.lhsLarDetailsColumnDefs = oGbThis.buildTrackingColumns(oGbThis.LhsLarDetails, 'LHS_LAR_DETAILS');
+      oGbThis.lhsPaymentColumnDefs = oGbThis.buildTrackingColumns(oGbThis.LhspaymentDetails, 'LHS_PAYMENT_DETAILS');
+      oGbThis.showLhsHeadTab = oGbThis.LhsheadTab.length > 0;
+      oGbThis.showLhsDetailsTab = oGbThis.LhsDetailsTab.length > 0;
+      oGbThis.showLhsLarDetails = oGbThis.LhsLarDetails.length > 0;
+      oGbThis.showLhsPayment = oGbThis.LhspaymentDetails.length > 0;
+    });
   },
   getGdmTrackingResultDataList(): void {
-
-    sGbReportNameGdm = "tracking_gdm_main";
-    oGbThis.getPageDataGdm('GDM_TRACKING');
-
-    sGbReportNameGdm = "tracking_gdm_details";
-    oGbThis.getPageDataGdm('GDM_TRACKING_DETAILS');
-
-    sGbReportNameGdm = "tracking_Gdm_Lar_Details";
-    oGbThis.getPageDataGdm('GDM_LAR_DETAILS');
-
-    const oDataPagePackets: any = {
-
-      ReportName: sGbReportNameGdm,
-      AppVariableNames: '',
-      AppListRefNames: ''
+    const request: any = {
+      ProcedureName: 'lgt_sp_Gdm_Tracking',
+      Parms: JSON.stringify({ sGdmNo: (oGbThis.searchModelGdm.GdmNo || '').trim() }),
+      SendSessionData: 'false'
     };
-
-    oGbThis.oRestApiService.getPostApiResponse(sGbComponentId, 'getGridReportPageData', oDataPagePackets, true,
-      (pageRes: any) => {
-
-        console.log('GDM PAGE DATA => ', pageRes);
-
-        oGbThis.oReportConfigMetaDataGdm = pageRes?.DataOutPackets?.['ReportConfigMetaData']
-          ? JSON.parse(pageRes.DataOutPackets['ReportConfigMetaData']) : {};
-
-        const oDataInPackets: GridReportParameters = {
-
-          ReportName: sGbReportNameGdm,
-          ReportSqlParameters: JSON.stringify({ sGdmNo: oGbThis.searchModelGdm.GdmNo }),
-          ReportApiContext: GridReportApiContext.RunReportOnly.toString(),
-          ReportLogicalSqlId: oGbThis.oReportConfigMetaDataGdm?.LogicalSqlId,
-          ReportDisplayColumns: "",
-          ReportUniqueField: oGbThis.oReportConfigMetaDataGdm?.reportDashboardColumnsConfig?.ReportUniqueColumn || "",
-          ReportResultData: '',
-          ReportUseAllData: '0'
-        };
-
-        oGbThis.oRestApiService.getPostApiResponse(sGbComponentId, 'getGridReportWrapperResult', oDataInPackets, true,
-
-          (res: any) => {
-
-            console.log('GDM RESULT => ', res);
-
-            oGbThis.gdmHeadDetails = [...(res?.oDataOutPackets?.Result1 || [])];
-            oGbThis.gdmItemDetails = [...(res?.oDataOutPackets?.Result2 || [])];
-            oGbThis.gdmLarDetailsTab = [...(res?.oDataOutPackets?.Result3 || [])];
-
-            oGbThis.showGdmHead = oGbThis.gdmHeadDetails.length > 0;
-            oGbThis.showGdmDetails = oGbThis.gdmItemDetails.length > 0;
-            oGbThis.showGdmLarDetailsTab = oGbThis.gdmLarDetailsTab.length > 0;
-          }
-        );
-      }
-    );
+    oGbThis.oRestApiService.getPostApiResponse('LGT_TOOLS', 'executesp', request, true, (res: any) => {
+      const p = res?.oDataOutPackets || {};
+      oGbThis.gdmHeadDetails = p.Result1 || [];
+      oGbThis.gdmItemDetails = p.Result2 || [];
+      oGbThis.gdmLarDetailsTab = p.Result3 || [];
+      oGbThis.gdmHeadColumnDefs = oGbThis.buildTrackingColumns(oGbThis.gdmHeadDetails, 'GDM_TRACKING');
+      oGbThis.gdmDetailsColumnDefs = oGbThis.buildTrackingColumns(oGbThis.gdmItemDetails, 'GDM_TRACKING_DETAILS');
+      oGbThis.gdmLarDetailsColumnDefs = oGbThis.buildTrackingColumns(oGbThis.gdmLarDetailsTab, 'GDM_LAR_DETAILS');
+      oGbThis.showGdmHead = oGbThis.gdmHeadDetails.length > 0;
+      oGbThis.showGdmDetails = oGbThis.gdmItemDetails.length > 0;
+      oGbThis.showGdmLarDetailsTab = oGbThis.gdmLarDetailsTab.length > 0;
+    });
   },
   getLarTrackingResultDataList(): void {
-
-    sGbReportNameLar = "tracking_lar_main";
-    oGbThis.getPageDataLar('LAR_TRACKING');
-
-    sGbReportNameLar = "tracking_lar_tab_details";
-    oGbThis.getPageDataLar('LAR_TRACKING_DETAILS');
-
-    sGbReportNameLar = "tracking_lar_extra_details";
-    oGbThis.getPageDataLar('LAR_TRACKING_EXTRA_DETAILS');
-
-    const oDataPagePackets: any = {
-
-      ReportName: sGbReportNameLar,
-      AppVariableNames: '',
-      AppListRefNames: ''
+    const request: any = {
+      ProcedureName: 'lgt_sp_Lar_Tracking',
+      Parms: JSON.stringify({ sLarNo: (oGbThis.searchModelLar.LarNo || '').trim() }),
+      SendSessionData: 'false'
     };
-
-    oGbThis.oRestApiService.getPostApiResponse(
-
-      sGbComponentId,
-      'getGridReportPageData',
-      oDataPagePackets,
-      true,
-
-      (pageRes: any) => {
-
-        console.log('LAR PAGE DATA => ', pageRes);
-
-        oGbThis.oReportConfigMetaDataLar =
-          pageRes?.DataOutPackets?.['ReportConfigMetaData']
-            ? JSON.parse(pageRes.DataOutPackets['ReportConfigMetaData'])
-            : {};
-
-        const oDataInPackets: GridReportParameters = {
-
-          ReportName: sGbReportNameLar,
-
-          ReportSqlParameters: JSON.stringify({
-            sLarNo: oGbThis.searchModelLar.LarNo
-          }),
-
-          ReportApiContext: GridReportApiContext.RunReportOnly.toString(),
-
-          ReportLogicalSqlId:
-            oGbThis.oReportConfigMetaDataLar?.LogicalSqlId,
-
-          ReportDisplayColumns: "",
-
-          ReportUniqueField:
-            oGbThis.oReportConfigMetaDataLar
-              ?.reportDashboardColumnsConfig
-              ?.ReportUniqueColumn || "",
-
-          ReportResultData: '',
-
-          ReportUseAllData: '0'
-        };
-
-        oGbThis.oRestApiService.getPostApiResponse(
-
-          sGbComponentId,
-          'getGridReportWrapperResult',
-          oDataInPackets,
-          true,
-
-          (res: any) => {
-
-            console.log('LAR RESULT => ', res);
-
-            oGbThis.larHeadDetails =
-              [...(res?.oDataOutPackets?.Result1 || [])];
-
-            oGbThis.larItemDetails =
-              [...(res?.oDataOutPackets?.Result2 || [])];
-
-            oGbThis.larExtraDetails =
-              [...(res?.oDataOutPackets?.Result3 || [])];
-
-            console.log('Result3 Data =>', oGbThis.larExtraDetails);
-            console.log('Result3 Count =>', oGbThis.larExtraDetails.length);
-            console.log('Extra Columns =>', oGbThis.larExtraDetailsColumnDefs);
-            console.log('Show Extra Grid =>', oGbThis.showLarExtraDetails);
-
-
-            oGbThis.larItemDetails = res?.oDataOutPackets?.Result2 || [];
-
-            console.log(oGbThis.larItemDetails);
-            console.log(Array.isArray(oGbThis.larItemDetails));
-
-            oGbThis.showLarHead =
-              oGbThis.larHeadDetails.length > 0;
-
-            oGbThis.showLarDetailsTab =
-              oGbThis.larItemDetails.length > 0;
-
-            oGbThis.showLarExtraDetails =
-              oGbThis.larExtraDetails.length > 0;
-          }
-        );
-      }
-    );
+    oGbThis.oRestApiService.getPostApiResponse('LGT_TOOLS', 'executesp', request, true, (res: any) => {
+      const p = res?.oDataOutPackets || {};
+      oGbThis.larHeadDetails = p.Result1 || [];
+      oGbThis.larItemDetails = p.Result2 || [];
+      oGbThis.larExtraDetails = p.Result3 || [];
+      oGbThis.larHeadColumnDefs = oGbThis.buildTrackingColumns(oGbThis.larHeadDetails, 'LAR_TRACKING');
+      oGbThis.larDetailsColumnDefs = oGbThis.buildTrackingColumns(oGbThis.larItemDetails, 'LAR_TRACKING_DETAILS');
+      oGbThis.larExtraDetailsColumnDefs = oGbThis.buildTrackingColumns(oGbThis.larExtraDetails, 'LAR_TRACKING_EXTRA_DETAILS');
+      oGbThis.showLarHead = oGbThis.larHeadDetails.length > 0;
+      oGbThis.showLarDetailsTab = oGbThis.larItemDetails.length > 0;
+      oGbThis.showLarExtraDetails = oGbThis.larExtraDetails.length > 0;
+    });
   },
   getFirstMileTrackingResultDataList(): void {
-
-    sGbReportNameFirstMile = "tracking_firstmile_main";
-    oGbThis.getPageDataFirstMile('FIRSTMILE_TRACKING');
-
-    sGbReportNameFirstMile = "tracking_firstmile_details";
-    oGbThis.getPageDataFirstMile('FIRSTMILE_TRACKING_DETAILS');
-
-    const oDataPagePackets: any = {
-
-      ReportName: sGbReportNameFirstMile,
-      AppVariableNames: '',
-      AppListRefNames: ''
+    const request: any = {
+      ProcedureName: 'lgt_sp_tracking_firstmile',
+      Parms: JSON.stringify({
+        sFirstMileNo: (oGbThis.searchModelFirstMile.FirstMileNo || '').trim()
+      }),
+      SendSessionData: 'false'
     };
-
-    oGbThis.oRestApiService.getPostApiResponse(
-
-      sGbComponentId,
-      'getGridReportPageData',
-      oDataPagePackets,
-      true,
-
-      (pageRes: any) => {
-
-        oGbThis.oReportConfigMetaDataFirstMile =
-          pageRes?.DataOutPackets?.['ReportConfigMetaData']
-            ? JSON.parse(pageRes.DataOutPackets['ReportConfigMetaData'])
-            : {};
-
-        const oDataInPackets: GridReportParameters = {
-
-          ReportName: sGbReportNameFirstMile,
-
-          ReportSqlParameters: JSON.stringify({
-
-            sFirstMileNo:
-              oGbThis.searchModelFirstMile.FirstMileNo
-          }),
-
-          ReportApiContext: GridReportApiContext.RunReportOnly.toString(),
-
-          ReportLogicalSqlId: oGbThis.oReportConfigMetaDataFirstMile?.LogicalSqlId,
-
-          ReportDisplayColumns: "",
-          ReportUniqueField:
-            oGbThis.oReportConfigMetaDataFirstMile
-              ?.reportDashboardColumnsConfig
-              ?.ReportUniqueColumn || "",
-          ReportResultData: '',
-          ReportUseAllData: '0'
-        };
-
-        oGbThis.oRestApiService.getPostApiResponse(
-          sGbComponentId,
-          'getGridReportWrapperResult',
-          oDataInPackets,
-          true,
-
-          (res: any) => {
-
-            console.log('FIRSTMILE RESULT => ', res);
-
-            oGbThis.firstMileHeadDetails = [...(res?.oDataOutPackets?.Result1 || [])];
-
-            oGbThis.firstMileItemDetails = [...(res?.oDataOutPackets?.Result2 || [])];
-
-            oGbThis.showFirstMileHead = oGbThis.firstMileHeadDetails.length > 0;
-
-            oGbThis.showFirstMileDetails = oGbThis.firstMileItemDetails.length > 0;
-
-            console.log('FIRSTMILE RESULT =>', res);
-
-            console.log('Result1 =>', res?.oDataOutPackets?.Result1);
-            console.log('Result2 =>', res?.oDataOutPackets?.Result2);
-
-            console.log('Head Cols =>', oGbThis.firstMileHeadColumnDefs);
-            console.log('Detail Cols =>', oGbThis.firstMileDetailsColumnDefs);
-          }
-        );
-      }
-    );
+    oGbThis.oRestApiService.getPostApiResponse('LGT_TOOLS', 'executesp', request, true, (res: any) => {
+      const p = res?.oDataOutPackets || {};
+      oGbThis.firstMileHeadDetails = p.Result1 || [];
+      oGbThis.firstMileItemDetails = p.Result2 || [];
+      oGbThis.firstMileHeadColumnDefs = oGbThis.buildTrackingColumns(oGbThis.firstMileHeadDetails, 'FIRSTMILE_TRACKING');
+      oGbThis.firstMileDetailsColumnDefs = oGbThis.buildTrackingColumns(oGbThis.firstMileItemDetails, 'FIRSTMILE_TRACKING_DETAILS');
+      oGbThis.showFirstMileHead = oGbThis.firstMileHeadDetails.length > 0;
+      oGbThis.showFirstMileDetails = oGbThis.firstMileItemDetails.length > 0;
+    });
   },
   getDrsTrackingResultDataList(): void {
-
-    sGbReportNameDrs = "tracking_drs_main";
-    oGbThis.getPageDataDrs('DRS_TRACKING');
-
-    sGbReportNameDrs = "tracking_drs_details";
-    oGbThis.getPageDataDrs('DRS_TRACKING_DETAILS');
-
-    const oDataPagePackets: any = {
-
-      ReportName: sGbReportNameDrs,
-      AppVariableNames: '',
-      AppListRefNames: ''
+    const request: any = {
+      ProcedureName: 'lgt_sp_DRS_Tracking',
+      Parms: JSON.stringify({
+        sDrsNo: (oGbThis.searchModelDrs.DrsNo || '').trim()
+      }),
+      SendSessionData: 'false'
     };
-
-    oGbThis.oRestApiService.getPostApiResponse(
-
-      sGbComponentId,
-      'getGridReportPageData',
-      oDataPagePackets,
-      true,
-
-      (pageRes: any) => {
-
-        oGbThis.oReportConfigMetaDataDrs =
-          pageRes?.DataOutPackets?.['ReportConfigMetaData']
-            ? JSON.parse(pageRes.DataOutPackets['ReportConfigMetaData'])
-            : {};
-
-        const oDataInPackets: GridReportParameters = {
-
-          ReportName: sGbReportNameDrs,
-
-          ReportSqlParameters: JSON.stringify({
-            sDrsNo: oGbThis.searchModelDrs.DrsNo
-          }),
-
-          ReportApiContext:
-            GridReportApiContext.RunReportOnly.toString(),
-
-          ReportLogicalSqlId:
-            oGbThis.oReportConfigMetaDataDrs?.LogicalSqlId,
-
-          ReportDisplayColumns: "",
-
-          ReportUniqueField:
-            oGbThis.oReportConfigMetaDataDrs
-              ?.reportDashboardColumnsConfig
-              ?.ReportUniqueColumn || "",
-
-          ReportResultData: '',
-          ReportUseAllData: '0'
-        };
-
-        oGbThis.oRestApiService.getPostApiResponse(
-
-          sGbComponentId,
-          'getGridReportWrapperResult',
-          oDataInPackets,
-          true,
-
-          (res: any) => {
-
-            console.log('DRS RESULT => ', res);
-
-            oGbThis.drsHeadDetails =
-              [...(res?.oDataOutPackets?.Result1 || [])];
-
-            oGbThis.drsItemDetails =
-              [...(res?.oDataOutPackets?.Result2 || [])];
-
-            console.log('DRS Details Data =>', oGbThis.drsHeadDetails);
-            console.log('DRS Item Details Count =>', oGbThis.drsItemDetails.length);
-            console.log('DRS Item Details Columns =>', oGbThis.drsItemColumnDefs);
-            console.log('Show DRS Item Details Grid =>', oGbThis.showDrsDetails);
-
-
-            oGbThis.showDrsHead =
-              oGbThis.drsHeadDetails.length > 0;
-
-            oGbThis.showDrsDetails =
-              oGbThis.drsItemDetails.length > 0;
-          }
-        );
-      }
-    );
+    oGbThis.oRestApiService.getPostApiResponse('LGT_TOOLS', 'executesp', request, true, (res: any) => {
+      const p = res?.oDataOutPackets || {};
+      oGbThis.drsHeadDetails = p.Result1 || [];
+      oGbThis.drsItemDetails = p.Result2 || [];
+      oGbThis.drsHeadColumnDefs = oGbThis.buildTrackingColumns(oGbThis.drsHeadDetails, 'DRS_TRACKING');
+      oGbThis.drsDetailsColumnDefs = oGbThis.buildTrackingColumns(oGbThis.drsItemDetails, 'DRS_TRACKING_DETAILS');
+      oGbThis.showDrsHead = oGbThis.drsHeadDetails.length > 0;
+      oGbThis.showDrsDetails = oGbThis.drsItemDetails.length > 0;
+    });
   }
 };

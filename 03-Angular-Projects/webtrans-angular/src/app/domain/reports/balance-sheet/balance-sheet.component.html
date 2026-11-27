@@ -88,41 +88,22 @@
       </div>
     </div>
 
-    <div class="finance-statement-grid">
-      <section class="finance-statement-column">
-        <div class="finance-column-heading finance-assets-heading">
-          <span class="finance-column-icon"><i class="mdi mdi-domain"></i></span>
-          <div><h3>Assets</h3><span>Resources owned or controlled</span></div>
-        </div>
-        <ag-grid-angular class="ag-theme-alpine ag-theme-custom finance-report-grid"
-          [class.finance-report-grid-empty-data]="!aReportDataResultLeft?.length"
-          [rowData]="aReportDataResultLeft" [columnDefs]="aColumnDefsLeft"
-          [defaultColDef]="oDefaultColDefLeft" [groupDisplayType]="'singleColumn'"
-          [groupDefaultExpanded]="-1" [animateRows]="true" [getRowHeight]="getRowHeight"
-          [getRowStyle]="getRowStyle" (gridReady)="onGridReadyLeft($event)">
-        </ag-grid-angular>
-        <div class="finance-grid-empty" *ngIf="!aReportDataResultLeft?.length">
-          {{lHasRunReport ? 'No asset rows were returned for the selected filters.' : 'Run the report to view asset balances.'}}
-        </div>
-      </section>
-
-      <section class="finance-statement-column">
-        <div class="finance-column-heading finance-liability-heading">
-          <span class="finance-column-icon"><i class="mdi mdi-bank-outline"></i></span>
-          <div><h3>Equity &amp; Liabilities</h3><span>Capital, obligations and provisions</span></div>
-        </div>
-        <ag-grid-angular class="ag-theme-alpine ag-theme-custom finance-report-grid"
-          [class.finance-report-grid-empty-data]="!aReportDataResultRight?.length"
-          [rowData]="aReportDataResultRight" [columnDefs]="aColumnDefsRight"
-          [defaultColDef]="oDefaultColDefRight" [groupDisplayType]="'singleColumn'"
-          [groupDefaultExpanded]="-1" [animateRows]="true" [getRowHeight]="getRowHeight"
-          [getRowStyle]="getRowStyle" (gridReady)="onGridReadyRight($event)">
-        </ag-grid-angular>
-        <div class="finance-grid-empty" *ngIf="!aReportDataResultRight?.length">
-          {{lHasRunReport ? 'No equity or liability rows were returned for the selected filters.' : 'Run the report to view equity and liability balances.'}}
-        </div>
-      </section>
-    </div>
+    <section class="finance-statement-column finance-single-statement">
+      <div class="finance-column-heading finance-assets-heading">
+        <span class="finance-column-icon"><i class="mdi mdi-file-table-outline"></i></span>
+        <div><h3>Equity, Liabilities and Assets</h3><span>Expand any group to review its ledgers and vouchers</span></div>
+      </div>
+      <ag-grid-angular class="ag-theme-alpine ag-theme-custom finance-report-grid finance-report-grid-single"
+        [class.finance-report-grid-empty-data]="!aReportDataResult?.length"
+        [rowData]="aReportDataResult" [columnDefs]="aColumnDefsLeft"
+        [defaultColDef]="oDefaultColDefLeft" [groupDisplayType]="'singleColumn'"
+        [groupDefaultExpanded]="-1" [animateRows]="true" [getRowHeight]="getRowHeight"
+        [getRowStyle]="getRowStyle" (gridReady)="onGridReadyLeft($event)">
+      </ag-grid-angular>
+      <div class="finance-grid-empty" *ngIf="!aReportDataResult?.length">
+        {{lHasRunReport ? 'No Balance Sheet rows were returned for the selected filters.' : 'Run the report to view the complete Balance Sheet.'}}
+      </div>
+    </section>
     <div class="finance-paper-foot">
       <i class="mdi mdi-information-outline"></i>
       Figures are based on the selected filters. Review grouping and ledger mappings before finalisation.

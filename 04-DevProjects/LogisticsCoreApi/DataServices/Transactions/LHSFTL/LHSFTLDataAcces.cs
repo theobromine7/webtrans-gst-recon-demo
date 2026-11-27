@@ -21,6 +21,7 @@
 //using LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.Gdm;
 using LogisticsCoreApi.DataModel.RafaiWFOrm.Masters.Accounts;
 using LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.LHSFTL;
+using LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.Expense;
 using LogisticsCoreApi.DataServices.Domain;
 using LogisticsCoreApi.DomainDesign;
 using Microsoft.AspNetCore.Http;
@@ -141,24 +142,34 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
 
             oRetValue.Add("AppVariables", AppDataAccess.getAppVariables(sAppVariableNames));
             oRetValue.Add("DropdownList", JsonConvert.SerializeObject(oDropdownListData));
-            oRetValue.Add("LhsEmptyRecords", JsonConvert.SerializeObject(getLhsEmptyRecords(oLogisticSessionData, oDropdownListData)));
+            List<ObjectReference> oAdvanceChargeHeads = getChargeHeadsForTemplate("LHSADVANCE", true);
+            List<ObjectReference> oExpenseChargeHeads = getChargeHeadsForTemplate("TRIPENTRY", false);
+            oRetValue.Add("LhsEmptyRecords", JsonConvert.SerializeObject(getLhsEmptyRecords(oLogisticSessionData, oDropdownListData, oAdvanceChargeHeads)));
             oRetValue.Add("LhsDataEntity", JsonConvert.SerializeObject(getLhsEntityGraph(nEntityRowId, oLogisticSessionData)));
             oRetValue.Add("GdmDetailEmptyRecord", JsonConvert.SerializeObject(getGdmDetailEmptyRecord()));
-            oRetValue.Add("AddExpDetailEmptyRecord", JsonConvert.SerializeObject(getLhsAddExpEmptyRecord()));
+            oRetValue.Add("AddExpDetailEmptyRecord", JsonConvert.SerializeObject(getLhsAddExpEmptyRecord(oLogisticSessionData)));
+            oRetValue.Add("LhsAdvanceChargeHeads", JsonConvert.SerializeObject(oAdvanceChargeHeads));
+            oRetValue.Add("LhsExpenseChargeHeads", JsonConvert.SerializeObject(oExpenseChargeHeads));
 
             //oRetValue.Add("DetailEmptyRecord", JsonConvert.SerializeObject(getRouteEmptyRecord()));
 
 
             return oRetValue;
         }
-        private static LhsAdditionalExp getLhsAddExpEmptyRecord()
+        private static ExpenseHead getLhsAddExpEmptyRecord(LogisticSessionData oLogisticSessionData)
         {
-            LhsAdditionalExp oRetValue = new LhsAdditionalExp();
+            ExpenseHead oRetValue = (ExpenseHead)RafaiWFOrmImplementation.getNewDataObject(typeof(ExpenseHead));
+            oRetValue.CreateBranch = oLogisticSessionData.LoginBranch;
+            oRetValue.Dept = oLogisticSessionData.LoginDept;
+            oRetValue.BusAccount = oLogisticSessionData.LoginAccount;
+            oRetValue.FinancialYear = oLogisticSessionData.FinancialYearObj;
+            oRetValue.CreatedBy = oLogisticSessionData.LoginUser;
+            oRetValue.DataState.DBAction = DBActionState.Create;
 
             ApiLogService.writeApiLog(LogType.Debug, "getGdmDetailEmptyRecord() 01", JsonConvert.SerializeObject(oRetValue));
             return oRetValue;
         }
-        private static Dictionary<string, string> getLhsEmptyRecords(LogisticSessionData oLogisticSessionData, Dictionary<string, List<AppDropdownListElement>> oDropdownListData)
+        private static Dictionary<string, string> getLhsEmptyRecords(LogisticSessionData oLogisticSessionData, Dictionary<string, List<AppDropdownListElement>> oDropdownListData, List<ObjectReference> oAdvanceChargeHeads)
         {
             LhsDetail oLhsDetail = (LhsDetail)RafaiWFOrmImplementation.getNewDataObject(typeof(LhsDetail));
             LhsAdvance oLhsAdvance = (LhsAdvance)RafaiWFOrmImplementation.getNewDataObject(typeof(LhsAdvance));
@@ -171,6 +182,9 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
 
             oLhsAdvance.PayableAtBranch.Code = oLogisticSessionData.LoginBranch.Code;
             oLhsAdvance.PayableAtBranch.Text = oLogisticSessionData.LoginBranch.Text;
+            oLhsAdvance.ChargeHead = oAdvanceChargeHeads.FirstOrDefault(o => String.Equals(o.Text, "ADVANCE", StringComparison.OrdinalIgnoreCase))
+                ?? oAdvanceChargeHeads.FirstOrDefault()
+                ?? new ObjectReference { Code = "-1", Text = "" };
             oLhsEmptyRecords.Add("LhsAdvance", JsonConvert.SerializeObject(oLhsAdvance));
 
             oAppDropdownListElement = UtilityDataAccess.getAppDropdownListElementByRefText(oDropdownListData, "LHS_ROUTE_STATUS", "DISPATCHED");
@@ -182,6 +196,60 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
             oLhsEmptyRecords.Add("LhsRoute", JsonConvert.SerializeObject(oLhsRoute));
 
             return oLhsEmptyRecords;
+        }
+
+        private static List<ObjectReference> getChargeHeadsForTemplate(string sTemplateId, bool lFallbackToAdvance)
+        {
+            var oResult = new List<ObjectReference>();
+            using SqlConnection oSqlConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn);
+            using SqlCommand oSqlCmd = new SqlCommand(@"
+                SELECT DISTINCT ch.row_id, ch.title
+                FROM dbo.tbl_chrg_tmpl_def t WITH (NOLOCK)
+                JOIN dbo.tbl_chrg_tmpl_det d WITH (NOLOCK)
+                  ON d.chrg_tmpl_det2chrg_tmpl_def = t.row_id
+                JOIN dbo.tbl_chrg_head ch WITH (NOLOCK)
+                  ON ch.row_id = d.chrg_tmpl_det2chrg_head
+                WHERE UPPER(t.tml_id) = UPPER(@TemplateId)
+                ORDER BY ch.title;", oSqlConn);
+            oSqlCmd.Parameters.Add("@TemplateId", SqlDbType.VarChar, 50).Value = sTemplateId;
+            oSqlConn.Open();
+            using (SqlDataReader oReader = oSqlCmd.ExecuteReader())
+            {
+                while (oReader.Read())
+                    oResult.Add(new ObjectReference { Code = Convert.ToString(oReader["row_id"]), Text = Convert.ToString(oReader["title"]) });
+            }
+
+            if (lFallbackToAdvance && oResult.Count == 0)
+            {
+                using SqlCommand oFallbackCmd = new SqlCommand(@"
+                    SELECT TOP (1) row_id, title
+                    FROM dbo.tbl_chrg_head WITH (NOLOCK)
+                    WHERE UPPER(chrg_code) = '@ADV' OR UPPER(title) = 'ADVANCE'
+                    ORDER BY CASE WHEN UPPER(title) = 'ADVANCE' THEN 0 ELSE 1 END, row_id;", oSqlConn);
+                using SqlDataReader oReader = oFallbackCmd.ExecuteReader();
+                if (oReader.Read())
+                    oResult.Add(new ObjectReference { Code = Convert.ToString(oReader["row_id"]), Text = Convert.ToString(oReader["title"]) });
+            }
+            return oResult;
+        }
+
+        private static ObjectReference getAppListElementReference(string sListRef, string sElementRef)
+        {
+            using SqlConnection oSqlConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn);
+            using SqlCommand oSqlCmd = new SqlCommand(@"
+                SELECT TOP (1) e.row_id, e.name
+                FROM dbo.tbl_app_list l WITH (NOLOCK)
+                JOIN dbo.tbl_app_list_elm e WITH (NOLOCK) ON e.list_elm2app_list = l.row_id
+                WHERE UPPER(l.list_ref) = UPPER(@ListRef)
+                  AND UPPER(e.elm_ref) = UPPER(@ElementRef)
+                ORDER BY e.row_id;", oSqlConn);
+            oSqlCmd.Parameters.Add("@ListRef", SqlDbType.VarChar, 100).Value = sListRef;
+            oSqlCmd.Parameters.Add("@ElementRef", SqlDbType.VarChar, 100).Value = sElementRef;
+            oSqlConn.Open();
+            using SqlDataReader oReader = oSqlCmd.ExecuteReader();
+            return oReader.Read()
+                ? new ObjectReference { Code = Convert.ToString(oReader["row_id"]), Text = Convert.ToString(oReader["name"]) }
+                : new ObjectReference { Code = "-1", Text = "" };
         }
 
         private static GdmDetail getGdmDetailEmptyRecord()
@@ -287,7 +355,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
                             oLhsEntity.gdmDetails = new List<GdmDetail>();
                             oLhsEntity.lhsAdvances = new List<LhsAdvance>();
                             oLhsEntity.lhsRoutes = new List<LhsRoute>();
-                            oLhsEntity.lhsAddExp = new List<LhsAdditionalExp>();
+                            oLhsEntity.lhsAddExp = new List<ExpenseHead>();
 
 
                             ApiLogService.writeApiLog(LogType.Debug, "getLhsEntityGraph() 01", String.Format("New LHS entity {0} {1} {2}", nEntityRowId, oLogisticSessionData.LoginBranch.Code!, aDataObjects.Count));
@@ -334,6 +402,13 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
                                 aDataObjects = new List<object>();
                                 aDataObjects = RafaiWFOrmImplementation.getSqlToObject(typeof(LhsAdvance), typeof(LhsAdvance).GetProperties(), oSqlReader);
                                 oLhsEntity.lhsAdvances = aDataObjects.Cast<LhsAdvance>().ToList();
+                                ObjectReference oDefaultAdvanceCharge = getChargeHeadsForTemplate("LHSADVANCE", true).FirstOrDefault()
+                                    ?? new ObjectReference { Code = "-1", Text = "" };
+                                foreach (LhsAdvance oAdvance in oLhsEntity.lhsAdvances)
+                                {
+                                    if (oAdvance.ChargeHead == null || !Int32.TryParse(oAdvance.ChargeHead.Code, out int nChargeId) || nChargeId < 1)
+                                        oAdvance.ChargeHead = new ObjectReference { Code = oDefaultAdvanceCharge.Code, Text = oDefaultAdvanceCharge.Text };
+                                }
                             }
 
                             // Read 5th result i.e. lhsRoutes
@@ -375,26 +450,88 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
                                 aDataObjects = RafaiWFOrmImplementation.getSqlToObject(typeof(GdmDetail), typeof(GdmDetail).GetProperties(), oSqlReader);
                                 oLhsEntity.gdmDetails = aDataObjects.Cast<GdmDetail>().ToList();
                             }
-                            //lhs add exp 
-                            if (oSqlReader.NextResult())
-                            {
-                                aDataObjects = new List<object>(); ; ; ;
-                                aDataObjects = RafaiWFOrmImplementation.getSqlToObject(typeof(LhsAdditionalExp), typeof(LhsAdditionalExp).GetProperties(), oSqlReader);
-                                oLhsEntity.lhsAddExp = aDataObjects.Cast<LhsAdditionalExp>().ToList();
-                                oLhsEntity.lhsAddExp.ForEach(detail => detail.DataState.DBAction = DBActionState.Update);
-
-                            }
                         }
                         oSqlConn.Close();
                     }
+                }
+                if (nEntityRowId > 0)
+                {
+                    hydrateAdvanceChargeHeads(nEntityRowId, oLhsEntity.lhsAdvances ?? new List<LhsAdvance>());
+                    oLhsEntity.lhsAddExp = getSharedLhsExpenses(nEntityRowId);
                 }
             }
             catch (Exception oException)
             {
                 ApiLogService.writeExceptionApiLog("Exception in getLhsEntityGraph()", oException);
+                throw;
             }
             ApiLogService.writeApiLog(LogType.Debug, "getLhsEntityGraph() 02", JsonConvert.SerializeObject(oLhsEntity));
             return oLhsEntity;
+        }
+
+        private static void hydrateAdvanceChargeHeads(int nLhsHeadRowId, List<LhsAdvance> oAdvances)
+        {
+            if (oAdvances.Count == 0) return;
+            var oById = oAdvances.ToDictionary(o => o.RowId);
+            using SqlConnection oSqlConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn);
+            using SqlCommand oSqlCmd = new SqlCommand(@"
+                SELECT a.row_id, a.charge2charge_head, ch.title
+                FROM dbo.tbl_lhs_advance a WITH (NOLOCK)
+                LEFT JOIN dbo.tbl_chrg_head ch WITH (NOLOCK) ON ch.row_id = a.charge2charge_head
+                WHERE a.lhs_advance2lhs_head = @LhsId;", oSqlConn);
+            oSqlCmd.Parameters.Add("@LhsId", SqlDbType.Int).Value = nLhsHeadRowId;
+            oSqlConn.Open();
+            using SqlDataReader oReader = oSqlCmd.ExecuteReader();
+            while (oReader.Read())
+            {
+                int nRowId = Convert.ToInt32(oReader["row_id"]);
+                if (!oById.TryGetValue(nRowId, out LhsAdvance? oAdvance) || oReader["charge2charge_head"] == DBNull.Value) continue;
+                oAdvance.ChargeHead = new ObjectReference
+                {
+                    Code = Convert.ToString(oReader["charge2charge_head"]),
+                    Text = Convert.ToString(oReader["title"])
+                };
+            }
+        }
+
+        private static List<ExpenseHead> getSharedLhsExpenses(int nLhsHeadRowId)
+        {
+            var oRows = new List<ExpenseHead>();
+            var oRowIds = new List<int>();
+            using (SqlConnection oSqlConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn))
+            {
+                using (SqlCommand oIdsCmd = new SqlCommand(@"
+                    IF EXISTS (SELECT 1 FROM dbo.TBL_LHS_ADDITIONAL_EXP WHERE lhs_addexp2lhs_head = @LhsId)
+                        THROW 50001, 'Legacy LHS expenses must be migrated before editing this LHS.', 1;
+                    SELECT row_id
+                    FROM dbo.TBL_TRIP_EXPENSE_DETAILS WITH (NOLOCK)
+                    WHERE lhs_id2lhs_head = @LhsId
+                       OR (ISNULL(lhs_id2lhs_head, 0) <= 0 AND Doc_Id = @LhsId AND Doc_Type2app_list =
+                           dbo.rwf_fn_getAppListElmRowId('CHALLAN_DOC_TYPE', 'LHS'))
+                    ORDER BY row_id;", oSqlConn))
+                {
+                    oIdsCmd.Parameters.Add("@LhsId", SqlDbType.Int).Value = nLhsHeadRowId;
+                    oSqlConn.Open();
+                    using SqlDataReader oReader = oIdsCmd.ExecuteReader();
+                    while (oReader.Read()) oRowIds.Add(Convert.ToInt32(oReader["row_id"]));
+                }
+
+                foreach (int nRowId in oRowIds)
+                {
+                    using SqlCommand oRowCmd = new SqlCommand("lgt_sp_getEntityGraphTripExpense", oSqlConn);
+                    oRowCmd.CommandType = CommandType.StoredProcedure;
+                    oRowCmd.Parameters.Add("@nEntityRowId", SqlDbType.Int).Value = nRowId;
+                    using SqlDataReader oReader = oRowCmd.ExecuteReader();
+                    List<object> oObjects = RafaiWFOrmImplementation.getSqlToObject(typeof(ExpenseHead), typeof(ExpenseHead).GetProperties(), oReader);
+                    if (oObjects.Count > 0)
+                    {
+                        ExpenseHead oRow = (ExpenseHead)oObjects[0];
+                        oRow.DataState.DBAction = DBActionState.Update;
+                        oRows.Add(oRow);
+                    }
+                }
+            }
+            return oRows;
         }
 
         public static ApiOutputWrap getNewLhsEntityGraph(CoreSessionData oCoreSessionData)
@@ -845,6 +982,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
             DateTime dPayDate;
             foreach (LhsAdvance oAdvance in oUserEntryLhsEntity.lhsAdvances!)
             {
+                if (oAdvance.DataState.DBAction == DBActionState.Delete) continue;
                 //DateTime.TryParse(oAdvance.PayDate.SqlValue,out dPayDate);
                 //dPayDate = dPayDate.Date;
 
@@ -931,6 +1069,35 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
                 oUserEntryLhsEntity.lhsHead.DataState.DBAction = DBActionState.Update;
             }
 
+            ObjectReference oLhsDocType = getAppListElementReference("CHALLAN_DOC_TYPE", "LHS");
+            ObjectReference oCreditPayMode = getAppListElementReference("BILL_RECEIPT_TYPES", "CREDIT");
+            ObjectReference oInitiatedStatus = getAppListElementReference("TRIP_EXPENSE_APPROVAL_STATUS", "INITIATED");
+            ObjectReference oOpenStatus = getAppListElementReference("TRIP_EXPENSE_STATUS", "OPEN");
+            if (oInitiatedStatus.Code == "-1") oInitiatedStatus = new ObjectReference { Code = "999539024", Text = "Initiated" };
+            if (oOpenStatus.Code == "-1") oOpenStatus = new ObjectReference { Code = "999539028", Text = "Open" };
+            DateTime dLhsDate = oUserEntryLhsEntity.lhsHead.CreateDate ?? DateTime.Now;
+
+            foreach (ExpenseHead oExpense in oUserEntryLhsEntity.lhsAddExp ?? new List<ExpenseHead>())
+            {
+                if (oExpense.DataState.DBAction == DBActionState.Delete) continue;
+                oExpense.LhsHead = new ObjectReference { Code = oUserEntryLhsEntity.lhsHead.RowId.ToString(), Text = oUserEntryLhsEntity.lhsHead.LhsNo ?? "" };
+                oExpense.DocNo = new ObjectReference { Code = oUserEntryLhsEntity.lhsHead.RowId.ToString(), Text = oUserEntryLhsEntity.lhsHead.LhsNo ?? "" };
+                oExpense.DocType = oLhsDocType;
+                oExpense.Vehicle = oUserEntryLhsEntity.lhsHead.VehicleRtoNo;
+                oExpense.CreatedDate ??= dLhsDate;
+                oExpense.TransactionDate ??= dLhsDate;
+                if (oExpense.PaymentMode == null || !Int32.TryParse(oExpense.PaymentMode.Code, out int nPayModeId) || nPayModeId < 1)
+                    oExpense.PaymentMode = oCreditPayMode;
+                if (oExpense.ApprovalStatus == null || !Int32.TryParse(oExpense.ApprovalStatus.Code, out int nApprovalId) || nApprovalId < 1)
+                    oExpense.ApprovalStatus = oInitiatedStatus;
+                if (oExpense.OpsStatus == null || !Int32.TryParse(oExpense.OpsStatus.Code, out int nStatusId) || nStatusId < 1)
+                    oExpense.OpsStatus = oOpenStatus;
+                oExpense.CreateBranch ??= oLogisticSessionData.LoginBranch;
+                oExpense.Dept ??= oLogisticSessionData.LoginDept;
+                oExpense.BusAccount ??= oLogisticSessionData.LoginAccount;
+                oExpense.FinancialYear ??= oLogisticSessionData.FinancialYearObj;
+                oExpense.CreatedBy ??= oLogisticSessionData.LoginUser;
+            }
             foreach (LhsCharge oLhsCharge in oUserEntryLhsEntity.lhsCharges!)
             {
                 //ApiLogService.writeApiLog(LogType.Debug, "Charges data flag checking 01", String.Format("{0} {1} {2}", oLhsCharge.ChargeCode, oLhsCharge.DataState.DBAction, oLhsCharge.Amount));
@@ -1116,12 +1283,12 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
                         typeof(LhsAdvance).GetProperties(), oPreProcessedLhsEntity.lhsHead.RowId)
                     );
 
-            aTableObjects = oPreProcessedLhsEntity.lhsAddExp.ToArray();
+            aTableObjects = (oPreProcessedLhsEntity.lhsAddExp ?? new List<ExpenseHead>()).ToArray();
             oSaveSqls.Add("LhsAdditionalExp",
                         RafaiWFOrmImplementation.getSaveSql(
-                        RafaiWFOrmImplementation.getObjectInfo(typeof(LhsAdditionalExp)),
+                        RafaiWFOrmImplementation.getObjectInfo(typeof(ExpenseHead)),
                         aTableObjects,
-                        typeof(LhsAdditionalExp).GetProperties(), oPreProcessedLhsEntity.lhsHead.RowId)
+                        typeof(ExpenseHead).GetProperties(), oPreProcessedLhsEntity.lhsHead.RowId)
                     );
 
             sSaveSql = sSaveSql + oSaveSqls["LhsHead"].DeleteSql;
@@ -1159,6 +1326,9 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
             sSaveSql = sSaveSql + oSaveSqls["LhsAdvances"].UpdateSql;
 
 
+            sSaveSql = sSaveSql + String.Format(
+                "if exists (select 1 from dbo.tbl_lhs_additional_exp where lhs_addexp2lhs_head={0}) throw 50001, 'Legacy LHS expenses must be migrated before saving this LHS.', 1;",
+                oPreProcessedLhsEntity.lhsHead.RowId);
             sSaveSql = sSaveSql + oSaveSqls["LhsAdditionalExp"].DeleteSql;
             sSaveSql = sSaveSql + oSaveSqls["LhsAdditionalExp"].InsertSql;
             sSaveSql = sSaveSql + oSaveSqls["LhsAdditionalExp"].UpdateSql;
@@ -1174,12 +1344,66 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
                         @sDeletedGdmRowIds = '{5}',
                         @sAddedLrRowIds = '{6}', 
                         @sDeletedLrRowIds = '{7}',
-                        @sLhsJsonEntity = @sLhsJsonEntity;";
+                        @sLhsJsonEntity = @sLhsJsonEntity;
+
+                    declare @nExpenseTripRowId int = null,
+                            @sExpenseVehicleOwnership varchar(100) = '';
+
+                    select @sExpenseVehicleOwnership = upper(coalesce(
+                               nullif(ho.elm_ref, ''), nullif(ho.name, ''),
+                               nullif(vo.elm_ref, ''), nullif(vo.name, ''), '')),
+                           @nExpenseTripRowId = case
+                               when upper(coalesce(nullif(ho.elm_ref, ''), nullif(ho.name, ''),
+                                                   nullif(vo.elm_ref, ''), nullif(vo.name, ''), '')) like '%OWN%'
+                                 or upper(coalesce(nullif(ho.elm_ref, ''), nullif(ho.name, ''),
+                                                   nullif(vo.elm_ref, ''), nullif(vo.name, ''), '')) like '%COMPANY%'
+                               then coalesce(nullif(v.row_id2trip, 0), nullif(h.lhs_head2trip, 0))
+                               else null
+                           end
+                    from dbo.TBL_LHS_HEAD h
+                    left join dbo.TBL_VEHICLE_MASTER v on v.row_id = h.veh_no2vehicle_master
+                    left join dbo.TBL_APP_LIST_ELM ho on ho.row_id = h.lhs_veh_owner_type2app_elm
+                    left join dbo.TBL_APP_LIST_ELM vo on vo.row_id = v.vehicle_ownership2app_elm
+                    where h.row_id = {0};
+
+                    if @nExpenseTripRowId is not null
+                       and not exists
+                       (
+                           select 1 from dbo.tbl_trip t
+                           join dbo.TBL_LHS_HEAD h on h.row_id = {0}
+                           where t.row_id = @nExpenseTripRowId
+                             and try_convert(int, t.vehicle_no) = h.veh_no2vehicle_master
+                       )
+                        set @nExpenseTripRowId = null;
+
+                    update dbo.TBL_LHS_HEAD
+                       set lhs_head2trip = @nExpenseTripRowId
+                    where row_id = {0};
+
+                    update e
+                       set e.trip_id2trip_head = @nExpenseTripRowId,
+                           e.vehicle2vehicle_master = h.veh_no2vehicle_master,
+                           e.lhs_id2lhs_head = h.row_id,
+                           e.Doc_Id = h.row_id,
+                           e.Doc_Type2app_list = dbo.rwf_fn_getAppListElmRowId('CHALLAN_DOC_TYPE', 'LHS')
+                    from dbo.TBL_TRIP_EXPENSE_DETAILS e
+                    join dbo.TBL_LHS_HEAD h on h.row_id = e.lhs_id2lhs_head
+                    where h.row_id = {0};
+
+                    exec dbo.lgt_sp_sync_lhs_auxiliary_posting
+                        @nLhsHeadRowId = {0},
+                        @nLoginBranch = {2},
+                        @nLoginAccount = {8},
+                        @nLoginUser = {9},
+                        @nLoginDept = {10},
+                        @nFinYear = {11};";
 
             sPostSaveSql = String.Format(sPostSaveSql,
                     oPreProcessedLhsEntity.lhsHead.RowId, (@lIsNewLhsEntry ? "1" : "0"),
                     oLogisticSessionData.LoginBranch.Code, sFinancialYear,
-                    oPreSaveLhsData["AddedGdmRowIds"], oPreSaveLhsData["DeletedGdmRowIds"], oPreSaveLhsData["AddedLrRowIds"], oPreSaveLhsData["DeletedLrRowIds"]
+                    oPreSaveLhsData["AddedGdmRowIds"], oPreSaveLhsData["DeletedGdmRowIds"], oPreSaveLhsData["AddedLrRowIds"], oPreSaveLhsData["DeletedLrRowIds"],
+                    oLogisticSessionData.LoginAccount.Code, oLogisticSessionData.LoginUser.Code,
+                    oLogisticSessionData.LoginDept.Code, oLogisticSessionData.FinancialYearObj.Code
                 );
 
             sSaveBlock = sSaveBlock.Replace("%CUSTOM-POST-SQL%", sPostSaveSql);

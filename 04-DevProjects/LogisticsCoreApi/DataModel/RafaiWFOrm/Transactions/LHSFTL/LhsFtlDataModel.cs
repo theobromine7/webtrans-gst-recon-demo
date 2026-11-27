@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using RafaiWFOrm.RafaiWFOrm.Design;
+using LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.Expense;
 
 namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.LHSFTL
 {
@@ -17,7 +18,8 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.LHSFTL
         public List<LhsCharge>? lhsCharges { get; set; }
         public List<LhsRoute>? lhsRoutes { get; set; }
         public List<LhsAdvance>? lhsAdvances { get; set; }
-        public List<LhsAdditionalExp>? lhsAddExp { get; set; }
+        // LHS and Trip Closing intentionally share the same expense rows.
+        public List<ExpenseHead>? lhsAddExp { get; set; }
 
     }
 
@@ -84,6 +86,8 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.LHSFTL
         public Double? TdsPercentage { get; set; }
         [DBColumn("driver_name")]
         public string? DriverName { get; set; }
+        [DBColumn("driver2drivermaster")]
+        public ObjectReference? Driver { get; set; }
         [DBColumn("driver_contact")]
         public string? DriverCellNo { get; set; }
         [DBColumn("vehicle_contact")]
@@ -402,6 +406,8 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.LHSFTL
         public int ParentRowId { get; set; }
         [DBColumn("amount")]
         public Double? Amount { get; set; }
+        [DBColumn("charge2charge_head")]
+        public ObjectReference? ChargeHead { get; set; }
         [DBColumn("pay_mode2app_list_elm")]
         public ObjectReference? PayMode { get; set; }
         [DBColumn("pay_date")]

@@ -104,40 +104,22 @@
       </article>
     </div>
 
-    <div class="finance-statement-grid">
-      <section class="finance-statement-column">
-        <div class="finance-column-heading finance-income-heading">
-          <span class="finance-column-icon"><i class="mdi mdi-cash-plus"></i></span>
-          <div><h3>Income</h3><span>Revenue and other income</span></div>
-        </div>
-        <ag-grid-angular class="ag-theme-alpine ag-theme-custom finance-report-grid"
-          [class.finance-report-grid-empty-data]="!aReportDataResultLeft?.length"
-          [rowData]="aReportDataResultLeft" [columnDefs]="aColumnDefsLeft"
-          [defaultColDef]="oDefaultColDefLeft" [groupDisplayType]="'singleColumn'"
-          [groupDefaultExpanded]="-1" [animateRows]="true" [getRowHeight]="getRowHeight"
-          [getRowStyle]="getRowStyle" (gridReady)="onGridReadyLeft($event)">
-        </ag-grid-angular>
-        <div class="finance-grid-empty" *ngIf="!aReportDataResultLeft?.length">
-          {{lHasRunReport ? 'No income rows were returned for the selected filters.' : 'Run the report to view income details.'}}
-        </div>
-      </section>
-      <section class="finance-statement-column">
-        <div class="finance-column-heading finance-expense-heading">
-          <span class="finance-column-icon"><i class="mdi mdi-cash-minus"></i></span>
-          <div><h3>Expenses</h3><span>Operating and other expenses</span></div>
-        </div>
-        <ag-grid-angular class="ag-theme-alpine ag-theme-custom finance-report-grid"
-          [class.finance-report-grid-empty-data]="!aReportDataResultRight?.length"
-          [rowData]="aReportDataResultRight" [columnDefs]="aColumnDefsRight"
-          [defaultColDef]="oDefaultColDefRight" [groupDisplayType]="'singleColumn'"
-          [groupDefaultExpanded]="-1" [animateRows]="true" [getRowHeight]="getRowHeight"
-          [getRowStyle]="getRowStyle" (gridReady)="onGridReadyRight($event)">
-        </ag-grid-angular>
-        <div class="finance-grid-empty" *ngIf="!aReportDataResultRight?.length">
-          {{lHasRunReport ? 'No expense rows were returned for the selected filters.' : 'Run the report to view expense details.'}}
-        </div>
-      </section>
-    </div>
+    <section class="finance-statement-column finance-single-statement">
+      <div class="finance-column-heading finance-income-heading">
+        <span class="finance-column-icon"><i class="mdi mdi-file-table-outline"></i></span>
+        <div><h3>Income and Expenses</h3><span>Expand any group to review its ledgers and vouchers</span></div>
+      </div>
+      <ag-grid-angular class="ag-theme-alpine ag-theme-custom finance-report-grid finance-report-grid-single"
+        [class.finance-report-grid-empty-data]="!aReportDataResult?.length"
+        [rowData]="aReportDataResult" [columnDefs]="aColumnDefsLeft"
+        [defaultColDef]="oDefaultColDefLeft" [groupDisplayType]="'singleColumn'"
+        [groupDefaultExpanded]="-1" [animateRows]="true" [getRowHeight]="getRowHeight"
+        [getRowStyle]="getRowStyle" (gridReady)="onGridReadyLeft($event)">
+      </ag-grid-angular>
+      <div class="finance-grid-empty" *ngIf="!aReportDataResult?.length">
+        {{lHasRunReport ? 'No income or expense rows were returned for the selected filters.' : 'Run the report to view the complete Profit and Loss statement.'}}
+      </div>
+    </section>
     <div class="finance-paper-foot">
       <i class="mdi mdi-information-outline"></i>
       Net result is calculated from the income and expense totals returned by this report.

@@ -1,267 +1,246 @@
-/*==============================================================================
-  MIGRATED: lgt_sp_posting_exp_trip_closing        (trip expenses)
-
-  Part of the trip-closing suite created 2026-08-27.  Nothing calls it yet.
-
-  DEFECTS IN THE ORIGINAL
-  ---------------------------------------------------------------------------
-  1. NO TRANSACTION, so its own closing balance check fires only after every
-     row is already committed - an error to the caller AND a broken voucher
-     left in the ledger.
-
-  2. TWO cursors where two set operations would do: one over the expense rows
-     for the debits, one over the grouped payment modes for the credits.
-
-  3. 30 uses of NOLOCK, the highest of the four, including on
-     TBL_TRIP_EXPENSE_DETAILS - the amounts being posted.
-
-  4. Money as FLOAT.
-
-  5. The debit cursor takes ISNULL(ch.chrg_expenses2ledger, 0) and never
-     checks it, so a charge head with no expense ledger posts a debit to
-     ledger 0.  The credit side IS checked.  Now both are.
-
-  6. @VchDocType chosen by TOP 1 over several elm_refs with no ORDER BY.
-
-  ACCOUNTING (unchanged)
-  ---------------------------------------------------------------------------
-      DEBIT   one line per expense row, to its charge expense ledger
-      CREDIT  grouped by payment mode:
-                CASH    -> branch cash ledger
-                CREDIT  -> vehicle ledger
-                other   -> the row's bank ledger
-
-  No references: this touches expense, cash, bank and vehicle ledgers, never
-  a party ledger, so nothing here needs settling.
-
-  Balances by construction: both sides sum the same expense rows.
-==============================================================================*/
-SET NOCOUNT ON;
-SET QUOTED_IDENTIFIER ON;
-SET ANSI_NULLS ON;
-GO
-
-
-/*------------------------------------------------------------------------
-  PREFLIGHT - this procedure needs the framework.
-
-  It calls dbo.lgt_sp_post_voucher and takes a dbo.LGT_VoucherLine table
-  parameter, both created by 1_framework.  Without them SQL Server reports
-
-      Msg 2715 ... Cannot find data type dbo.LGT_VoucherLine.
-
-  which does not tell you what to do.  This block does.
-
-  Deploy 1_framework in numeric order FIRST, then this file.
-------------------------------------------------------------------------*/
-IF TYPE_ID('dbo.LGT_VoucherLine') IS NULL
-   OR OBJECT_ID('dbo.lgt_sp_post_voucher') IS NULL
-   OR OBJECT_ID('dbo.vw_lgt_constants')    IS NULL
-BEGIN
-    PRINT '';
-    PRINT '*******************************************************************';
-    PRINT '  NOT DEPLOYED - the posting framework is not installed in this';
-    PRINT '  database.  Missing:';
-    IF OBJECT_ID('dbo.vw_lgt_constants')    IS NULL PRINT '     05_posting_helpers.sql';
-    IF OBJECT_ID('dbo.lgt_fn_is_period_locked') IS NULL PRINT '     07_edit_policy.sql';
-    IF TYPE_ID('dbo.LGT_VoucherLine') IS NULL
-       OR OBJECT_ID('dbo.lgt_sp_post_voucher') IS NULL PRINT '     08_posting_framework.sql';
-    PRINT '';
-    PRINT '  Run the 1_framework scripts 01 to 10 in order, then re-run this file.';
-    PRINT '';
-    PRINT '  The Msg 2715 / Msg 1087 errors that follow are EXPECTED and harmless -';
-    PRINT '  SQL Server still compiles the batch even though it will not run it.';
-    PRINT '  No procedure was created or altered.';
-    PRINT '  Nothing has been changed.';
-    PRINT '*******************************************************************';
-    SET NOEXEC ON;
-END
-GO
-
 CREATE OR ALTER PROCEDURE dbo.lgt_sp_posting_exp_trip_closing
-(
-    @nRowId        int,
-    @nLoginBranch  int,
+    @nRowId int,
+    @nLoginBranch int,
     @nLoginAccount int,
-    @nLoginUser    int,
-    @LoginDeptID   int,
-    @finYearID     int
-)
+    @nLoginUser int,
+    @LoginDeptID int,
+    @finYearID int,
+    @nLhsHeadRowId int = NULL,
+    @internal bit = 0
 AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
 
-    DECLARE @Status int = 1, @Message varchar(500) = 'Trip expense posting completed successfully';
+    DECLARE @own bit=CASE WHEN @@TRANCOUNT=0 THEN 1 ELSE 0 END,
+            @tripObject int, @tripNo varchar(100), @docNo varchar(150),
+            @vehicle int, @vehicleLedger int, @vehicleNo varchar(100),
+            @cashLedger int, @voucherType int, @docType int, @purpose int,
+            @voucherDate datetime2, @voucherId int, @total decimal(19,4),
+            @lhs int, @trip int, @lockResult int, @resource nvarchar(255),
+            @remarks varchar(500);
 
-    DECLARE @TripNo varchar(100), @VehicleRowId int, @VehicleNo varchar(100),
-            @DocNo varchar(150), @VehicleLedger int, @CashLedger int,
-            @obj_id int, @vt_journal int, @VchDocType int,
-            @VchDate datetime2, @Remarks varchar(500),
-            @TotalAmount decimal(19,4), @VmasterRowId int,
-            @InvalidExpenseRowId int, @PaymentModeText varchar(100);
+    BEGIN TRY
+        IF @own=1 BEGIN TRANSACTION;
 
-    ------------------------------------------------------------------ source
-    SELECT TOP 1 @TripNo = ISNULL(t.trip_id, CONVERT(varchar(100), t.row_id)),
-                 @VehicleRowId = TRY_CONVERT(int, t.vehicle_no)
-    FROM   dbo.tbl_trip t WHERE t.row_id = @nRowId;
+        IF @internal=0
+        BEGIN
+            CREATE TABLE #expenseTrips(row_id int PRIMARY KEY);
+            CREATE TABLE #expenseLhs(row_id int PRIMARY KEY);
+            IF ISNULL(@nLhsHeadRowId,0)>0
+                INSERT #expenseLhs VALUES(@nLhsHeadRowId);
+            ELSE
+                INSERT #expenseTrips VALUES(@nRowId);
 
-    IF ISNULL(@TripNo,'') = ''
-        THROW 50001, 'Trip not found for trip expense posting', 1;
+            DECLARE @added int=1;
+            WHILE @added>0
+            BEGIN
+                SET @added=0;
+                INSERT #expenseLhs
+                SELECT DISTINCT x.lhs_id FROM
+                (
+                    SELECT COALESCE(NULLIF(e.lhs_id2lhs_head,0),
+                           CASE WHEN e.Doc_Type2app_list=dbo.rwf_fn_getAppListElmRowId('CHALLAN_DOC_TYPE','LHS')
+                                THEN e.Doc_Id END) lhs_id
+                    FROM dbo.TBL_TRIP_EXPENSE_DETAILS e JOIN #expenseTrips t ON t.row_id=e.trip_id2trip_head
+                    UNION
+                    SELECT h.row_id FROM dbo.TBL_LHS_HEAD h JOIN #expenseTrips t ON t.row_id=h.lhs_head2trip
+                    UNION
+                    SELECT v.source_detail_id FROM dbo.TBL_VMASTER v
+                    JOIN #expenseTrips t ON t.row_id=v._f_row_id
+                    JOIN dbo.tbl_nms n ON n.tbl_id=v._f_obj_id AND LOWER(n.name) IN ('tbl_trip','trip')
+                    JOIN dbo.TBL_APP_LIST_ELM p ON p.row_id=v.Trans_type2app_list AND p.elm_ref='TRIP_EXPENSE'
+                    JOIN dbo.TBL_APP_LIST l ON l.row_id=p.list_elm2app_list AND l.list_ref='TRANS_ADV_TYPE'
+                ) x
+                JOIN dbo.TBL_LHS_HEAD h ON h.row_id=x.lhs_id
+                WHERE NOT EXISTS(SELECT 1 FROM #expenseLhs a WHERE a.row_id=x.lhs_id);
+                SET @added=@added+@@ROWCOUNT;
 
-    SET @DocNo = @TripNo + '-EXP';
+                INSERT #expenseTrips
+                SELECT DISTINCT x.trip_id FROM
+                (
+                    SELECT e.trip_id2trip_head trip_id FROM dbo.TBL_TRIP_EXPENSE_DETAILS e
+                    JOIN #expenseLhs a ON a.row_id=COALESCE(NULLIF(e.lhs_id2lhs_head,0),
+                         CASE WHEN e.Doc_Type2app_list=dbo.rwf_fn_getAppListElmRowId('CHALLAN_DOC_TYPE','LHS')
+                              THEN e.Doc_Id END)
+                    UNION
+                    SELECT h.lhs_head2trip FROM dbo.TBL_LHS_HEAD h JOIN #expenseLhs a ON a.row_id=h.row_id
+                    UNION
+                    SELECT v._f_row_id FROM dbo.TBL_VMASTER v
+                    JOIN #expenseLhs a ON a.row_id=v.source_detail_id
+                    JOIN dbo.tbl_nms n ON n.tbl_id=v._f_obj_id AND LOWER(n.name) IN ('tbl_trip','trip')
+                    JOIN dbo.TBL_APP_LIST_ELM p ON p.row_id=v.Trans_type2app_list AND p.elm_ref='TRIP_EXPENSE'
+                    JOIN dbo.TBL_APP_LIST l ON l.row_id=p.list_elm2app_list AND l.list_ref='TRANS_ADV_TYPE'
+                ) x
+                JOIN dbo.tbl_trip t ON t.row_id=x.trip_id
+                WHERE NOT EXISTS(SELECT 1 FROM #expenseTrips a WHERE a.row_id=x.trip_id);
+                SET @added=@added+@@ROWCOUNT;
+            END;
 
-    SELECT TOP 1 @VehicleNo = vm.rto_no, @VehicleLedger = ISNULL(vm.veh2ledger,0)
-    FROM   dbo.TBL_VEHICLE_MASTER vm WHERE vm.row_id = @VehicleRowId;
+            DECLARE trips CURSOR LOCAL FAST_FORWARD FOR SELECT row_id FROM #expenseTrips ORDER BY row_id;
+            DECLARE @tripBranch int, @tripAccount int, @tripUser int, @tripDept int, @tripYear int;
+            OPEN trips;
+            FETCH NEXT FROM trips INTO @trip;
+            WHILE @@FETCH_STATUS=0
+            BEGIN
+                SELECT @tripBranch=@nLoginBranch, @tripAccount=@nLoginAccount,
+                       @tripUser=@nLoginUser, @tripDept=@LoginDeptID, @tripYear=@finYearID;
+                SELECT TOP(1) @tripBranch=ISNULL(v.vmaster2branch,@tripBranch),
+                       @tripAccount=ISNULL(v.vch_createdfor2bus_acc,@tripAccount),
+                       @tripUser=ISNULL(v.vch_createdby2user,@tripUser),
+                       @tripDept=ISNULL(v.vmaster2busdept,@tripDept),
+                       @tripYear=ISNULL(v.vch_belongs2fin_year,@tripYear)
+                FROM dbo.TBL_VMASTER v
+                JOIN dbo.tbl_nms n ON n.tbl_id=v._f_obj_id AND LOWER(n.name) IN ('tbl_trip','trip')
+                JOIN dbo.TBL_APP_LIST_ELM p ON p.row_id=v.Trans_type2app_list AND p.elm_ref='TRIP_EXPENSE'
+                JOIN dbo.TBL_APP_LIST l ON l.row_id=p.list_elm2app_list AND l.list_ref='TRANS_ADV_TYPE'
+                WHERE v._f_row_id=@trip
+                ORDER BY CASE WHEN ISNULL(v.source_detail_id,0)=0 THEN 0 ELSE 1 END, v.row_id;
+                EXEC dbo.lgt_sp_posting_exp_trip_closing @nRowId=@trip,
+                     @nLoginBranch=@tripBranch, @nLoginAccount=@tripAccount,
+                     @nLoginUser=@tripUser, @LoginDeptID=@tripDept, @finYearID=@tripYear,
+                     @internal=1;
+                FETCH NEXT FROM trips INTO @trip;
+            END;
+            CLOSE trips;
+            DEALLOCATE trips;
 
-    IF dbo.lgt_fn_ledger_exists(@VehicleLedger) = 0
-        THROW 50001, 'Vehicle linking ledger does not exist in ledger master', 1;
+            DECLARE lhs_cursor CURSOR LOCAL FAST_FORWARD FOR SELECT row_id FROM #expenseLhs ORDER BY row_id;
+            OPEN lhs_cursor;
+            FETCH NEXT FROM lhs_cursor INTO @lhs;
+            WHILE @@FETCH_STATUS=0
+            BEGIN
+                EXEC dbo.lgt_sp_posting_lhs_trip_expense @nLhsHeadRowId=@lhs,
+                     @nLoginBranch=@nLoginBranch, @nLoginAccount=@nLoginAccount,
+                     @nLoginUser=@nLoginUser, @LoginDeptID=@LoginDeptID, @finYearID=@finYearID;
+                FETCH NEXT FROM lhs_cursor INTO @lhs;
+            END;
+            CLOSE lhs_cursor;
+            DEALLOCATE lhs_cursor;
+            IF @own=1 COMMIT TRANSACTION;
+            RETURN;
+        END;
 
-    SET @CashLedger = dbo.lgt_fn_branch_ledger(@nLoginBranch);
-    IF dbo.lgt_fn_ledger_exists(@CashLedger) = 0
-        THROW 50001, 'Branch cash ledger is not mapped', 1;
+        SELECT @tripNo=ISNULL(t.trip_id,CONVERT(varchar(100),t.row_id)),
+               @vehicle=TRY_CONVERT(int,t.vehicle_no)
+        FROM dbo.tbl_trip t WHERE t.row_id=@nRowId;
+        IF @tripNo IS NULL THROW 52500, 'Trip not found for expense posting.', 1;
+        SELECT @tripObject=tbl_id FROM dbo.tbl_nms WHERE LOWER(name) IN ('tbl_trip','trip');
+        SELECT @purpose=e.row_id FROM dbo.TBL_APP_LIST l
+        JOIN dbo.TBL_APP_LIST_ELM e ON e.list_elm2app_list=l.row_id
+        WHERE l.list_ref='TRANS_ADV_TYPE' AND e.elm_ref='TRIP_EXPENSE';
+        IF ISNULL(@tripObject,0)<=0 OR ISNULL(@purpose,0)<=0
+            THROW 52501, 'Trip expense object or posting purpose is missing.', 1;
+        SET @docNo=@tripNo+'-EXP';
+        SET @resource=N'LGT_POST_DOC_'+CONVERT(nvarchar(20),@tripObject)+'_'+CONVERT(nvarchar(20),@nRowId);
+        EXEC @lockResult=sys.sp_getapplock @Resource=@resource, @LockMode='Exclusive',
+             @LockOwner='Transaction', @LockTimeout=15000;
+        IF @lockResult<0 THROW 52502, 'Trip expense posting is busy; try again.', 1;
 
-    SELECT TOP 1
-        @InvalidExpenseRowId = ted.row_id,
-        @PaymentModeText = pm.name
-    FROM dbo.TBL_TRIP_EXPENSE_DETAILS ted
-    LEFT JOIN dbo.TBL_APP_LIST_ELM pm ON pm.row_id = ted.payment_mode2app_elm
-    WHERE ted.trip_id2trip_head = @nRowId
-      AND ISNULL(ted.IsExcluded, 0) = 0
-      AND ISNULL(ted.amount, 0) > 0
-      AND pm.row_id IS NULL;
+        UPDATE e SET lhs_id2lhs_head=e.Doc_Id
+        FROM dbo.TBL_TRIP_EXPENSE_DETAILS e
+        JOIN dbo.TBL_LHS_HEAD h ON h.row_id=e.Doc_Id
+        WHERE e.trip_id2trip_head=@nRowId AND ISNULL(e.lhs_id2lhs_head,0)<=0
+          AND e.Doc_Type2app_list=dbo.rwf_fn_getAppListElmRowId('CHALLAN_DOC_TYPE','LHS');
 
-    IF @InvalidExpenseRowId IS NOT NULL
-        THROW 50001, 'Payment mode is missing or invalid for a trip expense row', 1;
+        DECLARE @old TABLE(row_id int PRIMARY KEY);
+        INSERT @old
+        SELECT v.row_id FROM dbo.TBL_VMASTER v WITH (UPDLOCK,HOLDLOCK)
+        WHERE v._f_obj_id=@tripObject AND v._f_row_id=@nRowId
+          AND (v.Trans_type2app_list=@purpose OR (v.Trans_type2app_list IS NULL AND v.doc_num=@docNo));
 
-    SELECT TOP 1
-        @InvalidExpenseRowId = ted.row_id,
-        @PaymentModeText = pm.name
-    FROM dbo.TBL_TRIP_EXPENSE_DETAILS ted
-    JOIN dbo.TBL_APP_LIST_ELM pm ON pm.row_id = ted.payment_mode2app_elm
-    WHERE ted.trip_id2trip_head = @nRowId
-      AND ISNULL(ted.IsExcluded, 0) = 0
-      AND ISNULL(ted.amount, 0) > 0
-      AND UPPER(ISNULL(pm.elm_ref, pm.name)) NOT IN ('CASH', 'CASH1', 'CREDIT')
-      AND ISNULL(ted.bankledger2ledger, 0) = 0;
+        IF EXISTS
+        (
+            SELECT 1 FROM @old o JOIN dbo.TBL_VMASTER v ON v.row_id=o.row_id
+            WHERE dbo.lgt_fn_is_period_locked(v.vch_date,v.vmaster2branch,v.vch_doc_type2app_elm)=1
+        ) THROW 52503, 'An existing trip expense voucher belongs to a locked period.', 1;
 
-    IF @InvalidExpenseRowId IS NOT NULL
-    BEGIN
-        SET @Message = CONCAT('Bank ledger is missing for trip expense row ', @InvalidExpenseRowId,
-                              ' (payment mode ', ISNULL(@PaymentModeText, 'unknown'), ')');
-        THROW 50001, @Message, 1;
-    END;
+        EXEC sys.sp_set_session_context N'lgt_allow_sealed_edit',1;
+        DELETE r FROM dbo.[TBL_REFERENCE ] r
+        JOIN dbo.TBL_VOUCHER_DETAIL d ON d.row_id=r.ref_vch_no2voucherdetail
+        JOIN @old o ON o.row_id=d.voucherdetail2vmaster;
+        DELETE d FROM dbo.TBL_VOUCHER_DETAIL d JOIN @old o ON o.row_id=d.voucherdetail2vmaster;
+        DELETE v FROM dbo.TBL_VMASTER v JOIN @old o ON o.row_id=v.row_id;
+        EXEC sys.sp_set_session_context N'lgt_allow_sealed_edit',0;
 
-    SELECT TOP 1 @obj_id = tbl_id FROM dbo.tbl_nms WHERE LOWER(name) IN ('tbl_trip','trip');
-    IF ISNULL(@obj_id,0) = 0 THROW 50001, 'Trip object id not found in tbl_nms', 1;
+        SELECT @total=ISNULL(SUM(CONVERT(decimal(19,4),ISNULL(amount,0))),0),
+               @voucherDate=ISNULL(MAX(transaction_date),SYSDATETIME())
+        FROM dbo.TBL_TRIP_EXPENSE_DETAILS
+        WHERE trip_id2trip_head=@nRowId AND ISNULL(lhs_id2lhs_head,0)<=0
+          AND ISNULL(IsExcluded,0)=0 AND ISNULL(amount,0)>0;
+        IF EXISTS(SELECT 1 FROM dbo.TBL_TRIP_EXPENSE_DETAILS
+                  WHERE trip_id2trip_head=@nRowId AND ISNULL(lhs_id2lhs_head,0)<=0
+                    AND ISNULL(IsExcluded,0)=0 AND amount<0)
+            THROW 52506, 'Trip expense amount cannot be negative.', 1;
+        IF @total>0
+        BEGIN
+            SELECT @vehicleNo=rto_no, @vehicleLedger=veh2ledger
+            FROM dbo.TBL_VEHICLE_MASTER WHERE row_id=@vehicle;
+            SET @cashLedger=dbo.lgt_fn_branch_ledger(@nLoginBranch);
+            SET @voucherType=dbo.lgt_fn_voucher_type('Journal');
+            SELECT TOP(1) @docType=row_id FROM dbo.TBL_APP_LIST_ELM
+            WHERE UPPER(elm_ref) IN ('TRIP_EXPENSE','EXPENSE','TRIP')
+            ORDER BY CASE UPPER(elm_ref) WHEN 'TRIP_EXPENSE' THEN 1 WHEN 'EXPENSE' THEN 2 ELSE 3 END, row_id;
+            IF ISNULL(@voucherType,0)<=0 THROW 52504, 'Journal voucher type is missing.', 1;
 
-    SET @vt_journal = dbo.lgt_fn_voucher_type('Journal');
-    IF @vt_journal = 0 THROW 50001, 'Journal voucher type not found', 1;
+            IF EXISTS
+            (
+                SELECT 1 FROM dbo.TBL_TRIP_EXPENSE_DETAILS e
+                LEFT JOIN dbo.TBL_CHRG_HEAD c ON c.row_id=e.charge2charge_head
+                LEFT JOIN dbo.TBL_LEDGERS l ON l.row_id=c.chrg_expenses2ledger
+                LEFT JOIN dbo.TBL_APP_LIST_ELM p ON p.row_id=e.payment_mode2app_elm
+                WHERE e.trip_id2trip_head=@nRowId AND ISNULL(e.lhs_id2lhs_head,0)<=0
+                  AND ISNULL(e.IsExcluded,0)=0 AND ISNULL(e.amount,0)>0
+                  AND (l.row_id IS NULL OR p.row_id IS NULL
+                    OR dbo.lgt_fn_ledger_exists(CASE
+                         WHEN UPPER(ISNULL(p.elm_ref,p.name)) IN ('CASH','CASH1') THEN @cashLedger
+                         WHEN UPPER(ISNULL(p.elm_ref,p.name))='CREDIT' THEN @vehicleLedger
+                         ELSE e.bankledger2ledger END)=0)
+            ) THROW 52505, 'Trip expense charge, payment mode or payment ledger is missing.', 1;
 
-    SELECT TOP 1 @VchDocType = row_id
-    FROM   dbo.TBL_APP_LIST_ELM
-    WHERE  UPPER(elm_ref) IN ('TRIP_EXPENSE','EXPENSE','TRIP')
-    ORDER BY CASE UPPER(elm_ref) WHEN 'TRIP_EXPENSE' THEN 1 WHEN 'EXPENSE' THEN 2 ELSE 3 END, row_id;
+            DECLARE @lines dbo.LGT_VoucherLine;
+            INSERT @lines(line_no,ledger_id,dr_cr,amount,narration)
+            SELECT ROW_NUMBER() OVER(ORDER BY e.row_id), c.chrg_expenses2ledger, 'DR',
+                   CONVERT(decimal(19,4),e.amount),
+                   LEFT('Trip Expense Debit - '+ISNULL(c.title,'Expense')+' '+ISNULL(e.description,''),500)
+            FROM dbo.TBL_TRIP_EXPENSE_DETAILS e
+            JOIN dbo.TBL_CHRG_HEAD c ON c.row_id=e.charge2charge_head
+            WHERE e.trip_id2trip_head=@nRowId AND ISNULL(e.lhs_id2lhs_head,0)<=0
+              AND ISNULL(e.IsExcluded,0)=0 AND ISNULL(e.amount,0)>0;
 
-    SELECT @VchDate = ISNULL(MAX(transaction_date), SYSDATETIME())
-    FROM   dbo.TBL_TRIP_EXPENSE_DETAILS
-    WHERE  trip_id2trip_head = @nRowId AND ISNULL(IsExcluded,0) = 0;
+            DECLARE @offset int=(SELECT ISNULL(MAX(line_no),0) FROM @lines);
+            INSERT @lines(line_no,ledger_id,dr_cr,amount,narration)
+            SELECT @offset+ROW_NUMBER() OVER(ORDER BY q.ledger_id),q.ledger_id,'CR',q.amount,'Trip Expense Credit'
+            FROM
+            (
+                SELECT CASE WHEN UPPER(ISNULL(p.elm_ref,p.name)) IN ('CASH','CASH1') THEN @cashLedger
+                            WHEN UPPER(ISNULL(p.elm_ref,p.name))='CREDIT' THEN @vehicleLedger
+                            ELSE e.bankledger2ledger END AS ledger_id,
+                       SUM(CONVERT(decimal(19,4),e.amount)) AS amount
+                FROM dbo.TBL_TRIP_EXPENSE_DETAILS e
+                JOIN dbo.TBL_APP_LIST_ELM p ON p.row_id=e.payment_mode2app_elm
+                WHERE e.trip_id2trip_head=@nRowId AND ISNULL(e.lhs_id2lhs_head,0)<=0
+                  AND ISNULL(e.IsExcluded,0)=0 AND ISNULL(e.amount,0)>0
+                GROUP BY CASE WHEN UPPER(ISNULL(p.elm_ref,p.name)) IN ('CASH','CASH1') THEN @cashLedger
+                              WHEN UPPER(ISNULL(p.elm_ref,p.name))='CREDIT' THEN @vehicleLedger
+                              ELSE e.bankledger2ledger END
+            ) q;
+            SET @remarks='Trip Expense Trip: '+@tripNo+' Vehicle: '+ISNULL(@vehicleNo,'');
+            EXEC dbo.lgt_sp_post_voucher @lines=@lines, @source_obj_id=@tripObject,
+                 @source_row_id=@nRowId, @voucher_type_id=@voucherType, @doc_num=@docNo,
+                 @posting_purpose='TRIP_EXPENSE', @source_detail_id=0,
+                 @branch_id=@nLoginBranch, @dept_id=@LoginDeptID, @bus_acc_id=@nLoginAccount,
+                 @user_id=@nLoginUser, @fin_year_id=@finYearID, @vch_date=@voucherDate,
+                 @vch_doc_type_id=@docType, @remarks=@remarks, @on_existing='AUTO',
+                 @caller='lgt_sp_posting_exp_trip_closing', @vmaster_row_id=@voucherId OUTPUT;
+        END;
 
-    SELECT @TotalAmount = ISNULL(SUM(CONVERT(decimal(19,4), ISNULL(amount,0))),0)
-    FROM   dbo.TBL_TRIP_EXPENSE_DETAILS
-    WHERE  trip_id2trip_head = @nRowId AND ISNULL(IsExcluded,0) = 0 AND ISNULL(amount,0) > 0;
-
-    IF @TotalAmount = 0
-    BEGIN
-        SELECT Status = @Status, Message = 'No trip expense found. Posting skipped.',
-               VmasterRowId = 0, TotalAmount = 0;
-        RETURN;
-    END
-
-    SET @Remarks = 'Trip Expense Posting Trip No: ' + ISNULL(@TripNo,'')
-                 + ' Vehicle No: ' + ISNULL(@VehicleNo,'');
-
-    /*======================================================================
-      Build the entry.  Both cursors replaced with set operations.
-    ======================================================================*/
-    DECLARE @lines dbo.LGT_VoucherLine;
-
-    -- DEBIT: one line per expense row, to its charge expense ledger
-    INSERT INTO @lines (line_no, ledger_id, dr_cr, amount, narration)
-    SELECT ROW_NUMBER() OVER (ORDER BY ted.row_id),
-           ISNULL(ch.chrg_expenses2ledger,0), 'DR',
-           CONVERT(decimal(19,4), ISNULL(ted.amount,0)),
-           LEFT('Trip Expense Debit - ' + ISNULL(ch.title, ISNULL(ch.chrg_code,'Expense'))
-                + ' ' + ISNULL(ted.description,''), 500)
-    FROM   dbo.TBL_TRIP_EXPENSE_DETAILS ted
-    JOIN   dbo.TBL_CHRG_HEAD ch ON ch.row_id = ted.charge2charge_head
-    WHERE  ted.trip_id2trip_head = @nRowId
-      AND  ISNULL(ted.IsExcluded,0) = 0
-      AND  ISNULL(ted.amount,0) > 0;
-
-    -- the original never validated this side
-    IF EXISTS (SELECT 1 FROM @lines WHERE dr_cr = 'DR' AND ISNULL(ledger_id,0) = 0)
-        THROW 50001, 'A trip expense charge head is not mapped to an expense ledger', 1;
-
-    DECLARE @n int = (SELECT ISNULL(MAX(line_no),0) FROM @lines);
-
-    -- CREDIT: grouped by how it was paid
-    INSERT INTO @lines (line_no, ledger_id, dr_cr, amount, narration)
-    SELECT @n + ROW_NUMBER() OVER (ORDER BY g.ledger_id), g.ledger_id, 'CR', g.amt, g.narration
-    FROM (
-        SELECT ledger_id = CASE
-                                WHEN UPPER(ISNULL(pm.elm_ref, pm.name)) IN ('CASH', 'CASH1') THEN @CashLedger
-                                WHEN UPPER(ISNULL(pm.elm_ref, pm.name)) = 'CREDIT' THEN @VehicleLedger
-                                ELSE ISNULL(ted.bankledger2ledger,0) END,
-               narration = CASE
-                                WHEN UPPER(ISNULL(pm.elm_ref, pm.name)) IN ('CASH', 'CASH1') THEN 'Trip Expense Credit - Branch Cash Ledger'
-                                WHEN UPPER(ISNULL(pm.elm_ref, pm.name)) = 'CREDIT' THEN 'Trip Expense Credit - Vehicle Ledger'
-                                ELSE 'Trip Expense Credit - Bank Ledger' END,
-               amt = SUM(CONVERT(decimal(19,4), ISNULL(ted.amount,0)))
-        FROM   dbo.TBL_TRIP_EXPENSE_DETAILS ted
-        JOIN   dbo.TBL_APP_LIST_ELM pm ON pm.row_id = ted.payment_mode2app_elm
-        WHERE  ted.trip_id2trip_head = @nRowId
-          AND  ISNULL(ted.IsExcluded,0) = 0
-          AND  ISNULL(ted.amount,0) > 0
-        GROUP BY CASE
-                      WHEN UPPER(ISNULL(pm.elm_ref, pm.name)) IN ('CASH', 'CASH1') THEN @CashLedger
-                      WHEN UPPER(ISNULL(pm.elm_ref, pm.name)) = 'CREDIT' THEN @VehicleLedger
-                      ELSE ISNULL(ted.bankledger2ledger,0) END,
-                 CASE
-                      WHEN UPPER(ISNULL(pm.elm_ref, pm.name)) IN ('CASH', 'CASH1') THEN 'Trip Expense Credit - Branch Cash Ledger'
-                      WHEN UPPER(ISNULL(pm.elm_ref, pm.name)) = 'CREDIT' THEN 'Trip Expense Credit - Vehicle Ledger'
-                      ELSE 'Trip Expense Credit - Bank Ledger' END
-    ) g
-    WHERE g.amt > 0;
-    IF EXISTS (SELECT 1 FROM @lines WHERE dr_cr = 'CR' AND ISNULL(ledger_id,0) = 0)
-        THROW 50001, 'Credit ledger is missing for trip expense posting', 1;
-
-    IF EXISTS (SELECT 1 FROM @lines)
-    BEGIN
-        EXEC dbo.lgt_sp_post_voucher @lines            = @lines,
-         @source_obj_id    = @obj_id,
-         @source_row_id    = @nRowId,
-         @voucher_type_id  = @vt_journal,
-         @doc_num          = @DocNo,
-         @posting_purpose  = 'TRIP_EXPENSE',
-         @source_detail_id = 0,
-         @branch_id        = @nLoginBranch,
-         @dept_id          = @LoginDeptID,
-         @bus_acc_id       = @nLoginAccount,
-         @user_id          = @nLoginUser,
-         @fin_year_id      = @finYearID,
-         @vch_date         = @VchDate,
-         @vch_doc_type_id  = @VchDocType,
-         @remarks          = @Remarks,
-         @on_existing      = 'AUTO',
-         @caller           = 'lgt_sp_posting_exp_trip_closing',
-         @vmaster_row_id   = @VmasterRowId OUTPUT;
-    END;
-
-    SELECT Status = @Status, Message = @Message,
-           VmasterRowId = @VmasterRowId, TotalAmount = @TotalAmount;
-END
-GO
-
-SET NOEXEC OFF;   -- release the preflight guard
+        IF @own=1 COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        EXEC sys.sp_set_session_context N'lgt_allow_sealed_edit',0;
+        IF @own=1 AND XACT_STATE()<>0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH;
+END;
 GO

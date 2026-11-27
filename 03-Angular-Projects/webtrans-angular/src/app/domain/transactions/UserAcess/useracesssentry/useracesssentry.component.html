@@ -1,0 +1,226 @@
+<div class="content-wrapper pb-0">
+	<div class="page-header flex-wrap mb-3">
+		<div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+			<div>
+				<div class="page-title white mb-2">Loading Sheet</div>
+			</div>
+
+			<div class="d-flex flex-wrap justify-content-between btn-wrapper">
+			
+			  <!-- <button type="button" id="Cancel" 
+			  *ngIf="oLogisticSessionData.LoginUserAccessClass?.Text == 'Admin'" class="btn btn-warning btn-icon-text btn-fw">
+				<i class="mdi mdi-file-document-box-remove action-btn-icon-prepend"></i>Cancel 
+				</button>-->
+				<button type="button" id="btnviewlist" class="btn btn-outline-secondary btn-fw"
+					(click)="onClickGoToList($event)">View list</button>
+				<button type="button" id="btnaddnew" class="btn btn-primary btn-icon-text btn-fw"
+					(click)="onClickGoToNewEntry('-1')"><i class="mdi mdi-plus action-btn-icon-prepend"></i>
+					Add New</button>
+
+				<button type="button" id="btnsave1" 
+					class="btn btn-primary btn-icon-text btn-fw" (click)="onSubmitForm($event)"><i
+						class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+			</div>
+		</div>
+	</div>
+	<!-- first row starts here -->
+	<div class="row">
+		<div class="col-xl-12 stretch-card grid-margin">
+			<div class="card">
+				<div class="card-body">
+					<!-- <p class="msg-panel" data-xtype={{sUxMsgMode}} #stickyMenu [class.sticky]="sticky">
+						<i aria-hidden="true"></i> {{sUxMsg}}
+					</p> -->
+					<p class="msg-panel">
+						<i aria-hidden="true"></i>	{{sUxMsg}}
+					</p>
+					<div class="row consignment-form-ui">
+						<div class="col-lg-12  vertical-divider-ui  verticle-divider-form-right">
+							<div class="title-with-right-data justify-content-start mb-3 mt-0 w-100">
+								<div
+									class="d-flex flex-wrap light-highlight-box-container light-highlight-box-container-consignment">
+									<div class="d-flex read-only-image light-highlight-box">
+										<img src="assets/images/icons/doc.png" width="22px" alt="GDM-No-Icon" />
+										<strong>Invoice No:</strong>
+										<div>
+											<span class="">{{oDataEntity.loadingSheetHead.LsNo}}</span>
+										</div>
+									</div>
+									<div class="d-flex read-only-image light-highlight-box">
+										<img src="assets/images/icons/calendar.png" width="22px" alt="Doc Date Icon">
+
+										<div class="read-only-field-title">
+											<strong>Date:</strong>
+											<span class="">{{oDataEntity.loadingSheetHead.LsCreateDateTime | date: 'dd-MM-yyyy hh:mm a'}}</span>
+										</div>
+									</div>
+									
+
+
+								</div>
+							</div>
+
+							
+							<div class="row g-2">
+								<div class="row mb-3">
+									<div class="col-xl-13 col-lg-6 col-md-6">
+										<div class="form-group ">
+											<label id="toBranchBr2Br" #ToBranchBr2Br for='ToBranchBr2Br'
+												class="combo-dialog-label form-label">To Branch<span
+													class="star">*</span></label>
+											<input data-xcombo='SelectGdmToBranch' class="form-control inputs"
+												id='ToBranchBr2Br' name='ToBranchBr2Br' type='text'
+												[disabled]="processEnableDisableDataMatrix('ToBranchBr2Br')"
+												 [(ngModel)]="oDataEntity.loadingSheetHead.ToBranchBr2Br.Text">
+										</div>
+									</div>
+								
+									<div class="col-xl-13 col-lg-6 col-md-6">
+										<div class="form-group ">    
+											<div class="label-flex-section">
+												<div>
+													<label id="recoveryDate">Date</label>
+												</div>
+											</div>
+
+											<input id="RecoveryDate" type="datetime-local"
+											 [(ngModel)]="oDataEntity.loadingSheetHead.LsCreateDateTime" name="RecoveryDate"
+												class="form-control form-control-sm" />
+										</div>
+									</div>
+									<div class="col-xl-13 col-lg-6 col-md-6">
+										<div class="form-group ">
+											<div class="label-flex-section">
+												<div>
+													<label id="remark">Remark</label>
+												</div>
+											</div>
+
+											<input id="Remark" type="text"
+											 [(ngModel)]="oDataEntity.loadingSheetHead.LsRemarks" name="Remark"
+												class="form-control form-control-sm" />
+										</div>
+									</div>
+
+									<!-- <div class="col-xl-13 col-lg-6 col-md-6">
+										<div class="form-group ">
+											<div class="label-flex-section">
+												<label id="transporterdate">Transporter / Supplier Invoice Date</label>
+											</div>
+											<input id="Transporterdate"
+											 [(ngModel)]="oDataEntity.transInvoiceHead.OldInvoiceDate"
+												type="datetime-local" name="FMdate" class="form-control">
+
+
+
+										</div>
+									</div> -->
+									</div>
+						</div>
+
+					</div>
+
+
+				</div>
+
+				<div class="custom-divider pt-0"></div>
+				<div class="page-title mb-0" style="margin-top: 20px;"> Gc Details</div>
+
+				<div class="title-with-right-data">
+					<!-- <div class="d-flex flex-wrap">
+
+						<div class="d-flex read-only-image me-4">
+							<img src="assets/images/icons/rupee.png" width="18px" alt="weight-icon">
+							<strong>Total Amount:</strong>
+							<div>{{ totalChargesAmount.toFixed(2) }}</div>
+						</div>
+						<div class="d-flex read-only-image me-4">
+							<img src="assets/images/icons/rupee.png" width="18px" alt="weight-icon">
+							<strong>Advance:</strong>
+							<div>{{ advanceAmount.toFixed(2) }}</div>
+						</div>
+						<div class="d-flex read-only-image me-4">
+							<img src="assets/images/icons/rupee.png" width="18px" alt="weight-icon">
+							<strong>Balance:</strong>
+							<div>{{ balanceAmount.toFixed(2) }}</div>
+						</div>
+
+					</div> -->
+
+
+
+					
+				</div>
+
+				<div class="table-responsive mt-3">
+
+					<table class="table primary-table">
+						<thead class="table-dark">
+							<tr>
+								<th>Action</th>
+								<th>Lr NO</th>
+								<th>From Branch</th>
+								<th>To Branch</th>
+								<th>Status</th>
+								<th>Lr Date</th>
+								<th>Remark</th>
+								
+								
+						</thead>
+						<tbody>
+							<tr *ngFor="let gcrec of oDataEntity.loadingSheetDetail; let i = index">
+								<ng-container *ngIf="!oRafaiOrmWrapper.isDataRecordMarkedAsDeleted(gcrec)">
+								
+									<td>
+									
+										<a style="display: inline-block; vertical-align: middle;"
+											(click)="onRemoveCreditrecoveryDetail(i)">
+											<i class="mdi mdi-delete secondaryoutline-btn-icon-prepend outlineaction-btn-icon-prepend mx-0"
+												aria-hidden="true"></i>
+										</a>
+										<a>
+											<input
+											type="checkbox"
+											[(ngModel)]="gcrec.IsLrExcludeRemark"
+											class="form-check-input"
+										 />
+										</a>
+									</td>
+									<td>{{ gcrec.RouteDet2LrHead.Text }}</td>
+									<td>{{ gcrec.FromBranch}}</td>
+									<td>{{ gcrec.ToBranch }}</td>
+									<td>{{ gcrec.LrStatus }}</td>
+									<td>{{ gcrec.LrCreateDate  | date:'dd-MM-yyyy' }}</td>
+									<!-- <td>{{ gcrec.LrExcludeRemark }}</td> -->
+									<td>
+										<input
+										  type="text"
+										  class="form-control form-control-sm"
+										  [(ngModel)]="gcrec.LrExcludeRemark"
+										  placeholder="Enter remark"
+										/>
+									 </td>
+									
+								</ng-container>
+							</tr>
+						</tbody>
+					</table>
+
+				</div>
+
+				<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
+
+					<!-- <button type="button" id="btncancel" class="btn btn-outline-secondary btn-fw"
+						(click)="onClickGoToList($event,'-1')">Cancel</button> -->
+
+					<button type="button" id="btnsave" class="btn btn-primary btn-icon-text btn-fw"
+						 (click)="onSubmitForm($event)" [disabled]="processGdmEnableDisableDataMatrix('btnsave')"><i
+							class="mdi mdi-content-save action-btn-icon-prepend"></i>Save</button>
+				</div>
+
+			</div>
+		</div>
+
+	</div>
+</div>
+</div>

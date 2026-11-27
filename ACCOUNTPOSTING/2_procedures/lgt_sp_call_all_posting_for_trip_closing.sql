@@ -118,13 +118,6 @@ BEGIN
         @finYearID = @finYearID;
 		end
 		
-		declare @ExpTotalAmount float;
-		SELECT @ExpTotalAmount = ISNULL(SUM(ISNULL(amount, 0)), 0)
-        FROM TBL_TRIP_EXPENSE_DETAILS WITH (NOLOCK)
-        WHERE trip_id2trip_head = @nRowId
-          AND ISNULL(IsExcluded, 0) = 0;
-
-		  if(@ExpTotalAmount <> 0) begin
     EXEC lgt_sp_posting_exp_trip_closing
         @nRowId = @nRowId,
         @nLoginBranch = @nLoginBranch,
@@ -132,41 +125,6 @@ BEGIN
         @nLoginUser = @nLoginUser,
         @LoginDeptID = @LoginDeptID,
         @finYearID = @finYearID;
-		end
-
-	
-		ELSE
-		BEGIN
-            /* Cancel only when this trip already has a framework-created
-               TRIP_EXPENSE voucher. */
-            IF EXISTS
-            (
-                SELECT 1
-                FROM dbo.TBL_VMASTER vm
-                INNER JOIN dbo.TBL_APP_LIST_ELM elm
-                    ON elm.row_id = vm.Trans_type2app_list
-                INNER JOIN dbo.TBL_APP_LIST app
-                    ON app.row_id = elm.list_elm2app_list
-                WHERE vm._f_obj_id = @_f_obj_id
-                  AND vm._f_row_id = @nRowId
-                  AND ISNULL(vm.source_detail_id, 0) = 0
-                  AND UPPER(LTRIM(RTRIM(app.list_ref))) = 'TRANS_ADV_TYPE'
-                  AND UPPER(LTRIM(RTRIM(elm.elm_ref))) = 'TRIP_EXPENSE'
-            )
-            BEGIN
-                DECLARE @cancelled int = 0, @reversed int = 0;
-
-                EXEC dbo.lgt_sp_cancel_posting
-                     @source_obj_id    = @_f_obj_id,
-                     @source_row_id    = @nRowId,
-                     @reason           = 'Trip expense lines removed during repost.',
-                     @user_id          = @nLoginUser,
-                     @posting_purpose  = 'TRIP_EXPENSE',
-                     @source_detail_id = 0,
-                     @cancelled        = @cancelled OUTPUT,
-                     @reversed         = @reversed OUTPUT;
-            END;
-		END;
 		
 		-- fast  track posting
 
@@ -287,4 +245,3 @@ BEGIN
         'Trip closing posting completed successfully' AS Message;
 END;
 GO
-

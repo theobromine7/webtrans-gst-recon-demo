@@ -61,36 +61,36 @@
                      </div>
                   </div>
 
-                  											<div class="title-with-right-data justify-content-start mb-3 mt-0 w-100">
-												<div
-													class="d-flex flex-wrap light-highlight-box-container light-highlight-box-container-consignment">
+                  <div class="title-with-right-data justify-content-start mb-3 mt-0 w-100">
+                     <div
+                        class="d-flex flex-wrap light-highlight-box-container light-highlight-box-container-consignment">
 
-													<div class="d-flex read-only-image light-highlight-box">
-														<strong>Created Date:</strong>
-														<div><span>{{ oDataEntity.vehicleMasterDataModel?.CreatedDateDisplay
-																}}</span></div>
-													</div>
+                        <div class="d-flex read-only-image light-highlight-box">
+                           <strong>Created Date:</strong>
+                           <div><span>{{ oDataEntity.vehicleMasterDataModel?.CreatedDateDisplay
+                                 }}</span></div>
+                        </div>
 
-													<div class="d-flex read-only-image light-highlight-box">
-														<strong>Created By:</strong>
-														<div><span>{{ oDataEntity.vehicleMasterDataModel?.CreatedBy?.Text }}</span>
-														</div>
-													</div>
+                        <div class="d-flex read-only-image light-highlight-box">
+                           <strong>Created By:</strong>
+                           <div><span>{{ oDataEntity.vehicleMasterDataModel?.CreatedBy?.Text }}</span>
+                           </div>
+                        </div>
 
-													<div class="d-flex read-only-image light-highlight-box">
-														<strong>Modified Date:</strong>
-														<div><span>{{ oDataEntity.vehicleMasterDataModel?.UpdatedDateDisplay
-																}}</span></div>
-													</div>
+                        <div class="d-flex read-only-image light-highlight-box">
+                           <strong>Modified Date:</strong>
+                           <div><span>{{ oDataEntity.vehicleMasterDataModel?.UpdatedDateDisplay
+                                 }}</span></div>
+                        </div>
 
-													<div class="d-flex read-only-image light-highlight-box">
-														<strong>Modified By:</strong>
-														<div><span>{{ oDataEntity.vehicleMasterDataModel?.UpdatedBy?.Text }}</span>
-														</div>
-													</div>
+                        <div class="d-flex read-only-image light-highlight-box">
+                           <strong>Modified By:</strong>
+                           <div><span>{{ oDataEntity.vehicleMasterDataModel?.UpdatedBy?.Text }}</span>
+                           </div>
+                        </div>
 
-												</div>
-											</div>
+                     </div>
+                  </div>
 
                   <div class="custom-divider pt-0 pb-0" style="height: 3px;">&nbsp;</div>
                   <div class="lhs-top-flex-container">
@@ -237,6 +237,9 @@
                                        </div>
 
                                     </div>
+
+
+
 
                                     <div class="title-with-right-data mb-0 mt-3">
                                        <div class="d-flex flex-wrap justify-content-between">
@@ -638,7 +641,31 @@
                                        <div class="row mb-3">
 
 
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div class="label-flex-section mt-3">
+                                                   <label id="vehicledriver" #VehicleDriver for="VehicleDriver"
+                                                      class="combo-dialog-label">Driver Name</label>
+                                                </div>
+                                                <input type="text" class="form-control form-control-sm"
+                                                   name="VehicleDriver" id="VehicleDriver"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.Driver.Text"
+                                                   data-xcombo="selectDriverForFuel" />
+                                             </div>
+                                          </div>
 
+                                          <div class="col-xl-3 col-lg-6 col-md-6">
+                                             <div class="form-group">
+                                                <div class="label-flex-section mt-3">
+                                                   <label id="vehicleLedger" #VehicleLedger for="VehicleLedger"
+                                                      class="combo-dialog-label">Vehicle Ledger</label>
+                                                </div>
+                                                <input type="text" class="form-control form-control-sm"
+                                                   name="VehicleLedger" id="VehicleLedger"
+                                                   [(ngModel)]="oDataEntity.vehicleMasterDataModel.VehicleLedger.Text"
+                                                   data-xcombo="SelectLedgerForParty_Master" />
+                                             </div>
+                                          </div>
                                           <div class="col-xl-3 col-lg-6 col-md-6">
                                              <div class="form-group">
                                                 <div>

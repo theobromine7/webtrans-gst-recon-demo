@@ -2172,13 +2172,21 @@ export class ConsignmentEntryComponent implements OnInit {
   }
 
   openlrPrint(id: string): void {
-    if (!id || id === '') return;
-    const dialogConfig = new MatDialogConfig();
-    dialogConfig.width = '80vw';
-    dialogConfig.autoFocus = false;
-    dialogConfig.panelClass = 'custom-dialog-container';
-    dialogConfig.data = { ID: id };
-    this.dialog.open(LrPrintComponent, dialogConfig);
+    const oSessionData: LogisticSessionData = oGbThis.oLocalStorageService.getSessionData();
+    const sLrNo: string = String(id || oGbThis.oDataEntity?.lrHead?.LrId || '').trim();
+    if (!sLrNo) {
+      ManageMsgPanel.showScreenMessage(MsgType.Warning, 'Please save the LR before printing.', 'head');
+      return;
+    }
+    const sPrintUrl = oGbThis.oRouter.serializeUrl(oGbThis.oRouter.createUrlTree(['/App/DynamicPrint'], {
+      queryParams: {
+        componentId: 'LGT_LR_PRINT',
+        branchRowId: oSessionData.LoginBranch.Code,
+        parameters: JSON.stringify({ LRNo: sLrNo }),
+        LegacySessionId: sGbLegacySessionId
+      }
+    }));
+    window.open(sPrintUrl, '_blank');
   }
 
   openLoadingMemoPrint(id: string): void {

@@ -405,6 +405,10 @@
   min-width: 0;
 }
 
+.finance-single-statement {
+  margin-top: 15px;
+}
+
 .finance-column-heading {
   display: flex;
   align-items: center;
@@ -473,6 +477,18 @@
   height: 420px;
   border: 1px solid #e2e8ef;
   border-radius: 0 0 7px 7px;
+}
+
+.finance-report-grid-single {
+  height: 560px;
+}
+
+.finance-report-page .finance-report-grid-single .ag-cell {
+  font-variant-numeric: tabular-nums;
+}
+
+.finance-report-page .finance-statement-label {
+  letter-spacing: .015em;
 }
 
 .finance-report-grid-empty-data {
