@@ -13,6 +13,6 @@ if col_length('dbo.tbl_lr_head','Cancel_Remark') is null alter table dbo.[tbl_lr
 if col_length('dbo.tbl_lr_head','franchise_ref_no') is null alter table dbo.[tbl_lr_head] add [franchise_ref_no] varchar(300) null;
 if col_length('dbo.TBL_INDENT_HEAD','Cancel_Remark') is null and object_id('dbo.TBL_INDENT_HEAD') is not null alter table dbo.[TBL_INDENT_HEAD] add [Cancel_Remark] varchar(300) null;
 -- Second pass (same capture): app also inserts volumetric_weight into tbl_lr_details and
--- updates tbl_bus_cust.podnotrequired. Types match A3-PROD/02_columns_add_only.sql.
+-- updates tbl_bus_cust.podnotrequired. Types match the A3 CN package 02_columns_add_only.sql.
 if col_length('dbo.tbl_lr_details','volumetric_weight') is null alter table dbo.[tbl_lr_details] add [volumetric_weight] varchar(200) null;
 if col_length('dbo.tbl_bus_cust','podnotrequired') is null alter table dbo.[tbl_bus_cust] add [podnotrequired] bit null;

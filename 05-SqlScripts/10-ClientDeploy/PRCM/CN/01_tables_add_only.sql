@@ -1,4 +1,4 @@
-﻿/* [PRCMUAT-CN] 01 - the 3 framework tables PRCMUAT lacks (from A3-PROD/01). Add-only. sqlcmd -I. */
+﻿/* [PRCMUAT-CN] 01 - the 3 framework tables PRCMUAT lacks (from the A3 CN package, step 01). Add-only. sqlcmd -I. */
 set nocount on;
 go
 

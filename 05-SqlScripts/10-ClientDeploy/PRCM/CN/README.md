@@ -31,7 +31,7 @@ role mapping, RCPL's role + branches, and 40 framework/report SPs.
 
 Not yet tested in the running app: needs the Ionic app/API pointed at WEBTRANS_PRCMUAT and an RCPL sign-in.
 A temporary XE session `prcm_cn_capture` (errors 207/209) was created during deploy — drop it when done
-(see A3-PROD/_diagnostics for the pattern).
+(see the A3 `_diagnostics` XE capture kit for the pattern).
 
 ## Notes / gotchas
 - Scripting SPs via a concatenated query **truncated** the large ones and matched "CREATE" inside header
