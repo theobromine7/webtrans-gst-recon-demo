@@ -32,7 +32,8 @@ import { VehiclePage } from 'src/app/domain/Masters/vehicle/vehicle.page';
 import { MatDialog } from '@angular/material/dialog';
 import { TscPrinterService, CnStickerData, DwbStickerData, DEFAULT_DWB_STICKER_TEMPLATE } from 'src/services/tsc-printer.service';
 import { QRCodeModule } from 'angularx-qrcode';
-import { ScannerService } from 'src/framework/scannerServices/scanner.service';
+import { SCAN_FORMATS, ScannerService } from 'src/framework/scannerServices/scanner.service';
+import { ScanButtonDirective } from 'src/framework/scannerServices/scan-button.directive';
 import { EntryActionBarComponent } from 'src/app/shared/entry-action-bar.component';
 import { EntryHeaderCardComponent, EntryStatusColorKey } from 'src/app/shared/entry-header-card.component';
 import { gcStatusText, statusColorKey } from 'src/app/shared/entry-status';
@@ -72,7 +73,7 @@ interface LrPrintForm {
   standalone: true,
   imports: [IonSegment, IonSegmentButton, IonList, RouterModule, IonRow, IonCol, IonInput, IonLabel, IonItem, IonBackButton, IonButtons, IonIcon, IonRefresher, IonRefresherContent
     , IonButton, IonMenuButton, IonContent, IonHeader, IonChip, IonTitle, IonDatetimeButton, IonDatetime, IonModal, IonToolbar, IonSelect, IonSelectOption, CommonModule,
-    FormsModule, IonCheckbox, QRCodeModule, EntryHeaderCardComponent, PrintMenuButtonComponent, LookupFieldComponent, EntryActionBarComponent],
+    FormsModule, IonCheckbox, QRCodeModule, ScanButtonDirective, EntryHeaderCardComponent, PrintMenuButtonComponent, LookupFieldComponent, EntryActionBarComponent],
 })
 export class ShortGCentryPage implements OnInit {
   //stickerData: LrPrintForm = this.getEmptyStickerData();
@@ -80,6 +81,7 @@ export class ShortGCentryPage implements OnInit {
   readonly logoPath = 'assets/icon/rightwaylogo.png';
   private handyScanBuffer = '';
   private handyScanLastKeyAt = 0;
+  readonly lrPrintScanFormats = SCAN_FORMATS.lrSticker;
 
 
   @ViewChildren('Customer,VehicleVendor,VehicleType,VehicleNo,Consignee,Consignor,CustLocation,BusinessUnit,Part,FromBranch,ToBranch,FromLoc,ToLoc', { read: ElementRef }) aComboDlgControls!: QueryList<ElementRef>;
@@ -225,13 +227,7 @@ export class ShortGCentryPage implements OnInit {
     if (event.key === 'Enter') {
       const scannedValue = this.handyScanBuffer.trim();
       this.handyScanBuffer = '';
-      const lrMatch = scannedValue.match(/(?:LR_NO-)?(\d{6,})$/i);
-      if (lrMatch) {
-        const targetUrl = this.getLrReportUrl(lrMatch[1]);
-        console.log('[HandyScan Redirect URL]', targetUrl);
-        window.open(targetUrl, '_blank');
-        event.preventDefault();
-      }
+      if (this.openLrReportFromBarcode(scannedValue)) event.preventDefault();
       return;
     }
 
@@ -257,18 +253,41 @@ export class ShortGCentryPage implements OnInit {
   }
 
   private getLrReportUrl(lrId: string): string {
-    const defaultTemplate = 'http://178.63.40.241:8989/Reports/PrintView.aspx?report=LR_PRINT&param=LR_NO-{LR_NO}';
-    const configuredTemplate = String(this.oAppVariables?.['DWB_BARCODE_URL'] || defaultTemplate).trim();
-    const encodedLrNo = encodeURIComponent(lrId);
-    return configuredTemplate
-      .replace(/\{LR_NO\}/gi, encodedLrNo)
-      .replace(/\{0\}/g, encodedLrNo);
+    return this.scannerService.buildLrReportUrl(lrId, this.oAppVariables?.['DWB_BARCODE_URL']);
+  }
+
+  onLrPrintBarcodeScanned(raw: string): void {
+    if (!this.openLrReportFromBarcode(raw)) {
+      void this.showLrPrintAlert('Scan a valid LR barcode.');
+    }
+  }
+
+  private openLrReportFromBarcode(raw: string): boolean {
+    const parsed = this.scannerService.interpretScan(raw);
+    const lrNo = String(parsed.lrNo || '').replace(/^LR_NO-/i, '').trim();
+    if (!/^[A-Za-z0-9]+$/.test(lrNo)) return false;
+    const targetUrl = this.getLrReportUrl(lrNo);
+    if (!targetUrl) {
+      void this.showLrPrintAlert('DWB_BARCODE_URL is not configured.');
+      return true;
+    }
+    window.open(targetUrl, '_blank');
+    return true;
+  }
+
+  private async showLrPrintAlert(message: string): Promise<void> {
+    const alert = await this.alertController.create({ header: 'LR print', message, buttons: ['OK'] });
+    await alert.present();
   }
 
   openDwbFromCurrentCn(): void {
     const lrId = String(this.oDataEntity?.lrHead?.LrId || '').trim();
     if (!this.isEditMode || !lrId) return;
     const targetUrl = this.getLrReportUrl(lrId);
+    if (!targetUrl) {
+      void this.showLrPrintAlert('DWB_BARCODE_URL is not configured.');
+      return;
+    }
     console.log('[DWB Redirect URL]', targetUrl);
     window.open(targetUrl, '_blank');
   }
@@ -277,8 +296,25 @@ export class ShortGCentryPage implements OnInit {
     return String(this.oAppVariables?.['DWB_STICKER_TEMPLATE'] || DEFAULT_DWB_STICKER_TEMPLATE).trim();
   }
 
+  dwbDirection: 0 | 1 = 0;
+
+  rememberDwbSettings(): void {
+    localStorage.setItem('shortgc-dwb-print-settings', JSON.stringify({ direction: this.dwbDirection }));
+  }
+
+  private get dwbPrintSettings() {
+    this.rememberDwbSettings();
+    return { direction: this.dwbDirection, offsetXmm: 10, offsetYmm: 8, gapMm: 1 };
+  }
+
   showDwbPreview(): void {
     if (this.isEditMode) {
+      try {
+        const settings = JSON.parse(localStorage.getItem('shortgc-dwb-print-settings') || 'null');
+        if (settings) {
+          this.dwbDirection = Number(settings.direction) === 1 ? 1 : 0;
+        }
+      } catch { /* Keep defaults when stored printer settings are invalid. */ }
       console.log('[DWB Barcode URL]', this.dwbBarcodeUrl);
       this.dwbPrintRangeFrom = null;
       this.dwbPrintRangeTo = null;
@@ -298,11 +334,6 @@ export class ShortGCentryPage implements OnInit {
     return this.resolveReferenceText(head.ToBranch, 'BRANCH')
       || this.resolveReferenceText(head.DeliveryArea)
       || this.resolveReferenceText(head.DeliveryAddress);
-  }
-
-  getDwbPreviewTextSize(value: string): number {
-    const textLength = String(value || '').trim().length;
-    return textLength ? Math.max(10, Math.min(16, 160 / textLength)) : 16;
   }
 
   private resolveReferenceText(value: any, appListName?: string): string {
@@ -638,41 +669,21 @@ export class ShortGCentryPage implements OnInit {
       destination: oGbThis.dwbDestinationText,
       barcodeUrl: String(head.LrId || ''),
       templateId: oGbThis.dwbStickerTemplateId,
+      ...this.dwbPrintSettings,
     };
   }
 
-  /**
-   * Data for the "LR Copy" / "Invoice Copy" cover stickers. LR Copy's barcode
-   * carries just the LR number. Invoice Copy's barcode carries the full,
-   * per-LR report URL (built from DWB_BARCODE_URL / the default template with
-   * this record's own LR number substituted in) so that scanning it with a
-   * handyscan gun — which just "types" the scanned text wherever focus is,
-   * including directly into a browser's address bar — opens the LR PDF
-   * immediately, with no app-side interpretation required.
-   *
-   * Caveat: the default report URL is ~90 characters. A Code128 barcode of
-   * that length is very dense/wide even at the printer's narrowest bar
-   * setting, and may not fit the 70x70mm label or scan reliably on every
-   * scanner. If that's the case in testing, configure the DWB_BARCODE_URL app
-   * variable to a SHORT redirect on your report server, e.g.
-   * "http://178.63.40.241:8989/r/{LR_NO}" that 301s to the full PrintView.aspx
-   * URL — no code change needed here, this already reads that app variable.
-   */
+  /** LR/Invoice copies print only the LR number, barcode, and copy label. */
   private getDwbCoverStickerData(copyLabel: 'LR Copy' | 'Invoice Copy'): DwbStickerData {
     const head = oGbThis.oDataEntity?.lrHead || {};
     const lrNo = String(head.LrId || '');
-    // Invoice Copy's barcode is back to just the LR number (same as LR Copy) —
-    // encoding the full report URL (~90 chars) made the Code128 barcode too
-    // long/dense to print or scan reliably on this label. dwbBarcodeUrl (the
-    // full per-LR URL) is still available/logged for reference (see
-    // showDwbPreview) if a short-link solution ever makes the full-URL
-    // barcode practical again.
     return {
       dwbNo: lrNo,
       origin: '',
       destination: '',
       barcodeUrl: lrNo,
       templateId: oGbThis.dwbStickerTemplateId,
+      ...this.dwbPrintSettings,
       copyLabel,
     };
   }

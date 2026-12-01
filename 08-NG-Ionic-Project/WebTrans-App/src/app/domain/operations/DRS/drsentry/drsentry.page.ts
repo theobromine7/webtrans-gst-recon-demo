@@ -175,6 +175,7 @@ export class DrsentryPage implements OnInit {
   context:()=>({variables:this.oAppVariables,lists:this.oAppDataLists,empty:this.oDRSDetailEmptyRecord,purchase:this.oDRSPurchaseChargesEmptyRecord,sale:this.oDRSSaleChargeEmptyRecord,detailSale:this.oDRSDetailSaleChargeEmptyRecord,lrDetail:this.oLRDetailEmptyRecord,lrLists:this.oAppLrDataLists,common:this.lIsCommonMigratedDrsVersion}),
   setContext:context=>{this.oAppVariables=context?.variables||{};this.oAppDataLists=context?.lists||{};this.oDRSDetailEmptyRecord=context?.empty||{};this.oDRSPurchaseChargesEmptyRecord=context?.purchase||{};this.oDRSSaleChargeEmptyRecord=context?.sale||{};this.oDRSDetailSaleChargeEmptyRecord=context?.detailSale||{};this.oLRDetailEmptyRecord=context?.lrDetail||{};this.oAppLrDataLists=context?.lrLists||{};this.lIsCommonMigratedDrsVersion=!!context?.common;},
   session:()=>this.oLogisticSessionData,record:()=>sGbEntityRowId,setRecord:id=>sGbEntityRowId=id,newDraftToken:()=>this.oActivatedRoute.snapshot.queryParamMap.get('ScanDraftId'),
+  quantityValidationEnabled:()=>String(this.oAppVariables?.['LGT_IS_SCANN_VALIDATION_DRS']??'1').trim()==='1',
   editable:()=>!this.oDRSDataEntity?.drsHead?.IsDisable && this.oAppDataLists?.TEMPO_SHEET_STATUS?.find((s:any)=>s.Code===this.oDRSDataEntity?.drsHead?.DRSStatus?.Code)?.RefText!=='SETTLED',
   lookup:lr=>this.lookupPackageCn(lr),mark:row=>this.oRafaiOrmWrapper.markDataRecordAsUpdated(row),
 
@@ -322,7 +323,7 @@ export class DrsentryPage implements OnInit {
 
     let lReadyToCallApi = false, sContext = 'getDRSEntryPageData';
     let oDataInPackets: any = {
-      "AppVariableNames": "LGT_IS_COM_GODOWN,LGT_DRS_PRINT_URL,LGT_GATEPASS_PRINT_URL,CHECKEWAYBINNNO_TS_HEAD,LGT_MIGRATED_DRS_VERSION,LGT_IS_COM_LOCTN",
+      "AppVariableNames": "LGT_IS_COM_GODOWN,LGT_IS_SCANN_VALIDATION_DRS,LGT_DRS_PRINT_URL,LGT_GATEPASS_PRINT_URL,CHECKEWAYBINNNO_TS_HEAD,LGT_MIGRATED_DRS_VERSION,LGT_IS_COM_LOCTN",
       "AppListRefNames": "TEMPO_SHEET_STATUS",
       "EntityRowId": sGbEntityRowId
     };

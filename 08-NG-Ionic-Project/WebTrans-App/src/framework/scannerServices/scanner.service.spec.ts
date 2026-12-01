@@ -91,6 +91,14 @@ describe('ScannerService', () => {
     service = TestBed.inject(ScannerService);
   });
 
+  it('builds LR report URLs from DWB_BARCODE_URL and does not fall back to a hard-coded URL', () => {
+    expect(service.buildLrReportUrl('AND000003843', 'https://reports.example/PrintView.aspx?report=LR_PRINT&param='))
+      .toBe('https://reports.example/PrintView.aspx?report=LR_PRINT&param=LR_NO-AND000003843');
+    expect(service.buildLrReportUrl('AND000003843', 'https://reports.example/PrintView.aspx?param=LR_NO-{LR_NO}'))
+      .toBe('https://reports.example/PrintView.aspx?param=LR_NO-AND000003843');
+    expect(service.buildLrReportUrl('AND000003843')).toBe('');
+  });
+
   it('scans straight away when the module is already installed (no sheet, no install)', async () => {
     const outcome = await service.scan();
     expect(outcome).toEqual(jasmine.objectContaining({ status: 'scanned', value: 'LR123', format: 'QR_CODE' }));

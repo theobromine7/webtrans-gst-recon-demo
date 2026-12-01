@@ -3,10 +3,8 @@
   justify-content: center;
   align-items: center;
   padding: 2rem;
-  /* Pin children to the container width (not content width) so fields fill it and
-     their inner text-overflow:ellipsis engages; flex-start let long unbreakable
-     values (e.g. Consignor) run off narrow iOS screens. */
-  align-items: stretch;
+  align-items: flex-start;
+  /* allow form to start from top */
   overflow: visible;
   margin-bottom: 0;
 
@@ -750,7 +748,7 @@ ion-checkbox {
 }
 
 .dwb-copy-label {
-  justify-self: end;
+  flex: 0 0 auto;
   font-weight: 800;
   font-size: clamp(13px, 3.6vw, 18px);
   color: #000;
@@ -761,12 +759,9 @@ ion-checkbox {
   letter-spacing: 0.3px;
 }
 
-.dwb-preview-sheet.is-cover .dwb-number { height: 16%; padding: 2px 6px; gap: 4px; }
-.dwb-preview-sheet.is-cover .barcode-preview { width: 58%; max-width: none; height: 32px; justify-self: end; margin-top: 0; }
-
 .dwb-preview-sheet {
   width: min(100%, 520px);
-  aspect-ratio: 1;
+  aspect-ratio: 70 / 65;
   margin: 0 auto;
   border: 2px solid #a92727;
   color: #b22525;
@@ -778,7 +773,7 @@ ion-checkbox {
 }
 
 .dwb-brand {
-  height: 56%;
+  height: 22%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -791,7 +786,7 @@ ion-checkbox {
 }
 
 .dwb-number {
-  height: 16%;
+  height: 32%;
   border-top: 2px solid #b22525;
   padding: 12px 12px 7px 8px;
   position: relative;
@@ -801,7 +796,7 @@ ion-checkbox {
   align-items: center;
 
   b { font-size: clamp(15px, 4vw, 24px); line-height: 1; }
-  strong { color: #111; font-size: clamp(14px, 3.5vw, 21px); letter-spacing: 0.5px; }
+  strong { color: #111; font-size: clamp(17px, 4vw, 25px); letter-spacing: 0.5px; }
   qrcode { align-self: center; justify-self: end; margin-top: -2px; }
 }
 
@@ -821,8 +816,22 @@ ion-checkbox {
   span:nth-child(4n) { margin-right: 2px; }
 }
 
+.dwb-barcode-row {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .barcode-preview {
+    flex: 0 1 68%;
+    width: 68%;
+    max-width: none;
+    grid-column: auto;
+  }
+}
+
 .dwb-grid {
-  height: 28%;
+  height: 46%;
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
@@ -839,7 +848,7 @@ ion-checkbox {
   div:nth-child(odd) { border-right: 2px solid #b22525; }
   b { font-size: clamp(12px, 3vw, 19px); line-height: 1; }
   span { color: #111; font-weight: 700; text-align: center; overflow-wrap: anywhere; font-size: clamp(10px, 2.7vw, 16px); line-height: 1.15; }
-  div:nth-child(-n + 2) span { text-align: left; font-size: clamp(10px, 2.4vw, 16px); line-height: 1.2; }
+  div:nth-child(-n + 2) span { text-align: left; font-size: clamp(10px, 1.8vw, 12px); line-height: 1.2; }
 }
 
 @media (max-width: 480px) {
@@ -849,10 +858,11 @@ ion-checkbox {
   .dwb-brand strong { font-size: 24px; }
   .dwb-number { padding: 4px 7px; }
   .dwb-number b { font-size: 16px; }
-  .dwb-number strong { font-size: 15px; }
+  .dwb-number strong { font-size: 18px; }
   .dwb-grid div { padding: 6px 7px; grid-template-columns: minmax(58px, 36%) minmax(0, 1fr); gap: 4px; }
   .dwb-grid b { font-size: 12px; }
   .dwb-grid span { font-size: 11px; }
+  .dwb-grid div:nth-child(-n + 2) span { font-size: 13px; }
   .copy-section-header { align-items: flex-start; flex-direction: column; }
 }
 
@@ -1202,6 +1212,15 @@ ion-checkbox {
 
 /* The container spaces its sections with gap, so the header card adds no margin of its own. */
 .cn-entry-container > .form-section--entry-header { margin-bottom: 0 !important; }
+.dwb-printer-settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+  label { display: grid; gap: 5px; font-size: 12px; color: var(--ion-text-color); }
+  input, select { width: 100%; min-width: 0; padding: 9px; border: 1px solid var(--ion-color-medium); border-radius: 8px; background: var(--ion-background-color); color: var(--ion-text-color); }
+}
+
 /* Charged weight below Weight: save is blocked until it is fixed. */
 input.inputs.inputs--invalid,
 input.inputs.inputs--invalid:focus {

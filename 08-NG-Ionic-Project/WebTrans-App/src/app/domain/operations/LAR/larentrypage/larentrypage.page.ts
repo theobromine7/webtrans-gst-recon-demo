@@ -95,6 +95,7 @@ export class LARentrypagePage implements OnInit {
  entity:()=>this.oLARDataEntity,setEntity:entity=>this.oLARDataEntity=entity,
  context:()=>({variables:this.oAppVariables,lists:this.oAppDataLists,empty:this.oLARDetailEmptyRecord,scanEmpty:this.packageDetailTemplate,extra:this.oLARExtraEmptyRecord,entityEmpty:this.oLARDataEntityEmpty,cases:this.oDropdownCaseList,post:this.IsPostDone}),setContext:c=>{this.oAppVariables=c?.variables||{};this.oAppDataLists=c?.lists||{};this.oLARDetailEmptyRecord=c?.empty||{};this.packageDetailTemplate=c?.scanEmpty||c?.empty;this.oLARExtraEmptyRecord=c?.extra||{};this.oLARDataEntityEmpty=c?.entityEmpty||{};this.oDropdownCaseList=c?.cases||[];this.IsPostDone=c?.post||0;},
  session:()=>this.oLogisticSessionData,newDraftToken:()=>this.oActivatedRoute.snapshot.queryParamMap.get('ScanDraftId') || (sGbGDMId ? 'park-gdm-'+sGbGDMId : null),record:()=>sGbEntityRowId||'-1',setRecord:id=>sGbEntityRowId=id,editable:()=>this.IsPostDone!=1,
+ quantityValidationEnabled:()=>String(this.oAppVariables?.['LGT_IS_SCANN_VALIDATION_LAR']??'1').trim()==='1',
  scanRows:larPackageRows,
  lookup:lr=>this.lookupPackageCn(lr),mark:row=>{for(const item of row._scanItems||[row])this.oRafaiOrmWrapper.markDataRecordAsUpdated(item);},reload:()=>this.getLarEntryPageData()
  },this.scanScanner,this.scanDialog,this.scanZone);
@@ -1725,7 +1726,7 @@ export class LARentrypagePage implements OnInit {
     //oGbThis.oComboDialogService.openConfirmDialog('dummy','Save Status', 'oApiResponse.DataOutPackets["StatusMsg"]',['ok']);
     let lReadyToCallApi = false, sContext = 'getLAREntryPageData';
     let oDataInPackets: any = {
-      "AppVariableNames": "LGT_IS_SHOW_CONSINEE_ROUTE,JWF_GST_STATE_COMPARE,JWF-BUS-ACC-STATE,LGT_GDM_PRINT_URL,LarImageUpload,PODApiUrl,MediaApiUrl,ClientCode,LarImageUploadsize,UPDATETRANSPORTER_EWAYBILLUTILITY",
+      "AppVariableNames": "LGT_IS_SHOW_CONSINEE_ROUTE,LGT_IS_SCANN_VALIDATION_LAR,JWF_GST_STATE_COMPARE,JWF-BUS-ACC-STATE,LGT_GDM_PRINT_URL,LarImageUpload,PODApiUrl,MediaApiUrl,ClientCode,LarImageUploadsize,UPDATETRANSPORTER_EWAYBILLUTILITY",
       "AppListRefNames": "LR_PAYMENT_TYPES,GDM_STATE,GDM_OPS_STATUS,VEHICLE_OWNER_TYPE,VASULI_MEMO_TYPE,GDM_TYPE,LAR_ITEM_STATUS,DELIVERY_TYPE,LAR_STATUS,PACKAGING_TYPES,ITEM_LIST",
       "EntityRowId": sGbEntityRowId,
       "GDMID": sGbGDMId

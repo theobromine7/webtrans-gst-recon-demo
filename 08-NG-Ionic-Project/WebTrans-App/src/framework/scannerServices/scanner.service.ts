@@ -463,14 +463,16 @@ export class ScannerService {
 
   /**
    * Builds the LR-PDF print URL for a given LR number, using the same
-   * `{LR_NO}` / `{0}` template substitution as the DWB print screen. Pass the
-   * `DWB_BARCODE_URL` app variable as `template` when a page has it loaded;
-   * otherwise the same default used everywhere else is used.
+   * `{LR_NO}` / `{0}` template substitution as the DWB print screen. The
+   * `DWB_BARCODE_URL` app variable must be supplied; no URL is hard-coded.
    */
   buildLrReportUrl(lrNo: string, template?: string): string {
-    const defaultTemplate = 'http://178.63.40.241:8989/Reports/PrintView.aspx?report=LR_PRINT&param=LR_NO-{LR_NO}';
-    const configuredTemplate = String(template || defaultTemplate).trim();
+    const configuredTemplate = String(template || '').trim();
+    if (!configuredTemplate) { return ''; }
     const encodedLrNo = encodeURIComponent(lrNo);
+    if (/[?&]param=$/i.test(configuredTemplate)) {
+      return `${configuredTemplate}LR_NO-${encodedLrNo}`;
+    }
     return configuredTemplate
       .replace(/\{LR_NO\}/gi, encodedLrNo)
       .replace(/\{0\}/g, encodedLrNo);
@@ -483,7 +485,7 @@ export class ScannerService {
    *    short so it prints as a compact Code128 barcode) -> kind 'url', `url` built
    *    from the LR number via `buildLrReportUrl`.
    *  - a full URL (older Invoice Copy stickers that encoded the whole link) -> kind
-   *    'url', with `url` used as-is.
+   *    'url', with `lrNo` extracted when the link contains an LR number.
    *  - a CN box QR "LRNO-box/total" -> kind 'boxQr', with `lrNo` extracted.
    *  - anything else (an "LR Copy" DWB sticker, or a bare LR/CN number) -> kind 'lrNo'.
    */

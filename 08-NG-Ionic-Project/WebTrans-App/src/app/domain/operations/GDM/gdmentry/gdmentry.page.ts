@@ -168,6 +168,7 @@ export class GdmentryPage implements OnInit {
   context:()=>({variables:this.oAppVariables,lists:this.oAppDataLists,empty:this.oGdmDetailEmptyRecord,controllingBranch:this.oToControllingBranch,reportingBranches:this.aReportingBranches,lhs:this.aLhsNoToLink,selectedLs:this.sSelectedLsRowIds}),
   setContext:context=>{this.oAppVariables=context?.variables||{};this.oAppDataLists=context?.lists||{};this.oGdmDetailEmptyRecord=context?.empty||{};this.oToControllingBranch=context?.controllingBranch||EMPTY_OBJECTREF_DATA;this.aReportingBranches=context?.reportingBranches||[];this.aLhsNoToLink=context?.lhs||[];this.sSelectedLsRowIds=context?.selectedLs||[];},
   session:()=>this.oLogisticSessionData,record:()=>sGbEntityRowId,setRecord:id=>sGbEntityRowId=id,newDraftToken:()=>this.oActivatedRoute.snapshot.queryParamMap.get('ScanDraftId'),
+  quantityValidationEnabled:()=>String(this.oAppVariables?.['LGT_IS_SCANN_VALIDATION_GDM']??'1').trim()==='1',
   editable:()=>!this.oGdmDataEntity?.gdmHead?.IsDisableModify,
   mark:row=>this.oRafaiOrmWrapper.markDataRecordAsUpdated(row),
   lookup:lr=>this.lookupScanCn(lr),
@@ -246,7 +247,7 @@ export class GdmentryPage implements OnInit {
         if(this.scan.restore()){ManageGdmTypeState.setup();ManageGdmSummary.setupPayTypeRowIdValues(this.oAppDataLists['LR_PAYMENT_TYPES']);ManageGdmSummary.refreshGdmSummaryData();this.setupGdmEnableDisableDataMatrix();this.lPageDataLoaded=Promise.resolve(true);return;}
         let lReadyToCallApi = false, sContext = 'getGdmEntryPageData';
         let oDataInPackets: any = {
-            "AppVariableNames": "LGT_IS_LS_ENABLE,MAX_ITEM_IN_GDM,LGT_LHS_ADMIN_ACCESS_CLASS,LGT_GDM_NUM_SCHEME_PADSIZE,IsLHSInGDMCompulsory,LGT_GDM_PRINT_URL,ISALLOWROUTEFILECONFIGURATION,GDM-LOCK-IN-TRANSIT-VEHICLE,CHECKGDM_EWAYBILL",
+            "AppVariableNames": "LGT_IS_LS_ENABLE,LGT_IS_SCANN_VALIDATION_GDM,MAX_ITEM_IN_GDM,LGT_LHS_ADMIN_ACCESS_CLASS,LGT_GDM_NUM_SCHEME_PADSIZE,IsLHSInGDMCompulsory,LGT_GDM_PRINT_URL,ISALLOWROUTEFILECONFIGURATION,GDM-LOCK-IN-TRANSIT-VEHICLE,CHECKGDM_EWAYBILL",
             "AppListRefNames": "LR_PAYMENT_TYPES,GDM_STATE,GDM_OPS_STATUS,VEHICLE_OWNER_TYPE,VASULI_MEMO_TYPE,GDM_TYPE",
             "EntityRowId": sGbEntityRowId
         };

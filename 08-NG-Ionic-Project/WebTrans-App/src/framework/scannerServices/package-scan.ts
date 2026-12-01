@@ -1,4 +1,5 @@
 export interface PackageCode { lrNo: string; packageNo: number; total: number; }
+export interface ScanCompletionIssue { cn: string; pending?: number; invalidQuantity?: 'required'|'scanned'; }
 export function parsePackageCode(raw: string): PackageCode {
  const match=String(raw||'').replace(/^\][A-Za-z][0-9]/, '').trim().match(/^([A-Za-z0-9][A-Za-z0-9/_.-]*)(?:\s+|-)(\d+)\/(\d+)#?$/);
  if(!match)throw new Error('Scan a package sticker containing CN number and package/total. No valid package identity was read.');
@@ -20,6 +21,19 @@ export function parsePackageHistory(input:string,count:number,total:number,known
 }
 export function activeRows(rows:any[]):any[]{return (rows||[]).filter(r=>r.DataState?.DBAction!==3);}
 export function remainingQty(row:any):number{return Math.max(0,rowQuantity(row)-scanCount(row));}
+export function scanCompletionIssues(rows:any[]):ScanCompletionIssue[]{
+ const issues:ScanCompletionIssue[]=[];
+ for(const row of activeRows(rows)){
+  const cn=rowCn(row)||'LR/GC',requiredValue=row.LrQuantity??row.qty_disp;
+  if(requiredValue===null||requiredValue===undefined||(typeof requiredValue==='string'&&!requiredValue.trim())){issues.push({cn,invalidQuantity:'required'});continue;}
+  const required=Number(requiredValue),scanned=scanCount(row);
+  if(!Number.isFinite(required)||required<0){issues.push({cn,invalidQuantity:'required'});continue;}
+  if(!Number.isFinite(scanned)||scanned<0){issues.push({cn,invalidQuantity:'scanned'});continue;}
+  const pending=required-scanned;
+  if(pending>0)issues.push({cn,pending});
+ }
+ return issues;
+}
 /** Display an individual item while retaining its package range within the LR. */
 export function itemPackageView(row:any,group?:any):any{
  const items:any[]=group?._scanItems||[row];

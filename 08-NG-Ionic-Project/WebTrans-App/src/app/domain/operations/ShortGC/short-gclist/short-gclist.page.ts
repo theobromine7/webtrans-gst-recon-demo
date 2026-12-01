@@ -277,7 +277,7 @@ export class ShortGCListPage implements OnInit {
   getEntryPageData(): void {
     let lReadyToCallApi = false, sContext = 'getEntryPageData';
     let oDataInPackets: any = {
-      "AppVariableNames": "",
+      "AppVariableNames": "DWB_BARCODE_URL",
       "AppListRefNames": "LR_OPS_STATUS,BRANCH",
       // "EntityRowId": sGbEntityRowId
       "EntityRowId": "-1"
@@ -490,9 +490,22 @@ export class ShortGCListPage implements OnInit {
   // sticker's barcode is a full LR-PDF print URL -> open it. Anything else (an
   // "LR Copy" sticker, a CN box QR, or a bare LR number) -> filter this list by it.
   private applyScanValue(raw: string): void {
-    const parsed = oGbThis.scannerService.interpretScan(raw);
-    if (parsed.kind === 'url' && parsed.url) {
-      window.open(parsed.url, '_blank');
+    const parsed = oGbThis.scannerService.interpretScan(raw, oGbThis.oAppVariables?.['DWB_BARCODE_URL']);
+    if (parsed.kind === 'url') {
+      const url = parsed.lrNo
+        ? oGbThis.scannerService.buildLrReportUrl(parsed.lrNo, oGbThis.oAppVariables?.['DWB_BARCODE_URL'])
+        : '';
+      if (url) {
+        window.open(url, '_blank');
+        return;
+      }
+      void oGbThis.alertController.create({
+        header: 'LR print',
+        message: parsed.lrNo
+          ? 'DWB_BARCODE_URL is not configured.'
+          : 'The scanned print barcode does not contain an LR number.',
+        buttons: ['OK']
+      }).then((alert: any) => alert.present());
       return;
     }
     oGbThis.LrId = parsed.lrNo;

@@ -6,6 +6,10 @@
     </ion-buttons>
     <ion-title>Short GC Entry</ion-title>
     <ion-buttons slot="end">
+      <ion-button fill="clear" appScan [scanFormats]="lrPrintScanFormats"
+        (scanned)="onLrPrintBarcodeScanned($event.value)" aria-label="Scan LR barcode to open PDF">
+        <ion-icon name="qr-code-outline"></ion-icon>
+      </ion-button>
       <app-print-menu-button [options]="printOptions"></app-print-menu-button>
     </ion-buttons>
   </ion-toolbar>
@@ -1069,7 +1073,10 @@
   <div class="sticker-print-modal dwb-preview-modal" *ngIf="isDwbPreviewVisible">
     <div class="fixed-header"><span>DWB Sticker Preview · {{ dwbStickerTemplateId }}</span><ion-button fill="clear" style="color: white" (click)="closeDwbPreview()"><ion-icon name="close-circle"></ion-icon></ion-button></div>
     <div class="sticker-modal-body">
-      <p class="preview-note">Fixed for 70 × 70 mm stickers with a 2 mm gap. Print one label first and confirm alignment before bulk printing.</p>
+      <div class="dwb-printer-settings">
+        <label>Roll orientation<select [(ngModel)]="dwbDirection" (ngModelChange)="rememberDwbSettings()" [disabled]="isPrinterBusy"><option [ngValue]="0">Normal</option><option [ngValue]="1">Reversed · 180°</option></select></label>
+      </div>
+      <p class="preview-note">Fixed print alignment: horizontal 10 mm, vertical 8 mm, label gap 1 mm. Use fresh 70 × 65 mm labels and select the roll orientation before printing.</p>
       <div class="printer-panel-cn">
         <div class="printer-status-cn">
           <ion-icon name="bluetooth-outline" class="bt-icon"></ion-icon>
@@ -1093,9 +1100,12 @@
             <div class="dwb-number">
               <b>DWB.NO.</b>
               <strong>{{ oDataEntity?.lrHead?.LrId }}</strong>
-              <span class="dwb-copy-label">LR Copy</span>
-              <div class="barcode-preview" aria-label="LR Copy barcode"><span *ngFor="let bar of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28]"></span></div>
+              <div class="dwb-barcode-row">
+                <div class="barcode-preview" aria-label="LR Copy barcode"><span *ngFor="let bar of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28]"></span></div>
+                <span class="dwb-copy-label">LR Copy</span>
+              </div>
             </div>
+            <div class="dwb-grid"><div><b>FROM</b><span></span></div><div><b>TO</b><span></span></div><div><b>PKG NO</b><span></span></div><div><b>TOTAL</b><span></span></div></div>
           </div>
         </div>
         <div class="dwb-preview-col" *ngIf="includeDwbCoverStickers">
@@ -1105,9 +1115,12 @@
             <div class="dwb-number">
               <b>DWB.NO.</b>
               <strong>{{ oDataEntity?.lrHead?.LrId }}</strong>
-              <span class="dwb-copy-label">Invoice Copy</span>
-              <div class="barcode-preview" aria-label="Invoice Copy barcode"><span *ngFor="let bar of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28]"></span></div>
+              <div class="dwb-barcode-row">
+                <div class="barcode-preview" aria-label="Invoice Copy barcode"><span *ngFor="let bar of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28]"></span></div>
+                <span class="dwb-copy-label">Invoice Copy</span>
+              </div>
             </div>
+            <div class="dwb-grid"><div><b>FROM</b><span></span></div><div><b>TO</b><span></span></div><div><b>PKG NO</b><span></span></div><div><b>TOTAL</b><span></span></div></div>
           </div>
         </div>
         <div class="dwb-preview-col">
@@ -1115,12 +1128,12 @@
           <div class="dwb-preview-sheet">
             <div class="dwb-brand"><strong>CTS <span>EXPRESS</span></strong><small>LOGISTICS PVT LTD</small><small>www.ctsexpress.co.in</small><b>Customer Care: 9595444465</b></div>
             <div class="dwb-number"><b>DWB.NO.</b><strong>{{ oDataEntity?.lrHead?.LrId }}</strong><div class="barcode-preview" aria-label="DWB package barcode"><span *ngFor="let bar of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28]"></span></div></div>
-            <div class="dwb-grid"><div><b>FROM</b><span [style.font-size.px]="getDwbPreviewTextSize(dwbOriginText)">{{ dwbOriginText }}</span></div><div><b>TO</b><span [style.font-size.px]="getDwbPreviewTextSize(dwbDestinationText)">{{ dwbDestinationText }}</span></div><div><b>PKG NO</b><span>1/{{ totalStickerPackages }}</span></div><div><b>TOTAL</b><span>{{ totalStickerPackages }}</span></div></div>
+            <div class="dwb-grid"><div><b>FROM</b><span>{{ dwbOriginText }}</span></div><div><b>TO</b><span>{{ dwbDestinationText }}</span></div><div><b>PKG NO</b><span>1/{{ totalStickerPackages }}</span></div><div><b>TOTAL</b><span>{{ totalStickerPackages }}</span></div></div>
           </div>
         </div>
       </div>
       <div class="dwb-cover-list" *ngIf="totalStickerPackages > 0 && includeDwbCoverStickers">
-        <span class="range-label">Cover Stickers (no From/To/Pkg No/Total)</span>
+        <span class="range-label">LR and Invoice copies print only the LR number and barcode.</span>
         <ion-button size="small" fill="outline" color="dark" [disabled]="!tscPrinterService.isConnected || isPrinterBusy" (click)="printDwbCoverStickers()">Print LR Copy + Invoice Copy</ion-button>
       </div>
       <div class="range-print-panel" *ngIf="totalStickerPackages > 0">
@@ -1133,7 +1146,7 @@
       <div class="dwb-package-list" *ngIf="totalStickerPackages > 0">
         <ion-button size="small" fill="outline" color="danger" *ngFor="let packageNo of dwbPackageNumbers" [disabled]="!tscPrinterService.isConnected || isPrinterBusy" (click)="printSingleDwbSticker(packageNo)">Print {{ packageNo }}/{{ totalStickerPackages }}</ion-button>
       </div>
-      <p class="preview-note" *ngIf="includeDwbCoverStickers">Bulk print sends {{ dwbTotalStickersWithCovers }} sticker(s) in total: an "LR Copy" and an "Invoice Copy" cover sticker first, then {{ totalStickerPackages }} numbered package sticker(s) (1/{{ totalStickerPackages }} .. {{ totalStickerPackages }}/{{ totalStickerPackages }}).</p>
+      <p class="preview-note" *ngIf="includeDwbCoverStickers">Bulk print sends LR Copy and Invoice Copy labels with only the LR number and barcode, followed by {{ totalStickerPackages }} package sticker(s) with shipment details.</p>
       <p class="preview-note" *ngIf="!includeDwbCoverStickers">Bulk print sends {{ dwbTotalStickersWithCovers }} numbered package sticker(s) (1/{{ totalStickerPackages }} .. {{ totalStickerPackages }}/{{ totalStickerPackages }}) — this client's template is set to skip the LR Copy / Invoice Copy cover stickers.</p>
       <ion-button expand="block" color="danger" [disabled]="!tscPrinterService.isConnected || isPrinterBusy || totalStickerPackages < 1" (click)="printDwbStickers()">Bulk Print {{ dwbTotalStickersWithCovers }} DWB Sticker(s)</ion-button>
     </div>

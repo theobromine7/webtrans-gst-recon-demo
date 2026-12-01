@@ -187,6 +187,7 @@ export class CnentryPage implements OnInit {
     { label: 'LR Consignment Note', icon: 'document-text-outline', tone: 'green', action: () => this.openCnCopy() },
     { label: 'Digital Waybill QR', icon: 'qr-code-outline', tone: 'purple', action: () => this.showQrLabels() },
   ];
+  readonly lrPrintScanFormats = SCAN_FORMATS.lrSticker;
 
   get isEditMode(): boolean {
     return !!sGbEntityRowId && sGbEntityRowId !== '-1';
@@ -378,6 +379,7 @@ export class CnentryPage implements OnInit {
       "EntityRowId": sGbEntityRowId
       //"flag": "1"
     };
+    oDataInPackets.AppVariableNames = `DWB_BARCODE_URL,${oDataInPackets.AppVariableNames}`;
 
     oGbThis.oRestApiService.getPostApiResponse(sGbComponentId, sContext, oDataInPackets, true, function (oApiResponse: any) {
       let lIsNewEntity: boolean = false, sLoadMsg: string = '';
@@ -603,22 +605,36 @@ export class CnentryPage implements OnInit {
   /**
    * CN Copy: opens the LR_PRINT report PDF for this consignment. The old button
    * read lrHead.LrPrintUrl, a field the API never sends, so it never opened
-   * anything. The URL is built from the DWB_BARCODE_URL app variable, the same
-   * template the DWB print and ShortGC screens use.
+   * anything. The LR report base URL comes from DWB_BARCODE_URL.
    */
   get cnCopyUrl(): string {
     const sLrId = String(oGbThis?.oDataEntity?.lrHead?.LrId || '').trim();
     if (!sLrId) { return ''; }
-    const sDefault = 'http://178.63.40.241:8989/Reports/PrintView.aspx?report=LR_PRINT&param=LR_NO-{LR_NO}';
-    const sTemplate = String(oGbThis?.oAppVariables?.['DWB_BARCODE_URL'] || sDefault).trim();
-    const sEncoded = encodeURIComponent(sLrId);
-    return sTemplate.replace(/\{LR_NO\}/gi, sEncoded).replace(/\{0\}/g, sEncoded);
+    return oGbThis.scannerService.buildLrReportUrl(sLrId, oGbThis?.oAppVariables?.['DWB_BARCODE_URL']);
+  }
+
+  onLrPrintBarcodeScanned(raw: string): void {
+    const parsed = this.scannerService.interpretScan(raw);
+    const lrNo = String(parsed.lrNo || '').replace(/^LR_NO-/i, '').trim();
+    if (!/^[A-Za-z0-9]+$/.test(lrNo)) {
+      void this.showPrinterAlert('LR print', 'Scan a valid LR barcode.');
+      return;
+    }
+    const url = this.scannerService.buildLrReportUrl(lrNo, this.oAppVariables?.['DWB_BARCODE_URL']);
+    if (!url) {
+      void this.showPrinterAlert('LR print', 'DWB_BARCODE_URL is not configured.');
+      return;
+    }
+    window.open(url, '_blank');
   }
 
   async openCnCopy(): Promise<void> {
     const sUrl = oGbThis.cnCopyUrl;
     if (!sUrl) {
-      await oGbThis.showPrinterAlert('CN Copy', 'Save the consignment first: a CN number is needed to print the copy.');
+      const hasLrNo = !!String(oGbThis?.oDataEntity?.lrHead?.LrId || '').trim();
+      await oGbThis.showPrinterAlert('CN Copy', hasLrNo
+        ? 'DWB_BARCODE_URL is not configured.'
+        : 'Save the consignment first: a CN number is needed to print the copy.');
       return;
     }
     window.open(sUrl, '_blank');

@@ -7,11 +7,12 @@ import {OperationMessageComponent as PackageListDialog} from 'src/app/shared/ope
 import {MatDialog,MatDialogRef} from '@angular/material/dialog';
 import {NgZone} from '@angular/core';
 
-import {activeRows,aggregatePayload,applyPackage,packageInfo,parsePackageCode,parsePackageHistory,quantitySummary,remainingQty,rowCn,scanCount} from './package-scan';
+import {activeRows,aggregatePayload,applyPackage,packageInfo,parsePackageCode,parsePackageHistory,quantitySummary,remainingQty,rowCn,scanCompletionIssues,scanCount} from './package-scan';
 export interface ScanPageAdapter {
  module:'GDM'|'DRS'|'Settlement'|'LAR'|'Delivery'; head:string; details:string;
  scanRows?:(entity:any)=>any[];
  saveConfirmation?:'api'|'quantities';
+ quantityValidationEnabled?:()=>boolean;
  setRecord?:(id:string)=>void;
  entity:()=>any; setEntity:(entity:any)=>void; context:()=>any; setContext:(context:any)=>void;
  session:()=>any; record:()=>string; editable:()=>boolean; mark:(row:any)=>void;
@@ -139,6 +140,16 @@ export class PackageScanController {
   if(this.draftError){this.message='The local draft is unreadable. Keep device data and reconcile or explicitly discard it before saving.';this.notice('Save validation',this.message);return false;}
   if(!this.adapter.editable()){this.message='This entry cannot currently be saved.';this.notice('Save validation',this.message);return false;}
   if(!this.ready||this.saving||this.unconfirmed||this.busy||this.pending){this.message='Finish scanning before saving. If a save is unconfirmed, check the server record before resuming.';this.notice('Save validation',this.message);return false;}
+  if((this.adapter.module==='GDM'||this.adapter.module==='LAR'||this.adapter.module==='DRS'||this.adapter.module==='Settlement')
+   &&(this.adapter.quantityValidationEnabled?.()??true)){
+   const issues=scanCompletionIssues(this.rows);
+   if(issues.length){
+    this.message='Complete package scanning before saving:\n'+issues.map(issue=>issue.pending!==undefined
+     ?issue.cn+': Pending QTY '+issue.pending+'.'
+     :issue.cn+': '+(issue.invalidQuantity==='required'?'required QTY is missing or invalid.':'scanned QTY is invalid.')).join('\n');
+    this.notice('Save validation',this.message);return false;
+   }
+  }
   try{if(this.adapter.module==='GDM')mapGdmItemScans(this.adapter.entity(),this.adapter.mark);}
   catch(error:any){this.message=error.message;this.dialog.open(PackageListDialog,{data:{title:'Save validation',message:this.message},width:'480px',maxWidth:'95vw',panelClass:'operation-message-overlay',disableClose:true});return false;}
   return this.persist();

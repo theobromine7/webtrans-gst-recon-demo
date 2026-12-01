@@ -8,6 +8,10 @@
     <!-- Secondary actions live in the toolbar; Save/Cancel sit in the footer
          bar so the primary action is always reachable with one thumb. -->
     <ion-buttons slot="end">
+      <ion-button fill="clear" appScan [scanFormats]="lrPrintScanFormats"
+        (scanned)="onLrPrintBarcodeScanned($event.value)" aria-label="Scan LR barcode to open PDF">
+        <ion-icon name="qr-code-outline"></ion-icon>
+      </ion-button>
       <app-print-menu-button [options]="printOptions"></app-print-menu-button>
     </ion-buttons>
   </ion-toolbar>

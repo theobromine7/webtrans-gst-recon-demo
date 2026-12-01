@@ -23,15 +23,15 @@ export interface DwbStickerData {
   destination: string;
   barcodeUrl: string;
   templateId?: string;
-  /**
-   * Set only for the two "cover" stickers printed ahead of the numbered package
-   * stickers. When present, the sticker prints the DWB/LR number and this label
-   * only — no From/To/Pkg No/Total.
-   */
+  direction?: 0 | 1;
+  offsetXmm?: number;
+  offsetYmm?: number;
+  gapMm?: number;
+  /** Set for LR/Invoice copies so the copy type is printed beside the barcode. */
   copyLabel?: 'LR Copy' | 'Invoice Copy';
 }
 
-export const DEFAULT_DWB_STICKER_TEMPLATE = 'CTS_PREPRINTED_70X70';
+export const DEFAULT_DWB_STICKER_TEMPLATE = 'CTS_PREPRINTED_70X65';
 
 @Injectable({ providedIn: 'root' })
 export class TscPrinterService {
@@ -130,11 +130,7 @@ export class TscPrinterService {
     await this.writeTspl(await this.buildDwbStickerTspl(data, packageNo, totalPackages));
   }
 
-  /**
-   * Prints one of the two DWB "cover" stickers (LR Copy / Invoice Copy) that go
-   * ahead of the numbered package stickers. These carry only the DWB/LR number,
-   * a barcode/QR, and the copy label — no From/To/Pkg No/Total.
-   */
+  /** Prints an LR/Invoice copy with only its number, barcode, and copy label. */
   async printDwbCoverLabel(data: DwbStickerData): Promise<void> {
     if (!this.connectedDeviceId || !this.isConnected) {
       throw new Error('Printer not connected');
@@ -217,100 +213,75 @@ export class TscPrinterService {
   private async buildDwbStickerTspl(data: DwbStickerData, packageNo: number, totalPackages: number): Promise<Uint8Array> {
     const templateId = (data.templateId || DEFAULT_DWB_STICKER_TEMPLATE).toUpperCase();
     const templateBuilders: Record<string, () => Promise<Uint8Array>> = {
-      CTS_PREPRINTED_70X70: () => this.buildCtsPreprintedDwbTspl(data, packageNo, totalPackages),
-      GENERIC_70X70: () => this.buildGenericDwbTspl(data, packageNo, totalPackages),
       CTS_PREPRINTED_70X65: () => this.buildCtsPreprintedDwbTspl(data, packageNo, totalPackages),
       GENERIC_70X65: () => this.buildGenericDwbTspl(data, packageNo, totalPackages),
     };
     if (!templateBuilders[templateId]) throw new Error(`Unsupported DWB sticker template: ${templateId}`);
-    return templateBuilders[templateId]();
+    return this.configureDwbPrint(await templateBuilders[templateId](), data);
   }
 
-  /**
-   * "LR Copy" / "Invoice Copy" cover sticker. Prints the barcode in the exact
-   * same box the numbered package stickers use on this template, with the copy
-   * label beside the DWB/LR number on the right, and leaves From/To/Pkg No/Total
-   * blank (unlike the numbered package stickers). For "LR Copy" the barcode
-   * encodes just the LR number; for "Invoice Copy" the caller passes the full
-   * LR-PDF report URL as `barcodeUrl` so scanning it opens the print page
-   * directly. Dispatches by template the same way the numbered stickers do, so
-   * a preprinted stock's fixed logo/box/labels are never redrawn by us.
-   */
   private async buildDwbCoverTspl(data: DwbStickerData): Promise<Uint8Array> {
     const templateId = (data.templateId || DEFAULT_DWB_STICKER_TEMPLATE).toUpperCase();
     const templateBuilders: Record<string, () => Promise<Uint8Array>> = {
-      CTS_PREPRINTED_70X70: () => this.buildCtsPreprintedDwbCoverTspl(data),
-      GENERIC_70X70: () => this.buildGenericDwbCoverTspl(data),
       CTS_PREPRINTED_70X65: () => this.buildCtsPreprintedDwbCoverTspl(data),
       GENERIC_70X65: () => this.buildGenericDwbCoverTspl(data),
     };
     if (!templateBuilders[templateId]) throw new Error(`Unsupported DWB sticker template: ${templateId}`);
-    return templateBuilders[templateId]();
+    return this.configureDwbPrint(await templateBuilders[templateId](), data);
   }
 
-  /** Prints variable DWB fields on CTS preprinted stock without drawing over its fixed artwork. */
+  private configureDwbPrint(bytes: Uint8Array, data: DwbStickerData): Uint8Array {
+    const bounded = (value: number | undefined, fallback: number, min: number, max: number) =>
+      Number.isFinite(Number(value)) && value != null ? Math.min(max, Math.max(min, Number(value))) : fallback;
+    const x = Math.round(bounded(data.offsetXmm, 10, -10, 10) * 8);
+    const y = Math.round(bounded(data.offsetYmm, 8, -10, 10) * 8);
+    const gap = bounded(data.gapMm, 1, 0, 10);
+    const commands = new TextDecoder().decode(bytes)
+      .replace(/GAP [^\r\n]+/, `GAP ${gap} mm,0 mm`)
+      .replace(/DIRECTION [^\r\n]+/, `DIRECTION ${data.direction === 1 ? 1 : 0},0`)
+      .replace('REFERENCE 0,0', 'REFERENCE 0,0\r\nSHIFT 0\r\nOFFSET 0 mm')
+      .replace(/^(TEXT|BARCODE) (\d+),(\d+)/gm, (_, command, oldX, oldY) =>
+        `${command} ${Math.max(0, Number(oldX) + x)},${Math.max(0, Number(oldY) + y)}`);
+    return new TextEncoder().encode(commands);
+  }
+
   private async buildCtsPreprintedDwbCoverTspl(data: DwbStickerData): Promise<Uint8Array> {
     const dwbNo = this.cleanText(data.dwbNo, 22);
     const copyLabel = this.cleanText(data.copyLabel || '', 20);
     const barcodeValue = (data.barcodeUrl || data.dwbNo || '').replace(/"/g, '');
-
-    // Narrow-bar width auto-scales down for a long Invoice Copy URL, using as
-    // much of the label's width as is safely printable (1 dot minimum).
     const barcodeModules = (barcodeValue.length + 2) * 11 + 13;
-    const narrowWidth = Math.max(1, Math.min(2, Math.floor(500 / barcodeModules)));
+    const narrowWidth = 1;
     const barcodeWidth = barcodeModules * narrowWidth;
-    const barcodeX = Math.max(28, 280 - Math.floor(barcodeWidth / 2));
-    const barcodeY = 310;
-
-    const dwbNoFont = dwbNo.length > 10 ? '1' : '2';
-    const dwbNoCharWidth = dwbNoFont === '2' ? 16 : 8;
-    const dwbNoX = Math.max(16, 280 - Math.floor(dwbNo.length * dwbNoCharWidth / 2));
-    const dwbNoY = 276;
-    const copyLabelFont = copyLabel.length > 10 ? '1' : '2';
-    const copyLabelCharWidth = copyLabelFont === '2' ? 16 : 8;
-    const copyLabelX = Math.max(16, 445 - Math.floor(copyLabel.length * copyLabelCharWidth / 2));
-    const copyLabelY = dwbNoY;
+    const barcodeX = Math.max(310, 460 - barcodeWidth);
 
     const lines = [
-      'SIZE 70 mm,70 mm',
-      'GAP 2 mm,0 mm',
+      'SIZE 70 mm,65 mm',
+      'GAP 1 mm,0 mm',
       'DIRECTION 0',
       'REFERENCE 0,0',
       'SPEED 2',
       'DENSITY 10',
       'CLS',
-      `TEXT ${dwbNoX},${dwbNoY},"${dwbNoFont}",0,1,1,"${dwbNo}"`,
-      ...(copyLabel ? [
-        `TEXT ${copyLabelX},${copyLabelY},"${copyLabelFont}",0,1,1,"${copyLabel}"`,
-        `TEXT ${copyLabelX + 1},${copyLabelY},"${copyLabelFont}",0,1,1,"${copyLabel}"`,
-      ] : []),
-      `BARCODE ${barcodeX},${barcodeY},"128",36,0,0,${narrowWidth},1,"${barcodeValue}"`,
+      `TEXT 150,234,"3",0,1,1,"${dwbNo}"`,
+      `BARCODE ${barcodeX},246,"128",32,0,0,${narrowWidth},1,"${barcodeValue}"`,
+      ...(copyLabel ? [`TEXT 335,222,"1",0,1,1,"${copyLabel}"`] : []),
       'PRINT 1,1',
       '',
     ];
     return new TextEncoder().encode(lines.join('\r\n'));
   }
 
-  /** Generic (non-preprinted) blank stock: draws its own box/DWB No./barcode, skipping From/To/Pkg No/Total. */
   private async buildGenericDwbCoverTspl(data: DwbStickerData): Promise<Uint8Array> {
     const dwbNo = this.cleanText(data.dwbNo, 22);
     const copyLabel = this.cleanText(data.copyLabel || '', 20);
-    const barcodeValue = (data.barcodeUrl || data.dwbNo || '').replace(/"/g, '');
-
-    const barcodeModules = (barcodeValue.length + 2) * 11 + 13;
-    const narrowWidth = Math.max(1, Math.min(2, Math.floor(500 / barcodeModules)));
-
+    const barcodeValue = this.cleanText(data.barcodeUrl || data.dwbNo, 28);
     const lines = [
-      'SIZE 70 mm,70 mm', 'GAP 2 mm,0 mm', 'DIRECTION 0', 'REFERENCE 0,0', 'CLS',
+      'SIZE 70 mm,65 mm', 'GAP 1 mm,0 mm', 'DIRECTION 0', 'REFERENCE 0,0', 'CLS',
       'BOX 12,12,548,510,3',
       'TEXT 24,28,"2",0,1,1,"DWB.NO."',
-      `TEXT 150,28,"2",0,1,1,"${dwbNo}"`,
-      // Copy label: taller font + double-strike (1 dot offset) to fake bold/dark.
-      ...(copyLabel ? [
-        `TEXT 380,20,"2",0,1,2,"${copyLabel}"`,
-        `TEXT 381,20,"2",0,1,2,"${copyLabel}"`,
-      ] : []),
-      `BARCODE 150,68,"128",60,0,0,${narrowWidth},${narrowWidth},"${barcodeValue}"`,
+      `TEXT 90,28,"3",0,1,1,"${dwbNo}"`,
+      `BARCODE 150,68,"128",60,0,0,1,1,"${barcodeValue}"`,
+      ...(copyLabel ? [`TEXT 350,88,"1",0,1,1,"${copyLabel}"`] : []),
       'PRINT 1,1', '',
     ];
     return new TextEncoder().encode(lines.join('\r\n'));
@@ -324,35 +295,35 @@ export class TscPrinterService {
     const packageText = this.cleanText(`${packageNo}/${totalPackages}`, 8);
     const totalText = this.cleanText(String(totalPackages), 8);
 
-    const [originLine1, originLine2] = this.wrapText(origin, 18);
-    const [destLine1, destLine2] = this.wrapText(destination, 18);
-    const centerText = (value: string, center: number, minX: number) => Math.max(minX, center - Math.floor(value.length * 16 / 2));
-    const fontForText = (value: string) => value.length <= 9 ? '2' : '1';
+    const [originLine1, originLine2] = this.wrapText(origin, 12);
+    const [destLine1, destLine2] = this.wrapText(destination, 12);
+    // Printer offsets add 80x64 dots; these base coordinates keep data in the preprinted fields.
+    const xOffset = 80;
+    const centerText = (value: string, center: number, minX: number) =>
+      Math.max(0, Math.max(minX, center - Math.floor(value.length * 16 / 2)) - xOffset);
     const barcodeModules = (barcodeUrl.length + 2) * 11 + 13;
-    const barcodeNarrowWidth = Math.max(1, Math.min(2, Math.floor(500 / barcodeModules)));
+    const barcodeNarrowWidth = 2;
     const barcodeWidth = barcodeModules * barcodeNarrowWidth;
     const barcodeX = Math.max(28, 280 - Math.floor(barcodeWidth / 2));
-    const barcodeCenter = barcodeX + Math.floor(barcodeWidth / 2);
-    const dwbNoFont = fontForText(dwbNo);
-    const dwbNoCharWidth = dwbNoFont === '2' ? 16 : 8;
-    const dwbNoX = Math.max(28, barcodeCenter - Math.floor(dwbNo.length * dwbNoCharWidth / 2));
 
+    // Preprinted CTS stock: only variable data is emitted. The extra label height and
+    // +70-dot Y correction are based on the supplied physical test print.
     const lines = [
-      'SIZE 70 mm,70 mm',
-      'GAP 2 mm,0 mm',
+      'SIZE 70 mm,65 mm',
+      'GAP 3 mm,0 mm',
       'DIRECTION 0',
       'REFERENCE 0,0',
       'SPEED 2',
       'DENSITY 10',
       'CLS',
-      `TEXT ${dwbNoX},276,"${dwbNoFont}",0,1,1,"${dwbNo}"`,
-      `BARCODE ${barcodeX},310,"128",52,0,0,${barcodeNarrowWidth},1,"${barcodeUrl}"`,
-      `TEXT 138,370,"${fontForText(originLine1)}",0,1,1,"${originLine1}"`,
-      ...(originLine2 ? [`TEXT 138,390,"${fontForText(originLine2)}",0,1,1,"${originLine2}"`] : []),
-      `TEXT 360,370,"${fontForText(destLine1)}",0,1,1,"${destLine1}"`,
-      ...(destLine2 ? [`TEXT 360,390,"${fontForText(destLine2)}",0,1,1,"${destLine2}"`] : []),
-      `TEXT ${centerText(packageText, 220, 150)},458,"${fontForText(packageText)}",0,1,1,"${packageText}"`,
-      `TEXT ${centerText(totalText, 445, 370)},458,"${fontForText(totalText)}",0,1,1,"${totalText}"`,
+      `TEXT 150,212,"3",0,1,1,"${dwbNo}"`,
+      `BARCODE ${barcodeX},236,"128",40,0,0,${barcodeNarrowWidth},1,"${barcodeUrl}"`,
+      `TEXT ${centerText(originLine1, 146, 18)},350,"2",0,1,1,"${originLine1}"`,
+      ...(originLine2 ? [`TEXT ${centerText(originLine2, 146, 18)},370,"1",0,1,1,"${originLine2}"`] : []),
+      `TEXT ${centerText(destLine1, 414, 294)},350,"2",0,1,1,"${destLine1}"`,
+      ...(destLine2 ? [`TEXT ${centerText(destLine2, 414, 294)},370,"1",0,1,1,"${destLine2}"`] : []),
+      `TEXT ${centerText(packageText, 220, 150)},430,"2",0,1,1,"${packageText}"`,
+      `TEXT ${centerText(totalText, 445, 370)},430,"2",0,1,1,"${totalText}"`,
       'PRINT 1,1',
       '',
     ];
@@ -365,9 +336,9 @@ export class TscPrinterService {
     const destination = this.cleanText(data.destination, 24);
     const barcode = this.cleanText(data.barcodeUrl, 28);
     const lines = [
-      'SIZE 70 mm,70 mm', 'GAP 2 mm,0 mm', 'DIRECTION 0', 'REFERENCE 0,0', 'CLS',
+      'SIZE 70 mm,65 mm', 'GAP 3 mm,0 mm', 'DIRECTION 0', 'REFERENCE 0,0', 'CLS',
       'BOX 12,12,548,510,3', 'TEXT 24,28,"2",0,1,1,"DWB.NO."',
-      `TEXT 170,28,"2",0,1,1,"${dwbNo}"`,
+      `TEXT 170,28,"3",0,1,1,"${dwbNo}"`,
       `BARCODE 150,68,"128",60,0,0,1,1,"${barcode}"`,
       'BAR 12,160,536,2', 'BAR 280,160,2,350', 'BAR 12,330,536,2',
       'TEXT 24,180,"2",0,1,1,"FROM"', `TEXT 24,230,"2",0,1,1,"${origin}"`,

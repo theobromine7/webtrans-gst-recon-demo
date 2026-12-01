@@ -78,6 +78,7 @@ export class SettlemententryPage implements OnInit {
  entity:()=>this.oSettlementDataEntity,setEntity:entity=>this.oSettlementDataEntity=entity,
  context:()=>({variables:this.oAppVariables,lists:this.oAppDataLists,empty:this.oSettlementDetailEmptyRecord,banks:this.oDropdownBankList,type:this.oSelectedSettlementType,post:this.IsPostDone}),setContext:c=>{this.oAppVariables=c?.variables||{};this.oAppDataLists=c?.lists||{};this.oSettlementDetailEmptyRecord=c?.empty||{};this.oDropdownBankList=c?.banks||{};this.oSelectedSettlementType=c?.type||'Temposheet';this.IsPostDone=c?.post||0;},
  session:()=>this.oLogisticSessionData,record:()=>sGbEntityRowId||'-1',setRecord:id=>sGbEntityRowId=id,editable:()=>this.IsPostDone!=1||this.oLogisticSessionData?.LoginUserAccessClass?.Text==='Admin',
+ quantityValidationEnabled:()=>String(this.oAppVariables?.['LGT_IS_SCANN_VALIDATION_SETTELMENT']??'1').trim()==='1',
 
  lookup:lr=>this.lookupPackageCn(lr),mark:row=>{for(const item of row._scanItems||[row])this.oRafaiOrmWrapper.markDataRecordAsUpdated(item);},reload:()=>this.getSettlementEntryPageData()
  },this.scanScanner,this.scanDialog,this.scanZone);
@@ -1030,7 +1031,7 @@ return prepareScannedDetail(oNewSettlementDetEmptyRecord);
     if(this.scan.restore()){this.lPageDataLoaded=Promise.resolve(true);return;}
     let lReadyToCallApi = false, sContext = 'getSettlementEntryPageData';
     let oDataInPackets: any = {
-      "AppVariableNames": "LGT_IS_SHOW_CONSINEE_ROUTE,LGT_IS_COM_MODE_CRED,LGT_IS_PARTIAL_DS,LGT_IS_COM_MODE_UPI,LGT_IS_COM_MODE_UPI_CRED,LGT_ISDEFAULT_CHEQUE,ISCOMPUSORYTSHAMALIANDDOORDEL,LGT_ISDEFAULT_CASH,LGT_IS_DISABLEFINALNONADMIN,LGT_ISDEFAULT_CASHGC,LGT_IS_EDITADMINFINAL,WEIGHTOFGCLOCKFOREXPS,LGT_DRS_SETTLEMENT_PRINT_URL,Lgt_disableCSdrs_Deducton,Lgt_disableTds",
+      "AppVariableNames": "LGT_IS_SHOW_CONSINEE_ROUTE,LGT_IS_SCANN_VALIDATION_SETTELMENT,LGT_IS_COM_MODE_CRED,LGT_IS_PARTIAL_DS,LGT_IS_COM_MODE_UPI,LGT_IS_COM_MODE_UPI_CRED,LGT_ISDEFAULT_CHEQUE,ISCOMPUSORYTSHAMALIANDDOORDEL,LGT_ISDEFAULT_CASH,LGT_IS_DISABLEFINALNONADMIN,LGT_ISDEFAULT_CASHGC,LGT_IS_EDITADMINFINAL,WEIGHTOFGCLOCKFOREXPS,LGT_DRS_SETTLEMENT_PRINT_URL,Lgt_disableCSdrs_Deducton,Lgt_disableTds",
       "AppListRefNames": "BILL_RECEIPT_TYPES,SETTLEMENT_STATUS",
       "EntityRowId": sGbEntityRowId
     };
