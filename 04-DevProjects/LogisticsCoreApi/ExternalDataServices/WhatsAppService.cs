@@ -21,6 +21,22 @@ namespace LogisticsCoreApi.ExternalDataServices
         public string FileBase64 { get; set; }
     }
 
+
+    public class WaRecipient
+    {
+        public string LrNo { get; set; }
+        public string MobileNo { get; set; }
+    }
+
+    public class WaRecipientResult
+    {
+        public string LrNo { get; set; }
+        public string MobileNo { get; set; }
+        public bool Success { get; set; }
+        public string Message { get; set; }
+    }
+
+
     public static class WhatsAppService
     {
         private static readonly HttpClient _http =
@@ -29,22 +45,13 @@ namespace LogisticsCoreApi.ExternalDataServices
         // Main entry point.
         // Retrieves the supplied PDFs, merges them, uploads the merged PDF,
         // and sends one approved WhatsApp template message.
-        public static bool ProcessLrWhatsApp(
-            IConfiguration configuration,
-            string lrNo,
-            string mobileNo,
-            string message,
-            List<WaFile> files)
-        {
-            if (configuration == null)
-                throw new ArgumentNullException(nameof(configuration));
+        public static bool ProcessLrWhatsApp( IConfiguration configuration, string lrNo, string mobileNo, string message, List<WaFile> files)
+         {
+            if (configuration == null) throw new ArgumentNullException(nameof(configuration));
 
-            if (string.IsNullOrWhiteSpace(lrNo))
-                throw new ArgumentException("LR No is required.");
+            if (string.IsNullOrWhiteSpace(lrNo)) throw new ArgumentException("LR No is required.");
 
-            if (files == null || files.Count == 0)
-                throw new ArgumentException(
-                    "At least one PDF document is required.");
+            if (files == null || files.Count == 0) throw new ArgumentException( "At least one PDF document is required.");
 
             var sender = new WhatsAppSender(configuration);
 
@@ -60,35 +67,177 @@ namespace LogisticsCoreApi.ExternalDataServices
             // Step 1: Merge all supplied PDFs.
             byte[] merged = sender.MergePdfs(files);
 
-            string fileName =
-                "LR_" + SafeName(lrNo) + ".pdf";
+            string fileName ="LR_" + SafeName(lrNo) + ".pdf";
 
             // Step 2: Upload merged PDF to GreenSMS.
-            string mediaId = sender.UploadMedia(
-                merged,
-                fileName);
+            string mediaId = sender.UploadMedia( merged, fileName);
 
             // Step 3: Send one approved WhatsApp template message.
-            return sender.Send(
-                phone,
-                lrNo,
-                message,
-                mediaId,
-                fileName);
+            return sender.Send( phone, lrNo, message, mediaId, fileName);
         }
+
+
+
+        public static List<WaRecipientResult> ProcessBulkLrWhatsApp(
+            IConfiguration configuration,
+            List<WaRecipient> recipients,
+            string message,
+            List<WaFile> files)
+        {
+            if (configuration == null)
+                throw new ArgumentNullException(nameof(configuration));
+
+            if (recipients == null || recipients.Count == 0)
+                throw new ArgumentException(
+                    "At least one LR recipient is required."
+                );
+
+            if (files == null || files.Count == 0)
+                throw new ArgumentException(
+                    "At least one PDF document is required."
+                );
+
+            var sender = new WhatsAppSender(configuration);
+
+            if (files.Count > sender.MaxFiles)
+            {
+                throw new ArgumentException(
+                    $"Maximum {sender.MaxFiles} PDF documents are allowed."
+                );
+            }
+
+            var results = new List<WaRecipientResult>();
+
+            var validRecipients =
+                new List<(WaRecipient Recipient, string Phone)>();
+
+            // Validate each recipient before uploading the common PDF.
+            foreach (var recipient in recipients)
+            {
+                if (recipient == null)
+                {
+                    results.Add(new WaRecipientResult
+                    {
+                        Success = false,
+                        Message = "Recipient information is missing."
+                    });
+
+                    continue;
+                }
+
+                if (string.IsNullOrWhiteSpace(recipient.LrNo))
+                {
+                    results.Add(new WaRecipientResult
+                    {
+                        MobileNo = recipient.MobileNo ?? string.Empty,
+                        Success = false,
+                        Message = "LR No is missing."
+                    });
+
+                    continue;
+                }
+
+                if (string.IsNullOrWhiteSpace(recipient.MobileNo))
+                {
+                    results.Add(new WaRecipientResult
+                    {
+                        LrNo = recipient.LrNo,
+                        Success = false,
+                        Message = "Mobile number is missing."
+                    });
+
+                    continue;
+                }
+
+                try
+                {
+                    string phone = sender.NormalizePhone(recipient.MobileNo);
+
+                    validRecipients.Add((recipient, phone));
+                }
+                catch (Exception ex)
+                {
+                    results.Add(new WaRecipientResult
+                    {
+                        LrNo = recipient.LrNo,
+                        MobileNo = recipient.MobileNo,
+                        Success = false,
+                        Message = ex.Message
+                    });
+                }
+            }
+
+            // Do not upload anything if no recipient has a valid number.
+            if (validRecipients.Count == 0)
+            {
+                return results;
+            }
+
+            // Merge the common PDFs only once.
+            byte[] mergedPdf = sender.MergePdfs(files);
+
+            string fileName =
+                "ContainerOffloading_" +
+                DateTime.UtcNow.ToString("yyyyMMddHHmmssfff") +
+                ".pdf";
+
+            // Upload once and reuse the same WhatsApp media ID.
+            string mediaId = sender.UploadMedia(
+                mergedPdf,
+                fileName
+            );
+
+            // Send a separate WhatsApp message to each valid recipient.
+            foreach (var item in validRecipients)
+            {
+                var recipientResult = new WaRecipientResult
+                {
+                    LrNo = item.Recipient.LrNo,
+                    MobileNo = item.Recipient.MobileNo,
+                    Success = false
+                };
+
+                try
+                {
+                    bool sent = sender.Send(
+                        item.Phone,
+                        item.Recipient.LrNo,
+                        message,
+                        mediaId,
+                        fileName
+                    );
+
+                    recipientResult.Success = sent;
+
+                    recipientResult.Message = sent
+                        ? "WhatsApp message accepted by the provider."
+                        : "WhatsApp message was not accepted by the provider.";
+                }
+                catch (Exception ex)
+                {
+                    recipientResult.Success = false;
+                    recipientResult.Message = ex.Message;
+
+                    System.Diagnostics.Debug.WriteLine(
+                        $"Bulk WhatsApp failed for LR {item.Recipient.LrNo}: {ex}"
+                    );
+                }
+
+                results.Add(recipientResult);
+            }
+
+            return results;
+        }
+
+
 
         private static string SafeName(string n)
         {
-            n = string.IsNullOrWhiteSpace(n)
-                ? "document"
-                : n;
+            n = string.IsNullOrWhiteSpace(n) ? "document": n;
 
-            foreach (char c in Path.GetInvalidFileNameChars())
-                n = n.Replace(c, '_');
+            foreach (char c in Path.GetInvalidFileNameChars()) n = n.Replace(c, '_');
 
-            return n.Length > 60
-                ? n.Substring(0, 60)
-                : n;
+            return n.Length > 60 ? n.Substring(0, 60): n;
         }
 
         private class WhatsAppSender
