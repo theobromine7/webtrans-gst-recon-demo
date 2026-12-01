@@ -37,8 +37,14 @@
         </div>
         <div class="fields">
           <label>Component ID <span class="required">*</span>
-            <input class="form-control" list="printComponentIds" [(ngModel)]="model.ComponentID" name="componentId">
-            <datalist id="printComponentIds"><option value="LGT_LHS_PRINT">LHS Print</option></datalist>
+            <input class="form-control" list="printComponentIds" [(ngModel)]="model.ComponentID" (ngModelChange)="onComponentIdChange($event)" name="componentId">
+            <datalist id="printComponentIds">
+              <option value="LGT_LHS_PRINT">LHS Print</option>
+              <option value="LGT_DRS_PRINT">DRS Print</option>
+              <option value="LGT_GDM_PRINT">GDM Print</option>
+              <option value="LGT_LR_PRINT">LR Print</option>
+              <option value="LGT_LAR_PRINT">LAR Print</option>
+            </datalist>
           </label>
           <label>Component name <span class="required">*</span>
             <input class="form-control" [(ngModel)]="model.ComponentName" name="componentName">

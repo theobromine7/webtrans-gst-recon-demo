@@ -76,7 +76,8 @@ No package SP uses the bus_cust copies (the party address lives in `tbl_address`
 | 05 | `05_functions_and_sps.sql` | the 64 app functions/SPs (`Split` preserved — see above). |
 | 05b | `05b_SelectCustomerMulti_split_safe.sql` | Split-safe `lgt_sp_SelectCustomerMulti`. Run right after 05. |
 | 05c | `05c_lgt_sp_CRUD_OPERATION_CANCEL_DELETE.sql` | **gap fix** — CN cancel/delete SP (on UAT, not in 05). Needs 02b. |
-| 06a | `06a_rwf_sp_getLoginSessionData.sql` | **gap fix** — mobile login SP (on UAT, not in package). Run before 06. |
+| 05e | `05e_lgt_sp_getUserCred.sql` | **gap fix (2026-11-30)** — mobile login **auth** SP (`AuthDataAccess.Getuser` → `lgt_sp_getUserCred`). On UAT, not in package; its absence made the API report "User not found." even though the RCPL row exists. SELECT-only. Deployed to A3 live. |
+| 06a | `06a_rwf_sp_getLoginSessionData.sql` | **gap fix** — mobile login session SP (on UAT, not in package). Run before 06. |
 | 06 | `06_login_rcpl.sql` | RCPL (`tbl_user 268435584`) → Admin role + active branches. |
 | 07a | `07a_lgt_sp_GetSeriesNumber_LR.sql` | LR numbering from the legacy `tbl_num_sch`. |
 | 07b | `07b_lgt_sp_postSaveLrEntity.sql` | base CN save SP. |

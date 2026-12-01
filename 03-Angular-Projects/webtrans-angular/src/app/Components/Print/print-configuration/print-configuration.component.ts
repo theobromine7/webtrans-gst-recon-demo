@@ -28,16 +28,37 @@ export class PrintConfigurationComponent implements OnInit, AfterViewInit {
   onComponentIdChange(componentID: string): void {
     const value = (componentID || '').trim().toUpperCase();
     if (value === 'LGT_DRS_PRINT') {
-      if (!this.model.ComponentName?.trim() || this.model.ComponentName === 'LHS Print')
+      if (!this.model.ComponentName?.trim() || ['LHS Print', 'GDM Print'].includes(this.model.ComponentName))
         this.model.ComponentName = 'DRS Print';
-      if (!this.model.SPUsed?.trim() || this.model.SPUsed === 'dbo.SP_LHSPrint')
+      if (!this.model.SPUsed?.trim() || ['dbo.SP_LHSPrint', 'dbo.SP_GDMPrint'].includes(this.model.SPUsed))
         this.model.SPUsed = 'dbo.SP_DRSPrint';
       this.sampleParameters = '{\n  "DRSNo": ""\n}';
       this.updatePreview();
+    } else if (value === 'LGT_GDM_PRINT') {
+      if (!this.model.ComponentName?.trim() || ['LHS Print', 'DRS Print'].includes(this.model.ComponentName))
+        this.model.ComponentName = 'GDM Print';
+      if (!this.model.SPUsed?.trim() || ['dbo.SP_LHSPrint', 'dbo.SP_DRSPrint'].includes(this.model.SPUsed))
+        this.model.SPUsed = 'dbo.SP_GDMPrint';
+      this.sampleParameters = '{\n  "GDMNo": ""\n}';
+      this.updatePreview();
+    } else if (value === 'LGT_LR_PRINT') {
+      if (!this.model.ComponentName?.trim() || ['LHS Print', 'DRS Print', 'GDM Print'].includes(this.model.ComponentName))
+        this.model.ComponentName = 'LR Print';
+      if (!this.model.SPUsed?.trim() || ['dbo.SP_LHSPrint', 'dbo.SP_DRSPrint', 'dbo.SP_GDMPrint'].includes(this.model.SPUsed))
+        this.model.SPUsed = 'dbo.SP_LRPrint';
+      this.sampleParameters = '{\n  "LRNo": ""\n}';
+      this.updatePreview();
+    } else if (value === 'LGT_LAR_PRINT') {
+      if (!this.model.ComponentName?.trim() || ['LHS Print', 'DRS Print', 'GDM Print', 'LR Print'].includes(this.model.ComponentName))
+        this.model.ComponentName = 'LAR Print';
+      if (!this.model.SPUsed?.trim() || ['dbo.SP_LHSPrint', 'dbo.SP_DRSPrint', 'dbo.SP_GDMPrint', 'dbo.SP_LRPrint'].includes(this.model.SPUsed))
+        this.model.SPUsed = 'dbo.SP_LARPrint';
+      this.sampleParameters = '{\n  "LARNo": ""\n}';
+      this.updatePreview();
     } else if (value === 'LGT_LHS_PRINT') {
-      if (!this.model.ComponentName?.trim() || this.model.ComponentName === 'DRS Print')
+      if (!this.model.ComponentName?.trim() || ['DRS Print', 'GDM Print', 'LR Print', 'LAR Print'].includes(this.model.ComponentName))
         this.model.ComponentName = 'LHS Print';
-      if (!this.model.SPUsed?.trim() || this.model.SPUsed === 'dbo.SP_DRSPrint')
+      if (!this.model.SPUsed?.trim() || ['dbo.SP_DRSPrint', 'dbo.SP_GDMPrint', 'dbo.SP_LRPrint', 'dbo.SP_LARPrint'].includes(this.model.SPUsed))
         this.model.SPUsed = 'dbo.SP_LHSPrint';
       this.sampleParameters = '{\n  "LHSno": ""\n}';
     }
@@ -52,6 +73,7 @@ export class PrintConfigurationComponent implements OnInit, AfterViewInit {
 
   newConfiguration(): void {
     this.model = this.emptyModel();
+    this.sampleParameters = '{\n  "LHSno": ""\n}';
     this.previewContext = this.sampleContext();
     this.clearStatus();
     this.updatePreview();
@@ -68,6 +90,7 @@ export class PrintConfigurationComponent implements OnInit, AfterViewInit {
           BranchRowID: this.nullableNumber(value.BranchRowID),
           IsActive: this.toBoolean(value.IsActive)
         };
+        this.onComponentIdChange(this.model.ComponentID);
         this.updatePreview();
       }
     } catch (error: any) { this.error = error?.message || 'Unable to load the print configuration.'; }

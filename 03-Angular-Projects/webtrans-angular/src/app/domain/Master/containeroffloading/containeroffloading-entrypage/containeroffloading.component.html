@@ -194,6 +194,18 @@
 										<i class="mdi mdi-close action-btn-icon-prepend"></i> Clear
 									</button>
 								</div>
+
+
+								<div class="col-auto d-flex align-items-end">
+									<button type="button" id="btnSendSelected" class="btn btn-success btn-icon-text"
+										title="Send WhatsApp to selected LR(s)" (click)="sendSelectedLrWhatsApp()"
+										[disabled]="isLoading || isSubmitting">
+
+										<i class="mdi mdi-whatsapp action-btn-icon-prepend"></i>
+										Send to Selected LR(s)
+									</button>
+								</div>
+
 							</div>
 
 							<!-- Grid -->

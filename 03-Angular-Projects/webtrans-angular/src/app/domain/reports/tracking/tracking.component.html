@@ -1,4 +1,19 @@
-<div class="content-wrapper tracking-page pb-0" *ngIf="lPageDataLoaded | async">
+<div class="tracking-access-denied-page" *ngIf="showDocumentAccessDenied">
+	<div class="tracking-access-denied-card" role="alertdialog" aria-labelledby="accessDeniedTitle" aria-modal="true">
+		<div class="tracking-access-denied-icon" aria-hidden="true">
+			<i class="fa fa-lock"></i>
+		</div>
+		<h3 id="accessDeniedTitle">Authentication Required</h3>
+		<p>{{ getAccessDeniedMessage() }}</p>
+		<p class="tracking-access-denied-help">Please sign in to the document's branch to view or edit it.</p>
+		<button type="button" class="btn btn-primary" (click)="backToTracking()">
+			<i class="fa fa-arrow-left me-1" aria-hidden="true"></i>
+			Back to Tracking
+		</button>
+	</div>
+</div>
+
+<div class="content-wrapper tracking-page pb-0" *ngIf="!showDocumentAccessDenied && (lPageDataLoaded | async)">
 
 	<ul class="nav nav-tabs tracking-tabs mb-3">
 
@@ -309,11 +324,29 @@
 			</div>
 
 			<div class="card mb-2" *ngIf="!showOnlyFirstGrid && showLhs">
-				<div class="card-header fw-bold py-1 report-header">Manifest / LHS Details</div>
+				<div class="card-header fw-bold py-1 report-header tracking-section-header">
+					<span><i class="fa fa-cubes tracking-section-icon" aria-hidden="true"></i>Manifest / LHS Details</span>
+					<span class="tracking-record-count">{{ lhsDetails.length }} record(s)</span>
+				</div>
 				<div class="card-body p-1">
 					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
 						[style.height.px]="getGridHeight(lhsDetails, 30)" [rowHeight]="30" [headerHeight]="32"
 						[rowData]="lhsDetails" [columnDefs]="lhsColumnDefs" [defaultColDef]="defaultColDef"
+						[suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
+						(gridSizeChanged)="onGridReady($event)">
+					</ag-grid-angular>
+				</div>
+			</div>
+
+			<div class="card mb-2" *ngIf="!showOnlyFirstGrid && showCnGdm">
+				<div class="card-header fw-bold py-1 report-header tracking-section-header">
+					<span><i class="fa fa-map-marker tracking-section-icon" aria-hidden="true"></i>GDM Details</span>
+					<span class="tracking-record-count">{{ cnGdmDetails.length }} record(s)</span>
+				</div>
+				<div class="card-body p-1">
+					<ag-grid-angular class="ag-theme-alpine compact-grid cn-grid-fix" style="width:100%;"
+						[style.height.px]="getGridHeight(cnGdmDetails, 30)" [rowHeight]="30" [headerHeight]="32"
+						[rowData]="cnGdmDetails" [columnDefs]="cnGdmColumnDefs" [defaultColDef]="defaultColDef"
 						[suppressHorizontalScroll]="false" (gridReady)="onGridReady($event)"
 						(gridSizeChanged)="onGridReady($event)">
 					</ag-grid-angular>

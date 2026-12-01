@@ -75,6 +75,7 @@ export class TrackingComponent implements OnInit {
   podDetails: any[] = [];
   billDetails: any[] = [];
   lhsDetails: any[] = [];
+  cnGdmDetails: any[] = [];
   unloadingDetails: any[] = [];
   drsDetails: any[] = [];
   cashmemoDetails: any[] = [];
@@ -94,6 +95,7 @@ export class TrackingComponent implements OnInit {
   podColumnDefs: ColDef[] = [];
   billColumnDefs: ColDef[] = [];
   lhsColumnDefs: ColDef[] = [];
+  cnGdmColumnDefs: ColDef[] = [];
   unloadingColumnDefs: ColDef[] = [];
   drsColumnDefs: ColDef[] = [];
   cashmemoColumnDefs: ColDef[] = [];
@@ -115,6 +117,7 @@ export class TrackingComponent implements OnInit {
   showPOD: boolean = false;
   showBill: boolean = false;
   showLhs: boolean = false;
+  showCnGdm: boolean = false;
   showUnloading: boolean = false;
   showdrs: boolean = false;
   showcashmemo: boolean = false;
@@ -232,6 +235,12 @@ export class TrackingComponent implements OnInit {
   gridVisibleRowLimit: number = 5;
   sUxMsg: string = '';
   sUxMsgMode: string = '';
+  sGbLegacySessionId: string = '';
+  lIsCommonMigratedDrsVersion: boolean = false;
+  showDocumentAccessDenied: boolean = false;
+  accessDeniedDocumentType: string = '';
+  accessDeniedDocumentNo: string = '';
+  accessDeniedDocumentBranch: string = '';
 
   lPageDataLoaded: Promise<boolean>;
 
@@ -242,10 +251,50 @@ export class TrackingComponent implements OnInit {
 
     this.oActivatedRoute.queryParams.subscribe(params => {
       oGbThis.sGbLegacySessionId = params['LegacySessionId'];
+      oGbThis.showDocumentAccessDenied = params['AccessDenied'] === '1';
+      oGbThis.accessDeniedDocumentType = params['DocumentType'] || '';
+      oGbThis.accessDeniedDocumentNo = params['DocumentNo'] || '';
+      oGbThis.accessDeniedDocumentBranch = params['DocumentBranch'] || '';
     });
 
     oGbThis.lPageDataLoaded = Promise.resolve(true);
-    // Tracking grids execute their stored procedures directly through LGT_TOOLS.
+    oGbThis.loadTrackingConfiguration();
+  }
+
+  loadTrackingConfiguration(): void {
+    const oDataInPackets: any = {
+      AppVariableNames: 'LGT_MIGRATED_DRS_VERSION',
+      AppListRefNames: '',
+      EntityRowId: '-1'
+    };
+
+    this.oRestApiService.getPostApiResponse(
+      'LGT_TOOLS',
+      'getEntryPageData',
+      oDataInPackets,
+      false,
+      (oApiResponse: any) => {
+        const appVariables = JSON.parse(oApiResponse?.DataOutPackets?.AppVariables || '{}');
+        oGbThis.lIsCommonMigratedDrsVersion = appVariables['LGT_MIGRATED_DRS_VERSION'] === '1';
+      }
+    );
+  }
+
+  backToTracking(): void {
+    this.oRouter.navigate(['/App/Tracking'], {
+      queryParams: { LegacySessionId: this.sGbLegacySessionId },
+      queryParamsHandling: null
+    });
+  }
+
+  getAccessDeniedMessage(): string {
+    const documentLabel = [this.accessDeniedDocumentType, this.accessDeniedDocumentNo]
+      .filter((value: string) => !!value)
+      .join(' ');
+    const branchLabel = this.accessDeniedDocumentBranch
+      ? ` This document belongs to ${this.accessDeniedDocumentBranch} branch.`
+      : '';
+    return `You are not authorized to open ${documentLabel || 'this document'} from your current login branch.${branchLabel}`;
   }
 
   changeTab(tab: string) {
@@ -398,6 +447,7 @@ export class TrackingComponent implements OnInit {
           this.dktDetails,
           this.CnFirstMileDetails,
           this.lhsDetails,
+          this.cnGdmDetails,
           this.unloadingDetails,
           this.larDetails,
           this.podDetails,
@@ -572,60 +622,54 @@ export class TrackingComponent implements OnInit {
     const hiddenFields = new Set([
       'row_id', 'lr_row_id', 'lhs_row_id', 'gdm_row_id', 'gdm_no_row_id',
       'pod_row_id', 'lar_row_id', 'drs_row_id', 'cm_row_id', 'bill_row_id',
-      'doc_id'
+      'firstmile_row_id', 'gdm_head_row_id', 'cash_inv_row_id', 'settlement_row_id',
+      'bill_forwdr_rowid', 'submission_rowid', 'lar_head_row_id', 'payment_receipt_row_id',
+      'document_branch_row_id', 'document_branch_name', 'lhs_type_ref'
     ]);
 
-    const headerOverrides: any = {
-      lr_no: 'LR No', lrno: 'LR No', lhs_no: 'LHS No', gdm_no: 'GDM No',
-      drs_no: 'DRS No', lar_number: 'LAR No', challen_id: 'Cash Memo No',
-      billno: 'Bill No', transferno: 'Transfer No', transdate: 'Transfer Date',
-      park_date: 'Park Date', pay_type: 'Pay Type', rec_mode: 'Rec Mode',
-      eway_bill_no: 'Eway Bill No', reference_no: 'Reference No'
-    };
-
     const formatHeader = (field: string): string => {
-      const override = headerOverrides[field.toLowerCase()];
-      if (override) return override;
       return field
         .replace(/_/g, ' ')
         .replace(/([a-z])([A-Z])/g, '$1 $2')
         .replace(/\b\w/g, (value: string) => value.toUpperCase());
     };
 
-    const columns: ColDef[] = Object.keys(rows[0])
-      .filter((field: string) => !hiddenFields.has(field.toLowerCase()))
+    const resultFields = Array.from(new Set(rows.reduce((fields: string[], row: any) => {
+      Object.keys(row || {}).forEach((field: string) => {
+        if (fields.indexOf(field) < 0) fields.push(field);
+      });
+      return fields;
+    }, [])));
+
+    const columns: ColDef[] = resultFields
+      .filter((field: string) => {
+        const logicalField = field.includes('__') ? field.substring(0, field.indexOf('__')) : field;
+        const lowerField = logicalField.toLowerCase();
+        return !hiddenFields.has(lowerField)
+          && !lowerField.endsWith('_branch_row_id')
+          && !lowerField.endsWith('_branch_name');
+      })
       .map((field: string) => {
-        const lowerField = field.toLowerCase();
-        const isDate = lowerField.includes('date') || lowerField.endsWith('_dt');
+        const separatorIndex = field.indexOf('__');
+        const logicalField = separatorIndex > -1 ? field.substring(0, separatorIndex) : field;
+        const configuredHeader = separatorIndex > -1 ? field.substring(separatorIndex + 2).trim() : '';
+        const lowerField = logicalField.toLowerCase();
+        const isDate = lowerField.includes('date') || lowerField.endsWith('_dt') || configuredHeader.toLowerCase().includes('date');
         const column: ColDef = {
-          headerName: formatHeader(field),
+          headerName: configuredHeader || formatHeader(logicalField),
           field,
           minWidth: 150,
           width: 200,
           valueFormatter: (params: any) => {
             if (params.value === undefined || params.value === null) return '';
             return isDate
-              ? oGbThis.oRafaiOrmWrapper.formatDisplayDate(params.value)
+              ? oGbThis.formatTrackingDate(params.value)
               : params.value;
           }
         };
 
-        if (gridType === 'STOCK_TRANSR' && lowerField === 'transferno') {
-          column.cellRenderer = (params: any) => {
-            const value = params.value ?? '';
-            const entityRowId = params.data?.row_id;
-            if (!entityRowId) return value;
-            const sessionId = encodeURIComponent(oGbThis.sGbLegacySessionId || '');
-            const href = `/App/StockTransferEntry?LegacySessionId=${sessionId}&EntityRowId=${encodeURIComponent(entityRowId)}&PageSource=TRANSFER`;
-            const anchor = document.createElement('a');
-            anchor.href = href;
-            anchor.target = '_blank';
-            anchor.rel = 'noopener noreferrer';
-            anchor.textContent = value;
-            anchor.style.color = '#006bd6';
-            anchor.style.textDecoration = 'underline';
-            return anchor;
-          };
+        if (this.isDocumentNumberColumn(gridType, lowerField)) {
+          column.cellRenderer = (params: any) => oGbThis.createDocumentLink(params, gridType, lowerField);
         }
 
         return column;
@@ -649,6 +693,268 @@ export class TrackingComponent implements OnInit {
     }
 
     return columns;
+  }
+
+  formatTrackingDate(value: any): string {
+    if (value === undefined || value === null || value === '') return '';
+
+    const rawValue = `${value}`.trim();
+    if (!rawValue || /^1900[-/]01[-/]01/.test(rawValue) || /^01[-/]01[-/]1900/.test(rawValue)) return '';
+
+    const dayFirst = rawValue.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+    if (dayFirst) {
+      return `${dayFirst[1].padStart(2, '0')}-${dayFirst[2].padStart(2, '0')}-${dayFirst[3]}`;
+    }
+
+    const yearFirst = rawValue.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    if (yearFirst) {
+      return `${yearFirst[3].padStart(2, '0')}-${yearFirst[2].padStart(2, '0')}-${yearFirst[1]}`;
+    }
+
+    const formattedValue = `${this.oRafaiOrmWrapper.formatDisplayDate(value) || ''}`.trim();
+    const formattedDate = formattedValue.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+    return formattedDate
+      ? `${formattedDate[1].padStart(2, '0')}-${formattedDate[2].padStart(2, '0')}-${formattedDate[3]}`
+      : formattedValue.split(/\s+/)[0];
+  }
+
+  isDocumentNumberColumn(gridType: string, field: string): boolean {
+    const documentFieldsByGrid: any = {
+      Docket: ['lr_no'],
+      LHS: ['lhs_no', 'gdm_no', 'lr_id'],
+      CN_GDM: ['gdm_no'],
+      POD: ['pod_no', 'lrno'],
+      CNFIRSTMILE: ['doc_id'],
+      LAR: ['lar_number', 'gdm_no'],
+      LARDETAILS: ['lar_number', 'lar_no', 'gdm_no'],
+      DRS: ['drs_no', 'cash_inv_no', 'settlement_no'],
+      CM: ['cash_memo_no', 'challen_id'],
+      Bill: ['billno', 'lrno'],
+      STOCK_TRANSR: ['transferno', 'lrno'],
+      BillTracking: ['billno', 'invoice_no', 'challen_id'],
+      BILLTRACKINGDETAILS: ['lr_no', 'lrno', 'lr_id'],
+      BILLFORWARD: ['billfwd_no'],
+      BILLSUBMISSION: ['submissionid'],
+      RECEIPT: ['bill_number'],
+      LHS_TRACKING: ['lhs_no'],
+      LHS_TRACKING_DETAILS: ['gdm_id', 'gdm_no', 'gdmno'],
+      LHS_LAR_DETAILS: ['lhs_no', 'lar_numer', 'lar_number', 'gdm_id', 'gdm_no', 'lr_no', 'lrno'],
+      LHS_PAYMENT_DETAILS: ['bill_number', 'lhs_no'],
+      GDM_TRACKING: ['gdm_id', 'gdm_no', 'gdmno'],
+      GDM_TRACKING_DETAILS: ['dispatchedlr', 'lr_no', 'lrno'],
+      GDM_LAR_DETAILS: ['lar_numer', 'lar_number', 'gdm_id', 'gdm_no', 'gdmno'],
+      LAR_TRACKING: ['lar_numer', 'gdm_id', 'gdm_no', 'gdmno'],
+      LAR_TRACKING_DETAILS: ['lr_no', 'lrno', 'gdm_id', 'gdm_no', 'gdmno'],
+      LAR_TRACKING_EXTRA_DETAILS: ['lrno', 'lr_no', 'gdmno', 'gdm_no'],
+      FIRSTMILE_TRACKING: ['firstmile_no', 'doc_id'],
+      FIRSTMILE_TRACKING_DETAILS: ['lrno', 'lr_no'],
+      DRS_TRACKING: ['temposheet_no', 'drs_no'],
+      DRS_TRACKING_DETAILS: ['lrno', 'lr_no']
+    };
+    return (documentFieldsByGrid[gridType] || []).indexOf(field) > -1;
+  }
+
+  createDocumentLink(params: any, gridType: string, field: string): any {
+    const value = params.value ?? '';
+    const row = params.data || {};
+    const linkSpec = this.getDocumentLinkSpec(gridType, field, row);
+
+    if (!linkSpec || !linkSpec.entityRowId || !value) return value;
+
+    const anchor = document.createElement('a');
+    anchor.href = '#';
+    anchor.textContent = value;
+    anchor.style.color = '#006bd6';
+    anchor.style.textDecoration = 'underline';
+    anchor.style.cursor = 'pointer';
+    anchor.addEventListener('click', (event: MouseEvent) => {
+      event.preventDefault();
+      event.stopPropagation();
+      this.openTrackedDocument(
+        linkSpec.documentType,
+        row,
+        linkSpec.entityRowId,
+        value,
+        linkSpec.routePath,
+        linkSpec.extraQueryParams
+      );
+    });
+    return anchor;
+  }
+
+  getDocumentLinkSpec(gridType: string, field: string, row: any): any {
+    const get = (...keys: string[]): any => {
+      for (const key of keys) {
+        if (row[key] !== undefined && row[key] !== null && row[key] !== '') return row[key];
+      }
+      return null;
+    };
+
+    if (['lhs_no', 'lhsno'].indexOf(field) > -1) {
+      return { documentType: 'LHS', entityRowId: get('lhs_row_id', 'LhsRowId', 'row_id') };
+    }
+    if (['drs_no', 'drsno', 'temposheet_no'].indexOf(field) > -1) {
+      return { documentType: 'DRS', entityRowId: get('drs_row_id', 'DrsRowId', 'row_id') };
+    }
+    if (['lr_no', 'lrno', 'lr_id', 'dispatchedlr'].indexOf(field) > -1) {
+      return { documentType: 'CN', entityRowId: get('lr_row_id', 'LRRowId', 'lar_det_lr_row_id', 'fm_det2lr_head', 'row_id'), routePath: '/App/JwfLrEntry_BD' };
+    }
+    if (['gdm_id', 'gdm_no', 'gdmno'].indexOf(field) > -1) {
+      return { documentType: 'GDM', entityRowId: get('gdm_row_id', 'gdm_det2gdm_head', 'row_id'), routePath: '/App/GdmEntry' };
+    }
+    if (['lar_number', 'lar_no', 'lar_numer'].indexOf(field) > -1) {
+      return {
+        documentType: 'LAR',
+        entityRowId: get('lar_row_id', 'lar_head_row_id', 'row_id'),
+        routePath: '/App/LAREntry',
+        extraQueryParams: { GDMID: get('gdm_id', 'gdm_no', 'GDMNO') || '' }
+      };
+    }
+    if (['pod_no'].indexOf(field) > -1) {
+      return { documentType: 'POD', entityRowId: get('pod_row_id', 'row_id'), routePath: '/App/podEntry' };
+    }
+    if (['doc_id', 'firstmile_no'].indexOf(field) > -1) {
+      return { documentType: 'First Mile', entityRowId: get('firstmile_row_id', 'row_id'), routePath: '/App/first-mile-entry' };
+    }
+    if (field === 'cash_memo_no' || (field === 'challen_id' && gridType === 'CM')) {
+      return { documentType: 'Cash Memo', entityRowId: get('cm_row_id', 'row_id'), routePath: '/App/CashMemoEntry' };
+    }
+    if (field === 'cash_inv_no') {
+      return { documentType: 'Cash Memo', entityRowId: get('cash_inv_row_id'), routePath: '/App/CashMemoEntry' };
+    }
+    if (field === 'settlement_no') {
+      return { documentType: 'DRS Settlement', entityRowId: get('settlement_row_id'), routePath: '/App/SettlementEntry' };
+    }
+    if (['billno', 'invoice_no'].indexOf(field) > -1) {
+      return { documentType: 'Bill', entityRowId: get('bill_row_id', 'row_id'), routePath: '/App/CreditInvoiceEntry' };
+    }
+    if (field === 'challen_id' && gridType === 'BillTracking') {
+      return { documentType: 'Bill', entityRowId: get('bill_row_id', 'row_id'), routePath: '/App/CreditInvoiceEntry' };
+    }
+    if (field === 'billfwd_no') {
+      return {
+        documentType: 'Bill Forwarding',
+        entityRowId: get('bill_forwdr_rowId', 'bill_forwdr_rowid'),
+        routePath: '/App/BillForwardingentry',
+        extraQueryParams: { IsForwarded: 1 }
+      };
+    }
+    if (field === 'submissionid') {
+      return { documentType: 'Bill Submission', entityRowId: get('submission_rowId', 'submission_rowid'), routePath: '/App/BillSubmissionentry' };
+    }
+    if (field === 'bill_number') {
+      if (gridType === 'LHS_PAYMENT_DETAILS') {
+        return { documentType: 'Payment Receipt', entityRowId: get('payment_receipt_row_id'), routePath: '/App/PaymentEntry' };
+      }
+      return { documentType: 'Receipt', entityRowId: get('receipt_row_id', 'row_id'), routePath: '/App/ReceiptEntry' };
+    }
+    if (field === 'transferno') {
+      return {
+        documentType: 'Stock Transfer',
+        entityRowId: get('transfer_row_id', 'row_id'),
+        routePath: '/App/StockTransferEntry',
+        extraQueryParams: { PageSource: 'TRANSFER' }
+      };
+    }
+    return null;
+  }
+
+  getDocumentBranch(row: any, documentType: string): { rowId: string; name: string } {
+    const prefixesByDocumentType: any = {
+      'CN': ['lr'],
+      'GDM': ['gdm'],
+      'LHS': ['lhs'],
+      'LAR': ['lar'],
+      'POD': ['pod'],
+      'First Mile': ['firstmile'],
+      'DRS': ['drs'],
+      'Cash Memo': ['cash_memo'],
+      'Bill': ['bill'],
+      'DRS Settlement': ['settlement'],
+      'Bill Forwarding': ['bill_forwarding'],
+      'Bill Submission': ['bill_submission'],
+      'Receipt': ['receipt'],
+      'Payment Receipt': ['payment_receipt'],
+      'Stock Transfer': ['stock_transfer']
+    };
+    const prefixes: string[] = prefixesByDocumentType[documentType] || [];
+    const getValue = (...keys: string[]): any => {
+      const rowKeys = Object.keys(row || {});
+      for (const key of keys) {
+        const actualKey = rowKeys.find((rowKey: string) => rowKey.toLowerCase() === key.toLowerCase());
+        if (actualKey && row[actualKey] !== undefined && row[actualKey] !== null) {
+          return row[actualKey];
+        }
+      }
+      return undefined;
+    };
+
+    for (const prefix of prefixes) {
+      const rowId = getValue(`${prefix}_branch_row_id`, `${prefix}BranchRowId`);
+      if (rowId !== undefined && rowId !== null && `${rowId}` !== '') {
+        return {
+          rowId: `${rowId}`,
+          name: `${getValue(`${prefix}_branch_name`, `${prefix}BranchName`) ?? ''}`
+        };
+      }
+    }
+
+    // Never authorize a known document using another document's generic branch.
+    if (prefixes.length > 0) {
+      return { rowId: '', name: '' };
+    }
+
+    return {
+      rowId: `${getValue('document_branch_row_id', 'DocumentBranchRowId') ?? ''}`,
+      name: `${getValue('document_branch_name', 'DocumentBranchName') ?? ''}`
+    };
+  }
+
+  openTrackedDocument(
+    documentType: string,
+    row: any,
+    entityRowId: any,
+    documentNo: string,
+    configuredRoutePath?: string,
+    extraQueryParams: any = {}
+  ): void {
+    const loginBranchRowId = `${this.oLogisticSessionData?.LoginBranch?.Code || ''}`;
+    const documentBranch = this.getDocumentBranch(row, documentType);
+    const documentBranchRowId = documentBranch.rowId;
+    const documentBranchName = documentBranch.name;
+
+    if (!documentBranchRowId || loginBranchRowId !== documentBranchRowId) {
+      const deniedUrl = this.oRouter.serializeUrl(this.oRouter.createUrlTree(['/App/Tracking'], {
+        queryParams: {
+          LegacySessionId: this.sGbLegacySessionId,
+          AccessDenied: '1',
+          DocumentType: documentType,
+          DocumentNo: documentNo,
+          DocumentBranch: documentBranchName
+        }
+      }));
+      window.open(deniedUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
+    let routePath = configuredRoutePath || '/App/DRSEntry';
+    if (documentType === 'LHS') {
+      const lhsType = `${row.lhs_type_ref ?? row.LhsTypeRef ?? 'REGULAR_LHS'}`.toUpperCase();
+      routePath = lhsType === 'FTL_LHS'
+        ? '/App/ftllhsentry'
+        : (lhsType === 'FLEET_LHS' ? '/App/fleetlhsentry' : '/App/LhsEntry');
+    } else if (documentType === 'DRS' && this.lIsCommonMigratedDrsVersion) {
+      routePath = '/App/DrsEntryCommon';
+    }
+
+    const documentUrl = this.oRouter.serializeUrl(this.oRouter.createUrlTree([routePath], {
+      queryParams: {
+        LegacySessionId: this.sGbLegacySessionId,
+        EntityRowId: entityRowId,
+        ...extraQueryParams
+      }
+    }));
+    window.open(documentUrl, '_blank', 'noopener,noreferrer');
   }
 
 
@@ -680,6 +986,7 @@ let ManageStandard: any = {
         oGbThis.showPOD = false;
         oGbThis.showBill = false;
         oGbThis.showLhs = false;
+        oGbThis.showCnGdm = false;
         oGbThis.showUnloading = false;
         oGbThis.showdrs = false;
         oGbThis.showcashmemo = false;
@@ -688,17 +995,19 @@ let ManageStandard: any = {
 
         oGbThis.dktDetails = packets.Result1 || [];
         oGbThis.lhsDetails = packets.Result2 || [];
-        oGbThis.podDetails = packets.Result3 || [];
-        oGbThis.CnFirstMileDetails = packets.Result4 || [];
-        oGbThis.unloadingDetails = packets.Result5 || [];
-        oGbThis.larDetails = packets.Result6 || [];
-        oGbThis.drsDetails = packets.Result7 || [];
-        oGbThis.cashmemoDetails = packets.Result8 || [];
-        oGbThis.billDetails = packets.Result9 || [];
-        oGbThis.stockTransferDetails = packets.Result10 || [];
+        oGbThis.cnGdmDetails = packets.Result3 || [];
+        oGbThis.podDetails = packets.Result4 || [];
+        oGbThis.CnFirstMileDetails = packets.Result5 || [];
+        oGbThis.unloadingDetails = packets.Result6 || [];
+        oGbThis.larDetails = packets.Result7 || [];
+        oGbThis.drsDetails = packets.Result8 || [];
+        oGbThis.cashmemoDetails = packets.Result9 || [];
+        oGbThis.billDetails = packets.Result10 || [];
+        oGbThis.stockTransferDetails = packets.Result11 || [];
 
         oGbThis.dktColumnDefs = oGbThis.buildTrackingColumns(oGbThis.dktDetails, 'Docket');
         oGbThis.lhsColumnDefs = oGbThis.buildTrackingColumns(oGbThis.lhsDetails, 'LHS');
+        oGbThis.cnGdmColumnDefs = oGbThis.buildTrackingColumns(oGbThis.cnGdmDetails, 'CN_GDM');
         oGbThis.podColumnDefs = oGbThis.buildTrackingColumns(oGbThis.podDetails, 'POD');
         oGbThis.cnFirstMileColumnDefs = oGbThis.buildTrackingColumns(oGbThis.CnFirstMileDetails, 'CNFIRSTMILE');
         oGbThis.unloadingColumnDefs = oGbThis.buildTrackingColumns(oGbThis.unloadingDetails, 'LAR');
@@ -711,6 +1020,7 @@ let ManageStandard: any = {
         oGbThis.showPOD = oGbThis.podDetails.length > 0;
         oGbThis.showBill = oGbThis.billDetails.length > 0;
         oGbThis.showLhs = oGbThis.lhsDetails.length > 0;
+        oGbThis.showCnGdm = oGbThis.cnGdmDetails.length > 0;
         oGbThis.showUnloading = oGbThis.unloadingDetails.length > 0;
         oGbThis.showdrs = oGbThis.drsDetails.length > 0;
         oGbThis.showcashmemo = oGbThis.cashmemoDetails.length > 0;

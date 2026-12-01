@@ -300,6 +300,53 @@ export class BookingregisterComponent implements OnInit {
 }
 
 ManageStandard = {
+  configureBookingColumns: function (): void {
+    const aColumns: ColDef[] = oGbThis.aColumnDefs;
+    const sNormalizeHeader = (sHeader: string): string => sHeader.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+    const aRequestedColumns: { column: ColDef; sourceFields: string[] }[] = [
+      { column: { headerName: 'To City', field: 'to_city' }, sourceFields: ['to_city', 'to_city_name', 'delivery_city'] },
+      { column: { headerName: 'Vehicle No.', field: 'vehicle_no' }, sourceFields: ['vehicle_no', 'vehicle_number', 'veh_no'] },
+      { column: { headerName: 'Vehicle Type', field: 'vehicle_type' }, sourceFields: ['vehicle_type', 'type_vehicle'] },
+      { column: { headerName: 'Vehicle Owner', field: 'vehicle_owner' }, sourceFields: ['vehicle_owner', 'vehicle_owner_name', 'owner_name'] }
+    ];
+
+    aRequestedColumns.forEach((oRequested: { column: ColDef; sourceFields: string[] }) => {
+      const sHeader = sNormalizeHeader(String(oRequested.column.headerName || ''));
+      const oExistingColumn = aColumns.find((oColumn: ColDef) =>
+        sNormalizeHeader(String(oColumn.headerName || '')) === sHeader ||
+        oRequested.sourceFields.indexOf(String(oColumn.field || '')) >= 0
+      );
+
+      if (oExistingColumn) {
+        oExistingColumn.headerName = oRequested.column.headerName;
+      } else {
+        aColumns.push(oRequested.column);
+      }
+    });
+
+    const moveColumnAfter = (sTargetHeader: string, sTargetField: string, sAnchorHeader: string, sAnchorField: string): void => {
+      const nTargetIndex = aColumns.findIndex((oColumn: ColDef) =>
+        sNormalizeHeader(String(oColumn.headerName || '')) === sTargetHeader ||
+        oColumn.field === sTargetField
+      );
+      if (nTargetIndex < 0) { return; }
+
+      const oTargetColumn = aColumns.splice(nTargetIndex, 1)[0];
+      const nAnchorIndex = aColumns.findIndex((oColumn: ColDef) =>
+        sNormalizeHeader(String(oColumn.headerName || '')) === sAnchorHeader ||
+        oColumn.field === sAnchorField
+      );
+      if (nAnchorIndex >= 0) {
+        aColumns.splice(nAnchorIndex + 1, 0, oTargetColumn);
+      } else {
+        aColumns.push(oTargetColumn);
+      }
+    };
+
+    moveColumnAfter('tocity', 'to_city', 'tobranch', 'to_branch_name');
+    moveColumnAfter('recdate', 'rec_date', 'mrno', 'mr_no');
+  },
   setup: function (): void {
     let aPayTypeDropdownList: any[] = oGbThis.oAppDataLists['LR_PAYMENT_TYPES'], nIndexToDelete: number = 0;
 
@@ -330,6 +377,7 @@ ManageStandard = {
     );
 
     oGbThis.aColumnDefs = oGbThis.oReportConfigMetaData.reportDashboardColumnsConfig.ColumnDefinations;
+    ManageStandard.configureBookingColumns();
   },
   resetSiteBranchDataState(sWhichControllingDataChanged: string) {
     if (sWhichControllingDataChanged === 'FROM') {
@@ -445,7 +493,13 @@ ManageStandard = {
       } else {
         aLocalResult = oApiResponse.oDataOutPackets.Result1 || [];
         console.log(new Date() + "Debug 03 Got report #data records '{0}' assigning to AG Grid data list".replace('{0}', aLocalResult.length.toString()));
-        oGbThis.aReportDataResult = aLocalResult;
+        oGbThis.aReportDataResult = aLocalResult.map((oRow: any) => ({
+          ...oRow,
+          to_city: oRow.to_city ?? oRow.to_city_name ?? oRow.delivery_city ?? '',
+          vehicle_no: oRow.vehicle_no ?? oRow.vehicle_number ?? oRow.veh_no ?? '',
+          vehicle_type: oRow.vehicle_type ?? oRow.type_vehicle ?? '',
+          vehicle_owner: oRow.vehicle_owner ?? oRow.vehicle_owner_name ?? oRow.owner_name ?? ''
+        }));
         nResultSize = aLocalResult.length;
 
         const allCols = oGbThis.agGrid.columnApi.getAllColumns()?.map(col => col.getColId()) || [];

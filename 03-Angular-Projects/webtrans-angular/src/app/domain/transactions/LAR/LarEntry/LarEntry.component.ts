@@ -2232,14 +2232,38 @@ setupLoad():void{
   }
   
   LARPrint(): void {
-    // let sLarPrintUrl: string = oGbThis.oAppVariables['LGT_Lar_PRINT_URL'],
-    //   oSessionData: LogisticSessionData = oGbThis.oLogisticSessionData;
+  //   let sLarPrintUrl: string = oGbThis.oAppVariables['LGT_Lar_PRINT_URL'],
+  //     oSessionData: LogisticSessionData = oGbThis.oLogisticSessionData;
   
-    // sLarPrintUrl = sLarPrintUrl.replace('{0}', oGbThis.oLARDataEntity.larhead.LarId).replace('{1}', oSessionData.LoginUser.Code);
-    // sLarPrintUrl = sLarPrintUrl.replace('{2}', oSessionData.LoginUser.Text).replace('{3}', oSessionData.LoginBranch.Code);
+  //   sLarPrintUrl = sLarPrintUrl.replace('{0}', oGbThis.oLARDataEntity.larhead.LarId).replace('{1}', oSessionData.LoginUser.Code);
+  //   sLarPrintUrl = sLarPrintUrl.replace('{2}', oSessionData.LoginUser.Text).replace('{3}', oSessionData.LoginBranch.Code);
   
-    // oGbThis.addDebugInfo(sLarPrintUrl);
-    // window.open(sLarPrintUrl);
+  //   oGbThis.addDebugInfo(sLarPrintUrl);
+  //   window.open(sLarPrintUrl);
+   }
+
+  LARReportPrint(): void {
+    const oSessionData: LogisticSessionData = oGbThis.oLogisticSessionData;
+    const oLarHead = oGbThis.oLARDataEntity?.larhead || {};
+    const sLarRowId = String(oLarHead.RowId || sGbEntityRowId || '').trim();
+    const sLARNo = sLarRowId && sLarRowId !== '-1' && sLarRowId !== '0'
+      ? sLarRowId
+      : String(oLarHead.LARNo || '').trim();
+    if (!sLARNo || sLARNo === '-1') {
+      ManageMsgPanel.showScreenMessage('error', 'Please save the LAR before printing.', oGbThis);
+      return;
+    }
+
+    const sPrintUrl = oGbThis.oRouter.serializeUrl(oGbThis.oRouter.createUrlTree(['/App/DynamicPrint'], {
+      queryParams: {
+        componentId: 'LGT_LAR_PRINT',
+        branchRowId: oSessionData.LoginBranch.Code,
+        parameters: JSON.stringify({ LARNo: sLARNo }),
+        LegacySessionId: sGbLegacySessionId
+      }
+    }));
+    oGbThis.addDebugInfo('PrintURL', sPrintUrl);
+    window.open(sPrintUrl, '_blank');
   }
   
   addDebugInfo(sDebugText: string) {

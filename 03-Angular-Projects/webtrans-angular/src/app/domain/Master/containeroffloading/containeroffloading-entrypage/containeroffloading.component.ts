@@ -169,10 +169,10 @@ export class ContaineroffloadingComponent implements OnInit {
       oGbThis.sLrGridDetailEmptyRecord = oApiResponse.DataOutPackets["DetailEmptyRecord"];
       console.log("DataEntity:", oApiResponse.DataOutPackets["DataEntity"]);
       console.log("LrGridEmptyRecord", oGbThis.oLrGridDetailEmptyRecord);
-      if (sGbEntityRowId == '-1'){
+      if (sGbEntityRowId == '-1') {
         oGbThis.oDataEntity.ContainerHead.CreateDt = oGbThis.Currentdatetime;
       }
-      
+
       if (oGbThis.isEditMode) {
         oGbThis.loadEditModeData();
       }
@@ -276,6 +276,309 @@ export class ContaineroffloadingComponent implements OnInit {
     }
   }
 
+
+  // ---------- WhatsApp : send to selected LR rows ----------
+
+  async sendSelectedLrWhatsApp(): Promise<void> {
+
+    if (oGbThis.isLoading || oGbThis.isSubmitting) {
+      return;
+    }
+
+    const aSelectedRows: any[] = oGbThis.getSelectedRows();
+
+    if (!aSelectedRows || aSelectedRows.length === 0) {
+      ManageMsgPanel.showScreenMessage(
+        MsgType.Warning,
+        'Please select at least one LR from the grid.',
+        'detail'
+      );
+      return;
+    }
+
+    const aDocs: any[] = oGbThis.aUploadedDocs || [];
+
+    if (aDocs.length === 0) {
+      ManageMsgPanel.showScreenMessage(
+        MsgType.Warning,
+        'Please upload at least one PDF document before sending.',
+        'head'
+      );
+      return;
+    }
+
+    if (aDocs.length > oGbThis.nMaxFiles) {
+      ManageMsgPanel.showScreenMessage(
+        MsgType.Warning,
+        `A maximum of ${oGbThis.nMaxFiles} documents is allowed.`,
+        'head'
+      );
+      return;
+    }
+
+    // Build a unique recipient list from the selected grid rows.
+    const aRecipients: any[] = [];
+    const aSeenLrNumbers = new Set<string>();
+
+    for (const oRow of aSelectedRows) {
+
+      const sLrNo = oGbThis.getRowLrNo(oRow);
+      const sMobile = oGbThis.getRowMobile(oRow);
+
+      if (!sLrNo) {
+        ManageMsgPanel.showScreenMessage(
+          MsgType.Warning,
+          'LR No was not found in one of the selected rows.',
+          'detail'
+        );
+        return;
+      }
+
+      if (!sMobile) {
+        ManageMsgPanel.showScreenMessage(
+          MsgType.Warning,
+          `Driver mobile number is missing for LR No ${sLrNo}.`,
+          'detail'
+        );
+        return;
+      }
+
+      const sUniqueLrNo = sLrNo.trim().toLowerCase();
+
+      if (aSeenLrNumbers.has(sUniqueLrNo)) {
+        continue;
+      }
+
+      aSeenLrNumbers.add(sUniqueLrNo);
+
+      aRecipients.push({
+        LrNo: sLrNo,
+        MobileNo: sMobile
+      });
+    }
+
+    if (aRecipients.length === 0) {
+      ManageMsgPanel.showScreenMessage(
+        MsgType.Warning,
+        'No valid LR recipients were found.',
+        'detail'
+      );
+      return;
+    }
+
+    // Exactly one selected LR: use the existing single-send flow.
+    if (aRecipients.length === 1) {
+
+      const oRecipient = aRecipients[0];
+
+      if (!confirm(
+        `Send ${aDocs.length} document(s) to ${oRecipient.MobileNo} for LR No ${oRecipient.LrNo}?`
+      )) {
+        return;
+      }
+
+      oGbThis.sendLrWhatsApp(
+        oRecipient.LrNo,
+        oRecipient.MobileNo,
+        aDocs
+      );
+
+      return;
+    }
+
+    // More than one selected LR: use the new bulk-send flow.
+    if (!confirm(
+      `Send ${aDocs.length} document(s) to ${aRecipients.length} selected LR recipients? Each driver will receive a separate WhatsApp message.`
+    )) {
+      return;
+    }
+
+    await oGbThis.sendBulkLrWhatsApp(aRecipients, aDocs);
+  }
+
+
+  // ---------- WhatsApp : bulk send API ----------
+
+  async sendBulkLrWhatsApp(aRecipients: any[], aDocs: any[]): Promise<void> {
+
+    if (oGbThis.isLoading || oGbThis.isSubmitting) {
+      return;
+    }
+
+    oGbThis.isLoading = true;
+
+    ManageMsgPanel.showScreenMessage(
+      MsgType.Info,
+      `Preparing PDF documents for ${aRecipients.length} selected LR recipients...`,
+      'detail'
+    );
+
+    try {
+
+      // Read all common PDFs once.
+      const aFiles = await oGbThis.prepareWhatsAppFiles(aDocs);
+
+      const sAttachmentId =
+        oGbThis.oDataEntity?.ContainerHead?.Attachmentid ||
+        aDocs[0]?.Attachmentid ||
+        '';
+
+      const oDataInPackets: any = {
+        DocNo: oGbThis.sDocNo,
+        Attachmentid: sAttachmentId,
+        Message: '',
+        Recipients: JSON.stringify(aRecipients),
+        Files: JSON.stringify(aFiles)
+      };
+
+      console.log('Bulk WhatsApp request:', {
+        DocNo: oDataInPackets.DocNo,
+        Attachmentid: oDataInPackets.Attachmentid,
+        Recipients: aRecipients,
+        Files: aFiles.map((oFile: any) => ({
+          FileName: oFile.FileName,
+          Base64Length: oFile.FileBase64.length
+        }))
+      });
+
+      oGbThis.oRestApiService.getPostApiResponse('LGT_CONTAINER_OFFLOADING', 'sendBulkLrWhatsApp', oDataInPackets, true,
+
+        (oApiResponse: any) => {
+
+          console.log('sendBulkLrWhatsApp response:', oApiResponse);
+
+          oGbThis.isLoading = false;
+
+          if (oApiResponse && oApiResponse.Result === 1) {
+
+            ManageMsgPanel.showScreenMessage(
+              MsgType.Info,
+              oApiResponse.DataOutPackets?.Message ||
+              'Bulk WhatsApp processing completed.',
+              'detail'
+            );
+
+          } else {
+
+            ManageMsgPanel.showScreenMessage(
+              MsgType.Error,
+              oApiResponse?.ErrorMsg ||
+              oApiResponse?.DataOutPackets?.Message ||
+              'Unable to process bulk WhatsApp messages.',
+              'detail'
+            );
+          }
+        },
+
+        {
+          errorCallback: (oError: any) => {
+
+            oGbThis.isLoading = false;
+
+            console.error('Bulk WhatsApp API failed:', oError);
+
+            ManageMsgPanel.showScreenMessage(
+              MsgType.Error,
+              `Bulk WhatsApp send failed: ${oGbThis.getErrorText(oError)}`,
+              'detail'
+            );
+          }
+        }
+      );
+
+    } catch (error: any) {
+
+      oGbThis.isLoading = false;
+
+      console.error('Bulk WhatsApp document preparation failed:', error);
+
+      ManageMsgPanel.showScreenMessage(
+        MsgType.Error,
+        error?.message ||
+        'Unable to prepare PDF documents for bulk WhatsApp sending.',
+        'detail'
+      );
+    }
+  }
+
+
+  async prepareWhatsAppFiles(aDocs: any[]): Promise<any[]> {
+
+    if (!Array.isArray(aDocs) || aDocs.length === 0) {
+      throw new Error('At least one PDF document is required.');
+    }
+
+    const aFiles: any[] = [];
+
+    for (const oDoc of aDocs) {
+
+      let sFileBase64 = oDoc.FileBase64 || '';
+
+      // Newly uploaded PDF: use its existing File object.
+      if (!sFileBase64 && oDoc.oFile instanceof File) {
+
+        const oFileData =
+          await oGbThis.readFileAsBase64(oDoc.oFile);
+
+        sFileBase64 = oFileData.FileBase64;
+      }
+
+      // Saved PDF in edit mode: retrieve using the existing media handler.
+      if (!sFileBase64 && oDoc.ImageName) {
+
+        const oResult =
+          await oGbThis.oRafaiMimetypeHandlar.Getimg(
+            oDoc.ImageName
+          );
+
+        if (!oResult || !oResult.success || !oResult.files?.length) {
+          throw new Error(
+            oResult?.errorMsg ||
+            `Unable to retrieve saved PDF ${oDoc.FileName}.`
+          );
+        }
+
+        const sExpectedFileName =
+          `${oDoc.ImageName}.${oDoc.FileExt || 'pdf'}`.toLowerCase();
+
+        const oStoredFile = oResult.files.find((oFile: any) =>
+          String(oFile.FName || '').trim().toLowerCase() ===
+          sExpectedFileName
+        );
+
+        if (!oStoredFile || !oStoredFile.Bytes) {
+          throw new Error(
+            `PDF content was not returned for ${sExpectedFileName}.`
+          );
+        }
+
+        sFileBase64 = String(oStoredFile.Bytes);
+      }
+
+      if (!sFileBase64) {
+        throw new Error(
+          `PDF content is unavailable for ${oDoc.FileName || oDoc.ImageName}.`
+        );
+      }
+
+      const sFileName =
+        oDoc.FileName ||
+        `${oDoc.ImageName}.${oDoc.FileExt || 'pdf'}`;
+
+      if (!sFileName.toLowerCase().endsWith('.pdf')) {
+        throw new Error(`${sFileName} is not a PDF file.`);
+      }
+
+      aFiles.push({
+        FileName: sFileName,
+        FileBase64: String(sFileBase64)
+          .replace(/^data:[^;]+;base64,/i, '')
+          .replace(/\s/g, '')
+      });
+    }
+
+    return aFiles;
+  }
 
 
   cancelEditDocument(): void {
@@ -1421,11 +1724,23 @@ export class ContaineroffloadingComponent implements OnInit {
 
   // Mobile of a grid row: first column whose name contains "mobile" (same rule used to place the Send column).
   // If the cell holds several numbers (comma / semicolon / slash), the first one is used.
+  // Mobile number of the LHS Driver for the respective LR.
   getRowMobile(oRow: any): string {
-    const sKey = Object.keys(oRow || {}).find(k => /mobile/i.test(k));
-    if (!sKey) { return ''; }
-    const aParts = String(oRow[sKey] ?? '').split(/[,;\/]/).map(s => s.trim()).filter(s => s);
-    return aParts.length ? aParts[0] : '';
+
+    if (!oRow) {
+      return '';
+    }
+
+    // First priority: exact SP column name.
+    const sDriverMobileKey = Object.keys(oRow).find(
+      k => k.toLowerCase().replace(/_/g, '') === 'drivermobileno'
+    );
+
+    if (!sDriverMobileKey) {
+      return '';
+    }
+
+    return String(oRow[sDriverMobileKey] ?? '').trim();
   }
 
   // ---------- Helpers ----------
