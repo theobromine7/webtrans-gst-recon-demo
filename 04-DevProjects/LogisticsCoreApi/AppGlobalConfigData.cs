@@ -157,6 +157,7 @@ namespace LogisticsCoreApi
             new Component() { ComponentId = "LGT_TYRELAYOUT", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Transactions.TyreLayout.TyreLayoutDataService", Active = true },
             new Component() { ComponentId = "LGT_MANAGE_VEHICLE_TYRE", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Transactions.TyreLayout.ManageVehicleTyreDataService", Active = true },
              new Component() { ComponentId = "LGT_PRINT", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Printing.PrintConfigurationDataService", Active = true },
+            new Component() { ComponentId = "LGT_UI_FIELD_CONFIGURATION", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Masters.UiFieldConfiguration.UiFieldConfigurationDataService", Active = true  },
 
             new Component() { ComponentId = "LGT_LHSRATE", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Transactions.LhsRate.LhsRateDataService", Active = true },
 

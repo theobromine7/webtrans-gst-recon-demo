@@ -39,6 +39,7 @@ import {
 import { VehicleentryComponent } from 'src/app/domain/Master/Vehicle/vehicleentry/vehicleentry.component';
 import { Modal } from 'bootstrap';
 import { PartyentryshortComponent } from 'src/app/domain/Master/Party/partyentryshort/partyentryshort.component';
+import { validateConfiguredRequiredHeaderFields } from 'src/app/framework/core/ui-field-configuration-validation';
 
 let sGbComponentId = 'LGT_LR';
 let oGbThis: any = null;
@@ -96,6 +97,7 @@ export class ConsignmentEntryComponent implements OnInit {
   oLRDetailsList: any[] = [{}];
   oAppVariables: any = {};
   oAppDataLists: any = {};
+  oUiFieldConfiguration: any[] = [];
   expectedDateError: boolean = false;
   totalItemActualWeight: number = 0;
   totalItemQty: number = 0;
@@ -262,6 +264,9 @@ export class ConsignmentEntryComponent implements OnInit {
         oGbThis.oAppDataLists = JSON.parse(
           oApiResponse.DataOutPackets['DropdownList'],
         );
+        oGbThis.oUiFieldConfiguration = oGbThis.parseUiFieldConfiguration(
+          oApiResponse.DataOutPackets['UiFieldConfiguration'],
+        );
         console.log('DropDown Values:-', oGbThis.oAppDataLists);
         oGbThis.oDataEntity = JSON.parse(
           oApiResponse.DataOutPackets['DataEntity'],
@@ -410,6 +415,9 @@ export class ConsignmentEntryComponent implements OnInit {
         oGbThis.oAppDataLists = JSON.parse(
           oApiResponse.DataOutPackets['DropdownList'],
         );
+        oGbThis.oUiFieldConfiguration = oGbThis.parseUiFieldConfiguration(
+          oApiResponse.DataOutPackets['UiFieldConfiguration'],
+        );
         oGbThis.oDataEntity = JSON.parse(
           oApiResponse.DataOutPackets['DataEntity'],
         );
@@ -445,6 +453,48 @@ export class ConsignmentEntryComponent implements OnInit {
         oGbThis.lPageDataLoaded = Promise.resolve(true);
       },
     );
+  }
+
+  private parseUiFieldConfiguration(sConfiguration: string | undefined): any[] {
+    if (!sConfiguration) { return []; }
+
+    try {
+      const aConfiguration = JSON.parse(sConfiguration);
+      return Array.isArray(aConfiguration) ? aConfiguration : [];
+    } catch (_oError) {
+      return [];
+    }
+  }
+
+  private findUiFieldConfiguration(sFieldKey: string): any | undefined {
+    const sNormalizedFieldKey = String(sFieldKey || '').trim().toLowerCase();
+    return (this.oUiFieldConfiguration || []).find(
+      (oConfiguration: any) =>
+        String(oConfiguration?.FieldKey || '').trim().toLowerCase() === sNormalizedFieldKey
+    );
+  }
+
+  isUiFieldActive(sFieldKey: string): boolean {
+    const oFieldConfiguration = this.findUiFieldConfiguration(sFieldKey);
+    if (!oFieldConfiguration) { return true; }
+
+    const oIsActive = oFieldConfiguration.IsActive;
+    return !(oIsActive === false || oIsActive === 0 || String(oIsActive).toLowerCase() === 'false');
+  }
+
+  getUiFieldLabel(sFieldKey: string, sFallbackLabel: string): string {
+    const oFieldConfiguration = this.findUiFieldConfiguration(sFieldKey);
+    const sConfiguredLabel = String(oFieldConfiguration?.LabelText || '').trim();
+    return sConfiguredLabel || sFallbackLabel;
+  }
+
+  isUiFieldRequired(sFieldKey: string, lLegacyRequired = false): boolean {
+    const oFieldConfiguration = this.findUiFieldConfiguration(sFieldKey);
+    if (!oFieldConfiguration || oFieldConfiguration.IsRequired === undefined || oFieldConfiguration.IsRequired === null) {
+      return lLegacyRequired;
+    }
+    const oIsRequired = oFieldConfiguration.IsRequired;
+    return oIsRequired === true || oIsRequired === 1 || String(oIsRequired).toLowerCase() === 'true';
   }
 
   ngAfterViewChecked() {
@@ -1496,71 +1546,96 @@ export class ConsignmentEntryComponent implements OnInit {
     const ispayableConsignee =
       oGbThis.oDataEntity?.lrHead?.PayableBy.Text === 'Consignee';
 
+    const oConfiguredRequiredField = validateConfiguredRequiredHeaderFields(
+      oGbThis.oUiFieldConfiguration,
+      oGbThis.oDataEntity?.lrHead,
+      'MainEntry',
+      [
+        'PayableBy', 'LrType', 'Consignor', 'FromLoc', 'Consignee', 'ToLoc',
+        'DeliveryType', 'ToBranch', 'PaymentMode', 'Bparty', 'CollectionType',
+        'VehicleNo', 'VehicleType', 'CCType', 'TransportMode', 'PaymentType', 'lrid',
+      ],
+    );
+    if (oConfiguredRequiredField) {
+      return oConfiguredRequiredField.LabelText;
+    }
+
     const requiredFields = [
       {
+        fieldKey: 'PayableBy',
         textValue: oGbThis.oDataEntity?.lrHead?.PayableBy.Text,
         codeValue: oGbThis.oDataEntity?.lrHead?.PayableBy.Code,
-        name: 'Payable By',
+        name: oGbThis.getUiFieldLabel('PayableBy', 'Payable By'),
       },
       {
+        fieldKey: 'LrType',
         textValue: oGbThis.oDataEntity?.lrHead?.LrType?.Text,
         codeValue: oGbThis.oDataEntity?.lrHead?.LrType?.Code,
-        name: '(GC)Service Type',
+        name: oGbThis.getUiFieldLabel('LrType', '(GC)Service Type'),
       },
       {
+        fieldKey: 'Consignor',
         textValue: oGbThis.oDataEntity?.lrHead?.Consignor?.Text,
         codeValue: oGbThis.oDataEntity?.lrHead?.Consignor?.Code,
-        name: 'Consignor',
+        name: oGbThis.getUiFieldLabel('Consignor', 'Consignor'),
       },
       {
+        fieldKey: 'FromLoc',
         textValue: oGbThis.oDataEntity?.lrHead?.CollectionArea.Text,
         codeValue: oGbThis.oDataEntity?.lrHead?.CollectionArea.Code,
-        name: 'From Location',
+        name: oGbThis.getUiFieldLabel('FromLoc', 'From Location'),
       },
 
       {
+        fieldKey: 'Consignee',
         textValue: oGbThis.oDataEntity?.lrHead?.Consignee?.Text,
         codeValue: oGbThis.oDataEntity?.lrHead?.Consignee?.Code,
-        name: 'Consignee',
+        name: oGbThis.getUiFieldLabel('Consignee', 'Consignee'),
       },
       {
+        fieldKey: 'ToLoc',
         textValue: oGbThis.oDataEntity?.lrHead?.DeliveryArea.Text,
         codeValue: oGbThis.oDataEntity?.lrHead?.DeliveryArea.Code,
-        name: 'To Location',
+        name: oGbThis.getUiFieldLabel('ToLoc', 'To Location'),
       },
 
       {
+        fieldKey: 'DeliveryType',
         textValue: oGbThis.oDataEntity?.lrHead?.DeliveryType.Text,
         codeValue: oGbThis.oDataEntity?.lrHead?.DeliveryType.Code,
-        name: 'Delivery Type',
+        name: oGbThis.getUiFieldLabel('DeliveryType', 'Delivery Type'),
       },
       // { textValue: oGbThis.oDataEntity?.lrHead?.ToBranch?.Text, codeValue: oGbThis.oDataEntity?.lrHead?.ToBranch?.Code, name: 'To Branch' },
       ...(isFTL
         ? [
             {
+              fieldKey: 'ToBranch',
               textValue: oGbThis.oDataEntity?.lrHead?.ToBranch?.Text,
               codeValue: oGbThis.oDataEntity?.lrHead?.ToBranch?.Code,
-              name: 'To Branch',
+              name: oGbThis.getUiFieldLabel('ToBranch', 'To Branch'),
             },
           ]
         : []),
 
       {
+        fieldKey: 'PaymentMode',
         textValue: oGbThis.oDataEntity?.lrHead?.ModeOfPayment.Text,
         codeValue: oGbThis.oDataEntity?.lrHead?.ModeOfPayment.Code,
-        name: 'Payment Mode',
+        name: oGbThis.getUiFieldLabel('PaymentMode', 'Payment Mode'),
       },
 
       {
+        fieldKey: 'Bparty',
         textValue: oGbThis.oDataEntity?.lrHead?.BillingParty.Text,
         codeValue: oGbThis.oDataEntity?.lrHead?.BillingParty.Code,
-        name: 'Customer',
+        name: oGbThis.getUiFieldLabel('Bparty', 'Customer'),
       },
 
       {
+        fieldKey: 'CollectionType',
         textValue: oGbThis.oDataEntity?.lrHead?.CollectionType.Text,
         codeValue: oGbThis.oDataEntity?.lrHead?.CollectionType.Code,
-        name: 'Collection Type',
+        name: oGbThis.getUiFieldLabel('CollectionType', 'Collection Type'),
       },
       // ...(ispartL
       //   ? []
@@ -1574,16 +1649,18 @@ export class ConsignmentEntryComponent implements OnInit {
       ...(ispartL
         ? [
             {
+              fieldKey: 'VehicleNo',
               textValue: oGbThis.oDataEntity?.lrHead?.VehicleNo?.Text,
               codeValue: oGbThis.oDataEntity?.lrHead?.VehicleNo?.Code,
-              name: 'Vehicle No it is required for Part Load.',
+              name: oGbThis.getUiFieldLabel('VehicleNo', 'Vehicle No') + ' is required for Part Load.',
             },
           ]
         : []),
       {
+        fieldKey: 'VehicleType',
         textValue: oGbThis.oDataEntity?.lrHead?.VehicleType?.Text,
         codeValue: oGbThis.oDataEntity?.lrHead?.VehicleType?.Code,
-        name: 'Vehicle Type',
+        name: oGbThis.getUiFieldLabel('VehicleType', 'Vehicle Type'),
       },
       // {
       //   textValue: oGbThis.oDataEntity?.lrHead?.CCType?.Text,
@@ -1591,15 +1668,17 @@ export class ConsignmentEntryComponent implements OnInit {
       //   name: 'CC Type',
       // },
       {
+        fieldKey: 'CCType',
         textValue: oGbThis.oDataEntity.lrHead?.CCType?.Text,
         codeValue: oGbThis.oDataEntity.lrHead?.CCType?.Code,
-        name: 'CC Type',
+        name: oGbThis.getUiFieldLabel('CCType', 'CC Type'),
       },
 
       {
+        fieldKey: 'TransportMode',
         textValue: oGbThis.oDataEntity?.lrHead?.TransportMode?.Text,
         codeValue: oGbThis.oDataEntity?.lrHead?.TransportMode?.Code,
-        name: 'Transport Mode',
+        name: oGbThis.getUiFieldLabel('TransportMode', 'Transport Mode'),
       },
 
       //{ textValue: oGbThis.oDataEntity?.lrHead?.BillingStationBranch.Text, codeValue: oGbThis.oDataEntity?.lrHead?.BillingStationBranch.Code, name: 'Billing Station' },
@@ -1616,9 +1695,10 @@ export class ConsignmentEntryComponent implements OnInit {
       //   name: 'Tariff Type',
       // },
       {
+        fieldKey: 'PaymentType',
         textValue: oGbThis.oDataEntity?.lrHead?.PaymentType?.Text,
         codeValue: oGbThis.oDataEntity?.lrHead?.PaymentType?.Code,
-        name: 'Billing Type',
+        name: oGbThis.getUiFieldLabel('PaymentType', 'Billing Type'),
       },
       // {
       //   textValue: oGbThis.oDataEntity?.lrHead?.DriverName,
@@ -1647,7 +1727,10 @@ export class ConsignmentEntryComponent implements OnInit {
     // }
 
     for (const field of requiredFields) {
-      const { textValue, codeValue, name } = field;
+      const { fieldKey, textValue, codeValue, name } = field;
+      if (!oGbThis.isUiFieldActive(fieldKey) || !oGbThis.isUiFieldRequired(fieldKey, true)) {
+        continue;
+      }
 
       // Check for empty or invalid text fields
       if (
@@ -1669,17 +1752,20 @@ export class ConsignmentEntryComponent implements OnInit {
     }
 
     if (
+      oGbThis.isUiFieldActive('lrid') &&
+      oGbThis.isUiFieldRequired('lrid', true) &&
       oGbThis.oDataEntity?.lrHead?.IsManualCN &&
       (!oGbThis.oDataEntity?.lrHead?.LrId ||
         oGbThis.oDataEntity?.lrHead?.LrId.trim() === '')
     ) {
-      return 'CN No';
+      return oGbThis.getUiFieldLabel('lrid', 'CN No');
     }
     if (
+      oGbThis.isUiFieldActive('Remarks') &&
       oGbThis.oDataEntity?.lrHead?.Remarks &&
       oGbThis.oDataEntity.lrHead.Remarks.length > 500
     ) {
-      return 'Special Remarks';
+      return oGbThis.getUiFieldLabel('Remarks', 'Special Remarks');
     }
 
     // const dateFields = [
@@ -1738,8 +1824,9 @@ export class ConsignmentEntryComponent implements OnInit {
       //{ value: oGbThis.oLRDetailEmptyRecord?.ItemDescription, name: 'Part Description' },
       //{ value: oGbThis.oLRDetailEmptyRecord?.Pieces, name: 'Part Qty', isNumeric: true, minValue: 1 },
       {
+        fieldKey: 'PackingType',
         value: oGbThis.oLRDetailEmptyRecord?.PackingType?.Code,
-        name: 'Packaging Type',
+        name: oGbThis.getUiFieldLabel('PackingType', 'Packaging Type'),
         isNumeric: true,
         minValue: 1,
       },
@@ -1754,7 +1841,10 @@ export class ConsignmentEntryComponent implements OnInit {
 
     // Validate each required field
     for (const field of requiredFields) {
-      const { value, name, isNumeric, minValue } = field;
+      const { fieldKey, value, name, isNumeric, minValue } = field;
+      if (!oGbThis.isUiFieldActive(fieldKey) || !oGbThis.isUiFieldRequired(fieldKey, true)) {
+        continue;
+      }
 
       if (
         value === null ||

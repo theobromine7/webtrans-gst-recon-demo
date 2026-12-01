@@ -391,6 +391,7 @@ import { ContaineroffloadingComponent } from './domain/Master/containeroffloadin
 import { ContaineroffloadingViewlistComponent } from './domain/Master/containeroffloading/containeroffloading-viewlist/containeroffloading-viewlist.component';
 import { CashFlowComponent } from './domain/reports/statement-working/cash-flow.component';
 import { FundFlowComponent } from './domain/reports/statement-working/fund-flow.component';
+import { UiFieldConfigurationComponent } from './domain/Master/UiFieldConfiguration/ui-field-configuration.component';
 
 // Create a list of components you want to be available as dialogs
 const DIALOG_COMPONENTS = [
@@ -769,6 +770,7 @@ export function initializeSessionManagement(
     PaymententryoldComponent,
     PaymentlistoldComponent,
     ReceiptentryoldComponent,
+    UiFieldConfigurationComponent,
     ReceiptlistoldComponent,
     BillsubmissionregisterreportComponent,
     CashstatementprintComponent,

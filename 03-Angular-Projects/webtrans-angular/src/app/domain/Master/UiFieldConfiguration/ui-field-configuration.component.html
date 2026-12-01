@@ -1,0 +1,146 @@
+<div class="content-wrapper ui-config-page">
+  <div class="page-header flex-wrap mb-3">
+    <div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+      <div>
+        <div class="page-title white mb-1">UI Field Configuration</div>
+        <div class="page-subtitle">Manage client-specific labels and visibility</div>
+      </div>
+      <div class="d-flex gap-2 btn-wrapper">
+        <button type="button" class="btn btn-outline-primary" (click)="reset()" [disabled]="isLoading">
+          Reset
+        </button>
+        <button type="button" class="btn btn-success btn-icon-text" (click)="save()"
+          [disabled]="!selectedComponent || isSaving">
+          <i class="mdi mdi-content-save action-btn-icon-prepend"></i>
+          {{ isSaving ? 'Saving…' : 'Save Changes' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="message" class="alert config-alert" [ngClass]="{
+      'alert-success': messageType === 'success',
+      'alert-danger': messageType === 'error',
+      'alert-info': messageType === 'info'
+    }">
+    {{ message }}
+  </div>
+
+  <div class="config-layout card">
+    <aside class="component-panel">
+      <div class="panel-heading">
+        <div>
+          <h3>Components</h3>
+          <span>{{ components.length }} parent keys</span>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" (click)="addComponent()">
+          <i class="mdi mdi-plus"></i> Add
+        </button>
+      </div>
+      <div class="component-search">
+        <i class="mdi mdi-magnify"></i>
+        <input type="search" class="form-control" placeholder="Search component key"
+          [(ngModel)]="searchText" />
+      </div>
+      <div class="component-list">
+        <button *ngFor="let component of filteredComponents" type="button" class="component-item"
+          [class.active]="component === selectedComponent" (click)="selectComponent(component)">
+          <span class="component-icon"><i class="mdi mdi-view-grid-outline"></i></span>
+          <span class="component-copy">
+            <strong>{{ component.ComponentKey || 'New component' }}</strong>
+            <small>{{ component.Fields.length }} child fields</small>
+          </span>
+          <i class="mdi mdi-chevron-right"></i>
+        </button>
+        <div *ngIf="filteredComponents.length === 0" class="empty-list">No components found.</div>
+      </div>
+    </aside>
+
+    <main class="field-panel" *ngIf="selectedComponent; else selectComponentMessage">
+      <div class="field-panel-header">
+        <div class="component-key-editor">
+          <label for="ConfigComponentKey">Component Key <span class="star">*</span></label>
+          <input id="ConfigComponentKey" name="ConfigComponentKey" class="form-control"
+            [(ngModel)]="selectedComponent.ComponentKey" maxlength="100" />
+          <small>Parent key used by every child row and by the page-load API.</small>
+        </div>
+        <div class="summary-cards">
+          <div><strong>{{ selectedComponent.Fields.length }}</strong><span>Total fields</span></div>
+          <div><strong>{{ activeFieldCount }}</strong><span>Active</span></div>
+        </div>
+        <button type="button" class="btn btn-outline-primary" (click)="addField()">
+          <i class="mdi mdi-plus"></i> Add Child Field
+        </button>
+      </div>
+
+      <div class="table-responsive field-table-wrap">
+        <table class="table field-table">
+          <thead>
+            <tr>
+              <th class="number-column">#</th>
+              <th>Field Key</th>
+              <th>Display Label</th>
+              <th class="active-column">Active</th>
+              <th class="active-column">Required</th>
+              <th class="date-column">Last Updated</th>
+              <th class="action-column"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let field of selectedComponent.Fields; let index = index; trackBy: trackByField"
+              [class.inactive-row]="!field.IsActive">
+              <td class="number-column">{{ index + 1 }}</td>
+              <td>
+                <input class="form-control" [(ngModel)]="field.FieldKey" maxlength="200"
+                  [readonly]="!field.IsNew" placeholder="Existing control id/name" />
+              </td>
+              <td>
+                <input class="form-control" [(ngModel)]="field.LabelText" maxlength="300"
+                  placeholder="Leave blank to keep HTML label" />
+              </td>
+              <td class="active-column">
+                <label class="switch" [title]="field.IsActive ? 'Active' : 'Hidden'">
+                  <input type="checkbox" [(ngModel)]="field.IsActive" />
+                  <span class="slider"></span>
+                </label>
+                <span class="status-text" [class.off]="!field.IsActive">
+                  {{ field.IsActive ? 'Active' : 'Hidden' }}
+                </span>
+              </td>
+              <td class="active-column">
+                <label class="switch" [title]="field.IsRequired ? 'Required' : 'Optional'">
+                  <input type="checkbox" [(ngModel)]="field.IsRequired" [disabled]="!field.IsActive" />
+                  <span class="slider"></span>
+                </label>
+                <span class="status-text" [class.off]="!field.IsRequired">
+                  {{ field.IsRequired ? 'Required' : 'Optional' }}
+                </span>
+              </td>
+              <td class="date-column">{{ field.UpdatedDate ? (field.UpdatedDate | date:'dd MMM yyyy, HH:mm') : 'New' }}</td>
+              <td class="action-column">
+                <button *ngIf="field.IsNew" type="button" class="btn btn-link text-danger"
+                  title="Remove unsaved row" (click)="removeNewField(index)">
+                  <i class="mdi mdi-delete"></i>
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="selectedComponent.Fields.length === 0">
+              <td colspan="7" class="empty-fields">
+                No child fields yet. Click <strong>Add Child Field</strong> to begin.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <ng-template #selectComponentMessage>
+      <main class="field-panel empty-selection">
+        <i class="mdi mdi-tune-variant"></i>
+        <h3>Select a component</h3>
+        <p>Choose a parent key to edit its child field labels and visibility.</p>
+      </main>
+    </ng-template>
+  </div>
+</div>
+

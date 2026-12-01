@@ -317,6 +317,7 @@ import { CashFlowComponent } from './reports/statement-working/cash-flow.compone
 import { FundFlowComponent } from './reports/statement-working/fund-flow.component';
 import { LhsprintComponent } from '../Components/Lhs-print/lhsprint/lhsprint.component';
 import { PrintConfigurationComponent } from '../Components/Print/print-configuration/print-configuration.component';
+import { UiFieldConfigurationComponent } from './Master/UiFieldConfiguration/ui-field-configuration.component';
 
 const routes: Routes = [
   {
@@ -1338,6 +1339,15 @@ const routes: Routes = [
           componentName: 'ServicesubJobEntryComponent',
           route: 'servicesubjobentry',
           SideBar: false,
+        },
+      },
+       {
+        path: 'uifieldconfiguration',
+        component: UiFieldConfigurationComponent,
+        data: {
+          componentName: 'UiFieldConfigurationComponent',
+          route: 'uifieldconfiguration',
+          SideBar: true,
         },
       },
       {
