@@ -139,6 +139,7 @@ export class VehiclePage implements OnInit {
   oLocalIP: any = this.oLocalStorageService.getData('LocalIp');
   Currentdatetime: string = '';
   isModal: boolean = false;
+  forceNew: boolean = false;
   //@Input() entryId: string = '-1';
   showModal: boolean = false;
 
@@ -611,7 +612,7 @@ export class VehiclePage implements OnInit {
     let oDataInPackets: any = {
       "AppVariableNames": "",
       "AppListRefNames": "OBJECT_STATUS,VEHICLE_OWNER_TYPE,ENGINE_TYPE",
-      "EntityRowId": this.data?.forceNew ? '-1' : sGbEntityRowId
+      "EntityRowId": this.forceNew || this.data?.forceNew ? '-1' : sGbEntityRowId
     };
     this.isVehicleInputDisabled = oDataInPackets.EntityRowId > -1;
 
@@ -812,7 +813,7 @@ export class VehiclePage implements OnInit {
     }
     oGbThis.isSubmitting = true;
     let sUserEntryEntityGraph: string = JSON.stringify(oGbThis.oDataEntity),
-      oDataInPackets: any = { DataEntity: sUserEntryEntityGraph },
+      oDataInPackets: any = { saveEntityGraph: sUserEntryEntityGraph },
       sContext = 'saveEntityGraph';
     // const invalidField = oGbThis.validateForm();
     // if (invalidField) {

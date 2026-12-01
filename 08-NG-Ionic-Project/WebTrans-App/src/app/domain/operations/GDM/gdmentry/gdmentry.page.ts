@@ -1760,48 +1760,34 @@ export class GdmentryPage implements OnInit {
             }
         );
     }
-    openVehicleEntry(vehicleData: any): void {
-        const dialogRef = oGbThis.dialog.open(VehiclePage, {
-            width: '90vw',
-            height: '60vh',
-            disableClose: false,
-            panelClass: 'vehicle-dialog-zindex',
-            data: {
+    async openVehicleEntry(vehicleData: any): Promise<void> {
+        const modal = await oGbThis.modalController.create({
+            component: VehiclePage,
+            componentProps: {
                 isModal: true,
+                entityRowId: '-1',
                 vehicle: null,
                 forceNew: true
-            }
+            },
+            cssClass: 'vehicle-master-modal'
         });
 
-        // dialogRef.afterClosed().subscribe((result: any) => {
-        //     console.log('The Vehicle Entry Short dialog was closed', result);
+        await modal.present();
+        const { data: result } = await modal.onDidDismiss();
+        console.log('Vehicle Dialog Closed:', result);
+        if (result && result.newVehicleSaved) {
+            oGbThis.oGdmDataEntity.gdmHead.VehicleRtoNo = {
+                Code: result.Vehicle_Code,
+                Text: result.Vehicle_Text
+            };
 
-        //     if (result && result.newVehicleSaved && result.Vehicle_Code) {
-        //         console.log(`New Vehicle created: Code = ${result.Vehicle_Code}, Text = ${result.Vehicle_Text}`);
+            oGbThis.fetchVehicleDetails(result.Vehicle_Code);
 
-        //         oGbThis.oGdmDataEntity.gdmHead.VehicleRtoNo.Code = result.Vehicle_Code;
-        //         oGbThis.oGdmDataEntity.gdmHead.VehicleRtoNo.Text = result.Vehicle_Text;
-        //         oGbThis.oComboDialogService.autoPopulateComboTexts(oGbThis.oGdmDataEntity.gdmHead, 'VehicleRtoNo', 'VehicleRtoNo');
-        //         // oGbThis.oComboDialogService.autoPopulateComboTexts(oGbThis.oDataEntity.LrHead, 'VehicleType', 'VehicleType');
-        //     }
-        // });
-
-        dialogRef.afterClosed().subscribe((result: any) => {
-            console.log('Vehicle Dialog Closed:', result);
-            if (result && result.newVehicleSaved) {
-                oGbThis.oGdmDataEntity.gdmHead.VehicleRtoNo = {
-                    Code: result.Vehicle_Code,
-                    Text: result.Vehicle_Text
-                };
-
-                oGbThis.fetchVehicleDetails(result.Vehicle_Code);
-
-                console.log(
-                    'VehicleRtoNo Updated => ',
-                    oGbThis.oGdmDataEntity.gdmHead.VehicleRtoNo
-                );
-            }
-        });
+            console.log(
+                'VehicleRtoNo Updated => ',
+                oGbThis.oGdmDataEntity.gdmHead.VehicleRtoNo
+            );
+        }
     }
     openVehicleDialog(): void {
         oGbThis.openVehicleEntry(null);
