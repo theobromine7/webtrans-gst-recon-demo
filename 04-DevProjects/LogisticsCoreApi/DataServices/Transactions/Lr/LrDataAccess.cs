@@ -56,6 +56,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.Lr
             oRetValue.Add("StateRowId", stateRowId?.ToString() ?? "0");
             oRetValue.Add("DetailEmptyRecord", JsonConvert.SerializeObject(getDetailEmptyRecord()));
             oRetValue.Add("ChargesEmptyRecord", JsonConvert.SerializeObject(getChargesEmptyRecord()));
+            oRetValue.Add("UiFieldConfiguration", UiFieldConfigurationDataAccess.getUiFieldConfiguration("LGT_LR"));
             //oRetValue.Add("LogisticSessionData", JsonConvert.SerializeObject(AppDataAccess.retrieveLegacyLoginSessionData(oCoreSessionData)));
 
             return oRetValue;
@@ -244,6 +245,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.Lr
                 oRetValue.Add("DataEntity", JsonConvert.SerializeObject(oEntity));
                 oRetValue.Add("DetailEmptyRecord", JsonConvert.SerializeObject(getDetailEmptyRecord()));
                 oRetValue.Add("ChargesEmptyRecord", JsonConvert.SerializeObject(getChargesEmptyRecord()));
+                oRetValue.Add("UiFieldConfiguration", UiFieldConfigurationDataAccess.getUiFieldConfiguration("LGT_LR"));
                 //oRetValue.Add("LogisticSessionData", JsonConvert.SerializeObject(AppDataAccess.retrieveLegacyLoginSessionData(oCoreSessionData)));
 
                 // return oRetValue;

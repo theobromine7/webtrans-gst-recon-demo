@@ -1,4 +1,4 @@
-<div *ngIf="lPageDataLoaded | async" (change)="onFormChangeEvent($event)">
+<div *ngIf="lPageDataLoaded | async" [appUiFieldConfiguration]="oUiFieldConfiguration" (change)="onFormChangeEvent($event)">
   <div class="content-wrapper pb-0">
     <div class="page-header flex-wrap mb-3">
       <div class="title-with-right-data mt-0 mb-0 w-100 header-section">
