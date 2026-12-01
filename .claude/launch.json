@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "webtrans-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "08-NG-Ionic-Project/WebTrans-App", "start", "--", "--port", "4200", "--host", "localhost"],
+      "port": 4200
+    }
+  ]
+}

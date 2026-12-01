@@ -22,7 +22,7 @@
     <form class="hero-search" *ngIf="canSearch" (submit)="$event.preventDefault(); runSearch()">
       <ion-icon name="search-outline"></ion-icon>
       <input name="homeSearch" [(ngModel)]="searchText" placeholder="Search CN, LR, vehicle or party" aria-label="Search records" />
-      <button type="button" class="scan-button ai-scan-button" (click)="onAiScan()" [disabled]="aiScanBusy" [attr.aria-busy]="aiScanBusy ? 'true' : null" aria-label="AI scan: create a CN from an invoice or e-way bill" title="AI scan: create a CN from an invoice / e-way bill">
+      <button type="button" class="scan-button ai-scan-button" *ngIf="aiConfig.isFeatureEnabled('documentScanner')" (click)="onAiScan()" [disabled]="aiScanBusy" [attr.aria-busy]="aiScanBusy ? 'true' : null" aria-label="AI scan: create a CN from an invoice or e-way bill" title="AI scan: create a CN from an invoice / e-way bill">
         <!-- AI document-scan mark: scanning frame + camera lens + sparkle -->
         <svg class="ai-scan-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
           <path d="M3 8.5V6a3 3 0 0 1 3-3h2.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>

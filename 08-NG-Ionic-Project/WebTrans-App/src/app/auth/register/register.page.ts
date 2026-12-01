@@ -11,6 +11,7 @@ import { ClientConfigService } from 'src/framework/core/client-config.service';
 import { ClientRegistrationService } from 'src/framework/core/client-registration.service';
 import { featuresService } from 'src/framework/core/features.service';
 import { LocalStorageService } from 'src/framework/core/localstorage.service';
+import { AiFeatureConfigService } from 'src/framework/ai/ai-feature-config.service';
 
 @Component({
   selector: 'app-register',
@@ -23,6 +24,7 @@ export class RegisterPage implements OnInit, OnDestroy {
   private registration = inject(ClientRegistrationService);
   private storage = inject(LocalStorageService);
   private features = inject(featuresService);
+  private aiConfig = inject(AiFeatureConfigService);
   private router = inject(Router);
   readonly config = inject(ClientConfigService);
 
@@ -66,8 +68,10 @@ export class RegisterPage implements OnInit, OnDestroy {
     this.loading.set(true);
     try {
       const saved = await this.registration.register(this.code, async () => {
-        // A different client: drop its session, saved credentials and scanner drafts first.
+        // A different client: drop its session, saved credentials and scanner drafts first,
+        // and clear the previous client's AI config + chat so nothing leaks into the new session.
         this.storage.clearData();
+        await this.aiConfig.clear();
       });
       void this.features.presentSuccessToast(`Registered for ${saved.clientName || saved.clientCode}`);
       await this.router.navigateByUrl('/auth/login', { replaceUrl: true });

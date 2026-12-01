@@ -69,6 +69,7 @@ import { BrandSplashComponent } from './shared/brand-splash.component';
 import { UpdateRequiredComponent } from './shared/update-required.component';
 import { AppUpdateService } from 'src/framework/core/app-update.service';
 import { CnScanProcessingComponent } from './domain/operations/CN/cn-scan/cn-scan-processing.component';
+import { AiLauncherComponent } from './shared/ai/ai-launcher.component';
 
 
 let sGbComponentId = 'APP_SERVICES';
@@ -81,7 +82,7 @@ let lGotWebtransParms: boolean = false;
   selector: 'app-root',
   templateUrl: 'app.component.html',
   standalone: true,
-  imports: [IonApp, IonRouterOutlet, BranchSwitcherComponent, SidebarComponent, BrandSplashComponent, UpdateRequiredComponent, CnScanProcessingComponent],
+  imports: [IonApp, IonRouterOutlet, BranchSwitcherComponent, SidebarComponent, BrandSplashComponent, UpdateRequiredComponent, CnScanProcessingComponent, AiLauncherComponent],
  
 })
 export class AppComponent {

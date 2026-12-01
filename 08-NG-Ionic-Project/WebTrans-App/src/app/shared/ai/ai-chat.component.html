@@ -1,0 +1,141 @@
+<div class="ai-chat-overlay" [class.open]="open" (click)="close()">
+  <div class="ai-chat-sheet" (click)="$event.stopPropagation()" [style.paddingBottom.px]="keyboardInset()">
+
+    <!-- Header -->
+    <header class="ai-chat-header">
+      <div class="ai-id">
+        <div class="ai-avatar"><ion-icon name="sparkles-outline"></ion-icon></div>
+        <div class="ai-id-text">
+          <span class="ai-name">{{ assistantName() }}</span>
+          <span class="ai-status" [class.busy]="sending()"><i class="dot"></i>{{ sending() ? 'Thinking…' : 'Online' }}</span>
+        </div>
+      </div>
+      <div class="ai-actions">
+        <button type="button" class="icon-btn" title="New chat" (click)="newChat()">
+          <ion-icon name="add-outline"></ion-icon>
+        </button>
+        <button type="button" class="icon-btn" *ngIf="historyEnabled()" title="History"
+          [class.active]="view() === 'history'" (click)="toggleHistory()">
+          <ion-icon name="time-outline"></ion-icon>
+        </button>
+        <button type="button" class="icon-btn" title="Close" (click)="close()">
+          <ion-icon name="close-outline"></ion-icon>
+        </button>
+      </div>
+    </header>
+
+    <!-- History view -->
+    <section class="ai-history" *ngIf="view() === 'history'">
+      <div class="ai-history-head">
+        <button type="button" class="link-btn" (click)="view.set('chat')">
+          <ion-icon name="chevron-back-outline"></ion-icon> Back to chat
+        </button>
+      </div>
+      <div class="ai-history-loading" *ngIf="loadingConversations()">Loading conversations…</div>
+      <ul class="ai-history-list" *ngIf="!loadingConversations()">
+        <li *ngFor="let c of conversations(); trackBy: trackConversation"
+            class="ai-history-item" [class.active]="c.id === activeId()" (click)="openConversation(c.id)">
+          <div class="ai-history-main">
+            <ion-icon name="chatbubbles-outline"></ion-icon>
+            <div class="ai-history-texts">
+              <span class="ai-history-title">{{ c.title || 'New chat' }}</span>
+              <span class="ai-history-sub">{{ c.updatedAt | date:'MMM d, h:mm a' }}</span>
+            </div>
+          </div>
+          <button type="button" class="icon-btn danger" title="Delete" (click)="deleteConversation(c.id, $event)">
+            <ion-icon name="trash-outline"></ion-icon>
+          </button>
+        </li>
+        <li class="ai-history-empty" *ngIf="!conversations().length">No conversations yet.</li>
+      </ul>
+    </section>
+
+    <!-- Chat view -->
+    <section class="ai-chat-body" *ngIf="view() === 'chat'">
+      <div class="ai-scroll" #scrollArea>
+
+        <!-- Welcome / empty state -->
+        <div class="ai-welcome" *ngIf="isEmpty && !loadingMessages()">
+          <div class="ai-welcome-avatar"><ion-icon name="sparkles-outline"></ion-icon></div>
+          <h2>Hi, I'm {{ assistantName() }}</h2>
+          <p>Your assistant for logistics operations. Ask about LRs, consignments, pending work, or the screen you're on.</p>
+          <div class="ai-suggestions">
+            <button type="button" class="ai-chip" *ngFor="let s of suggestedPrompts" (click)="usePrompt(s.prompt)">
+              {{ s.label }}
+            </button>
+          </div>
+        </div>
+
+        <div class="ai-loading" *ngIf="loadingMessages()">Loading…</div>
+
+        <!-- Messages -->
+        <div class="ai-msg" *ngFor="let m of messages(); trackBy: trackMessage" [ngClass]="m.role">
+          <div class="ai-bubble">
+            <!-- assistant thinking / status narration -->
+            <div class="ai-think" *ngIf="m.role === 'assistant' && m.status === 'sending' && !m.content">
+              <span class="ai-think-orb"></span>
+              <span class="ai-think-text">{{ thinkingLabel() }}</span>
+              <span class="ai-think-time" *ngIf="elapsed() > 0">{{ elapsed() }}s</span>
+            </div>
+            <!-- error -->
+            <div class="ai-error" *ngIf="m.status === 'error'">
+              <span>{{ m.error }}</span>
+              <button type="button" class="link-btn" (click)="retry()">
+                <ion-icon name="refresh-outline"></ion-icon> Retry
+              </button>
+            </div>
+            <!-- content -->
+            <div class="ai-content" *ngIf="m.content"
+                 [class.user]="m.role === 'user'"
+                 [innerHTML]="m.content | aiMarkdown"></div>
+            <!-- structured result (table / chart / export) -->
+            <app-ai-result *ngIf="m.role === 'assistant' && m.data?.rows?.length" [data]="m.data!"></app-ai-result>
+          </div>
+          <!-- assistant actions -->
+          <div class="ai-msg-tools" *ngIf="m.role === 'assistant' && m.content && m.status !== 'sending'">
+            <button type="button" class="tool-btn" title="Copy" (click)="copy(m.content)">
+              <ion-icon name="copy-outline"></ion-icon>
+            </button>
+          </div>
+          <!-- user actions: copy / edit / regenerate -->
+          <div class="ai-msg-tools" *ngIf="m.role === 'user'">
+            <button type="button" class="tool-btn" title="Copy" (click)="copy(m.content)">
+              <ion-icon name="copy-outline"></ion-icon>
+            </button>
+            <button type="button" class="tool-btn" title="Edit" (click)="editMessage(m.content)">
+              <ion-icon name="create-outline"></ion-icon>
+            </button>
+            <button type="button" class="tool-btn" title="Regenerate answer" [disabled]="sending()" (click)="regenerate(m.id)">
+              <ion-icon name="refresh-outline"></ion-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Composer -->
+      <footer class="ai-composer">
+        <div class="ai-composer-box">
+          <textarea #composer rows="1" class="ai-input" placeholder="Ask about LRs, consignments, pending work…"
+            [value]="draft()" (input)="onComposerInput($event)" (keydown)="onComposerKeydown($event)"></textarea>
+          <div class="ai-composer-row">
+            <span class="ai-composer-note">
+              <ion-icon name="lock-closed-outline"></ion-icon> Read-only · every query logged
+            </span>
+            <div class="ai-composer-actions">
+              <button type="button" class="ai-tool-ico" *ngIf="attachEnabled()" title="Attach">
+                <ion-icon name="attach-outline"></ion-icon>
+              </button>
+              <button type="button" class="ai-tool-ico" title="Voice (coming soon)" disabled>
+                <ion-icon name="mic-outline"></ion-icon>
+              </button>
+              <button type="button" class="ai-send" [disabled]="!draft().trim() || sending()" (click)="send()">
+                <ion-icon name="arrow-up-outline"></ion-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </section>
+
+  </div>
+</div>

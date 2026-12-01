@@ -160,6 +160,9 @@ namespace LogisticsCoreApi
 
             new Component() { ComponentId = "LGT_LHSRATE", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Transactions.LhsRate.LhsRateDataService", Active = true },
 
+            // AI platform: one component for all AI features (config + chat). See docs/ai-platform-contract.md.
+            new Component() { ComponentId = "LGT_AI", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Ai.AiDataService", Active = true },
+
         };
 
 

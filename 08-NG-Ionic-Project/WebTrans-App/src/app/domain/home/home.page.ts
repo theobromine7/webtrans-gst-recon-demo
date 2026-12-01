@@ -19,6 +19,7 @@ import { LocalStorageService } from 'src/framework/core/localstorage.service';
 import { SeedService } from 'src/framework/core/seed.service';
 import { HomeDashboardData, HomeDashboardService, HomeRange } from './home-dashboard.service';
 import { CnScanService } from '../operations/CN/cn-scan/cn-scan.service';
+import { AiFeatureConfigService } from 'src/framework/ai/ai-feature-config.service';
 import { PageAccessService } from 'src/framework/core/page-access.service';
 import { MenuModelService } from 'src/framework/core/menu-model.service';
 
@@ -112,6 +113,9 @@ export class HomePage implements OnInit, OnDestroy {
   get updatedLabel(){if(!this.updatedAt)return'';const seconds=Math.max(0,Math.floor((Date.now()-this.updatedAt.getTime())/1000));return seconds<60?'Updated just now':`Updated ${Math.floor(seconds/60)}m ago`;}
 
   private cnScan=inject(CnScanService);
+  /** Centralized AI gate: the Scan-to-Create CN button shows only when the client has
+      the documentScanner feature enabled (see AiFeatureConfigService). */
+  readonly aiConfig=inject(AiFeatureConfigService);
   private alerts=inject(AlertController);
   private access=inject(PageAccessService);
   private menu=inject(MenuModelService);

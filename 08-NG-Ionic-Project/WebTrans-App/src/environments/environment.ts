@@ -17,5 +17,21 @@ export const environment = {
   // Business requests use the registered client's serviceUrl.
   registrationApiUrl: '/IONIC/api/v1/registrations/resolve',
   // POST /api/v1/app/update-check on the same registry host: MAJOR (mandatory) / MINOR (optional) updates.
-  updateCheckUrl: '/IONIC/api/v1/app/update-check'
+  updateCheckUrl: '/IONIC/api/v1/app/update-check',
+  // DEV-ONLY AI config fallback. Used by AiFeatureConfigService ONLY when the backend
+  // getAiConfig has not answered yet (frontend-first development/demo). It is absent from
+  // environment.prod.ts, so production fails safe (AI off) if the backend can't be reached.
+  // Delete this once the LGT_AI/getAiConfig backend is live.
+  aiDevConfig: {
+    enabled: true,
+    assistantName: 'WebTrans AI',
+    features: {
+      chatAssistant: { enabled: true, floatingButton: true, chatHistory: true, fileAttachment: false },
+      documentScanner: { enabled: true, autoCapture: true, documentEnhancement: true, fieldAutofill: true },
+      voiceAssistant: { enabled: false },
+      aiLrCreation: { enabled: false },
+      aiDocumentVerification: { enabled: false },
+      aiAnalytics: { enabled: false },
+    },
+  },
 };

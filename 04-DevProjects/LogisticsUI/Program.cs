@@ -83,6 +83,8 @@ oApp.UseEndpoints(endpoints =>
 
 ConfigurationManager oConfiguration = oBuilder.Configuration;
 AppGlobalConfigData.initializeAppGlobalConfigurations(oApp.Environment.WebRootPath, oConfiguration);
+// AI chat provider (Claude) needs server config (Ai:Chat:* / Vision:Claude:*) at request time.
+LogisticsCoreApi.DataServices.Ai.AiRuntime.Configuration = oConfiguration;
 
 oApp.Run(async (oContext) =>
 {
