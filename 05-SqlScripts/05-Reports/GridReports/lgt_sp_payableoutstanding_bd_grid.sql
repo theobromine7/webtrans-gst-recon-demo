@@ -145,7 +145,7 @@ BEGIN
             E.EntryDate,
             E.EntryAmount,
 
-            VM.chqno AS BillNo,
+            VM.doc_num AS BillNo,
             Vehicle.rto_no AS VehicleNo,
 
             CASE

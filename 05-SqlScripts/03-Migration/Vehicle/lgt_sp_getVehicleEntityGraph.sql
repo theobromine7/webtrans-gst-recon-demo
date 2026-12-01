@@ -57,6 +57,12 @@ BEGIN
         V.year,  
         V.model,  
         V.drivername,  
+        V.driver2drivermaster AS Driver_Code,
+        ISNULL((SELECT TOP (1) employee.name FROM dbo.tbl_employee_master employee WITH (NOLOCK)
+                WHERE employee.row_id = V.driver2drivermaster), '') AS Driver_Text,
+        V.veh2ledger AS VehicleLedger_Code,
+        ISNULL((SELECT TOP (1) ledger.sub_name FROM dbo.tbl_ledgers ledger WITH (NOLOCK)
+                WHERE ledger.row_id = V.veh2ledger), '') AS VehicleLedger_Text,
         V.vehicledriver2contact AS DriverContact_code,  
   C1.fname AS DriverContact_Text,  
         V.insurence_no AS insurence_no,  
@@ -101,7 +107,6 @@ isnull((select state_name from TBL_STATE st where st.row_id =V.regstate2state),'
 V.AdharPath,
 V.createdBy AS CreatedBy_Code,
 ISNULL(creBy.login_id, '') AS CreatedBy_Text,
-
 V.updatedBy AS UpdatedBy_Code,
 ISNULL(updBy.login_id, '') AS UpdatedBy_Text
   ----------------------------------------------------------------------  
@@ -120,10 +125,9 @@ ISNULL(updBy.login_id, '') AS UpdatedBy_Text
  LEFT JOIN TBL_APP_LIST_ELM elm2 with (nolock) on V.eng_type2app_elm = elm2.row_id  
  LEFT JOIN TBL_APP_LIST_ELM elm3 with (nolock) on V.veh_cond_status2app_elm = elm3.row_id  
     LEFT JOIN TBL_APP_LIST_ELM elm4 with (nolock) on V.vehicle_ownership2app_elm = elm4.row_id  
- LEFT JOIN TBL_COST_CENTERS cost with (nolock) on V.veh2cost_center = cost.row_id 
- 
-     left join tbl_user creBy with (nolock) on creBy.row_id=V.createdBy 
-    left join tbl_user updBy with (nolock) on updBy.row_id=V.updatedBy 
+ LEFT JOIN TBL_COST_CENTERS cost with (nolock) on V.veh2cost_center = cost.row_id  
+ LEFT JOIN tbl_user creBy with (nolock) on creBy.row_id=V.createdBy
+ LEFT JOIN tbl_user updBy with (nolock) on updBy.row_id=V.updatedBy
       
     WHERE V.row_id = @nEntityRowId  
 

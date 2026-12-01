@@ -82,3 +82,11 @@ begin
 	print 'new column `IsFromApp` added in table tbl_gdm_head';	
 end else
 	print 'The column `IsFromApp` already present in table tbl_gdm_head';	
+
+
+
+	EXEC lgt_sp_AddColumnIfNotExists @TableName='tbl_gdm_head',@ColumnName='load_type2app_list_elm',@DataType='int',@IsNullable=1;
+
+		EXEC lgt_sp_AddColumnIfNotExists @TableName='tbl_gdm_head',@ColumnName='consolidateewaybills',@DataType='varchar(500)',@IsNullable=1;
+
+	

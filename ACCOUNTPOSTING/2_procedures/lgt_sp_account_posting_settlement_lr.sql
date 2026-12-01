@@ -363,17 +363,17 @@ BEGIN
 
 
 
-            UPDATE lr
+            --UPDATE lr
 
-               SET lr.lr_ops_status2app_elm=sd.ops_status2app_elm
+            --   SET lr.lr_ops_status2app_elm=sd.ops_status2app_elm
 
-            FROM dbo.TBL_SETTLEMENT_DETAIL sd
+            --FROM dbo.TBL_SETTLEMENT_DETAIL sd
 
-            JOIN dbo.TBL_LR_HEAD lr ON lr.row_id=sd.lr2lr_head
+            --JOIN dbo.TBL_LR_HEAD lr ON lr.row_id=sd.lr2lr_head
 
-            WHERE sd.set_for2st_head=@settHead
+            --WHERE sd.set_for2st_head=@settHead
 
-              AND ISNULL(sd.ops_status2app_elm,0) IN (@return_t,@rto_t);
+            --  AND ISNULL(sd.ops_status2app_elm,0) IN (@return_t,@rto_t);
 
 
 

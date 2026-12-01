@@ -1,13 +1,6 @@
-IF EXISTS (
-    SELECT 1
-    FROM sys.objects
-    WHERE name = 'lgt_sp_drs_register_summary_grid'
-      AND type = 'P'
-)
-DROP PROCEDURE lgt_sp_drs_register_summary_grid;
-GO
--- lgt_sp_drs_register_summary_grid '2026-06-16','2026-06-23','',''
-CREATE PROCEDURE lgt_sp_drs_register_summary_grid  
+
+
+CREATE OR ALTER PROCEDURE dbo.lgt_sp_drs_register_summary_grid  
 (  
     @sFromDate     DATE,
     @sToDate       DATE, 
@@ -39,7 +32,7 @@ BEGIN
     WHERE th.tdate >= @sFromDate
       AND th.tdate < DATEADD(DAY,1,@sToDate)
      
-	 and (exists (select 1 from #branch b where b.branch_row_id=th.ts_from2branch) or @sFromBranches='' or @sFromBranches='-1')
+	 and (exists (select 1 from #branch b where b.branch_row_id=th.ts_from2branch) or @sFromBranches='')
   
     CREATE TABLE #final (
         ts_head_id INT PRIMARY KEY,
@@ -51,7 +44,7 @@ BEGIN
         gc_total_wt DECIMAL(18,3) default 0,
 
         user_name VARCHAR(100) ,
-        ts_settlement_no VARCHAR(50) ,
+        ts_settlement_no VARCHAR(500) ,
         remarks VARCHAR(500)  ,
         vehicle_no VARCHAR(50) ,
         vehicle_vendor VARCHAR(200) ,
@@ -74,7 +67,7 @@ BEGIN
         th.tdate,
         br.branch_name,
         u.login_id,
-        ts.settlement_no,
+        settlement_data.settlement_nos,
         th.remarks,
         vm.rto_no,
         ven.cust_name
@@ -91,10 +84,19 @@ BEGIN
         ON vm.row_id = th.ts_vehicle2vehicle
     LEFT JOIN dbo.TBL_BUS_CUST ven
         ON ven.row_id = vm.veh_vendor2account
-     LEFT JOIN dbo.TBL_settlement_detail tsd
-        ON tsd.set_for2ts_head = th.row_id
-    LEFT JOIN dbo.TBL_Settlement_Head ts
-        ON ts.row_id = tsd.set_for2st_head;
+    OUTER APPLY
+    (
+        SELECT STRING_AGG(x.settlement_no, ', ') AS settlement_nos
+        FROM
+        (
+            SELECT DISTINCT CONVERT(VARCHAR(50), sh.settlement_no) AS settlement_no
+            FROM dbo.TBL_settlement_detail sd
+            INNER JOIN dbo.TBL_Settlement_Head sh
+                ON sh.row_id = sd.set_for2st_head
+            WHERE sd.set_for2ts_head = th.row_id
+              AND NULLIF(LTRIM(RTRIM(sh.settlement_no)), '') IS NOT NULL
+        ) x
+    ) settlement_data;
 
     CREATE NONCLUSTERED INDEX IX_final_ts_head
         ON #final (ts_head_id);
@@ -163,7 +165,6 @@ BEGIN
  set @sRwfDateFormat = (select def_value from tbl_app_config_var where var_name = 'RWF_REPORT_DATE_FORMAT'); 
     
     SELECT 
-	ts_head_id,
 	   ts_no ,
         format(ts_date,@sRwfDateFormat)  as ts_date ,
         branch ,
@@ -171,7 +172,7 @@ BEGIN
         gc_count ,
         gc_total_wt ,
 
-        isnull(user_name,'') as   user_name,
+        user_name  ,
         isnull(ts_settlement_no,'') as ts_settlement_no  ,
         isnull(remarks,'')  as remarks  ,
         vehicle_no  ,
@@ -186,3 +187,4 @@ BEGIN
 
 END
 GO
+

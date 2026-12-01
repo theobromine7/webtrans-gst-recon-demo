@@ -25,5 +25,3 @@ Alter table tbl_container_head
 Add remarks varchar(max) Null;
 Alter table tbl_container_head 
 Add validity_date date Null;
-Alter table tbl_container_head 
-Add create_dt datetime Null;

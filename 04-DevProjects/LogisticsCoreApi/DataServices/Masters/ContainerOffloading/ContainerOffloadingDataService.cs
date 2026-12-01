@@ -65,6 +65,76 @@ namespace LogisticsCoreApi.DataServices.Masters.ContainerOffloading
                             Console.WriteLine("sendLrWhatsApp Error: " + ex);
                          }
                         break;
+
+
+                    case "sendBulkLrWhatsApp":
+                        try
+                        {
+                            string wMessage = Convert.ToString(oPostData.DataInPackets["Message"]);
+                            string wRecipientsJson = Convert.ToString(oPostData.DataInPackets["Recipients"]);
+                            string wFilesJson = Convert.ToString(oPostData.DataInPackets["Files"]);
+
+                            // Validate recipients.
+                            if (string.IsNullOrWhiteSpace(wRecipientsJson))
+                            {
+                                throw new Exception("LR recipients are required.");
+                            }
+
+                            // Validate uploaded PDF documents.
+                            if (string.IsNullOrWhiteSpace(wFilesJson))
+                            {
+                                throw new Exception("PDF documents are required.");
+                            }
+
+                            // Deserialize recipients and files.
+                            var wRecipients = Newtonsoft.Json.JsonConvert.DeserializeObject<List<ExternalDataServices.WaRecipient>>(wRecipientsJson);
+
+                            var wFiles = Newtonsoft.Json.JsonConvert.DeserializeObject<List<ExternalDataServices.WaFile>>(wFilesJson);
+
+                            if (wRecipients == null || wRecipients.Count == 0)
+                            {
+                                throw new Exception("No valid LR recipients were provided.");
+                            }
+
+                            if (wFiles == null || wFiles.Count == 0)
+                            {
+                                throw new Exception("No PDF documents were provided.");
+                            }
+
+                            // Get WhatsApp configuration.
+                            IConfiguration oWaConfig = oHttpContext.RequestServices.GetRequiredService<IConfiguration>();
+
+                            // Send the documents separately to each LR's respective driver.
+                            List<ExternalDataServices.WaRecipientResult> wResults = ExternalDataServices.WhatsAppService.ProcessBulkLrWhatsApp( oWaConfig, wRecipients,wMessage, wFiles);
+
+                            if (wResults == null)
+                            {
+                                throw new Exception("Bulk WhatsApp service returned no response.");
+                            }
+
+                            // Calculate successful and failed recipients.
+                            int nSuccessCount = wResults.Count(x => x.Success);
+                            int nFailureCount = wResults.Count(x => !x.Success);
+
+                            string wSummary =$"Bulk WhatsApp processing completed. Successful: {nSuccessCount}, Failed: {nFailureCount}.";
+
+                            oApiOutputWrap.Result = nSuccessCount > 0 ? 1 : -1;
+
+                            oApiOutputWrap.ErrorMsg = nSuccessCount > 0 ? "" : "WhatsApp messages could not be sent to any selected LR recipient.";
+
+                            oApiOutputWrap.DataOutPackets = new Dictionary<string, string> { { "Message", wSummary }, { "Results", Newtonsoft.Json.JsonConvert.SerializeObject(wResults) }};
+                        }
+                        catch (Exception ex)
+                        {
+                            oApiOutputWrap.Result = -1;
+                            oApiOutputWrap.ErrorMsg = ex.Message;
+
+                            oApiOutputWrap.DataOutPackets = new Dictionary<string, string>{ { "Message", ex.Message }};
+
+                            Console.WriteLine("sendBulkLrWhatsApp Error: " + ex);}
+                        break;
+
+
                 }
             }
             catch (Exception oException)

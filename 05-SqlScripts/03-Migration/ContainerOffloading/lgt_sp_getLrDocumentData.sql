@@ -3,7 +3,7 @@ begin
    drop procedure lgt_sp_getLrDocumentData;
 end
 go
--- lgt_sp_getLrDocumentData '57735'
+-- lgt_sp_getLrDocumentData '57735,672558'
 create procedure lgt_sp_getLrDocumentData
 (
  @sLrNos nvarchar(max)
@@ -15,7 +15,7 @@ begin try
  select  h.row_id                                  as RowId,
          h.lr_id                                   as LR_No,
          convert(varchar(10), h.creation_dt, 23)   as [Date],
-         h.container_no                            as Container_No,
+         isnull(h.container_no,'')                            as Container_No,
          lhs.Driver_Mobile_No                      as Driver_Mobile_No
  from    tbl_lr_head h
  outer apply

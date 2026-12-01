@@ -1,4 +1,6 @@
-    
+ 
+
+
   -- lgt_sp_booking_register_grid_custom2 '2026-07-01','2026-07-07','','','','','','','','',''   
 Alter procedure lgt_sp_booking_register_grid_custom2(      
  @sFromDate varchar(10),       
@@ -374,17 +376,25 @@ AND ( EXISTS (
   inner join tbl_bus_cust consignee on gc_data.consignee_row_id = consignee.row_id      
       left outer join tbl_contact sales_contact on billing_party.bus_cust_sales_exe2contact = sales_contact.row_id;      
       
- update @aGcData       
- set cs_no = chal_head_sales.challen_id      
- from @aGcData gc_data        
-  inner join tbl_challen_details_sales chal_dtls_sales on gc_data.gc_row_id = chal_dtls_sales.chal_for2challr_head      
-  inner join tbl_challen_head_sales chal_head_sales on chal_dtls_sales.chal_for2chal_head = chal_head_sales.row_id      
+ update @aGcData
+ set cs_no = chal_head.challen_id
+ from @aGcData gc_data
+  inner join tbl_lr_charges lr_charges on gc_data.gc_row_id = lr_charges.lr_chrg_item2lr_head
+  inner join tbl_challen_head chal_head on lr_charges.lr_chrg_challan2challen = chal_head.row_id
+ where chal_head.chal_sale_sub_type = 'CS';
       
- update @aGcData       
- set bill_no = chal_head.challen_id, bill_date = chal_head.create_dt      
- from @aGcData gc_data      
-  inner join tbl_lr_charges lr_charges on gc_data.gc_row_id = lr_charges.lr_chrg_item2lr_head      
-  inner join tbl_challen_head chal_head on lr_charges.lr_chrg_challan2challen = chal_head.row_id;      
+ update @aGcData
+ set bill_no = chal_head.challen_id, bill_date = chal_head.create_dt
+ from @aGcData gc_data
+   cross apply (
+     select top (1) sales_challan.challen_id, sales_challan.create_dt
+     from dbo.TBL_CHALLEN_DETAILS_SALES sales_challan_detail
+     inner join dbo.TBL_CHALLEN_HEAD_SALES sales_challan
+       on sales_challan.row_id = sales_challan_detail.chal_for2chal_head
+     where sales_challan_detail.chal_for2challr_head = gc_data.gc_row_id
+       and sales_challan.chal_sale_sub_type = 'CR'
+     order by sales_challan.create_dt desc, sales_challan.row_id desc
+   ) as chal_head;
       
  update @aGcData       
  set mr_no = bill_recpt.bill_number, rec_date = bill_recpt.billdate      
@@ -511,104 +521,114 @@ AND ( EXISTS (
        
  --delete from @aDeliveryFlowData;      
  SELECT      
-ISNULL(gc_row_id,0) gc_row_id,      
-ISNULL(lr_id,'') lr_id,      
-format(lr_date,@sRwfDateFormat) as lr_date,      
-ISNULL(gc_type,'') gc_type,      
-ISNULL(pay_type,'') pay_type,      
-ISNULL(collection_type,'') collection_type,      
-ISNULL(delivery_type,'') delivery_type,      
-ISNULL(packing_type,'') packing_type,      
+ISNULL(gc_data.gc_row_id,0) gc_row_id,      
+ISNULL(gc_data.lr_id,'') lr_id,      
+format(gc_data.lr_date,@sRwfDateFormat) as lr_date,      
+ISNULL(gc_data.gc_type,'') gc_type,      
+ISNULL(gc_data.pay_type,'') pay_type,      
+ISNULL(gc_data.collection_type,'') collection_type,      
+ISNULL(gc_data.delivery_type,'') delivery_type,      
+ISNULL(gc_data.packing_type,'') packing_type,      
       
-ISNULL(from_cntr_branch_name,'') from_cntr_branch_name,      
-ISNULL(from_branch_row_id,0) from_branch_row_id,      
-ISNULL(from_branch_name,'') from_branch_name,      
+ISNULL(gc_data.from_cntr_branch_name,'') from_cntr_branch_name,      
+ISNULL(gc_data.from_branch_row_id,0) from_branch_row_id,      
+ISNULL(gc_data.from_branch_name,'') from_branch_name,      
       
-ISNULL(to_cntr_branch_name,'') to_cntr_branch_name,      
-ISNULL(to_branch_row_id,0) to_branch_row_id,      
-ISNULL(to_branch_name,'') to_branch_name,      
+ISNULL(gc_data.to_cntr_branch_name,'') to_cntr_branch_name,      
+ISNULL(gc_data.to_branch_row_id,0) to_branch_row_id,      
+ISNULL(gc_data.to_branch_name,'') to_branch_name,      
+ISNULL(destination_city.city_name,'') to_city,
+ISNULL(vehicle.rto_no,'') vehicle_no,
+ISNULL(vehicle_type.type_id,'') vehicle_type,
+ISNULL(vehicle_owner.CUST_NAME,'') vehicle_owner,
       
-ISNULL(billing_station,'') billing_station,      
-ISNULL(billing_party_row_id,0) billing_party_row_id,      
-ISNULL(billing_party,'') billing_party,      
-ISNULL(billing_party_gst_no,'') billing_party_gst_no,      
+ISNULL(gc_data.billing_station,'') billing_station,      
+ISNULL(gc_data.billing_party_row_id,0) billing_party_row_id,      
+ISNULL(gc_data.billing_party,'') billing_party,      
+ISNULL(gc_data.billing_party_gst_no,'') billing_party_gst_no,      
       
-ISNULL(customer_gst_status,'') customer_gst_status,      
+ISNULL(gc_data.customer_gst_status,'') customer_gst_status,      
       
-ISNULL(consigner_row_id,0) consigner_row_id,      
-ISNULL(consigner,'') consigner,      
-ISNULL(consigner_gst_no,'') consigner_gst_no,      
+ISNULL(gc_data.consigner_row_id,0) consigner_row_id,      
+ISNULL(gc_data.consigner,'') consigner,      
+ISNULL(gc_data.consigner_gst_no,'') consigner_gst_no,      
       
-ISNULL(consignee_row_id,0) consignee_row_id,      
-ISNULL(consignee,'') consignee,      
-ISNULL(consignee_gst_no,'') consignee_gst_no,      
+ISNULL(gc_data.consignee_row_id,0) consignee_row_id,      
+ISNULL(gc_data.consignee,'') consignee,      
+ISNULL(gc_data.consignee_gst_no,'') consignee_gst_no,      
       
-isnull(format(bill_date,@sRwfDateFormat),'') as bill_date,      
-ISNULL(bill_no,'') bill_no,      
-ISNULL(cs_no,'') cs_no,      
-ISNULL(mr_no,'') mr_no,      
+isnull(format(gc_data.bill_date,@sRwfDateFormat),'') as bill_date,      
+ISNULL(gc_data.bill_no,'') bill_no,      
+ISNULL(gc_data.cs_no,'') cs_no,      
+ISNULL(gc_data.mr_no,'') mr_no,      
       
-isnull(format(rec_date,@sRwfDateFormat),'') as rec_date,      
+isnull(format(gc_data.rec_date,@sRwfDateFormat),'') as rec_date,      
       
-ISNULL(delivery_area_row_id,0) delivery_area_row_id,      
-ISNULL(delivery_area,'') delivery_area,      
+ISNULL(gc_data.delivery_area_row_id,0) delivery_area_row_id,      
+ISNULL(gc_data.delivery_area,'') delivery_area,      
       
-ISNULL(invoice_nos,'') invoice_nos,      
-ISNULL(invoice_value,0) invoice_value,      
+ISNULL(gc_data.invoice_nos,'') invoice_nos,      
+ISNULL(gc_data.invoice_value,0) invoice_value,      
       
-ISNULL(item_descriptions,'') item_descriptions,      
-ISNULL(item_rate,0) item_rate,      
+ISNULL(gc_data.item_descriptions,'') item_descriptions,      
+ISNULL(gc_data.item_rate,0) item_rate,      
       
-ISNULL(total_quantity,0) total_quantity,      
-ISNULL(total_actual_weight,0) total_actual_weight,      
-ISNULL(total_charged_weight,0) total_charged_weight,      
+ISNULL(gc_data.total_quantity,0) total_quantity,      
+ISNULL(gc_data.total_actual_weight,0) total_actual_weight,      
+ISNULL(gc_data.total_charged_weight,0) total_charged_weight,      
       
-ISNULL(grand_total,0) grand_total,      
+ISNULL(gc_data.grand_total,0) grand_total,      
       
-ISNULL(eway_bill_no,'') eway_bill_no,      
-ISNULL(reference_no,'') reference_no,      
+ISNULL(gc_data.eway_bill_no,'') eway_bill_no,      
+ISNULL(gc_data.reference_no,'') reference_no,      
       
-ISNULL(sales_executive,'') sales_executive,      
+ISNULL(gc_data.sales_executive,'') sales_executive,      
       
-ISNULL(service_tax,0) service_tax,      
-ISNULL(gc_amount,0) gc_amount,      
-ISNULL(cgst_amount,0) cgst_amount,      
-ISNULL(igst_amount,0) igst_amount,      
-ISNULL(sgst_amount,0) sgst_amount,      
-ISNULL(deduction_amount,0) deduction_amount,      
-ISNULL(net_amount,0) net_amount,      
- ISNULL(gdm_row_id,'') gdm_row_id,     
-ISNULL(gdm_id,'') gdm_id,      
-ISNULL(lcm_id,'') lcm_id,      
-isnull(format(lcm_date,@sRwfDateFormat),'') as lcm_date,      
+ISNULL(gc_data.service_tax,0) service_tax,      
+ISNULL(gc_data.gc_amount,0) gc_amount,      
+ISNULL(gc_data.cgst_amount,0) cgst_amount,      
+ISNULL(gc_data.igst_amount,0) igst_amount,      
+ISNULL(gc_data.sgst_amount,0) sgst_amount,      
+ISNULL(gc_data.deduction_amount,0) deduction_amount,      
+ISNULL(gc_data.net_amount,0) net_amount,      
+ISNULL(gc_data.gdm_row_id,'') gdm_row_id,     
+ISNULL(gc_data.gdm_id,'') gdm_id,      
+ISNULL(gc_data.lcm_id,'') lcm_id,      
+isnull(format(gc_data.lcm_date,@sRwfDateFormat),'') as lcm_date,      
       
-ISNULL(lhs_no,'') lhs_no,      
-  isnull(lhs_row_id,0) as lhs_row_id,    
-ISNULL(drs_no,'') drs_no,      
-isnull(format(drs_date,@sRwfDateFormat),'') as drs_date,      
+ISNULL(gc_data.lhs_no,'') lhs_no,      
+isnull(gc_data.lhs_row_id,0) as lhs_row_id,    
+ISNULL(gc_data.drs_no,'') drs_no,      
+isnull(format(gc_data.drs_date,@sRwfDateFormat),'') as drs_date,      
       
-ISNULL(settlement_no,'') settlement_no,      
-isnull(format(settlement_date,@sRwfDateFormat),'') as settlement_date,      
+ISNULL(gc_data.settlement_no,'') settlement_no,      
+isnull(format(gc_data.settlement_date,@sRwfDateFormat),'') as settlement_date,      
       
-ISNULL(tur_no,'') tur_no,      
-isnull(format(tur_date,@sRwfDateFormat) ,'') as tur_date,      
+ISNULL(gc_data.tur_no,'') tur_no,      
+isnull(format(gc_data.tur_date,@sRwfDateFormat) ,'') as tur_date,      
       
-isnull(format(ds_date,@sRwfDateFormat),'') as ds_date,      
-ISNULL(ds_id,'') ds_id,      
+isnull(format(gc_data.ds_date,@sRwfDateFormat),'') as ds_date,      
+ISNULL(gc_data.ds_id,'') ds_id,      
       
-ISNULL(pod_status,'') pod_status,      
-isnull(format(pod_upload_date,@sRwfDateFormat) ,'') as pod_upload_date,      
+ISNULL(gc_data.pod_status,'') pod_status,      
+isnull(format(gc_data.pod_upload_date,@sRwfDateFormat) ,'') as pod_upload_date,      
       
-ISNULL(user_row_id,0) user_row_id,      
-ISNULL(user_name,'') user_name  ,    
-ISNULL(Booking_type,'') as Booking_type,    
-ISnull(short_qty,0) as Short_Qty,    
-ISNULL(extra_qty,0) as Extra_Qty,
+ISNULL(gc_data.user_row_id,0) user_row_id,      
+ISNULL(gc_data.user_name,'') user_name  ,    
+ISNULL(gc_data.Booking_type,'') as Booking_type,    
+ISnull(gc_data.short_qty,0) as Short_Qty,    
+ISNULL(gc_data.extra_qty,0) as Extra_Qty,
 '' as QuotationNo,
 '' as LocalRoute
       
-FROM @aGcData;;      
+FROM @aGcData gc_data
+LEFT JOIN tbl_lr_head lr_head ON lr_head.row_id = gc_data.gc_row_id
+LEFT JOIN tbl_city destination_city ON destination_city.row_id = lr_head.lr_tocity
+LEFT JOIN tbl_vehicle_master vehicle ON vehicle.row_id = lr_head.lr_vehicle2vehicle
+LEFT JOIN tbl_vehicle_type vehicle_type ON vehicle_type.row_id = vehicle.vehicle2vehicle_type
+LEFT JOIN TBL_BUS_CUST vehicle_owner ON vehicle_owner.row_id = vehicle.veh_owner2contact;
       
  set @sDebugTimeStamps = concat(@sDebugTimeStamps, 'End of execution = ',convert(varchar(50), getdate() , 126), @sNewLine);      
  print @sDebugTimeStamps;      
 end;      
+

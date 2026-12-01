@@ -5,7 +5,7 @@
 */
   --- lgt_sp_getLhsEntityGraph 268564590  , 268436362  select * from tbl_branch where branch_name like '%bhiw%' 
   --- lgt_sp_getLhsEntityGraph 268562264  , 268436362  select * from tbl_branch where branch_name like '%bhiw%'
- --  lgt_sp_getLhsEntityGraphftl  268678649,268436333
+ --  lgt_sp_getLhsEntityGraphftl  268678639,268436333
 if exists(select 1 from sys.objects where lower(name) = 'lgt_sp_getLhsEntityGraphftl' and type = 'P')
 begin
    drop procedure lgt_sp_getLhsEntityGraphftl;
@@ -62,8 +62,6 @@ SELECT @gdmRowId = row_id FROM tbl_gdm_head WHERE gdm2lhs_headftl = @nEntityRowI
 	
 	select 
 		a.row_id, a.lhs_no,		
-		a.weight,a.lhs_rate,a.unit2applist as LhsUnit_Code,
-		(select name from TBL_APP_LIST_ELM where row_id=a.unit2applist) as LhsUnit_Text,
 		a.bill_no,a.bill_date,
 		 a.gps_latitude,a.gps_longitude,a.Tracking_Source,a.First_Location,a.First_Location_Date,a.Last_Location,a.Last_Location_Date,
 a.remaining_distance,a.earliestETA,a.latestETA,
@@ -89,7 +87,11 @@ a.remaining_distance,a.earliestETA,a.latestETA,
 		a.lhs_veh_owner_type2app_elm as VehicleNature_Code,(select name from tbl_app_list_elm where a.lhs_veh_owner_type2app_elm = row_id) as VehicleNature_Text,		
 		a.lhs_veh_vendor2bus_cust as VehicleVendor_Code,(select cust_name from tbl_bus_cust where a.lhs_veh_vendor2bus_cust = row_id) as VehicleVendor_Text,				
 		a.lhs_veh_type2vehicle_type as VehicleType_Code,(select type_id from tbl_vehicle_type where a.lhs_veh_type2vehicle_type = row_id) as VehicleType_Text,		
-		a.driver_contact, a.vehicle_contact, a.driver_name, isnull(a.tds_percentage,0) as tds_percentage,
+		a.driver_contact, a.vehicle_contact, a.driver_name,
+		a.driver2drivermaster as Driver_Code,
+		isnull((select top (1) employee.name from tbl_employee_master employee with (nolock)
+		        where employee.row_id = a.driver2drivermaster), a.driver_name) as Driver_Text,
+		isnull(a.tds_percentage,0) as tds_percentage,
 		--a.lhs_driver2contact as DriverName_Code, (select concat(salutation, ' ', fname, ' ', lname) from tbl_contact where a.lhs_driver2contact = row_id) as DriverName_Text,
 		a.bal_payableat2branch as BalancePayableAtBranch_Code, (select branch_name from tbl_branch where row_id = a.bal_payableat2branch) as BalancePayableAtBranch_Text,		
 		a.adv_payableat2branch as AdvancePayableAtBranch_Code, (select branch_name from tbl_branch where row_id = a.bal_payableat2branch) as AdvancePayableAtBranch_Text,
@@ -124,26 +126,20 @@ a.remaining_distance,a.earliestETA,a.latestETA,
         END
 ) AS IsDisableModifyPayment,
 
-	(
-    SELECT 
-        CASE 
-            WHEN EXISTS (
-                SELECT 1
-                FROM tbl_lhs_head lhs
-                INNER JOIN [TBL_REFERENCE ] rf 
-                    ON rf.referenceid = lhs.lhs_no
-                INNER JOIN tbl_bill_challans_det bd
-                    ON bd.bill_chal2challan = rf.row_id
-                WHERE lhs.row_id = @nEntityRowId
-                  AND rf.Ref_FromDocument = 'LHS'
-                  AND rf.ref_type2app_elm = 268435682
-                  AND rf.amt_type2app_elm = 268435634
-            )
-            THEN 1
-            ELSE 0
-        END
-) AS IsDisableModify
+		(select 
+			case 
+				when (elm_ref not in ('LHS_STATUS_CLOSED', 'PARKED')) 
+				and (a.lhs_org_br2branch = @nLoginBranchRowId)
+				then 0
+				when a.lhs_org_br2branch <> @nLoginBranchRowId then 1  			
+				when elm_ref = 'LHS_STATUS_CLOSED' then 1			
+				else 1 
+			end 
+		from tbl_app_list_elm 
+		where row_id = a.lhs_status2app_elm
+
 		
+		) as IsDisableModify
 	 
 	
 	from tbl_lhs_head a

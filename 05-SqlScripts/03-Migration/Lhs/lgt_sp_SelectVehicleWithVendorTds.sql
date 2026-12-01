@@ -34,8 +34,13 @@ begin try
 		c.row_id as VehicleNature_Code, c.elm_ref as VehicleNature_Text,
 		a.veh_status2app_list_elm as VehicleStatus_Code,
 			(select elm_ref from tbl_app_list_elm where row_id = a.veh_status2app_list_elm) as VehicleStatus_Text,
-		isnull(d.is_gst_applicable,0) as IsGstApplicable,			
+		isnull(d.gst_cust_wise,0) as IsGstApplicable,			
 		d.row_id as VehicleVendor_Code, d.cust_name as VehicleVendor_Text,		
+		a.driver2drivermaster as Driver_Code,
+		isnull((select top (1) employee.name from tbl_employee_master employee with (nolock)
+		        where employee.row_id = a.driver2drivermaster), '') as Driver_Text,
+		isnull((select top (1) employee.mobile from tbl_employee_master employee with (nolock)
+		        where employee.row_id = a.driver2drivermaster), '') as DriverNumber,
 		--(
 		--	select tds_master.tds
 		--	from tbl_tds_master tds_master, tbl_vendor_tdsnature vendor_tdsnature, tbl_tds_nature tds_nature

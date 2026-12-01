@@ -115,65 +115,72 @@ BEGIN
     END  
   
   
-    /*============================================================  
-      CREATE LEDGER FOR VEHICLE  
-    ============================================================*/  
-    DECLARE @groupnamainrowid INT;  
-    DECLARE @ledgerRowid INT;  
-    DECLARE @RtoNo VARCHAR(200);  
-    DECLARE @vehLedger INT;  
-    DECLARE @StatusRowId INT;  
-  
-  
-    -- Get Sundry Creditors Main Group  
-    SELECT TOP 1  
-        @groupnamainrowid = row_id  
-    FROM TBL_MAINGROUP  
-    WHERE groupname LIKE '%Sundry Creditors%';  
-  
-  
-    -- Get ACTIVE status  
-    SET @StatusRowId =  
-        dbo.rwf_fn_getAppListElmRowId('OBJECT_STATUS', 'ACTIVE');  
-  
-  
-    -- Get vehicle RTO and existing ledger  
-    SELECT  
-        @RtoNo = rto_no,  
-        @vehLedger = ISNULL(veh2ledger, 0)  
-    FROM tbl_vehicle_master  
-    WHERE row_id = @nRowId;  
-  
-  
-    -- Create ledger only when vehicle does not already have one  
-    IF @vehLedger = 0  
-    BEGIN  
-  
-        SET @ledgerRowid = NEXT VALUE FOR seq_TBL_LEDGERS;  
-  
-  
-        INSERT INTO TBL_LEDGERS  
-        (  
-            row_id,  
-            sub_name,  
-            ledgers2maingroup,  
-            obj_status2app_elm  
-        )  
-        VALUES  
-        (  
-            @ledgerRowid,  
-            @RtoNo,  
- @groupnamainrowid,  
-            @StatusRowId  
-        );  
-  
-  
-        -- Link newly created ledger with vehicle  
-        UPDATE tbl_vehicle_master  
-        SET veh2ledger = @ledgerRowid  
-        WHERE row_id = @nRowId;  
-  
-    END  
+    /*============================================================
+    CREATE / LINK LEDGER FOR VEHICLE
+============================================================*/
+
+DECLARE @groupnamainrowid INT;
+DECLARE @ledgerRowid INT;
+DECLARE @RtoNo VARCHAR(200);
+DECLARE @vehLedger INT;
+DECLARE @StatusRowId INT;
+
+-- Get Sundry Creditors Main Group
+SELECT TOP 1
+    @groupnamainrowid = row_id
+FROM TBL_MAINGROUP
+WHERE groupname LIKE '%Sundry Creditors%';
+
+-- Get ACTIVE status
+SET @StatusRowId =
+    dbo.rwf_fn_getAppListElmRowId('OBJECT_STATUS', 'ACTIVE');
+
+-- Get vehicle RTO and existing ledger
+SELECT
+    @RtoNo = rto_no,
+    @vehLedger = ISNULL(veh2ledger, 0)
+FROM tbl_vehicle_master
+WHERE row_id = @nRowId;
+
+-- Create / link ledger only when vehicle does not already have one
+IF ISNULL(@vehLedger, 0) = 0
+BEGIN
+
+    -- Check whether ledger already exists for the same RTO name
+    SELECT TOP 1
+        @ledgerRowid = row_id
+    FROM TBL_LEDGERS
+    WHERE sub_name = @RtoNo;
+
+    -- If ledger does not exist, create a new ledger
+    IF ISNULL(@ledgerRowid, 0) = 0
+    BEGIN
+
+        SET @ledgerRowid = NEXT VALUE FOR seq_TBL_LEDGERS;
+
+        INSERT INTO TBL_LEDGERS
+        (
+            row_id,
+            sub_name,
+            ledgers2maingroup,
+            obj_status2app_elm
+        )
+        VALUES
+        (
+            @ledgerRowid,
+            @RtoNo,
+            @groupnamainrowid,
+            @StatusRowId
+        );
+
+    END
+
+    -- Link existing or newly created ledger with vehicle
+    UPDATE tbl_vehicle_master
+    SET veh2ledger = @ledgerRowid
+    WHERE row_id = @nRowId;
+
+END
   
   DECLARE @OwnedVehicleType1 INT =
     dbo.rwf_fn_getAppListElmRowId(

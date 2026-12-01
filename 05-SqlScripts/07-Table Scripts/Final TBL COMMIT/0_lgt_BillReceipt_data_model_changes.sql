@@ -510,6 +510,7 @@ EXEC lgt_sp_AddColumnIfNotExists @TableName  = 'TBL_LR_HEAD', @ColumnName = 'pod
  EXEC lgt_sp_AddColumnIfNotExists @TableName='TBL_LR_HEAD',@ColumnName='pod_current_branch',@DataType='INT',@IsNullable=1;
   EXEC lgt_sp_AddColumnIfNotExists @TableName='TBL_LR_HEAD',@ColumnName='con2bc_cust',@DataType='INT',@IsNullable=1;
     EXEC lgt_sp_AddColumnIfNotExists @TableName='TBL_LR_HEAD',@ColumnName='is_used_fm',@DataType='INT',@IsNullable=1;
+    EXEC lgt_sp_AddColumnIfNotExists @TableName='TBL_VEHICLE_MASTER',@ColumnName='driver2drivermaster',@DataType='INT',@IsNullable=1;
 
 
 

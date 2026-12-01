@@ -24,6 +24,7 @@ BEGIN
     DECLARE @nRefTypeBilling  BIGINT = 268435682;
     DECLARE @nRefTypeAdjusted BIGINT = 268435683;
     DECLARE @sSalesAccount    varchar(100) = 'SALES A/C';
+	DECLARE @bZeroIfNoAdjusted BIT = 1;
 
     -------------------------------------------------------
     -- Stage 0 - Validate Input parameters
@@ -111,7 +112,7 @@ BEGIN
             E.ReferenceRowId,
             E.EntryDate,
             E.RefType,
-            VM.chqno AS BillNo,
+            VM.doc_num AS BillNo,
 
             -- 82 (Billing)  -> SALES A/C
             -- otherwise (83) -> Ledger name from tbl_ledgers
@@ -136,29 +137,44 @@ BEGIN
     -------------------------------------------------------
     -- Stage 04 - Line order and running outstanding per Ref. No.
     -------------------------------------------------------
-    FinalReport AS
+        FinalReport AS
     (
         SELECT
-            RR.*,
+            X.*,
 
-            -- CHANGE 1: number of lines per Ref. No. (last line = closing balance)
-            COUNT(*) OVER (PARTITION BY RR.MainReferenceRowId) AS LineCount,
+            -- NEW: Outstanding is forced to 0.00 only when the Ref. No. has no adjusted entry
+            CASE WHEN @bZeroIfNoAdjusted = 1 AND X.HasAdjusted = 0
+                 THEN CAST(0 AS DECIMAL(19,2))
+                 ELSE X.RunningOutstanding
+            END AS Outstanding
+        FROM
+        (
+            SELECT
+                RR.*,
 
-            ROW_NUMBER() OVER
-            (
-                PARTITION BY RR.MainReferenceRowId
-                ORDER BY CASE WHEN RR.RefType = @nRefTypeBilling THEN 0 ELSE 1 END,
-                         RR.EntryDate, RR.ReferenceRowId
-            ) AS RowSequence,
+                -- number of lines per Ref. No. (last line = closing balance)
+                COUNT(*) OVER (PARTITION BY RR.MainReferenceRowId) AS LineCount,
 
-            SUM(RR.BillingAmt - RR.AdjustedAmt) OVER
-            (
-                PARTITION BY RR.MainReferenceRowId
-                ORDER BY CASE WHEN RR.RefType = @nRefTypeBilling THEN 0 ELSE 1 END,
-                         RR.EntryDate, RR.ReferenceRowId
-                ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
-            ) AS Outstanding
-        FROM ReportRows AS RR
+                -- NEW: 1 if the Ref. No. has at least one adjusted entry
+                MAX(CASE WHEN RR.RefType = @nRefTypeAdjusted THEN 1 ELSE 0 END)
+                    OVER (PARTITION BY RR.MainReferenceRowId) AS HasAdjusted,
+
+                ROW_NUMBER() OVER
+                (
+                    PARTITION BY RR.MainReferenceRowId
+                    ORDER BY CASE WHEN RR.RefType = @nRefTypeBilling THEN 0 ELSE 1 END,
+                             RR.EntryDate, RR.ReferenceRowId
+                ) AS RowSequence,
+
+                SUM(RR.BillingAmt - RR.AdjustedAmt) OVER
+                (
+                    PARTITION BY RR.MainReferenceRowId
+                    ORDER BY CASE WHEN RR.RefType = @nRefTypeBilling THEN 0 ELSE 1 END,
+                             RR.EntryDate, RR.ReferenceRowId
+                    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+                ) AS RunningOutstanding
+            FROM ReportRows AS RR
+        ) AS X
     ),
 
     -------------------------------------------------------
