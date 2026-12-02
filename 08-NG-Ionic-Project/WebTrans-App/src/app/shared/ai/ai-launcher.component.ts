@@ -29,9 +29,9 @@ const FAB_POS_KEY = 'webtrans.ai.fab.pos';
   imports: [CommonModule, IonIcon, AiChatComponent],
   template: `
     <ng-container *ngIf="showButton()">
-      <!-- Draggable bubble -->
+      <!-- Draggable bubble (full-size, on the Home page) -->
       <button
-        *ngIf="!hidden()"
+        *ngIf="!tucked()"
         type="button"
         class="ai-fab"
         [class.open]="open()"
@@ -49,17 +49,21 @@ const FAB_POS_KEY = 'webtrans.ai.fab.pos';
         <span class="ai-fab-ring"></span>
       </button>
 
-      <!-- Tucked peek handle (tap to bring it back) -->
+      <!-- Tucked peek handle (shown on every page except Home, or when manually tucked).
+           Tap = open the chat; drag up/down = slide it along the edge. -->
       <button
-        *ngIf="hidden()"
+        *ngIf="tucked()"
         type="button"
         class="ai-peek"
         [class.left]="side() === 'left'"
         [class.right]="side() === 'right'"
         [style.top.px]="fabY()"
         title="{{ aiConfig.assistantName() }}"
-        aria-label="Show AI assistant"
-        (click)="unhide()">
+        aria-label="Open AI assistant"
+        (pointerdown)="onPeekDown($event)"
+        (pointermove)="onPeekMove($event)"
+        (pointerup)="onPeekUp($event)"
+        (pointercancel)="onPeekCancel($event)">
         <ion-icon name="sparkles-outline"></ion-icon>
       </button>
     </ng-container>
@@ -108,6 +112,7 @@ const FAB_POS_KEY = 'webtrans.ai.fab.pos';
       box-shadow: 0 4px 14px rgba(42, 94, 224, 0.45);
       display: grid; place-items: center;
       cursor: pointer;
+      touch-action: none;                 /* we own the vertical drag gesture */
       transition: width 0.15s ease;
       animation: ai-peek-in 0.22s ease both;
     }
@@ -129,6 +134,8 @@ export class AiLauncherComponent implements OnInit, OnDestroy {
 
   readonly open = signal(false);
   private readonly onDomainRoute = signal(this.isDomainUrl(this.router.url));
+  /** True only on the Home page; elsewhere the bubble tucks to the edge as a peek handle. */
+  readonly isHome = signal(this.isHomeUrl(this.router.url));
   private sub?: Subscription;
   private resumeHandle?: { remove: () => Promise<void> };
   private lastClient = '';
@@ -142,7 +149,11 @@ export class AiLauncherComponent implements OnInit, OnDestroy {
   readonly hidden = signal(false);
   readonly dragging = signal(false);
   private drag?: { px: number; py: number; ox: number; oy: number; moved: boolean };
+  private peekDrag?: { py: number; oy: number; moved: boolean };
   private readonly onResize = () => this.clampIntoView();
+
+  /** The bubble is tucked (peek handle shown) whenever we're off Home, or the user hid it. */
+  readonly tucked = computed(() => this.hidden() || !this.isHome());
 
   readonly showButton = computed(() =>
     this.onDomainRoute() &&
@@ -161,7 +172,13 @@ export class AiLauncherComponent implements OnInit, OnDestroy {
     this.sub = this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
       .subscribe((e) => {
-        this.onDomainRoute.set(this.isDomainUrl(e.urlAfterRedirects || e.url));
+        const url = e.urlAfterRedirects || e.url;
+        this.onDomainRoute.set(this.isDomainUrl(url));
+        const home = this.isHomeUrl(url);
+        this.isHome.set(home);
+        // Home -> restore the bubble on its side; any other page -> keep the peek Y in range.
+        if (home) this.snapToSide(this.side());
+        else this.fabY.set(this.clampY(this.fabY()));
         void this.syncClient();
       });
 
@@ -176,7 +193,42 @@ export class AiLauncherComponent implements OnInit, OnDestroy {
   }
 
   toggle(): void { this.open.update((v) => !v); }
-  unhide(): void { this.hidden.set(false); this.snapToSide(this.side()); void this.persist(); }
+
+  // ---- peek handle (edge) gesture ----
+
+  /** Tap on the peek: open the chat straight away off Home; on Home it un-tucks the bubble. */
+  private onPeekTap(): void {
+    if (!this.isHome()) { this.open.set(true); return; }
+    this.hidden.set(false);
+    this.snapToSide(this.side());
+    void this.persist();
+  }
+
+  onPeekDown(ev: PointerEvent): void {
+    (ev.target as HTMLElement).setPointerCapture?.(ev.pointerId);
+    this.peekDrag = { py: ev.clientY, oy: this.fabY(), moved: false };
+  }
+
+  onPeekMove(ev: PointerEvent): void {
+    if (!this.peekDrag) return;
+    const dy = ev.clientY - this.peekDrag.py;
+    if (!this.peekDrag.moved && Math.abs(dy) < 6) return;   // tap vs slide threshold
+    this.peekDrag.moved = true;
+    this.fabY.set(this.clampY(this.peekDrag.oy + dy));
+  }
+
+  onPeekUp(ev: PointerEvent): void {
+    const d = this.peekDrag; this.peekDrag = undefined;
+    (ev.target as HTMLElement).releasePointerCapture?.(ev.pointerId);
+    if (!d) return;
+    if (!d.moved) { this.onPeekTap(); return; }             // it was a tap
+    void this.persist();
+  }
+
+  onPeekCancel(ev: PointerEvent): void {
+    this.peekDrag = undefined;
+    (ev.target as HTMLElement).releasePointerCapture?.(ev.pointerId);
+  }
 
   // ---- drag gesture ----
 
@@ -302,4 +354,9 @@ export class AiLauncherComponent implements OnInit, OnDestroy {
 
   private hasSession(): boolean { return !!this.storage.getSessionData(); }
   private isDomainUrl(url: string): boolean { return (url || '').toLowerCase().includes('/domain'); }
+  /** Home is /domain (which redirects to /domain/home) or /domain/home — nothing else. */
+  private isHomeUrl(url: string): boolean {
+    const p = (url || '').toLowerCase().split('?')[0].split('#')[0].replace(/\/+$/, '');
+    return p === '/domain' || p === '/domain/home';
+  }
 }
