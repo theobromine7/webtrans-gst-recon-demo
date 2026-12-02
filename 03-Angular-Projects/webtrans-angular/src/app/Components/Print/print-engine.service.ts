@@ -11,6 +11,51 @@ export interface PrintConfiguration {
   IsActive: boolean;
   BranchRowID?: number | null;
   ClientName: string;
+  VersionNo?: number;
+  PublishedVersionNo?: number | null;
+  IsDraft?: boolean;
+  PublishedDate?: string;
+  [key: string]: any;
+}
+
+export interface PrintProcedureParameter {
+  Position: number;
+  Name: string;
+  SqlName: string;
+  DataType: string;
+  MaxLength: number;
+  Precision: number;
+  Scale: number;
+  IsOutput: boolean;
+  HasDefault: boolean;
+  DefaultValue: any;
+  IsTableType: boolean;
+}
+
+export interface PrintResultColumn {
+  Name: string;
+  DataType: string;
+  Position: number;
+}
+
+export interface PrintResultSetSchema {
+  Name: string;
+  Index: number;
+  RowCount: number;
+  ReturnedRowCount: number;
+  Columns: PrintResultColumn[];
+}
+
+export interface PrintTemplateVersion {
+  VersionRowID: number;
+  RowID: number;
+  VersionNo: number;
+  HTMLTemplate: string;
+  SPUsed: string;
+  IsPublished: boolean;
+  ChangeSummary: string;
+  CreatedBy: number;
+  CreatedDate: string;
   [key: string]: any;
 }
 
@@ -24,7 +69,19 @@ export class PrintEngineService {
     return this.call('getPrintDocument', {
       ComponentID: componentID,
       BranchRowID: branchRowID == null ? '' : String(branchRowID),
-      ClientName: (clientName || 'DEFAULT').trim().toUpperCase(),
+      ClientName: (clientName || 'STANDARD').trim().toUpperCase(),
+      Parameters: JSON.stringify(parameters || {})
+    });
+  }
+
+  getProcedureMetadata(spUsed: string): Promise<PrintProcedureParameter[]> {
+    return this.call('getPrintProcedureMetadata', { SPUsed: spUsed })
+      .then(response => this.asArray(this.packetValue(response, 'Parameters')));
+  }
+
+  inspectProcedure(spUsed: string, parameters: any): Promise<any> {
+    return this.call('inspectPrintProcedure', {
+      SPUsed: spUsed,
       Parameters: JSON.stringify(parameters || {})
     });
   }
@@ -39,19 +96,46 @@ export class PrintEngineService {
       .then(response => this.packet(response, 'Result1')[0] || null);
   }
 
-  saveConfiguration(configuration: PrintConfiguration): Promise<PrintConfiguration | null> {
+  getConfigurationVersions(rowID: number): Promise<PrintTemplateVersion[]> {
+    return this.call('getPrintConfigurationVersions', { RowID: String(rowID) })
+      .then(response => this.packet(response, 'Result1'));
+  }
+
+  saveConfiguration(configuration: PrintConfiguration, publish = true, changeSummary = ''): Promise<PrintConfiguration | null> {
     const packet: any = {
       RowID: configuration.RowID ? String(configuration.RowID) : '',
       ComponentID: configuration.ComponentID,
       ComponentName: configuration.ComponentName,
-      HTMLTemplate: configuration.HTMLTemplate,
+      HTMLTemplate: this.sanitizeTemplate(configuration.HTMLTemplate),
       SPUsed: configuration.SPUsed,
       IsActive: configuration.IsActive ? '1' : '0',
       BranchRowID: configuration.BranchRowID == null ? '' : String(configuration.BranchRowID),
-      ClientName: configuration.ClientName.trim().toUpperCase()
+      ClientName: configuration.ClientName.trim().toUpperCase(),
+      Publish: publish ? '1' : '0',
+      ChangeSummary: changeSummary
     };
     return this.call('savePrintConfiguration', packet)
       .then(response => this.packet(response, 'Result1')[0] || null);
+  }
+
+  publishConfiguration(rowID: number, isActive: boolean, changeSummary = ''): Promise<PrintConfiguration | null> {
+    return this.call('publishPrintConfiguration', {
+      RowID: String(rowID),
+      IsActive: isActive ? '1' : '0',
+      ChangeSummary: changeSummary
+    }).then(response => this.packet(response, 'Result1')[0] || null);
+  }
+
+  duplicateConfiguration(rowID: number, clientName: string, componentName = ''): Promise<PrintConfiguration | null> {
+    return this.call('duplicatePrintConfiguration', {
+      RowID: String(rowID), ClientName: clientName.trim().toUpperCase(), ComponentName: componentName
+    }).then(response => this.packet(response, 'Result1')[0] || null);
+  }
+
+  restoreConfigurationVersion(rowID: number, versionNo: number): Promise<PrintConfiguration | null> {
+    return this.call('restorePrintConfigurationVersion', {
+      RowID: String(rowID), VersionNo: String(versionNo)
+    }).then(response => this.packet(response, 'Result1')[0] || null);
   }
 
   responseContext(response: any): any {
@@ -64,15 +148,58 @@ export class PrintEngineService {
     return { ...context, ...first };
   }
 
+  schemaFromResponse(response: any): PrintResultSetSchema[] {
+    return this.asArray(this.packetValue(response, 'Schema')).map(value => ({
+      ...value,
+      Columns: this.asArray(value?.Columns),
+      Index: Number(value?.Index || 0),
+      RowCount: Number(value?.RowCount || 0),
+      ReturnedRowCount: Number(value?.ReturnedRowCount || 0)
+    }));
+  }
+
+  parametersFromResponse(response: any): PrintProcedureParameter[] {
+    return this.asArray(this.packetValue(response, 'Parameters'));
+  }
+
   configurationFromResponse(response: any): PrintConfiguration | null {
-    const packets = response?.oDataOutPackets || response?.DataOutPackets || {};
-    const value = packets.Configuration;
+    const value = this.packetValue(response, 'Configuration');
     if (!value) return null;
     return typeof value === 'string' ? JSON.parse(value) : value;
   }
 
+  packetValue(response: any, key: string): any {
+    const packets = response?.oDataOutPackets || response?.DataOutPackets || {};
+    const actualKey = Object.keys(packets).find(candidate => candidate.toLowerCase() === key.toLowerCase());
+    if (!actualKey) return null;
+    const value = packets[actualKey];
+    if (typeof value !== 'string') return value;
+    try { return JSON.parse(value); } catch { return value; }
+  }
+
   render(template: string, context: any): string {
-    return this.sanitizeDocument(this.renderInternal(template, context));
+    return this.sanitizeTemplate(this.renderInternal(template, context));
+  }
+
+  sanitizeTemplate(html: string): string {
+    const parser = new DOMParser();
+    const documentValue = parser.parseFromString(html || '', 'text/html');
+    documentValue.querySelectorAll('script, iframe, object, embed, base, form, link, meta[http-equiv]').forEach(node => node.remove());
+    documentValue.querySelectorAll('*').forEach(element => {
+      Array.from(element.attributes).forEach(attribute => {
+        const name = attribute.name.toLowerCase();
+        const value = attribute.value.trim().toLowerCase();
+        if (name.startsWith('on') || ((name === 'href' || name === 'src') && /^(javascript|vbscript|data:text\/html):/.test(value)))
+          element.removeAttribute(attribute.name);
+        if (name === 'style') element.setAttribute('style', this.sanitizeCss(attribute.value));
+      });
+    });
+    documentValue.querySelectorAll('style').forEach(style => style.textContent = this.sanitizeCss(style.textContent || ''));
+    return '<!doctype html>\n' + documentValue.documentElement.outerHTML;
+  }
+
+  safeHtml(html: string): SafeHtml {
+    return this.sanitizer.bypassSecurityTrustHtml(this.sanitizeTemplate(html));
   }
 
   private renderInternal(template: string, context: any): string {
@@ -98,28 +225,16 @@ export class PrintEngineService {
     return result;
   }
 
-  safeHtml(html: string): SafeHtml {
-    return this.sanitizer.bypassSecurityTrustHtml(this.sanitizeDocument(html));
+  private sanitizeCss(css: string): string {
+    return String(css || '')
+      .replace(/@import[^;]+;?/gi, '')
+      .replace(/expression\s*\([^)]*\)/gi, '')
+      .replace(/url\s*\(\s*['"]?\s*(javascript|vbscript|data\s*:\s*text\/html)[^)]*\)/gi, 'none');
   }
 
   private renderBlock(body: string, item: any, root: any): string {
     const scoped = { ...root, ...(item || {}), this: item };
     return this.renderInternal(body, scoped);
-  }
-
-  private sanitizeDocument(html: string): string {
-    const parser = new DOMParser();
-    const documentValue = parser.parseFromString(html, 'text/html');
-    documentValue.querySelectorAll('script, iframe, object, embed, base').forEach(node => node.remove());
-    documentValue.querySelectorAll('*').forEach(element => {
-      Array.from(element.attributes).forEach(attribute => {
-        const name = attribute.name.toLowerCase();
-        const value = attribute.value.trim().toLowerCase();
-        if (name.startsWith('on') || ((name === 'href' || name === 'src') && value.startsWith('javascript:')))
-          element.removeAttribute(attribute.name);
-      });
-    });
-    return '<!doctype html>\n' + documentValue.documentElement.outerHTML;
   }
 
   private distinct(value: any, key: string): any[] {
@@ -140,10 +255,7 @@ export class PrintEngineService {
     }, source);
   }
 
-  private packet(response: any, key: string): any[] {
-    const packets = response?.oDataOutPackets || response?.DataOutPackets || {};
-    return this.asArray(packets[key]);
-  }
+  private packet(response: any, key: string): any[] { return this.asArray(this.packetValue(response, key)); }
 
   private asArray(value: any): any[] {
     if (Array.isArray(value)) return value;
@@ -167,7 +279,15 @@ export class PrintEngineService {
   private call(context: string, packets: any): Promise<any> {
     return new Promise((resolve, reject) => this.api.getPostApiResponse(
       this.componentId, context, packets, true,
-      (response: any) => response?.Result < 0 ? reject(new Error(response.ErrorMsg || 'Print request failed.')) : resolve(response)
+      (response: any) => response?.Result < 0
+        ? reject(new Error(response.ErrorMsg || this.errorDetail(response) || 'Print request failed.'))
+        : resolve(response)
     ));
+  }
+
+  private errorDetail(response: any): string {
+    const packets = response?.oDataOutPackets || response?.DataOutPackets || {};
+    const value = Object.keys(packets).map(key => packets[key]).find(item => typeof item === 'string');
+    return value || '';
   }
 }

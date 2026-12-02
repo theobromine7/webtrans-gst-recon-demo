@@ -294,7 +294,9 @@ namespace LogisticsCoreApi.DataServices.Domain
                                         insertCmd.Parameters.AddWithValue("@sessionData", emptysession);
 
                                         insertConn.Open();
-                                        insertCmd.ExecuteNonQuery();
+                                        int insertedRows = insertCmd.ExecuteNonQuery();
+                                        if (insertedRows <= 0)
+                                            throw new InvalidOperationException("Legacy session row was not inserted.");
                                     }
                                 }
                                 ApiLogService.writeApiLog(LogType.Debug, "Session inserted into s_legacy_session_data", oLogisticSessionData.LegacySessionId);
@@ -302,6 +304,17 @@ namespace LogisticsCoreApi.DataServices.Domain
                             catch (Exception exInsert)
                             {
                                 ApiLogService.writeExceptionApiLog("Error inserting LegacySessionData into s_legacy_session_data", exInsert);
+
+                                // Do not report a successful login when the session row could not be
+                                // written. Otherwise the next call (SaveLegacySession, i.e. the
+                                // branch/department/financial-year Submit) fails with the misleading
+                                // "Legacy session not found." Return a clear error now instead. The
+                                // underlying DB error is in the API log (e.g. truncation when
+                                // s_legacy_session_data.legacy_session_data is still varchar(8000)).
+                                sRetValue = JsonSerializer.Serialize(new
+                                {
+                                    Error = "Login session could not be saved. Please try again or contact your administrator."
+                                });
                             }
 
                         }

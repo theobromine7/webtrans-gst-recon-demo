@@ -2406,19 +2406,31 @@ export class CreditInvoiceEntryComponent implements OnInit {
   }
 
   CreditInvPrint(): void {
-    let sCreditInvoicePrintUrl: string = oGbThis.oAppVariables['LGT_INVOICE_PRINT_URL'],
-      oSessionData: LogisticSessionData = oGbThis.oLogisticSessionData;
-    if (oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenHead.PrintPath == null || oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenHead.PrintPath == '') {
-      oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenHead.PrintPath = 'Credit_DOC';
+    const oHead = oGbThis.oCreditInvoiceDataEntity?.creditinvoicechallenHead || {};
+    const nInvoiceRowId = [Number(oHead.RowId), Number(sGbEntityRowId)]
+      .find(nRowId => Number.isSafeInteger(nRowId) && nRowId > 0);
+    if (nInvoiceRowId == null) {
+      ManageMsgPanel.showScreenMessage('error', 'Save the Credit Invoice before printing.', oGbThis);
+      return;
     }
 
-    sCreditInvoicePrintUrl = sCreditInvoicePrintUrl.replace('{0}', oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenHead.InvoiceNo)
-      .replace('{1}', oGbThis.oCreditInvoiceDataEntity.creditinvoicechallenHead.PrintPath);
-
-    // sCreditInvoicePrintUrl = sCreditInvoicePrintUrl.replace('{2}', oSessionData.LoginUser.Text).replace('{3}', oSessionData.LoginBranch.Code);
-
-    oGbThis.addDebugInfo(sCreditInvoicePrintUrl);
-    window.open(sCreditInvoicePrintUrl);
+    const oSessionData: LogisticSessionData = oGbThis.oLogisticSessionData;
+    const sPrintUrl = oGbThis.oRouter.serializeUrl(oGbThis.oRouter.createUrlTree(['/App/DynamicPrint'], {
+      queryParams: {
+        componentId: 'LGT_CREDIT_INVOICE_PRINT',
+        branchRowId: oSessionData.LoginBranch.Code,
+        clientName: 'STANDARD',
+        parameters: JSON.stringify({ InvoiceRowId: nInvoiceRowId }),
+        LegacySessionId: sGbLegacySessionId
+      }
+    }));
+    oGbThis.addDebugInfo('CreditInvoicePrintURL: ' + sPrintUrl);
+    const oPrintWindow = window.open(sPrintUrl, '_blank');
+    if (!oPrintWindow) {
+      ManageMsgPanel.showScreenMessage('error', 'The browser blocked the print window. Allow pop-ups for this site and try again.', oGbThis);
+      return;
+    }
+    oPrintWindow.focus();
   }
 
 

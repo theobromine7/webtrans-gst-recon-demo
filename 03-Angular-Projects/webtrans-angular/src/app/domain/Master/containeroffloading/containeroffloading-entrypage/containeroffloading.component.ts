@@ -622,13 +622,17 @@ export class ContaineroffloadingComponent implements OnInit {
           .replace(/^\./, '')
           .toLowerCase();
 
+        // Original name saved in the database; falls back to the stored name for old rows without one.
+        const sOriginalName =
+          String(oAtt.FileName || '').trim() || `${sImageName}.${sExtension}`;
+
         return {
           RowId: oAtt.RowId,
           Attachmentid: oAtt.Attachmentid,
           DataState: oAtt.DataState,
           DocNo: oGbThis.sDocNo,
-          FileName: `${sImageName}.${sExtension}`,
-          OriginalFileName: oAtt.FileName || '',
+          FileName: sOriginalName,
+          OriginalFileName: sOriginalName,
           FileExt: sExtension,
           FileSize: 0,
           ImageName: sImageName,
@@ -908,7 +912,7 @@ export class ContaineroffloadingComponent implements OnInit {
           IssueDate: new Date(),
 
           // Show the actual stored filename in the attachment table.
-          FileName: `${aImageNames[i]}.${aExtensions[i]}`,
+          FileName: oOriginal.name,
 
           OriginalFileName: oOriginal.name,
           FileExt: aExtensions[i],

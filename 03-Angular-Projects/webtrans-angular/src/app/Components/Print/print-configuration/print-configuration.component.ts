@@ -55,6 +55,14 @@ export class PrintConfigurationComponent implements OnInit, AfterViewInit {
         this.model.SPUsed = 'dbo.SP_LARPrint';
       this.sampleParameters = '{\n  "LARNo": ""\n}';
       this.updatePreview();
+    } else if (value === 'LGT_CREDIT_INVOICE_PRINT') {
+      if (!this.model.ComponentName?.trim() || ['LHS Print', 'DRS Print', 'GDM Print', 'LR Print', 'LAR Print'].includes(this.model.ComponentName))
+        this.model.ComponentName = 'Credit Invoice';
+      if (!this.model.SPUsed?.trim() || ['dbo.SP_LHSPrint', 'dbo.SP_DRSPrint', 'dbo.SP_GDMPrint', 'dbo.SP_LRPrint', 'dbo.SP_LARPrint'].includes(this.model.SPUsed))
+        this.model.SPUsed = 'dbo.SP_CreditInvoicePrint';
+      if (!this.model.ClientName?.trim()) this.model.ClientName = 'STANDARD';
+      this.sampleParameters = '{\n  "InvoiceRowId": ""\n}';
+      this.updatePreview();
     } else if (value === 'LGT_LHS_PRINT') {
       if (!this.model.ComponentName?.trim() || ['DRS Print', 'GDM Print', 'LR Print', 'LAR Print'].includes(this.model.ComponentName))
         this.model.ComponentName = 'LHS Print';
@@ -151,6 +159,11 @@ export class PrintConfigurationComponent implements OnInit, AfterViewInit {
     let parameters: any;
     try { parameters = JSON.parse(this.sampleParameters || '{}'); }
     catch { this.error = 'Test parameters must be valid JSON.'; return; }
+    if ((this.model.ComponentID || '').trim().toUpperCase() === 'LGT_CREDIT_INVOICE_PRINT' &&
+        !/^[1-9]\d*$/.test(String(parameters?.InvoiceRowId ?? '').trim())) {
+      this.error = 'Enter a valid saved Credit Invoice RowId before refreshing the preview.';
+      return;
+    }
 
     this.busy = true;
     try {

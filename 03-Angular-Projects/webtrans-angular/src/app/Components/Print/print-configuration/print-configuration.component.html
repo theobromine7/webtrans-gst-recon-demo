@@ -44,6 +44,7 @@
               <option value="LGT_GDM_PRINT">GDM Print</option>
               <option value="LGT_LR_PRINT">LR Print</option>
               <option value="LGT_LAR_PRINT">LAR Print</option>
+              <option value="LGT_CREDIT_INVOICE_PRINT">Credit Invoice Print</option>
             </datalist>
           </label>
           <label>Component name <span class="required">*</span>
@@ -70,9 +71,11 @@
             <p>Edit the full source in a focused workspace. Changes update both previews immediately.</p>
             <div class="template-meta"><span>{{ templateSize() }}</span><span>HTML + print CSS</span><span>Dynamic bindings enabled</span></div>
           </div>
-          <button type="button" class="btn btn-outline-primary template-button" (click)="openTemplateModal()">
-            <span aria-hidden="true">&lt;/&gt;</span> Template Code
-          </button>
+          <div class="template-actions">
+            <button type="button" class="btn btn-outline-primary template-button" (click)="openTemplateModal()">
+              <span aria-hidden="true">&lt;/&gt;</span> Template Code
+            </button>
+          </div>
         </div>
       </section>
 

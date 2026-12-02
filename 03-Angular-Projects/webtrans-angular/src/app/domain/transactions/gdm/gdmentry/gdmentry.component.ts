@@ -1064,16 +1064,20 @@ if(sGbEntityRowId > '0')
   }
   /* gdmPrint() called via edit button click will have oNewGdmInfo={}. Via new GDM save post save stage oNewGdmInfo={GdmId,GdmRowId} */
   gdmPrint(sGdmId: string): void {
-    sGdmId = (sGdmId.length < 1) ? oGbThis.oGdmDataEntity.gdmHead.GdmId : sGdmId;
-    console.log(sGdmId, 'GDM ID');
-    let sGdmPrintUrl: string = oGbThis.oAppVariables['LGT_GDM_PRINT_URL'],
-      oSessionData: LogisticSessionData = oGbThis.oLogisticSessionData;
-
-    sGdmPrintUrl = sGdmPrintUrl.replace('{0}', sGdmId).replace('{1}', oSessionData.LoginUser.Code);
-    sGdmPrintUrl = sGdmPrintUrl.replace('{2}', oSessionData.LoginUser.Text).replace('{3}', oSessionData.LoginBranch.Code);
-
-    oGbThis.addDebugInfo(sGdmPrintUrl);
-    window.open(sGdmPrintUrl);
+    const oSessionData: LogisticSessionData = oGbThis.oLogisticSessionData;
+    const sGdmNo: string = (sGdmId || '').trim().length < 1
+      ? String(oGbThis.oGdmDataEntity.gdmHead.GdmId || '').trim()
+      : (sGdmId || '').trim();
+    const sPrintUrl = oGbThis.oRouter.serializeUrl(oGbThis.oRouter.createUrlTree(['/App/DynamicPrint'], {
+      queryParams: {
+        componentId: 'LGT_GDM_PRINT',
+        branchRowId: oSessionData.LoginBranch.Code,
+        parameters: JSON.stringify({ GDMNo: sGdmNo }),
+        LegacySessionId: sGbLegacySessionId
+      }
+    }));
+    oGbThis.addDebugInfo('PrintURL', sPrintUrl);
+    window.open(sPrintUrl, '_blank');
   }
 
   isLinkLhsNoFeatureDisabled(): boolean {

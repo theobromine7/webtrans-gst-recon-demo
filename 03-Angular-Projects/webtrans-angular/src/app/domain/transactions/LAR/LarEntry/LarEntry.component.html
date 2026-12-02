@@ -16,7 +16,6 @@
 				<div class="d-flex flex-wrap justify-content-between btn-wrapper">
 					<button type="button" class="btn  btn-outline-primary btn-icon-text"
 						(click)="onClickBackToLarViewList($event)">View List</button>
-					
 					<button type="button" class="btn btn-outline-secondary btn-fw" (click)="LARReportPrint()">Print LAR</button>
 					<button type="button" class="btn btn-outline-secondary btn-fw" (click)="LARPrint()">Print Unloading
 						Sheet</button>
@@ -260,9 +259,8 @@
 												<th></th>
 												<th>LR No</th>
 												<th>Invoice No</th>
-												<th *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">Consinee</th>
-												<th *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">Consinee Route
-												</th>
+												<th  *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">Consinee</th>
+												<th  *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">Consinee Route</th>
 												<th>Item</th>
 												<th>Pakg type</th>
 												<th>Dispatch Qty</th>
@@ -286,10 +284,10 @@
 													</td>
 													<td>{{olardetails.LRNO}}</td>
 													<td>{{olardetails.InvoiceNo}}</td>
-													<td *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">
+													<td  *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">
 														{{olardetails.LrConsinee}}
 													</td>
-													<td *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">
+														<td  *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">
 														{{olardetails.LrConsinee_Route}}
 													</td>
 													<td>{{olardetails.Item.Text}}</td>
@@ -424,11 +422,10 @@
 											<tr>
 												<th></th>
 												<th>LR No</th>
-
+												
 												<th>Invoice No</th>
-												<th *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">Consinee</th>
-												<th *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">Consinee Route
-												</th>
+												<th  *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">Consinee</th>
+												<th  *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">Consinee Route</th>
 												<th>Remark</th>
 												<th>Item</th>
 												<th>Pakg type</th>
@@ -451,15 +448,15 @@
 														{{olarEdetails.LRNO}}
 														<!-- <input tabindex='' class="form-control inputs" id='ExtraLRNo' name='ExtraLRNo' type='text' style="width: 100px;"  [(ngModel)]="olarEdetails.LRNO" > -->
 													</td>
-
-
+													
+														
 													<td>
 														{{olarEdetails.invoice_no}}
 													</td>
-													<td *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">
+													<td  *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">
 														{{olarEdetails.consinee}}
 													</td>
-													<td *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">
+														<td  *ngIf="this.oAppVariables?.['LGT_IS_SHOW_CONSINEE_ROUTE'] == '1'">
 														{{olarEdetails.consinee_route}}
 													</td>
 													<td>
@@ -534,7 +531,7 @@
 						<div class="d-flex justify-content-end flex-wrap mt-5 btn-wrapper">
 							<button type="button" class="btn  btn-outline-primary btn-icon-text"
 								(click)="onClickBackToLarViewList($event)">Close page</button>
-		<button type="button" class="btn btn-outline-secondary btn-fw" (click)="LARReportPrint()">Print LAR</button>
+							<button type="button" class="btn btn-outline-secondary btn-fw">Print LAR</button>
 							<button type="button" class="btn btn-outline-secondary btn-fw" (click)="LARPrint()">Print Unloading
 								Sheet</button>
 							<button type="button" class="btn btn-outline-secondary btn-fw" data-bs-toggle="modal"
