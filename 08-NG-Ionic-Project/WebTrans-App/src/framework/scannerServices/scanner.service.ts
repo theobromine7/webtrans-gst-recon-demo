@@ -485,7 +485,7 @@ export class ScannerService {
    *    short so it prints as a compact Code128 barcode) -> kind 'url', `url` built
    *    from the LR number via `buildLrReportUrl`.
    *  - a full URL (older Invoice Copy stickers that encoded the whole link) -> kind
-   *    'url', with `lrNo` extracted when the link contains an LR number.
+   *    'url', with `lrNo` extracted from the LR_NO or DOCNO parameter.
    *  - a CN box QR "LRNO-box/total" -> kind 'boxQr', with `lrNo` extracted.
    *  - anything else (an "LR Copy" DWB sticker, or a bare LR/CN number) -> kind 'lrNo'.
    */
@@ -499,7 +499,7 @@ export class ScannerService {
     }
 
     if (/^https?:\/\//i.test(value) || /PrintView\.aspx/i.test(value)) {
-      const lrMatch = value.match(/LR_NO-([A-Za-z0-9]+)/i);
+      const lrMatch = value.match(/LR_NO-([A-Za-z0-9]+)/i) || value.match(/[?&]DOCNO=([A-Za-z0-9]+)/i);
       return { kind: 'url', lrNo: lrMatch ? lrMatch[1] : '', url: value };
     }
 

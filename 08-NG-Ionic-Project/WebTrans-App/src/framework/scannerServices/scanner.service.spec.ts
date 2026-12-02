@@ -99,6 +99,11 @@ describe('ScannerService', () => {
     expect(service.buildLrReportUrl('AND000003843')).toBe('');
   });
 
+  it('extracts the LR number from a direct-print URL using DOCNO', () => {
+    expect(service.interpretScan('http://reports.example/LRPRINT/VIEW_DIRECTPRINT.aspx?PAGE=LR&DOCNO=BWD000117923'))
+      .toEqual(jasmine.objectContaining({ kind: 'url', lrNo: 'BWD000117923' }));
+  });
+
   it('scans straight away when the module is already installed (no sheet, no install)', async () => {
     const outcome = await service.scan();
     expect(outcome).toEqual(jasmine.objectContaining({ status: 'scanned', value: 'LR123', format: 'QR_CODE' }));

@@ -36,6 +36,7 @@ import { RafaiMimetypeHandlar } from 'src/framework/core/rafaiMimeTypeHandlar-se
 import { AlertController } from '@ionic/angular';
 import { featuresService } from 'src/framework/core/features.service';
 import { SCAN_FORMATS, ScannerService } from 'src/framework/scannerServices/scanner.service';
+import { LrReportOpenerService } from 'src/framework/scannerServices/lr-report-opener.service';
 import { ScanButtonDirective } from 'src/framework/scannerServices/scan-button.directive';
 import { ListHeaderComponent } from 'src/app/shared/list-header.component';
 import { ListStatusTab, OPEN_CLOSED_TABS, tabsWithCounts } from 'src/app/shared/list-status-tabs.component';
@@ -110,6 +111,7 @@ export class ShortGCListPage implements OnInit {
   constructor(private alertController: AlertController, private oActivatedRoute: ActivatedRoute,
     private oRouter: Router,
     private scannerService: ScannerService,
+    private lrReportOpener: LrReportOpenerService,
     private featuresService: featuresService,
     public oRafaiMimetypeHandlar: RafaiMimetypeHandlar,
     public oRestApiService: RestApiService,
@@ -483,20 +485,30 @@ export class ShortGCListPage implements OnInit {
 
   /** Read by the shared scanner (appScan on the toolbar QR button). */
   onQrScanned(raw: string): void {
-    this.applyScanValue(raw);
+    void this.applyScanValue(raw);
   }
 
   // Shared by both the camera scan and the handyscan gun. An "Invoice Copy" DWB
   // sticker's barcode is a full LR-PDF print URL -> open it. Anything else (an
   // "LR Copy" sticker, a CN box QR, or a bare LR number) -> filter this list by it.
-  private applyScanValue(raw: string): void {
+  private async applyScanValue(raw: string): Promise<void> {
     const parsed = oGbThis.scannerService.interpretScan(raw, oGbThis.oAppVariables?.['DWB_BARCODE_URL']);
     if (parsed.kind === 'url') {
       const url = parsed.lrNo
         ? oGbThis.scannerService.buildLrReportUrl(parsed.lrNo, oGbThis.oAppVariables?.['DWB_BARCODE_URL'])
         : '';
       if (url) {
-        window.open(url, '_blank');
+        try {
+          await this.lrReportOpener.open(url, parsed.lrNo);
+        } catch (error) {
+          console.error('Could not download the LR report PDF.', error);
+          const alert = await this.alertController.create({
+            header: 'LR print',
+            message: error instanceof Error ? error.message : 'Could not download the LR report PDF.',
+            buttons: ['OK']
+          });
+          await alert.present();
+        }
         return;
       }
       void oGbThis.alertController.create({

@@ -1162,8 +1162,12 @@ export class GdmentryPage implements OnInit {
     private lookupScanCn(lrNo:string):Promise<any>{
       // Same eligible lookup/filter as manual Add Docket.
       const head=this.oGdmDataEntity?.gdmHead;
-      if (!(Number(head?.GdmType?.Code)>0 && Number(head?.ToBranch?.Code)>0)) {
-        return Promise.reject(new Error('Select GDM type and destination branch before adding a CN by scan.'));
+      const isPrcmUat = this.clientConfig.clientCode().trim().toUpperCase() === 'PRCMUAT';
+      if (!(Number(head?.ToBranch?.Code) > 0) || (!isPrcmUat && !(Number(head?.GdmType?.Code) > 0))) {
+        const message = isPrcmUat
+          ? 'Select a destination branch before adding a CN by scan.'
+          : 'Select GDM type and destination branch before adding a CN by scan.';
+        return Promise.reject(new Error(message));
       }
       return new Promise((resolve,reject)=>{
         const timeout=setTimeout(()=>reject(new Error('CN lookup was not confirmed. Check the connection and scan again.')),15000);

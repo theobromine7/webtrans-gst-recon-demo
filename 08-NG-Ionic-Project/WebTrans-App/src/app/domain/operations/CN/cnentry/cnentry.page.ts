@@ -36,6 +36,7 @@ import { VehiclePage } from 'src/app/domain/Masters/vehicle/vehicle.page';
 import { MatDialog } from '@angular/material/dialog';
 import { QRCodeModule } from 'angularx-qrcode';
 import { SCAN_FORMATS, ScannerService } from 'src/framework/scannerServices/scanner.service';
+import { LrReportOpenerService } from 'src/framework/scannerServices/lr-report-opener.service';
 import { ScanButtonDirective } from 'src/framework/scannerServices/scan-button.directive';
 import { LookupService } from 'src/framework/core/lookup.service';
 import { LookupItem } from 'src/app/shared/lookup-field.component';
@@ -157,6 +158,7 @@ export class CnentryPage implements OnInit {
     private router: Router,
     private oLocalStorageService: LocalStorageService,
     private scannerService: ScannerService,
+    private lrReportOpener: LrReportOpenerService,
     private cnScanService: CnScanService,
     public tscPrinterService: TscPrinterService,
     // Never injected before: every oGbThis.cdr.detectChanges() call on this page
@@ -625,7 +627,16 @@ export class CnentryPage implements OnInit {
       void this.showPrinterAlert('LR print', 'DWB_BARCODE_URL is not configured.');
       return;
     }
-    window.open(url, '_blank');
+    void this.openLrReport(url, lrNo);
+  }
+
+  private async openLrReport(url: string, lrNo: string): Promise<void> {
+    try {
+      await this.lrReportOpener.open(url, lrNo);
+    } catch (error) {
+      console.error('Could not download the LR report PDF.', error);
+      await this.showPrinterAlert('LR print', error instanceof Error ? error.message : 'Could not download the LR report PDF.');
+    }
   }
 
   async openCnCopy(): Promise<void> {
@@ -637,7 +648,7 @@ export class CnentryPage implements OnInit {
         : 'Save the consignment first: a CN number is needed to print the copy.');
       return;
     }
-    window.open(sUrl, '_blank');
+    await oGbThis.openLrReport(sUrl, String(oGbThis.oDataEntity?.lrHead?.LrId || '').trim());
   }
 
   showQrLabels() {

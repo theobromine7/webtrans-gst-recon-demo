@@ -33,6 +33,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { TscPrinterService, CnStickerData, DwbStickerData, DEFAULT_DWB_STICKER_TEMPLATE } from 'src/services/tsc-printer.service';
 import { QRCodeModule } from 'angularx-qrcode';
 import { SCAN_FORMATS, ScannerService } from 'src/framework/scannerServices/scanner.service';
+import { LrReportOpenerService } from 'src/framework/scannerServices/lr-report-opener.service';
 import { ScanButtonDirective } from 'src/framework/scannerServices/scan-button.directive';
 import { EntryActionBarComponent } from 'src/app/shared/entry-action-bar.component';
 import { EntryHeaderCardComponent, EntryStatusColorKey } from 'src/app/shared/entry-header-card.component';
@@ -146,6 +147,7 @@ export class ShortGCentryPage implements OnInit {
     private router: Router,
     private oLocalStorageService: LocalStorageService,
     private scannerService: ScannerService,
+    private lrReportOpener: LrReportOpenerService,
     private oLookupService: LookupService,
     public tscPrinterService: TscPrinterService
   ) {
@@ -271,8 +273,17 @@ export class ShortGCentryPage implements OnInit {
       void this.showLrPrintAlert('DWB_BARCODE_URL is not configured.');
       return true;
     }
-    window.open(targetUrl, '_blank');
+    void this.openLrReport(targetUrl, lrNo);
     return true;
+  }
+
+  private async openLrReport(url: string, lrNo: string): Promise<void> {
+    try {
+      await this.lrReportOpener.open(url, lrNo);
+    } catch (error) {
+      console.error('Could not download the LR report PDF.', error);
+      await this.showLrPrintAlert(error instanceof Error ? error.message : 'Could not download the LR report PDF.');
+    }
   }
 
   private async showLrPrintAlert(message: string): Promise<void> {
@@ -289,7 +300,7 @@ export class ShortGCentryPage implements OnInit {
       return;
     }
     console.log('[DWB Redirect URL]', targetUrl);
-    window.open(targetUrl, '_blank');
+    void this.openLrReport(targetUrl, lrId);
   }
 
   get dwbStickerTemplateId(): string {
