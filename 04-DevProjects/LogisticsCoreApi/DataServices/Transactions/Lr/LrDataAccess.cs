@@ -497,6 +497,20 @@ namespace LogisticsCoreApi.DataServices.Transactions.Lr
             List<string> aAddedRowIds = new List<string>(); List<string> aDeletedRowIds = new List<string>();
 
 
+            /*  The phone's CN screen has one destination input - the delivery area - and no
+                city field, so it left lr_tocity empty. Everything downstream wants the city:
+                the LHS approval screen refuses a GC without one ("This GC has no destination
+                city"), and the FTL LHS posting narrative reads it. Every row in tbl_area
+                carries its city, so derive it from the area the user already picked rather
+                than asking for the same place twice.
+
+                Only filled when it is missing - a screen that does set the city keeps it.  */
+            if (isUnsetReference(oLrHead.ToCity) && !isUnsetReference(oLrHead.DeliveryArea))
+            {
+                ObjectReference? oAreaCity = readAreaCity(oLrHead.DeliveryArea!.Code!);
+                if (oAreaCity != null) { oLrHead.ToCity = oAreaCity; }
+            }
+
             // Update manual fields 1st create specific 
             if (oLrHead.DataState.DBAction == DBActionState.Create)
             {
@@ -544,6 +558,35 @@ namespace LogisticsCoreApi.DataServices.Transactions.Lr
             return oRetValues;
         }
 
+
+        /* An ObjectReference the user has not chosen: null, empty, 0 or the -1 the screens use. */
+        private static bool isUnsetReference(ObjectReference? oReference)
+        {
+            if (oReference == null || String.IsNullOrWhiteSpace(oReference.Code)) { return true; }
+            return !Int32.TryParse(oReference.Code, out int nCode) || nCode < 1;
+        }
+
+        /* The city an area belongs to. Returns null when the area is unknown or has none,
+           and the caller then leaves the city as it was. */
+        private static ObjectReference? readAreaCity(string sAreaRowId)
+        {
+            if (!Int32.TryParse(sAreaRowId, out int nAreaRowId) || nAreaRowId < 1) { return null; }
+
+            using SqlConnection oSqlConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn);
+            using SqlCommand oSqlCmd = new SqlCommand(@"
+                SELECT c.row_id, c.city_name
+                FROM   dbo.tbl_area a WITH (NOLOCK)
+                JOIN   dbo.tbl_city c WITH (NOLOCK) ON c.row_id = a.area_belongs2city
+                WHERE  a.row_id = @nAreaRowId;", oSqlConn);
+            oSqlCmd.Parameters.Add("@nAreaRowId", SqlDbType.Int).Value = nAreaRowId;
+
+            oSqlConn.Open();
+            using SqlDataReader oReader = oSqlCmd.ExecuteReader();
+
+            return oReader.Read()
+                ? new ObjectReference { Code = Convert.ToString(oReader["row_id"]), Text = Convert.ToString(oReader["city_name"]) }
+                : null;
+        }
 
         private static LrEntity saveEntityGraphByOrm(LrEntity oPreProcessedEntity, Dictionary<string, string> oPreSaveData, LogisticSessionData oLogisticSessionData)
         {

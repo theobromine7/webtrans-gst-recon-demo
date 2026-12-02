@@ -1918,7 +1918,11 @@ namespace LogisticsCoreApi.DataServices.Transactions.LHSFTL
                     ? oApprovalRecord.RequestJson! : oApprovalRecord.ApprovedEntityJson!;
 
                 oRetData.Add("LhsDataEntity", sEntityJson);
+
                 oRetData.Add("ContractJson", oApprovalRecord.ContractJson ?? "[]");
+                /* The screen needs the LHSADVANCE template to tell an advance line from a charge
+                   line, the same way the entry screen does. */
+                oRetData.Add("LhsAdvanceChargeHeads", JsonConvert.SerializeObject(getChargeHeadsForTemplate("LHSADVANCE", true)));
                 oRetData.Add("ApprovalRecord", JsonConvert.SerializeObject(oApprovalRecord));
                 oRetData.Add("IsApprover", isLhsApprover(oLogisticSessionData) ? "true" : "false");
                 oRetData.Add("StatusMsg", String.Format("LHS request '{0}' loaded", oApprovalRecord.RequestNo));
