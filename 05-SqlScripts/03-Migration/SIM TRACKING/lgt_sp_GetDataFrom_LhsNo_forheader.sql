@@ -7,7 +7,7 @@ GO
 --lgt_sp_GetDataFrom_LhsNo '2539005758'
 --select * from TBL_LHS_DET where lhs_det2lhs_head=268439346
 --select * from TBL_LHS_HEAD  where row_id=268633814
-
+ --lgt_sp_GetDataFrom_LhsNo_forheader 'LBNG0000000001'
 CREATE PROCEDURE lgt_sp_GetDataFrom_LhsNo_forheader
 (
     @LhsNo VARCHAR(50)

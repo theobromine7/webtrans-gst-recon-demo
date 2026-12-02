@@ -29,8 +29,10 @@ const SKIP_CHARGES_IN_DISPLAY = ['ADV', 'BAL', 'TDS'];
 const DEDUCTION_CHARGES = ['MUN', 'BILTY', 'SEZ'];
 /** GST heads the web excludes from base expense before applying GST over it. */
 const GST_CHARGES = ['CGS', 'SGS', 'IGS', 'UGS'];
-/** Freight is rated off the LR, every other displayed head is an advance rated by the contract. */
+/** Freight is rated off the LR; the other heads are rated by the contract or the rate master. */
 const FREIGHT_CHARGE_CODE = 'FRT';
+/** RafaiOrm DataState.DBAction values (see RafaiOrmWrapper). */
+const DB_CREATE = 0, DB_READ = 1, DB_UPDATE = 2, DB_DELETE = 3;
 
 type EntryMode = 'new' | 'view' | 'approve';
 
@@ -54,6 +56,8 @@ export class LhsApprovalEntryPage implements OnInit {
   appDataLists: any = {};
   gdmDetailEmptyRecord: any = null;
   lhsAdvanceEmptyRecord: any = null;
+
+  /* Advances (TBL_LHS_ADVANCE) are shown read-only - see the advances section below. */
 
   /** Set when the page was opened from the list for an existing request. */
   approvalRowId = -1;
@@ -177,6 +181,8 @@ export class LhsApprovalEntryPage implements OnInit {
 
       const emptyRecords = JSON.parse(response.DataOutPackets.LhsEmptyRecords || '{}');
       this.lhsAdvanceEmptyRecord = emptyRecords.LhsAdvance ? JSON.parse(emptyRecords.LhsAdvance) : null;
+      this.setAdvanceChargeHeads(response.DataOutPackets.LhsAdvanceChargeHeads);
+      this.prepareAdvances();
 
       this.isApprover = this.resolveIsApprover();
       this.mode = 'new';
@@ -197,6 +203,9 @@ export class LhsApprovalEntryPage implements OnInit {
       this.entity = JSON.parse(response.DataOutPackets.LhsDataEntity);
       this.approvalRecord = JSON.parse(response.DataOutPackets.ApprovalRecord || '{}');
       this.isApprover = response.DataOutPackets.IsApprover === 'true';
+
+      this.setAdvanceChargeHeads(response.DataOutPackets.LhsAdvanceChargeHeads);
+      this.prepareAdvances();
 
       this.contractByCode = {};
       for (const row of JSON.parse(response.DataOutPackets.ContractJson || '[]')) {
@@ -241,9 +250,14 @@ export class LhsApprovalEntryPage implements OnInit {
     return this.charges.find(x => String(x.ChargeCode || '').toUpperCase() === FREIGHT_CHARGE_CODE) ?? null;
   }
 
-  /** Everything below the Advance divider: the heads the purchase contract actually rates. */
-  get advanceCharges(): any[] {
+  /** Every charge-template head except freight, advance heads among them. */
+  get nonFreightCharges(): any[] {
     return this.charges.filter(x => String(x.ChargeCode || '').toUpperCase() !== FREIGHT_CHARGE_CODE);
+  }
+
+  /** Every editable money line except freight: what the approval decision is made on. */
+  get requestLines(): any[] {
+    return this.nonFreightCharges.concat(this.advanceEntryRows);
   }
 
   contractAmountOf(charge: any): number {
@@ -259,27 +273,229 @@ export class LhsApprovalEntryPage implements OnInit {
     return Number(this.freightCharge?.Amount || 0);
   }
 
-  /** Advance total - the figure the approval decision is made on. Freight is excluded. */
+  /** What is being asked for: every line but freight, charges and advances alike. */
   get requestedAmount(): number {
-    return this.advanceCharges.reduce((sum, x) => sum + Number(x.Amount || 0), 0);
+    return this.requestLines.reduce((sum, x) => sum + Number(x.Amount || 0), 0);
   }
 
   get contractAmount(): number {
-    return this.advanceCharges.reduce((sum, x) => sum + this.contractAmountOf(x), 0);
+    return this.requestLines.reduce((sum, x) => sum + this.contractAmountOf(x), 0);
   }
 
   get exceedsContract(): boolean {
     return this.contractApplied && this.requestedAmount > this.contractAmount;
   }
 
+  /* ------------------------------------------------------------------ advances
+
+     The LHS entry screen is fed by TWO charge templates, and the phone follows the same split:
+
+       LHS          -> the charge heads, saved to TBL_LHS_CHARGES
+       LHSADVANCE   -> the advance heads, saved to TBL_LHS_ADVANCE
+
+     The API resolves both by template id and hands the advance set over as
+     DataOutPackets["LhsAdvanceChargeHeads"] (getChargeHeadsForTemplate("LHSADVANCE")), so which
+     heads count as an advance is master data, not something this page decides. On the web those
+     heads are the charge-head dropdown of the Advance tab; here they are lines in the same grid,
+     marked as advances, and on save they become TBL_LHS_ADVANCE rows.
+
+     A head that sits on both templates still saves once, as an advance: the charge row it also
+     owns is zeroed in the copy that goes to the server. A head on LHSADVANCE alone, which is how
+     live NCC is set up, gets a line of its own from advanceEntryRows.
+
+     Applying the LHS rate master fills these lines in; a purchase contract rates the charge heads.
+     Either way the user has the last word, because the amount stays editable until save.
+  */
+
+  /** The LHSADVANCE template, as the API resolved it: [{ Code: head row_id, Text: title }]. */
+  advanceChargeHeads: any[] = [];
+
+  /** Head row_ids from that template - the test for "is this line an advance". */
+  private advanceHeadIds = new Set<string>();
+
+  /** A line per advance head the LHS charge template does not already carry. */
+  advanceEntryRows: any[] = [];
+
+  private setAdvanceChargeHeads(json: string | undefined): void {
+    this.advanceChargeHeads = JSON.parse(json || '[]');
+    this.advanceHeadIds = new Set<string>(
+      this.advanceChargeHeads.map((head: any) => String(head?.Code ?? '')).filter(code => code !== ''));
+  }
+
+  /** True when this charge row's head is on the LHSADVANCE template. */
+  isAdvanceCharge(charge: any): boolean {
+    return this.advanceHeadIds.has(String(charge?.ChargeHead?.Code ?? ''));
+  }
+
+  /** Charge-template lines that are NOT advances: plain charges. */
+  get chargeOnlyRows(): any[] {
+    return this.nonFreightCharges.filter(x => !this.isAdvanceCharge(x));
+  }
+
+  /** Advance lines, from whichever template carries the head. Both are editable money fields. */
+  get advanceRows(): any[] {
+    return this.nonFreightCharges.filter(x => this.isAdvanceCharge(x)).concat(this.advanceEntryRows);
+  }
+
+  /** Advance rows already saved against this LHS (an existing request being viewed). */
+  get savedAdvances(): any[] {
+    return (this.entity?.lhsAdvances || []).filter(
+      (x: any) => x?.DataState?.DBAction !== DB_DELETE && x?.DataState?.DBAction !== DB_CREATE);
+  }
+
+  /** The web's "Less ADVANCE": every advance line plus whatever the LHS already had. */
+  get totalAdvance(): number {
+    const onScreen = this.advanceRows.reduce((sum: number, x: any) => sum + (Number(x.Amount) || 0), 0);
+    return onScreen + this.savedAdvances.reduce((sum: number, x: any) => sum + (Number(x.Amount) || 0), 0);
+  }
+
+  get hasAdvanceRows(): boolean {
+    return this.advanceRows.length > 0 || this.savedAdvances.length > 0;
+  }
+
   /**
-   * DISPLAY ONLY - what is still payable on the freight once the advance heads come off, the way
-   * the spec sheet works it out (50000 freight less 25000+5000+2000+4000+1000 = 13000).
-   * It is deliberately never written onto the entity: what gets SAVED is the web's figure, set in
-   * recalculate() below, so an LHS reads the same whichever screen opens it.
+   * The entity to send. A copy, so moving money from the charge rows to the advance rows does not
+   * rewrite the screen the user is looking at - a failed save leaves their figures intact.
+   */
+  private buildEntityForSave(): any {
+    const payload = JSON.parse(JSON.stringify(this.entity));
+
+    if (!Array.isArray(payload.lhsAdvances)) { payload.lhsAdvances = []; }
+    /* Keep the rows the database already has; rebuild the ones this screen contributes. */
+    payload.lhsAdvances = payload.lhsAdvances.filter((x: any) => x?.DataState?.DBAction !== DB_CREATE);
+
+    for (const row of this.advanceRows) {
+      const amount = Number(row.Amount) || 0;
+      if (amount <= 0) { continue; }
+      payload.lhsAdvances.push(this.newAdvanceRecord(row.ChargeHead, amount));
+    }
+
+    /* A head on both templates would otherwise be paid twice: once as a charge, once as an
+       advance. The advance is the one the web keeps, so the charge side goes to zero. */
+    for (const charge of payload.lhsCharges || []) {
+      if (this.isAdvanceCharge(charge)) { charge.Amount = 0; }
+    }
+
+    payload.lhsAdvances.forEach((row: any, index: number) => { row.AdvanceIndexNo = index; });
+    return payload;
+  }
+
+  /** One TBL_LHS_ADVANCE row, off the empty record the API handed us so no field is missed. */
+  private newAdvanceRecord(chargeHead: any, amount: number): any {
+    const advance = this.lhsAdvanceEmptyRecord
+      ? JSON.parse(JSON.stringify(this.lhsAdvanceEmptyRecord))
+      : { PayableAtBranch: { Code: '-1', Text: '' }, BankName: { Code: '-1', Text: '' } };
+
+    advance.DataState = { DBAction: DB_CREATE };
+    advance.RowId = -1;
+    advance.Amount = amount;
+    advance.ChargeHead = {
+      Code: String(chargeHead?.Code ?? '-1'),
+      Text: String(chargeHead?.Text ?? ''),
+    };
+    advance.PayMode = this.defaultPayMode(advance.PayMode);
+    advance.BankName = advance.BankName || { Code: '-1', Text: '' };
+    advance.ChequeOrTransactionId = advance.ChequeOrTransactionId || '';
+    advance.PayDate = advance.PayDate || { EntryValue: '', SqlValue: '', EntryFormat: 'dd/MM/yyyy' };
+    advance.ChequeOrTransactionDate = advance.ChequeOrTransactionDate
+      || { EntryValue: '', SqlValue: '', EntryFormat: 'dd/MM/yyyy' };
+
+    /* The API parses this with ParseExact on save, so it has to be filled and in format. */
+    this.setAdvanceDateFromIso(advance.PayDate, this.lhsDateIso());
+    return advance;
+  }
+
+  /**
+   * tbl_lhs_advance.pay_mode2app_list_elm is NOT NULL, and this screen deliberately asks for an
+   * amount and nothing else, so every advance needs a mode of pay without the user picking one.
+   * It comes from BILL_RECEIPT_TYPES, the list behind the web's Mode of Pay dropdown: the element
+   * flagged IsDefault, which is Cash - so no cheque or transaction detail is wanted either.
+   */
+  private defaultPayMode(current?: any): any {
+    if (Number(current?.Code ?? -1) > 0) { return current; }
+
+    const modes: any[] = this.appDataLists?.['BILL_RECEIPT_TYPES'] || [];
+    const chosen = modes.find((x: any) => x?.IsDefault === true && Number(x?.Code ?? -1) > 0)
+      ?? modes.find((x: any) => String(x?.RefText ?? '').toUpperCase() === 'CASH')
+      ?? modes.find((x: any) => Number(x?.Code ?? -1) > 0);
+
+    return chosen
+      ? { Code: String(chosen.Code), Text: String(chosen.Text ?? '') }
+      : (current || { Code: '-1', Text: '' });
+  }
+
+  /** dd/MM/yyyy plus the SQL twin the entity carries, from an ISO date. */
+  private setAdvanceDateFromIso(date: any, iso: string): void {
+    const parts = String(iso ?? '').substring(0, 10).split('-');
+    if (parts.length !== 3) { return; }
+    date.EntryValue = `${parts[2]}/${parts[1]}/${parts[0]}`;
+    date.SqlValue = UtilityService.convertEntryDateToSqlString(date.EntryValue);
+    date.EntryFormat = date.EntryFormat || 'dd/MM/yyyy';
+  }
+
+  private lhsDateIso(): string {
+    const raw = this.entity?.lhsHead?.CreateDate || this.entity?.lhsHead?.EntryDate;
+    const parsed = raw ? new Date(raw) : new Date();
+    const date = isNaN(parsed.getTime()) ? new Date() : parsed;
+    const pad = (value: number) => String(value).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  }
+
+  /**
+   * Saved rows can be missing a field the entity expects, so fill the gaps rather than guard every
+   * read; then give every advance head that has no charge row a line of its own.
+   */
+  private prepareAdvances(): void {
+    if (!this.entity) { return; }
+    if (!Array.isArray(this.entity.lhsAdvances)) { this.entity.lhsAdvances = []; }
+
+    this.entity.lhsAdvances.forEach((advance: any, index: number) => {
+      advance.DataState = advance.DataState || { DBAction: DB_READ };
+      advance.ChargeHead = advance.ChargeHead || { Code: '-1', Text: '' };
+      advance.PayMode = this.defaultPayMode(advance.PayMode);
+      advance.PayableAtBranch = advance.PayableAtBranch || { Code: '-1', Text: '' };
+      advance.BankName = advance.BankName || { Code: '-1', Text: '' };
+      advance.PayDate = advance.PayDate || { EntryValue: '', SqlValue: '' };
+      advance.ChequeOrTransactionDate = advance.ChequeOrTransactionDate || { EntryValue: '', SqlValue: '' };
+      advance.Amount = Number(advance.Amount) || 0;
+      advance.AdvanceIndexNo = index;
+    });
+
+    this.buildAdvanceEntryRows();
+  }
+
+  /**
+   * One editable line per LHSADVANCE head the LHS charge template does not carry. That is how live
+   * NCC is set up: the advance heads live on their own template, so without these lines there
+   * would be nothing on screen to enter an advance into.
+   */
+  private buildAdvanceEntryRows(): void {
+    /* Only the lines actually on screen count as "already there". @ADV is on the LHS charge
+       template too, but the grid hides it exactly as the web does, so it needs a line here. */
+    const onChargeTemplate = new Set<string>(
+      this.nonFreightCharges.map((x: any) => String(x?.ChargeHead?.Code ?? '')));
+
+    const existing = new Map<string, any>(
+      this.advanceEntryRows.map((row: any) => [String(row.ChargeHead?.Code ?? ''), row]));
+
+    this.advanceEntryRows = this.advanceChargeHeads
+      .filter((head: any) => !onChargeTemplate.has(String(head?.Code ?? '')))
+      .map((head: any) => existing.get(String(head?.Code ?? '')) ?? {
+        ChargeCode: '',
+        ChargeHead: { Code: String(head?.Code ?? '-1'), Text: String(head?.Text ?? '') },
+        Amount: 0,
+      });
+  }
+
+  /**
+   * The web's BALANCE, which is also what gets saved: total expense, less the advance total,
+   * less TDS, plus additional expense. recalculate() below writes it onto the head as the user
+   * edits the charges, so the screen and the saved LHS always agree - the phone used to show a
+   * different figure (freight minus the charge heads) and that is what made the same LHS read
+   * 106 on the web and -46 here.
    */
   get balanceAmount(): number {
-    return this.freightAmount - this.requestedAmount;
+    return Number(this.entity?.lhsHead?.BalanceAmount ?? 0);
   }
 
   /**
@@ -300,6 +516,13 @@ export class LhsApprovalEntryPage implements OnInit {
       const code = String(charge.ChargeCode || '').toUpperCase();
       const amount = Number(charge.Amount) || 0;
 
+      /* An advance head is money paid out, not an expense of the trip. totalAdvance below takes
+         it off in full, so it is left out of base expense AND out of the deduction handling -
+         the deduction rule exists to pull a head back out of base expense, and a head that was
+         never added would otherwise come off twice. MUNSHIYANA is both, which is how a 45,000
+         expense with 8,500 of advance read 33,500 instead of 36,500. */
+      if (this.isAdvanceCharge(charge)) { continue; }
+
       if (SKIP_CHARGES_IN_DISPLAY.indexOf(code) < 0 && GST_CHARGES.indexOf(code) < 0) {
         baseExpense = baseExpense + amount;
       }
@@ -310,11 +533,9 @@ export class LhsApprovalEntryPage implements OnInit {
 
     baseExpense = baseExpense - deductions - deductions;
 
-    /* The web sums its Advance tab here. The phone has no such tab, so this is always zero -
-       the advance heads are already counted inside baseExpense, exactly as on the web. */
-    const totalAdvance = (this.entity.lhsAdvances || [])
-      .filter((x: any) => x?.DataState?.DBAction !== 3)
-      .reduce((sum: number, x: any) => sum + (Number(x.Amount) || 0), 0);
+    /* The same "Less ADVANCE" the grid shows: every LHSADVANCE head plus the rows the LHS
+       already had. It comes off the expense rather than adding to it. */
+    const totalAdvance = this.totalAdvance;
 
     const tdsPercentage = Number(this.entity.lhsHead.TdsPercentage || 0);
     const tdsAmount = Number(((baseExpense + deductions) * (tdsPercentage / 100)).toFixed(2));
@@ -464,11 +685,23 @@ export class LhsApprovalEntryPage implements OnInit {
       const result = JSON.parse(response.DataOutPackets.applyLhsPurchaseContract || '{}');
       const applied = result.lhsApplyContractCharges || [];
 
-      /* Record the contract rate per head. TBL_LHS_CHARGES.contractual_amount is not written by
-         the save path, so this snapshot is what the approval screen reads back later. */
+      /* Two sources come back through this one call: the LHS RATE MASTER (tbl_route_master /
+         LHS_RATE, keyed on from branch + to city + vehicle type), which applyLhsRateSheet()
+         labels "LHS Rate Master", and otherwise a PURCHASE CONTRACT from
+         lgt_sp_ApplyLhsPurchaseContract. Both rate charge heads, so both land the same way: on
+         the line that owns the head. Which table that line ends up in is decided by the charge
+         templates, not by where the rate came from - see the advances section above.
+
+         TBL_LHS_CHARGES.contractual_amount is not written by the save path, so contractByCode is
+         the snapshot the approval screen reads back later. */
+      const fromRateMaster =
+        String(result.lhsAppliedContractInfo?.WhichGeoScope || '').trim().toUpperCase() === 'LHS RATE MASTER';
+
       this.contractByCode = {};
+
       for (const contractCharge of applied) {
         const code = String(contractCharge.ChargeCode || '').toUpperCase();
+        const headId = String(contractCharge.ChargeHead?.Code ?? '');
         const rate = Number(contractCharge.AmountRate || 0);
         this.contractByCode[code] = rate;
 
@@ -478,6 +711,15 @@ export class LhsApprovalEntryPage implements OnInit {
           charge.Amount = rate;
           charge.ContractualAmount = rate;
           charge.AppliedChargeScopeRowId = contractCharge.ChargeScopeRowId;
+          continue;
+        }
+
+        /* No charge row owns this head, so it is an advance-only head: fill its own line. */
+        const advanceRow = this.advanceEntryRows
+          .find((x: any) => String(x.ChargeHead?.Code ?? '') === headId);
+        if (advanceRow) {
+          advanceRow.Amount = rate;
+          advanceRow.ChargeCode = code;
         }
       }
 
@@ -485,8 +727,9 @@ export class LhsApprovalEntryPage implements OnInit {
       head.AppliedContractCount = Number(head.AppliedContractCount || 0) + 1;
       this.recalculate();
 
-      await this.apiMessages.show(response, 'LHS Approval',
-        `Contract applied to ${applied.length} charge head(s).`);
+      await this.apiMessages.show(response, 'LHS Approval', fromRateMaster
+        ? `LHS rate applied to ${applied.length} charge head(s); they save as advance.`
+        : `Contract applied to ${applied.length} charge head(s).`);
     });
   }
 
@@ -524,8 +767,9 @@ export class LhsApprovalEntryPage implements OnInit {
     this.saving = true;
 
     const head = this.entity.lhsHead;
+    /* The advance heads leave as TBL_LHS_ADVANCE rows, carrying whatever is in the grid. */
     const request = {
-      EntityJson: JSON.stringify(this.entity),
+      EntityJson: JSON.stringify(this.buildEntityForSave()),
       ContractJson: this.buildContractJson(),
       PayOnAccountOnly: this.payOnAccountOnly,
       GcNo: this.gcNo.trim(),
@@ -572,7 +816,7 @@ export class LhsApprovalEntryPage implements OnInit {
       ApprovalRowId: this.approvalRowId,
       Decision: decision,
       Reason: this.rejectionReason.trim(),
-      EntityJson: JSON.stringify(this.entity),
+      EntityJson: JSON.stringify(this.buildEntityForSave()),
     };
 
     this.api.getPostApiResponse(this.componentId, 'decideLhsApproval', {

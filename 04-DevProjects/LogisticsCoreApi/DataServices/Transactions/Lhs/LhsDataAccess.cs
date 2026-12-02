@@ -307,7 +307,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.Lhs
                             {
                                 oLhsEntity.lhsHead = (LhsHead)aDataObjects[0];
                             }
-                    //        ApiLogService.writeApiLog(LogType.Debug, "getLhsEntityGraph() 01", String.Format("Existing LHS entity {0} {1} {2}", nEntityRowId, oLogisticSessionData.LoginBranch.Code!, oLhsEntity.lhsHead.IsDisableModify));
+                            //        ApiLogService.writeApiLog(LogType.Debug, "getLhsEntityGraph() 01", String.Format("Existing LHS entity {0} {1} {2}", nEntityRowId, oLogisticSessionData.LoginBranch.Code!, oLhsEntity.lhsHead.IsDisableModify));
 
                             // Read 2nd result i.e. lhsDetails
                             if (oSqlReader.NextResult())
@@ -584,26 +584,26 @@ namespace LogisticsCoreApi.DataServices.Transactions.Lhs
                     oRetData.Add("StatusMsg", String.Format(sStatusMsg, oSavedLhsEntity.lhsHead.LhsNo!));
                     //TraqoApiRajK trip = new TraqoApiRajK();
 
-                   // TripCreateAPI.CreateTrip(oSavedLhsEntity.lhsHead.LhsNo);
+                    // TripCreateAPI.CreateTrip(oSavedLhsEntity.lhsHead.LhsNo);
 
                     if (lIsNewLhsEntry)
                     {
                         if (oSavedLhsEntity.lhsHead.IsCreateTripId == 1)
                         {
-                        try
-                        {
-                            TripCreateAPI.CreateTrip(oSavedLhsEntity.lhsHead.LhsNo);
+                            try
+                            {
+                                TripCreateAPI.CreateTrip(oSavedLhsEntity.lhsHead.LhsNo);
+
+                            }
+                            catch (Exception ex)
+                            {
+                                throw new Exception("Error during Create TripId for lhs: " + oSavedLhsEntity.lhsHead.LhsNo + " - " + ex.Message, ex);
+
+                            }
 
                         }
-                        catch (Exception ex)
-                        {
-                            throw new Exception("Error during Create TripId for lhs: " + oSavedLhsEntity.lhsHead.LhsNo + " - " + ex.Message, ex);
 
-                        }
-
-                        }
-
-                            oRetData.Add("DataEntity", JsonConvert.SerializeObject(getLhsEntityGraph(-1, oLogisticSessionData)));
+                        oRetData.Add("DataEntity", JsonConvert.SerializeObject(getLhsEntityGraph(-1, oLogisticSessionData)));
                     }
                     else
                     {
@@ -708,10 +708,11 @@ namespace LogisticsCoreApi.DataServices.Transactions.Lhs
                 if (sMessage.Length > 0) { oResponse.Result = -1; oResponse.ErrorMsg = sMessage; break; }
 
             }
-            
-                string nLoginBranch = oLogisticSessionData.LoginBranch.Code;
-                string nVehicleId = oUserEntryLhsEntity.lhsHead.VehicleRtoNo.Code;
-            if(oUserEntryLhsEntity.lhsHead.RowId <= 0 || oUserEntryLhsEntity.lhsHead.PriviousRtoNo != oUserEntryLhsEntity.lhsHead.VehicleRtoNo.Text) { 
+
+            string nLoginBranch = oLogisticSessionData.LoginBranch.Code;
+            string nVehicleId = oUserEntryLhsEntity.lhsHead.VehicleRtoNo.Code;
+            if (oUserEntryLhsEntity.lhsHead.RowId <= 0 || oUserEntryLhsEntity.lhsHead.PriviousRtoNo != oUserEntryLhsEntity.lhsHead.VehicleRtoNo.Text)
+            {
                 using (SqlConnection oSqlConn = new SqlConnection(RafaiWFOrmConfig.Main_MSSQL_Conn))
                 {
                     using (SqlCommand oSqlCmd = new SqlCommand("lgt_sp_isvehiclereadytoload", oSqlConn))
@@ -743,8 +744,8 @@ namespace LogisticsCoreApi.DataServices.Transactions.Lhs
                             throw new Exception("Error during vehicle readiness validation: " + ex.Message);
                         }
                     }
-                
-            }
+
+                }
 
             }
             return oResponse;
@@ -850,6 +851,7 @@ namespace LogisticsCoreApi.DataServices.Transactions.Lhs
                     oSqlCmd.Parameters.AddWithValue("@GdmRowIds", sAddedGdmRowIds);
                     oSqlCmd.Parameters.AddWithValue("@FromBranchRowId", oLogisticSessionData.LoginBranch.Code);
                     oSqlCmd.Parameters.AddWithValue("@FinalBranchRowId", oUserEntryLhsEntity.lhsHead.FinalBranch.Code);
+                    oSqlCmd.Parameters.AddWithValue("@LhsRowId", oUserEntryLhsEntity.lhsHead.RowId);
 
                     try
                     {
@@ -899,12 +901,12 @@ namespace LogisticsCoreApi.DataServices.Transactions.Lhs
             LhsAdvance oLhsAdvance = (LhsAdvance)RafaiWFOrmImplementation.getNewDataObject(typeof(LhsAdvance));
             LhsRoute oLhsRoute = (LhsRoute)RafaiWFOrmImplementation.getNewDataObject(typeof(LhsRoute));
 
-          
 
-           
 
-           
-            
+
+
+
+
             Dictionary<string, string> oRetValue = new Dictionary<string, string>();
             LogisticSessionData oLogisticSessionData = AppDataAccess.retrieveLegacyLoginSessionData(oCoreSessionData);
 
@@ -929,11 +931,11 @@ namespace LogisticsCoreApi.DataServices.Transactions.Lhs
                 lhsEntity.lhsHead.DataState = lhsEntity.lhsHead.DataState ?? new DataState();
                 lhsEntity.lhsHead.DataState.DBAction = 0;
                 //lhsEntity.lhsHead.CreatedDate = DateTime.UtcNow;
-                
+
 
                 lhsEntity.lhsHead.VehicleNo = string.Empty;
                 lhsEntity.lhsHead.TotalAdvance = 0.0;
-               
+
                 lhsEntity.lhsHead.BalanceAmount = 0.0;
 
                 if (lhsEntity.lhsHead.VehicleRtoNo != null)
@@ -1073,7 +1075,11 @@ namespace LogisticsCoreApi.DataServices.Transactions.Lhs
 	                    @sFinancialYear = '{3}',   
                         @sAddedGdmRowIds = '{4}', 
                         @sDeletedGdmRowIds = '{5}',
-                        @sLhsJsonEntity = @sLhsJsonEntity;";
+                        @sLhsJsonEntity = @sLhsJsonEntity;
+
+                    exec lgt_sp_EnsureRoundTripLhsRoute
+                        @nLhsHeadRowId = {0},
+                        @lIsNewLhsEntry = {1};";
 
             sPostSaveSql = String.Format(sPostSaveSql,
                     oPreProcessedLhsEntity.lhsHead.RowId, (@lIsNewLhsEntry ? "1" : "0"),

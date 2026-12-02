@@ -5,7 +5,7 @@
 */
   --- lgt_sp_getLhsEntityGraph 268564590  , 268436362  select * from tbl_branch where branch_name like '%bhiw%' 
   --- lgt_sp_getLhsEntityGraph 268562264  , 268436362  select * from tbl_branch where branch_name like '%bhiw%'
- --  lgt_sp_getLhsEntityGraphftl  268678639,268436333
+ --  lgt_sp_getLhsEntityGraphftl  268669971,268436333
 if exists(select 1 from sys.objects where lower(name) = 'lgt_sp_getLhsEntityGraphftl' and type = 'P')
 begin
    drop procedure lgt_sp_getLhsEntityGraphftl;

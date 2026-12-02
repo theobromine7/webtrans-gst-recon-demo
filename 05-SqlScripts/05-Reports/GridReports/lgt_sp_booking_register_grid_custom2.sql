@@ -1,7 +1,10 @@
- 
+--  lgt_sp_booking_register_grid_custom2
+--  Change: MR No / Rec Date now also read from the sales-challan receipt path
+--          (GC -> tbl_challen_details_sales -> tbl_challen_head_sales -> TBL_REFERENCE
+--           -> tbl_receipt_det -> tbl_receipts_head). This path is used as a fallback
+--          after the old path, so GCs that already get an MR No keep it.
+--  Test: lgt_sp_booking_register_grid_custom2 '2026-11-24','2026-12-01','','','','','','','','',''
 
-
-  -- lgt_sp_booking_register_grid_custom2 '2026-07-01','2026-07-07','','','','','','','','',''   
 Alter procedure lgt_sp_booking_register_grid_custom2(      
  @sFromDate varchar(10),       
  @sToDate varchar(10),      
@@ -376,34 +379,80 @@ AND ( EXISTS (
   inner join tbl_bus_cust consignee on gc_data.consignee_row_id = consignee.row_id      
       left outer join tbl_contact sales_contact on billing_party.bus_cust_sales_exe2contact = sales_contact.row_id;      
       
- update @aGcData
- set cs_no = chal_head.challen_id
+ -- CS No and Bill No: a challan can be linked to a GC in two places
+ --   1) tbl_lr_charges.lr_chrg_challan2challen -> tbl_challen_head
+ --   2) tbl_challen_details_sales -> tbl_challen_head_sales
+ -- Both are read and the challan TYPE decides the column: 'CS' -> CS No, 'CR' -> Bill No (+ Bill Date).
+ declare @aGcChallan table (gc_row_id int, challan_type varchar(50), challen_id varchar(200), create_dt datetime2, challan_row_id int);
+
+ insert into @aGcChallan (gc_row_id, challan_type, challen_id, create_dt, challan_row_id)
+ select gc_data.gc_row_id, chal_head.chal_sale_sub_type, chal_head.challen_id, chal_head.create_dt, chal_head.row_id
  from @aGcData gc_data
   inner join tbl_lr_charges lr_charges on gc_data.gc_row_id = lr_charges.lr_chrg_item2lr_head
   inner join tbl_challen_head chal_head on lr_charges.lr_chrg_challan2challen = chal_head.row_id
- where chal_head.chal_sale_sub_type = 'CS';
-      
+ where chal_head.chal_sale_sub_type in ('CS', 'CR');
+
+ insert into @aGcChallan (gc_row_id, challan_type, challen_id, create_dt, challan_row_id)
+ select gc_data.gc_row_id, sales_challan.chal_sale_sub_type, sales_challan.challen_id, sales_challan.create_dt, sales_challan.row_id
+ from @aGcData gc_data
+  inner join dbo.TBL_CHALLEN_DETAILS_SALES sales_challan_detail on sales_challan_detail.chal_for2challr_head = gc_data.gc_row_id
+  inner join dbo.TBL_CHALLEN_HEAD_SALES sales_challan on sales_challan.row_id = sales_challan_detail.chal_for2chal_head
+ where sales_challan.chal_sale_sub_type in ('CS', 'CR');
+
+ update @aGcData
+ set cs_no = chal_head.challen_id
+ from @aGcData gc_data
+   cross apply (
+     select top (1) gc_challan.challen_id
+     from @aGcChallan gc_challan
+     where gc_challan.gc_row_id = gc_data.gc_row_id
+       and gc_challan.challan_type = 'CS'
+     order by gc_challan.create_dt desc, gc_challan.challan_row_id desc
+   ) as chal_head;
+
  update @aGcData
  set bill_no = chal_head.challen_id, bill_date = chal_head.create_dt
  from @aGcData gc_data
    cross apply (
-     select top (1) sales_challan.challen_id, sales_challan.create_dt
-     from dbo.TBL_CHALLEN_DETAILS_SALES sales_challan_detail
-     inner join dbo.TBL_CHALLEN_HEAD_SALES sales_challan
-       on sales_challan.row_id = sales_challan_detail.chal_for2chal_head
-     where sales_challan_detail.chal_for2challr_head = gc_data.gc_row_id
-       and sales_challan.chal_sale_sub_type = 'CR'
-     order by sales_challan.create_dt desc, sales_challan.row_id desc
+     select top (1) gc_challan.challen_id, gc_challan.create_dt
+     from @aGcChallan gc_challan
+     where gc_challan.gc_row_id = gc_data.gc_row_id
+       and gc_challan.challan_type = 'CR'
+     order by gc_challan.create_dt desc, gc_challan.challan_row_id desc
    ) as chal_head;
       
- update @aGcData       
- set mr_no = bill_recpt.bill_number, rec_date = bill_recpt.billdate      
- from @aGcData gc_data      
-  inner join tbl_lr_charges lr_charges on gc_data.gc_row_id = lr_charges.lr_chrg_item2lr_head      
-  inner join tbl_challen_head chal_head on lr_charges.lr_chrg_challan2challen = chal_head.row_id      
-  inner join tbl_bill_challans_det bill_recpt_dtl on bill_recpt_dtl.bill_chal2challan = chal_head.row_id      
-  inner join tbl_bill_receipts bill_recpt on bill_recpt.row_id = bill_recpt_dtl.bill_chal_det2bill_receipt      
- where bill_recpt_dtl.bill_chal2challan = chal_head.row_id;      
+ -- MR No / Rec Date, pass 1 (old path): GC -> tbl_lr_charges -> tbl_challen_head -> tbl_bill_challans_det -> receipt.
+ -- tbl_bill_challans_det.bill_chal_det2bill_receipt points to tbl_receipts_head on some databases
+ -- and to TBL_BILL_RECEIPTS on others. tbl_receipts_head is read first; TBL_BILL_RECEIPTS is the fallback.
+ update @aGcData
+ set mr_no = coalesce(receipt_head.bill_number, bill_receipt.bill_number), rec_date = coalesce(receipt_head.billdate, bill_receipt.billdate)
+ from @aGcData gc_data
+  inner join tbl_lr_charges lr_charges on gc_data.gc_row_id = lr_charges.lr_chrg_item2lr_head
+  inner join tbl_challen_head chal_head on lr_charges.lr_chrg_challan2challen = chal_head.row_id
+  inner join tbl_bill_challans_det bill_recpt_dtl on bill_recpt_dtl.bill_chal2challan = chal_head.row_id
+  left outer join tbl_receipts_head receipt_head on receipt_head.row_id = bill_recpt_dtl.bill_chal_det2bill_receipt
+  left outer join tbl_bill_receipts bill_receipt on bill_receipt.row_id = bill_recpt_dtl.bill_chal_det2bill_receipt
+ where bill_recpt_dtl.bill_chal2challan = chal_head.row_id
+   and (receipt_head.row_id is not null or bill_receipt.row_id is not null);
+
+ -- MR No / Rec Date, pass 2 (sales-challan path, CR bills):
+ -- GC -> tbl_challen_details_sales -> tbl_challen_head_sales -> TBL_REFERENCE -> tbl_receipt_det -> tbl_receipts_head.
+ -- Only fills GCs that still have no MR No after pass 1. If a GC has several receipts, the latest one is shown.
+ update @aGcData
+ set mr_no = rcpt.bill_number, rec_date = rcpt.billdate
+ from @aGcData gc_data
+  cross apply (
+    select top (1) rh.bill_number, rh.billdate
+    from tbl_challen_details_sales cd
+     inner join tbl_challen_head_sales ch on cd.chal_for2chal_head = ch.row_id
+     inner join [TBL_REFERENCE] rf on rf._f_row_id = ch.row_id and rf.referenceid = ch.challen_id
+     inner join tbl_receipt_det rd on rd.recdet2chalen_head = rf.row_id
+     inner join tbl_receipts_head rh on rd.recdet2rec_head = rh.row_id
+    where cd.chal_for2challr_head = gc_data.gc_row_id
+      and ch.chal_sale_sub_type = 'CR'
+    order by rh.billdate desc, rh.row_id desc
+  ) rcpt
+ where gc_data.mr_no is null;
        
  update @aGcData      
   set gc_amount = booking_sum_qry.sum_amount, deduction_amount = isnull(ded_sum_qry.sum_amount,0),       
@@ -630,5 +679,4 @@ LEFT JOIN TBL_BUS_CUST vehicle_owner ON vehicle_owner.row_id = vehicle.veh_owner
       
  set @sDebugTimeStamps = concat(@sDebugTimeStamps, 'End of execution = ',convert(varchar(50), getdate() , 126), @sNewLine);      
  print @sDebugTimeStamps;      
-end;      
-
+end;

@@ -118,16 +118,29 @@ IF ISNULL(@ADCHeadId, 0) = 0
     THROW 51202, 'Charge head @ADC was not found.', 1;
 
 -- Process all challans for this settlement, including NULL and zero amounts
+--DECLARE additional_charge_cursor CURSOR LOCAL FAST_FORWARD FOR
+--    SELECT
+--        sd.challen2challen_head,
+--        CONVERT(DECIMAL(19,4), SUM(ISNULL(sd.additionalcharge, 0)))
+--    FROM dbo.TBL_settlement_detail AS sd
+--    WHERE sd.challen2challen_head IS NOT NULL
+--      AND ISNULL(sd.is_cancel, 0) = 0
+--    GROUP BY sd.challen2challen_head
+--    ORDER BY sd.challen2challen_head;
 DECLARE additional_charge_cursor CURSOR LOCAL FAST_FORWARD FOR
     SELECT
-        sd.challen2challen_head,
+        x.challen2challen_head,
         CONVERT(DECIMAL(19,4), SUM(ISNULL(sd.additionalcharge, 0)))
-    FROM dbo.TBL_settlement_detail AS sd
-    WHERE sd.challen2challen_head IS NOT NULL
-      AND ISNULL(sd.is_cancel, 0) = 0
-    GROUP BY sd.challen2challen_head
-    ORDER BY sd.challen2challen_head;
-
+    FROM (SELECT DISTINCT challen2challen_head
+          FROM dbo.TBL_settlement_detail
+          WHERE set_for2st_head = @settHead
+            AND challen2challen_head IS NOT NULL
+            AND ISNULL(is_cancel, 0) = 0) AS x
+    JOIN dbo.TBL_settlement_detail AS sd
+      ON sd.challen2challen_head = x.challen2challen_head
+     AND ISNULL(sd.is_cancel, 0) = 0
+    GROUP BY x.challen2challen_head
+    ORDER BY x.challen2challen_head;
 OPEN additional_charge_cursor;
 
 FETCH NEXT FROM additional_charge_cursor
@@ -369,16 +382,40 @@ DEALLOCATE additional_charge_cursor;
 
                  
 
-				 update LH set LH.lr_ops_status2app_elm=CDS.last_lr_ops_status2app_elm , LH.OPS_STATUS=CDS.last_lr_ops_status2app_elm                 
+				 --update LH set LH.lr_ops_status2app_elm=CDS.last_lr_ops_status2app_elm , LH.OPS_STATUS=CDS.last_lr_ops_status2app_elm                 
 
-				 FROM TBL_CHALLEN_DETAILS_SALES CDS                
+				 --FROM TBL_CHALLEN_DETAILS_SALES CDS                
 
-						inner join TBL_LR_HEAD LH on LH.row_id= CDS.chal_for2challr_head                
+					--	inner join TBL_LR_HEAD LH on LH.row_id= CDS.chal_for2challr_head                
 
-				 WHERE CDS.chal_for2chal_head IN                
+				 --WHERE CDS.chal_for2chal_head IN                
 
-							(select cast( isnull(item,0) as int) as item from dbo.SplitString(@sDeletedGcRowIds,','))                          
-
+					--		(select cast( isnull(item,0) as int) as item
+					--		from dbo.SplitString(@sDeletedGcRowIds,','))                          
+					UPDATE LH
+                 SET LH.lr_ops_status2app_elm = CDS.last_lr_ops_status2app_elm,
+                     LH.OPS_STATUS            = CDS.last_lr_ops_status2app_elm
+                 FROM dbo.TBL_CHALLEN_DETAILS_SALES CDS
+                 INNER JOIN dbo.TBL_LR_HEAD LH
+                     ON LH.row_id = CDS.chal_for2challr_head
+                 WHERE CDS.chal_for2chal_head IN
+                 (
+                     SELECT TRY_CONVERT(INT, item)
+                     FROM dbo.SplitString(@sDeletedGcRowIds, ',')
+                     WHERE TRY_CONVERT(INT, item) IS NOT NULL
+                 )
+                 AND NOT EXISTS
+                 (
+                     SELECT 1
+                     FROM dbo.TBL_SETTLEMENT_DETAIL SD2
+                     INNER JOIN dbo.TBL_SETTLEMENT_HEAD SH2
+                         ON SH2.row_id = SD2.set_for2st_head
+                     WHERE SD2.lr2lr_head = LH.row_id
+                       AND ISNULL(SD2.is_cancel, 0) = 0
+                       AND ISNULL(SH2.isFinal, 0) = 1
+                       AND SD2.ops_status2app_elm IN
+                           (@DELIVERY_DONE, @RETURN_T, @RTO_T)
+                 );
                                     
 
 				if @settlement_by =1                                    

@@ -14,3 +14,4 @@ VALUES ( N'SelectRegionForParty_Master', 0, 0, 0, 1, N'Select Region', NULL, NUL
 NULL, 2, 1, 200, 0, NULL,  N'[{ "title": "Region Name", "data": "Text", "width": 170 }]', 1, N'', N'lgt_sp_SelectRegion_Party_Master')
 
 go
+exec sp_helptext lgt_sp_SelectRegion_Party_Master

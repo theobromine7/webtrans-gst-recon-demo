@@ -30,7 +30,7 @@
                </button>
                <button type="button" class="btn btn-success btn-icon-text btn-fw"
                   (click)="lhsEntryInvokeSaveApi($event)"
-                  [disabled]="isChargeInputDisabled('oLhsDataEntity.lhsCharges')">
+                  [disabled]="isLhsSaveDisabled(oLhsDataEntity.lhsCharges)">
                   <i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
                </button>
             </div>
@@ -53,6 +53,16 @@
                                  [ngModelOptions]="{standalone: true}"
                                  [disabled]="processLhsEnableDisableDataMatrix('DirectPrintNewLhs')" />
                               <label for="DirectPrintNewGdm">Direct Print LHS</label>
+                           </a>
+                        </div>
+
+                        <div class="d-flex inline-checkbox-div mr10">
+                           <a>
+                              <input type="checkbox" id="IsRoundTrip"
+                                 [(ngModel)]="oLhsDataEntity.lhsHead.IsRoundTrip"
+                                 [ngModelOptions]="{standalone: true}"
+                                 [disabled]="!oRafaiOrmWrapper.isDataRecordMarkedAsCreate(oLhsDataEntity.lhsHead)" />
+                              <label for="IsRoundTrip">Round Trip</label>
                            </a>
                         </div>
 
@@ -782,7 +792,7 @@
             <button type="button" class="btn btn-outline-secondary btn-fw" (click)="lhsPrint('')"
                [disabled]="processLhsEnableDisableDataMatrix('btnPrint')">Print</button>
             <button #btnSaveLhsEntry id="btnSaveLhsEntry" type="button" class="btn btn-success btn-icon-text btn-fw"
-               (click)="lhsEntryInvokeSaveApi($event)" [disabled]="isChargeInputDisabled(oLhsDataEntity.lhsCharges)">
+               (click)="lhsEntryInvokeSaveApi($event)" [disabled]="isLhsSaveDisabled(oLhsDataEntity.lhsCharges)">
                <i class="mdi mdi-content-save action-btn-icon-prepend"></i> Save
             </button>
             <!--</div>-->

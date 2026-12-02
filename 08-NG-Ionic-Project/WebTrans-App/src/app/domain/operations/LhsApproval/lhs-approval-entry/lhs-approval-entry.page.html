@@ -128,11 +128,11 @@
             (ionInput)="recalculate()"></ion-input>
         </div>
 
-        <!-- Everything below here is rated by the purchase contract and drives the approval check. -->
-        <div class="charge-divider"><span>Advance</span></div>
+        <!-- The heads on the LHS charge template. These save to TBL_LHS_CHARGES. -->
+        <div class="charge-divider" *ngIf="chargeOnlyRows.length"><span>Charges</span></div>
 
         <div
-          class="charge-row" *ngFor="let charge of advanceCharges"
+          class="charge-row" *ngFor="let charge of chargeOnlyRows"
           [class.no-contract]="!showContractColumn"
           [class.over-contract]="isOverContract(charge)">
           <span>{{ charge.ChargeHead?.Text || charge.ChargeCode }}</span>
@@ -143,13 +143,40 @@
             (ionInput)="recalculate()"></ion-input>
         </div>
 
+        <!-- The heads on the LHSADVANCE charge template, the same set the web's Advance tab
+             offers. These save to TBL_LHS_ADVANCE and come off the balance. -->
+        <div class="charge-divider" *ngIf="advanceRows.length"><span>Advance</span></div>
+
+        <div
+          class="charge-row" *ngFor="let advance of advanceRows"
+          [class.no-contract]="!showContractColumn"
+          [class.over-contract]="isOverContract(advance)">
+          <span>{{ advance.ChargeHead?.Text || advance.ChargeCode }}</span>
+          <span class="money" *ngIf="showContractColumn">{{ contractAmountOf(advance) | number:'1.2-2' }}</span>
+          <ion-input
+            class="amount-input" type="number" inputmode="decimal"
+            [disabled]="!canEditAmounts" [(ngModel)]="advance.Amount"
+            (ionInput)="recalculate()"></ion-input>
+        </div>
+
+        <!-- Advance already paid against this LHS, which is why it is not editable here. -->
+        <div class="charge-row" *ngFor="let paid of savedAdvances" [class.no-contract]="!showContractColumn">
+          <span>{{ paid.ChargeHead?.Text || 'ADVANCE' }} <ion-note>paid</ion-note></span>
+          <span class="money" *ngIf="showContractColumn"></span>
+          <span class="money">{{ paid.Amount | number:'1.2-2' }}</span>
+        </div>
+
         <div class="totals">
           <span *ngIf="showContractColumn">Contract <strong>{{ contractAmount | number:'1.2-2' }}</strong></span>
-          <span>Advance <strong>{{ requestedAmount | number:'1.2-2' }}</strong></span>
+          <span>Requested <strong>{{ requestedAmount | number:'1.2-2' }}</strong></span>
+        </div>
+
+        <div class="totals" *ngIf="hasAdvanceRows">
+          <span>Less advance <strong>{{ totalAdvance | number:'1.2-2' }}</strong></span>
         </div>
 
         <ion-note color="warning" *ngIf="exceedsContract && mode === 'new'">
-          Advance charges exceed the applied contract. Saving will send this LHS for approval instead of creating it.
+          Charges exceed the applied contract. Saving will send this LHS for approval instead of creating it.
         </ion-note>
       </section>
 

@@ -79,6 +79,8 @@ export class ReceivableoutstandingComponent implements OnInit {
   oDefaultColDef: ColDef = {};
   aColumnDefs: ColDef[] = [];
   aReportDataResult: any[] = [];
+  aDetailReportDataResult: any[] = [];
+  selectedTab: 'Summary' | 'Detail' = 'Summary';
   // agGrid related model data  
 
   /* Report configuration as retrived from database */
@@ -304,6 +306,17 @@ ManageStandard = {
         aLocalResult = oApiResponse.oDataOutPackets.Result1 || [];
         console.log(new Date() + "Debug 03 Got report #data records '{0}' assigning to AG Grid data list".replace('{0}', aLocalResult.length.toString()));
         oGbThis.aReportDataResult = aLocalResult;
+        const aDetailResult = oApiResponse.oDataOutPackets.Result2 || [];
+        oGbThis.aDetailReportDataResult = aDetailResult.map((oDetailRow: any, nIndex: number) => ({
+          ...oDetailRow,
+          sr_no: nIndex + 1,
+          lr_no: ManageStandard.getDisplayValue(oDetailRow.lr_no),
+          consigner: ManageStandard.getDisplayValue(oDetailRow.consigner),
+          vehicle_no: ManageStandard.getDisplayValue(oDetailRow.vehicle_no),
+          vehicle_type: ManageStandard.getDisplayValue(oDetailRow.vehicle_type),
+          from_location: ManageStandard.getDisplayValue(oDetailRow.from_location),
+          to_location: ManageStandard.getDisplayValue(oDetailRow.to_location)
+        }));
         nResultSize = aLocalResult.length;
 
         const allCols = oGbThis.agGrid.columnApi.getAllColumns()?.map(col => col.getColId()) || [];
@@ -312,6 +325,14 @@ ManageStandard = {
         console.log(new Date() + "Debug 04 data is assigned to AG grid control");
       }
     });
+  },
+  getDisplayValue(oValue: any): string {
+    if (oValue === null || oValue === undefined || typeof oValue === 'object') {
+      return '';
+    }
+
+    const sValue = String(oValue).trim();
+    return sValue.toLowerCase() === 'null' || sValue.toLowerCase() === 'undefined' ? '' : sValue;
   },
 
   handleCsvExport(): void {

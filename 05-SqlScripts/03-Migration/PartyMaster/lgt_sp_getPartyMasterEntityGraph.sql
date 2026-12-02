@@ -37,6 +37,9 @@ BEGIN
         b.svc_tax_no,
         b.tan,
         b.pan,
+        b.is_pod_req,
+        b.podnotrequired,
+
         b.phone_nos,
         b.cell_no,
         b.email_id,

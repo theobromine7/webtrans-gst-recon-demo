@@ -4,7 +4,7 @@ begin
 end
 
 go
-
+ lgt_sp_CheckHoBranch 268436359
 
 CREATE proc lgt_sp_CheckHoBranch      
 @LoginBranchId int,      

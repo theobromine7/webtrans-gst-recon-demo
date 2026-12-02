@@ -1,4 +1,4 @@
-ALTER PROCEDURE [dbo].[lgt_gcpendingforlhsReport] --[lgt_gcpendingforlhsReport] '2026-03-03','2026-05-31';
+create or ALTER PROCEDURE [dbo].[lgt_gcpendingforlhsReport] --[lgt_gcpendingforlhsReport] '2026-03-03','2026-05-31';
     @FromDate DATE,
     @ToDate   DATE
 AS

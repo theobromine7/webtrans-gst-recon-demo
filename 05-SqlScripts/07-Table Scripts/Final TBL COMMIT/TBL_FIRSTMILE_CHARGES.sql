@@ -37,7 +37,7 @@ Go
 IF NOT EXISTS (
     SELECT 1 
     FROM sys.sequences 
-    WHERE name = 'seq_FIRSTMILE_HEAD'
+    WHERE name = 'seq_FIRSTMILE_CHARGES'
 )
 BEGIN
     EXEC rwf_sp_create_seq_for_table 

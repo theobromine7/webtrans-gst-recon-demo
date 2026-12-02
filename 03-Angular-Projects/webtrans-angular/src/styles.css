@@ -593,3 +593,8 @@ input.form-control[data-xcombo][readonly] {
     margin-right: 10px;
   }
 
+
+/* UI field configuration: legacy templates may contain a hard-coded required marker. */
+.ui-field-optional .star {
+  display: none !important;
+}
