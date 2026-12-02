@@ -1,18 +1,9 @@
-/* 
-	Date			: 31-01-2024, 14-02-2024
-	SP Name		: lgt_sp_getLhsEntityGraph
-	Description	: Get Lhs full entity data from DB so JSON model can be build from POCO object to send to UI
-*/
-  --- lgt_sp_getLhsEntityGraph 268750172  , 268436362  select * from tbl_branch where branch_name like '%bhiw%' 
-  --- lgt_sp_getLhsEntityGraph 268562264  , 268436362  select * from tbl_branch where branch_name like '%bhiw%' 
-if exists(select 1 from sys.objects where lower(name) = 'lgt_sp_getLhsEntityGraph' and type = 'P')
-begin
-   drop procedure lgt_sp_getLhsEntityGraph;
-end
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
 
-go
-
-create procedure lgt_sp_getLhsEntityGraph(
+CREATE OR ALTER PROCEDURE lgt_sp_getLhsEntityGraph(
 	@nEntityRowId int,
 	@nLoginBranchRowId int
 )	
@@ -70,6 +61,7 @@ a.remaining_distance,a.earliestETA,a.latestETA,
 		a.petrol_pump_vendor2bus_cust as PetrolPumpVendor_Code, (select cust_name from tbl_bus_cust where a.petrol_pump_vendor2bus_cust = row_id) as PetrolPumpVendor_Text,
 		a.lhs_org_br2branch as OriginalBranch_Code, (select branch_name from tbl_branch where row_id = a.lhs_org_br2branch) as OriginalBranch_Text,
 		a.lhs_final_br2branch as FinalBranch_Code, (select branch_name from tbl_branch where row_id = a.lhs_final_br2branch) as FinalBranch_Text,
+        a.is_round_trip,
 		--a.lhs_head2touching_branch as TouchingBranch_Code, (select branch_name from tbl_branch where row_id = a.lhs_head2touching_branch) as TouchingBranch_Text,
 		a.lhs_curr_br2branch as CurrentBranch_Code, (select branch_name from tbl_branch where row_id = a.lhs_curr_br2branch) as CurrentBranch_Text,
 		a.from_city2city as FromCity_Code, (select city_name from tbl_city where a.from_city2city  = row_id) as FromCity_Text,
@@ -125,8 +117,8 @@ a.remaining_distance,a.earliestETA,a.latestETA,
                 FROM tbl_lhs_head lhs
                 INNER JOIN [TBL_REFERENCE ] rf 
                     ON rf.referenceid = lhs.lhs_no
-                INNER JOIN tbl_bill_challans_det bd
-                    ON bd.bill_chal2challan = rf.row_id
+                INNER JOIN TBL_PAYMENT_DET bd
+                    ON bd.paydet2refrence = rf.row_id
                 WHERE lhs.row_id = @nEntityRowId
                   AND rf.Ref_FromDocument = 'LHS'
                   AND rf.ref_type2app_elm = 268435682
@@ -228,10 +220,5 @@ a.remaining_distance,a.earliestETA,a.latestETA,
 	exit_proc:
 end;
 
-go
 
-/*
-	exec lgt_sp_getLhsEntityGraph @nEntityRowId=268681324, @nLoginBranchRowId=268435724;
-	exec lgt_sp_getLhsEntityGraph @nEntityRowId=-1, @nLoginBranchRowId=268436654;
-	go
-*/
+GO

@@ -18,6 +18,7 @@ BEGIN
     /* Result set 1: Credit invoice head. */
     SELECT TOP (1)
         a.row_id, a.challen_id, a.create_dt,
+        CAST(0 AS bit) AS IsManualInvoiceNo,
         a.chal_for2bus_cust AS Customer_Code,
         a.issez, a.remark,
         a.assigne2contact AS AssignePerson_Code,

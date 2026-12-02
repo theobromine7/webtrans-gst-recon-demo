@@ -10,7 +10,8 @@ go
 CREATE proc [dbo].[lgt_sp_postSaveCreditInvoiceEntity]                                         
 (@ChHDID int,@LoginBranchID int,@LoginAccountID int,@LoginUserID int,
 @LoginDeptID int,@isNew int,@sLRLastStatusIDs varchar(max),
-@sDeletedGcRowIds varchar(max),@sAddedGCRowIds varchar(max),@JsonData varchar(max),@finYearID int)                             
+@sDeletedGcRowIds varchar(max),@sAddedGCRowIds varchar(max),@JsonData varchar(max),@finYearID int,
+@ManualInvoiceNo bit = 0,@InvoiceNo varchar(250) = NULL)
               
 AS                                          
 BEGIN     
@@ -71,6 +72,31 @@ Declare @CREDITINVOICE int
  select @CREDITINVOICE=row_id from tbl_app_list_elm where elm_ref='CREDITINVOICE'   
 		DECLARE @getCashNumber VARCHAR(150), @nBillingState int,@isinvoicecom int=0;     
 		select @nBillingState=chal_for2billingState from TBL_CHALLEN_HEAD_SALES where row_id=@ChHDID;
+		IF ISNULL(@ManualInvoiceNo, 0) = 1
+		BEGIN
+			SET @InvoiceNo = NULLIF(LTRIM(RTRIM(@InvoiceNo)), '');
+			IF @InvoiceNo IS NULL
+				THROW 50001, 'Please enter a manual invoice number.', 1;
+			IF LEN(@InvoiceNo) > 50
+				THROW 50001, 'Manual invoice number cannot exceed 50 characters.', 1;
+
+			IF EXISTS
+			(
+				SELECT 1
+				FROM TBL_CHALLEN_HEAD_SALES WITH (UPDLOCK, HOLDLOCK)
+				WHERE challen_id = @InvoiceNo
+				  AND row_id <> @ChHDID
+			)
+				THROW 50001, 'This invoice number is already in use.', 1;
+
+			UPDATE TBL_CHALLEN_HEAD_SALES
+			SET challen_id = @InvoiceNo,
+				chal_type2app_elm = @CREDITINVOICE,
+				bill_currunt_branch = @LoginBranchID
+			WHERE row_id = @ChHDID;
+		END
+		ELSE
+		BEGIN
 		select @isinvoicecom=ISNULL(def_value,0) from TBL_APP_CONFIG_VAR where var_name='LGT_IS_SHOW_INVOICE_FEILD'
 		if(@isinvoicecom = 1) begin
 		EXEC lgt_sp_GetCreditInvoiceNumber  @LoginBranchID, @getCashNumber output , @nBillingState ,@ChHDID                             
@@ -83,6 +109,7 @@ Declare @CREDITINVOICE int
 		update TBL_CHALLEN_HEAD_SALES set challen_id=@getCashNumber,chal_type2app_elm=@CREDITINVOICE 
 		, bill_currunt_branch = @LoginBranchID
 		 where row_id=@ChHDID;                          
+		END;
 end                          
                           
 select @CSCGST=ISNULL(CGST,0),@CSSGST=ISNULL(SGST,0),@CSIGST=ISNULL(IGST,0),@CSDiscount=ISNULL(Discount,0),@Total_Received_Amount=grand_Total,                      

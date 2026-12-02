@@ -1,11 +1,10 @@
-if exists(select 1 from sys.objects where lower(name) = lower('lgt_sp_geParktDispachLHS') and type = 'P')
-begin
-   drop procedure lgt_sp_geParktDispachLHS;
-end
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
 
-go 
    -- lgt_sp_geParktDispachLHS 268436378,'%%',''
-create proc [dbo].[lgt_sp_geParktDispachLHS]  
+CREATE OR ALTER PROCEDURE [dbo].[lgt_sp_geParktDispachLHS]  
 (@LoginBranchID int,  
 @sUmbrellaSearchText varchar(30)  
 ,@sLhsSearchDate varchar(50)   
@@ -84,8 +83,14 @@ select top 1 @IsRoute=isnull(def_value,0) from TBL_APP_CONFIG_VAR with(nolock) w
 insert into @tblLHS ([row_id],[lhs_no],[create_dt],[lhs_org_br2branch],[lhs_curr_br2branch],[lhs_status2app_elm],[lhs_final_br2branch],[veh_no2vehicle_master],[seqNO],[DriverName], [DriverContact] )    
     
 select  LH.[row_id],LH.[lhs_no],LH.[create_dt],LH.[lhs_org_br2branch],LH.[lhs_curr_br2branch],LH.[lhs_status2app_elm],LH.[lhs_final_br2branch],LH.[veh_no2vehicle_master],LHRS.seq_no ,LH.driver_name,LH.driver_contact 
-from TBL_LHS_HEAD LH inner join TBL_LHS_ROUTE_SEQ LHRS on LH.row_id=LHRS.  
-lhs_route2lhs_head    
+from TBL_LHS_HEAD LH CROSS APPLY (
+    select top (1) R.seq_no, R.lhs_via_br_2branches
+    from TBL_LHS_ROUTE_SEQ R
+    where R.lhs_route2lhs_head = LH.row_id
+      and R.lhs_via_br_2branches = @LoginBranchID
+      and R.dispatched_datetime is null
+    order by R.seq_no, R.row_id
+) LHRS    
 where ((LH.lhs_status2app_elm = @LHS_STATUS_INITIATED)                               
 or (LH.lhs_status2app_elm = @GDM_STATUS_LHS_DISPATCHED) or (LH.lhs_status2app_elm = @LHS_STATUS_LHS_DISPATCHED) or (LH.lhs_status2app_elm = @LHS_STATUS_PARKED and LH.lhs_curr_br2branch<>@LoginBranchID))    
  and DATEDIFF(day,LH.create_dt,GETDATE()) <=@days and LHRS.lhs_via_br_2branches=@LoginBranchID    
@@ -111,7 +116,7 @@ inner join TBL_GDM_HEAD GH with(nolock) on  LHD.lhs_gdm2gdm_head=GH.row_id where
 (GH.gdm_status2app_elm <> @GDM_OPS_STATUS_CLOSED and GH.gdm_status2app_elm <> @GDM_OPS_UNLOADING))  as CurrentLoad,LH.create_dt from @tblLHS LH  inner join  TBL_VEHICLE_MASTER VM with(nolock)                                
 on lh.veh_no2vehicle_master=VM.row_id inner join TBL_VEHICLE_TYPE                               
 VT with(nolock)  on VM.vehicle2vehicle_type=VT.row_id  inner join TBL_LHS_DET LHD1 with(nolock)  on  LHD1.lhs_det2lhs_head=LH.row_id  inner join TBL_GDM_HEAD GH1 with(nolock)                                
-on  LHD1.lhs_gdm2gdm_head=GH1.row_id  inner join TBL_BRANCH FB with(nolock)  on FB.row_id=LH.lhs_org_br2branch inner join TBL_BRANCH TB with(nolock)                               
+on  LHD1.lhs_gdm2gdm_head=GH1.row_id  inner join TBL_BRANCH FB with(nolock)  on FB.row_id=LH.lhs_org_br2branch inner join TBL_BRANCH TB with(nolock)        
  on TB.row_id=LH.lhs_final_br2branch inner join TBL_BRANCH CB with(nolock)  on CB.row_id=LH.lhs_curr_br2branch inner join TBL_APP_LIST_ELM ALE with(nolock)                                
  on ALE.row_id=LH.lhs_status2app_elm where  GH1.gdm_to_br2branch=@LoginBranchID     
  --and ((LH.lhs_status2app_elm = @LHS_STATUS_INITIATED)                               
@@ -211,8 +216,15 @@ declare @tblLHS_dis table(
 insert into @tblLHS_dis ([row_id],[lhs_no],[create_dt],[lhs_org_br2branch],[lhs_curr_br2branch],[lhs_status2app_elm],[lhs_final_br2branch],[veh_no2vehicle_master],[seqNO], [DriverName],[DriverContact] )    
     
 select  LH.[row_id],LH.[lhs_no],LH.[create_dt],LH.[lhs_org_br2branch],LH.[lhs_curr_br2branch],LH.[lhs_status2app_elm],LH.[lhs_final_br2branch],LH.[veh_no2vehicle_master],LHRS.seq_no 
-,LH.driver_name,LH.driver_contact from TBL_LHS_HEAD LH inner join TBL_LHS_ROUTE_SEQ LHRS on LH.row_id=LHRS.  
-lhs_route2lhs_head    
+,LH.driver_name,LH.driver_contact from TBL_LHS_HEAD LH CROSS APPLY (
+    select top (1) R.seq_no, R.lhs_via_br_2branches
+    from TBL_LHS_ROUTE_SEQ R
+    where R.lhs_route2lhs_head = LH.row_id
+      and R.lhs_via_br_2branches = @LoginBranchID
+    order by case when R.parked_datetime is not null and R.dispatched_datetime is null then 0
+                  when R.parked_datetime is not null then 1 else 2 end,
+             R.seq_no desc, R.row_id desc
+) LHRS    
 where     
   (LH.lhs_status2app_elm = @LHS_STATUS_PARKED                          
 ) and lh.lhs_curr_br2branch=@LoginBranchID   and LHRS.lhs_via_br_2branches=@LoginBranchID  and DATEDIFF(day,LH.create_dt,GETDATE()) <=@days     
@@ -357,7 +369,7 @@ BEGIN
     (
         SELECT row_id
         FROM tbl_branch
-        WHERE row_id = @ParentBranch
+WHERE row_id = @ParentBranch
 
         UNION ALL
 
@@ -469,6 +481,7 @@ CB.branch_name ,TB.branch_name,ALE.name,LH.create_dt ,   LH.driver_name,LH.drive
  order by LH.create_dt desc                           
     end    
      
-                          
+     
  end 
-go
+
+GO

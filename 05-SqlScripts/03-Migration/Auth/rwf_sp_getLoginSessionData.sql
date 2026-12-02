@@ -3,8 +3,8 @@ BEGIN
     DROP PROCEDURE rwf_sp_getLoginSessionData;
 END
 GO
-  -- rwf_sp_getLoginSessionData 268436231
-CREATE OR ALTER PROCEDURE rwf_sp_getLoginSessionData  
+  -- rwf_sp_getLoginSessionData 268435614
+CREATE  PROCEDURE rwf_sp_getLoginSessionData  
 (  
     @nEntityRowId Int
 )  

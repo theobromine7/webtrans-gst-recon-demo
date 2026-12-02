@@ -26,7 +26,7 @@ select top 1000
  a.receiverno as ReceiverNo,   
  a.remarks as Remark,       
        
- case when b.name='ACKNOWLEDGED_BILLING' then      
+ case when b.elm_ref='ACKNOWLEDGED_BILLING' then      
  format(a.Bill_sub_ack_Date, 'dd/MM/yyyy')       
  else ''      
  end      
@@ -49,17 +49,17 @@ ON P.bill_sum_rem2bill_submission = a.row_id
 LEFT JOIN TBL_BUS_CUST c WITH(NOLOCK)  
 ON c.row_id = P.PartyRowId    
 inner join TBL_CONTACT d with(nolock) on d.row_id=a.bill_sub_sender2contact         
- where  
-    bill_sub_status2app_elm = 999539079  
-    and (  
-        @lIsShowOpenSubmissionList = 1   
-        OR isFinal = 1  
-    ) 
+	where
+	    ISNULL(a.isFinal, 0) = CASE WHEN @lIsShowOpenSubmissionList = 1 THEN 0 ELSE 1 END
+	  AND b.elm_ref IN ('SUBMITTED_BILLING', 'ACKNOWLEDGED_BILLING')
 	  AND ISNULL(a.bill_sub2branch,0) = @nLoginBranch
     and  1 = case    
    
    when @sUmbrellaSearchText ='%' then 1                            
-   when a.submissionid like @sUmbrellaSearchText then 1                            
+   when a.submissionid like @sUmbrellaSearchText then 1
+   when ISNULL(c.cust_name, '') like @sUmbrellaSearchText then 1
+   when ISNULL(d.fname, '') + ' ' + ISNULL(d.lname, '') like @sUmbrellaSearchText then 1
+   when ISNULL(a.remarks, '') like @sUmbrellaSearchText then 1
                          
    else 0                            
   end                               

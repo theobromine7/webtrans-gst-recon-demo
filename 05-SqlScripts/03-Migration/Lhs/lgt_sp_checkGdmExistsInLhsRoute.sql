@@ -1,83 +1,83 @@
-   if exists(select 1 from sys.objects where lower(name) = lower('lgt_sp_checkGdmExistsInLhsRoute') and type = 'P')
-begin
-   drop procedure lgt_sp_checkGdmExistsInLhsRoute;
-end
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
 
-go 
---lgt_sp_checkGdmExistsInLhsRoute '500006557,500006558,500006559',268436325,268436341
-CREATE PROCEDURE lgt_sp_checkGdmExistsInLhsRoute  
-(
-    @GdmRowIds NVARCHAR(MAX),         
-    @FromBranchRowId INT,             
-    @FinalBranchRowId INT            
-)
+CREATE OR ALTER PROCEDURE dbo.lgt_sp_checkGdmExistsInLhsRoute
+    @GdmRowIds nvarchar(max),
+    @FromBranchRowId int,
+    @FinalBranchRowId int,
+    @LhsRowId int = 0
 AS
 BEGIN
     SET NOCOUNT ON;
-	declare @IsCheckRouteSequence int;
-	select @IsCheckRouteSequence=def_value from TBL_APP_CONFIG_VAR where var_name='LGT_IS_GDM_ROUTE_SEQ';
-	set @IsCheckRouteSequence=isnull(@IsCheckRouteSequence,0);
-	--select @IsCheckRouteSequence
-    -----------------------------------------------------------
-    -- 1. Split GDM RowIds into a table 
-    -----------------------------------------------------------
-    DECLARE @GdmList TABLE (gdm_row_id INT);
 
-    INSERT INTO @GdmList(gdm_row_id)
-    SELECT TRY_CAST(value AS INT)
+    DECLARE @IsCheckRouteSequence int =
+        ISNULL((SELECT TOP (1) def_value FROM dbo.tbl_app_config_var WHERE var_name = 'LGT_IS_GDM_ROUTE_SEQ'), 0);
+
+    IF @IsCheckRouteSequence = 0 OR NULLIF(@GdmRowIds, '') IS NULL
+        RETURN;
+
+    DECLARE @GdmList table (gdm_row_id int PRIMARY KEY);
+    INSERT @GdmList (gdm_row_id)
+    SELECT DISTINCT TRY_CAST(value AS int)
     FROM STRING_SPLIT(@GdmRowIds, ',')
-    WHERE value <> '';
+    WHERE TRY_CAST(value AS int) IS NOT NULL;
 
-    -----------------------------------------------------------
-    -- 2. Fetch RouteViaBranch list from existing SP
-    -----------------------------------------------------------
+    IF @LhsRowId > 0
+    BEGIN
+        SELECT g.row_id AS GdmRowId,
+               g.gdm_id AS gdm_no,
+               g.gdm_to_br2branch AS ToBranch,
+               b.branch_name AS ToBranchName
+        FROM dbo.tbl_gdm_head g
+        INNER JOIN @GdmList gl ON gl.gdm_row_id = g.row_id
+        LEFT JOIN dbo.tbl_branch b ON b.row_id = g.gdm_to_br2branch
+        WHERE NOT EXISTS
+        (
+            SELECT 1
+            FROM dbo.tbl_lhs_route_seq r
+            WHERE r.lhs_route2lhs_head = @LhsRowId
+              AND r.lhs_via_br_2branches = g.gdm_to_br2branch
+        );
+        RETURN;
+    END;
+
     CREATE TABLE #RouteData
     (
-        seq_no INT,
-        linked_dt DATETIME2,
-        RouteAddressBranch_Code INT,
-        RouteAddressBranch_Text NVARCHAR(200),
-        row_id INT,
-        lhs_route2lhs_head INT,
-        FromBranchCode INT,
-        FromBranchText NVARCHAR(200),
-        RouteViaBranch_Code INT,
-        RouteViaBranch_Text NVARCHAR(200),
-        RouteStatus_Code VARCHAR(50),
-        RouteStatus_Text VARCHAR(50),
-        distance FLOAT,
-        eta NVARCHAR(50),
-        eta_hours_mins NVARCHAR(50)
+        seq_no int,
+        linked_dt datetime2,
+        RouteAddressBranch_Code int,
+        RouteAddressBranch_Text nvarchar(200),
+        row_id int,
+        lhs_route2lhs_head int,
+        FromBranchCode int,
+        FromBranchText nvarchar(200),
+        RouteViaBranch_Code int,
+        RouteViaBranch_Text nvarchar(200),
+        RouteStatus_Code varchar(50),
+        RouteStatus_Text varchar(50),
+        distance float,
+        eta nvarchar(50),
+        eta_hours_mins nvarchar(50)
     );
 
-    INSERT INTO #RouteData
-    EXEC lgt_sp_getNewLhsEntryRouteData 
-            @FromBranchRowId,
-            @FinalBranchRowId,
-            0;   
-			
-    -----------------------------------------------------------
-    -- 3. Get all valid route branches
-    -----------------------------------------------------------
-    DECLARE @RouteBranches TABLE (branch_id INT);
+    INSERT #RouteData
+    EXEC dbo.lgt_sp_getNewLhsEntryRouteData @FromBranchRowId, @FinalBranchRowId, 0;
 
-    INSERT INTO @RouteBranches(branch_id)
-    SELECT DISTINCT RouteViaBranch_Code
-    FROM #RouteData;
-
-    -----------------------------------------------------------
-    -- 4. Compare each GDM's gdm_to_br2branch with route list
-    -----------------------------------------------------------
-    SELECT 
-        g.row_id AS GdmRowId,
-        g.gdm_id as gdm_no,
-        g.gdm_to_br2branch AS ToBranch,
-        b.branch_name AS ToBranchName
-    FROM tbl_gdm_head g
-    LEFT JOIN tbl_branch b ON g.gdm_to_br2branch = b.row_id
-    INNER JOIN @GdmList gl ON g.row_id = gl.gdm_row_id
-    WHERE g.gdm_to_br2branch NOT IN (SELECT branch_id FROM @RouteBranches)
-	and @IsCheckRouteSequence=1;
-
+    SELECT g.row_id AS GdmRowId,
+           g.gdm_id AS gdm_no,
+           g.gdm_to_br2branch AS ToBranch,
+           b.branch_name AS ToBranchName
+    FROM dbo.tbl_gdm_head g
+    INNER JOIN @GdmList gl ON gl.gdm_row_id = g.row_id
+    LEFT JOIN dbo.tbl_branch b ON b.row_id = g.gdm_to_br2branch
+    WHERE NOT EXISTS
+    (
+        SELECT 1
+        FROM #RouteData r
+        WHERE r.RouteViaBranch_Code = g.gdm_to_br2branch
+    );
 END;
+
 GO

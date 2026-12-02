@@ -25,7 +25,10 @@ begin
   set @notApplyadvanceposting=ISNULL(@notApplyadvanceposting,0);
 
   set @chaln_id = cast(json_value(@sLhsJsonEntity,'$.lhsCharges.Challanid')   as int) ; 
-
+  declare @StopOwnveh_PurchasePosting int =0,@vehicleNature int;
+  select @vehicleNature=lhs_veh_owner_type2app_elm from TBL_LHS_HEAD where row_id=@nLhsHeadRowId;
+   declare @OwnVehicle int = dbo.rwf_fn_getAppListElmRowId('VEHICLE_OWNER_TYPE','OWNED');
+  select @StopOwnveh_PurchasePosting=ISNULL(def_value,0) from TBL_APP_CONFIG_VAR where var_name='LGT_STOP_OWN_VEH_PURCHASE_POSTING'
       declare @TdsAmount float=0 ,@TdsLedger int;
 
 select @TdsAmount =isnull(tds_amount,0) from tbl_lhs_head where row_id=@nLhsHeadRowId                 
@@ -55,18 +58,9 @@ select @TdsAmount =isnull(tds_amount,0) from tbl_lhs_head where row_id=@nLhsHead
   set @sCustomErrMsg = replace('Lhs Vendor not linked with the Ledger , save process aborted','{0}',                      
   @lhsno);                      
    goto Custom_Error_Exit;                      
-   end     
-   
-    if not exists
-   (
-   select 1 from tbl_ledgers where row_id=@Vendorledger
-   )
-   begin                        
-  set @sCustomErrMsg = replace('Link Ledger for vendor not exist in ledger master  , save process aborted','{0}',                        
-  @lhsno);                        
-   goto Custom_Error_Exit;                        
-   end  
-       DECLARE @ChargeHeadNamem VARCHAR(200);
+   end                      
+           
+DECLARE @ChargeHeadNamem VARCHAR(200);
 DECLARE @ErrorMessage NVARCHAR(500);
 
 SELECT TOP 1
@@ -97,6 +91,7 @@ WHERE l.lhs_chrg_det2lhs_head = @nLhsHeadRowId
 
 SET @ErrorMessage = N'Ledger is not linked to Charge Head : '
                   + ISNULL(@ChargeHeadNamem, 'Unknown');
+
 if(@ChargeHeadNamem is not null or ISNULL(@ChargeHeadNamem,'') <>'' )
 begin
 THROW 50001, @ErrorMessage, 1;   
@@ -107,7 +102,8 @@ end
          amount,lhs_chrg_hd2chrg_hd ,isnull( c.chrg_expenses2ledger ,0)                      
    from TBL_LHS_CHARGES l with (nolock) , tbl_chrg_head c with (nolock)                       
    where c.row_id = l.lhs_chrg_hd2chrg_hd and lhs_chrg_hd2chrg_hd                      
-   NOT IN (SELECT ROW_ID FROM TBL_CHRG_HEAD with (nolock)  WHERE chrg_code IN ('@ADV','@BAL','@MUN','@BILTY','@TDS','@SEZ')) AND                      
+   NOT IN (SELECT ROW_ID FROM TBL_CHRG_HEAD with (nolock)  WHERE chrg_code IN ('@ADV','@BAL','@MUN','@BILTY','@TDS')) 
+   AND                      
    lhs_chrg_det2lhs_head= @nLhsHeadRowId and lhs_chrg_bp2app_elm                       
    in (select row_id from tbl_App_list_elm  with (nolock) where elm_ref ='LHS_BOOKING')                                     
     declare @ledgerDebitamt as table (voucherdetail2ledgers int, debitamt   float,debseq  int  )                      
@@ -151,7 +147,7 @@ end
                         
   select @total_amount = sum(isnull(amount,0)),@totalchrgcount = count(*) from TBL_LHS_CHARGES WITH (NOLOCK)                       
      where lhs_chrg_hd2chrg_hd  NOT IN (SELECT ROW_ID FROM TBL_CHRG_HEAD with (nolock)  WHERE chrg_code                        
-     IN ('@ADV','@BAL' ,'@MUN','@BILTY','@TDS','@SEZ')) AND lhs_chrg_det2lhs_head= @nLhsHeadRowId and lhs_chrg_bp2app_elm                      
+     IN ('@ADV','@BAL' ,'@MUN','@BILTY','@TDS')) AND lhs_chrg_det2lhs_head= @nLhsHeadRowId and lhs_chrg_bp2app_elm                      
     in (@bpProc_rowid)                      
                       
            --  select @total_amount= @total_amount +  isnull(@TdsAmount  ,0)       
@@ -302,7 +298,10 @@ set @Debit_RowID=268435687; set @Credit_RowID=268435634;
    --SELECT @series_id=InvoiceNumber FROM @tblseries_id   
    EXEC lgt_sp_GetSeriesNumber  @nLoginBranchRowId,@series_id output
 			
-     set @MainVmasterRowid=     @vmaster_row_id;                       
+     set @MainVmasterRowid=     @vmaster_row_id;  --purchase posting     
+	 
+ IF((@StopOwnveh_PurchasePosting=1 AND @OwnVehicle <>@vehicleNature) OR @StopOwnveh_PurchasePosting=0)
+begin
      insert into   tbl_vmaster  (                      
       row_id, vch_date ,vch_remarks,  create_date,                       
       doc_num, vmaster2vouchertype ,vmaster2branch ,vmaster2busdept, vch_createdfor2bus_acc,                      
@@ -321,20 +320,21 @@ set @Debit_RowID=268435687; set @Credit_RowID=268435634;
   ---credit to vendor ledger                      
                            
                      
-  insert into TBL_VOUCHER_DETAIL (row_id,amount,voucherdetail2vmaster,voucherdetail2ledgers                      
+     insert into TBL_VOUCHER_DETAIL (row_id,amount,voucherdetail2vmaster,voucherdetail2ledgers                      
     ,vch_amt_type2app_elm,narration)                      
     values (@vdetails_row_id,@total_amount,@vmaster_row_id,@Vendorledger,@Credit_RowID,'Credit')                                    
                          
-  select @Parentreference_row_id =  offset from tbl_rowids  with (updlock) where tbl_id = 136                                                                                                                             
+    select @Parentreference_row_id =  offset from tbl_rowids  with (updlock) where tbl_id = 136                                                                                                                             
      update tbl_rowids  set offset = offset +1  where tbl_id = 136                                                                                                                                        
      select @Parentreference_row_id = POWER(2,28)*@siteid + isnull(@Parentreference_row_id,1)                                            
                        
-   insert into [TBL_REFERENCE ](row_id,referenceid,amount,referencedate, ref_vch_no2voucherdetail,ref_branch2branch,                    
-  ref_type2app_elm,amt_type2app_elm,party2Buscust,	parent_ref2Reference,
-  Total_Received_Amount,Ref_FromDocument,_f_obj_id,_f_row_id)                                                    
+     insert into [TBL_REFERENCE ](row_id,referenceid,amount,referencedate, ref_vch_no2voucherdetail,ref_branch2branch,                    
+     ref_type2app_elm,amt_type2app_elm,party2Buscust,	parent_ref2Reference,
+    Total_Received_Amount,Ref_FromDocument,_f_obj_id,_f_row_id)                                                    
      values (@Parentreference_row_id,@lhsno,@total_amount,@chlndate, @vdetails_row_id
 	 ,@chal_createdby2branch,@NEWREFERENCE,@Credit_RowID,@chal_for2bus_cust,0,0,'LHS',46,@nLhsHeadRowId)                                               
-                        
+         
+ end
          --PostingFor Bilty And Munshiyana start            
      IF EXISTS (
     SELECT 1 
@@ -614,147 +614,6 @@ END
 
 --
 
---SEZ POSTING START
-
- IF EXISTS (
-    SELECT 1 
-    FROM tbl_lhs_charges lc  
-    INNER JOIN TBL_CHRG_HEAD chh  
-        ON chh.row_id = lc.lhs_chrg_hd2chrg_hd
-    WHERE lc.lhs_chrg_det2lhs_head = @nLhsHeadRowId 
-      AND chh.chrg_code IN ('@SEZ')
-      AND ISNULL(lc.amount,0) > 0
-)
-
-
-BEGIN
-declare @SEZAMT float;
-
-
-select @SEZAMT=  sum(lc.amount) FROM tbl_lhs_charges lc  
-    INNER JOIN TBL_CHRG_HEAD chh  
-        ON chh.row_id = lc.lhs_chrg_hd2chrg_hd
-    WHERE lc.lhs_chrg_det2lhs_head = @nLhsHeadRowId 
-      AND chh.chrg_code IN ('@SEZ')
- --declare @vdetails_row_id    as [int]                                                                                                                     
-      select @vdetails_row_id =  offset from tbl_rowids  with (updlock) where tbl_id = 134                   
-      update tbl_rowids  set offset = offset +1  where tbl_id = 134                                                 
-      select @vdetails_row_id = POWER(2,28)*@siteid + isnull(@vdetails_row_id,1)                          
-              
-			       set @vmaster_row_id =0                      
-   select @vmaster_row_id =  offset from tbl_rowids  with (updlock) where tbl_id = 133    ;                   
-   update tbl_rowids  set offset = offset +1  where tbl_id = 133         ;                                                    
-   select @vmaster_row_id = POWER(2,28)*@siteid + isnull(@vmaster_row_id,1)  ;                                  
-                           
-                      
-  declare @series_id5 as varchar(50)                      
-   Declare @tblseries_id5 table(InvoiceNumber varchar(50) )                        
-   --delete from @tblseries_id                      
-   --insert into @tblseries_id1(InvoiceNumber) exec lgt_sp_GetCashSeriesNumber @nLoginBranchRowId                           
-   --SELECT @series_id1=InvoiceNumber FROM @tblseries_id1    
-    EXEC lgt_sp_GetSeriesNumber  @nLoginBranchRowId,@series_id5 output
-   set @vch_remarks=  ' LHS NO.- ' + @lhsno +  'SEZ PAID.- '  +' VEH NO.- ' + isnull(@vehicle_no,'') +' , FROM ' +isnull(@frombr,'') +'   TO  '+ isnull(@tobranch,'')    + ' GDM NO: '+ isnull(@gdmIds ,'')         
-  
-     insert into   tbl_vmaster  (                      
-      row_id, vch_date ,vch_remarks,  create_date,                       
-      doc_num, vmaster2vouchertype ,vmaster2branch ,vmaster2busdept, vch_createdfor2bus_acc,                      
-      vch_createdby2user ,vch_belongs2fin_year, vch_status2app_elm, series_id,                       
-      vch_doc_type2app_elm, is_edit ,_f_row_id, _f_obj_id )                      
-         values                      
-      (@vmaster_row_id,@chlndate ,@vch_remarks,getdate(),@lhsno,@JournalVoucherType,                      
-      @chal_createdby2branch   , @chal_createdfor2bus_dept,@chal_createdfor2bus_acc,                       
-      @chal_createdby2user,@finYearID ,268435647                      
-     ,@series_id5,  @vch_doc_type2app_elm,0,@nLhsHeadRowId,46 ) 
-                     
-  insert into TBL_VOUCHER_DETAIL (row_id,amount,voucherdetail2vmaster,voucherdetail2ledgers                      
-    ,vch_amt_type2app_elm,narration)                      
-    values (@vdetails_row_id,@SEZAMT,@vmaster_row_id,@Vendorledger,@Debit_RowID,'Debit')
-
-	  select @Parentreference_row_id =  offset from tbl_rowids  with (updlock) where tbl_id = 136                                                                                                                             
-     update tbl_rowids  set offset = offset +1  where tbl_id = 136                                                                                                                                        
-     select @Parentreference_row_id = POWER(2,28)*@siteid + isnull(@Parentreference_row_id,1)                                            
-                       
-   insert into [TBL_REFERENCE ](row_id,referenceid,amount,referencedate, ref_vch_no2voucherdetail,ref_branch2branch,                    
-  ref_type2app_elm,amt_type2app_elm,party2Buscust,	parent_ref2Reference,
-  Total_Received_Amount,Ref_FromDocument,_f_obj_id,_f_row_id)                                                    
-     values (@Parentreference_row_id,@lhsno,@SEZAMT,@chlndate, @vdetails_row_id
-	 ,@chal_createdby2branch,@againstREFERENCE,@Debit_RowID,@chal_for2bus_cust,0,0,'LHS',46,@nLhsHeadRowId)   
-
-
-    DECLARE 
-        @ChargeSEZLedger INT,
-        @ChargeAmountSez FLOAT,
-        @ChargeNameSez VARCHAR(100)
-
-    DECLARE curCharge CURSOR FOR
-        SELECT 
-            chh.chrg_expenses2ledger,   
-            SUM(ISNULL(lc.amount,0)) AS TotalAmount,
-            MAX(chh.title)
-        FROM tbl_lhs_charges lc  
-        INNER JOIN TBL_CHRG_HEAD chh  
-            ON chh.row_id = lc.lhs_chrg_hd2chrg_hd
-        WHERE lc.lhs_chrg_det2lhs_head = @nLhsHeadRowId 
-          AND chh.chrg_code IN ('@SEZ')
-          AND ISNULL(lc.amount,0) > 0
-        GROUP BY chh.chrg_expenses2ledger   
-
-    OPEN curCharge
-    FETCH NEXT FROM curCharge 
-    INTO @ChargeSEZLedger, @ChargeAmountSez, @ChargeNameSez
-
-    WHILE @@FETCH_STATUS = 0
-    BEGIN
-
-        IF @ChargeSEZLedger IS NULL
-           OR NOT EXISTS (SELECT 1 FROM tbl_ledgers WHERE row_id = @ChargeSEZLedger)
-        BEGIN
-            SET @sCustomErrMsg = 
-                'Ledger not defined for charge: ' + ISNULL(@ChargeNameSez,'')
-            GOTO Custom_Error_Exit
-        END
-
-        SELECT @vdetails_row_id = offset 
-        FROM tbl_rowids WITH (UPDLOCK) 
-        WHERE tbl_id = 134;
-
-        UPDATE tbl_rowids 
-        SET offset = offset + 1  
-        WHERE tbl_id = 134;
-
-        SELECT @vdetails_row_id = POWER(2,28)*@siteid + ISNULL(@vdetails_row_id,1);
-
-
-        INSERT INTO TBL_VOUCHER_DETAIL
-        (
-            row_id,
-            amount,
-            voucherdetail2vmaster,
-            voucherdetail2ledgers,
-            vch_amt_type2app_elm,
-            narration
-        )
-        VALUES
-        (
-            @vdetails_row_id,
-            @ChargeAmountSez ,
-            @vmaster_row_id,
-            @ChargeSEZLedger,
-            @Credit_RowID,
-            'Credit'
-           
-        )
-
-        FETCH NEXT FROM curCharge 
-        INTO @ChargeSEZLedger, @ChargeAmountSez, @ChargeNameSez
-    END
-
-    CLOSE curCharge
-    DEALLOCATE curCharge
-
-END 
---SEZ POSTING END
-
 --Additional Exp start
 
 DECLARE @TripAdditionalExp FLOAT = 0,
@@ -792,7 +651,9 @@ BEGIN
    --delete from @tblseries_id2                      
    --insert into @tblseries_id2(InvoiceNumber) exec lgt_sp_GetCashSeriesNumber @nLoginBranchRowId                           
    --SELECT @series_id2=InvoiceNumber FROM @tblseries_id2                         
-        EXEC lgt_sp_GetSeriesNumber  @nLoginBranchRowId,@series_id2 output            
+        EXEC lgt_sp_GetSeriesNumber  @nLoginBranchRowId,@series_id2 output  --purchase posting  
+		IF((@StopOwnveh_PurchasePosting=1 AND @OwnVehicle <>@vehicleNature) OR @StopOwnveh_PurchasePosting=0)
+begin
      insert into   tbl_vmaster  (                      
       row_id, vch_date ,vch_remarks,  create_date,                       
       doc_num, vmaster2vouchertype ,vmaster2branch ,vmaster2busdept, vch_createdfor2bus_acc,                      
@@ -924,7 +785,7 @@ BEGIN
     END
 
 END
-
+end
 --Tds Posting Start
 
 
@@ -1017,7 +878,7 @@ end
 
    --loop for debit charges head wise    
 
-   declare @totaldebitrecords as int =isnull( (select count(*) from @ledgerDebitamt),0)                      
+ declare @totaldebitrecords as int =isnull( (select count(*) from @ledgerDebitamt),0)                      
                          
   while @startnumber <= @totaldebitrecords--charge head wise debit                      
   begin                      
@@ -1132,15 +993,15 @@ end
    set @colldelamt =0 ---AS  already added in amount if cash __3_jul_24            
                     
   declare @BILLRECEIPTS_row_id    as [int] =0 ,@BILLRECEIPTStblID int  =131                                                                                                                 
-  set @BILLRECEIPTS_row_id =isnull( (select top 1 row_id from TBL_BILL_RECEIPTS with (nolock)               
+  set @BILLRECEIPTS_row_id =isnull( (select top 1 row_id from tbl_receipts_head with (nolock)               
    where _f_obj_id = 46 and _f_row_id = @nLhsHeadRowId),0)              
               
   if @BILLRECEIPTS_row_id >0               
   begin              
-   delete from tbl_bill_Challans_Det where bill_chal_det2bill_receipt in               
-   (select row_id from TBL_BILL_RECEIPTS where            
+   delete from tbl_receipt_det where recdet2rec_head in               
+   (select row_id from tbl_receipts_head where            
    _f_obj_id = 46 and _f_row_id = @nLhsHeadRowId)              
-   delete from TBL_BILL_RECEIPTS where row_id in (select row_id from TBL_BILL_RECEIPTS              
+   delete from tbl_receipts_head where row_id in (select row_id from tbl_receipts_head              
    where _f_obj_id = 46 and _f_row_id = @nLhsHeadRowId)              
   end              
   set @BILLRECEIPTS_row_id =0              
@@ -1226,7 +1087,27 @@ end
    select @vdetails_row_id =  offset from tbl_rowids  with (updlock) where tbl_id = 134                                                                                                                   
    update tbl_rowids  set offset = offset +1  where tbl_id = 134                                                 
    select @vdetails_row_id = POWER(2,28)*@siteid + isnull(@vdetails_row_id,1)                          
-                            
+                
+				 declare @IstripAvaillable int=0,@TripApplicableledger int=0;
+ select @IstripAvaillable= isnull(def_value,0) from tbl_app_config_var where 
+ var_name='LGT_IS_TRIP_APPLICABLE'
+ select @TripApplicableledger= isnull(def_value,0) from tbl_app_config_var where 
+ var_name='LGT_IS_TRIP_APPLICABLE_LEDGER'
+   if (@vehicleNature = @OwnVehicle and @IstripAvaillable =1)
+   begin
+   if (@TripApplicableledger =0)
+   begin
+   THROW 50001 ,'Trip Applicable ldger not availlble in app varible(LGT_IS_TRIP_APPLICABLE_LEDGER)',1;
+   end
+   if not exists(select 1 from TBL_LEDGERS where row_id=@TripApplicableledger)
+   begin
+      THROW 50001 ,'LGT_IS_TRIP_APPLICABLE_LEDGER Debit ledger for advance Posting Value is not availlble
+	  in ',1;
+	
+
+   end
+   set @Vendorledger =@TripApplicableledger;
+   end
    insert into TBL_VOUCHER_DETAIL (row_id,amount,voucherdetail2vmaster,voucherdetail2ledgers                      
    ,vch_amt_type2app_elm,narration)                                    
    values (@vdetails_row_id,@advamt+@colldelamt,@vmaster_row_id,@Vendorledger,@Debit_RowID,'debit')                                    
@@ -1266,13 +1147,14 @@ end
     --select * from TBL_BILL_RECEIPTS where row_id = @BILLRECEIPTS_row_id                    
       update tbl_rowids  set offset = offset +1  where tbl_id = @BILLRECEIPTStblID                                                     
      -- select @BILLRECEIPTS_row_id = POWER(2,28)*@siteid + isnull(@BILLRECEIPTS_row_id,1)                           
-     select @BILLRECEIPTS_row_id = next value for  seq_bill_receipts                          
+     select @BILLRECEIPTS_row_id = next value for  seq_receipts_head                          
                           
       declare @bill_number varchar(20)                       
       EXEC lgt_sp_GetBillingRecieptNumber @chal_createdby2branch,@bill_number output                         
-    --select top 10 * from tbl_bill_receipts                 
-                      
-    insert into tbl_bill_receipts (                      
+    --select top 10 * from tbl_bill_receipts
+	
+                --  insert into tbl_bill_receipts--tbl_receipt_head   ,tbl_receipt_det--tbl_bill_Challans_Det
+    insert into tbl_receipts_head (                      
     row_id, billdate ,receipt_type, chq_dt, chq_no, chq_bank, bill_number, [status],                      
     receipt_type2app_elm, bill_for2bus_cust, bill_type2app_elm, bill_createdfor2bus_acc,                       
     bill_createdfor2bus_dept, bill_createdby2user  ,total_inv_rec_amt, total_inv_est_amt, note,                       
@@ -1288,9 +1170,9 @@ end
       select @BILLRECEIPTS_det_row_id =  offset from tbl_rowids  with (updlock) where tbl_id = @BILLRECEIPTSdettblID                                                                                                     
       update tbl_rowids  set offset = offset +1  where tbl_id = @BILLRECEIPTSdettblID                                                     
      -- select @BILLRECEIPTS_det_row_id = POWER(2,28)*@siteid + isnull(@BILLRECEIPTS_det_row_id,1)                           
-      select @BILLRECEIPTS_det_row_id = next value for  seq_bill_challans_det                           
+      select @BILLRECEIPTS_det_row_id = next value for  seq_receipt_det                           
                           
-     insert into tbl_bill_Challans_Det (row_id, amount, bill_chal_det2bill_receipt, bill_chal2challan,                      
+     insert into tbl_receipt_det (row_id, amount, recdet2rec_head, recdet2chalen_head,                      
      balance, tds ,excess_amt ,recd_amt )                      
      values     (@BILLRECEIPTS_det_row_id,@advamt,@BILLRECEIPTS_row_id,@chlnrowid  ,0,0,0,@advamt)                      
                

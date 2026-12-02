@@ -96,9 +96,11 @@ BEGIN
 		d.cor2bc_cust as Consignor_Code,
 		cor.cust_name as Consignor_Text,
 		d.con2bc_cust as Consignee_Code,
-		con.cust_name as Consignee_Text
+		con.cust_name as Consignee_Text,
+		-- POD creation date of the LR (delivery sheet date), shown on the POD forwarding screen
+		podinfo.PodCreationDate
 
-         
+          
     FROM dbo.TBL_POD_FORWARDED_DETAIL d  
     LEFT JOIN tbl_lr_head lr ON lr.row_id = d.pod2lr_head  
     LEFT JOIN tbl_app_list_elm s ON s.row_id = d.status2app_elm  
@@ -108,6 +110,12 @@ BEGIN
     LEFT JOIN tbl_bus_cust billprt ON billprt.row_id = d.billingparty2bc_cust  
     LEFT JOIN tbl_bus_cust cor ON cor.row_id = d.cor2bc_cust  
     LEFT JOIN tbl_bus_cust con ON con.row_id = d.con2bc_cust  
+    OUTER APPLY (
+        SELECT MAX(pds.ds_date) AS PodCreationDate
+        FROM dbo.TBL_POD_DETAILS pd
+        INNER JOIN dbo.TBL_DS_HEAD pds ON pds.row_id = pd.pod_details2ds_head
+        WHERE pd.pod_lr2lr_head = lr.row_id
+    ) podinfo
 
     WHERE d.detailid2pod_forwarded = @nEntityRowId  
    

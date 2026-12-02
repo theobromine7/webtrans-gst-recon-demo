@@ -29,7 +29,10 @@ BEGIN TRY
     SELECT  TOP (200)   
         lr.row_id AS Code,    
         lr.lr_id AS Text,
-		DH.ds_date as PODcreationDate,
+		-- Latest POD (delivery sheet) date of the LR. An OUTER APPLY keeps exactly one
+		-- row per LR (an LR can have more than one delivery sheet) and returns the same
+		-- date that lgt_sp_getPodFwdEntityGraph shows on the POD forwarding screen.
+		podinfo.PodCreationDate as PODcreationDate,
 		lr.creation_dt as LrDate,
 		lr.lr_billingparty2bc_cust as BillingParty_Code,
 		bilprty.cust_name as BillingParty_Text,
@@ -39,15 +42,12 @@ BEGIN TRY
 		con.cust_name as Consignee_Text
 
     FROM tbl_lr_head lr  
-
-	LEFT join   TBL_POD_FORWARDED_DETAIL det
-            ON det.pod2lr_head = lr.row_id
-    LEFT join   TBL_POD_FORWARDED_HEAD PH
-            ON det.detailid2pod_forwarded = PH.row_id
-	LEFT join   TBL_POD_DETAILS PODdet
-            ON PODdet.pod_lr2lr_head = lr.row_id
-	LEFT join   TBL_DS_HEAD DH
-            ON PODdet.pod_details2ds_head = DH.row_id
+	OUTER APPLY (
+		SELECT MAX(DH.ds_date) AS PodCreationDate
+		FROM TBL_POD_DETAILS PODdet
+		INNER JOIN TBL_DS_HEAD DH ON DH.row_id = PODdet.pod_details2ds_head
+		WHERE PODdet.pod_lr2lr_head = lr.row_id
+	) podinfo
 	LEFT join   TBL_BUS_CUST bilprty
             ON bilprty.row_id = lr.lr_billingparty2bc_cust
 	LEFT join   TBL_BUS_CUST cor

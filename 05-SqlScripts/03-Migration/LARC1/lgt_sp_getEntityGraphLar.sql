@@ -5,31 +5,7 @@ begin
  drop procedure lgt_sp_getEntityGraphLar;
 end
 go
-              --      lgt_sp_getEntityGraphLar -1, 268728470      LHS
-			   --     lgt_sp_getEntityGraphLar 268806459, -1      LAR
-			   --select * from tbl_lar_head where row_id=268806461
-			   --select * from TBL_GDM_DETAILS where gdm_det2gdm_head=271798287
 
-			  /*
-			    update TBL_LAR_DETAILS set donumber='ABC1' where row_id in(276106559,276106560)
-			  update TBL_LAR_DETAILS set donumber='ABC2' where row_id in(276106561)
-
-			  select * from TBL_LAR_DETAILS 
-
-			  
-			  */
-			
-			
-	
-	--select * from tbl_lr_head where lr_id='1318274'
-	--select  partno,* from TBL_LR_DETAILS where lr_details2lr_head=810285361 --1805AS200441N
-
-	--select * from tbl_lr_head where lr_id='1318275'
-	--select  partno,* from TBL_LR_DETAILS where lr_details2lr_head=810285360 --1805AS200441N
-
-
-
-	-- lgt_sp_getEntityGraphLar 268806521 ,-1
 
 CREATE PROCEDURE [dbo].[lgt_sp_getEntityGraphLar]
 (
