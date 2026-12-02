@@ -31,3 +31,41 @@
 	background-color:#e6e6e6; 
 	font-size: 11px;
 }
+
+.receivable-tabs .nav-link {
+	border: 0;
+	background: transparent;
+}
+
+.receivable-tabs .nav-link.active {
+	border-bottom: 2px solid #007bff;
+	color: #007bff;
+}
+
+.detail-table-wrapper {
+	width: 100%;
+	overflow-x: auto;
+}
+
+.detail-table {
+	min-width: 900px;
+	margin-bottom: 0;
+}
+
+.detail-table th,
+.detail-table td {
+	white-space: nowrap;
+	vertical-align: middle;
+}
+
+.detail-table th:first-child,
+.detail-table td:first-child {
+	width: 85px;
+	text-align: center;
+}
+
+@media (max-width: 767px) {
+	.detail-table {
+		min-width: 760px;
+	}
+}

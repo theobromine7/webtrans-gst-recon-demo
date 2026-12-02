@@ -130,6 +130,26 @@ export class RafaiOrmWrapper {
 					new Date(Number(d[3]), Number(d[2]) - 1, Number(d[1]))
 			},
 			{
+				// DD/MM/YYYY HH:mm[:ss] [AM|PM] - culture specific format returned by combo dialogs
+				regex: /^(\d{1,2})[\/](\d{1,2})[\/](\d{4})(?:[ ,]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?)?$/i,
+				parser: (d: RegExpMatchArray) => {
+					let nHours = d[4] ? Number(d[4]) : 0;
+					const sMeridiem = (d[7] || '').toLowerCase();
+
+					if (sMeridiem === 'pm' && nHours < 12) { nHours += 12; }
+					if (sMeridiem === 'am' && nHours === 12) { nHours = 0; }
+
+					return new Date(
+						Number(d[3]),
+						Number(d[2]) - 1,
+						Number(d[1]),
+						nHours,
+						d[5] ? Number(d[5]) : 0,
+						d[6] ? Number(d[6]) : 0
+					);
+				}
+			},
+			{
 				regex: /^(\d{4})-(\d{2})-(\d{2})$/, // YYYY-MM-DD
 				parser: (d: RegExpMatchArray) =>
 					new Date(Number(d[1]), Number(d[2]) - 1, Number(d[3]))

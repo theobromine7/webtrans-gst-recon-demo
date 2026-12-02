@@ -664,18 +664,33 @@ export class LhsentryComponent implements OnInit {
     );
   }
 
-  lhsPrint(sLhsId: string): void {
-    let sLhsPrintUrl: string = oGbThis.oAppVariables['LGT_LHS_PRINT_URL'],
-      oSessionData: LogisticSessionData = oGbThis.oLogisticSessionData;
-    let sLhsNo: string = sLhsId.length < 1 ? oGbThis.oLhsDataEntity.lhsHead.LhsNo.trim() : sLhsId.trim(),
-      sUserCode: string = oSessionData.LoginUser.Code.trim(),
-      sUserName: string = oSessionData.LoginUser.Text.trim(),
-      sBranchCode: string = oSessionData.LoginBranch.Code.trim();
+  // lhsPrint(sLhsId: string): void {
+  //   let sLhsPrintUrl: string = oGbThis.oAppVariables['LGT_LHS_PRINT_URL'],
+  //     oSessionData: LogisticSessionData = oGbThis.oLogisticSessionData;
+  //   let sLhsNo: string = sLhsId.length < 1 ? oGbThis.oLhsDataEntity.lhsHead.LhsNo.trim() : sLhsId.trim(),
+  //     sUserCode: string = oSessionData.LoginUser.Code.trim(),
+  //     sUserName: string = oSessionData.LoginUser.Text.trim(),
+  //     sBranchCode: string = oSessionData.LoginBranch.Code.trim();
 
-    sLhsPrintUrl = sLhsPrintUrl.replace('{0}', sLhsNo).replace('{1}', sUserCode);
-    sLhsPrintUrl = sLhsPrintUrl.replace('{2}', sUserName).replace('{3}', sBranchCode);
+  //   sLhsPrintUrl = sLhsPrintUrl.replace('{0}', sLhsNo).replace('{1}', sUserCode);
+  //   sLhsPrintUrl = sLhsPrintUrl.replace('{2}', sUserName).replace('{3}', sBranchCode);
 
-    window.open(sLhsPrintUrl);
+  //   window.open(sLhsPrintUrl);
+  // }
+     lhsPrint(sLhsId: string): void {
+    const oSessionData: LogisticSessionData = oGbThis.oLogisticSessionData;
+    const sLhsNo: string = sLhsId.length < 1
+      ? oGbThis.oLhsDataEntity.lhsHead.LhsNo.trim()
+      : sLhsId.trim();
+    const sPrintUrl = oGbThis.oRouter.serializeUrl(oGbThis.oRouter.createUrlTree(['/App/DynamicPrint'], {
+      queryParams: {
+        componentId: 'LGT_LHS_PRINT',
+        branchRowId: oSessionData.LoginBranch.Code,
+        parameters: JSON.stringify({ LHSno: sLhsNo }),
+        LegacySessionId: sGbLegacySessionId
+      }
+    }));
+    window.open(sPrintUrl, '_blank');
   }
 
   onClickRemovedGdmNo(oEvent: any) {
@@ -931,6 +946,19 @@ export class LhsentryComponent implements OnInit {
     //console.log('Is charge disabled ' + oLhsCharge.ChargeCode + ',' + oGbThis.IsAdmin() + ',' + parseInt(oGbThis.oAppVariables['CHARGESEDIT']) + ',' + lRetValue);
 
     return lRetValue;
+  }
+
+  canManageRoundTripGdms(): boolean {
+    const oHead = oGbThis.oLhsDataEntity?.lhsHead;
+    if (!oHead || !oHead.IsRoundTrip || oHead.Status?.Text?.toLowerCase() === 'closed') {
+      return false;
+    }
+
+    return oHead.CurrentBranch?.Code === oGbThis.oLogisticSessionData?.LoginBranch?.Code;
+  }
+
+  isLhsSaveDisabled(oLhsCharges: any): boolean {
+    return oGbThis.isChargeInputDisabled(oLhsCharges) && !oGbThis.canManageRoundTripGdms();
   }
 
   IsAdmin(): boolean {

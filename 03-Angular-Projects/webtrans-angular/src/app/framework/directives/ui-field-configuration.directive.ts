@@ -94,6 +94,7 @@ export class UiFieldConfigurationDirective implements AfterViewInit, OnChanges, 
       const labelText = (configuration.LabelText || '').trim();
       const labels = this.findLabels(host, element, keys);
       const isRequired = this.isRequired(configuration.IsRequired);
+      this.applyRequiredStateToContainer(element, isRequired);
       labels.forEach((label) => {
         if (labelText) { this.replaceLabelText(label, labelText); }
         this.applyRequiredMarker(label, isRequired);
@@ -158,6 +159,7 @@ export class UiFieldConfigurationDirective implements AfterViewInit, OnChanges, 
   }
 
   private applyRequiredMarker(label: HTMLLabelElement, isRequired: boolean): void {
+    label.classList.toggle('ui-field-optional', !isRequired);
     const markers = Array.from(label.querySelectorAll<HTMLElement>('.star'));
     if (!isRequired) {
       markers.forEach((marker) => marker.remove());
@@ -178,6 +180,18 @@ export class UiFieldConfigurationDirective implements AfterViewInit, OnChanges, 
       marker.style.fontWeight = '700';
       marker.style.marginLeft = '2px';
     });
+  }
+
+  private applyRequiredStateToContainer(element: HTMLElement, isRequired: boolean): void {
+    const fieldGroup = element.closest<HTMLElement>(
+      '.form-group, .lhs-header-field, .light-highlight-box, .form-check, [data-ui-field-container]',
+    );
+    if (!fieldGroup) { return; }
+
+    fieldGroup.classList.toggle('ui-field-optional', !isRequired);
+    if (!isRequired) {
+      fieldGroup.querySelectorAll<HTMLElement>('.star').forEach((marker) => marker.remove());
+    }
   }
 
   private applyRequiredAttribute(element: HTMLElement, isRequired: boolean): void {

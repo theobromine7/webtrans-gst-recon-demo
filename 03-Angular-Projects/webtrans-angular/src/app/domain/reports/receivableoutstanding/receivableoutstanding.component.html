@@ -62,6 +62,17 @@
 									</div>
 								</div>
 								<br>
+								<ul class="nav nav-tabs receivable-tabs mb-3">
+									<li class="nav-item">
+										<button type="button" class="nav-link" [class.active]="selectedTab === 'Summary'"
+											(click)="selectedTab = 'Summary'">Summary</button>
+									</li>
+									<li class="nav-item">
+										<button type="button" class="nav-link" [class.active]="selectedTab === 'Detail'"
+											(click)="selectedTab = 'Detail'">Detail</button>
+									</li>
+								</ul>
+								<div [hidden]="selectedTab !== 'Summary'">
 								<ag-grid-angular #agGrid class="ag-theme-alpine ag-theme-custom"
 									style="width: 100%; height: 380px; font-size: 9px; font-family: Verdana, Geneva, Tahoma, sans-serif;" [rowData]="aReportDataResult" [columnDefs]="aColumnDefs"
 									[pagination]="true" [paginationPageSize]="200"
@@ -69,6 +80,36 @@
 									[suppressClipboardPaste]="true" [suppressCopyRowsToClipboard]="false" [animateRows]="true"
 									[defaultColDef]="oDefaultColDef">									
 								</ag-grid-angular>
+								</div>
+								<div class="detail-table-wrapper" [hidden]="selectedTab !== 'Detail'">
+									<table class="table table-bordered table-hover detail-table">
+										<thead>
+											<tr>
+												<th scope="col">Sr. No.</th>
+												<th scope="col">LR No.</th>
+												<th scope="col">Consigner</th>
+												<th scope="col">Vehicle No.</th>
+												<th scope="col">Vehicle Type</th>
+												<th scope="col">From</th>
+												<th scope="col">To</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr *ngFor="let oDetailRow of aDetailReportDataResult">
+												<td>{{oDetailRow.sr_no}}</td>
+												<td>{{oDetailRow.lr_no}}</td>
+												<td>{{oDetailRow.consigner}}</td>
+												<td>{{oDetailRow.vehicle_no}}</td>
+												<td>{{oDetailRow.vehicle_type}}</td>
+												<td>{{oDetailRow.from_location}}</td>
+												<td>{{oDetailRow.to_location}}</td>
+											</tr>
+											<tr *ngIf="aDetailReportDataResult.length === 0">
+												<td colspan="7" class="text-center">No LR details found for the selected filters.</td>
+											</tr>
+										</tbody>
+									</table>
+								</div>
 							</div>
 						</div>
 					</div>

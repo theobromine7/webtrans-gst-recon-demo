@@ -305,6 +305,8 @@ ManageStandard = {
     const sNormalizeHeader = (sHeader: string): string => sHeader.toLowerCase().replace(/[^a-z0-9]/g, '');
 
     const aRequestedColumns: { column: ColDef; sourceFields: string[] }[] = [
+
+       { column: { headerName: 'MR No', field: 'mr_no' }, sourceFields: ['mr_no', 'mrno', 'MRNo', 'mr_number', 'MRNumber'] },
       { column: { headerName: 'To City', field: 'to_city' }, sourceFields: ['to_city', 'to_city_name', 'delivery_city'] },
       { column: { headerName: 'Vehicle No.', field: 'vehicle_no' }, sourceFields: ['vehicle_no', 'vehicle_number', 'veh_no'] },
       { column: { headerName: 'Vehicle Type', field: 'vehicle_type' }, sourceFields: ['vehicle_type', 'type_vehicle'] },

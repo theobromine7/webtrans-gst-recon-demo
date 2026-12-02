@@ -332,6 +332,36 @@ ORDER BY
     sort_order,
     referenceid;
 
+SELECT DISTINCT
+    outstanding.ledger_row_id,
+    outstanding.referenceid,
+    ISNULL(NULLIF(LTRIM(RTRIM(lr.lr_id)), ''), '') AS lr_no,
+    ISNULL(NULLIF(LTRIM(RTRIM(consigner.cust_name)), ''), '') AS consigner,
+    ISNULL(NULLIF(LTRIM(RTRIM(vehicle.rto_no)), ''), '') AS vehicle_no,
+    ISNULL(NULLIF(LTRIM(RTRIM(vehicle_type.type_id)), ''), '') AS vehicle_type,
+    ISNULL(NULLIF(LTRIM(RTRIM(from_branch.branch_name)), ''), '') AS from_location,
+    ISNULL(NULLIF(LTRIM(RTRIM(to_branch.branch_name)), ''), '') AS to_location
+FROM #PayableOutstanding AS outstanding
+INNER JOIN dbo.TBL_CHALLEN_HEAD_SALES AS challan
+    ON challan.challen_id = outstanding.referenceid
+INNER JOIN dbo.TBL_BUS_CUST AS billing_party
+    ON billing_party.row_id = challan.chal_for2bus_cust
+    AND billing_party.bus_cust_ledger2ledgers = outstanding.ledger_row_id
+INNER JOIN dbo.TBL_CHALLEN_DETAILS_SALES AS challan_detail
+    ON challan_detail.chal_for2chal_head = challan.row_id
+INNER JOIN dbo.TBL_LR_HEAD AS lr
+    ON lr.row_id = challan_detail.chal_for2challr_head
+LEFT JOIN dbo.TBL_BUS_CUST AS consigner
+    ON consigner.row_id = lr.lr_cor2bc_cust
+LEFT JOIN dbo.TBL_VEHICLE_MASTER AS vehicle
+    ON vehicle.row_id = lr.lr_vehicle2vehicle
+LEFT JOIN dbo.TBL_VEHICLE_TYPE AS vehicle_type
+    ON vehicle_type.row_id = vehicle.vehicle2vehicle_type
+LEFT JOIN dbo.TBL_BRANCH AS from_branch
+    ON from_branch.row_id = lr.lr_frm2branch
+LEFT JOIN dbo.TBL_BRANCH AS to_branch
+    ON to_branch.row_id = lr.lr_to2branch
+ORDER BY outstanding.ledger_row_id, outstanding.referenceid, lr_no;
 
 
   

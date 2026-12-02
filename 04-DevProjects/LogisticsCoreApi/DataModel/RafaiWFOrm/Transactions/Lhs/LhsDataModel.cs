@@ -61,6 +61,9 @@ namespace LogisticsCoreApi.DataModel.RafaiWFOrm.Transactions.Lhs
         public ObjectReference? OriginalBranch { get; set; }
         [DBColumn("lhs_final_br2branch")]
         public ObjectReference? FinalBranch { get; set; }
+
+        [DBColumn("is_round_trip")]
+        public Boolean IsRoundTrip { get; set; } = false;
         //[DBColumn("lhs_head2touching_branch")]
         //public ObjectReference? TouchingBranch { get; set; }
         [DBColumn("lhs_curr_br2branch")]

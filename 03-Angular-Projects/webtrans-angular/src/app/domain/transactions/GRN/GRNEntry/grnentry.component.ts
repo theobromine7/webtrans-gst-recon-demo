@@ -290,7 +290,7 @@ export class GRNentryComponent implements OnInit {
         }
       }
       if (sGbEntityRowId != '-1') {
-        if (oGbThis.oDataEntity.grnHead.Stockstatus.Text === 'Initiated' || oGbThis.oDataEntity.grnHead.Stockstatus.Text === 'Rejected') {
+        if ( oGbThis.oDataEntity.grnHead.Stockstatus.Text === '' ||  oGbThis.oDataEntity.grnHead.Stockstatus.Text === 'Initiated' || oGbThis.oDataEntity.grnHead.Stockstatus.Text === 'Rejected') {
           oGbThis.isshowaccept = true;
           oGbThis.isReject = true;
         }

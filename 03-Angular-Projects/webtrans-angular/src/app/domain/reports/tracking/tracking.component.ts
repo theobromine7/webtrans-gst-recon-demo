@@ -227,11 +227,11 @@ export class TrackingComponent implements OnInit {
     filter: false,
     floatingFilter: false,
     suppressMenu: true,
-    width: 200
+    width: 230
   };
 
-  rowHeight: number = 28;
-  headerHeight: number = 32;
+  rowHeight: number = 36;
+  headerHeight: number = 40;
   gridVisibleRowLimit: number = 5;
   sUxMsg: string = '';
   sUxMsgMode: string = '';
@@ -394,7 +394,7 @@ export class TrackingComponent implements OnInit {
     return Array.isArray(rows) && rows.length > 0;
   }
 
-  getGridHeight(rows: any[], rowHeight: number = 30): number {
+  getGridHeight(rows: any[], rowHeight: number = 38): number {
     // Calculate height based on actual rows (no limit) + header + scrollbar space
     const rowCount = Array.isArray(rows) ? rows.length : 0;
     const gridHeight = this.headerHeight + (rowCount * rowHeight) + 15;
@@ -658,8 +658,8 @@ export class TrackingComponent implements OnInit {
         const column: ColDef = {
           headerName: configuredHeader || formatHeader(logicalField),
           field,
-          minWidth: 150,
-          width: 200,
+          minWidth: 170,
+          width: 230,
           valueFormatter: (params: any) => {
             if (params.value === undefined || params.value === null) return '';
             return isDate
