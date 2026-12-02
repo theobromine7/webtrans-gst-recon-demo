@@ -7,7 +7,7 @@ BEGIN
     DROP PROCEDURE dbo.lgt_sp_receivableoutstanding_bd_grid;
 END
 GO
--- lgt_sp_receivableoutstanding_bd_grid '2026-04-01','2026-11-20',269150849
+-- lgt_sp_receivableoutstanding_bd_grid '2026-04-01','2026-11-20',2000055
 CREATE PROCEDURE dbo.lgt_sp_receivableoutstanding_bd_grid
 (
     @sFromDate varchar(10) = '',
@@ -24,7 +24,7 @@ BEGIN
     DECLARE @nRefTypeBilling  BIGINT = 268435682;
     DECLARE @nRefTypeAdjusted BIGINT = 268435683;
     DECLARE @sSalesAccount    varchar(100) = 'SALES A/C';
-	DECLARE @bZeroIfNoAdjusted BIT = 1;
+	DECLARE @bZeroIfAdjusted  BIT = 1;
 
     -------------------------------------------------------
     -- Stage 0 - Validate Input parameters
@@ -95,8 +95,8 @@ BEGIN
         INNER JOIN dbo.TBL_REFERENCE AS R
             ON  R.referenceid = M.referenceid
             AND R.ref_type2app_elm IN (@nRefTypeBilling, @nRefTypeAdjusted)
-            AND ISNULL(R._f_obj_id, 0) <> 46 
-			AND ISNULL(R.Ref_FromDocument, '') <> 'LHS'
+            AND ISNULL(R._f_obj_id, 0) <> 46
+            AND ISNULL(R.Ref_FromDocument, '') <> 'LHS'
     ),
 
     -------------------------------------------------------
@@ -135,55 +135,70 @@ BEGIN
     ),
 
     -------------------------------------------------------
-    -- Stage 04 - Line order and running outstanding per Ref. No.
+    -- Stage 04 - Line order and Outstanding per Ref. No.
+    -- Ref. No. has an adjusted (83) entry : Outstanding = 0.00 on all its lines
+    -- Ref. No. has no adjusted entry      : Outstanding = Billing amount
     -------------------------------------------------------
-        FinalReport AS
-    (
-        SELECT
-            X.*,
 
-            -- NEW: Outstanding is forced to 0.00 only when the Ref. No. has no adjusted entry
-            CASE WHEN @bZeroIfNoAdjusted = 1 AND X.HasAdjusted = 0
-                 THEN CAST(0 AS DECIMAL(19,2))
-                 ELSE X.RunningOutstanding
-            END AS Outstanding
-        FROM
+FinalReport AS
+(
+    SELECT
+        RR.*,
+
+        COUNT(*) OVER
         (
-            SELECT
-                RR.*,
+            PARTITION BY RR.MainReferenceRowId
+        ) AS LineCount,
 
-                -- number of lines per Ref. No. (last line = closing balance)
-                COUNT(*) OVER (PARTITION BY RR.MainReferenceRowId) AS LineCount,
+        ROW_NUMBER() OVER
+        (
+            PARTITION BY RR.MainReferenceRowId
+            ORDER BY
+                CASE WHEN RR.RefType = @nRefTypeBilling THEN 0 ELSE 1 END,
+                RR.EntryDate,
+                RR.ReferenceRowId
+        ) AS RowSequence,
 
-                -- NEW: 1 if the Ref. No. has at least one adjusted entry
-                MAX(CASE WHEN RR.RefType = @nRefTypeAdjusted THEN 1 ELSE 0 END)
-                    OVER (PARTITION BY RR.MainReferenceRowId) AS HasAdjusted,
+        CASE
+            -- If the reference has an adjustment entry,
+            -- show the final outstanding balance on every line.
+            WHEN COUNT
+                 (
+                     CASE
+                         WHEN RR.RefType = @nRefTypeAdjusted THEN 1
+                     END
+                 ) OVER
+                 (
+                     PARTITION BY RR.MainReferenceRowId
+                 ) > 0
 
-                ROW_NUMBER() OVER
-                (
-                    PARTITION BY RR.MainReferenceRowId
-                    ORDER BY CASE WHEN RR.RefType = @nRefTypeBilling THEN 0 ELSE 1 END,
-                             RR.EntryDate, RR.ReferenceRowId
-                ) AS RowSequence,
+            THEN SUM(RR.BillingAmt - RR.AdjustedAmt) OVER
+                 (
+                     PARTITION BY RR.MainReferenceRowId
+                 )
 
-                SUM(RR.BillingAmt - RR.AdjustedAmt) OVER
-                (
-                    PARTITION BY RR.MainReferenceRowId
-                    ORDER BY CASE WHEN RR.RefType = @nRefTypeBilling THEN 0 ELSE 1 END,
-                             RR.EntryDate, RR.ReferenceRowId
-                    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
-                ) AS RunningOutstanding
-            FROM ReportRows AS RR
-        ) AS X
-    ),
+            -- If there is no adjustment, retain the billing amount.
+            ELSE SUM(RR.BillingAmt - RR.AdjustedAmt) OVER
+                 (
+                     PARTITION BY RR.MainReferenceRowId
+                     ORDER BY
+                         CASE WHEN RR.RefType = @nRefTypeBilling THEN 0 ELSE 1 END,
+                         RR.EntryDate,
+                         RR.ReferenceRowId
+                     ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+                 )
+        END AS Outstanding
+
+    FROM ReportRows AS RR
+),
+
 
     -------------------------------------------------------
     -- Stage 05 - Detail lines + Total line
-    -- CHANGE 2: new CTE (note the comma after FinalReport above)
     -------------------------------------------------------
     OutputRows AS
     (
-        -- detail lines (same columns and logic as before)
+        -- detail lines
         SELECT
             0                                        AS SortGrp,
             FR.MainReferenceDate                     AS SortDate,
@@ -222,7 +237,6 @@ BEGIN
 
     -------------------------------------------------------
     -- Stage 06 - Output (One Srl per Ref. No.)
-    -- CHANGE 3: final SELECT now reads from OutputRows
     -------------------------------------------------------
     SELECT
         [Srl No],

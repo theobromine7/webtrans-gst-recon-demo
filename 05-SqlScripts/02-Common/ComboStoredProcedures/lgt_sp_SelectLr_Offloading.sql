@@ -1,35 +1,60 @@
-if exists(select 1 from sys.objects where lower(name) = lower('lgt_sp_SelectLr_Offloading') and type = 'P')
-begin
-   drop procedure lgt_sp_SelectLr_Offloading;
-end
-go
- 
-create procedure lgt_sp_SelectLr_Offloading  
-(                  
- @nTopRows int,                  
- @sUserSearchText varchar(30),                  
- @sUmbrellaSearchText varchar(30),                  
- @sExcludeRowIds varchar(2000)             
+
+IF EXISTS
+(
+    SELECT 1
+    FROM sys.objects
+    WHERE LOWER(name) = LOWER('lgt_sp_SelectLr_Offloading')
+      AND type = 'P'
 )
-as                      
-begin try                      
- declare @sErrMsg as nvarchar(1000), @nErrServ as smallint, @nErrState as smallint, @sCustomErrMsg varchar(255) = '';              
-       
- select top (@nTopRows)                  
-  h.row_id as Code, convert(varchar(100), h.lr_id) as Text 
- from tbl_lr_head h
- where convert(varchar(100), h.lr_id) like @sUserSearchText        
- order by convert(varchar(100), h.lr_id)
-goto Normal_Exit;   
-                
-Custom_Error_Exit:                  
- raiserror (@sCustomErrMsg, 0, 0) with nowait;          
-                   
-Normal_Exit:        
-                
-end try                      
-begin catch                       
- select @sErrMsg = error_message(), @nErrServ = error_severity(), @nErrState = error_state();                  
- raiserror (@sErrMsg, @nErrServ, @nErrState) with nowait;                  
-end catch;
-go
+BEGIN
+    DROP PROCEDURE lgt_sp_SelectLr_Offloading;
+END
+GO
+
+CREATE PROCEDURE lgt_sp_SelectLr_Offloading
+(
+    @nTopRows INT,
+    @sUserSearchText VARCHAR(30),
+    @sUmbrellaSearchText VARCHAR(30),
+    @sExcludeRowIds VARCHAR(2000)
+)
+AS
+BEGIN TRY
+
+    DECLARE
+        @sErrMsg NVARCHAR(1000),
+        @nErrServ SMALLINT,
+        @nErrState SMALLINT,
+        @sCustomErrMsg VARCHAR(255) = '';
+
+    Select Top (@nTopRows)
+        h.row_id As Code,
+        Convert(varchar(100), h.lr_id) As Text
+    from tbl_lr_head h
+    where
+        Convert(varchar(100), h.lr_id) Like @sUserSearchText
+
+        And Not EXISTS
+        ( Select 1 from tbl_container_details cd where cd.lr_no2lr_head = h.row_id )
+
+    Order by h.lr_id;
+
+    GOTO Normal_Exit;
+
+Custom_Error_Exit:
+    RAISERROR (@sCustomErrMsg, 0, 0) WITH NOWAIT;
+
+Normal_Exit:
+
+END TRY
+BEGIN CATCH
+
+    SELECT
+        @sErrMsg = ERROR_MESSAGE(),
+        @nErrServ = ERROR_SEVERITY(),
+        @nErrState = ERROR_STATE();
+
+    RAISERROR (@sErrMsg, @nErrServ, @nErrState) WITH NOWAIT;
+
+END CATCH;
+GO
