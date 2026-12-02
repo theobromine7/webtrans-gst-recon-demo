@@ -82,6 +82,8 @@ export class AiChatComponent implements AfterViewInit, OnDestroy {
 
   private keyboardHandles: Array<{ remove: () => Promise<void> }> = [];
   private thinkTimer?: ReturnType<typeof setInterval>;
+  /** When the sheet last opened. Used to swallow the "ghost click" that a tap-to-open emits. */
+  private openedAt = 0;
 
   constructor() {
     addIcons({
@@ -141,10 +143,22 @@ export class AiChatComponent implements AfterViewInit, OnDestroy {
   get isEmpty(): boolean { return this.messages().length === 0; }
 
   private onOpened(): void {
+    this.openedAt = Date.now();
     this.attachEnabled.set(this.aiConfig.getFeatureSetting<boolean>('chatAssistant', 'fileAttachment', false) === true);
     this.view.set('chat');
     if (this.historyEnabled()) void this.chat.loadConversations();
     this.scrollToBottomSoon();
+  }
+
+  /**
+   * Backdrop tap handler. On touch, a tap that opens the sheet (via the launcher bubble) is
+   * immediately followed by a synthetic "ghost click" that lands on this backdrop — which would
+   * close the sheet the instant it opened (the "can only open with a long-press" bug). Ignore any
+   * backdrop click within a short window of opening; genuine dismiss taps come later.
+   */
+  onBackdrop(): void {
+    if (Date.now() - this.openedAt < 450) return;
+    this.close();
   }
 
   // ---- actions --------------------------------------------------------------------------------

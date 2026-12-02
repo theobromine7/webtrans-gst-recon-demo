@@ -59,6 +59,7 @@ import { IonApp, IonRouterOutlet } from '@ionic/angular';
 import { Platform } from '@ionic/angular';
 import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
+import { Toast } from '@capacitor/toast';
 import { environment } from 'src/environments/environment';
 import { LocalStorageService } from 'src/framework/core/localstorage.service';
 import { BranchSwitcherComponent } from './components/branch-switcher/branch-switcher.component';
@@ -70,6 +71,7 @@ import { UpdateRequiredComponent } from './shared/update-required.component';
 import { AppUpdateService } from 'src/framework/core/app-update.service';
 import { CnScanProcessingComponent } from './domain/operations/CN/cn-scan/cn-scan-processing.component';
 import { AiLauncherComponent } from './shared/ai/ai-launcher.component';
+import { AiShellService } from 'src/framework/ai/ai-shell.service';
 
 
 let sGbComponentId = 'APP_SERVICES';
@@ -120,9 +122,13 @@ export class AppComponent {
     private platform: Platform,
     private router: Router,
     private appUpdate: AppUpdateService,
+    private aiShell: AiShellService,
   ) {
     this.initializeApp();
   }
+
+  /** Timestamp of the last "root" Back press, for the press-Back-again-to-exit guard. */
+  private lastBackPressAt = 0;
 
   async initializeApp() {
     // Palette first, so no screen paints in the wrong theme.
@@ -144,10 +150,25 @@ export class AppComponent {
       // A mandatory update covers the app: back only leaves it.
       if (this.appUpdate.required()) {
         App.exitApp();
-      } else if (canGoBack) {
+        return;
+      }
+      // The AI chat is a full-screen overlay (not a route): Back must close IT first, not navigate
+      // the page behind it or exit the app.
+      if (this.aiShell.open()) {
+        this.aiShell.close();
+        return;
+      }
+      if (canGoBack) {
         window.history.back();
-      } else {
+        return;
+      }
+      // At the app root: require a second Back within 2s to exit (standard Android behaviour).
+      const now = Date.now();
+      if (now - this.lastBackPressAt < 2000) {
         App.exitApp();
+      } else {
+        this.lastBackPressAt = now;
+        void Toast.show({ text: 'Press back again to exit', duration: 'short', position: 'bottom' }).catch(() => undefined);
       }
     });
 
