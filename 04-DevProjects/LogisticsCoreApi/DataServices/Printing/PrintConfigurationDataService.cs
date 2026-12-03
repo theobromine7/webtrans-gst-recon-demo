@@ -22,6 +22,18 @@ namespace LogisticsCoreApi.DataServices.Printing
                         return PrintConfigurationDataAccess.GetConfiguration(oPostData.DataInPackets!, oPostData.CoreSessionData!);
                     case "savePrintConfiguration":
                         return PrintConfigurationDataAccess.SaveConfiguration(oPostData.DataInPackets!, oPostData.CoreSessionData!);
+                    case "getPrintConfigurationVersions":
+                        return PrintConfigurationDataAccess.GetConfigurationVersions(oPostData.DataInPackets!, oPostData.CoreSessionData!);
+                    case "duplicatePrintConfiguration":
+                        return PrintConfigurationDataAccess.DuplicateConfiguration(oPostData.DataInPackets!, oPostData.CoreSessionData!);
+                    case "restorePrintConfigurationVersion":
+                        return PrintConfigurationDataAccess.RestoreConfigurationVersion(oPostData.DataInPackets!, oPostData.CoreSessionData!);
+                    case "publishPrintConfiguration":
+                        return PrintConfigurationDataAccess.PublishConfiguration(oPostData.DataInPackets!, oPostData.CoreSessionData!);
+                    case "getPrintProcedureMetadata":
+                        return PrintConfigurationDataAccess.GetProcedureMetadata(oPostData.DataInPackets!, oPostData.CoreSessionData!);
+                    case "inspectPrintProcedure":
+                        return PrintConfigurationDataAccess.InspectProcedure(oPostData.DataInPackets!, oPostData.CoreSessionData!);
                     case "getPrintDocument":
                         return PrintConfigurationDataAccess.GetPrintDocument(oPostData.DataInPackets!, oPostData.CoreSessionData!);
                     default:
@@ -35,8 +47,11 @@ namespace LogisticsCoreApi.DataServices.Printing
             }
             catch (Exception oException)
             {
-                const string sMessage = "Error in print configuration API service.";
-                ApiLogService.writeExceptionApiLog(sMessage, oException);
+                const string sLogMessage = "Error in print configuration API service.";
+                ApiLogService.writeExceptionApiLog(sLogMessage, oException);
+                string sMessage = oException is ArgumentException || oException is InvalidOperationException
+                    ? oException.Message
+                    : sLogMessage;
                 return new ApiOutputWrap
                 {
                     Result = -1,

@@ -1,139 +1,251 @@
-<div class="configuration-page">
-  <header class="page-header">
-    <div>
-      <span class="eyebrow">Administration</span>
-      <h1>Print configuration</h1>
-      <p>Manage client-specific layouts and verify every template change before saving.</p>
+<div class="designer-page">
+  <header class="designer-header">
+    <div class="header-title">
+      <span class="eyebrow">Print administration</span>
+      <div class="title-row">
+        <h1>Print Template Designer</h1>
+        <span class="status-pill draft" *ngIf="model.RowID && model.IsDraft">Draft changes</span>
+        <span class="status-pill published" *ngIf="model.RowID && !model.IsDraft">Published v{{ model.PublishedVersionNo || model.VersionNo }}</span>
+      </div>
+      <p>Import, map, design, validate, and publish client print formats without code changes.</p>
     </div>
-    <button class="btn btn-primary primary-action" type="button" (click)="newConfiguration()">
-      <span class="button-icon" aria-hidden="true">＋</span> New configuration
-    </button>
+    <div class="header-actions">
+      <input #importInput type="file" accept=".html,.htm,.css,.txt,.pdf,.png,.jpg,.jpeg,.webp,text/html,text/css,application/pdf,image/png,image/jpeg,image/webp" hidden (change)="handleFileInput($event)">
+      <button class="btn btn-light" type="button" (click)="chooseImportFile()" [disabled]="busy || importing">
+        <span>⇧</span> Import template
+      </button>
+      <button class="btn btn-light" type="button" (click)="openDuplicate()" [disabled]="!model.RowID || busy">
+        <span>⧉</span> Duplicate
+      </button>
+      <button class="btn btn-outline-primary" type="button" (click)="saveDraft()" [disabled]="busy">
+        Save draft
+      </button>
+      <button class="btn btn-primary publish-button" type="button" (click)="publish()" [disabled]="busy">
+        <span>✓</span> Publish
+      </button>
+    </div>
   </header>
 
-  <div class="alert alert-success status-message" *ngIf="message">{{ message }}</div>
-  <div class="alert alert-danger status-message" *ngIf="error">{{ error }}</div>
+  <div class="status-stack">
+    <div class="notice success" *ngIf="message"><span>✓</span><div>{{ message }}</div><button type="button" (click)="message = ''">×</button></div>
+    <div class="notice danger" *ngIf="error"><span>!</span><div>{{ error }}</div><button type="button" (click)="error = ''">×</button></div>
+    <div class="notice warning" *ngIf="warning"><span>i</span><div>{{ warning }}</div><button type="button" (click)="warning = ''">×</button></div>
+  </div>
 
-  <div class="workspace">
-    <aside class="configuration-list surface-card">
-      <div class="list-heading">
-        <div><span class="eyebrow">Saved layouts</span><div class="list-title">Configurations</div></div>
-        <span class="count">{{ configurations.length }}</span>
+  <nav class="workflow surface-card" aria-label="Template designer steps">
+    <button type="button" *ngFor="let step of steps; let index = index" (click)="setStep(step.id)"
+      [class.active]="activeStep === step.id" [class.complete]="(step.id === 'setup' && model.SPUsed) || (step.id === 'data' && schema.length) || (step.id === 'design' && templateStats.bindings) || (step.id === 'preview' && schema.length) || (step.id === 'versions' && model.PublishedVersionNo)">
+      <span class="step-number">{{ index + 1 }}</span>
+      <span><strong>{{ step.label }}</strong><small>{{ step.description }}</small></span>
+    </button>
+  </nav>
+
+  <div class="page-workspace">
+    <aside class="configuration-sidebar surface-card">
+      <div class="sidebar-heading">
+        <div><span class="eyebrow">Template library</span><h2>Configurations</h2></div>
+        <button type="button" class="icon-button" title="Create configuration" (click)="newConfiguration()">＋</button>
       </div>
-      <button type="button" class="configuration-item" *ngFor="let item of configurations"
-        [class.selected]="model.RowID === item.RowID" (click)="edit(item.RowID)">
-        <span class="item-title">{{ item.ComponentName }}</span>
-        <span class="client-badge">{{ item.ClientName }}</span>
-        <span class="component-code">{{ item.ComponentID }}</span>
-        <small>{{ item.BranchRowID || 'All branches' }} · {{ item.IsActive ? 'Active' : 'Inactive' }}</small>
-      </button>
-      <p class="empty" *ngIf="!configurations.length && !busy">No configurations found.</p>
+      <div class="library-search"><span>⌕</span><input type="search" placeholder="Component or client" [(ngModel)]="configurationSearch"></div>
+      <div class="configuration-scroll">
+        <button type="button" class="configuration-item" *ngFor="let item of filteredConfigurations()"
+          [class.selected]="model.RowID === item.RowID" (click)="edit(item.RowID)">
+          <span class="item-icon">{{ (item.ComponentName || 'P').charAt(0) }}</span>
+          <span class="item-content">
+            <strong>{{ item.ComponentName }}</strong>
+            <small>{{ item.ComponentID }}</small>
+            <span class="item-meta">
+              <b>{{ item.ClientName }}</b>
+              <i [class.on]="item.IsActive">{{ item.IsActive ? 'Active' : 'Inactive' }}</i>
+              <em *ngIf="item.IsDraft">Draft v{{ item.VersionNo }}</em>
+            </span>
+          </span>
+        </button>
+        <p class="empty-library" *ngIf="!configurations.length && !busy">No print configurations yet.</p>
+      </div>
     </aside>
 
-    <main>
-      <section class="surface-card details-card">
-        <div class="section-header">
-          <div class="section-identity"><span class="step">1</span><div><div class="section-title">Configuration details</div><p>Choose the component, client, and data source.</p></div></div>
-          <label class="active-switch"><input type="checkbox" [(ngModel)]="model.IsActive" name="active"><span>Active</span></label>
+    <main class="designer-main">
+      <section class="step-panel" *ngIf="activeStep === 'setup'">
+        <div class="panel-heading">
+          <div><span class="panel-step">Step 1</span><h2>Configure the template</h2><p>Identify the document and connect its stored procedure.</p></div>
+          <label class="toggle"><input type="checkbox" [(ngModel)]="model.IsActive"><span></span><b>{{ model.IsActive ? 'Active after publish' : 'Publish inactive' }}</b></label>
         </div>
-        <div class="fields">
-          <label>Component ID <span class="required">*</span>
-            <input class="form-control" list="printComponentIds" [(ngModel)]="model.ComponentID" (ngModelChange)="onComponentIdChange($event)" name="componentId">
-            <datalist id="printComponentIds">
-              <option value="LGT_LHS_PRINT">LHS Print</option>
-              <option value="LGT_DRS_PRINT">DRS Print</option>
-              <option value="LGT_GDM_PRINT">GDM Print</option>
-              <option value="LGT_LR_PRINT">LR Print</option>
-              <option value="LGT_LAR_PRINT">LAR Print</option>
-              <option value="LGT_CREDIT_INVOICE_PRINT">Credit Invoice Print</option>
-            </datalist>
-          </label>
-          <label>Component name <span class="required">*</span>
-            <input class="form-control" [(ngModel)]="model.ComponentName" name="componentName">
-          </label>
-          <label>Client name <span class="required">*</span>
-            <input class="form-control uppercase" maxlength="50" placeholder="CTS or SNGT" [(ngModel)]="model.ClientName" name="clientName">
-            <small>Unique for this component and branch.</small>
-          </label>
-          <label>Stored procedure <span class="required">*</span>
-            <input class="form-control code-input" [(ngModel)]="model.SPUsed" name="spUsed">
-          </label>
-          <!-- <label>Branch RowID <small>(optional)</small>
-            <input class="form-control" type="number" placeholder="All branches" [(ngModel)]="model.BranchRowID" name="branchRowId">
-          </label> -->
-        </div>
-      </section>
 
-      <section class="surface-card template-card">
-        <div class="template-summary">
-          <div class="template-symbol" aria-hidden="true">&lt;/&gt;</div>
-          <div class="template-copy">
-            <div class="section-title">HTML print template</div>
-            <p>Edit the full source in a focused workspace. Changes update both previews immediately.</p>
-            <div class="template-meta"><span>{{ templateSize() }}</span><span>HTML + print CSS</span><span>Dynamic bindings enabled</span></div>
+        <div class="setup-grid">
+          <div class="setup-form surface-card inset-card">
+            <h3>Template identity</h3>
+            <div class="form-grid">
+              <label>Component ID <b>*</b><input class="form-control code-font" [(ngModel)]="model.ComponentID" placeholder="e.g. LGT_LHS_PRINT"></label>
+              <label>Display name <b>*</b><input class="form-control" [(ngModel)]="model.ComponentName" placeholder="e.g. LHS Print"></label>
+              <label>Client name <b>*</b><input class="form-control uppercase" [(ngModel)]="model.ClientName" maxlength="50" placeholder="STANDARD, CTS, SNGT"></label>
+              <label>Branch RowID <small>Optional</small><input class="form-control" type="number" [(ngModel)]="model.BranchRowID" placeholder="All branches"></label>
+            </div>
+            <hr>
+            <h3>Data source</h3>
+            <label class="full-label">Stored procedure <b>*</b>
+              <div class="input-action"><input class="form-control code-font" [(ngModel)]="model.SPUsed" (ngModelChange)="onStoredProcedureChange()" placeholder="dbo.YourPrintProcedure"><button type="button" class="btn btn-outline-primary" (click)="loadProcedureMetadata()" [disabled]="busy">Inspect SP</button></div>
+              <small>Only existing stored procedures can be used. SQL text cannot be entered or executed.</small>
+            </label>
+            <label class="full-label">Change note <small>Recommended</small><input class="form-control" [(ngModel)]="changeSummary" maxlength="500" placeholder="Describe what changed and why"></label>
           </div>
-          <div class="template-actions">
-            <button type="button" class="btn btn-outline-primary template-button" (click)="openTemplateModal()">
-              <span aria-hidden="true">&lt;/&gt;</span> Template Code
-            </button>
+
+          <div class="import-card surface-card inset-card" [class.dragging]="draggingImport"
+            (dragover)="handleImportDrag($event)" (dragleave)="handleImportLeave($event)" (drop)="handleImportDrop($event)">
+            <div class="import-icon">⇧</div>
+            <h3>Import a client template</h3>
+            <p>Drop HTML, CSS, PDF, or a print image. Scanned pages are reconstructed using OCR and may require manual corrections.</p>
+            <button type="button" class="btn btn-outline-primary" (click)="chooseImportFile()">Choose file</button>
+            <div class="supported-files"><span>HTML</span><span>CSS</span><span>PDF</span><span>PNG</span><span>JPG</span><span>WEBP</span><small>HTML 2 MB · Image/PDF 10 MB</small></div>
+            <label class="structure-only-option"><input type="checkbox" [(ngModel)]="importStructureOnly"><span><strong>Import layout only</strong><small>Attempts to remove sample values, but may alter the layout or miss data. Uncheck to preserve recognized text for editing; replace sample data before publishing.</small></span></label>
+            <div class="security-note"><strong>Security included</strong><p>Scripts, event handlers, embedded frames, unsafe URLs, forms, and external stylesheets are removed.</p></div>
+            <div class="security-note"><strong>Document-to-code conversion</strong><p>Detected labels, text positions, tables, and rules become selectable HTML elements. Source images are not stored.</p></div>
           </div>
         </div>
+
+        <div class="step-footer"><span>Next: execute the stored procedure to discover fields.</span><button class="btn btn-primary" type="button" (click)="setStep('data')">Continue to data & fields →</button></div>
       </section>
 
-      <section class="surface-card test-card">
-        <div class="section-header compact-header">
-          <div class="section-identity"><span class="step">2</span><div><div class="section-title">Preview data</div><p>Parameters expected by the stored procedure.</p></div></div>
+      <section class="step-panel" *ngIf="activeStep === 'data'">
+        <div class="panel-heading">
+          <div><span class="panel-step">Step 2</span><h2>Discover data and fields</h2><p>Enter sample values, execute the stored procedure, and inspect every returned result set.</p></div>
+          <button class="btn btn-primary" type="button" (click)="executeDataSource()" [disabled]="busy || !model.SPUsed"><span>▶</span> Load fields & sample data</button>
         </div>
-        <div class="test-row">
-          <label>Stored-procedure parameters (JSON)
-            <textarea class="form-control parameters" [(ngModel)]="sampleParameters" name="sampleParameters" spellcheck="false"></textarea>
-          </label>
-          <button class="btn btn-outline-primary refresh-button" type="button" [disabled]="busy" (click)="testWithData()">Refresh preview with data</button>
+
+        <div class="result-guide">
+          <div><span>A</span><strong>Header</strong><small>First row once: <code>{{ '{{A.LHSNo}}' }}</code></small></div>
+          <div><span>B</span><strong>Details</strong><small>Every row repeats: <code>{{ '{{#each B}}' }}</code></small></div>
+          <div><span>C</span><strong>Charges</strong><small>Every charge row repeats automatically</small></div>
         </div>
+        <div class="sp-contract-note"><strong>Stored-procedure contract</strong><span>Add <code>'A' AS KeyValue</code>, <code>'B' AS KeyValue</code>, and <code>'C' AS KeyValue</code> to the appropriate SELECT statements. KeyValue controls the section and is never printed as a field.</span></div>
+
+        <div class="data-layout">
+          <div class="parameter-panel surface-card inset-card">
+            <div class="card-heading"><div><h3>Procedure parameters</h3><p>{{ model.SPUsed || 'No procedure selected' }}</p></div><button class="text-button" type="button" (click)="loadProcedureMetadata()">Refresh metadata</button></div>
+            <div class="parameter-list" *ngIf="procedureParameters.length; else noParameters">
+              <label *ngFor="let parameter of procedureParameters">
+                <span><strong>{{ parameter.Name }}</strong><small>{{ parameter.DataType }}<ng-container *ngIf="parameter.MaxLength > 0">({{ parameter.MaxLength }})</ng-container></small></span>
+                <input class="form-control" [(ngModel)]="parameterValues[parameter.Name]" (ngModelChange)="rebuildParameterJson()" [placeholder]="parameter.HasDefault ? 'Optional' : 'Enter test value'">
+              </label>
+            </div>
+            <ng-template #noParameters><div class="empty-state small"><span>↻</span><p>Inspect the stored procedure to load its parameters.</p></div></ng-template>
+            <details class="json-editor"><summary>Advanced JSON parameters</summary><textarea class="form-control code-font" [(ngModel)]="sampleParameters" spellcheck="false"></textarea><button type="button" class="btn btn-sm btn-light" (click)="applyJsonParameters()">Apply JSON</button></details>
+          </div>
+
+          <div class="schema-panel surface-card inset-card">
+            <div class="card-heading"><div><h3>Available result sets</h3><p>Click a field later to insert it into the visual designer.</p></div><span class="count-badge">{{ schema.length }}</span></div>
+            <div class="empty-state" *ngIf="!schema.length"><span>⌗</span><h4>No fields loaded</h4><p>Enter test parameters and select “Load fields & sample data”.</p></div>
+            <div class="result-set" *ngFor="let result of schema">
+              <div class="result-heading"><div><span class="result-alias">{{ resultAlias(result) }}</span><strong>{{ resultRole(result) }}</strong><small>{{ resultUsage(result) }} · {{ result.RowCount }} row(s) · {{ selectableColumns(result).length }} fields</small></div><label class="result-name-editor">Section name<input [(ngModel)]="resultRoleNames[result.Name]" [placeholder]="resultRole(result)"></label><button type="button" class="btn btn-sm btn-outline-primary" (click)="addResultSection(result)">{{ resultAlias(result) === 'A' ? 'Add header fields' : 'Add repeating table' }}</button></div>
+              <div class="field-chips">
+                <button type="button" *ngFor="let column of selectableColumns(result)" (click)="toggleField(result, column)" [class.selected]="isFieldSelected(result, column)">
+                  <span>{{ isFieldSelected(result, column) ? '✓' : '+' }}</span><strong>{{ column.Name }}</strong><small>{{ column.DataType }}</small>
+                </button>
+              </div>
+              <div class="sample-data" *ngIf="resultRowsFor(result).length">
+                <table><thead><tr><th *ngFor="let column of selectableColumns(result)">{{ column.Name }}</th></tr></thead><tbody><tr *ngFor="let row of resultRowsFor(result) | slice:0:3"><td *ngFor="let column of selectableColumns(result)">{{ row[column.Name] }}</td></tr></tbody></table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-footer"><button class="btn btn-light" type="button" (click)="setStep('setup')">← Back</button><span>{{ schema.length ? 'Fields are ready for mapping.' : 'Load fields before designing.' }}</span><button class="btn btn-primary" type="button" (click)="setStep('design')">Open designer →</button></div>
       </section>
 
-      <div class="save-bar">
-        <div><strong>{{ model.ComponentName || 'New configuration' }}</strong><span>{{ model.ClientName || 'Client not selected' }}</span></div>
-        <button class="btn btn-primary save-button" type="button" [disabled]="busy" (click)="save()">Save configuration</button>
-      </div>
-
-      <section class="surface-card preview-card">
-        <div class="section-header preview-header">
-          <div class="section-identity"><span class="step">3</span><div><div class="section-title">Live preview</div><p>Always reflects the current template code and loaded data.</p></div></div>
-          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="openTemplateModal()">Edit template</button>
+      <section class="step-panel designer-step" *ngIf="activeStep === 'design'">
+        <div class="panel-heading designer-panel-heading">
+          <div><span class="panel-step">Step 3</span><h2>Design the print layout</h2><p>Drag blocks and fields onto the page, or edit HTML and CSS when needed.</p></div>
+          <div class="mode-switch"><button type="button" [class.active]="designerMode === 'visual'" (click)="setDesignerMode('visual')">Visual</button><button type="button" [class.active]="designerMode === 'code'" (click)="setDesignerMode('code')">HTML & CSS</button></div>
         </div>
-        <div class="preview-surface"><iframe #previewFrame title="Live print preview"></iframe></div>
+
+        <div class="designer-shell" *ngIf="designerMode === 'visual'">
+          <aside class="toolbox">
+            <div class="toolbox-tabs"><strong>Elements</strong></div>
+            <div class="tool-section"><span class="tool-label">Layout blocks</span><button type="button" class="block-tool" draggable="true" *ngFor="let block of blocks" (dragstart)="beginBlockDrag($event, block.id)" (click)="insertBlock(block.id)"><i>{{ block.icon }}</i><span><strong>{{ block.label }}</strong><small>{{ block.description }}</small></span></button></div>
+            <div class="tool-section"><span class="tool-label">Database fields</span><div class="tool-empty" *ngIf="!schema.length">Load SP fields in step 2.</div><div class="field-group" *ngFor="let result of schema"><strong>{{ resultAlias(result) }} · {{ resultRole(result) }}</strong><button type="button" draggable="true" *ngFor="let column of selectableColumns(result)" (dragstart)="beginFieldDrag($event, result, column)" (click)="insertField(result, column)"><span>＋</span>{{ column.Name }}<small>{{ column.DataType }}</small></button></div></div>
+          </aside>
+
+          <div class="canvas-area">
+            <div class="canvas-toolbar"><div><button type="button" title="Undo (Ctrl+Z)" [disabled]="!canUndo" (click)="undo()">↶</button><button type="button" title="Redo (Ctrl+Y)" [disabled]="!canRedo" (click)="redo()">↷</button><span></span><button type="button" title="Bold" (click)="execDesignerCommand('bold')"><b>B</b></button><button type="button" title="Italic" (click)="execDesignerCommand('italic')"><i>I</i></button><button type="button" title="Underline" (click)="execDesignerCommand('underline')"><u>U</u></button><span></span><button type="button" title="Align left" (click)="execDesignerCommand('justifyLeft')">≡</button><button type="button" title="Align center" (click)="execDesignerCommand('justifyCenter')">≣</button><button type="button" title="Align right" (click)="execDesignerCommand('justifyRight')">≡</button></div><small>Click an element to resize, move or style it · Ctrl+Z undo · Alt+Arrows nudge</small></div>
+            <div class="table-tools" *ngIf="selectedCell">
+              <strong>Table</strong>
+              <button type="button" (click)="addTableColumn(false)" title="Insert a column before the selected one">＋ Column left</button>
+              <button type="button" (click)="addTableColumn(true)" title="Insert a column after the selected one">＋ Column right</button>
+              <button type="button" (click)="moveTableColumn(-1)" title="Move column left">◀</button>
+              <button type="button" (click)="moveTableColumn(1)" title="Move column right">▶</button>
+              <button type="button" class="danger" (click)="deleteTableColumn()">Delete column</button>
+              <span></span>
+              <button type="button" (click)="addTableRow()">＋ Row</button>
+              <button type="button" class="danger" (click)="deleteTableRow()">Delete row</button>
+              <button type="button" class="danger" (click)="deleteTable()">Delete table</button>
+              <small>Tip: drag the right edge to shrink the table, a column border to resize columns, a row bottom to change height.</small>
+              <div class="table-tools-row">
+                <label>Table width <input type="number" min="15" max="100" [ngModel]="tableWidthPercent" (change)="setTableWidth($any($event.target).value)"> %</label>
+                <button type="button" (click)="setTableAlign('left')">Table left</button>
+                <button type="button" (click)="setTableAlign('center')">Table center</button>
+                <button type="button" (click)="setTableAlign('right')">Table right</button>
+                <span></span>
+                <label>Row height <input type="number" min="14" [ngModel]="rowHeightPx" (change)="setSelectedRowHeight($any($event.target).value)"> px</label>
+                <span></span>
+                <button type="button" (click)="setCellAlign('left')">Text left</button>
+                <button type="button" (click)="setCellAlign('center')">Text center</button>
+                <button type="button" (click)="setCellAlign('right')">Text right</button>
+              </div>
+            </div>
+            <div class="page-stage"><iframe #designerFrame title="Visual print template designer" scrolling="no"></iframe></div>
+          </div>
+
+          <aside class="properties-panel">
+            <div class="properties-heading"><strong>Properties</strong><small>{{ selectedElementLabel }}</small></div>
+            <div class="property-form">
+              <label>Font size<input class="form-control" [(ngModel)]="selectedStyle.fontSize" placeholder="12px"></label>
+              <div class="color-row"><label>Text<input type="color" [(ngModel)]="selectedStyle.color"></label><label>Background<input type="color" [(ngModel)]="selectedStyle.backgroundColor"></label></div>
+              <label>Alignment<select class="form-control" [(ngModel)]="selectedStyle.textAlign"><option value="">Default</option><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label>
+              <label>Padding<input class="form-control" [(ngModel)]="selectedStyle.padding" placeholder="6px"></label>
+              <div class="color-row"><label>Left<input class="form-control" [(ngModel)]="selectedStyle.left" placeholder="12%"></label><label>Top<input class="form-control" [(ngModel)]="selectedStyle.top" placeholder="18%"></label></div>
+              <div class="color-row"><label>Width<input class="form-control" [(ngModel)]="selectedStyle.width" placeholder="40%"></label><label>Height<input class="form-control" [(ngModel)]="selectedStyle.height" placeholder="auto"></label></div>
+              <label>Font weight<input class="form-control" [(ngModel)]="selectedStyle.fontWeight" placeholder="400 or 700"></label>
+              <label>Border<input class="form-control" [(ngModel)]="selectedStyle.border" placeholder="1px solid #111827"></label>
+              <button type="button" class="btn btn-primary btn-sm" (click)="applySelectedStyle()">Apply style</button><button type="button" class="btn btn-link text-danger btn-sm" (click)="deleteSelectedElement()">Delete selected element</button>
+            </div>
+            <div class="mapping-summary"><div class="properties-heading"><strong>Field mapping</strong><small>{{ mappings.length }} bindings</small></div><div class="mapping-counts"><span class="valid">{{ mappingCount('valid') }} valid</span><span class="missing">{{ mappingCount('missing') }} missing</span><span class="ambiguous">{{ mappingCount('ambiguous') }} review</span></div><div class="mapping-list"><div *ngFor="let mapping of mappings" [class]="mapping.Status"><code>{{ mapping.Token }}</code><span><strong>{{ mapping.ResultSet }} · {{ mapping.Column }}</strong><small>{{ mapping.Message }}</small></span></div><p *ngIf="!mappings.length">No bindings in this template yet.</p></div></div>
+          </aside>
+        </div>
+
+        <div class="code-workspace" *ngIf="designerMode === 'code'">
+          <div class="code-pane"><div><strong>HTML structure</strong><small>Document body only</small></div><textarea class="form-control code-font" [(ngModel)]="bodyMarkup" (ngModelChange)="composeTemplateParts()" spellcheck="false"></textarea></div>
+          <div class="code-pane"><div><strong>Print CSS</strong><small>Unsafe imports and expressions are removed</small></div><textarea class="form-control code-font css-code" [(ngModel)]="cssText" (ngModelChange)="composeTemplateParts()" spellcheck="false"></textarea></div>
+          <aside class="code-help"><h3>Easy binding reference</h3><p>Use the field buttons whenever possible. A is header, B is details, and C is charges.</p><code>{{ '{{A.LHSNo}}' }}</code><small>One header value</small><code>{{ '{{#each B}}' }}...{{ '{{/each}}' }}</code><small>Repeat all detail rows</small><code>{{ '{{LRNO}}' }}</code><small>A field inside the B loop</small><code>{{ '{{date A.LHSDate}}' }}</code><small>Formatted header date</small></aside>
+        </div>
+
+        <div class="designer-metrics"><span><strong>{{ templateStats.elements }}</strong> elements</span><span><strong>{{ templateStats.tables }}</strong> tables</span><span><strong>{{ templateStats.bindings }}</strong> bindings</span><span><strong>{{ templateSize() }}</strong></span></div>
+        <div class="step-footer"><button class="btn btn-light" type="button" (click)="setStep('data')">← Back</button><span>Changes are local until you save a draft.</span><button class="btn btn-primary" type="button" (click)="setStep('preview')">Review preview →</button></div>
+      </section>
+
+      <section class="step-panel" *ngIf="activeStep === 'preview'">
+        <div class="panel-heading"><div><span class="panel-step">Step 4</span><h2>Validate the final output</h2><p>This preview uses the same renderer and actual SP data as the published print.</p></div><button class="btn btn-outline-primary" type="button" (click)="executeDataSource()" [disabled]="busy">↻ Refresh actual data</button></div>
+        <div class="validation-strip"><div [class.ok]="schema.length"><span>{{ schema.length ? '✓' : '!' }}</span><div><strong>Data source</strong><small>{{ schema.length ? schema.length + ' result set(s) loaded' : 'Not tested' }}</small></div></div><div [class.ok]="!mappingCount('missing')"><span>{{ mappingCount('missing') ? '!' : '✓' }}</span><div><strong>Field mappings</strong><small>{{ mappingCount('missing') ? mappingCount('missing') + ' missing' : 'All known fields valid' }}</small></div></div><div [class.ok]="templateStats.elements"><span>{{ templateStats.elements ? '✓' : '!' }}</span><div><strong>Template</strong><small>{{ templateStats.elements }} elements · {{ templateStats.tables }} tables</small></div></div></div>
+        <div class="preview-frame-shell"><div class="preview-ruler"><span>A4 · 210 × 297 mm</span><span>Live render</span></div><div class="preview-stage"><iframe #previewFrame title="Live print preview"></iframe></div></div>
+        <div class="step-footer"><button class="btn btn-light" type="button" (click)="setStep('design')">← Back to designer</button><span>Save a draft for review or publish when validation passes.</span><button class="btn btn-primary" type="button" (click)="setStep('versions')">Versions & publish →</button></div>
+      </section>
+
+      <section class="step-panel" *ngIf="activeStep === 'versions'">
+        <div class="panel-heading"><div><span class="panel-step">Step 5</span><h2>Version history and publishing</h2><p>Every meaningful save is recorded. Restore any version as a new draft without changing live printing.</p></div><button class="btn btn-primary" type="button" (click)="publish()" [disabled]="busy">✓ Publish current draft</button></div>
+        <div class="publish-overview surface-card inset-card"><div><span class="version-orb">v{{ model.VersionNo || 1 }}</span><div><strong>Current working version</strong><small>{{ model.IsDraft ? 'Unpublished draft changes' : 'Matches the published version' }}</small></div></div><div class="publish-arrow">→</div><div><span class="version-orb published">v{{ model.PublishedVersionNo || '—' }}</span><div><strong>Live published version</strong><small>{{ model.PublishedDate ? (model.PublishedDate | date:'medium') : 'Not published yet' }}</small></div></div></div>
+        <div class="version-list surface-card inset-card"><div class="card-heading"><div><h3>History</h3><p>{{ versions.length }} recorded version(s)</p></div></div><div class="version-row" *ngFor="let version of versions"><span class="version-number">v{{ version.VersionNo }}</span><div class="version-content"><div><strong>{{ version.ChangeSummary || 'Template updated' }}</strong><span class="published-tag" *ngIf="version.IsPublished">Published</span></div><small>{{ version.CreatedDate | date:'medium' }} · {{ version.SPUsed }}</small></div><button type="button" class="btn btn-sm btn-outline-primary" (click)="restoreVersion(version)" [disabled]="version.VersionNo === model.VersionNo">Restore as draft</button></div><div class="empty-state small" *ngIf="!versions.length"><p>Save the configuration to begin version history.</p></div></div>
+        <div class="publish-checklist surface-card inset-card"><h3>Before publishing</h3><label [class.done]="schema.length"><span>{{ schema.length ? '✓' : '1' }}</span>Stored procedure executed with sample data</label><label [class.done]="!mappingCount('missing')"><span>{{ !mappingCount('missing') ? '✓' : '2' }}</span>No missing field mappings</label><label [class.done]="templateStats.elements"><span>{{ templateStats.elements ? '✓' : '3' }}</span>Print layout contains valid content</label><label [class.done]="model.ClientName"><span>{{ model.ClientName ? '✓' : '4' }}</span>Client and component scope confirmed</label></div>
       </section>
     </main>
   </div>
 </div>
 
-<div class="template-modal-backdrop" *ngIf="showTemplateModal" (click)="closeTemplateModal()">
-  <section class="template-modal" role="dialog" aria-modal="true" aria-labelledby="templateModalTitle" (click)="$event.stopPropagation()">
-    <header class="modal-header">
-      <div><span class="eyebrow">Template workspace</span><div id="templateModalTitle" class="modal-title">{{ model.ComponentName || 'HTML template' }} <span>{{ model.ClientName || 'No client' }}</span></div></div>
-      <button type="button" class="close-button" aria-label="Close template editor" (click)="closeTemplateModal()">×</button>
-    </header>
-
-    <div class="modal-toolbar">
-      <div class="binding-help"><strong>Bindings</strong><code>{{ '{{Field}}' }}</code><code>{{ '{{#each Result1}}' }}</code><code>{{ '{{date Field}}' }}</code></div>
-      <span class="character-count">{{ templateSize() }}</span>
-    </div>
-
-    <div class="modal-workspace">
-      <div class="modal-editor-pane">
-        <div class="pane-heading"><span>Template code</span><small>HTML and print CSS</small></div>
-        <textarea class="template-code-editor" [(ngModel)]="model.HTMLTemplate" (ngModelChange)="updatePreview()"
-          name="modalHtmlTemplate" spellcheck="false" aria-label="HTML template source"></textarea>
-      </div>
-      <div class="modal-preview-pane">
-        <div class="pane-heading"><span>Live preview</span><small>Updates while typing</small></div>
-        <div class="modal-preview-surface"><iframe #modalPreviewFrame title="Template modal live preview"></iframe></div>
-      </div>
-    </div>
-
-    <footer class="modal-footer">
-      <span>Press Esc to close. Your edits remain in the form until you save the configuration.</span>
-      <div><button type="button" class="btn btn-outline-secondary" (click)="closeTemplateModal()">Done editing</button><button type="button" class="btn btn-primary" [disabled]="busy" (click)="save()">Save configuration</button></div>
-    </footer>
+<div class="dialog-backdrop" *ngIf="showDuplicatePanel" (click)="showDuplicatePanel = false">
+  <section class="small-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <header><div><span class="eyebrow">Duplicate configuration</span><h2>Create a client copy</h2></div><button type="button" (click)="showDuplicatePanel = false">×</button></header>
+    <p>The full draft template and stored-procedure binding will be copied. The new configuration starts inactive and unpublished.</p>
+    <label>New client name <b>*</b><input class="form-control uppercase" [(ngModel)]="duplicateClientName" placeholder="e.g. SNGT" maxlength="50"></label>
+    <footer><button class="btn btn-light" type="button" (click)="showDuplicatePanel = false">Cancel</button><button class="btn btn-primary" type="button" (click)="duplicate()" [disabled]="!duplicateClientName.trim() || busy">Create duplicate</button></footer>
   </section>
 </div>
+
+<div class="busy-overlay" *ngIf="busy || importing"><span class="spinner"></span><strong>{{ importing ? (importProgress || 'Importing template…') : 'Working…' }}</strong></div>

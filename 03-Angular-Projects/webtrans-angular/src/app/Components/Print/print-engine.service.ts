@@ -142,9 +142,18 @@ export class PrintEngineService {
     const packets = response?.oDataOutPackets || response?.DataOutPackets || {};
     const context: any = { now: new Date().toLocaleString() };
     Object.keys(packets).forEach(key => {
-      if (/^Result\d+$/.test(key)) context[key] = this.asArray(packets[key]);
+      if (/^Result\d+$/.test(key)) {
+        context[key] = this.asArray(packets[key]);
+        const firstRow = context[key][0] || {};
+        const keyColumn = Object.keys(firstRow).find(column => column.toLowerCase() === 'keyvalue');
+        const configuredAlias = keyColumn ? String(firstRow[keyColumn] || '').trim() : '';
+        const index = Number(key.replace(/\D/g, ''));
+        const fallbackAlias = index >= 1 && index <= 26 ? String.fromCharCode(64 + index) : '';
+        const alias = /^[A-Za-z][A-Za-z0-9_]{0,29}$/.test(configuredAlias) ? configuredAlias.toUpperCase() : fallbackAlias;
+        if (alias) context[alias] = context[key];
+      }
     });
-    const first = context.Result1?.[0] || {};
+    const first = context.A?.[0] || context.Result1?.[0] || {};
     return { ...context, ...first };
   }
 
@@ -178,7 +187,36 @@ export class PrintEngineService {
   }
 
   render(template: string, context: any): string {
-    return this.sanitizeTemplate(this.renderInternal(template, context));
+    return this.sanitizeTemplate(this.renderInternal(this.autoRepeatRows(template, context), context));
+  }
+
+  // A table row that uses {{C.field}} of a multi-row result set outside any {{#each}} is repeated once per row.
+  private autoRepeatRows(template: string, context: any): string {
+    const source = String(template || '').replace(/{{#each\s+[^\s}]+\s*}}\s*{{\/each}}/gi, '');
+    const eachSpans: Array<[number, number]> = [];
+    const eachPattern = /{{#each(?:Distinct)?\s[^}]*}}[\s\S]*?{{\/each(?:Distinct)?}}/gi;
+    let match: RegExpExecArray | null;
+    while ((match = eachPattern.exec(source))) eachSpans.push([match.index, match.index + match[0].length]);
+
+    return source.replace(/<tr\b[^>]*>(?:(?!<\/tr>)[\s\S])*<\/tr>/gi, (row, offset: number) => {
+      if (eachSpans.some(([start, end]) => offset >= start && offset < end)) return row;
+      if (/<th\b/i.test(row) || /{{#each/i.test(row)) return row;
+      const aliases = Array.from(new Set(Array.from(row.matchAll(/{{\s*([A-Za-z][A-Za-z0-9_]*)\.[^}\s]+\s*}}/g)).map(item => item[1])));
+      const lengths = new Map<string, number>();
+      aliases.forEach(name => {
+        const key = Object.keys(context || {}).find(candidate => candidate.toLowerCase() === name.toLowerCase());
+        if (key != null && Array.isArray(context[key]) && context[key].length !== 1) lengths.set(name, context[key].length);
+      });
+      if (!lengths.size) return row;
+      const count = Math.max(...Array.from(lengths.values()));
+      let output = '';
+      // Each result set reads its own i-th row; sets with fewer rows render blank cells.
+      for (let index = 0; index < count; index++) {
+        output += row.replace(/{{\s*([A-Za-z][A-Za-z0-9_]*)\.([^}\s]+)\s*}}/g, (token, name, field) =>
+          lengths.has(name) ? `{{${name}.${index}.${field}}}` : token);
+      }
+      return output;
+    });
   }
 
   sanitizeTemplate(html: string): string {
@@ -249,6 +287,8 @@ export class PrintEngineService {
 
   private value(source: any, path: string): any {
     return String(path).split('.').reduce((current: any, part: string) => {
+      if (current == null) return undefined;
+      if (Array.isArray(current) && !/^\d+$/.test(part)) current = current[0];
       if (current == null) return undefined;
       const key = Object.keys(current).find(candidate => candidate.toLowerCase() === part.toLowerCase());
       return key == null ? undefined : current[key];
