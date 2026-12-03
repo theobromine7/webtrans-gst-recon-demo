@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
 import { IonIcon, MenuController } from '@ionic/angular';
@@ -11,6 +11,7 @@ import { AiFeatureConfigService } from 'src/framework/ai/ai-feature-config.servi
 import { ClientConfigService } from 'src/framework/core/client-config.service';
 import { LocalStorageService } from 'src/framework/core/localstorage.service';
 import { AiChatService } from 'src/framework/ai/chat/ai-chat.service';
+import { AiShellService } from 'src/framework/ai/ai-shell.service';
 import { AiChatComponent } from './ai-chat.component';
 
 const FAB_POS_KEY = 'webtrans.ai.fab.pos';
@@ -55,9 +56,11 @@ const FAB_POS_KEY = 'webtrans.ai.fab.pos';
         *ngIf="tucked()"
         type="button"
         class="ai-peek"
-        [class.left]="side() === 'left'"
-        [class.right]="side() === 'right'"
+        [class.left]="side() === 'left' && !peekDragging()"
+        [class.right]="side() === 'right' && !peekDragging()"
+        [class.dragging]="peekDragging()"
         [style.top.px]="fabY()"
+        [style.left.px]="peekDragging() ? fabX() : null"
         title="{{ aiConfig.assistantName() }}"
         aria-label="Open AI assistant"
         (pointerdown)="onPeekDown($event)"
@@ -121,6 +124,16 @@ const FAB_POS_KEY = 'webtrans.ai.fab.pos';
     .ai-peek.left { left: 0; border-radius: 0 16px 16px 0; padding-left: 3px; }
     .ai-peek.right:hover { width: 28px; }
     .ai-peek.left:hover { width: 28px; }
+    /* While being dragged out, the handle morphs into the full round bubble under the finger. */
+    .ai-peek.dragging {
+      right: auto; left: auto;                 /* positioned by inline left/top instead */
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      padding: 0; font-size: 26px;
+      box-shadow: 0 6px 20px rgba(42, 94, 224, 0.55), 0 2px 6px rgba(0,0,0,0.25);
+      transition: none; cursor: grabbing;
+      animation: none;
+    }
     @keyframes ai-peek-in { from { opacity: 0; } to { opacity: 1; } }
   `],
 })
@@ -131,8 +144,10 @@ export class AiLauncherComponent implements OnInit, OnDestroy {
   private readonly chat = inject(AiChatService);
   private readonly router = inject(Router);
   private readonly menu = inject(MenuController);
+  private readonly aiShell = inject(AiShellService);
 
-  readonly open = signal(false);
+  /** Shared with AppComponent's Back handler (so Back closes the sheet before leaving the page). */
+  readonly open = this.aiShell.open;
   private readonly onDomainRoute = signal(this.isDomainUrl(this.router.url));
   /** True only on the Home page; elsewhere the bubble tucks to the edge as a peek handle. */
   readonly isHome = signal(this.isHomeUrl(this.router.url));
@@ -148,12 +163,17 @@ export class AiLauncherComponent implements OnInit, OnDestroy {
   readonly side = signal<'left' | 'right'>('right');
   readonly hidden = signal(false);
   readonly dragging = signal(false);
+  /** True while the user is pulling the edge peek back out (the handle morphs into the bubble). */
+  readonly peekDragging = signal(false);
+  /** Ephemeral: the user pulled the button off the edge on a non-Home page. Reset on navigation. */
+  readonly pulledOut = signal(false);
   private drag?: { px: number; py: number; ox: number; oy: number; moved: boolean };
-  private peekDrag?: { py: number; oy: number; moved: boolean };
+  private peekDrag?: { px: number; py: number; moved: boolean };
   private readonly onResize = () => this.clampIntoView();
 
-  /** The bubble is tucked (peek handle shown) whenever we're off Home, or the user hid it. */
-  readonly tucked = computed(() => this.hidden() || !this.isHome());
+  /** Show the edge peek (vs the full bubble) when off Home or manually hidden — unless the user
+   *  has just pulled it back out onto the current page. */
+  readonly tucked = computed(() => !this.pulledOut() && (this.hidden() || !this.isHome()));
 
   readonly showButton = computed(() =>
     this.onDomainRoute() &&
@@ -161,7 +181,18 @@ export class AiLauncherComponent implements OnInit, OnDestroy {
     this.aiConfig.getFeatureSetting('chatAssistant', 'floatingButton', true) === true &&
     this.hasSession());
 
-  constructor() { addIcons({ sparklesOutline }); }
+  constructor() {
+    addIcons({ sparklesOutline });
+    // Keep Android's Back-gesture exclusion zone on the button whenever the feature turns on/off or
+    // the button switches between bubble and edge-peek. Position-only moves call syncExclusion()
+    // directly at their rest points, so this effect does not track fabX/fabY (no per-frame churn).
+    effect(() => {
+      this.showButton();
+      this.tucked();
+      this.side();
+      untracked(() => this.syncExclusion());
+    });
+  }
 
   async ngOnInit(): Promise<void> {
     await this.aiConfig.init();
@@ -176,9 +207,11 @@ export class AiLauncherComponent implements OnInit, OnDestroy {
         this.onDomainRoute.set(this.isDomainUrl(url));
         const home = this.isHomeUrl(url);
         this.isHome.set(home);
+        this.pulledOut.set(false);                 // a page change re-tucks the button to the edge
         // Home -> restore the bubble on its side; any other page -> keep the peek Y in range.
         if (home) this.snapToSide(this.side());
         else this.fabY.set(this.clampY(this.fabY()));
+        this.syncExclusion();
         void this.syncClient();
       });
 
@@ -190,44 +223,70 @@ export class AiLauncherComponent implements OnInit, OnDestroy {
     this.sub?.unsubscribe();
     void this.resumeHandle?.remove();
     window.removeEventListener('resize', this.onResize);
+    this.pushExclusion([]);                       // drop the Back-gesture exclusion zone
   }
 
   toggle(): void { this.open.update((v) => !v); }
 
   // ---- peek handle (edge) gesture ----
 
-  /** Tap on the peek: open the chat straight away off Home; on Home it un-tucks the bubble. */
-  private onPeekTap(): void {
-    if (!this.isHome()) { this.open.set(true); return; }
-    this.hidden.set(false);
-    this.snapToSide(this.side());
-    void this.persist();
-  }
+  /** Tap on the peek: open the chat straight away (one tap, no long-press needed). */
+  private onPeekTap(): void { this.open.set(true); }
 
   onPeekDown(ev: PointerEvent): void {
     (ev.target as HTMLElement).setPointerCapture?.(ev.pointerId);
-    this.peekDrag = { py: ev.clientY, oy: this.fabY(), moved: false };
+    this.setMenuSwipe(false);                                // don't let the side menu grab the edge drag
+    this.peekDrag = { px: ev.clientX, py: ev.clientY, moved: false };
   }
 
   onPeekMove(ev: PointerEvent): void {
     if (!this.peekDrag) return;
+    const dx = ev.clientX - this.peekDrag.px;
     const dy = ev.clientY - this.peekDrag.py;
-    if (!this.peekDrag.moved && Math.abs(dy) < 6) return;   // tap vs slide threshold
+    if (!this.peekDrag.moved && Math.hypot(dx, dy) < 6) return;   // tap vs drag threshold
     this.peekDrag.moved = true;
-    this.fabY.set(this.clampY(this.peekDrag.oy + dy));
+    this.peekDragging.set(true);
+    // Follow the finger (the handle has morphed into the bubble), so the user can pull it out.
+    this.fabX.set(this.clampX(ev.clientX - this.SIZE / 2));
+    this.fabY.set(this.clampY(ev.clientY - this.SIZE / 2));
   }
 
   onPeekUp(ev: PointerEvent): void {
     const d = this.peekDrag; this.peekDrag = undefined;
     (ev.target as HTMLElement).releasePointerCapture?.(ev.pointerId);
+    this.setMenuSwipe(true);
     if (!d) return;
-    if (!d.moved) { this.onPeekTap(); return; }             // it was a tap
-    void this.persist();
+    if (!d.moved) { this.onPeekTap(); return; }             // it was a tap -> open chat
+    this.peekDragging.set(false);
+    this.settleFromPeek();
   }
 
   onPeekCancel(ev: PointerEvent): void {
     this.peekDrag = undefined;
+    this.peekDragging.set(false);
     (ev.target as HTMLElement).releasePointerCapture?.(ev.pointerId);
+    this.setMenuSwipe(true);
+  }
+
+  /** After dragging the peek: if it was dropped back at the edge keep it tucked, otherwise it has
+   *  been pulled onto the screen as a full bubble for this page. */
+  private settleFromPeek(): void {
+    const w = window.innerWidth;
+    const offLeft = Math.max(0, -this.fabX());
+    const offRight = Math.max(0, this.fabX() + this.SIZE - w);
+    if (offLeft > this.SIZE * 0.3 || offRight > this.SIZE * 0.3) {
+      this.side.set(offLeft >= offRight ? 'left' : 'right');
+      this.pulledOut.set(false);                            // dropped back -> stay as the peek
+      this.snapToSide(this.side());
+    } else {
+      this.pulledOut.set(true);                             // pulled out -> full bubble on this page
+      this.hidden.set(false);
+      const near: 'left' | 'right' = (this.fabX() + this.SIZE / 2) < w / 2 ? 'left' : 'right';
+      this.side.set(near);
+      this.snapToSide(near);
+    }
+    void this.persist();
+    this.syncExclusion();
   }
 
   // ---- drag gesture ----
@@ -281,14 +340,15 @@ export class AiLauncherComponent implements OnInit, OnDestroy {
     const offLeft = Math.max(0, -this.fabX());
     const offRight = Math.max(0, this.fabX() + this.SIZE - w);
     const hideAt = this.SIZE * 0.3;
-    if (offLeft > hideAt) { this.side.set('left'); this.hidden.set(true); }
-    else if (offRight > hideAt) { this.side.set('right'); this.hidden.set(true); }
+    if (offLeft > hideAt) { this.side.set('left'); this.hidden.set(true); this.pulledOut.set(false); }
+    else if (offRight > hideAt) { this.side.set('right'); this.hidden.set(true); this.pulledOut.set(false); }
     else {
       const near: 'left' | 'right' = (this.fabX() + this.SIZE / 2) < w / 2 ? 'left' : 'right';
       this.side.set(near);
       this.snapToSide(near);
     }
     void this.persist();
+    this.syncExclusion();
   }
 
   private snapToSide(side: 'left' | 'right'): void {
@@ -309,8 +369,8 @@ export class AiLauncherComponent implements OnInit, OnDestroy {
     return Math.max(top, Math.min(bottom, y));
   }
   private clampIntoView(): void {
-    if (this.hidden()) { this.fabY.set(this.clampY(this.fabY())); return; }
-    this.snapToSide(this.side());
+    if (this.hidden()) { this.fabY.set(this.clampY(this.fabY())); } else { this.snapToSide(this.side()); }
+    this.syncExclusion();
   }
 
   // ---- persistence ----
@@ -338,6 +398,38 @@ export class AiLauncherComponent implements OnInit, OnDestroy {
     try {
       await Preferences.set({ key: FAB_POS_KEY, value: JSON.stringify({ side: this.side(), y: this.fabY(), hidden: this.hidden() }) });
     } catch { /* non-critical */ }
+  }
+
+  // ---- Android Back-gesture exclusion ----
+
+  /** Push the current rectangles to the native bridge (physical px). No-op off Android / old API. */
+  private pushExclusion(rects: number[][]): void {
+    try { (window as { WebTransGestures?: { setRects?: (s: string) => void } }).WebTransGestures?.setRects?.(JSON.stringify(rects)); }
+    catch { /* not running in the native WebView */ }
+  }
+
+  /** Mark where the button sits now as a system-gesture exclusion zone, so an edge touch on it is
+   *  not swallowed by Android's Back swipe. Clears the zone when the button is not shown. */
+  private syncExclusion(): void {
+    if (!this.showButton()) { this.pushExclusion([]); return; }
+    const dpr = window.devicePixelRatio || 1;
+    const w = window.innerWidth;
+    const pad = 16;
+    const y = this.fabY();
+    const top = Math.max(0, y - pad);
+    const bottom = Math.min(window.innerHeight, y + this.SIZE + pad);
+    let left: number, right: number;
+    if (this.tucked()) {
+      const PEEK = 26;                                  // peek handle width + a little slack
+      if (this.side() === 'right') { left = w - PEEK; right = w; }
+      else { left = 0; right = PEEK; }
+    } else {
+      const x = this.fabX();
+      left = Math.max(0, x - pad);
+      right = Math.min(w, x + this.SIZE + pad);
+    }
+    const rect = [Math.round(left * dpr), Math.round(top * dpr), Math.round(right * dpr), Math.round(bottom * dpr)];
+    this.pushExclusion([rect]);
   }
 
   // ---- client/session plumbing (unchanged) ----

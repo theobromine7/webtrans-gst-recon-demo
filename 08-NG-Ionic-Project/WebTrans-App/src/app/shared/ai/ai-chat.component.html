@@ -1,4 +1,4 @@
-<div class="ai-chat-overlay" [class.open]="open" (click)="close()">
+<div class="ai-chat-overlay" [class.open]="open" (click)="onBackdrop()">
   <div class="ai-chat-sheet" (click)="$event.stopPropagation()" [style.paddingBottom.px]="keyboardInset()">
 
     <!-- Header -->

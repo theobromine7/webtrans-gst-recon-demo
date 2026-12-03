@@ -1,7 +1,11 @@
 package com.rafai.WebTransV2;
 import android.graphics.Color;
+import android.graphics.Rect;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -13,6 +17,9 @@ import com.google.android.gms.common.moduleinstall.ModuleInstall;
 import com.google.android.gms.common.moduleinstall.ModuleInstallRequest;
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions;
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning;
+import java.util.ArrayList;
+import java.util.List;
+import org.json.JSONArray;
 public class MainActivity extends BridgeActivity {
  @Override public void onCreate(Bundle savedInstanceState) {
   registerPlugin(ScanVoicePlugin.class);
@@ -20,7 +27,38 @@ public class MainActivity extends BridgeActivity {
   registerPlugin(StoreLauncherPlugin.class);
   super.onCreate(savedInstanceState);
   applyEdgeToEdge();
+  setupGestureExclusionBridge();
   prewarmDocumentScanner();
+ }
+
+ /**
+  * The draggable WebTrans AI floating button can sit at the very left/right edge, where Android 10+
+  * gesture navigation reads a touch as a system Back swipe — so dragging the button (or grabbing the
+  * edge peek) would sometimes navigate back / close the app. The web layer reports the button's current
+  * rectangle through this bridge and we mark it as a system-gesture exclusion, so touches there reach
+  * the button instead of triggering Back. Rects arrive in physical pixels, in the WebView's own
+  * coordinate space (web CSS px x devicePixelRatio). No-op below Android 10, where the API does not exist.
+  */
+ private void setupGestureExclusionBridge() {
+  try {
+   final WebView webView = getBridge().getWebView();
+   webView.addJavascriptInterface(new Object() {
+    @JavascriptInterface public void setRects(final String json) {
+     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return;
+     webView.post(() -> {
+      try {
+       JSONArray arr = new JSONArray(json);
+       List<Rect> rects = new ArrayList<>();
+       for (int i = 0; i < arr.length(); i++) {
+        JSONArray r = arr.getJSONArray(i);
+        rects.add(new Rect(r.getInt(0), r.getInt(1), r.getInt(2), r.getInt(3)));
+       }
+       webView.setSystemGestureExclusionRects(rects);
+      } catch (Exception ignored) { }
+     });
+    }
+   }, "WebTransGestures");
+  } catch (Exception ignored) { }
  }
 
  /**
