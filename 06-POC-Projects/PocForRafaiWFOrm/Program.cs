@@ -15,7 +15,14 @@ class Program
 {
     static void Main(string[] args)
     {
-        RafaiWFOrmConfig.Main_MSSQL_Conn = "Server = 95.217.73.20; Initial Catalog = WEBTRANSGLOBAL; User Id = rcplwebtrans; Password = rcpl@9876; trustServerCertificate=true;";
+        string? sMainConn = System.Environment.GetEnvironmentVariable("WEBTRANS_MAIN_MSSQL_CONN");
+        if (string.IsNullOrWhiteSpace(sMainConn))
+        {
+            Console.WriteLine("Set WEBTRANS_MAIN_MSSQL_CONN before running this POC.");
+            return;
+        }
+
+        RafaiWFOrmConfig.Main_MSSQL_Conn = sMainConn;
         Console.WriteLine("Check JWF Log and DB conn" + RafaiWFOrmConfig.Main_MSSQL_Conn);
 
         try

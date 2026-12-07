@@ -124,8 +124,7 @@ namespace LogisticsCoreApi.ExternalDataModel
 
     public static class ApiGlobals
     {
-        //public const string apiSQLConnection = "Data Source=server;Initial Catalog=WEBTRANS_ACPL;User ID=webtrans;Password=webtrans;Connect Timeout=60;";
-        //public static string apiSQLConnection = "Data Source=138.201.80.216;Initial Catalog=webtrans_acpltest;User ID=rcplwebtrans;Password=rcpl@9876;Connect Timeout=60;";
+        // Connection values are supplied at runtime from configuration.
         public static string apiSQLConnection = "Data Source=%server%;Initial Catalog=%db%;User ID=%user%;Password=%pass%;Connect Timeout=60;";
         public static Dictionary<string, string> APP_GLOBAL_CONFIG = new Dictionary<string, string>();
 

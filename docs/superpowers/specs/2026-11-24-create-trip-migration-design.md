@@ -27,7 +27,7 @@ so that the new page is **functionally identical** to the ASPX page.
 ### Build target
 - Code is built in **`E:\Adeeb\WebtransMigration`** (the SVN working copy), where the active DB
   connection in `04-DevProjects/LogisticsUI/appsettings.json` is
-  `WEBTRANS_CAPERUAT @ 178.63.40.241,61958` (verified — matches the credentials provided).
+  `WEBTRANS_CAPERUAT` (connection details supplied locally, never committed).
 - This spec lives in the git repo (`E:\Adeeb\SvnRoot\WebtransMigration\docs\...`).
 - Component id: **`LGT_CREATE_TRIP`**.
 

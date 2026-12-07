@@ -1,3 +1,6 @@
+0) Committed dbking*.cfg files contain placeholders only. Put your real server,
+   database, user and password in your local copy of the cfg and never commit them.
+
 1) Take svn updates for all but specifically for SQL scripts folders
 	E:\Adeeb\SvnRoot\WebtransMigration\05-SqlScripts
 
@@ -131,14 +134,7 @@ Refined process - to be standardized
 ===========================================================================
 -C is same as trust certificate on SQL window connection dialog.
 
-Sqlcmd -S 37.27.143.246 -U webtranstesting -P WebTrans@%^4Test -d WEBTRANS_CTSANGULAR
-
-Sqlcmd -C -S 43.240.66.78 -U batcowebtrans -P "Ber*^1tCorsdnf5434*Bac" -d WEBTRANS_BATCO
-Sqlcmd -S 43.240.66.78 -U batcowebtrans -P "Ber*^1tCorsdnf5434*Bac" -d WEBTRANS_BATCO
-Sqlcmd -S 178.63.40.241 -U webtranstesting -P WebTrans@%^4Test -d WEBTRANS_CTSANGULAR
-
-
-Sqlcmd -C -S 43.240.66.78 -U batcowebtrans -P "Ber*^1tCorsdnf5434*Bac" -d WEBTRANS_BATCO
+Sqlcmd -S <server> -U <user> -P "<password>" -d <database>
 
 Sorry not 33 only 22 scripts manually as it was live DB upgraded taken too cautions
 care to change DB further as "minimum as possible" so hope nothing will break from 
