@@ -1,0 +1,368 @@
+<div *ngIf="lPageDataLoaded | async">
+  <div class="content-wrapper pb-0">
+    <div class="page-header flex-wrap mb-3">
+      <div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+        <div>
+          <div class="page-title white mb-2">GST Reconciliation</div>
+          <div class="recon-subtitle">
+            Books vs GSTR-1, GSTR-2B purchase ITC, and GSTR-1 vs GSTR-3B summary control
+          </div>
+          <div class="recon-source-badge" *ngIf="sReconSource">
+            Recon source: {{ sReconSource }}
+            <span *ngIf="sSchemaVariant"> &middot; {{ sSchemaVariant }}</span>
+            <span *ngIf="sCompanyName"> &middot; {{ sCompanyName }}</span>
+            <span *ngIf="sCompanyGstin"> &middot; {{ sCompanyGstin }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="recon-message recon-success" *ngIf="sStatusMsg">{{ sStatusMsg }}</div>
+    <div class="recon-message recon-error" *ngIf="sErrorMsg">{{ sErrorMsg }}</div>
+
+    <!-- Filters -->
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="recon-filter-bar">
+          <div class="recon-field">
+            <label for="ReturnPeriod">Return Period</label>
+            <input type="month" id="ReturnPeriod" class="form-control form-control-sm"
+                   [(ngModel)]="sReturnPeriod" (change)="onPeriodChanged()">
+          </div>
+          <div class="recon-field">
+            <label for="FromDate">Book From</label>
+            <input type="date" id="FromDate" class="form-control form-control-sm" [(ngModel)]="sFromDate">
+          </div>
+          <div class="recon-field">
+            <label for="ToDate">Book To</label>
+            <input type="date" id="ToDate" class="form-control form-control-sm" [(ngModel)]="sToDate">
+          </div>
+          <div class="recon-field recon-field-wide">
+            <label for="OurGstin">Our GSTIN (optional)</label>
+            <input type="text" id="OurGstin" maxlength="15" class="form-control form-control-sm"
+                   placeholder="Company GSTIN used on the return" [(ngModel)]="sOurGstin">
+          </div>
+          <div class="recon-actions">
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="refreshBook()">
+              Refresh Book Extract
+            </button>
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="refreshPurchase()"
+                    [disabled]="sSchemaVariant === 'MIGRATED'"
+                    title="Purchase reconciliation is available for the legacy FTCUAT schema.">
+              Refresh Purchase Extract
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" (click)="runMatch()">
+              Run Book vs GSTR-1
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" (click)="run2BMatch()"
+                    [disabled]="sSchemaVariant === 'MIGRATED'"
+                    title="Purchase reconciliation is available for the legacy FTCUAT schema.">
+              Run Book vs GSTR-2B
+            </button>
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="run3BControl()">
+              Run GSTR-1 vs 3B
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard cards -->
+    <div class="recon-stats mb-3">
+      <div class="recon-stat">
+        <div class="recon-stat-label">Book Invoices</div>
+        <div class="recon-stat-value">{{ oDashboard?.BookDocs || 0 }}</div>
+        <div class="recon-stat-note">Taxable {{ formatAmount(oDashboard?.BookTaxable) }}</div>
+      </div>
+      <div class="recon-stat">
+        <div class="recon-stat-label">GSTR-1 Documents</div>
+        <div class="recon-stat-value">{{ oDashboard?.Gstr1Docs || 0 }}</div>
+        <div class="recon-stat-note">Taxable {{ formatAmount(oDashboard?.Gstr1Taxable) }}</div>
+      </div>
+      <div class="recon-stat">
+        <div class="recon-stat-label">GSTR-3B 3.1(a)</div>
+        <div class="recon-stat-value">{{ formatAmount(oDashboard?.Gstr3BTaxable) }}</div>
+        <div class="recon-stat-note">{{ oDashboard?.Gstr3BRows || 0 }} summary row(s)</div>
+      </div>
+      <div class="recon-stat recon-stat-good">
+        <div class="recon-stat-label">Matched</div>
+        <div class="recon-stat-value">{{ oDashboard?.MatchedRows || 0 }}</div>
+        <div class="recon-stat-note">With difference {{ oDashboard?.DifferenceRows || 0 }}</div>
+      </div>
+      <div class="recon-stat recon-stat-warn">
+        <div class="recon-stat-label">Missing in GSTR-1</div>
+        <div class="recon-stat-value">{{ oDashboard?.MissingInGstr1 || 0 }}</div>
+        <div class="recon-stat-note">Missing in books {{ oDashboard?.MissingInBooks || 0 }}</div>
+      </div>
+    </div>
+
+    <!-- Purchase / ITC dashboard cards -->
+    <div class="recon-stats mb-3">
+      <div class="recon-stat">
+        <div class="recon-stat-label">Purchase Invoices (GST)</div>
+        <div class="recon-stat-value">{{ oDashboard?.PurchaseDocs || 0 }}</div>
+        <div class="recon-stat-note">Taxable {{ formatAmount(oDashboard?.PurchaseTaxable) }}</div>
+      </div>
+      <div class="recon-stat">
+        <div class="recon-stat-label">GSTR-2B Documents</div>
+        <div class="recon-stat-value">{{ oDashboard?.Gstr2BDocs || 0 }}</div>
+        <div class="recon-stat-note">Taxable {{ formatAmount(oDashboard?.Gstr2BTaxable) }}</div>
+      </div>
+      <div class="recon-stat recon-stat-good">
+        <div class="recon-stat-label">ITC Matched</div>
+        <div class="recon-stat-value">{{ oDashboard?.PurchaseMatched || 0 }}</div>
+        <div class="recon-stat-note">
+          With difference {{ oDashboard?.PurchaseDifference || 0 }}
+          &middot; aggregate {{ oDashboard?.AggregateRows || 0 }}
+        </div>
+      </div>
+      <div class="recon-stat recon-stat-warn">
+        <div class="recon-stat-label">Missing in GSTR-2B</div>
+        <div class="recon-stat-value">{{ oDashboard?.MissingInGstr2B || 0 }}</div>
+        <div class="recon-stat-note">Missing in books {{ oDashboard?.MissingInPurchase || 0 }}</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="recon-tabs mb-3">
+      <button type="button" class="recon-tab" [class.active]="sActiveTab === 'workbench'"
+              (click)="sActiveTab = 'workbench'">GSTR-1 Workbench</button>
+      <button type="button" class="recon-tab" [class.active]="sActiveTab === 'gstr2b'"
+              (click)="sActiveTab = 'gstr2b'">GSTR-2B ITC</button>
+      <button type="button" class="recon-tab" [class.active]="sActiveTab === 'gstr3b'"
+              (click)="sActiveTab = 'gstr3b'">GSTR-3B Control</button>
+      <button type="button" class="recon-tab" [class.active]="sActiveTab === 'import'"
+              (click)="sActiveTab = 'import'">Import Returns</button>
+      <button type="button" class="recon-tab" [class.active]="sActiveTab === 'history'"
+              (click)="sActiveTab = 'history'">Import History</button>
+    </div>
+
+    <!-- GSTR-1 Workbench -->
+    <div class="card mb-3" *ngIf="sActiveTab === 'workbench'">
+      <div class="card-body">
+        <div class="recon-toolbar">
+          <div class="recon-field">
+            <label for="MatchStatus">Match Status</label>
+            <select id="MatchStatus" class="form-control form-control-sm"
+                    [(ngModel)]="sMatchStatus" (change)="loadWorkbench()">
+              <option value="">All</option>
+              <option value="MATCHED">Matched</option>
+              <option value="MATCHED_WITH_DIFFERENCE">Matched with difference</option>
+              <option value="MISSING_IN_GSTR1">Missing in GSTR-1</option>
+              <option value="MISSING_IN_BOOKS">Missing in books</option>
+            </select>
+          </div>
+          <div class="recon-field">
+            <label for="ActionStatus">Action</label>
+            <select id="ActionStatus" class="form-control form-control-sm"
+                    [(ngModel)]="sActionStatus" (change)="loadWorkbench()">
+              <option value="">All</option>
+              <option value="OPEN">Open</option>
+              <option value="ACCEPTED">Accepted</option>
+              <option value="IGNORED">Ignored</option>
+              <option value="RESOLVED">Resolved</option>
+            </select>
+          </div>
+          <div class="recon-actions recon-actions-right">
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="loadWorkbench()">Refresh</button>
+            <button type="button" class="btn btn-outline-success btn-sm" (click)="saveDecision('ACCEPTED')">Accept</button>
+            <button type="button" class="btn btn-outline-warning btn-sm" (click)="saveDecision('IGNORED')">Ignore</button>
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="saveDecision('RESOLVED')">Resolve</button>
+            <button type="button" class="btn btn-outline-dark btn-sm" (click)="exportCsv()">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="recon-grid-wrap">
+          <ag-grid-angular
+            #workbenchGrid
+            class="ag-theme-alpine recon-grid"
+            [rowData]="aWorkbenchRows"
+            [columnDefs]="aWorkbenchColumnDefs"
+            [defaultColDef]="oDefaultColDef"
+            [rowSelection]="'multiple'"
+            [animateRows]="true"
+            [pagination]="false"
+            domLayout="autoHeight">
+          </ag-grid-angular>
+        </div>
+
+        <div class="recon-pager">
+          <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="sPageNo <= 1"
+                  (click)="previousPage()">Previous</button>
+          <span>Page {{ sPageNo }} &middot; {{ nTotalCount }} row(s)</span>
+          <button type="button" class="btn btn-sm btn-outline-secondary"
+                  [disabled]="sPageNo * sPageSize >= nTotalCount" (click)="nextPage()">Next</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GSTR-2B Purchase / ITC Workbench -->
+    <div class="card mb-3" *ngIf="sActiveTab === 'gstr2b'">
+      <div class="card-body">
+        <div class="recon-section-title">GSTR-2B purchase ITC reconciliation</div>
+        <div class="recon-hint">
+          Compares GST-bearing purchases with the GSTR-2B downloaded from the portal.
+          Rows marked <strong>AGG</strong> are supplier-period totals used when the book
+          invoice number is missing or differs from the portal.
+        </div>
+        <div class="recon-hint" *ngIf="sSchemaVariant === 'MIGRATED'">
+          Purchase reconciliation is enabled for the legacy FTCUAT schema. The current
+          recon source has no purchase adapter, so use the GSTR-1 workbench here.
+        </div>
+
+        <div class="recon-toolbar">
+          <div class="recon-field">
+            <label for="PurchaseMatchStatus">Match Status</label>
+            <select id="PurchaseMatchStatus" class="form-control form-control-sm"
+                    [(ngModel)]="sPurchaseMatchStatus" (change)="loadPurchaseWorkbench()">
+              <option value="">All</option>
+              <option value="MATCHED">Matched</option>
+              <option value="MATCHED_WITH_DIFFERENCE">Matched with difference</option>
+              <option value="MISSING_IN_GSTR2B">Missing in GSTR-2B</option>
+              <option value="MISSING_IN_BOOKS">Missing in books</option>
+            </select>
+          </div>
+          <div class="recon-field">
+            <label for="PurchaseActionStatus">Action</label>
+            <select id="PurchaseActionStatus" class="form-control form-control-sm"
+                    [(ngModel)]="sPurchaseActionStatus" (change)="loadPurchaseWorkbench()">
+              <option value="">All</option>
+              <option value="OPEN">Open</option>
+              <option value="ACCEPTED">Accepted</option>
+              <option value="IGNORED">Ignored</option>
+              <option value="RESOLVED">Resolved</option>
+            </select>
+          </div>
+          <div class="recon-actions recon-actions-right">
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="loadPurchaseWorkbench()">Refresh</button>
+            <button type="button" class="btn btn-outline-success btn-sm" (click)="savePurchaseDecision('ACCEPTED')">Accept</button>
+            <button type="button" class="btn btn-outline-warning btn-sm" (click)="savePurchaseDecision('IGNORED')">Ignore</button>
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="savePurchaseDecision('RESOLVED')">Resolve</button>
+            <button type="button" class="btn btn-outline-dark btn-sm" (click)="exportPurchaseCsv()">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="recon-grid-wrap">
+          <ag-grid-angular
+            #purchaseGrid
+            class="ag-theme-alpine recon-grid"
+            [rowData]="aPurchaseRows"
+            [columnDefs]="aPurchaseColumnDefs"
+            [defaultColDef]="oDefaultColDef"
+            [rowSelection]="'multiple'"
+            [animateRows]="true"
+            [pagination]="false"
+            domLayout="autoHeight">
+          </ag-grid-angular>
+        </div>
+
+        <div class="recon-pager">
+          <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="sPurchasePageNo <= 1"
+                  (click)="previousPurchasePage()">Previous</button>
+          <span>Page {{ sPurchasePageNo }} &middot; {{ nPurchaseTotalCount }} row(s)</span>
+          <button type="button" class="btn btn-sm btn-outline-secondary"
+                  [disabled]="sPurchasePageNo * sPurchasePageSize >= nPurchaseTotalCount"
+                  (click)="nextPurchasePage()">Next</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GSTR-3B Control -->
+    <div *ngIf="sActiveTab === 'gstr3b'">
+      <div class="card mb-3">
+        <div class="card-body">
+          <div class="recon-section-title">GSTR-1 vs GSTR-3B summary control</div>
+          <div class="recon-hint">
+            GSTR-3B is an aggregate return. It is compared at table level, never invoice-matched.
+          </div>
+          <div class="recon-grid-wrap">
+            <ag-grid-angular
+              #gstr3bGrid
+              class="ag-theme-alpine recon-grid"
+              [rowData]="aGstr3BControlRows"
+              [columnDefs]="aGstr3BColumnDefs"
+              [defaultColDef]="oDefaultColDef"
+              [animateRows]="true"
+              domLayout="autoHeight">
+            </ag-grid-angular>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <div class="card-body">
+          <div class="recon-section-title">Imported GSTR-3B summary rows</div>
+          <div class="recon-grid-wrap">
+            <ag-grid-angular
+              class="ag-theme-alpine recon-grid"
+              [rowData]="aGstr3BSummaryRows"
+              [columnDefs]="aGstr3BSummaryColDefs"
+              [defaultColDef]="oDefaultColDef"
+              [animateRows]="true"
+              domLayout="autoHeight">
+            </ag-grid-angular>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Import -->
+    <div class="card mb-3" *ngIf="sActiveTab === 'import'">
+      <div class="card-body">
+        <div class="recon-section-title">Import a GST return file</div>
+        <div class="recon-hint">
+          Upload the JSON downloaded from the GST portal. GSTR-1 creates outward document/line rows;
+          GSTR-2B creates purchase/ITC rows; GSTR-3B creates summary rows. The raw file is validated
+          and stored in the import batch.
+        </div>
+
+        <div class="recon-import-bar">
+          <div class="recon-field">
+            <label for="FileSource">Return Type</label>
+            <select id="FileSource" class="form-control form-control-sm" [(ngModel)]="sFileSource">
+              <option value="GSTR1">GSTR-1 (outward)</option>
+              <option value="GSTR2B">GSTR-2B (purchase ITC)</option>
+              <option value="GSTR3B">GSTR-3B (summary)</option>
+            </select>
+          </div>
+          <div class="recon-field recon-field-wide">
+            <label for="ReturnFile">JSON File</label>
+            <input type="file" id="ReturnFile" class="form-control form-control-sm"
+                   accept=".json,.txt,application/json,text/plain" (change)="onFileSelected($event)">
+          </div>
+          <div class="recon-actions">
+            <button type="button" class="btn btn-primary btn-sm" [disabled]="lImportBusy" (click)="importFile()">
+              Import
+            </button>
+          </div>
+        </div>
+
+        <div class="recon-hint" *ngIf="sSelectedFileName">
+          Selected: <strong>{{ sSelectedFileName }}</strong> &middot; {{ sFileContent.length }} character(s)
+        </div>
+      </div>
+    </div>
+
+    <!-- Import History -->
+    <div class="card mb-3" *ngIf="sActiveTab === 'history'">
+      <div class="card-body">
+        <div class="recon-toolbar">
+          <div class="recon-section-title">Import history</div>
+          <div class="recon-actions recon-actions-right">
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="loadImports()">Refresh</button>
+          </div>
+        </div>
+        <div class="recon-grid-wrap">
+          <ag-grid-angular
+            class="ag-theme-alpine recon-grid"
+            [rowData]="aImportRows"
+            [columnDefs]="aImportColumnDefs"
+            [defaultColDef]="oDefaultColDef"
+            [animateRows]="true"
+            domLayout="autoHeight">
+          </ag-grid-angular>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,198 @@
+.recon-subtitle {
+  color: #dbe5f1;
+  font-size: 12px;
+}
+
+.recon-source-badge {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.recon-message {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.recon-success {
+  background: #e9f7ef;
+  border: 1px solid #b7e4c7;
+  color: #1b5e20;
+}
+
+.recon-error {
+  background: #fdecea;
+  border: 1px solid #f5c6cb;
+  color: #842029;
+}
+
+.recon-filter-bar,
+.recon-toolbar,
+.recon-import-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.recon-filter-bar {
+  padding: 12px 14px;
+  background: #f6f8fb;
+  border: 1px solid #e3e8ef;
+  border-radius: 10px;
+}
+
+.recon-field {
+  display: flex;
+  flex-direction: column;
+  width: 170px;
+}
+
+.recon-field-wide {
+  width: 260px;
+}
+
+.recon-field label {
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #5b6b7f;
+}
+
+.recon-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.recon-actions-right {
+  margin-left: auto;
+}
+
+.recon-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.recon-stat {
+  flex: 1 1 180px;
+  padding: 12px 16px;
+  background: #fff;
+  border: 1px solid #e3e8ef;
+  border-left: 4px solid #4a90e2;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+}
+
+.recon-stat-good {
+  border-left-color: #2e7d32;
+}
+
+.recon-stat-warn {
+  border-left-color: #ed6c02;
+}
+
+.recon-stat-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #5b6b7f;
+}
+
+.recon-stat-value {
+  margin-top: 4px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #1f2d3d;
+}
+
+.recon-stat-note {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #6b7a90;
+}
+
+.recon-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 1px solid #dfe5ec;
+}
+
+.recon-tab {
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  background: transparent;
+  color: #5b6b7f;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px 8px 0 0;
+}
+
+.recon-tab:hover {
+  background: #eef3f9;
+}
+
+.recon-tab.active {
+  background: #fff;
+  border-color: #dfe5ec;
+  color: #1f2d3d;
+  margin-bottom: -1px;
+}
+
+.recon-section-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1f2d3d;
+}
+
+.recon-hint {
+  margin: 4px 0 12px;
+  font-size: 12px;
+  color: #6b7a90;
+}
+
+.recon-grid-wrap {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.recon-grid {
+  width: 100%;
+  min-height: 160px;
+}
+
+.recon-pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: #5b6b7f;
+}
+
+@media (max-width: 768px) {
+  .recon-field,
+  .recon-field-wide {
+    width: 100%;
+  }
+
+  .recon-actions-right {
+    margin-left: 0;
+  }
+}

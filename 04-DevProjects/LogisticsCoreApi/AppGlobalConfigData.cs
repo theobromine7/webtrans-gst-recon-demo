@@ -25,6 +25,10 @@ namespace LogisticsCoreApi
         public static string BASE_URL = "";
         public static string DOWNLOAD_FILES_FOLDER = @"\DownloadFiles";
         public static string Webtrans_Main_MSSQL_Conn = "";
+        // Optional second database for the reconciliation module. When blank,
+        // reconciliation uses Webtrans_Main_MSSQL_Conn (current behaviour).
+        public static string Webtrans_Recon_MSSQL_Conn = "";
+        public static string Webtrans_Recon_Label = "MAIN";
         public static Dictionary<string, string> APP_GLOBAL_CONFIG = new Dictionary<string, string>();
         public static Dictionary<string, LogisticSessionData> LogisticSessionData = new Dictionary<string, LogisticSessionData>();
         public static Dictionary<string, string> CATCHED_APP_VAR_DATA = new Dictionary<string, string>();
@@ -82,6 +86,7 @@ namespace LogisticsCoreApi
             new Component() { ComponentId = "LGT_PAYMENTRECEIPT", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Transactions.PaymentReceipt.PaymentReceiptDataService", Active = true },
             new Component() { ComponentId = "LGT_PARTY_MASTER", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Masters.PartyMaster.PartyMasterDataServices", Active = true },
             new Component() { ComponentId = "LGT_REPORTS_ALL", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Reports.ReportsDataService", Active = true },
+            new Component() { ComponentId = "LGT_RECON_GST", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Reconciliation.GstReconciliationDataService", Active = true },
             new Component() { ComponentId = "LGT_CREDITRECOVERY", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Transactions.CreditRecovery.CreditRecoveryDataService", Active = true },
             new Component() { ComponentId = "LGT_STOCKTRANSFER", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Transactions.StockTransfer.StockTransferDataService", Active = true },
             new Component() { ComponentId = "LGT_INDENT", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Transactions.Indent.IndentDataService", Active = true },
@@ -192,6 +197,13 @@ namespace LogisticsCoreApi
 
             Webtrans_Main_MSSQL_Conn = oConfiguration["Webtrans_Main_MSSQL_Conn"];
             RafaiWFOrmConfig.Main_MSSQL_Conn = Webtrans_Main_MSSQL_Conn;
+
+            Webtrans_Recon_MSSQL_Conn = oConfiguration["Webtrans_Recon_MSSQL_Conn"];
+            if (string.IsNullOrWhiteSpace(Webtrans_Recon_MSSQL_Conn))
+                Webtrans_Recon_MSSQL_Conn = Webtrans_Main_MSSQL_Conn;
+            Webtrans_Recon_Label = oConfiguration["Webtrans_Recon_Label"];
+            if (string.IsNullOrWhiteSpace(Webtrans_Recon_Label))
+                Webtrans_Recon_Label = "MAIN";
             ConsolidateEwaybillApiUrl = oConfiguration["ConsolidateEwaybillApiUrl"];
             JWFApiUrl = oConfiguration["JWFApiUrl"];
 

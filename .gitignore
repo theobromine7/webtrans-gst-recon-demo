@@ -11,4 +11,10 @@ wwwroot/ApiLog/
 
 # macOS Finder metadata
 .DS_Store
+
+# Local environment configuration - never commit real credentials.
+# Copy the matching appsettings.example.json / appsettings.Example.json
+# and fill in local values. These files stay on the developer machine.
 04-DevProjects/LogisticsUI/appsettings.json
+04-DevProjects/LogisticsCoreMediaApi/LogisticsCoreAseet/appsettings.json
+04-DevProjects/WebTransRegistrationApi/src/WebTransRegistrationApi/appsettings.json

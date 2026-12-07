@@ -291,6 +291,7 @@ import { FueluploadComponent } from './Upload/fuelupload/fuelupload.component';
 import { RtochallencomponentComponent } from './reports/rtochallencomponent/rtochallencomponent.component';
 import { BankReconciliationComponent } from './reports/bank-reconciliation/bank-reconciliation.component';
 import { TdsReportComponent } from './reports/tds-report/tds-report.component';
+import { GstReconciliationComponent } from './reconciliation/gst-reconciliation/gst-reconciliation.component';
 import { PayableoutstandingBDComponent } from './reports/payableoutstanding-bd/payableoutstanding-bd.component';
 import { LhsRateListComponent } from './Master/LhsRate/lhs-rate-list/lhs-rate-list.component';
 import { LhsRateEntryComponent } from './Master/LhsRate/lhs-rate-entry/lhs-rate-entry.component';
@@ -3783,6 +3784,15 @@ const routes: Routes = [
         data: {
           componentName: 'TdsReportComponent',
           route: 'tdsreport',
+          SideBar: true,
+        },
+      },
+      {
+        path: 'GstReconciliation',
+        component: GstReconciliationComponent,
+        data: {
+          componentName: 'GstReconciliationComponent',
+          route: 'GstReconciliation',
           SideBar: true,
         },
       },
