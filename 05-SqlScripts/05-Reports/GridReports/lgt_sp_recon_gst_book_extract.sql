@@ -57,7 +57,7 @@ BEGIN
             h.challen_id,
             h.create_dt,
             CASE
-                WHEN UPPER(ISNULL(h.chal_sale_sub_type, '')) IN ('CN', 'CRN', 'CREDIT') THEN 'CRN'
+                WHEN UPPER(ISNULL(h.chal_sale_sub_type, '')) IN ('CN', 'CR', 'CRN', 'CREDIT') THEN 'CRN'
                 WHEN UPPER(ISNULL(h.chal_sale_sub_type, '')) IN ('DN', 'DBN', 'DEBIT')  THEN 'DBN'
                 ELSE 'INV'
             END AS doc_type,
@@ -159,7 +159,7 @@ BEGIN
         p.cess,
         p.invoice_value,
         ISNULL(h.TDS, 0),
-        CAST(ISNULL(h.cgstPEr, 0) + ISNULL(h.SgstPEr, 0) + ISNULL(h.IgstPEr, 0) AS DECIMAL(18,4)),
+        NULL,   -- TDS rate is not a GST field; the TDS adapter populates it separately.
         NULL,
         p.place_of_supply,
         0,

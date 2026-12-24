@@ -122,6 +122,10 @@ GO
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_TBL_RECON_BOOK_DOC_MATCHKEY' AND object_id = OBJECT_ID('TBL_RECON_BOOK_DOC'))
     CREATE INDEX IX_TBL_RECON_BOOK_DOC_MATCHKEY ON TBL_RECON_BOOK_DOC (match_key);
 GO
+/* Key used by the normalized / date-tolerance match. */
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_TBL_RECON_BOOK_DOC_KEY' AND object_id = OBJECT_ID('TBL_RECON_BOOK_DOC'))
+    CREATE INDEX IX_TBL_RECON_BOOK_DOC_KEY ON TBL_RECON_BOOK_DOC (company2bus_acc, schema_variant, book_source, period, doc_no, doc_type);
+GO
 
 /* --------------------------------------------------------------------------
    TBL_RECON_GST_DOC - imported GSTR-1 / GSTR-2B document
@@ -171,6 +175,13 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_TBL_RECON_GST_DOC_FILT
 GO
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_TBL_RECON_GST_DOC_MATCHKEY' AND object_id = OBJECT_ID('TBL_RECON_GST_DOC'))
     CREATE INDEX IX_TBL_RECON_GST_DOC_MATCHKEY ON TBL_RECON_GST_DOC (match_key);
+GO
+/* Keys used by the normalized / date-tolerance match and by B2C aggregation. */
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_TBL_RECON_GST_DOC_KEY' AND object_id = OBJECT_ID('TBL_RECON_GST_DOC'))
+    CREATE INDEX IX_TBL_RECON_GST_DOC_KEY ON TBL_RECON_GST_DOC (company2bus_acc, return_type, return_period, doc_no, doc_type);
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_TBL_RECON_GST_DOC_SECTION' AND object_id = OBJECT_ID('TBL_RECON_GST_DOC'))
+    CREATE INDEX IX_TBL_RECON_GST_DOC_SECTION ON TBL_RECON_GST_DOC (company2bus_acc, return_type, return_period, section);
 GO
 
 /* --------------------------------------------------------------------------

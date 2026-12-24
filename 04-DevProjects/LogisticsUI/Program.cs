@@ -57,6 +57,7 @@ oBuilder.Services.Configure<KestrelServerOptions>(options =>
 
 
 var oApp = oBuilder.Build();
+oApp.UseDefaultFiles();
 oApp.UseStaticFiles();
 oApp.UseRouting();
 oApp.MapControllers();
@@ -89,6 +90,21 @@ LogisticsCoreApi.DataServices.Ai.AiRuntime.Configuration = oConfiguration;
 oApp.Run(async (oContext) =>
 {
     string sAppUrl = oContext.Request.GetDisplayUrl();
+
+    // For single-container deployments the Angular production build lives at wwwroot.
+    // Serve its SPA entry point for non-API client routes (for example /App/GstReconciliation).
+    if (HttpMethods.IsGet(oContext.Request.Method)
+        && !oContext.Request.Path.StartsWithSegments("/api")
+        && !Path.HasExtension(oContext.Request.Path.Value ?? ""))
+    {
+        string sRootIndex = Path.Combine(oApp.Environment.WebRootPath ?? "", "index.html");
+        if (File.Exists(sRootIndex))
+        {
+            oContext.Response.ContentType = "text/html";
+            await oContext.Response.SendFileAsync(sRootIndex);
+            return;
+        }
+    }
 
     if (String.IsNullOrEmpty(AppGlobalConfigData.BASE_URL))
     {

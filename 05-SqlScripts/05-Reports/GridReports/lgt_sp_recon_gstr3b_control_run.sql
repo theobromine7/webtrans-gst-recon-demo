@@ -44,12 +44,24 @@ BEGIN
     ;WITH Gstr1 AS
     (
         SELECT
-            SUM(CASE WHEN section IN ('B2B', 'B2BA', 'B2CL', 'B2CLA', 'B2CS', 'B2CSA',
-                                      'CDNR', 'CDNRA', 'CDNUR', 'CDNURA')
-                     THEN ISNULL(taxable_value, 0) ELSE 0 END) AS osup_taxable,
-            SUM(CASE WHEN section IN ('B2B', 'B2BA', 'B2CL', 'B2CLA', 'B2CS', 'B2CSA',
-                                      'CDNR', 'CDNRA', 'CDNUR', 'CDNURA')
-                     THEN ISNULL(igst, 0) + ISNULL(cgst, 0) + ISNULL(sgst, 0) + ISNULL(cess, 0) ELSE 0 END) AS osup_tax,
+            SUM(CASE
+                    WHEN section IN ('B2B', 'B2BA', 'B2CL', 'B2CLA', 'B2CS', 'B2CSA')
+                        THEN ISNULL(taxable_value, 0)
+                    WHEN section IN ('CDNR', 'CDNRA', 'CDNUR', 'CDNURA') AND doc_type = 'DBN'
+                        THEN ISNULL(taxable_value, 0)
+                    WHEN section IN ('CDNR', 'CDNRA', 'CDNUR', 'CDNURA') AND doc_type = 'CRN'
+                        THEN -ISNULL(taxable_value, 0)
+                    ELSE 0
+                END) AS osup_taxable,
+            SUM(CASE
+                    WHEN section IN ('B2B', 'B2BA', 'B2CL', 'B2CLA', 'B2CS', 'B2CSA')
+                        THEN ISNULL(igst, 0) + ISNULL(cgst, 0) + ISNULL(sgst, 0) + ISNULL(cess, 0)
+                    WHEN section IN ('CDNR', 'CDNRA', 'CDNUR', 'CDNURA') AND doc_type = 'DBN'
+                        THEN ISNULL(igst, 0) + ISNULL(cgst, 0) + ISNULL(sgst, 0) + ISNULL(cess, 0)
+                    WHEN section IN ('CDNR', 'CDNRA', 'CDNUR', 'CDNURA') AND doc_type = 'CRN'
+                        THEN -(ISNULL(igst, 0) + ISNULL(cgst, 0) + ISNULL(sgst, 0) + ISNULL(cess, 0))
+                    ELSE 0
+                END) AS osup_tax,
             SUM(CASE WHEN section IN ('EXP', 'EXPA') THEN ISNULL(taxable_value, 0) ELSE 0 END) AS exp_taxable,
             SUM(CASE WHEN section IN ('EXP', 'EXPA') THEN ISNULL(igst, 0) + ISNULL(cgst, 0) + ISNULL(sgst, 0) + ISNULL(cess, 0) ELSE 0 END) AS exp_tax,
             SUM(CASE WHEN section IN ('NIL') THEN ISNULL(taxable_value, 0) ELSE 0 END) AS nil_taxable

@@ -33,12 +33,66 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                     case "refreshGstReconPurchase":
                         oApiOutputWrap = GstReconciliationDataAccess.refreshGstReconPurchase(oPackets, oPostData.CoreSessionData!);
                         break;
+                    case "previewGstReconImport":
+                        oApiOutputWrap = GstReconciliationDataAccess.previewGstReconImport(oPackets, oPostData.CoreSessionData!);
+                        break;
                     case "importGstReconFile":
                         oApiOutputWrap = GstReconciliationDataAccess.importGstReconFile(oPackets, oPostData.CoreSessionData!);
+                        break;
+                    case "fetchGstReconApiStatement":
+                        oApiOutputWrap = GstReconciliationDataAccess.fetchGstReconApiStatement(oPackets, oPostData.CoreSessionData!);
+                        break;
+                    case "previewGstReconPurchaseRegister":
+                        oApiOutputWrap = GstReconciliationDataAccess.previewGstReconPurchaseRegister(oPackets, oPostData.CoreSessionData!);
+                        break;
+                    case "importGstReconPurchaseRegister":
+                        oApiOutputWrap = GstReconciliationDataAccess.importGstReconPurchaseRegister(oPackets, oPostData.CoreSessionData!);
+                        break;
+                    case "deleteGstReconImport":
+                        oApiOutputWrap = GstReconciliationDataAccess.deleteGstReconImport(oPackets, oPostData.CoreSessionData!);
+                        break;
+                    case "getGstReconImportErrors":
+                        oApiOutputWrap = GstReconciliationDataAccess.getGstReconImportErrors(oPackets, oPostData.CoreSessionData!);
+                        break;
+                    case "getGstReconPeriodStatus":
+                        oApiOutputWrap = GstReconciliationDataAccess.getGstReconPeriodStatus(oPackets, oPostData.CoreSessionData!);
+                        break;
+                    case "saveGstReconPeriodStatus":
+                        oApiOutputWrap = GstReconciliationDataAccess.saveGstReconPeriodStatus(oPackets, oPostData.CoreSessionData!);
+                        break;
+                    case "saveGstReconGstr3BManual":
+                        oApiOutputWrap = GstReconciliationDataAccess.saveGstReconGstr3BManual(oPackets, oPostData.CoreSessionData!);
+                        break;
+                    case "exportGstReconWorkbench":
+                        oApiOutputWrap = GstReconciliationDataAccess.exportGstReconWorkbench(oPackets, oPostData.CoreSessionData!);
+                        break;
+                    case "getGstReconMatchCandidates":
+                        oApiOutputWrap = GstReconciliationDataAccess.getGstReconMatchCandidates(oPackets, oPostData.CoreSessionData!);
+                        break;
+                    case "saveGstReconManualMatch":
+                        oApiOutputWrap = GstReconciliationDataAccess.saveGstReconManualMatch(oPackets, oPostData.CoreSessionData!);
+                        break;
+                    case "removeGstReconManualMatch":
+                        oApiOutputWrap = GstReconciliationDataAccess.removeGstReconManualMatch(oPackets, oPostData.CoreSessionData!);
+                        break;
+                    case "getGstReconMatchHistory":
+                        oApiOutputWrap = GstReconciliationDataAccess.getGstReconMatchHistory(oPackets, oPostData.CoreSessionData!);
+                        break;
+                    case "getGstReconVendorSummary":
+                        oApiOutputWrap = GstReconciliationDataAccess.getGstReconVendorSummary(oPackets, oPostData.CoreSessionData!);
+                        break;
+                    case "saveGstReconVendorFollowup":
+                        oApiOutputWrap = GstReconciliationDataAccess.saveGstReconVendorFollowup(oPackets, oPostData.CoreSessionData!);
                         break;
                     case "runGstReconMatch":
                     case "runGstReconGstr3BControl":
                         oApiOutputWrap = GstReconciliationDataAccess.runGstReconMatch(oPackets, oPostData.CoreSessionData!);
+                        break;
+                    case "runGstReconExceptionAgent":
+                        oApiOutputWrap = GstReconciliationDataAccess.runGstReconExceptionAgent(oPackets, oPostData.CoreSessionData!);
+                        break;
+                    case "getGstReconExceptionQueue":
+                        oApiOutputWrap = GstReconciliationDataAccess.getGstReconExceptionQueue(oPackets, oPostData.CoreSessionData!);
                         break;
                     case "getGstReconWorkbench":
                     case "getGstReconGstr1Workbench":

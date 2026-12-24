@@ -1,4 +1,4 @@
-<div *ngIf="lPageDataLoaded | async">
+﻿<div *ngIf="lPageDataLoaded | async">
   <div class="content-wrapper pb-0">
     <div class="page-header flex-wrap mb-3">
       <div class="title-with-right-data mt-0 mb-0 w-100 header-section">
@@ -13,12 +13,33 @@
             <span *ngIf="sCompanyName"> &middot; {{ sCompanyName }}</span>
             <span *ngIf="sCompanyGstin"> &middot; {{ sCompanyGstin }}</span>
           </div>
+          <div class="recon-source-badge">
+            Period {{ sReturnPeriod }} &middot; {{ sPeriodStatus.replace('_', ' ') }}
+          </div>
         </div>
       </div>
     </div>
 
     <div class="recon-message recon-success" *ngIf="sStatusMsg">{{ sStatusMsg }}</div>
     <div class="recon-message recon-error" *ngIf="sErrorMsg">{{ sErrorMsg }}</div>
+
+    <div class="recon-next-step" *ngIf="sContextText">
+      <span>{{ sContextText }}</span>
+      <button type="button" class="btn btn-primary btn-sm" (click)="doContextAction()">{{ sContextButton }}</button>
+      <button type="button" class="btn btn-link btn-sm" (click)="clearContextAction()">Dismiss</button>
+    </div>
+
+    <div class="recon-freshness mb-2" *ngIf="sActiveTab === 'overview' && oFreshness">
+      <span>
+        Sales match: <strong>{{ oFreshness.LastSalesMatch || 'not run' }}</strong>
+        <span class="recon-stale" *ngIf="isSalesStale()">Data changed - run again</span>
+      </span>
+      <span>
+        Purchase match: <strong>{{ oFreshness.LastPurchaseMatch || 'not run' }}</strong>
+        <span class="recon-stale" *ngIf="isPurchaseStale()">Data changed - run again</span>
+      </span>
+      <span>AI review: <strong>{{ oFreshness.LastAgentRun || 'not run' }}</strong></span>
+    </div>
 
     <!-- Filters -->
     <div class="card mb-3">
@@ -29,112 +50,282 @@
             <input type="month" id="ReturnPeriod" class="form-control form-control-sm"
                    [(ngModel)]="sReturnPeriod" (change)="onPeriodChanged()">
           </div>
-          <div class="recon-field">
+          <div class="recon-field" *ngIf="lShowAdvancedFilters">
             <label for="FromDate">Book From</label>
             <input type="date" id="FromDate" class="form-control form-control-sm" [(ngModel)]="sFromDate">
           </div>
-          <div class="recon-field">
+          <div class="recon-field" *ngIf="lShowAdvancedFilters">
             <label for="ToDate">Book To</label>
             <input type="date" id="ToDate" class="form-control form-control-sm" [(ngModel)]="sToDate">
           </div>
           <div class="recon-field recon-field-wide">
             <label for="OurGstin">Our GSTIN (optional)</label>
             <input type="text" id="OurGstin" maxlength="15" class="form-control form-control-sm"
-                   placeholder="Company GSTIN used on the return" [(ngModel)]="sOurGstin">
+                   placeholder="Company GSTIN used on the return" [(ngModel)]="sOurGstin"
+                   (change)="clearImportPreview()">
           </div>
           <div class="recon-actions">
-            <button type="button" class="btn btn-outline-primary btn-sm" (click)="refreshBook()">
-              Refresh Book Extract
+            <button type="button" class="btn btn-link btn-sm" (click)="lShowAdvancedFilters = !lShowAdvancedFilters">
+              {{ lShowAdvancedFilters ? 'Hide dates' : 'Dates' }}
+            </button>
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="refreshBook()"
+                    *ngIf="sActiveTab === 'workbench'">
+              Refresh book
             </button>
             <button type="button" class="btn btn-outline-primary btn-sm" (click)="refreshPurchase()"
+                    *ngIf="sActiveTab === 'gstr2b'"
                     [disabled]="sSchemaVariant === 'MIGRATED'"
                     title="Purchase reconciliation is available for the legacy FTCUAT schema.">
-              Refresh Purchase Extract
+              Refresh purchases
             </button>
-            <button type="button" class="btn btn-primary btn-sm" (click)="runMatch()">
+            <button type="button" class="btn btn-primary btn-sm" (click)="runMatch()"
+                    *ngIf="sActiveTab === 'workbench'">
               Run Book vs GSTR-1
             </button>
             <button type="button" class="btn btn-primary btn-sm" (click)="run2BMatch()"
-                    [disabled]="sSchemaVariant === 'MIGRATED'"
-                    title="Purchase reconciliation is available for the legacy FTCUAT schema.">
+                    *ngIf="sActiveTab === 'gstr2b'">
               Run Book vs GSTR-2B
             </button>
-            <button type="button" class="btn btn-outline-primary btn-sm" (click)="run3BControl()">
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="run3BControl()"
+                    *ngIf="sActiveTab === 'gstr3b'">
               Run GSTR-1 vs 3B
+            </button>
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="runItcControl()"
+                    *ngIf="sActiveTab === 'gstr3b'">
+              Run GSTR-2B vs 3B
             </button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Dashboard cards -->
-    <div class="recon-stats mb-3">
-      <div class="recon-stat">
-        <div class="recon-stat-label">Book Invoices</div>
-        <div class="recon-stat-value">{{ oDashboard?.BookDocs || 0 }}</div>
-        <div class="recon-stat-note">Taxable {{ formatAmount(oDashboard?.BookTaxable) }}</div>
-      </div>
-      <div class="recon-stat">
-        <div class="recon-stat-label">GSTR-1 Documents</div>
-        <div class="recon-stat-value">{{ oDashboard?.Gstr1Docs || 0 }}</div>
-        <div class="recon-stat-note">Taxable {{ formatAmount(oDashboard?.Gstr1Taxable) }}</div>
-      </div>
-      <div class="recon-stat">
-        <div class="recon-stat-label">GSTR-3B 3.1(a)</div>
-        <div class="recon-stat-value">{{ formatAmount(oDashboard?.Gstr3BTaxable) }}</div>
-        <div class="recon-stat-note">{{ oDashboard?.Gstr3BRows || 0 }} summary row(s)</div>
-      </div>
-      <div class="recon-stat recon-stat-good">
-        <div class="recon-stat-label">Matched</div>
-        <div class="recon-stat-value">{{ oDashboard?.MatchedRows || 0 }}</div>
-        <div class="recon-stat-note">With difference {{ oDashboard?.DifferenceRows || 0 }}</div>
-      </div>
-      <div class="recon-stat recon-stat-warn">
-        <div class="recon-stat-label">Missing in GSTR-1</div>
-        <div class="recon-stat-value">{{ oDashboard?.MissingInGstr1 || 0 }}</div>
-        <div class="recon-stat-note">Missing in books {{ oDashboard?.MissingInBooks || 0 }}</div>
-      </div>
+    <!-- Compact overview KPIs -->
+    <div class="recon-kpis mb-3" *ngIf="sActiveTab === 'overview'">
+      <button type="button" class="recon-kpi" (click)="openSalesStatus('')">
+        <span>Sales</span>
+        <strong>{{ oDashboard?.MatchedRows || 0 }} matched</strong>
+        <em>{{ oDashboard?.MissingInGstr1 || 0 }} missing in GSTR-1</em>
+      </button>
+      <button type="button" class="recon-kpi" (click)="openPurchaseStatus('')">
+        <span>Purchase</span>
+        <strong>{{ oDashboard?.PurchaseMatched || 0 }} matched</strong>
+        <em>{{ oDashboard?.MissingInGstr2B || 0 }} missing in GSTR-2B</em>
+      </button>
+      <button type="button" class="recon-kpi" (click)="open3B()">
+        <span>GSTR-3B</span>
+        <strong>{{ oDashboard?.Gstr3BRows || 0 }} rows</strong>
+        <em>Taxable {{ formatAmount(oDashboard?.Gstr3BTaxable) }}</em>
+      </button>
+      <button type="button" class="recon-kpi" (click)="goToSection('exceptions')">
+        <span>Open items</span>
+        <strong>{{ totalOpenExceptions() }}</strong>
+        <em>AI exceptions</em>
+      </button>
     </div>
 
-    <!-- Purchase / ITC dashboard cards -->
-    <div class="recon-stats mb-3">
-      <div class="recon-stat">
-        <div class="recon-stat-label">Purchase Invoices (GST)</div>
-        <div class="recon-stat-value">{{ oDashboard?.PurchaseDocs || 0 }}</div>
-        <div class="recon-stat-note">Taxable {{ formatAmount(oDashboard?.PurchaseTaxable) }}</div>
-      </div>
-      <div class="recon-stat">
-        <div class="recon-stat-label">GSTR-2B Documents</div>
-        <div class="recon-stat-value">{{ oDashboard?.Gstr2BDocs || 0 }}</div>
-        <div class="recon-stat-note">Taxable {{ formatAmount(oDashboard?.Gstr2BTaxable) }}</div>
-      </div>
-      <div class="recon-stat recon-stat-good">
-        <div class="recon-stat-label">ITC Matched</div>
-        <div class="recon-stat-value">{{ oDashboard?.PurchaseMatched || 0 }}</div>
-        <div class="recon-stat-note">
-          With difference {{ oDashboard?.PurchaseDifference || 0 }}
-          &middot; aggregate {{ oDashboard?.AggregateRows || 0 }}
+    <!-- Pages -->
+    <nav class="recon-pagenav mb-2">
+      <button type="button" class="recon-page-link" [class.active]="sActiveTab === 'overview'"
+              (click)="goToSection('overview')">Home</button>
+      <button type="button" class="recon-page-link" [class.active]="sActiveTab === 'import'"
+              (click)="goToSection('imports')">Uploads</button>
+      <button type="button" class="recon-page-link" [class.active]="sActiveTab === 'exceptions'"
+              (click)="goToSection('exceptions')">Open Items</button>
+      <button type="button" class="recon-page-link" [class.active]="sActiveTab === 'workbench'"
+              (click)="goToSection('sales')">GSTR-1 Sales</button>
+      <button type="button" class="recon-page-link" [class.active]="sActiveTab === 'gstr2b'"
+              (click)="goToSection('purchase')">GSTR-2B Purchase</button>
+      <button type="button" class="recon-page-link" [class.active]="sActiveTab === 'gstr3b'"
+              (click)="goToSection('gstr3b')">GSTR-3B</button>
+      <button type="button" class="recon-page-link" [class.active]="sActiveTab === 'vendors'"
+              (click)="goToSection('vendors')">Vendors</button>
+      <button type="button" class="recon-page-link" [class.active]="sActiveTab === 'period'"
+              (click)="goToSection('close')">Period Close</button>
+      <button type="button" class="recon-page-link" [class.active]="sActiveTab === 'history'"
+              (click)="goToSection('history')">Import History</button>
+    </nav>
+
+    <!-- Overview -->
+    <div class="card mb-3" *ngIf="sActiveTab === 'overview'">
+      <div class="card-body">
+        <div class="recon-toolbar">
+          <div>
+            <div class="recon-section-title">Month overview</div>
+            <div class="recon-hint">
+              Start at the top, work down the checklist and follow the next action.
+              Each page is one step of the month-end GST reconciliation.
+            </div>
+          </div>
+          <div class="recon-actions recon-actions-right" *ngIf="oNextAction?.label">
+            <span class="recon-next-label">Next step</span>
+            <button type="button" class="btn btn-primary btn-sm" (click)="doNextAction()">
+              {{ oNextAction.label }}
+            </button>
+          </div>
+        </div>
+
+        <ul class="recon-checklist">
+          <li [class.done]="(oDashboard?.BookDocs || 0) > 0">
+            <span class="recon-check">{{ (oDashboard?.BookDocs || 0) > 0 ? 'âœ“' : '-¢' }}</span>
+            Sales book extracted <strong>{{ oDashboard?.BookDocs || 0 }}</strong> invoice(s)
+            <button type="button" class="btn btn-link btn-sm" (click)="goToSection('sales')">Open sales</button>
+          </li>
+          <li [class.done]="(oDashboard?.Gstr1Docs || 0) > 0">
+            <span class="recon-check">{{ (oDashboard?.Gstr1Docs || 0) > 0 ? 'âœ“' : '-¢' }}</span>
+            GSTR-1 imported <strong>{{ oDashboard?.Gstr1Docs || 0 }}</strong> document(s)
+            <button type="button" class="btn btn-link btn-sm" (click)="goToSection('imports')">Upload returns</button>
+          </li>
+          <li [class.done]="!!oFreshness?.LastSalesMatch">
+            <span class="recon-check">{{ oFreshness?.LastSalesMatch ? 'âœ“' : '-¢' }}</span>
+            Book vs GSTR-1 match
+            <span *ngIf="oFreshness?.LastSalesMatch"> last run {{ oFreshness.LastSalesMatch }}</span>
+            <span class="recon-stale" *ngIf="isSalesStale()"> (stale)</span>
+          </li>
+          <li [class.done]="(oDashboard?.Gstr2BDocs || 0) > 0">
+            <span class="recon-check">{{ (oDashboard?.Gstr2BDocs || 0) > 0 ? 'âœ“' : '-¢' }}</span>
+            GSTR-2B imported <strong>{{ oDashboard?.Gstr2BDocs || 0 }}</strong> document(s)
+            <button type="button" class="btn btn-link btn-sm" (click)="goToSection('imports')">Upload returns</button>
+          </li>
+          <li [class.done]="!!oFreshness?.LastPurchaseMatch">
+            <span class="recon-check">{{ oFreshness?.LastPurchaseMatch ? 'âœ“' : '-¢' }}</span>
+            Book vs GSTR-2B match
+            <span *ngIf="oFreshness?.LastPurchaseMatch"> last run {{ oFreshness.LastPurchaseMatch }}</span>
+            <span class="recon-stale" *ngIf="isPurchaseStale()"> (stale)</span>
+          </li>
+          <li [class.done]="(oDashboard?.Gstr3BRows || 0) > 0">
+            <span class="recon-check">{{ (oDashboard?.Gstr3BRows || 0) > 0 ? 'âœ“' : '-¢' }}</span>
+            GSTR-3B entered <strong>{{ oDashboard?.Gstr3BRows || 0 }}</strong> summary row(s)
+            <button type="button" class="btn btn-link btn-sm" (click)="open3B()">Open 3B</button>
+          </li>
+          <li [class.done]="totalOpenExceptions() === 0">
+            <span class="recon-check">{{ totalOpenExceptions() === 0 ? 'âœ“' : '!' }}</span>
+            Open exceptions <strong>{{ totalOpenExceptions() }}</strong>
+            <button type="button" class="btn btn-link btn-sm" (click)="goToSection('exceptions')">Review open items</button>
+          </li>
+        </ul>
+
+        <div class="recon-quality" *ngIf="(oFreshness?.MissingGstinPurchases || 0) > 0 || (oFreshness?.MissingDocNoSales || 0) > 0">
+          <strong>Data quality before matching:</strong>
+          <span *ngIf="(oFreshness?.MissingGstinPurchases || 0) > 0">
+            {{ oFreshness.MissingGstinPurchases }} purchase invoice(s) have no supplier GSTIN.
+          </span>
+          <span *ngIf="(oFreshness?.MissingDocNoSales || 0) > 0">
+            {{ oFreshness.MissingDocNoSales }} sales invoice(s) have no invoice number.
+          </span>
+        </div>
+
+        <div class="recon-section-title mt-3">Exception summary</div>
+        <div class="recon-exception-chips" *ngIf="aDashboardExceptions.length > 0">
+          <button type="button" class="recon-exception-chip" *ngFor="let oExc of aDashboardExceptions"
+                  (click)="openExceptionType(oExc.ExceptionType)" [title]="oExc.RecommendedAction">
+            <strong>{{ oExc.ExceptionCount || 0 }}</strong>
+            {{ formatExceptionType(oExc.ExceptionType) }}
+            <span>{{ oExc.RecommendedAction }}</span>
+          </button>
+        </div>
+        <div class="recon-hint" *ngIf="aDashboardExceptions.length === 0">
+          No AI-identified exceptions yet. Run a match above or click Run AI Exception Review.
+        </div>
+        <div class="recon-actions mt-2">
+          <button type="button" class="btn btn-outline-primary btn-sm" (click)="runExceptionAgent()"
+                  [disabled]="lAgentBusy">{{ lAgentBusy ? 'Analysing...' : 'Run AI Exception Review' }}</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="goToSection('exceptions')">Open Exceptions</button>
         </div>
       </div>
-      <div class="recon-stat recon-stat-warn">
-        <div class="recon-stat-label">Missing in GSTR-2B</div>
-        <div class="recon-stat-value">{{ oDashboard?.MissingInGstr2B || 0 }}</div>
-        <div class="recon-stat-note">Missing in books {{ oDashboard?.MissingInPurchase || 0 }}</div>
-      </div>
     </div>
 
-    <!-- Tabs -->
-    <div class="recon-tabs mb-3">
-      <button type="button" class="recon-tab" [class.active]="sActiveTab === 'workbench'"
-              (click)="sActiveTab = 'workbench'">GSTR-1 Workbench</button>
-      <button type="button" class="recon-tab" [class.active]="sActiveTab === 'gstr2b'"
-              (click)="sActiveTab = 'gstr2b'">GSTR-2B ITC</button>
-      <button type="button" class="recon-tab" [class.active]="sActiveTab === 'gstr3b'"
-              (click)="sActiveTab = 'gstr3b'">GSTR-3B Control</button>
-      <button type="button" class="recon-tab" [class.active]="sActiveTab === 'import'"
-              (click)="sActiveTab = 'import'">Import Returns</button>
-      <button type="button" class="recon-tab" [class.active]="sActiveTab === 'history'"
-              (click)="sActiveTab = 'history'">Import History</button>
+    <!-- AI Exception Queue -->
+    <div class="card mb-3" *ngIf="sActiveTab === 'exceptions'">
+      <div class="card-body">
+        <div class="recon-toolbar">
+          <div>
+            <div class="recon-section-title">Open items - exception queue</div>
+            <div class="recon-hint">
+              The likely causes found by the rules-based exception agent, not just missing records.
+              Click a row to open the side-by-side detail panel. The agent only suggests; you decide.
+            </div>
+          </div>
+          <div class="recon-actions recon-actions-right">
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="runExceptionAgent()"
+                    [disabled]="lAgentBusy">{{ lAgentBusy ? 'Analysing...' : 'Run AI Exception Review' }}</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="loadExceptionQueue()">Refresh</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="toggleAllColumns()">
+              {{ lShowAllColumns ? 'Show key columns' : 'Show all columns' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="recon-exception-chips" *ngIf="aQueueByType.length > 0">
+          <button type="button" class="recon-chip" [class.active]="!sQueueExceptionType" (click)="setQueueType('')">
+            All types
+          </button>
+          <button type="button" class="recon-chip" *ngFor="let oType of aQueueByType"
+                  [class.active]="sQueueExceptionType === oType.ExceptionType"
+                  (click)="setQueueType(oType.ExceptionType)">
+            {{ formatExceptionType(oType.ExceptionType) }} <strong>{{ oType.ExceptionCount }}</strong>
+          </button>
+        </div>
+
+        <div class="recon-toolbar mb-2">
+          <div class="recon-field">
+            <label for="QueueScope">Scope</label>
+            <select id="QueueScope" class="form-control form-control-sm"
+                    [(ngModel)]="sQueueScope" (change)="onQueueFilterChanged()">
+              <option value="">All scopes</option>
+              <option value="BOOK_VS_GSTR1">GSTR-1 sales</option>
+              <option value="BOOK_VS_GSTR2B">GSTR-2B purchase</option>
+              <option value="GSTR1_VS_3B">GSTR-1 vs 3B</option>
+              <option value="GSTR2B_VS_3B">GSTR-2B vs 3B ITC</option>
+            </select>
+          </div>
+          <div class="recon-field">
+            <label for="QueueAction">Action</label>
+            <select id="QueueAction" class="form-control form-control-sm"
+                    [(ngModel)]="sQueueActionStatus" (change)="onQueueFilterChanged()">
+              <option value="">All</option>
+              <option value="OPEN">Open</option>
+              <option value="ACCEPTED">Accepted</option>
+              <option value="IGNORED">Ignored</option>
+              <option value="RESOLVED">Resolved</option>
+            </select>
+          </div>
+          <div class="recon-actions">
+            <button type="button" class="btn btn-outline-success btn-sm" (click)="saveExceptionDecision('ACCEPTED')">Accept</button>
+            <button type="button" class="btn btn-outline-warning btn-sm" (click)="saveExceptionDecision('IGNORED')">Ignore</button>
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="saveExceptionDecision('RESOLVED')">Resolve</button>
+          </div>
+        </div>
+
+        <div class="recon-grid-wrap">
+          <ag-grid-angular
+            #exceptionGrid
+            class="ag-theme-alpine recon-grid"
+            [rowData]="aExceptionRows"
+            [columnDefs]="aExceptionColumnDefs"
+            [defaultColDef]="oDefaultColDef"
+            [rowSelection]="'multiple'"
+            (selectionChanged)="onExceptionSelectionChanged()"
+            (rowClicked)="onExceptionRowClicked($event)"
+            [animateRows]="true"
+            [pagination]="false"
+            domLayout="autoHeight">
+          </ag-grid-angular>
+        </div>
+
+        <div class="recon-hint" *ngIf="aExceptionRows.length === 0">
+          No exceptions match the filters. Click Run AI Exception Review after refreshing the match.
+        </div>
+
+        <div class="recon-pager">
+          <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="nQueuePageNo <= 1"
+                  (click)="nQueuePagePrev()">Previous</button>
+          <span>Page {{ nQueuePageNo }} &middot; {{ nExceptionTotalCount }} exception row(s)</span>
+          <button type="button" class="btn btn-sm btn-outline-secondary"
+                  [disabled]="nQueuePageNo * sQueuePageSize >= nExceptionTotalCount"
+                  (click)="nQueuePageNext()">Next</button>
+        </div>
+
+      </div>
     </div>
 
     <!-- GSTR-1 Workbench -->
@@ -153,22 +344,22 @@
             </select>
           </div>
           <div class="recon-field">
-            <label for="ActionStatus">Action</label>
-            <select id="ActionStatus" class="form-control form-control-sm"
-                    [(ngModel)]="sActionStatus" (change)="loadWorkbench()">
+            <label for="SalesExceptionType">AI Exception</label>
+            <select id="SalesExceptionType" class="form-control form-control-sm"
+                    [(ngModel)]="sExceptionTypeFilter" (change)="loadWorkbench()">
               <option value="">All</option>
-              <option value="OPEN">Open</option>
-              <option value="ACCEPTED">Accepted</option>
-              <option value="IGNORED">Ignored</option>
-              <option value="RESOLVED">Resolved</option>
+              <option *ngFor="let oType of aExceptionTypeOptions" [value]="oType.Code">{{ oType.Label }}</option>
             </select>
           </div>
           <div class="recon-actions recon-actions-right">
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="toggleAllColumns()">
+              {{ lShowAllColumns ? 'Show key columns' : 'Show all columns' }}
+            </button>
             <button type="button" class="btn btn-outline-secondary btn-sm" (click)="loadWorkbench()">Refresh</button>
             <button type="button" class="btn btn-outline-success btn-sm" (click)="saveDecision('ACCEPTED')">Accept</button>
             <button type="button" class="btn btn-outline-warning btn-sm" (click)="saveDecision('IGNORED')">Ignore</button>
             <button type="button" class="btn btn-outline-primary btn-sm" (click)="saveDecision('RESOLVED')">Resolve</button>
-            <button type="button" class="btn btn-outline-dark btn-sm" (click)="exportCsv()">Export CSV</button>
+            <button type="button" class="btn btn-outline-dark btn-sm" (click)="exportCsv()">Export All</button>
           </div>
         </div>
 
@@ -180,11 +371,16 @@
             [columnDefs]="aWorkbenchColumnDefs"
             [defaultColDef]="oDefaultColDef"
             [rowSelection]="'multiple'"
+            (selectionChanged)="onWorkbenchSelectionChanged()"
+            (rowClicked)="onSalesRowClicked($event)"
             [animateRows]="true"
             [pagination]="false"
             domLayout="autoHeight">
           </ag-grid-angular>
         </div>
+
+
+
 
         <div class="recon-pager">
           <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="sPageNo <= 1"
@@ -205,9 +401,56 @@
           Rows marked <strong>AGG</strong> are supplier-period totals used when the book
           invoice number is missing or differs from the portal.
         </div>
-        <div class="recon-hint" *ngIf="sSchemaVariant === 'MIGRATED'">
-          Purchase reconciliation is enabled for the legacy FTCUAT schema. The current
-          recon source has no purchase adapter, so use the GSTR-1 workbench here.
+        <div class="recon-candidate-panel">
+          <div class="recon-toolbar">
+            <div>
+              <div class="recon-section-title">Purchase register upload</div>
+              <div class="recon-hint">
+                Upload a CSV with headers: Invoice No, Invoice Date, Supplier GSTIN, Supplier Name,
+                Taxable Value, IGST, CGST, SGST, Cess, Invoice Value. The first row must be the header.
+                The file becomes the purchase book for this period, so GSTR-2B matching no longer depends on Excel.
+              </div>
+            </div>
+            <div class="recon-actions recon-actions-right">
+              <button type="button" class="btn btn-link btn-sm" (click)="downloadPurchaseTemplate()">Download CSV template</button>
+              <input type="file" class="form-control form-control-sm" accept=".csv,.txt"
+                     (change)="onPurchaseFileSelected($event)">
+              <button type="button" class="btn btn-outline-secondary btn-sm"
+                      (click)="previewPurchaseRegister()" [disabled]="lPurchasePreviewBusy">
+                {{ lPurchasePreviewBusy ? 'Reading...' : 'Preview Purchase Register' }}
+              </button>
+              <button type="button" class="btn btn-primary btn-sm"
+                      (click)="importPurchaseRegister()"
+                      [disabled]="!lPurchasePreviewReady || lPurchaseImportBusy">
+                {{ lPurchaseImportBusy ? 'Importing...' : 'Import Purchase Register' }}
+              </button>
+            </div>
+          </div>
+          <div class="recon-hint" *ngIf="sPurchaseFileName">
+            Selected: <strong>{{ sPurchaseFileName }}</strong>
+          </div>
+          <div class="recon-warning-list" *ngIf="aPurchaseWarnings.length > 0">
+            <div class="recon-warning-title">Please check before importing</div>
+            <ul>
+              <li *ngFor="let sWarning of aPurchaseWarnings">{{ sWarning }}</li>
+            </ul>
+          </div>
+          <div class="recon-error-list" *ngIf="aPurchaseErrors.length > 0">
+            <div class="recon-warning-title">Rows with warnings or skipped rows</div>
+            <ul>
+              <li *ngFor="let sError of aPurchaseErrors">{{ sError }}</li>
+            </ul>
+          </div>
+          <div class="recon-grid-wrap" *ngIf="aPurchasePreviewRows.length > 0">
+            <ag-grid-angular
+              class="ag-theme-alpine recon-grid"
+              [rowData]="aPurchasePreviewRows"
+              [columnDefs]="aImportPreviewColumnDefs"
+              [defaultColDef]="oDefaultColDef"
+              [animateRows]="true"
+              domLayout="autoHeight">
+            </ag-grid-angular>
+          </div>
         </div>
 
         <div class="recon-toolbar">
@@ -223,22 +466,22 @@
             </select>
           </div>
           <div class="recon-field">
-            <label for="PurchaseActionStatus">Action</label>
-            <select id="PurchaseActionStatus" class="form-control form-control-sm"
-                    [(ngModel)]="sPurchaseActionStatus" (change)="loadPurchaseWorkbench()">
+            <label for="PurchaseExceptionType">AI Exception</label>
+            <select id="PurchaseExceptionType" class="form-control form-control-sm"
+                    [(ngModel)]="sPurchaseExceptionTypeFilter" (change)="loadPurchaseWorkbench()">
               <option value="">All</option>
-              <option value="OPEN">Open</option>
-              <option value="ACCEPTED">Accepted</option>
-              <option value="IGNORED">Ignored</option>
-              <option value="RESOLVED">Resolved</option>
+              <option *ngFor="let oType of aExceptionTypeOptions" [value]="oType.Code">{{ oType.Label }}</option>
             </select>
           </div>
           <div class="recon-actions recon-actions-right">
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="toggleAllColumns()">
+              {{ lShowAllColumns ? 'Show key columns' : 'Show all columns' }}
+            </button>
             <button type="button" class="btn btn-outline-secondary btn-sm" (click)="loadPurchaseWorkbench()">Refresh</button>
             <button type="button" class="btn btn-outline-success btn-sm" (click)="savePurchaseDecision('ACCEPTED')">Accept</button>
             <button type="button" class="btn btn-outline-warning btn-sm" (click)="savePurchaseDecision('IGNORED')">Ignore</button>
             <button type="button" class="btn btn-outline-primary btn-sm" (click)="savePurchaseDecision('RESOLVED')">Resolve</button>
-            <button type="button" class="btn btn-outline-dark btn-sm" (click)="exportPurchaseCsv()">Export CSV</button>
+            <button type="button" class="btn btn-outline-dark btn-sm" (click)="exportPurchaseCsv()">Export All</button>
           </div>
         </div>
 
@@ -250,6 +493,8 @@
             [columnDefs]="aPurchaseColumnDefs"
             [defaultColDef]="oDefaultColDef"
             [rowSelection]="'multiple'"
+            (selectionChanged)="onPurchaseSelectionChanged()"
+            (rowClicked)="onPurchaseRowClicked($event)"
             [animateRows]="true"
             [pagination]="false"
             domLayout="autoHeight">
@@ -264,6 +509,9 @@
                   [disabled]="sPurchasePageNo * sPurchasePageSize >= nPurchaseTotalCount"
                   (click)="nextPurchasePage()">Next</button>
         </div>
+
+
+
       </div>
     </div>
 
@@ -291,6 +539,38 @@
 
       <div class="card mb-3">
         <div class="card-body">
+          <div class="recon-toolbar">
+            <div>
+              <div class="recon-section-title">GSTR-2B vs GSTR-3B ITC control</div>
+              <div class="recon-hint">
+                Compares GSTR-2B eligible, reversed and ineligible ITC with GSTR-3B tables 4A / 4B / 4D.
+                Summary level only; never invoice-matched.
+              </div>
+            </div>
+            <div class="recon-actions recon-actions-right">
+              <button type="button" class="btn btn-outline-secondary btn-sm" (click)="runItcControl()">Refresh</button>
+              <button type="button" class="btn btn-outline-success btn-sm" (click)="saveItcDecision('ACCEPTED')">Accept</button>
+              <button type="button" class="btn btn-outline-warning btn-sm" (click)="saveItcDecision('IGNORED')">Ignore</button>
+              <button type="button" class="btn btn-outline-primary btn-sm" (click)="saveItcDecision('RESOLVED')">Resolve</button>
+            </div>
+          </div>
+          <div class="recon-grid-wrap">
+            <ag-grid-angular
+              #itcControlGrid
+              class="ag-theme-alpine recon-grid"
+              [rowData]="aItcControlRows"
+              [columnDefs]="aItcControlColumnDefs"
+              [defaultColDef]="oDefaultColDef"
+              [rowSelection]="'multiple'"
+              [animateRows]="true"
+              domLayout="autoHeight">
+            </ag-grid-angular>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <div class="card-body">
           <div class="recon-section-title">Imported GSTR-3B summary rows</div>
           <div class="recon-grid-wrap">
             <ag-grid-angular
@@ -301,6 +581,71 @@
               [animateRows]="true"
               domLayout="autoHeight">
             </ag-grid-angular>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <div class="card-body">
+          <div class="recon-toolbar">
+            <div>
+              <div class="recon-section-title">Manual GSTR-3B entry (including 4D)</div>
+              <div class="recon-hint">
+                Use this when the portal JSON is not available or when 4D ineligible ITC must be entered manually.
+                Saving creates a new GSTR-3B version for the period.
+              </div>
+            </div>
+            <div class="recon-actions recon-actions-right">
+              <button type="button" class="btn btn-outline-secondary btn-sm" (click)="fill3BFromSummary()">
+                Copy Current Rows
+              </button>
+              <button type="button" class="btn btn-outline-primary btn-sm" (click)="add3BManualRow()">Add Row</button>
+              <button type="button" class="btn btn-primary btn-sm" (click)="save3BManual()">Save 3B Version</button>
+            </div>
+          </div>
+
+          <div class="recon-table-wrap" *ngIf="a3BManualRows.length > 0">
+            <table class="recon-entry-table">
+              <thead>
+                <tr>
+                  <th>Table</th>
+                  <th>Description</th>
+                  <th>Taxable</th>
+                  <th>IGST</th>
+                  <th>CGST</th>
+                  <th>SGST</th>
+                  <th>Cess</th>
+                  <th>ITC Available</th>
+                  <th>ITC Reversed</th>
+                  <th>ITC Net</th>
+                  <th>Paid Cash</th>
+                  <th>Paid Credit</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let oRow of a3BManualRows; let nIndex = index">
+                  <td><input type="text" class="form-control form-control-sm" [(ngModel)]="oRow.TableNo"></td>
+                  <td><input type="text" class="form-control form-control-sm" [(ngModel)]="oRow.Description"></td>
+                  <td><input type="number" step="0.01" class="form-control form-control-sm" [(ngModel)]="oRow.TaxableValue"></td>
+                  <td><input type="number" step="0.01" class="form-control form-control-sm" [(ngModel)]="oRow.Igst"></td>
+                  <td><input type="number" step="0.01" class="form-control form-control-sm" [(ngModel)]="oRow.Cgst"></td>
+                  <td><input type="number" step="0.01" class="form-control form-control-sm" [(ngModel)]="oRow.Sgst"></td>
+                  <td><input type="number" step="0.01" class="form-control form-control-sm" [(ngModel)]="oRow.Cess"></td>
+                  <td><input type="number" step="0.01" class="form-control form-control-sm" [(ngModel)]="oRow.ItcAvailable"></td>
+                  <td><input type="number" step="0.01" class="form-control form-control-sm" [(ngModel)]="oRow.ItcReversed"></td>
+                  <td><input type="number" step="0.01" class="form-control form-control-sm" [(ngModel)]="oRow.ItcNet"></td>
+                  <td><input type="number" step="0.01" class="form-control form-control-sm" [(ngModel)]="oRow.PaidCash"></td>
+                  <td><input type="number" step="0.01" class="form-control form-control-sm" [(ngModel)]="oRow.PaidCredit"></td>
+                  <td>
+                    <button type="button" class="btn btn-outline-danger btn-sm" (click)="remove3BManualRow(nIndex)">X</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="recon-hint" *ngIf="a3BManualRows.length === 0">
+            Click Add Row, or Copy Current Rows to edit the imported GSTR-3B values.
           </div>
         </div>
       </div>
@@ -315,11 +660,27 @@
           GSTR-2B creates purchase/ITC rows; GSTR-3B creates summary rows. The raw file is validated
           and stored in the import batch.
         </div>
+        <div class="recon-provider-note" *ngIf="oProviderStatus?.Message">
+          <strong>GST API:</strong> {{ oProviderStatus.ProviderName }} &mdash; {{ oProviderStatus.Message }}
+          <button type="button" class="btn btn-outline-primary btn-sm ms-2"
+                  *ngIf="oProviderStatus?.IsConfigured" (click)="fetchFromProvider()">
+            Fetch from provider
+          </button>
+        </div>
+        <div class="recon-warning-list" *ngIf="nReplaceImportRowId">
+          <div class="recon-warning-title">Replacement mode</div>
+          Import <strong>{{ nReplaceImportRowId }}</strong> will be marked replaced and its documents removed
+          when this import is confirmed. The import history row is kept.
+          <button type="button" class="btn btn-outline-secondary btn-sm ms-2" (click)="nReplaceImportRowId = 0">
+            Cancel Replacement
+          </button>
+        </div>
 
         <div class="recon-import-bar">
           <div class="recon-field">
             <label for="FileSource">Return Type</label>
-            <select id="FileSource" class="form-control form-control-sm" [(ngModel)]="sFileSource">
+            <select id="FileSource" class="form-control form-control-sm"
+                    [(ngModel)]="sFileSource" (change)="onImportSourceChanged()">
               <option value="GSTR1">GSTR-1 (outward)</option>
               <option value="GSTR2B">GSTR-2B (purchase ITC)</option>
               <option value="GSTR3B">GSTR-3B (summary)</option>
@@ -331,14 +692,66 @@
                    accept=".json,.txt,application/json,text/plain" (change)="onFileSelected($event)">
           </div>
           <div class="recon-actions">
-            <button type="button" class="btn btn-primary btn-sm" [disabled]="lImportBusy" (click)="importFile()">
-              Import
+            <button type="button" class="btn btn-outline-primary btn-sm"
+                    [disabled]="lImportPreviewBusy || lImportBusy" (click)="previewImport()">
+              Preview
+            </button>
+            <button type="button" class="btn btn-primary btn-sm"
+                    [disabled]="lImportBusy || !oImportPreview" (click)="importFile()">
+              Confirm Import
             </button>
           </div>
         </div>
 
         <div class="recon-hint" *ngIf="sSelectedFileName">
           Selected: <strong>{{ sSelectedFileName }}</strong> &middot; {{ sFileContent.length }} character(s)
+        </div>
+
+        <div class="recon-preview" *ngIf="oImportPreview">
+          <div class="recon-preview-meta">
+            <div><span>Detected GSTIN</span><strong>{{ oImportPreview.DetectedGstin || 'Not found' }}</strong></div>
+            <div><span>Detected period</span><strong>{{ oImportPreview.DetectedPeriod || 'Not found' }}</strong></div>
+            <div><span>Documents</span><strong>{{ oImportPreview.DocumentCount || 0 }}</strong></div>
+            <div><span>Summary rows</span><strong>{{ oImportPreview.SummaryRowCount || 0 }}</strong></div>
+            <div><span>Lines</span><strong>{{ oImportPreview.LineCount || 0 }}</strong></div>
+            <div><span>Taxable</span><strong>{{ formatAmount(oImportPreview.TaxableValue) }}</strong></div>
+            <div><span>IGST</span><strong>{{ formatAmount(oImportPreview.Igst) }}</strong></div>
+            <div><span>CGST</span><strong>{{ formatAmount(oImportPreview.Cgst) }}</strong></div>
+            <div><span>SGST</span><strong>{{ formatAmount(oImportPreview.Sgst) }}</strong></div>
+            <div><span>Cess</span><strong>{{ formatAmount(oImportPreview.Cess) }}</strong></div>
+          </div>
+
+          <div class="recon-warning-list" *ngIf="aImportWarnings.length > 0">
+            <div class="recon-warning-title">Please check before importing</div>
+            <ul>
+              <li *ngFor="let sWarning of aImportWarnings">{{ sWarning }}</li>
+            </ul>
+            <label class="recon-ack">
+              <input type="checkbox" [(ngModel)]="lImportAcknowledged">
+              I have checked the file GSTIN, period and warnings.
+            </label>
+          </div>
+
+          <div class="recon-error-list" *ngIf="aImportErrors.length > 0">
+            <div class="recon-warning-title">Rows that will not be imported</div>
+            <ul>
+              <li *ngFor="let sError of aImportErrors">{{ sError }}</li>
+            </ul>
+          </div>
+
+          <div class="recon-hint">
+            Preview only. Nothing has been saved yet. The first ten rows are shown.
+          </div>
+          <div class="recon-grid-wrap">
+            <ag-grid-angular
+              class="ag-theme-alpine recon-grid"
+              [rowData]="aImportPreviewRows"
+              [columnDefs]="aImportPreviewColumnDefs"
+              [defaultColDef]="oDefaultColDef"
+              [animateRows]="true"
+              domLayout="autoHeight">
+            </ag-grid-angular>
+          </div>
         </div>
       </div>
     </div>
@@ -347,22 +760,295 @@
     <div class="card mb-3" *ngIf="sActiveTab === 'history'">
       <div class="card-body">
         <div class="recon-toolbar">
-          <div class="recon-section-title">Import history</div>
+          <div>
+            <div class="recon-section-title">Import history</div>
+            <div class="recon-hint">
+              One active import per return and period. Replace or delete an old version from this list.
+              Replaced records stay as history but their documents are removed.
+            </div>
+          </div>
           <div class="recon-actions recon-actions-right">
             <button type="button" class="btn btn-outline-secondary btn-sm" (click)="loadImports()">Refresh</button>
+            <button type="button" class="btn btn-outline-dark btn-sm" (click)="loadImportErrors()"
+                    [disabled]="!nSelectedImportRowId">View Errors</button>
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="replaceSelectedImport()"
+                    [disabled]="!nSelectedImportRowId">Replace Selected</button>
+            <button type="button" class="btn btn-outline-danger btn-sm" (click)="deleteSelectedImport()"
+                    [disabled]="!nSelectedImportRowId">Delete Selected</button>
           </div>
         </div>
         <div class="recon-grid-wrap">
           <ag-grid-angular
+            #importGrid
             class="ag-theme-alpine recon-grid"
             [rowData]="aImportRows"
             [columnDefs]="aImportColumnDefs"
             [defaultColDef]="oDefaultColDef"
+            [rowSelection]="'single'"
+            (selectionChanged)="onImportSelectionChanged()"
             [animateRows]="true"
             domLayout="autoHeight">
           </ag-grid-angular>
         </div>
+
+        <div class="recon-candidate-panel" *ngIf="sImportErrorTitle">
+          <div class="recon-section-title">{{ sImportErrorTitle }}</div>
+          <div class="recon-grid-wrap">
+            <ag-grid-angular
+              class="ag-theme-alpine recon-grid"
+              [rowData]="aImportErrorRows"
+              [columnDefs]="aImportErrorColumnDefs"
+              [defaultColDef]="oDefaultColDef"
+              [animateRows]="true"
+              domLayout="autoHeight">
+            </ag-grid-angular>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vendors -->
+    <div class="card mb-3" *ngIf="sActiveTab === 'vendors'">
+      <div class="card-body">
+        <div class="recon-toolbar">
+          <div>
+            <div class="recon-section-title">Supplier follow-up (GSTR-2B)</div>
+            <div class="recon-hint">
+              Suppliers with the largest missing or unmatched ITC appear first. Record who was contacted and the outcome.
+            </div>
+          </div>
+          <div class="recon-actions recon-actions-right">
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="loadVendors()">Refresh</button>
+          </div>
+        </div>
+        <div class="recon-grid-wrap">
+          <ag-grid-angular
+            #vendorGrid
+            class="ag-theme-alpine recon-grid"
+            [rowData]="aVendorRows"
+            [columnDefs]="aVendorColumnDefs"
+            [defaultColDef]="oDefaultColDef"
+            [rowSelection]="'single'"
+            (selectionChanged)="onVendorSelectionChanged()"
+            [animateRows]="true"
+            domLayout="autoHeight">
+          </ag-grid-angular>
+        </div>
+
+        <div class="recon-review">
+          <div class="recon-section-title">Follow-up for selected supplier</div>
+          <div class="recon-review-grid">
+            <div class="recon-field">
+              <label for="VendorStatus">Status</label>
+              <select id="VendorStatus" class="form-control form-control-sm" [(ngModel)]="sVendorStatus">
+                <option value="NOT_STARTED">Not started</option>
+                <option value="CONTACTED">Contacted</option>
+                <option value="AWAITING_REPLY">Awaiting reply</option>
+                <option value="RESOLVED">Resolved</option>
+                <option value="NO_ACTION">No action</option>
+              </select>
+            </div>
+            <div class="recon-field">
+              <label for="VendorContact">Last contact</label>
+              <input type="date" id="VendorContact" class="form-control form-control-sm" [(ngModel)]="sVendorLastContact">
+            </div>
+            <div class="recon-field recon-field-wide">
+              <label for="VendorNote">Note</label>
+              <input type="text" id="VendorNote" class="form-control form-control-sm"
+                     placeholder="Email sent, phone call, expected date..." [(ngModel)]="sVendorNote">
+            </div>
+          </div>
+          <div class="recon-actions mt-2">
+            <button type="button" class="btn btn-primary btn-sm" (click)="saveVendorFollowup()">
+              Save Follow-up
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Period close -->
+    <div class="card mb-3" *ngIf="sActiveTab === 'period'">
+      <div class="card-body">
+        <div class="recon-section-title">Period close and lock</div>
+        <div class="recon-hint">
+          A locked period blocks imports, manual matches and review decisions. Reopen it before making changes.
+        </div>
+        <div class="recon-stats mb-3">
+          <div class="recon-stat">
+            <div class="recon-stat-label">Current status</div>
+            <div class="recon-stat-value">{{ sPeriodStatus.replace('_', ' ') }}</div>
+            <div class="recon-stat-note">Period {{ sReturnPeriod }}</div>
+          </div>
+          <div class="recon-stat">
+            <div class="recon-stat-label">Prepared on</div>
+            <div class="recon-stat-value recon-stat-small">{{ oPeriod?.PreparedOn || '-' }}</div>
+          </div>
+          <div class="recon-stat">
+            <div class="recon-stat-label">Approved on</div>
+            <div class="recon-stat-value recon-stat-small">{{ oPeriod?.ReviewedOn || '-' }}</div>
+          </div>
+          <div class="recon-stat">
+            <div class="recon-stat-label">Locked on</div>
+            <div class="recon-stat-value recon-stat-small">{{ oPeriod?.LockedOn || '-' }}</div>
+          </div>
+        </div>
+        <div class="recon-review-grid">
+          <div class="recon-field recon-field-wide">
+            <label for="PeriodReason">Reopen / change reason</label>
+            <input type="text" id="PeriodReason" class="form-control form-control-sm"
+                   placeholder="Required when reopening a period" [(ngModel)]="sPeriodReason">
+          </div>
+          <div class="recon-field recon-field-wide">
+            <label for="PeriodRemarks">Workflow remarks</label>
+            <input type="text" id="PeriodRemarks" class="form-control form-control-sm"
+                   [(ngModel)]="sPeriodRemarks">
+          </div>
+        </div>
+        <div class="recon-actions mt-2">
+          <button type="button" class="btn btn-outline-info btn-sm" (click)="setPeriodStatus('IN_REVIEW')">Mark In Review</button>
+          <button type="button" class="btn btn-outline-success btn-sm" (click)="setPeriodStatus('APPROVED')">Approve</button>
+          <button type="button" class="btn btn-outline-dark btn-sm" (click)="setPeriodStatus('LOCKED')">Lock Period</button>
+          <button type="button" class="btn btn-outline-danger btn-sm" (click)="setPeriodStatus('DRAFT')">Reopen to Draft</button>
+        </div>
       </div>
     </div>
   </div>
+
+  <!-- Right side detail panel (same component, no new route/service) -->
+  <div class="recon-drawer-backdrop" *ngIf="lDrawerOpen" (click)="closeDrawer()"></div>
+  <aside class="recon-drawer" *ngIf="lDrawerOpen && oDrawerRow">
+    <div class="recon-drawer-head">
+      <div>
+        <div class="recon-section-title">{{ getDrawerTitle() }}</div>
+        <div class="recon-small">
+          {{ formatScope(oDrawerRow.MatchScope) }} &middot; row {{ oDrawerRow.MatchRowId }}
+        </div>
+      </div>
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="closeDrawer()">Close</button>
+    </div>
+    <div class="recon-drawer-body">
+      <div class="recon-drawer-badges">
+        <span class="recon-badge">{{ formatMatchStatus(oDrawerRow.MatchStatus) }}</span>
+        <span class="recon-badge">{{ formatActionStatus(oDrawerRow.ActionStatus) }}</span>
+        <span class="recon-badge" *ngIf="oDrawerRow.MatchType">{{ formatMatchType(oDrawerRow.MatchType) }}</span>
+      </div>
+
+      <div class="recon-compare">
+        <div class="recon-compare-col">
+          <div class="recon-compare-title">WebTrans book</div>
+          <div><span>Doc no</span><strong>{{ oDrawerRow.BookDocNo || '-' }}</strong></div>
+          <div><span>Date</span><strong>{{ oDrawerRow.BookDocDate || '-' }}</strong></div>
+          <div><span>Party</span><strong>{{ oDrawerRow.BookParty || oDrawerRow.MatchParty || '-' }}</strong></div>
+          <div><span>GSTIN</span><strong>{{ oDrawerRow.BookGstin || '-' }}</strong></div>
+          <div><span>Taxable</span><strong>{{ formatAmount(oDrawerRow.BookTaxable ?? oDrawerRow.BookValue) }}</strong></div>
+          <div><span>Tax</span><strong>{{ formatAmount(oDrawerRow.BookTax) }}</strong></div>
+        </div>
+        <div class="recon-compare-col">
+          <div class="recon-compare-title">GST portal</div>
+          <div><span>Doc no</span><strong>{{ oDrawerRow.PortalDocNo || '-' }}</strong></div>
+          <div><span>Date</span><strong>{{ oDrawerRow.PortalDocDate || '-' }}</strong></div>
+          <div><span>Party</span><strong>{{ oDrawerRow.PortalParty || oDrawerRow.MatchParty || '-' }}</strong></div>
+          <div><span>GSTIN</span><strong>{{ oDrawerRow.PortalGstin || '-' }}</strong></div>
+          <div><span>Taxable</span><strong>{{ formatAmount(oDrawerRow.PortalTaxable ?? oDrawerRow.ReturnValue) }}</strong></div>
+          <div><span>Tax</span><strong>{{ formatAmount(oDrawerRow.ReturnTax) }}</strong></div>
+        </div>
+      </div>
+
+      <div class="recon-diff-strip">
+        <span>Diff value <strong>{{ formatAmount(oDrawerRow.DifferenceValue) }}</strong></span>
+        <span>Diff tax <strong>{{ formatAmount(oDrawerRow.DifferenceTax) }}</strong></span>
+        <span *ngIf="oDrawerRow.ReasonCode">Reason <strong>{{ oDrawerRow.ReasonCode }}</strong></span>
+      </div>
+
+      <div class="recon-ai-box" *ngIf="oDrawerRow.ExceptionType">
+        <strong>{{ formatExceptionType(oDrawerRow.ExceptionType) }}</strong>
+        <span class="recon-ai-action-inline"> &rarr; {{ oDrawerRow.RecommendedAction }}</span>
+        <div class="recon-ai-detail">{{ oDrawerRow.ExceptionDetail }}</div>
+        <div class="recon-small" *ngIf="oDrawerRow.ExceptionConfidence !== null">
+          Confidence {{ oDrawerRow.ExceptionConfidence }}%
+        </div>
+      </div>
+
+      <div class="recon-drawer-tools">
+        <button type="button" class="btn btn-outline-primary btn-sm"
+                *ngIf="(!oDrawerRow.BookRowId || !oDrawerRow.PortalDocRowId) && (oDrawerRow.MatchScope === 'BOOK_VS_GSTR1' || oDrawerRow.MatchScope === 'BOOK_VS_GSTR2B')"
+                (click)="findDrawerCandidates()" [disabled]="lDrawerCandidatesBusy">
+          {{ lDrawerCandidatesBusy ? 'Searching...' : 'Find match candidates' }}
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="loadDrawerHistory()">Show history</button>
+      </div>
+
+      <div class="recon-drawer-list" *ngIf="aDrawerCandidates.length > 0">
+        <div class="recon-drawer-list-title">Possible matches</div>
+        <div class="recon-drawer-list-row" *ngFor="let oCand of aDrawerCandidates">
+          <div>
+            <strong>{{ oCand.DocNo }}</strong>
+            <span>{{ oCand.DocDate }} &middot; {{ oCand.PartyName }}</span>
+            <span>Taxable {{ formatAmount(oCand.TaxableValue) }} &middot; Score {{ oCand.Score }}</span>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" (click)="linkDrawerCandidate(oCand)" [disabled]="lDrawerBusy">Link</button>
+        </div>
+      </div>
+
+      <div class="recon-drawer-list" *ngIf="aDrawerHistory.length > 0">
+        <div class="recon-drawer-list-title">History</div>
+        <div class="recon-drawer-list-row" *ngFor="let oHist of aDrawerHistory">
+          <div>
+            <strong>{{ oHist.Action }}</strong>
+            <span>{{ oHist.ActionOn }} &middot; {{ oHist.Reason || 'No reason' }}</span>
+            <span>Old: {{ oHist.OldValue || '-' }} &middot; New: {{ oHist.NewValue || '-' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="recon-review-grid">
+        <div class="recon-field">
+          <label for="DrawerReason">Reason</label>
+          <select id="DrawerReason" class="form-control form-control-sm" [(ngModel)]="sDrawerReason">
+            <option value="">Use system reason</option>
+            <option value="INVOICE_NOT_IN_PORTAL">Invoice not in portal</option>
+            <option value="PORTAL_MISSING_IN_BOOKS">Portal invoice missing in books</option>
+            <option value="AMOUNT_DIFFERENCE">Amount difference</option>
+            <option value="DATE_DIFFERENCE">Date difference</option>
+            <option value="GSTIN_MISMATCH">GSTIN mismatch</option>
+            <option value="DUPLICATE">Duplicate invoice</option>
+            <option value="B2C_AGGREGATE">B2C / aggregate</option>
+            <option value="SUPPLIER_FILED_LATE">Supplier filed late</option>
+            <option value="WRONG_PERIOD">Wrong period</option>
+            <option value="OTHER">Other</option>
+          </select>
+        </div>
+        <div class="recon-field recon-field-wide">
+          <label for="DrawerNote">Note</label>
+          <input type="text" id="DrawerNote" class="form-control form-control-sm"
+                 placeholder="Short note stored with the row" [(ngModel)]="sDrawerNote">
+        </div>
+        <div class="recon-field recon-field-wide">
+          <label for="DrawerReopen">Reopen reason</label>
+          <input type="text" id="DrawerReopen" class="form-control form-control-sm"
+                 placeholder="Required only when reopening" [(ngModel)]="sDrawerReopenReason">
+        </div>
+      </div>
+
+      <div class="recon-drawer-actions">
+        <button type="button" class="btn btn-primary btn-sm" *ngIf="oDrawerRow.SuggestedCandidateRowId"
+                (click)="linkSuggestedCandidate()" [disabled]="lDrawerBusy">
+          Link suggested match
+        </button>
+        <button type="button" class="btn btn-outline-success btn-sm" (click)="saveDrawerDecision('ACCEPTED')" [disabled]="lDrawerBusy">Accept</button>
+        <button type="button" class="btn btn-outline-warning btn-sm" (click)="saveDrawerDecision('IGNORED')" [disabled]="lDrawerBusy">Ignore</button>
+        <button type="button" class="btn btn-outline-primary btn-sm" (click)="saveDrawerDecision('RESOLVED')" [disabled]="lDrawerBusy">Resolve</button>
+        <button type="button" class="btn btn-outline-info btn-sm" (click)="saveDrawerDecision('IN_REVIEW')" [disabled]="lDrawerBusy">In Review</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="saveDrawerDecision('WAITING_ON_CLIENT')" [disabled]="lDrawerBusy">Waiting</button>
+        <button type="button" class="btn btn-outline-danger btn-sm" (click)="saveDrawerDecision('REOPENED')" [disabled]="lDrawerBusy">Reopen</button>
+      </div>
+
+      <div class="recon-drawer-nav" *ngIf="sDrawerContext === 'exceptions'">
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="drawerPrev()" [disabled]="nDrawerIndex <= 0">Previous item</button>
+        <span>Item {{ nDrawerIndex + 1 }} of {{ aExceptionRows.length }}</span>
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="drawerNext()" [disabled]="nDrawerIndex < 0 || nDrawerIndex >= aExceptionRows.length - 1">Next item</button>
+      </div>
+    </div>
+  </aside>
 </div>

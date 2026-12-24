@@ -33,9 +33,15 @@ namespace LogisticsCoreApi.DataServices.Reconciliation.ReconParsers
                 return aDocuments;
             }
 
-            string sGstin = GetString(oRoot, "gstin");
+            /* The portal sometimes wraps the return in a "data" object.  Accept
+               both the wrapped and the flat GSTR-1 shape. */
+            JObject oData = oRoot["data"] as JObject ?? oRoot;
+
+            string sGstin = GetString(oData, "gstin");
+            if (string.IsNullOrWhiteSpace(sGstin)) sGstin = GetString(oRoot, "gstin");
             if (string.IsNullOrWhiteSpace(sGstin)) sGstin = sOurGstin;
-            string sPeriod = GetReturnPeriod(GetString(oRoot, "fp"));
+            string sPeriod = GetReturnPeriod(GetString(oData, "fp"));
+            if (string.IsNullOrWhiteSpace(sPeriod)) sPeriod = GetReturnPeriod(GetString(oRoot, "fp"));
             if (string.IsNullOrWhiteSpace(sPeriod)) sPeriod = sReturnPeriod;
             if (string.IsNullOrWhiteSpace(sPeriod))
             {
@@ -43,16 +49,16 @@ namespace LogisticsCoreApi.DataServices.Reconciliation.ReconParsers
                 return aDocuments;
             }
 
-            ReadB2B(oRoot, "b2b", "B2B", sGstin, sPeriod, aDocuments, aErrors);
-            ReadB2B(oRoot, "b2ba", "B2BA", sGstin, sPeriod, aDocuments, aErrors);
-            ReadB2CL(oRoot, "b2cl", "B2CL", sGstin, sPeriod, aDocuments, aErrors);
-            ReadB2CL(oRoot, "b2cla", "B2CLA", sGstin, sPeriod, aDocuments, aErrors);
-            ReadCdnr(oRoot, "cdnr", "CDNR", sGstin, sPeriod, aDocuments, aErrors);
-            ReadCdnr(oRoot, "cdnra", "CDNRA", sGstin, sPeriod, aDocuments, aErrors);
-            ReadCdnr(oRoot, "cdnur", "CDNUR", sGstin, sPeriod, aDocuments, aErrors);
-            ReadB2CS(oRoot, "b2cs", "B2CS", sGstin, sPeriod, aDocuments, aErrors);
-            ReadExports(oRoot, "exp", "EXP", sGstin, sPeriod, aDocuments, aErrors);
-            ReadNil(oRoot, "nil", "NIL", sGstin, sPeriod, aDocuments, aErrors);
+            ReadB2B(oData, "b2b", "B2B", sGstin, sPeriod, aDocuments, aErrors);
+            ReadB2B(oData, "b2ba", "B2BA", sGstin, sPeriod, aDocuments, aErrors);
+            ReadB2CL(oData, "b2cl", "B2CL", sGstin, sPeriod, aDocuments, aErrors);
+            ReadB2CL(oData, "b2cla", "B2CLA", sGstin, sPeriod, aDocuments, aErrors);
+            ReadCdnr(oData, "cdnr", "CDNR", sGstin, sPeriod, aDocuments, aErrors);
+            ReadCdnr(oData, "cdnra", "CDNRA", sGstin, sPeriod, aDocuments, aErrors);
+            ReadCdnr(oData, "cdnur", "CDNUR", sGstin, sPeriod, aDocuments, aErrors);
+            ReadB2CS(oData, "b2cs", "B2CS", sGstin, sPeriod, aDocuments, aErrors);
+            ReadExports(oData, "exp", "EXP", sGstin, sPeriod, aDocuments, aErrors);
+            ReadNil(oData, "nil", "NIL", sGstin, sPeriod, aDocuments, aErrors);
 
             if (aDocuments.Count == 0)
             {
@@ -249,7 +255,9 @@ namespace LogisticsCoreApi.DataServices.Reconciliation.ReconParsers
             string sCtin, string sName, string? sDocNoOverride = null, string? sDocDateOverride = null, string sDocType = "INV")
         {
             string sDocNoRaw = sDocNoOverride ?? GetString(oInvoice, "inum");
-            DateTime? dDocDate = ParseDate(sDocDateOverride ?? GetString(oInvoice, "idt"));
+            string sDocDate = sDocDateOverride ?? GetString(oInvoice, "idt");
+            if (string.IsNullOrWhiteSpace(sDocDate)) sDocDate = GetString(oInvoice, "dt");
+            DateTime? dDocDate = ParseDate(sDocDate);
             if (dDocDate == null) dDocDate = PeriodFirstDay(sPeriod);
 
             var oDoc = new ReconGstDoc
@@ -270,12 +278,13 @@ namespace LogisticsCoreApi.DataServices.Reconciliation.ReconParsers
             };
 
             int nLine = 0;
-            if (oInvoice["itms"] is JArray aItems)
+            JArray? aItems = oInvoice["itms"] as JArray ?? oInvoice["items"] as JArray;
+            if (aItems != null)
             {
                 foreach (var oItem in aItems.OfType<JObject>())
                 {
                     nLine++;
-                    var oDetail = oItem["itm_det"] as JObject;
+                    var oDetail = oItem["itm_det"] as JObject ?? oItem;
                     if (oDetail == null) continue;
 
                     decimal nRate = GetDecimal(oDetail, "rt");
@@ -303,10 +312,16 @@ namespace LogisticsCoreApi.DataServices.Reconciliation.ReconParsers
             if (oDoc.Lines.Count == 0)
             {
                 oDoc.TaxableValue = GetDecimal(oInvoice, "txval");
+                /* GSTR-1 uses iamt/camt/samt/csamt while GSTR-2B uses
+                   igst/cgst/sgst/cess at document level.  Accept both. */
                 oDoc.Igst = GetDecimal(oInvoice, "iamt");
+                if (oDoc.Igst == 0) oDoc.Igst = GetDecimal(oInvoice, "igst");
                 oDoc.Cgst = GetDecimal(oInvoice, "camt");
+                if (oDoc.Cgst == 0) oDoc.Cgst = GetDecimal(oInvoice, "cgst");
                 oDoc.Sgst = GetDecimal(oInvoice, "samt");
+                if (oDoc.Sgst == 0) oDoc.Sgst = GetDecimal(oInvoice, "sgst");
                 oDoc.Cess = GetDecimal(oInvoice, "csamt");
+                if (oDoc.Cess == 0) oDoc.Cess = GetDecimal(oInvoice, "cess");
             }
 
             oDoc.InvoiceValue = GetDecimal(oInvoice, "val");
@@ -424,10 +439,12 @@ namespace LogisticsCoreApi.DataServices.Reconciliation.ReconParsers
             JObject oDocData = oData["docdata"] as JObject ?? oData;
 
             string sGstin = Gstr1Parser.GetString(oData, "rtin");
+            if (string.IsNullOrWhiteSpace(sGstin)) sGstin = Gstr1Parser.GetString(oData, "gstin");
             if (string.IsNullOrWhiteSpace(sGstin)) sGstin = Gstr1Parser.GetString(oRoot, "gstin");
             if (string.IsNullOrWhiteSpace(sGstin)) sGstin = sOurGstin;
 
             string sPeriod = Gstr1Parser.GetReturnPeriod(Gstr1Parser.GetString(oData, "ret_period"));
+            if (string.IsNullOrWhiteSpace(sPeriod)) sPeriod = Gstr1Parser.GetReturnPeriod(Gstr1Parser.GetString(oData, "rtnprd"));
             if (string.IsNullOrWhiteSpace(sPeriod)) sPeriod = Gstr1Parser.GetReturnPeriod(Gstr1Parser.GetString(oData, "fp"));
             if (string.IsNullOrWhiteSpace(sPeriod)) sPeriod = sReturnPeriod;
             if (string.IsNullOrWhiteSpace(sPeriod))
@@ -600,9 +617,21 @@ namespace LogisticsCoreApi.DataServices.Reconciliation.ReconParsers
         private static void ApplyItc(ReconGstDoc oDoc, JObject oInvoice)
         {
             bool? lItcAvailable = GetBool(oInvoice, "itcavl");
+            if (lItcAvailable == null && oInvoice["itc_avl"] is JArray aAvailable && aAvailable.Count > 0)
+                lItcAvailable = true;
             oDoc.ItcAvailable = lItcAvailable;
+            if (lItcAvailable == false)
+                oDoc.ItcEligibility = "INELIGIBLE";
+
             bool? lReversed = GetBool(oInvoice, "rev");
+            if (lReversed == null && oInvoice["itc_rev"] is JArray aReversed && aReversed.Count > 0)
+                lReversed = true;
             if (lReversed == true) oDoc.ItcEligibility = "REVERSED";
+
+            string sEligibility = Gstr1Parser.GetString(oInvoice, "itc_elig");
+            if (string.IsNullOrWhiteSpace(sEligibility)) sEligibility = Gstr1Parser.GetString(oInvoice, "itc_eligibility");
+            if (!string.IsNullOrWhiteSpace(sEligibility))
+                oDoc.ItcEligibility = sEligibility.Trim().ToUpperInvariant();
         }
 
         private static bool? GetBool(JObject oObject, string sName)
@@ -704,6 +733,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation.ReconParsers
                 {
                     AddItcRows(aRows, oItc["itc_avl"] as JArray, "4A");
                     AddItcRows(aRows, oItc["itc_rev"] as JArray, "4B");
+                    AddItcRows(aRows, oItc["itc_inelg"] as JArray, "4D");
                     if (oItc["itc_net"] is JObject oNet)
                     {
                         aRows.Add(new ReconGstr3BRow

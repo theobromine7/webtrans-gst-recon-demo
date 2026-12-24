@@ -292,6 +292,7 @@ import { RtochallencomponentComponent } from './reports/rtochallencomponent/rtoc
 import { BankReconciliationComponent } from './reports/bank-reconciliation/bank-reconciliation.component';
 import { TdsReportComponent } from './reports/tds-report/tds-report.component';
 import { GstReconciliationComponent } from './reconciliation/gst-reconciliation/gst-reconciliation.component';
+import { TdsReconciliationComponent } from './reconciliation/tds-reconciliation/tds-reconciliation.component';
 import { PayableoutstandingBDComponent } from './reports/payableoutstanding-bd/payableoutstanding-bd.component';
 import { LhsRateListComponent } from './Master/LhsRate/lhs-rate-list/lhs-rate-list.component';
 import { LhsRateEntryComponent } from './Master/LhsRate/lhs-rate-entry/lhs-rate-entry.component';
@@ -3793,6 +3794,33 @@ const routes: Routes = [
         data: {
           componentName: 'GstReconciliationComponent',
           route: 'GstReconciliation',
+          SideBar: true,
+        },
+      },
+      {
+        path: 'GstReconciliation/:section',
+        component: GstReconciliationComponent,
+        data: {
+          componentName: 'GstReconciliationComponent',
+          route: 'GstReconciliation',
+          SideBar: true,
+        },
+      },
+      {
+        path: 'TdsReconciliation',
+        component: TdsReconciliationComponent,
+        data: {
+          componentName: 'TdsReconciliationComponent',
+          route: 'TdsReconciliation',
+          SideBar: true,
+        },
+      },
+      {
+        path: 'TdsReconciliation/:section',
+        component: TdsReconciliationComponent,
+        data: {
+          componentName: 'TdsReconciliationComponent',
+          route: 'TdsReconciliation',
           SideBar: true,
         },
       },

@@ -1,0 +1,477 @@
+﻿<div *ngIf="lPageDataLoaded | async">
+  <div class="content-wrapper pb-0">
+    <div class="page-header flex-wrap mb-3">
+      <div class="title-with-right-data mt-0 mb-0 w-100 header-section">
+        <div>
+          <div class="page-title white mb-2">TDS Reconciliation</div>
+          <div class="recon-subtitle">
+            Receivable TDS: books (receipts and ledger) vs 26AS / AIS / 16A statement
+          </div>
+          <div class="recon-source-badge" *ngIf="sReconSource">
+            Recon source: {{ sReconSource }}
+            <span *ngIf="sSchemaVariant"> &middot; {{ sSchemaVariant }}</span>
+            <span *ngIf="sCompanyName"> &middot; {{ sCompanyName }}</span>
+            <span *ngIf="sCompanyTan"> &middot; TAN {{ sCompanyTan }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="recon-message recon-success" *ngIf="sStatusMsg">{{ sStatusMsg }}</div>
+    <div class="recon-message recon-error" *ngIf="sErrorMsg">{{ sErrorMsg }}</div>
+
+    <div class="recon-next-step" *ngIf="sContextText">
+      <span>{{ sContextText }}</span>
+      <button type="button" class="btn btn-primary btn-sm" (click)="doContextAction()">{{ sContextButton }}</button>
+      <button type="button" class="btn btn-link btn-sm" (click)="clearContextAction()">Dismiss</button>
+    </div>
+
+    <div class="recon-freshness mb-2" *ngIf="sActiveTab === 'overview' && oFreshness">
+      <span>Book vs statement: <strong>{{ oFreshness.LastBookVsStatement || 'not run' }}</strong>
+        <span class="recon-stale" *ngIf="isTdsStale()">Data changed — run again</span>
+      </span>
+      <span>Receipt vs ledger: <strong>{{ oFreshness.LastReceiptVsLedger || 'not run' }}</strong></span>
+      <span>AI review: <strong>{{ oFreshness.LastAgentRun || 'not run' }}</strong></span>
+    </div>
+
+    <!-- Period filters -->
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="recon-filter-bar">
+          <div class="recon-field">
+            <label for="TaxYear">Tax Year</label>
+            <input type="text" id="TaxYear" class="form-control form-control-sm"
+                   placeholder="2025-26" [(ngModel)]="sTaxYear" (change)="onPeriodChanged()">
+          </div>
+          <div class="recon-field">
+            <label for="Quarter">Quarter</label>
+            <select id="Quarter" class="form-control form-control-sm"
+                    [(ngModel)]="sQuarter" (change)="onPeriodChanged()">
+              <option value="">All quarters</option>
+              <option *ngFor="let q of [1,2,3,4]" [value]="sTaxYear + '-Q' + q">{{ sTaxYear }}-Q{{ q }}</option>
+            </select>
+          </div>
+          <div class="recon-field" *ngIf="lShowAdvancedFilters">
+            <label for="FromDate">Book From</label>
+            <input type="date" id="FromDate" class="form-control form-control-sm" [(ngModel)]="sFromDate">
+          </div>
+          <div class="recon-field" *ngIf="lShowAdvancedFilters">
+            <label for="ToDate">Book To</label>
+            <input type="date" id="ToDate" class="form-control form-control-sm" [(ngModel)]="sToDate">
+          </div>
+          <div class="recon-actions">
+            <button type="button" class="btn btn-link btn-sm" (click)="lShowAdvancedFilters = !lShowAdvancedFilters">
+              {{ lShowAdvancedFilters ? 'Hide dates' : 'Dates' }}
+            </button>
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="refreshBook()"
+                    *ngIf="sActiveTab === 'workbench'">
+              Refresh book
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" (click)="runMatch()"
+                    *ngIf="sActiveTab === 'workbench' && sMatchScope === 'BOOK_VS_STATEMENT'">
+              Run Book vs Statement
+            </button>
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="runReceiptLedgerControl()"
+                    *ngIf="sActiveTab === 'workbench' && sMatchScope === 'RECEIPT_VS_LEDGER'">
+              Run Receipt vs Ledger
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="recon-pagenav mb-2">
+      <button type="button" class="recon-page-link" [class.active]="sActiveTab === 'overview'"
+              (click)="goToSection('overview')">Home</button>
+      <button type="button" class="recon-page-link" [class.active]="sActiveTab === 'import'"
+              (click)="goToSection('imports')">Uploads</button>
+      <button type="button" class="recon-page-link" [class.active]="sActiveTab === 'exceptions'"
+              (click)="goToSection('exceptions')">Open Items</button>
+      <button type="button" class="recon-page-link" [class.active]="sActiveTab === 'workbench' && sMatchScope === 'BOOK_VS_STATEMENT'"
+              (click)="goToSection('receivable')">TDS Receivable</button>
+      <button type="button" class="recon-page-link" [class.active]="sActiveTab === 'workbench' && sMatchScope === 'RECEIPT_VS_LEDGER'"
+              (click)="goToSection('receipt-ledger')">Receipt vs Ledger</button>
+      <button type="button" class="recon-page-link" [class.active]="sActiveTab === 'history'"
+              (click)="goToSection('history')">Import History</button>
+    </nav>
+
+    <!-- Overview -->
+    <div class="card mb-3" *ngIf="sActiveTab === 'overview'">
+      <div class="card-body">
+        <div class="recon-toolbar">
+          <div>
+            <div class="recon-section-title">TDS overview</div>
+            <div class="recon-hint">
+              One page per step: import the statement, reconcile TDS receivable, check receipt vs ledger,
+              review open items, then use Import History for corrections.
+            </div>
+          </div>
+          <div class="recon-actions recon-actions-right" *ngIf="oNextAction?.label">
+            <span class="recon-next-label">Next step</span>
+            <button type="button" class="btn btn-primary btn-sm" (click)="doNextAction()">{{ oNextAction.label }}</button>
+          </div>
+        </div>
+
+        <ul class="recon-checklist">
+          <li [class.done]="!!oFreshness?.LastBookExtract">
+            <span class="recon-check">{{ oFreshness?.LastBookExtract ? '✓' : '•' }}</span>
+            Book extract refreshed <strong>{{ oDashboard?.ReceiptRows || 0 }}</strong> receipt row(s)
+            <span class="recon-stale" *ngIf="isTdsStale()">(stale)</span>
+          </li>
+          <li [class.done]="(oDashboard?.StatementRows || 0) > 0">
+            <span class="recon-check">{{ (oDashboard?.StatementRows || 0) > 0 ? '✓' : '•' }}</span>
+            Statement imported <strong>{{ oDashboard?.StatementRows || 0 }}</strong> line(s)
+            <button type="button" class="btn btn-link btn-sm" (click)="goToSection('imports')">Upload statement</button>
+          </li>
+          <li [class.done]="!!oFreshness?.LastBookVsStatement">
+            <span class="recon-check">{{ oFreshness?.LastBookVsStatement ? '✓' : '•' }}</span>
+            Book vs Statement match <span *ngIf="oFreshness?.LastBookVsStatement">last run {{ oFreshness.LastBookVsStatement }}</span>
+          </li>
+          <li [class.done]="!!oFreshness?.LastReceiptVsLedger">
+            <span class="recon-check">{{ oFreshness?.LastReceiptVsLedger ? '✓' : '•' }}</span>
+            Receipt vs Ledger control <span *ngIf="oFreshness?.LastReceiptVsLedger">last run {{ oFreshness.LastReceiptVsLedger }}</span>
+          </li>
+          <li [class.done]="totalOpenExceptions() === 0">
+            <span class="recon-check">{{ totalOpenExceptions() === 0 ? '✓' : '!' }}</span>
+            Open exceptions <strong>{{ totalOpenExceptions() }}</strong>
+            <button type="button" class="btn btn-link btn-sm" (click)="goToSection('exceptions')">Review open items</button>
+          </li>
+        </ul>
+
+        <div class="recon-quality" *ngIf="(oFreshness?.MissingPanBooks || 0) > 0 || (oFreshness?.MissingPanStatement || 0) > 0">
+          <strong>Data quality before matching:</strong>
+          <span *ngIf="(oFreshness?.MissingPanBooks || 0) > 0">{{ oFreshness.MissingPanBooks }} book row(s) have no deductor PAN.</span>
+          <span *ngIf="(oFreshness?.MissingPanStatement || 0) > 0">{{ oFreshness.MissingPanStatement }} statement row(s) have no deductor PAN.</span>
+        </div>
+
+        <div class="recon-kpis mb-3">
+          <button type="button" class="recon-kpi" (click)="goToSection('receivable')">
+            <span>Receipt TDS</span>
+            <strong>{{ formatAmount(oDashboard?.ReceiptTds) }}</strong>
+            <em>{{ oDashboard?.ReceiptRows || 0 }} receipt row(s)</em>
+          </button>
+          <button type="button" class="recon-kpi" (click)="goToSection('receipt-ledger')">
+            <span>Ledger TDS</span>
+            <strong>{{ formatAmount(oDashboard?.LedgerTds) }}</strong>
+            <em>Receipt vs ledger gaps {{ oDashboard?.ReceiptLedgerGapRows || 0 }}</em>
+          </button>
+          <button type="button" class="recon-kpi" (click)="openScopeStatus('receivable', 'MATCHED')">
+            <span>Matched</span>
+            <strong>{{ oDashboard?.MatchedRows || 0 }}</strong>
+            <em>Of {{ oDashboard?.MatchRows || 0 }} deductor row(s)</em>
+          </button>
+          <button type="button" class="recon-kpi" (click)="openScopeStatus('receivable', 'MISSING_IN_STATEMENT')">
+            <span>Missing in statement</span>
+            <strong>{{ oDashboard?.MissingInStatement || 0 }}</strong>
+            <em>Short/excess {{ oDashboard?.ShortOrExcess || 0 }}</em>
+          </button>
+        </div>
+
+        <div class="recon-section-title mt-3">Exception summary</div>
+        <div class="recon-exception-chips" *ngIf="aDashboardExceptions.length > 0">
+          <button type="button" class="recon-exception-chip" *ngFor="let oExc of aDashboardExceptions"
+                  (click)="openExceptionType(oExc.ExceptionType)" [title]="oExc.RecommendedAction">
+            <strong>{{ oExc.ExceptionCount || 0 }}</strong>
+            {{ formatExceptionType(oExc.ExceptionType) }}
+            <span>{{ oExc.RecommendedAction }}</span>
+          </button>
+        </div>
+        <div class="recon-hint" *ngIf="aDashboardExceptions.length === 0">
+          No AI-identified exceptions yet. Run a match above or click Run AI Exception Review.
+        </div>
+        <div class="recon-actions mt-2">
+          <button type="button" class="btn btn-outline-primary btn-sm" (click)="runExceptionAgent()"
+                  [disabled]="lAgentBusy">{{ lAgentBusy ? 'Analysing...' : 'Run AI Exception Review' }}</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="goToSection('exceptions')">Open Exceptions</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Exception queue -->
+    <div class="card mb-3" *ngIf="sActiveTab === 'exceptions'">
+      <div class="card-body">
+        <div class="recon-toolbar">
+          <div>
+            <div class="recon-section-title">Open items — TDS exception queue</div>
+            <div class="recon-hint">
+              Likely causes found by the rules-based TDS exception agent. Click a row to open the
+              side-by-side detail panel. Suggestions are advisory; accept, ignore or resolve after checking.
+            </div>
+          </div>
+          <div class="recon-actions recon-actions-right">
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="runExceptionAgent()"
+                    [disabled]="lAgentBusy">{{ lAgentBusy ? 'Analysing...' : 'Run AI Exception Review' }}</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="loadExceptionQueue()">Refresh</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="toggleAllColumns()">
+              {{ lShowAllColumns ? 'Show key columns' : 'Show all columns' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="recon-exception-chips" *ngIf="aQueueByType.length > 0">
+          <button type="button" class="recon-chip" [class.active]="!sQueueExceptionType" (click)="setQueueType('')">All types</button>
+          <button type="button" class="recon-chip" *ngFor="let oType of aQueueByType"
+                  [class.active]="sQueueExceptionType === oType.ExceptionType" (click)="setQueueType(oType.ExceptionType)">
+            {{ formatExceptionType(oType.ExceptionType) }} <strong>{{ oType.ExceptionCount }}</strong>
+          </button>
+        </div>
+
+        <div class="recon-toolbar mb-2">
+          <div class="recon-field">
+            <label for="TdsQueueScope">Scope</label>
+            <select id="TdsQueueScope" class="form-control form-control-sm"
+                    [(ngModel)]="sQueueScope" (change)="onQueueFilterChanged()">
+              <option value="">All scopes</option>
+              <option value="BOOK_VS_STATEMENT">Book vs Statement</option>
+              <option value="RECEIPT_VS_LEDGER">Receipt vs Ledger</option>
+            </select>
+          </div>
+          <div class="recon-field">
+            <label for="TdsQueueAction">Action</label>
+            <select id="TdsQueueAction" class="form-control form-control-sm"
+                    [(ngModel)]="sQueueActionStatus" (change)="onQueueFilterChanged()">
+              <option value="">All</option>
+              <option value="OPEN">Open</option>
+              <option value="ACCEPTED">Accepted</option>
+              <option value="IGNORED">Ignored</option>
+              <option value="RESOLVED">Resolved</option>
+            </select>
+          </div>
+          <div class="recon-actions">
+            <button type="button" class="btn btn-outline-success btn-sm" (click)="saveExceptionDecision('ACCEPTED')">Accept</button>
+            <button type="button" class="btn btn-outline-warning btn-sm" (click)="saveExceptionDecision('IGNORED')">Ignore</button>
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="saveExceptionDecision('RESOLVED')">Resolve</button>
+          </div>
+        </div>
+
+        <div class="recon-grid-wrap">
+          <ag-grid-angular
+            #exceptionGrid
+            class="ag-theme-alpine recon-grid"
+            [rowData]="aExceptionRows"
+            [columnDefs]="aExceptionColumnDefs"
+            [defaultColDef]="oDefaultColDef"
+            [rowSelection]="'multiple'"
+            (selectionChanged)="onExceptionSelectionChanged()"
+            (rowClicked)="onExceptionRowClicked($event)"
+            [animateRows]="true"
+            [pagination]="false"
+            domLayout="autoHeight">
+          </ag-grid-angular>
+        </div>
+
+        <div class="recon-hint" *ngIf="aExceptionRows.length === 0">
+          No exceptions match the filters. Click Run AI Exception Review after refreshing the match.
+        </div>
+
+        <div class="recon-pager">
+          <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="nQueuePageNo <= 1"
+                  (click)="nQueuePagePrev()">Previous</button>
+          <span>Page {{ nQueuePageNo }} &middot; {{ nExceptionTotalCount }} exception row(s)</span>
+          <button type="button" class="btn btn-sm btn-outline-secondary"
+                  [disabled]="nQueuePageNo * sQueuePageSize >= nExceptionTotalCount"
+                  (click)="nQueuePageNext()">Next</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Workbench (Receivable or Receipt vs Ledger) -->
+    <div class="card mb-3" *ngIf="sActiveTab === 'workbench'">
+      <div class="card-body">
+        <div class="recon-section-title mb-2">
+          {{ sMatchScope === 'RECEIPT_VS_LEDGER' ? 'Receipt vs Ledger control' : 'TDS Receivable: Book vs Statement' }}
+        </div>
+        <div class="recon-hint" *ngIf="sMatchScope === 'RECEIPT_VS_LEDGER'">
+          Compares receipt TDS total with the TDS Receivable ledger for the same quarter.
+        </div>
+        <div class="recon-hint" *ngIf="sMatchScope !== 'RECEIPT_VS_LEDGER'">
+          Aggregates receipt TDS by deductor (TAN, then PAN, then name) and quarter and compares it with the statement.
+        </div>
+
+        <div class="recon-toolbar mb-2">
+          <div class="recon-field">
+            <label for="MatchStatus">Status</label>
+            <select id="MatchStatus" class="form-control form-control-sm"
+                    [(ngModel)]="sMatchStatus" (change)="loadWorkbench()">
+              <option value="">All</option>
+              <option value="MATCHED">MATCHED</option>
+              <option value="MISSING_IN_STATEMENT">MISSING_IN_STATEMENT</option>
+              <option value="MISSING_IN_BOOKS">MISSING_IN_BOOKS</option>
+              <option value="TDS_SHORT_CREDITED">TDS_SHORT_CREDITED</option>
+              <option value="TDS_EXCESS_CREDITED">TDS_EXCESS_CREDITED</option>
+              <option value="RECEIPT_LEDGER_GAP">RECEIPT_LEDGER_GAP</option>
+            </select>
+          </div>
+          <div class="recon-field">
+            <label for="TdsExceptionType">AI Exception</label>
+            <select id="TdsExceptionType" class="form-control form-control-sm"
+                    [(ngModel)]="sExceptionTypeFilter" (change)="loadWorkbench()">
+              <option value="">All</option>
+              <option *ngFor="let oType of aExceptionTypeOptions" [value]="oType.Code">{{ oType.Label }}</option>
+            </select>
+          </div>
+          <div class="recon-actions recon-actions-right">
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="toggleAllColumns()">
+              {{ lShowAllColumns ? 'Show key columns' : 'Show all columns' }}
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadWorkbench()">Refresh</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="exportCsv()">Export CSV</button>
+            <button type="button" class="btn btn-sm btn-outline-success" (click)="saveDecision('ACCEPTED')">Accept</button>
+            <button type="button" class="btn btn-sm btn-outline-warning" (click)="saveDecision('IGNORED')">Ignore</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" (click)="saveDecision('RESOLVED')">Resolve</button>
+          </div>
+        </div>
+
+        <div class="recon-grid-wrap">
+          <ag-grid-angular
+            #workbenchGrid
+            class="ag-theme-alpine recon-grid"
+            [rowData]="aWorkbenchRows"
+            [columnDefs]="aWorkbenchColumnDefs"
+            [defaultColDef]="oDefaultColDef"
+            [rowSelection]="'multiple'"
+            (selectionChanged)="onWorkbenchSelectionChanged()"
+            (rowClicked)="onWorkbenchRowClicked($event)"
+            [animateRows]="true"
+            [pagination]="false"
+            domLayout="autoHeight">
+          </ag-grid-angular>
+        </div>
+
+        <div class="recon-pager">
+          <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="sPageNo <= 1"
+                  (click)="previousPage()">Previous</button>
+          <span>Page {{ sPageNo }} &middot; {{ nTotalCount }} row(s)</span>
+          <button type="button" class="btn btn-sm btn-outline-secondary"
+                  [disabled]="sPageNo * sPageSize >= nTotalCount" (click)="nextPage()">Next</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Statement import -->
+    <div class="card mb-3" *ngIf="sActiveTab === 'import'">
+      <div class="card-body">
+        <div class="recon-section-title mb-2">Import TDS Statement (CSV)</div>
+        <div class="recon-hint">
+          The file must have a header row. Recognised columns (any order, case-insensitive):
+          Deductor TAN, Deductor PAN, Deductor Name, Section, Transaction Date, Gross Amount,
+          TDS Amount, Tax Year, Quarter, Certificate No. Tax Year and Quarter fall back to the
+          values selected in the filter bar when absent.
+        </div>
+        <div class="recon-import-bar">
+          <div class="recon-field">
+            <label for="FileSource">Source</label>
+            <select id="FileSource" class="form-control form-control-sm" [(ngModel)]="sFileSource">
+              <option value="TEMPLATE">Template CSV</option>
+              <option value="26AS">26AS export</option>
+              <option value="AIS">AIS export</option>
+              <option value="16A">Form 16A</option>
+            </select>
+          </div>
+          <div class="recon-field recon-field-wide">
+            <label for="File">Statement file</label>
+            <input type="file" id="File" accept=".csv,text/csv" class="form-control form-control-sm"
+                   (change)="onFileSelected($event)">
+          </div>
+          <div class="recon-actions">
+            <button type="button" class="btn btn-primary btn-sm" (click)="importFile()" [disabled]="lImportBusy">
+              {{ lImportBusy ? 'Importing...' : 'Import Statement' }}
+            </button>
+          </div>
+        </div>
+        <div class="recon-hint" *ngIf="sSelectedFileName">Selected: {{ sSelectedFileName }}</div>
+      </div>
+    </div>
+
+    <!-- Import history -->
+    <div class="card mb-3" *ngIf="sActiveTab === 'history'">
+      <div class="card-body">
+        <div class="recon-section-title mb-2">Import History</div>
+        <div class="recon-grid-wrap">
+          <ag-grid-angular
+            class="ag-theme-alpine recon-grid"
+            [rowData]="aImportRows"
+            [columnDefs]="aImportColumnDefs"
+            [defaultColDef]="oDefaultColDef"
+            [pagination]="false"
+            domLayout="autoHeight">
+          </ag-grid-angular>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right side detail panel (same component, no new route/service) -->
+  <div class="recon-drawer-backdrop" *ngIf="lDrawerOpen" (click)="closeDrawer()"></div>
+  <aside class="recon-drawer" *ngIf="lDrawerOpen && oDrawerRow">
+    <div class="recon-drawer-head">
+      <div>
+        <div class="recon-section-title">TDS detail</div>
+        <div class="recon-small">{{ formatScope(oDrawerRow.MatchScope) }} &middot; row {{ oDrawerRow.MatchRowId }}</div>
+      </div>
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="closeDrawer()">Close</button>
+    </div>
+    <div class="recon-drawer-body">
+      <div class="recon-drawer-badges">
+        <span class="recon-badge">{{ formatMatchStatus(oDrawerRow.MatchStatus) }}</span>
+        <span class="recon-badge">{{ formatActionStatus(oDrawerRow.ActionStatus) }}</span>
+        <span class="recon-badge" *ngIf="oDrawerRow.MatchType">{{ formatMatchType(oDrawerRow.MatchType) }}</span>
+      </div>
+
+      <div class="recon-compare">
+        <div class="recon-compare-col">
+          <div class="recon-compare-title">TDS book</div>
+          <div><span>Deductor</span><strong>{{ oDrawerRow.CounterpartyName || oDrawerRow.MatchParty || '—' }}</strong></div>
+          <div><span>TAN</span><strong>{{ oDrawerRow.DeductorTan || '—' }}</strong></div>
+          <div><span>Docs</span><strong>{{ oDrawerRow.BookDocs || 0 }}</strong></div>
+          <div><span>Gross</span><strong>{{ formatAmount(oDrawerRow.BookGross) }}</strong></div>
+          <div><span>TDS</span><strong>{{ formatAmount(oDrawerRow.BookTds) }}</strong></div>
+        </div>
+        <div class="recon-compare-col">
+          <div class="recon-compare-title">TDS statement</div>
+          <div><span>Quarter</span><strong>{{ oDrawerRow.Quarter || '—' }}</strong></div>
+          <div><span>Section</span><strong>{{ oDrawerRow.SectionCode || '—' }}</strong></div>
+          <div><span>Docs</span><strong>{{ oDrawerRow.StatementDocs || 0 }}</strong></div>
+          <div><span>Gross</span><strong>{{ formatAmount(oDrawerRow.StatementGross) }}</strong></div>
+          <div><span>TDS</span><strong>{{ formatAmount(oDrawerRow.StatementTds) }}</strong></div>
+        </div>
+      </div>
+
+      <div class="recon-diff-strip">
+        <span>Diff gross <strong>{{ formatAmount(oDrawerRow.DifferenceGross) }}</strong></span>
+        <span>Diff TDS <strong>{{ formatAmount(oDrawerRow.DifferenceTds) }}</strong></span>
+        <span *ngIf="oDrawerRow.ReasonCode">Reason <strong>{{ oDrawerRow.ReasonCode }}</strong></span>
+      </div>
+
+      <div class="recon-ai-box" *ngIf="oDrawerRow.ExceptionType">
+        <strong>{{ formatExceptionType(oDrawerRow.ExceptionType) }}</strong>
+        <span class="recon-ai-action-inline"> &rarr; {{ oDrawerRow.RecommendedAction }}</span>
+        <div class="recon-ai-detail">{{ oDrawerRow.ExceptionDetail }}</div>
+        <div class="recon-small" *ngIf="oDrawerRow.ExceptionConfidence !== null">Confidence {{ oDrawerRow.ExceptionConfidence }}%</div>
+      </div>
+
+      <div class="recon-review-grid">
+        <div class="recon-field recon-field-wide">
+          <label for="TdsDrawerRemarks">Remarks</label>
+          <input type="text" id="TdsDrawerRemarks" class="form-control form-control-sm"
+                 placeholder="Short note stored with the row" [(ngModel)]="sDrawerRemarks">
+        </div>
+      </div>
+
+      <div class="recon-drawer-actions">
+        <button type="button" class="btn btn-outline-success btn-sm" (click)="saveDrawerDecision('ACCEPTED')" [disabled]="lDrawerBusy">Accept</button>
+        <button type="button" class="btn btn-outline-warning btn-sm" (click)="saveDrawerDecision('IGNORED')" [disabled]="lDrawerBusy">Ignore</button>
+        <button type="button" class="btn btn-outline-primary btn-sm" (click)="saveDrawerDecision('RESOLVED')" [disabled]="lDrawerBusy">Resolve</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="saveDrawerDecision('OPEN')" [disabled]="lDrawerBusy">Mark Open</button>
+      </div>
+
+      <div class="recon-drawer-nav" *ngIf="sDrawerContext === 'exceptions'">
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="drawerPrev()" [disabled]="nDrawerIndex <= 0">Previous item</button>
+        <span>Item {{ nDrawerIndex + 1 }} of {{ aExceptionRows.length }}</span>
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="drawerNext()" [disabled]="nDrawerIndex < 0 || nDrawerIndex >= aExceptionRows.length - 1">Next item</button>
+      </div>
+    </div>
+  </aside>
+</div>

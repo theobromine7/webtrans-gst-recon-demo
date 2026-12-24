@@ -1,0 +1,14 @@
+.git
+.gitignore
+**/node_modules
+**/bin
+**/obj
+**/.angular
+**/appsettings.json
+**/appsettings.Development.json
+**/appsettings.*.json
+**/*.log
+**/ApiLog
+docs/render.txt
+docs/GSTR*
+08-NG-Ionic-Project

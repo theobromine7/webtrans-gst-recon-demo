@@ -87,6 +87,7 @@ namespace LogisticsCoreApi
             new Component() { ComponentId = "LGT_PARTY_MASTER", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Masters.PartyMaster.PartyMasterDataServices", Active = true },
             new Component() { ComponentId = "LGT_REPORTS_ALL", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Reports.ReportsDataService", Active = true },
             new Component() { ComponentId = "LGT_RECON_GST", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Reconciliation.GstReconciliationDataService", Active = true },
+            new Component() { ComponentId = "LGT_RECON_TDS", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Reconciliation.TdsReconciliationDataService", Active = true },
             new Component() { ComponentId = "LGT_CREDITRECOVERY", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Transactions.CreditRecovery.CreditRecoveryDataService", Active = true },
             new Component() { ComponentId = "LGT_STOCKTRANSFER", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Transactions.StockTransfer.StockTransferDataService", Active = true },
             new Component() { ComponentId = "LGT_INDENT", ApiDataServiceClass = "LogisticsCoreApi.DataServices.Transactions.Indent.IndentDataService", Active = true },

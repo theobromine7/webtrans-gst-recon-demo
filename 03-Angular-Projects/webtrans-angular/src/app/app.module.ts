@@ -368,6 +368,7 @@ import { BankReconciliationComponent } from './domain/reports/bank-reconciliatio
 import { CashstatementprintComponent } from './Components/Print/cashstatementprint/cashstatementprint/cashstatementprint.component';
 import { TdsReportComponent } from './domain/reports/tds-report/tds-report.component';
 import { GstReconciliationComponent } from './domain/reconciliation/gst-reconciliation/gst-reconciliation.component';
+import { TdsReconciliationComponent } from './domain/reconciliation/tds-reconciliation/tds-reconciliation.component';
 import { PayableoutstandingBDComponent } from './domain/reports/payableoutstanding-bd/payableoutstanding-bd.component';
 import { LhsRateListComponent } from './domain/Master/LhsRate/lhs-rate-list/lhs-rate-list.component';
 import { LhsRateEntryComponent } from './domain/Master/LhsRate/lhs-rate-entry/lhs-rate-entry.component';
@@ -766,6 +767,7 @@ export function initializeSessionManagement(
     BankReconciliationComponent,
     TdsReportComponent,
     GstReconciliationComponent,
+    TdsReconciliationComponent,
     PayableoutstandingBDComponent,
     LhsRateListComponent,
     LhsRateEntryComponent,
