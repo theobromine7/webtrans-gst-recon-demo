@@ -123,7 +123,7 @@ namespace LogisticsCoreApi.DataServices.Domain
             SqlDataReader oSqlReader = null!;
             var configuration = new ConfigurationBuilder()
                .SetBasePath(Directory.GetCurrentDirectory())
-               .AddJsonFile("appsettings.json").Build();
+               .AddJsonFile("appsettings.json", optional: true, reloadOnChange: false).Build();
 
             try
             {
