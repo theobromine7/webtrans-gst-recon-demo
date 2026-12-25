@@ -59,10 +59,19 @@
             <input type="date" id="ToDate" class="form-control form-control-sm" [(ngModel)]="sToDate">
           </div>
           <div class="recon-field recon-field-wide">
-            <label for="OurGstin">Our GSTIN (optional)</label>
-            <input type="text" id="OurGstin" maxlength="15" class="form-control form-control-sm"
-                   placeholder="Company GSTIN used on the return" [(ngModel)]="sOurGstin"
-                   (change)="clearImportPreview()">
+            <label for="OurGstin">Client GSTIN</label>
+            <div class="recon-gstin-row">
+              <select id="OurGstin" class="form-control form-control-sm"
+                      [(ngModel)]="sOurGstin" (change)="onGstinChanged()">
+                <option *ngFor="let oGstin of aGstinList" [value]="oGstin.Gstin">
+                  {{ oGstin.Gstin }}<span *ngIf="oGstin.LegalName"> - {{ oGstin.LegalName }}</span>
+                </option>
+                <option *ngIf="aGstinList.length === 0 && sOurGstin" [value]="sOurGstin">{{ sOurGstin }}</option>
+              </select>
+              <button type="button" class="btn btn-link btn-sm" (click)="sGstinPanelOpen = !sGstinPanelOpen">
+                {{ sGstinPanelOpen ? 'Close' : 'Add GSTIN' }}
+              </button>
+            </div>
           </div>
           <div class="recon-actions">
             <button type="button" class="btn btn-link btn-sm" (click)="lShowAdvancedFilters = !lShowAdvancedFilters">
@@ -94,6 +103,21 @@
                     *ngIf="sActiveTab === 'gstr3b'">
               Run GSTR-2B vs 3B
             </button>
+          </div>
+        </div>
+        <div class="recon-gstin-add" *ngIf="sGstinPanelOpen">
+          <div class="recon-field">
+            <label for="NewGstin">Additional GSTIN for this client company</label>
+            <input type="text" id="NewGstin" maxlength="15" class="form-control form-control-sm"
+                   placeholder="15-character GSTIN" [(ngModel)]="sNewGstin">
+          </div>
+          <div class="recon-field recon-field-wide">
+            <label for="NewGstinName">Legal / trade name (optional)</label>
+            <input type="text" id="NewGstinName" class="form-control form-control-sm"
+                   placeholder="Registered business name" [(ngModel)]="sNewGstinLegalName">
+          </div>
+          <div class="recon-actions">
+            <button type="button" class="btn btn-primary btn-sm" (click)="addGstin()">Save GSTIN</button>
           </div>
         </div>
       </div>
@@ -862,6 +886,52 @@
             <button type="button" class="btn btn-primary btn-sm" (click)="saveVendorFollowup()">
               Save Follow-up
             </button>
+          </div>
+        </div>
+
+        <div class="recon-review">
+          <div class="recon-section-title">Email follow-up for missing GSTR-2B invoices</div>
+          <div class="recon-hint">
+            Sends a Webtrans-branded follow-up to the responsible supplier for purchase invoices marked
+            <strong>MISSING_IN_GSTR2B</strong> for the selected GSTIN and period.
+            Email provider: <strong>{{ sEmailProvider?.Provider || 'MOCK' }}</strong>
+            <span *ngIf="sEmailProvider?.Configured === 'false'"> - mock provider records the email in the audit log until SMTP environment variables are configured.</span>
+          </div>
+          <div class="recon-review-grid">
+            <div class="recon-field">
+              <label for="VendorContactName">Contact name</label>
+              <input type="text" id="VendorContactName" class="form-control form-control-sm"
+                     [(ngModel)]="sVendorContactName">
+            </div>
+            <div class="recon-field">
+              <label for="VendorEmailTo">Email To</label>
+              <input type="text" id="VendorEmailTo" class="form-control form-control-sm"
+                     placeholder="supplier@example.com" [(ngModel)]="sVendorEmailTo">
+            </div>
+            <div class="recon-field">
+              <label for="VendorEmailCc">Email CC</label>
+              <input type="text" id="VendorEmailCc" class="form-control form-control-sm"
+                     placeholder="Optional, comma separated" [(ngModel)]="sVendorEmailCc">
+            </div>
+          </div>
+          <div class="recon-actions mt-2">
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="saveVendorContact()">
+              Save Email Contact
+            </button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="previewMissing2BEmail()"
+                    [disabled]="lEmailBusy">
+              {{ lEmailBusy ? 'Preparing...' : 'Preview Missing 2B Email' }}
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" (click)="sendMissing2BEmail()"
+                    [disabled]="lEmailBusy || !oEmailPreview">
+              Send Email
+            </button>
+          </div>
+          <div class="recon-email-preview" *ngIf="oEmailPreview">
+            <div><strong>To:</strong> {{ oEmailPreview.EmailTo }} <span *ngIf="oEmailPreview.EmailCc"> | <strong>CC:</strong> {{ oEmailPreview.EmailCc }}</span></div>
+            <div><strong>Subject:</strong> {{ oEmailPreview.Subject }}</div>
+            <div class="recon-hint">Missing invoices: {{ oEmailPreview.InvoiceCount }} ({{ oEmailPreview.InvoiceNumbers }})</div>
+            <div class="recon-email-body" [innerHTML]="oEmailPreview.BodyHtml"></div>
           </div>
         </div>
       </div>

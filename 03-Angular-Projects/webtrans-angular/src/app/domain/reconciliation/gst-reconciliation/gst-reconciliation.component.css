@@ -1,4 +1,4 @@
-.recon-subtitle {
+﻿.recon-subtitle {
   color: #dbe5f1;
   font-size: 12px;
 }
@@ -883,3 +883,9 @@
     margin-left: 0;
   }
 }
+
+.recon-gstin-row { display: flex; align-items: center; gap: 8px; }
+.recon-gstin-row select { min-width: 240px; }
+.recon-gstin-add { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #e5e7eb; }
+.recon-email-preview { margin-top: 12px; padding: 12px; border: 1px solid #dbe4f0; border-radius: 8px; background: #f8fafc; }
+.recon-email-body { margin-top: 10px; max-height: 320px; overflow: auto; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 6px; padding: 8px; }

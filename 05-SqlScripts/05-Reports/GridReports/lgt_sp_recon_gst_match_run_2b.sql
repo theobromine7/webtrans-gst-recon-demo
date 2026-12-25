@@ -16,6 +16,7 @@ CREATE OR ALTER PROCEDURE lgt_sp_recon_gst_match_run_2b
 (
     @nCompanyRowId   INT,
     @sReturnPeriod   VARCHAR(7),
+    @sOurGstin       VARCHAR(20) = '',
     @sMatchScope     VARCHAR(30) = 'BOOK_VS_GSTR2B',
     @nLoginUserRowId INT = -1
 )
@@ -60,6 +61,7 @@ BEGIN
 
     DELETE FROM TBL_RECON_GST_MATCH
     WHERE company2bus_acc = @nCompanyRowId
+      AND (@sOurGstin = '' OR our_gstin = @sOurGstin)
       AND match_scope = @sMatchScope
       AND return_period = @sReturnPeriod
       AND ISNULL(match_type, '') <> 'MANUAL';
@@ -68,6 +70,7 @@ BEGIN
     DELETE m
     FROM TBL_RECON_GST_MATCH m
     WHERE m.company2bus_acc = @nCompanyRowId
+      AND (@sOurGstin = '' OR m.our_gstin = @sOurGstin)
       AND m.match_scope = @sMatchScope
       AND m.return_period = @sReturnPeriod
       AND
@@ -105,6 +108,7 @@ BEGIN
     INTO #Book
     FROM TBL_RECON_BOOK_DOC b
     WHERE b.company2bus_acc = @nCompanyRowId
+      AND (@sOurGstin = '' OR b.gstin = @sOurGstin)
       AND b.book_source = 'PURCHASE'
       AND b.period = @sReturnPeriod;
 
@@ -135,6 +139,7 @@ BEGIN
     INTO #Portal
     FROM TBL_RECON_GST_DOC d
     WHERE d.company2bus_acc = @nCompanyRowId
+      AND (@sOurGstin = '' OR d.our_gstin = @sOurGstin)
       AND d.return_type = 'GSTR2B'
       AND d.return_period = @sReturnPeriod;
 
@@ -143,7 +148,7 @@ BEGIN
        ------------------------------------------------------------------ */
     INSERT INTO TBL_RECON_GST_MATCH
     (
-        row_id, company2bus_acc, match_scope, return_period, book_source,
+        row_id, company2bus_acc, our_gstin, match_scope, return_period, book_source,
         book_row_id, gst_doc2recon_gst_doc, section,
         book_value, return_value, book_tax, return_tax,
         difference_value, difference_tax, match_status, match_type, match_score,
@@ -154,6 +159,7 @@ BEGIN
     SELECT
         NEXT VALUE FOR seq_RECON_GST_MATCH,
         @nCompanyRowId,
+        @sOurGstin,
         @sMatchScope,
         @sReturnPeriod,
         'PURCHASE',
@@ -210,6 +216,7 @@ BEGIN
       (
           SELECT 1 FROM TBL_RECON_GST_MATCH m
           WHERE m.company2bus_acc = @nCompanyRowId
+            AND (@sOurGstin = '' OR m.our_gstin = @sOurGstin)
             AND m.match_scope = @sMatchScope
             AND m.return_period = @sReturnPeriod
             AND m.book_row_id = b.row_id
@@ -219,6 +226,7 @@ BEGIN
       (
           SELECT 1 FROM TBL_RECON_GST_MATCH m
           WHERE m.company2bus_acc = @nCompanyRowId
+            AND (@sOurGstin = '' OR m.our_gstin = @sOurGstin)
             AND m.match_scope = @sMatchScope
             AND m.return_period = @sReturnPeriod
             AND m.gst_doc2recon_gst_doc = p.row_id
@@ -238,6 +246,7 @@ BEGIN
         (
             SELECT 1 FROM TBL_RECON_GST_MATCH m
             WHERE m.company2bus_acc = @nCompanyRowId
+              AND (@sOurGstin = '' OR m.our_gstin = @sOurGstin)
               AND m.match_scope = @sMatchScope
               AND m.return_period = @sReturnPeriod
               AND m.book_row_id = b.row_id
@@ -251,6 +260,7 @@ BEGIN
         (
             SELECT 1 FROM TBL_RECON_GST_MATCH m
             WHERE m.company2bus_acc = @nCompanyRowId
+              AND (@sOurGstin = '' OR m.our_gstin = @sOurGstin)
               AND m.match_scope = @sMatchScope
               AND m.return_period = @sReturnPeriod
               AND m.gst_doc2recon_gst_doc = p.row_id
@@ -301,7 +311,7 @@ BEGIN
         )
         INSERT INTO TBL_RECON_GST_MATCH
         (
-            row_id, company2bus_acc, match_scope, return_period, book_source,
+            row_id, company2bus_acc, our_gstin, match_scope, return_period, book_source,
             book_row_id, gst_doc2recon_gst_doc, section,
             book_value, return_value, book_tax, return_tax,
             difference_value, difference_tax, match_status, match_type, match_score,
@@ -312,6 +322,7 @@ BEGIN
         SELECT
             NEXT VALUE FOR seq_RECON_GST_MATCH,
             @nCompanyRowId,
+        @sOurGstin,
             @sMatchScope,
             @sReturnPeriod,
             'PURCHASE',
@@ -356,6 +367,7 @@ BEGIN
         (
             SELECT 1 FROM TBL_RECON_GST_MATCH m
             WHERE m.company2bus_acc = @nCompanyRowId
+              AND (@sOurGstin = '' OR m.our_gstin = @sOurGstin)
               AND m.match_scope = @sMatchScope
               AND m.return_period = @sReturnPeriod
               AND m.match_type = 'MANUAL'
@@ -365,7 +377,7 @@ BEGIN
         /* Rows without a supplier GSTIN cannot be aggregated safely. */
         INSERT INTO TBL_RECON_GST_MATCH
         (
-            row_id, company2bus_acc, match_scope, return_period, book_source,
+            row_id, company2bus_acc, our_gstin, match_scope, return_period, book_source,
             book_row_id, gst_doc2recon_gst_doc, section,
             book_value, return_value, book_tax, return_tax,
             difference_value, difference_tax, match_status, match_type, match_score,
@@ -376,6 +388,7 @@ BEGIN
         SELECT
             NEXT VALUE FOR seq_RECON_GST_MATCH,
             @nCompanyRowId,
+        @sOurGstin,
             @sMatchScope,
             @sReturnPeriod,
             'PURCHASE',
@@ -404,7 +417,7 @@ BEGIN
 
         INSERT INTO TBL_RECON_GST_MATCH
         (
-            row_id, company2bus_acc, match_scope, return_period, book_source,
+            row_id, company2bus_acc, our_gstin, match_scope, return_period, book_source,
             book_row_id, gst_doc2recon_gst_doc, section,
             book_value, return_value, book_tax, return_tax,
             difference_value, difference_tax, match_status, match_type, match_score,
@@ -415,6 +428,7 @@ BEGIN
         SELECT
             NEXT VALUE FOR seq_RECON_GST_MATCH,
             @nCompanyRowId,
+        @sOurGstin,
             @sMatchScope,
             @sReturnPeriod,
             NULL,
@@ -446,7 +460,7 @@ BEGIN
         /* No aggregate fallback: report every residual document. */
         INSERT INTO TBL_RECON_GST_MATCH
         (
-            row_id, company2bus_acc, match_scope, return_period, book_source,
+            row_id, company2bus_acc, our_gstin, match_scope, return_period, book_source,
             book_row_id, gst_doc2recon_gst_doc, section,
             book_value, return_value, book_tax, return_tax,
             difference_value, difference_tax, match_status, match_type, match_score,
@@ -457,6 +471,7 @@ BEGIN
         SELECT
             NEXT VALUE FOR seq_RECON_GST_MATCH,
             @nCompanyRowId,
+        @sOurGstin,
             @sMatchScope,
             @sReturnPeriod,
             'PURCHASE',
@@ -485,6 +500,7 @@ BEGIN
         (
             SELECT 1 FROM TBL_RECON_GST_MATCH m
             WHERE m.company2bus_acc = @nCompanyRowId
+              AND (@sOurGstin = '' OR m.our_gstin = @sOurGstin)
               AND m.match_scope = @sMatchScope
               AND m.return_period = @sReturnPeriod
               AND m.book_row_id = b.row_id
@@ -492,7 +508,7 @@ BEGIN
 
         INSERT INTO TBL_RECON_GST_MATCH
         (
-            row_id, company2bus_acc, match_scope, return_period, book_source,
+            row_id, company2bus_acc, our_gstin, match_scope, return_period, book_source,
             book_row_id, gst_doc2recon_gst_doc, section,
             book_value, return_value, book_tax, return_tax,
             difference_value, difference_tax, match_status, match_type, match_score,
@@ -503,6 +519,7 @@ BEGIN
         SELECT
             NEXT VALUE FOR seq_RECON_GST_MATCH,
             @nCompanyRowId,
+        @sOurGstin,
             @sMatchScope,
             @sReturnPeriod,
             NULL,
@@ -531,6 +548,7 @@ BEGIN
         (
             SELECT 1 FROM TBL_RECON_GST_MATCH m
             WHERE m.company2bus_acc = @nCompanyRowId
+              AND (@sOurGstin = '' OR m.our_gstin = @sOurGstin)
               AND m.match_scope = @sMatchScope
               AND m.return_period = @sReturnPeriod
               AND m.gst_doc2recon_gst_doc = p.row_id
@@ -548,6 +566,7 @@ BEGIN
         SUM(CASE WHEN match_type = 'AUTO_AGGREGATE' THEN 1 ELSE 0 END) AS AggregateRows
     FROM TBL_RECON_GST_MATCH
     WHERE company2bus_acc = @nCompanyRowId
+      AND (@sOurGstin = '' OR our_gstin = @sOurGstin)
       AND match_scope = @sMatchScope
       AND return_period = @sReturnPeriod;
 END

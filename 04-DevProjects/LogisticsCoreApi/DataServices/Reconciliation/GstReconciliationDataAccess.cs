@@ -21,7 +21,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
     /// Data access for the GST reconciliation MVP. Static class, one public
     /// method per flow context - same shape as TDSDataAccess / ReportsDataAccess.
     /// </summary>
-    public static class GstReconciliationDataAccess
+    public static partial class GstReconciliationDataAccess
     {
         private const string MatchScopeBookVsGstr1 = "BOOK_VS_GSTR1";
         private const string MatchScopeBookVsGstr2B = "BOOK_VS_GSTR2B";
@@ -46,23 +46,37 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
             var oRet = new Dictionary<string, string>();
             int nCompanyRowId = resolveCompanyRowId(oDataInPackets, oCoreSessionData);
             var oSession = tryGetSession(oCoreSessionData);
-
-            oRet["CompanyRowId"] = nCompanyRowId.ToString(CultureInfo.InvariantCulture);
-            oRet["LogisticSessionData"] = JsonConvert.SerializeObject(oSession);
-            oRet["Settings"] = JsonConvert.SerializeObject(getSettings(nCompanyRowId));
-            oRet["Imports"] = JsonConvert.SerializeObject(getImportList(nCompanyRowId, 20));
-            oRet["ReconSource"] = ReconSourceLabel;
-            oRet["LatestPeriod"] = getLatestPeriod(nCompanyRowId);
-            oRet["ProviderStatus"] = JsonConvert.SerializeObject(GstApiProviderRegistry.GetStatus());
+            string sDefaultGstin = "";
+            string sSelectedGstin = normaliseGstin(get(oDataInPackets, "Gstin"));
+            List<Dictionary<string, object?>> aGstins;
 
             using (var oConn = new SqlConnection(ReconConnectionString))
             {
                 oConn.Open();
+                aGstins = getGstRegistrations(oConn, nCompanyRowId);
+                if (string.IsNullOrWhiteSpace(sSelectedGstin))
+                {
+                    var oDefault = aGstins.FirstOrDefault();
+                    sSelectedGstin = oDefault != null ? normaliseGstin(oDefault["Gstin"]?.ToString()) : "";
+                }
+                sDefaultGstin = sSelectedGstin;
                 oRet["SchemaVariant"] = getSchemaVariant(oConn);
                 var oCompany = getCompanyInfo(oConn, nCompanyRowId);
                 oRet["CompanyName"] = oCompany.Name;
-                oRet["CompanyGstin"] = oCompany.Gstin;
+                oRet["CompanyGstin"] = string.IsNullOrWhiteSpace(sSelectedGstin) ? oCompany.Gstin : sSelectedGstin;
+                oRet["DefaultCompanyGstin"] = normaliseGstin(oCompany.Gstin);
+                oRet["Settings"] = JsonConvert.SerializeObject(getSettings(nCompanyRowId));
+                oRet["Imports"] = JsonConvert.SerializeObject(getImportList(nCompanyRowId, 20, sSelectedGstin));
+                oRet["LatestPeriod"] = getLatestPeriod(nCompanyRowId, sSelectedGstin);
             }
+
+            oRet["CompanyRowId"] = nCompanyRowId.ToString(CultureInfo.InvariantCulture);
+            oRet["GstinList"] = JsonConvert.SerializeObject(aGstins);
+            oRet["SelectedGstin"] = sSelectedGstin;
+            oRet["LogisticSessionData"] = JsonConvert.SerializeObject(oSession);
+            oRet["ReconSource"] = ReconSourceLabel;
+            oRet["ProviderStatus"] = JsonConvert.SerializeObject(GstApiProviderRegistry.GetStatus());
+            oRet["EmailProvider"] = JsonConvert.SerializeObject(ReconEmailService.GetStatus());
 
             oRet["AppVariables"] = "{}";
             return oRet;
@@ -71,9 +85,10 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
         public static Dictionary<string, string> getGstReconImportList(Dictionary<string, string> oDataInPackets, CoreSessionData oCoreSessionData)
         {
             int nCompanyRowId = resolveCompanyRowId(oDataInPackets, oCoreSessionData);
+            string sGstin = getSelectedGstin(oDataInPackets, nCompanyRowId);
             return new Dictionary<string, string>
             {
-                ["Imports"] = JsonConvert.SerializeObject(getImportList(nCompanyRowId, 50))
+                ["Imports"] = JsonConvert.SerializeObject(getImportList(nCompanyRowId, 50, sGstin))
             };
         }
 
@@ -89,7 +104,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                 int nLoginUserRowId = resolveUserRowId(oCoreSessionData);
                 string sFromDate = get(oDataInPackets, "FromDate");
                 string sToDate = get(oDataInPackets, "ToDate");
-                string sOurGstin = get(oDataInPackets, "OurGstin");
+                string sOurGstin = getSelectedGstin(oDataInPackets, nCompanyRowId);
 
                 using var oConn = new SqlConnection(ReconConnectionString);
                 oConn.Open();
@@ -119,11 +134,11 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
 
                 if (sVariant == "LEGACY")
                 {
-                    int nNormalised = normaliseLegacyBookRows(oConn, nCompanyRowId, sFromDate, sToDate, "SALES", nLoginUserRowId);
+                    int nNormalised = normaliseLegacyBookRows(oConn, nCompanyRowId, sFromDate, sToDate, "SALES", nLoginUserRowId, sOurGstin);
                     oRetData["NormalisedRows"] = nNormalised.ToString(CultureInfo.InvariantCulture);
                 }
 
-                clearAutoMatches(oConn, nCompanyRowId, sFromDate, sToDate, MatchScopeBookVsGstr1);
+                clearAutoMatches(oConn, nCompanyRowId, sFromDate, sToDate, MatchScopeBookVsGstr1, sOurGstin);
                 oRetData["SchemaVariant"] = sVariant;
                 oRetData["ReconSource"] = ReconSourceLabel;
                 oRetData["StatusMsg"] = $"Sales book extract refreshed ({sVariant}). Re-run Book vs GSTR-1 to rebuild matches.";
@@ -144,7 +159,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                 int nLoginUserRowId = resolveUserRowId(oCoreSessionData);
                 string sFromDate = get(oDataInPackets, "FromDate");
                 string sToDate = get(oDataInPackets, "ToDate");
-                string sOurGstin = get(oDataInPackets, "OurGstin");
+                string sOurGstin = getSelectedGstin(oDataInPackets, nCompanyRowId);
 
                 using var oConn = new SqlConnection(ReconConnectionString);
                 oConn.Open();
@@ -178,8 +193,8 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                     oRetData["Summary"] = JsonConvert.SerializeObject(aRows.FirstOrDefault() ?? new Dictionary<string, object?>());
                 }
 
-                int nNormalised = normaliseLegacyBookRows(oConn, nCompanyRowId, sFromDate, sToDate, "PURCHASE", nLoginUserRowId);
-                clearAutoMatches(oConn, nCompanyRowId, sFromDate, sToDate, MatchScopeBookVsGstr2B);
+                int nNormalised = normaliseLegacyBookRows(oConn, nCompanyRowId, sFromDate, sToDate, "PURCHASE", nLoginUserRowId, sOurGstin);
+                clearAutoMatches(oConn, nCompanyRowId, sFromDate, sToDate, MatchScopeBookVsGstr2B, sOurGstin);
                 oRetData["NormalisedRows"] = nNormalised.ToString(CultureInfo.InvariantCulture);
                 oRetData["SchemaVariant"] = sVariant;
                 oRetData["ReconSource"] = ReconSourceLabel;
@@ -205,7 +220,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                 string sFileName = get(oDataInPackets, "FileName");
                 string sFileContent = get(oDataInPackets, "FileContent");
                 string sReturnPeriod = get(oDataInPackets, "ReturnPeriod");
-                string sOurGstin = get(oDataInPackets, "Gstin").Trim();
+                string sOurGstin = getSelectedGstin(oDataInPackets, nCompanyRowId);
 
                 if (string.IsNullOrWhiteSpace(sFileContent))
                     throw new InvalidOperationException("The selected file is empty.");
@@ -260,7 +275,11 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                     aWarnings.Add("No GSTIN was found in the file. The selected company GSTIN will be used.");
                 if (!string.IsNullOrWhiteSpace(sOurGstin) && aDocGstins.Count > 0 &&
                     aDocGstins.Any(sGstin => !string.Equals(sGstin, sOurGstin, StringComparison.OrdinalIgnoreCase)))
-                    aWarnings.Add($"The file GSTIN ({string.Join(", ", aDocGstins)}) does not match the selected GSTIN ({sOurGstin}).");
+                {
+                    string sMsg = $"The file GSTIN ({string.Join(", ", aDocGstins)}) does not match the selected GSTIN ({sOurGstin}). Select the matching GSTIN before importing.";
+                    aWarnings.Add(sMsg);
+                    aErrors.Add(sMsg);
+                }
                 if (aDocPeriods.Count == 0 && sSourceType != "GSTR3B")
                     aWarnings.Add("No return period was found in the file. The selected period will be used.");
                 if (!string.IsNullOrWhiteSpace(sReturnPeriod) && aDocPeriods.Count > 0 &&
@@ -280,12 +299,14 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                       AND recon_type = 'GST'
                       AND source_type = @sSourceType
                       AND return_period = @sReturnPeriod
+                      AND UPPER(ISNULL(gstin, '')) = @sGstin
                       AND file_hash = @sFileHash
                       AND status IN ('IMPORTED', 'PARTIAL');", oConn))
                 {
                     oCmd.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
                     oCmd.Parameters.AddWithValue("@sSourceType", sSourceType);
                     oCmd.Parameters.AddWithValue("@sReturnPeriod", sReturnPeriod);
+                    oCmd.Parameters.AddWithValue("@sGstin", sOurGstin ?? "");
                     oCmd.Parameters.AddWithValue("@sFileHash", sFileHash);
                     oConn.Open();
                     if (oCmd.ExecuteScalar() != null)
@@ -383,10 +404,12 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                 string sFileName = get(oDataInPackets, "FileName");
                 string sFileContent = get(oDataInPackets, "FileContent");
                 string sReturnPeriod = get(oDataInPackets, "ReturnPeriod");
-                string sOurGstin = get(oDataInPackets, "Gstin");
+                string sOurGstin = getSelectedGstin(oDataInPackets, nCompanyRowId);
                 string sReplaceBatch = get(oDataInPackets, "ReplaceBatch");
                 int nReplaceImportRowId = parseInt(get(oDataInPackets, "ReplaceImportRowId"), 0);
 
+                if (string.IsNullOrWhiteSpace(sOurGstin))
+                    throw new InvalidOperationException("Select a GSTIN before importing.");
                 if (string.IsNullOrWhiteSpace(sFileContent))
                     throw new InvalidOperationException("The selected file is empty.");
 
@@ -424,6 +447,17 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                     throw new InvalidOperationException("Unsupported source type. Supported values: GSTR1, GSTR2B, GSTR3B.");
                 }
 
+                if (sSourceType != "GSTR3B")
+                {
+                    var aFileGstins = aDocs
+                        .Select(oDoc => normaliseGstin(oDoc.OurGstin))
+                        .Where(sGstin => !string.IsNullOrWhiteSpace(sGstin))
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .ToList();
+                    if (aFileGstins.Any(sGstin => !string.Equals(sGstin, sOurGstin, StringComparison.OrdinalIgnoreCase)))
+                        throw new InvalidOperationException($"The file GSTIN ({string.Join(", ", aFileGstins)}) does not match the selected GSTIN ({sOurGstin}). Select the matching GSTIN before importing.");
+                }
+
                 int nTotalRows = aDocs.Count + a3BRows.Count;
                 if (nTotalRows == 0)
                 {
@@ -453,6 +487,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                       AND recon_type = 'GST'
                       AND source_type = @sSourceType
                       AND return_period = @sReturnPeriod
+                      AND UPPER(ISNULL(gstin, '')) = @sOurGstin
                       AND is_active = 1
                       AND is_deleted = 0
                     ORDER BY row_id DESC;", oConn, oTransaction))
@@ -460,6 +495,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                     oActive.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
                     oActive.Parameters.AddWithValue("@sSourceType", sSourceType);
                     oActive.Parameters.AddWithValue("@sReturnPeriod", sReturnPeriod);
+                    oActive.Parameters.AddWithValue("@sOurGstin", sOurGstin);
                     object? oValue = oActive.ExecuteScalar();
                     if (oValue != null) nActiveImportRowId = Convert.ToInt32(oValue, CultureInfo.InvariantCulture);
                 }
@@ -525,7 +561,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                 /* The imported return invalidates the automatic rows produced
                    from the previous version of that return.  Manual decisions
                    are preserved. */
-                clearAutoMatchesForSource(oConn, nCompanyRowId, sReturnPeriod, sSourceType);
+                clearAutoMatchesForSource(oConn, nCompanyRowId, sReturnPeriod, sSourceType, sOurGstin);
 
                 oRetData["ImportRowId"] = nImportRowId.ToString(CultureInfo.InvariantCulture);
                 oRetData["VersionNo"] = nVersionNo.ToString(CultureInfo.InvariantCulture);
@@ -580,11 +616,13 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                       AND recon_type = 'GST'
                       AND source_type = 'PURCHASE_BOOK'
                       AND return_period = @sReturnPeriod
+                      AND UPPER(ISNULL(gstin, '')) = @sGstin
                       AND file_hash = @sFileHash
                       AND status IN ('IMPORTED', 'PARTIAL');", oConn))
                 {
                     oCmd.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
                     oCmd.Parameters.AddWithValue("@sReturnPeriod", sReturnPeriod);
+                    oCmd.Parameters.AddWithValue("@sGstin", normaliseGstin(sOurGstin));
                     oCmd.Parameters.AddWithValue("@sFileHash", sFileHash);
                     oConn.Open();
                     if (oCmd.ExecuteScalar() != null)
@@ -690,12 +728,14 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                       AND recon_type = 'GST'
                       AND source_type = 'PURCHASE_BOOK'
                       AND return_period = @sReturnPeriod
+                      AND UPPER(ISNULL(gstin, '')) = @sOurGstin
                       AND is_active = 1
                       AND is_deleted = 0
                     ORDER BY row_id DESC;", oConn, oTransaction))
                 {
                     oActive.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
                     oActive.Parameters.AddWithValue("@sReturnPeriod", sReturnPeriod);
+                    oActive.Parameters.AddWithValue("@sOurGstin", normaliseGstin(sOurGstin));
                     object? oValue = oActive.ExecuteScalar();
                     if (oValue != null) nActiveImportRowId = Convert.ToInt32(oValue, CultureInfo.InvariantCulture);
                 }
@@ -746,7 +786,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                 }
 
                 oTransaction.Commit();
-                clearAutoMatchesForSource(oConn, nCompanyRowId, sReturnPeriod, "PURCHASE_BOOK");
+                clearAutoMatchesForSource(oConn, nCompanyRowId, sReturnPeriod, "PURCHASE_BOOK", getSelectedGstin(oDataInPackets, nCompanyRowId));
 
                 oRetData["ImportRowId"] = nImportRowId.ToString(CultureInfo.InvariantCulture);
                 oRetData["VersionNo"] = nVersionNo.ToString(CultureInfo.InvariantCulture);
@@ -886,7 +926,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                 }
 
                 oTransaction.Commit();
-                clearAutoMatchesForSource(oConn, nCompanyRowId, sReturnPeriod, sSourceType);
+                clearAutoMatchesForSource(oConn, nCompanyRowId, sReturnPeriod, sSourceType, getSelectedGstin(oDataInPackets, nCompanyRowId));
 
                 oRetData["ImportRowId"] = nImportRowId.ToString(CultureInfo.InvariantCulture);
                 oRetData["StatusMsg"] = "Import deleted and its documents removed from the active reconciliation.";
@@ -1139,7 +1179,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                 int nCompanyRowId = resolveCompanyRowId(oDataInPackets, oCoreSessionData);
                 int nLoginUserRowId = resolveUserRowId(oCoreSessionData);
                 string sReturnPeriod = get(oDataInPackets, "ReturnPeriod");
-                string sOurGstin = get(oDataInPackets, "Gstin");
+                string sOurGstin = getSelectedGstin(oDataInPackets, nCompanyRowId);
                 string sRows = get(oDataInPackets, "Rows");
                 if (string.IsNullOrWhiteSpace(sReturnPeriod))
                     throw new InvalidOperationException("Return period is required.");
@@ -1176,12 +1216,14 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                       AND recon_type = 'GST'
                       AND source_type = 'GSTR3B'
                       AND return_period = @sReturnPeriod
+                      AND UPPER(ISNULL(gstin, '')) = @sOurGstin
                       AND is_active = 1
                       AND is_deleted = 0
                     ORDER BY row_id DESC;", oConn, oTransaction))
                 {
                     oOld.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
                     oOld.Parameters.AddWithValue("@sReturnPeriod", sReturnPeriod);
+                    oOld.Parameters.AddWithValue("@sOurGstin", normaliseGstin(sOurGstin));
                     object? oValue = oOld.ExecuteScalar();
                     if (oValue != null) nOldImportRowId = Convert.ToInt32(oValue, CultureInfo.InvariantCulture);
                 }
@@ -1214,7 +1256,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                 }
 
                 oTransaction.Commit();
-                clearAutoMatchesForSource(oConn, nCompanyRowId, sReturnPeriod, "GSTR3B");
+                clearAutoMatchesForSource(oConn, nCompanyRowId, sReturnPeriod, "GSTR3B", sOurGstin);
 
                 oRetData["ImportRowId"] = nImportRowId.ToString(CultureInfo.InvariantCulture);
                 oRetData["VersionNo"] = nVersionNo.ToString(CultureInfo.InvariantCulture);
@@ -1238,6 +1280,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                 int nCompanyRowId = resolveCompanyRowId(oDataInPackets, oCoreSessionData);
                 int nLoginUserRowId = resolveUserRowId(oCoreSessionData);
                 string sReturnPeriod = get(oDataInPackets, "ReturnPeriod");
+                string sGstin = getSelectedGstin(oDataInPackets, nCompanyRowId);
                 string sMatchScope = get(oDataInPackets, "MatchScope");
                 if (string.IsNullOrWhiteSpace(sMatchScope)) sMatchScope = MatchScopeBookVsGstr1;
 
@@ -1255,6 +1298,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                 };
                 oCmd.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
                 oCmd.Parameters.AddWithValue("@sReturnPeriod", sReturnPeriod);
+                oCmd.Parameters.AddWithValue("@sOurGstin", sGstin);
                 if (sMatchScope != MatchScopeGstr1Vs3B && sMatchScope != MatchScopeGstr2BVs3B)
                 {
                     oCmd.Parameters.AddWithValue("@sMatchScope", sMatchScope);
@@ -1262,7 +1306,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                 oCmd.Parameters.AddWithValue("@nLoginUserRowId", nLoginUserRowId);
 
                 oConn.Open();
-                ensurePeriodWritable(oConn, nCompanyRowId, sReturnPeriod, get(oDataInPackets, "Gstin"));
+                ensurePeriodWritable(oConn, nCompanyRowId, sReturnPeriod, sGstin);
                 using (var oReader = oCmd.ExecuteReader())
                 {
                     var aRows = readRows(oReader);
@@ -1273,7 +1317,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                 string sAgentNote = "";
                 try
                 {
-                    var oAgentSummary = GstReconExceptionAgent.AnalyzePeriod(oConn, nCompanyRowId, sReturnPeriod, null, nLoginUserRowId);
+                    var oAgentSummary = GstReconExceptionAgent.AnalyzePeriod(oConn, nCompanyRowId, sReturnPeriod, null, nLoginUserRowId, sGstin);
                     oRetData["AgentSummary"] = JsonConvert.SerializeObject(oAgentSummary);
                     sAgentNote = $" AI exception review flagged {oAgentSummary.ExceptionsFound} item(s).";
                 }
@@ -1303,15 +1347,16 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                 int nCompanyRowId = resolveCompanyRowId(oDataInPackets, oCoreSessionData);
                 int nLoginUserRowId = resolveUserRowId(oCoreSessionData);
                 string sReturnPeriod = get(oDataInPackets, "ReturnPeriod");
+                string sGstin = getSelectedGstin(oDataInPackets, nCompanyRowId);
                 string sMatchScope = get(oDataInPackets, "MatchScope");
                 if (string.IsNullOrWhiteSpace(sReturnPeriod))
                     throw new InvalidOperationException("Return period is required (yyyy-MM).");
 
                 using var oConn = new SqlConnection(ReconConnectionString);
                 oConn.Open();
-                ensurePeriodWritable(oConn, nCompanyRowId, sReturnPeriod, get(oDataInPackets, "Gstin"));
+                ensurePeriodWritable(oConn, nCompanyRowId, sReturnPeriod, sGstin);
                 var oSummary = GstReconExceptionAgent.AnalyzePeriod(oConn, nCompanyRowId, sReturnPeriod,
-                    string.IsNullOrWhiteSpace(sMatchScope) ? null : sMatchScope, nLoginUserRowId);
+                    string.IsNullOrWhiteSpace(sMatchScope) ? null : sMatchScope, nLoginUserRowId, sGstin);
                 oRetData["Summary"] = JsonConvert.SerializeObject(oSummary);
                 oRetData["ExceptionsFound"] = oSummary.ExceptionsFound.ToString(CultureInfo.InvariantCulture);
                 oRetData["StatusMsg"] = $"AI exception review completed: {oSummary.ExceptionsFound} exception(s) across {oSummary.TotalRowsAnalyzed} row(s).";
@@ -1330,6 +1375,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
             {
                 int nCompanyRowId = resolveCompanyRowId(oDataInPackets, oCoreSessionData);
                 string sReturnPeriod = get(oDataInPackets, "ReturnPeriod");
+                string sGstin = getSelectedGstin(oDataInPackets, nCompanyRowId);
                 string sMatchScope = get(oDataInPackets, "MatchScope");
                 string sExceptionType = get(oDataInPackets, "ExceptionType");
                 string sActionStatus = get(oDataInPackets, "ActionStatus");
@@ -1345,6 +1391,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                 string sWhere = @"
                     WHERE m.company2bus_acc = @nCompanyRowId
                       AND m.return_period = @sReturnPeriod
+                      AND (@sGstin = '' OR ISNULL(m.our_gstin, '') = @sGstin)
                       AND m.exception_type IS NOT NULL
                       AND (@sMatchScope = '' OR m.match_scope = @sMatchScope)
                       AND (@sExceptionType = '' OR m.exception_type = @sExceptionType)
@@ -1353,7 +1400,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
 
                 using (var oCount = new SqlCommand("SELECT COUNT(*) FROM TBL_RECON_GST_MATCH m " + sWhere, oConn))
                 {
-                    addExceptionQueueParameters(oCount, nCompanyRowId, sReturnPeriod, sMatchScope, sExceptionType, sActionStatus, sMatchStatus);
+                    addExceptionQueueParameters(oCount, nCompanyRowId, sReturnPeriod, sMatchScope, sExceptionType, sActionStatus, sMatchStatus, sGstin);
                     oRetData["TotalCount"] = Convert.ToInt64(oCount.ExecuteScalar()).ToString(CultureInfo.InvariantCulture);
                 }
 
@@ -1362,12 +1409,14 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                     FROM TBL_RECON_GST_MATCH m
                     WHERE m.company2bus_acc = @nCompanyRowId
                       AND m.return_period = @sReturnPeriod
+                      AND (@sGstin = '' OR ISNULL(m.our_gstin, '') = @sGstin)
                       AND m.exception_type IS NOT NULL
                     GROUP BY m.exception_type, m.exception_action
                     ORDER BY COUNT(*) DESC;", oConn))
                 {
                     oByType.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
                     oByType.Parameters.AddWithValue("@sReturnPeriod", sReturnPeriod ?? "");
+                    oByType.Parameters.AddWithValue("@sGstin", sGstin ?? "");
                     using var oTypeReader = oByType.ExecuteReader();
                     oRetData["ByType"] = JsonConvert.SerializeObject(readRows(oTypeReader));
                 }
@@ -1428,7 +1477,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                     OFFSET @nOffset ROWS FETCH NEXT @nPageSize ROWS ONLY;";
 
                 using var oCmd = new SqlCommand(sSql, oConn);
-                addExceptionQueueParameters(oCmd, nCompanyRowId, sReturnPeriod, sMatchScope, sExceptionType, sActionStatus, sMatchStatus);
+                addExceptionQueueParameters(oCmd, nCompanyRowId, sReturnPeriod, sMatchScope, sExceptionType, sActionStatus, sMatchStatus, sGstin);
                 oCmd.Parameters.AddWithValue("@nOffset", (nPageNo - 1) * nPageSize);
                 oCmd.Parameters.AddWithValue("@nPageSize", nPageSize);
                 using var oReader = oCmd.ExecuteReader();
@@ -1453,6 +1502,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
             {
                 int nCompanyRowId = resolveCompanyRowId(oDataInPackets, oCoreSessionData);
                 string sReturnPeriod = get(oDataInPackets, "ReturnPeriod");
+                string sGstin = getSelectedGstin(oDataInPackets, nCompanyRowId);
                 string sMatchStatus = get(oDataInPackets, "MatchStatus");
                 string sActionStatus = get(oDataInPackets, "ActionStatus");
                 string sMatchScope = get(oDataInPackets, "MatchScope");
@@ -1503,13 +1553,14 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                     WHERE m.company2bus_acc = @nCompanyRowId
                       AND m.match_scope = @sMatchScope
                       AND m.return_period = @sReturnPeriod
+                      AND (@sGstin = '' OR ISNULL(m.our_gstin, '') = @sGstin)
                       AND (@sMatchStatus = '' OR m.match_status = @sMatchStatus)
                       AND (@sActionStatus = '' OR m.action_status = @sActionStatus)
                       {sExceptionFilter}";
 
                 using (var oCount = new SqlCommand("SELECT COUNT(*) FROM TBL_RECON_GST_MATCH m " + sWhere, oConn))
                 {
-                    addMatchFilterParameters(oCount, nCompanyRowId, sReturnPeriod, sMatchStatus, sActionStatus, sMatchScope, sExceptionType);
+                    addMatchFilterParameters(oCount, nCompanyRowId, sReturnPeriod, sMatchStatus, sActionStatus, sMatchScope, sExceptionType, sGstin);
                     oRetData["TotalCount"] = Convert.ToInt64(oCount.ExecuteScalar()).ToString(CultureInfo.InvariantCulture);
                 }
 
@@ -1572,7 +1623,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                     OFFSET @nOffset ROWS FETCH NEXT @nPageSize ROWS ONLY;";
 
                 using var oCmd = new SqlCommand(sSql, oConn);
-                addMatchFilterParameters(oCmd, nCompanyRowId, sReturnPeriod, sMatchStatus, sActionStatus, sMatchScope, sExceptionType);
+                addMatchFilterParameters(oCmd, nCompanyRowId, sReturnPeriod, sMatchStatus, sActionStatus, sMatchScope, sExceptionType, sGstin);
                 oCmd.Parameters.AddWithValue("@nOffset", (nPageNo - 1) * nPageSize);
                 oCmd.Parameters.AddWithValue("@nPageSize", nPageSize);
 
@@ -1595,6 +1646,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
             {
                 int nCompanyRowId = resolveCompanyRowId(oDataInPackets, oCoreSessionData);
                 string sReturnPeriod = get(oDataInPackets, "ReturnPeriod");
+                string sGstin = getSelectedGstin(oDataInPackets, nCompanyRowId);
                 string sMatchStatus = get(oDataInPackets, "MatchStatus");
                 string sActionStatus = get(oDataInPackets, "ActionStatus");
                 string sMatchScope = get(oDataInPackets, "MatchScope");
@@ -1631,6 +1683,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                     WHERE m.company2bus_acc = @nCompanyRowId
                       AND m.match_scope = @sMatchScope
                       AND m.return_period = @sReturnPeriod
+                      AND (@sGstin = '' OR ISNULL(m.our_gstin, '') = @sGstin)
                       AND (@sMatchStatus = '' OR m.match_status = @sMatchStatus)
                       AND (@sActionStatus = '' OR m.action_status = @sActionStatus)
                       {sExceptionFilter}";
@@ -1691,7 +1744,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                     ORDER BY m.match_status, m.row_id DESC;";
 
                 using var oCmd = new SqlCommand(sSql, oConn) { CommandTimeout = 300 };
-                addMatchFilterParameters(oCmd, nCompanyRowId, sReturnPeriod, sMatchStatus, sActionStatus, sMatchScope, sExceptionType);
+                addMatchFilterParameters(oCmd, nCompanyRowId, sReturnPeriod, sMatchStatus, sActionStatus, sMatchScope, sExceptionType, sGstin);
                 using var oReader = oCmd.ExecuteReader();
                 var aRows = readRows(oReader);
                 oRetData["Rows"] = JsonConvert.SerializeObject(aRows);
@@ -2204,10 +2257,13 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
             {
                 int nCompanyRowId = resolveCompanyRowId(oDataInPackets, oCoreSessionData);
                 string sReturnPeriod = get(oDataInPackets, "ReturnPeriod");
+                string sGstin = getSelectedGstin(oDataInPackets, nCompanyRowId);
 
                 using var oConn = new SqlConnection(ReconConnectionString);
                 oConn.Open();
-                bool bFollowup = hasTable(oConn, "TBL_RECON_VENDOR_FOLLOWUP");
+                bool bFollowup = hasTable(oConn, "TBL_RECON_VENDOR_FOLLOWUP") && hasColumn(oConn, "TBL_RECON_VENDOR_FOLLOWUP", "our_gstin");
+                bool bContact = hasTable(oConn, "TBL_RECON_VENDOR_CONTACT");
+                bool bLog = hasTable(oConn, "TBL_RECON_EMAIL_LOG");
                 string sFollowupSelect = bFollowup
                     ? @", MAX(f.followup_status) AS FollowupStatus,
                          MAX(CONVERT(VARCHAR(10), f.last_contact_on, 23)) AS LastContactOn,
@@ -2215,6 +2271,12 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                     : @", CAST(NULL AS VARCHAR(30)) AS FollowupStatus,
                          CAST(NULL AS VARCHAR(10)) AS LastContactOn,
                          CAST(NULL AS VARCHAR(1000)) AS FollowupNote";
+                string sContactSelect = bContact
+                    ? @", MAX(c.contact_name) AS ContactName, MAX(c.email_to) AS EmailTo, MAX(c.email_cc) AS EmailCc"
+                    : @", CAST(NULL AS VARCHAR(200)) AS ContactName, CAST(NULL AS VARCHAR(1000)) AS EmailTo, CAST(NULL AS VARCHAR(1000)) AS EmailCc";
+                string sLogSelect = bLog
+                    ? @", MAX(l.status) AS LastEmailStatus, MAX(CONVERT(VARCHAR(19), l.sent_on, 120)) AS LastEmailOn"
+                    : @", CAST(NULL AS VARCHAR(20)) AS LastEmailStatus, CAST(NULL AS VARCHAR(19)) AS LastEmailOn";
                 string sFollowupApply = bFollowup
                     ? @"OUTER APPLY
                        (
@@ -2222,9 +2284,34 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                            FROM TBL_RECON_VENDOR_FOLLOWUP f
                            WHERE f.company2bus_acc = m.company2bus_acc
                              AND f.return_period = m.return_period
+                             AND (@sGstin = '' OR UPPER(ISNULL(f.our_gstin, '')) = @sGstin)
                              AND ISNULL(f.supplier_gstin, '') = ISNULL(m.counterparty_gstin, '')
                            ORDER BY f.row_id DESC
                        ) f"
+                    : "";
+                string sContactApply = bContact
+                    ? @"OUTER APPLY
+                       (
+                           SELECT TOP (1) contact_name, email_to, email_cc
+                           FROM TBL_RECON_VENDOR_CONTACT c
+                           WHERE c.company2bus_acc = m.company2bus_acc
+                             AND c.supplier_gstin = ISNULL(m.counterparty_gstin, '')
+                             AND c.active = 1
+                           ORDER BY c.row_id DESC
+                       ) c"
+                    : "";
+                string sLogApply = bLog
+                    ? @"OUTER APPLY
+                       (
+                           SELECT TOP (1) status, sent_on
+                           FROM TBL_RECON_EMAIL_LOG l
+                           WHERE l.company2bus_acc = m.company2bus_acc
+                             AND l.return_period = m.return_period
+                             AND (@sGstin = '' OR UPPER(ISNULL(l.our_gstin, '')) = @sGstin)
+                             AND ISNULL(l.supplier_gstin, '') = ISNULL(m.counterparty_gstin, '')
+                             AND l.status IN ('SENT', 'MOCK_SENT')
+                           ORDER BY l.row_id DESC
+                       ) l"
                     : "";
 
                 using var oCmd = new SqlCommand($@"
@@ -2238,15 +2325,21 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                         SUM(CASE WHEN m.match_status = 'MISSING_IN_BOOKS' THEN ISNULL(m.return_value, 0) ELSE 0 END) AS MissingInBooksValue,
                         SUM(CASE WHEN m.match_status = 'MATCHED_WITH_DIFFERENCE' THEN 1 ELSE 0 END) AS DifferenceCount
                         {sFollowupSelect}
+                        {sContactSelect}
+                        {sLogSelect}
                     FROM TBL_RECON_GST_MATCH m
                     {sFollowupApply}
+                    {sContactApply}
+                    {sLogApply}
                     WHERE m.company2bus_acc = @nCompanyRowId
                       AND m.match_scope = 'BOOK_VS_GSTR2B'
                       AND m.return_period = @sReturnPeriod
+                      AND (@sGstin = '' OR UPPER(ISNULL(m.our_gstin, '')) = @sGstin)
                     GROUP BY m.counterparty_gstin
                     ORDER BY MissingIn2BValue DESC, MissingInBooksValue DESC, SupplierName;", oConn);
                 oCmd.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
                 oCmd.Parameters.AddWithValue("@sReturnPeriod", sReturnPeriod ?? "");
+                oCmd.Parameters.AddWithValue("@sGstin", sGstin ?? "");
                 using var oReader = oCmd.ExecuteReader();
                 oRetData["Rows"] = JsonConvert.SerializeObject(readRows(oReader));
                 return success(oRetData);
@@ -2265,6 +2358,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                 int nCompanyRowId = resolveCompanyRowId(oDataInPackets, oCoreSessionData);
                 int nLoginUserRowId = resolveUserRowId(oCoreSessionData);
                 string sReturnPeriod = get(oDataInPackets, "ReturnPeriod");
+                string sGstin = getSelectedGstin(oDataInPackets, nCompanyRowId);
                 string sSupplierGstin = get(oDataInPackets, "SupplierGstin");
                 string sStatus = get(oDataInPackets, "FollowupStatus").ToUpperInvariant();
                 string sNote = get(oDataInPackets, "Note");
@@ -2278,7 +2372,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                 oConn.Open();
                 if (!hasTable(oConn, "TBL_RECON_VENDOR_FOLLOWUP"))
                     throw new InvalidOperationException("The vendor follow-up table is not installed. Run the Phase 1 reconciliation migration first.");
-                ensurePeriodWritable(oConn, nCompanyRowId, sReturnPeriod, get(oDataInPackets, "Gstin"));
+                ensurePeriodWritable(oConn, nCompanyRowId, sReturnPeriod, sGstin);
 
                 int nExistingRowId = 0;
                 using (var oRead = new SqlCommand(@"
@@ -2286,11 +2380,13 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                     FROM TBL_RECON_VENDOR_FOLLOWUP
                     WHERE company2bus_acc = @nCompanyRowId
                       AND return_period = @sReturnPeriod
+                      AND (@sGstin = '' OR UPPER(ISNULL(our_gstin, '')) = @sGstin)
                       AND ISNULL(supplier_gstin, '') = @sSupplierGstin
                     ORDER BY row_id DESC;", oConn))
                 {
                     oRead.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
                     oRead.Parameters.AddWithValue("@sReturnPeriod", sReturnPeriod ?? "");
+                    oRead.Parameters.AddWithValue("@sGstin", sGstin ?? "");
                     oRead.Parameters.AddWithValue("@sSupplierGstin", sSupplierGstin);
                     object? oValue = oRead.ExecuteScalar();
                     if (oValue != null) nExistingRowId = Convert.ToInt32(oValue, CultureInfo.InvariantCulture);
@@ -2300,12 +2396,13 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                 {
                     using var oInsert = new SqlCommand(@"
                         INSERT INTO TBL_RECON_VENDOR_FOLLOWUP
-                            (row_id, company2bus_acc, return_period, supplier_gstin, supplier_name,
+                            (row_id, company2bus_acc, our_gstin, return_period, supplier_gstin, supplier_name,
                              followup_status, owner_user_id, last_contact_on, note, create_user)
                         VALUES
-                            (NEXT VALUE FOR seq_RECON_VENDOR_FOLLOWUP, @nCompanyRowId, @sReturnPeriod, @sSupplierGstin,
+                            (NEXT VALUE FOR seq_RECON_VENDOR_FOLLOWUP, @nCompanyRowId, @sGstin, @sReturnPeriod, @sSupplierGstin,
                              @sSupplierName, @sStatus, @nLoginUserRowId, TRY_CONVERT(date, @sLastContact), @sNote, @nLoginUserRowId);", oConn);
                     oInsert.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
+                    oInsert.Parameters.AddWithValue("@sGstin", (object?)sGstin ?? DBNull.Value);
                     oInsert.Parameters.AddWithValue("@sReturnPeriod", sReturnPeriod);
                     oInsert.Parameters.AddWithValue("@sSupplierGstin", sSupplierGstin);
                     oInsert.Parameters.AddWithValue("@sSupplierName", get(oDataInPackets, "SupplierName"));
@@ -2326,8 +2423,11 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                             supplier_name = COALESCE(NULLIF(@sSupplierName, ''), supplier_name),
                             modify_date = SYSUTCDATETIME(),
                             modify_user = @nLoginUserRowId
-                        WHERE row_id = @nExistingRowId AND company2bus_acc = @nCompanyRowId;", oConn);
+                        WHERE row_id = @nExistingRowId AND company2bus_acc = @nCompanyRowId;
+                        UPDATE TBL_RECON_VENDOR_FOLLOWUP SET our_gstin = COALESCE(NULLIF(our_gstin, ''), @sGstin) WHERE row_id = @nExistingRowId;
+                    ", oConn);
                     oUpdate.Parameters.AddWithValue("@sStatus", sStatus);
+                    oUpdate.Parameters.AddWithValue("@sGstin", (object?)sGstin ?? DBNull.Value);
                     oUpdate.Parameters.AddWithValue("@nLoginUserRowId", nLoginUserRowId);
                     oUpdate.Parameters.AddWithValue("@sLastContact", string.IsNullOrWhiteSpace(sLastContact) ? DBNull.Value : sLastContact);
                     oUpdate.Parameters.AddWithValue("@sNote", (object?)sNote ?? DBNull.Value);
@@ -2353,6 +2453,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
             {
                 int nCompanyRowId = resolveCompanyRowId(oDataInPackets, oCoreSessionData);
                 string sReturnPeriod = get(oDataInPackets, "ReturnPeriod");
+                string sGstin = getSelectedGstin(oDataInPackets, nCompanyRowId);
 
                 using var oConn = new SqlConnection(ReconConnectionString);
                 oConn.Open();
@@ -2372,12 +2473,14 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                         m.action_status         AS ActionStatus
                     FROM TBL_RECON_GST_MATCH m
                     WHERE m.company2bus_acc = @nCompanyRowId
+                      AND (@sGstin = '' OR ISNULL(m.our_gstin, '') = @sGstin)
                       AND m.match_scope = 'GSTR1_VS_3B'
                       AND m.return_period = @sReturnPeriod
                       AND m.section NOT LIKE '4%'
                     ORDER BY m.section;", oConn))
                 {
                     oControl.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
+                    oControl.Parameters.AddWithValue("@sGstin", sGstin ?? "");
                     oControl.Parameters.AddWithValue("@sReturnPeriod", sReturnPeriod);
                     using var oReader = oControl.ExecuteReader();
                     oRetData["ControlRows"] = JsonConvert.SerializeObject(readRows(oReader));
@@ -2400,10 +2503,12 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                         paid_credit         AS PaidCredit
                     FROM TBL_RECON_GSTR3B_SUMMARY
                     WHERE company2bus_acc = @nCompanyRowId
+                      AND (@sGstin = '' OR UPPER(ISNULL(our_gstin, '')) = @sGstin)
                       AND return_period = @sReturnPeriod
                     ORDER BY table_no, row_id;", oConn))
                 {
                     oSummary.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
+                    oSummary.Parameters.AddWithValue("@sGstin", sGstin ?? "");
                     oSummary.Parameters.AddWithValue("@sReturnPeriod", sReturnPeriod);
                     using var oReader = oSummary.ExecuteReader();
                     oRetData["SummaryRows"] = JsonConvert.SerializeObject(readRows(oReader));
@@ -2421,11 +2526,13 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                         m.action_status     AS ActionStatus
                     FROM TBL_RECON_GST_MATCH m
                     WHERE m.company2bus_acc = @nCompanyRowId
+                      AND (@sGstin = '' OR ISNULL(m.our_gstin, '') = @sGstin)
                       AND m.match_scope = 'GSTR2B_VS_3B'
                       AND m.return_period = @sReturnPeriod
                     ORDER BY m.section;", oConn))
                 {
                     oItc.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
+                    oItc.Parameters.AddWithValue("@sGstin", sGstin ?? "");
                     oItc.Parameters.AddWithValue("@sReturnPeriod", sReturnPeriod);
                     using var oReader = oItc.ExecuteReader();
                     oRetData["ItcControlRows"] = JsonConvert.SerializeObject(readRows(oReader));
@@ -2446,6 +2553,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
             {
                 int nCompanyRowId = resolveCompanyRowId(oDataInPackets, oCoreSessionData);
                 string sReturnPeriod = get(oDataInPackets, "ReturnPeriod");
+                string sGstin = getSelectedGstin(oDataInPackets, nCompanyRowId);
 
                 using var oConn = new SqlConnection(ReconConnectionString);
                 oConn.Open();
@@ -2453,68 +2561,69 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                 using (var oSummary = new SqlCommand(@"
                     SELECT
                         (SELECT COUNT(*) FROM TBL_RECON_BOOK_DOC b
-                          WHERE b.company2bus_acc = @nCompanyRowId AND b.book_source = 'SALES' AND b.period = @sReturnPeriod) AS BookDocs,
+                          WHERE b.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(b.gstin, '')) = @sGstin) AND b.book_source = 'SALES' AND b.period = @sReturnPeriod) AS BookDocs,
                         (SELECT COUNT(*) FROM TBL_RECON_GST_DOC d
-                          WHERE d.company2bus_acc = @nCompanyRowId AND d.return_type = 'GSTR1' AND d.return_period = @sReturnPeriod) AS Gstr1Docs,
+                          WHERE d.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(d.our_gstin, '')) = @sGstin) AND d.return_type = 'GSTR1' AND d.return_period = @sReturnPeriod) AS Gstr1Docs,
                         (SELECT COUNT(*) FROM TBL_RECON_GSTR3B_SUMMARY s
-                          WHERE s.company2bus_acc = @nCompanyRowId AND s.return_period = @sReturnPeriod) AS Gstr3BRows,
+                          WHERE s.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(s.our_gstin, '')) = @sGstin) AND s.return_period = @sReturnPeriod) AS Gstr3BRows,
                         (SELECT COUNT(*) FROM TBL_RECON_BOOK_DOC b
-                          WHERE b.company2bus_acc = @nCompanyRowId AND b.book_source = 'PURCHASE' AND b.period = @sReturnPeriod) AS PurchaseDocs,
+                          WHERE b.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(b.gstin, '')) = @sGstin) AND b.book_source = 'PURCHASE' AND b.period = @sReturnPeriod) AS PurchaseDocs,
                         (SELECT COUNT(*) FROM TBL_RECON_GST_DOC d
-                          WHERE d.company2bus_acc = @nCompanyRowId AND d.return_type = 'GSTR2B' AND d.return_period = @sReturnPeriod) AS Gstr2BDocs,
+                          WHERE d.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(d.our_gstin, '')) = @sGstin) AND d.return_type = 'GSTR2B' AND d.return_period = @sReturnPeriod) AS Gstr2BDocs,
                         (SELECT ISNULL(SUM(b.taxable_value), 0) FROM TBL_RECON_BOOK_DOC b
-                          WHERE b.company2bus_acc = @nCompanyRowId AND b.book_source = 'SALES' AND b.period = @sReturnPeriod) AS BookTaxable,
+                          WHERE b.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(b.gstin, '')) = @sGstin) AND b.book_source = 'SALES' AND b.period = @sReturnPeriod) AS BookTaxable,
                         (SELECT ISNULL(SUM(d.taxable_value), 0) FROM TBL_RECON_GST_DOC d
-                          WHERE d.company2bus_acc = @nCompanyRowId AND d.return_type = 'GSTR1' AND d.return_period = @sReturnPeriod) AS Gstr1Taxable,
+                          WHERE d.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(d.our_gstin, '')) = @sGstin) AND d.return_type = 'GSTR1' AND d.return_period = @sReturnPeriod) AS Gstr1Taxable,
                         (SELECT ISNULL(SUM(s.taxable_value), 0) FROM TBL_RECON_GSTR3B_SUMMARY s
-                          WHERE s.company2bus_acc = @nCompanyRowId AND s.return_period = @sReturnPeriod AND s.table_no = '3.1(a)') AS Gstr3BTaxable,
+                          WHERE s.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(s.our_gstin, '')) = @sGstin) AND s.return_period = @sReturnPeriod AND s.table_no = '3.1(a)') AS Gstr3BTaxable,
                         (SELECT ISNULL(SUM(b.taxable_value), 0) FROM TBL_RECON_BOOK_DOC b
-                          WHERE b.company2bus_acc = @nCompanyRowId AND b.book_source = 'PURCHASE' AND b.period = @sReturnPeriod) AS PurchaseTaxable,
+                          WHERE b.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(b.gstin, '')) = @sGstin) AND b.book_source = 'PURCHASE' AND b.period = @sReturnPeriod) AS PurchaseTaxable,
                         (SELECT ISNULL(SUM(d.taxable_value), 0) FROM TBL_RECON_GST_DOC d
-                          WHERE d.company2bus_acc = @nCompanyRowId AND d.return_type = 'GSTR2B' AND d.return_period = @sReturnPeriod) AS Gstr2BTaxable,
+                          WHERE d.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(d.our_gstin, '')) = @sGstin) AND d.return_type = 'GSTR2B' AND d.return_period = @sReturnPeriod) AS Gstr2BTaxable,
                         (SELECT ISNULL(SUM(ISNULL(b.igst,0) + ISNULL(b.cgst,0) + ISNULL(b.sgst,0) + ISNULL(b.cess,0)), 0)
                            FROM TBL_RECON_BOOK_DOC b
-                          WHERE b.company2bus_acc = @nCompanyRowId AND b.book_source = 'PURCHASE' AND b.period = @sReturnPeriod) AS PurchaseTax,
+                          WHERE b.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(b.gstin, '')) = @sGstin) AND b.book_source = 'PURCHASE' AND b.period = @sReturnPeriod) AS PurchaseTax,
                         (SELECT ISNULL(SUM(ISNULL(d.igst,0) + ISNULL(d.cgst,0) + ISNULL(d.sgst,0) + ISNULL(d.cess,0)), 0)
                            FROM TBL_RECON_GST_DOC d
-                          WHERE d.company2bus_acc = @nCompanyRowId AND d.return_type = 'GSTR2B' AND d.return_period = @sReturnPeriod) AS Gstr2BTax,
+                          WHERE d.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(d.our_gstin, '')) = @sGstin) AND d.return_type = 'GSTR2B' AND d.return_period = @sReturnPeriod) AS Gstr2BTax,
                         (SELECT COUNT(*) FROM TBL_RECON_GST_MATCH m
-                          WHERE m.company2bus_acc = @nCompanyRowId AND m.match_scope = 'BOOK_VS_GSTR1' AND m.return_period = @sReturnPeriod AND m.match_status = 'MATCHED') AS MatchedRows,
+                          WHERE m.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(m.our_gstin, '')) = @sGstin) AND m.match_scope = 'BOOK_VS_GSTR1' AND m.return_period = @sReturnPeriod AND m.match_status = 'MATCHED') AS MatchedRows,
                         (SELECT COUNT(*) FROM TBL_RECON_GST_MATCH m
-                          WHERE m.company2bus_acc = @nCompanyRowId AND m.match_scope = 'BOOK_VS_GSTR1' AND m.return_period = @sReturnPeriod AND m.match_status = 'MATCHED_WITH_DIFFERENCE') AS DifferenceRows,
+                          WHERE m.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(m.our_gstin, '')) = @sGstin) AND m.match_scope = 'BOOK_VS_GSTR1' AND m.return_period = @sReturnPeriod AND m.match_status = 'MATCHED_WITH_DIFFERENCE') AS DifferenceRows,
                         (SELECT COUNT(*) FROM TBL_RECON_GST_MATCH m
-                          WHERE m.company2bus_acc = @nCompanyRowId AND m.match_scope = 'BOOK_VS_GSTR1' AND m.return_period = @sReturnPeriod AND m.match_status = 'MISSING_IN_GSTR1') AS MissingInGstr1,
+                          WHERE m.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(m.our_gstin, '')) = @sGstin) AND m.match_scope = 'BOOK_VS_GSTR1' AND m.return_period = @sReturnPeriod AND m.match_status = 'MISSING_IN_GSTR1') AS MissingInGstr1,
                         (SELECT COUNT(*) FROM TBL_RECON_GST_MATCH m
-                          WHERE m.company2bus_acc = @nCompanyRowId AND m.match_scope = 'BOOK_VS_GSTR1' AND m.return_period = @sReturnPeriod AND m.match_status = 'MISSING_IN_BOOKS') AS MissingInBooks,
+                          WHERE m.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(m.our_gstin, '')) = @sGstin) AND m.match_scope = 'BOOK_VS_GSTR1' AND m.return_period = @sReturnPeriod AND m.match_status = 'MISSING_IN_BOOKS') AS MissingInBooks,
                         (SELECT COUNT(*) FROM TBL_RECON_GST_MATCH m
-                          WHERE m.company2bus_acc = @nCompanyRowId AND m.match_scope = 'BOOK_VS_GSTR2B' AND m.return_period = @sReturnPeriod AND m.match_status = 'MATCHED') AS PurchaseMatched,
+                          WHERE m.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(m.our_gstin, '')) = @sGstin) AND m.match_scope = 'BOOK_VS_GSTR2B' AND m.return_period = @sReturnPeriod AND m.match_status = 'MATCHED') AS PurchaseMatched,
                         (SELECT COUNT(*) FROM TBL_RECON_GST_MATCH m
-                          WHERE m.company2bus_acc = @nCompanyRowId AND m.match_scope = 'BOOK_VS_GSTR2B' AND m.return_period = @sReturnPeriod AND m.match_status = 'MATCHED_WITH_DIFFERENCE') AS PurchaseDifference,
+                          WHERE m.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(m.our_gstin, '')) = @sGstin) AND m.match_scope = 'BOOK_VS_GSTR2B' AND m.return_period = @sReturnPeriod AND m.match_status = 'MATCHED_WITH_DIFFERENCE') AS PurchaseDifference,
                         (SELECT COUNT(*) FROM TBL_RECON_GST_MATCH m
-                          WHERE m.company2bus_acc = @nCompanyRowId AND m.match_scope = 'BOOK_VS_GSTR2B' AND m.return_period = @sReturnPeriod AND m.match_status = 'MISSING_IN_GSTR2B') AS MissingInGstr2B,
+                          WHERE m.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(m.our_gstin, '')) = @sGstin) AND m.match_scope = 'BOOK_VS_GSTR2B' AND m.return_period = @sReturnPeriod AND m.match_status = 'MISSING_IN_GSTR2B') AS MissingInGstr2B,
                         (SELECT COUNT(*) FROM TBL_RECON_GST_MATCH m
-                          WHERE m.company2bus_acc = @nCompanyRowId AND m.match_scope = 'BOOK_VS_GSTR2B' AND m.return_period = @sReturnPeriod AND m.match_status = 'MISSING_IN_BOOKS') AS MissingInPurchase,
+                          WHERE m.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(m.our_gstin, '')) = @sGstin) AND m.match_scope = 'BOOK_VS_GSTR2B' AND m.return_period = @sReturnPeriod AND m.match_status = 'MISSING_IN_BOOKS') AS MissingInPurchase,
                         (SELECT COUNT(*) FROM TBL_RECON_GST_MATCH m
-                          WHERE m.company2bus_acc = @nCompanyRowId AND m.match_scope = 'BOOK_VS_GSTR2B' AND m.return_period = @sReturnPeriod AND m.match_type = 'AUTO_AGGREGATE') AS AggregateRows,
+                          WHERE m.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(m.our_gstin, '')) = @sGstin) AND m.match_scope = 'BOOK_VS_GSTR2B' AND m.return_period = @sReturnPeriod AND m.match_type = 'AUTO_AGGREGATE') AS AggregateRows,
                         (SELECT COUNT(*) FROM TBL_RECON_GST_DOC d
-                          WHERE d.company2bus_acc = @nCompanyRowId AND d.return_type = 'GSTR1' AND d.return_period = @sReturnPeriod
+                          WHERE d.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(d.our_gstin, '')) = @sGstin) AND d.return_type = 'GSTR1' AND d.return_period = @sReturnPeriod
                             AND d.section IN ('B2CS', 'B2CSA', 'B2CL', 'B2CLA', 'NIL')) AS B2cDocs,
                         (SELECT ISNULL(SUM(d.taxable_value), 0) FROM TBL_RECON_GST_DOC d
-                          WHERE d.company2bus_acc = @nCompanyRowId AND d.return_type = 'GSTR1' AND d.return_period = @sReturnPeriod
+                          WHERE d.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(d.our_gstin, '')) = @sGstin) AND d.return_type = 'GSTR1' AND d.return_period = @sReturnPeriod
                             AND d.section IN ('B2CS', 'B2CSA', 'B2CL', 'B2CLA', 'NIL')) AS B2cTaxable,
                         (SELECT COUNT(*) FROM TBL_RECON_GST_MATCH m
-                          WHERE m.company2bus_acc = @nCompanyRowId AND m.match_scope = 'GSTR2B_VS_3B' AND m.return_period = @sReturnPeriod AND m.match_status = 'MATCHED') AS ItcMatched,
+                          WHERE m.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(m.our_gstin, '')) = @sGstin) AND m.match_scope = 'GSTR2B_VS_3B' AND m.return_period = @sReturnPeriod AND m.match_status = 'MATCHED') AS ItcMatched,
                         (SELECT COUNT(*) FROM TBL_RECON_GST_MATCH m
-                          WHERE m.company2bus_acc = @nCompanyRowId AND m.match_scope = 'GSTR2B_VS_3B' AND m.return_period = @sReturnPeriod AND m.match_status = 'ITC_SHORT_CLAIMED') AS ItcShort,
+                          WHERE m.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(m.our_gstin, '')) = @sGstin) AND m.match_scope = 'GSTR2B_VS_3B' AND m.return_period = @sReturnPeriod AND m.match_status = 'ITC_SHORT_CLAIMED') AS ItcShort,
                         (SELECT COUNT(*) FROM TBL_RECON_GST_MATCH m
-                          WHERE m.company2bus_acc = @nCompanyRowId AND m.match_scope = 'GSTR2B_VS_3B' AND m.return_period = @sReturnPeriod AND m.match_status = 'ITC_EXCESS_CLAIMED') AS ItcExcess,
+                          WHERE m.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(m.our_gstin, '')) = @sGstin) AND m.match_scope = 'GSTR2B_VS_3B' AND m.return_period = @sReturnPeriod AND m.match_status = 'ITC_EXCESS_CLAIMED') AS ItcExcess,
                         (SELECT ISNULL(SUM(m.book_tax), 0) FROM TBL_RECON_GST_MATCH m
-                          WHERE m.company2bus_acc = @nCompanyRowId AND m.match_scope = 'GSTR2B_VS_3B' AND m.return_period = @sReturnPeriod AND m.section = '4A') AS Itc2BAvailable,
+                          WHERE m.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(m.our_gstin, '')) = @sGstin) AND m.match_scope = 'GSTR2B_VS_3B' AND m.return_period = @sReturnPeriod AND m.section = '4A') AS Itc2BAvailable,
                         (SELECT ISNULL(SUM(m.return_tax), 0) FROM TBL_RECON_GST_MATCH m
-                          WHERE m.company2bus_acc = @nCompanyRowId AND m.match_scope = 'GSTR2B_VS_3B' AND m.return_period = @sReturnPeriod AND m.section = '4A') AS Itc3BClaimed;", oConn))
+                          WHERE m.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(m.our_gstin, '')) = @sGstin) AND m.match_scope = 'GSTR2B_VS_3B' AND m.return_period = @sReturnPeriod AND m.section = '4A') AS Itc3BClaimed;", oConn))
                 {
                     oSummary.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
                     oSummary.Parameters.AddWithValue("@sReturnPeriod", sReturnPeriod);
+                    oSummary.Parameters.AddWithValue("@sGstin", sGstin ?? "");
                     using var oReader = oSummary.ExecuteReader();
                     oRetData["Summary"] = JsonConvert.SerializeObject(readRows(oReader).FirstOrDefault() ?? new Dictionary<string, object?>());
                 }
@@ -2522,7 +2631,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                 using (var oStatus = new SqlCommand(@"
                     SELECT ISNULL(m.match_status, 'UNKNOWN') AS MatchStatus, COUNT(*) AS MatchCount
                     FROM TBL_RECON_GST_MATCH m
-                    WHERE m.company2bus_acc = @nCompanyRowId
+                    WHERE m.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(m.our_gstin, '')) = @sGstin)
                       AND m.match_scope = 'BOOK_VS_GSTR1'
                       AND m.return_period = @sReturnPeriod
                     GROUP BY m.match_status
@@ -2530,6 +2639,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                 {
                     oStatus.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
                     oStatus.Parameters.AddWithValue("@sReturnPeriod", sReturnPeriod);
+                    oStatus.Parameters.AddWithValue("@sGstin", sGstin ?? "");
                     using var oReader = oStatus.ExecuteReader();
                     oRetData["ByStatus"] = JsonConvert.SerializeObject(readRows(oReader));
                 }
@@ -2537,7 +2647,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                 using (var oStatus2B = new SqlCommand(@"
                     SELECT ISNULL(m.match_status, 'UNKNOWN') AS MatchStatus, COUNT(*) AS MatchCount
                     FROM TBL_RECON_GST_MATCH m
-                    WHERE m.company2bus_acc = @nCompanyRowId
+                    WHERE m.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(m.our_gstin, '')) = @sGstin)
                       AND m.match_scope = 'BOOK_VS_GSTR2B'
                       AND m.return_period = @sReturnPeriod
                     GROUP BY m.match_status
@@ -2545,6 +2655,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                 {
                     oStatus2B.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
                     oStatus2B.Parameters.AddWithValue("@sReturnPeriod", sReturnPeriod);
+                    oStatus2B.Parameters.AddWithValue("@sGstin", sGstin ?? "");
                     using var oReader = oStatus2B.ExecuteReader();
                     oRetData["ByStatus2B"] = JsonConvert.SerializeObject(readRows(oReader));
                 }
@@ -2554,38 +2665,40 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                     using var oExceptions = new SqlCommand(@"
                         SELECT m.exception_type AS ExceptionType, m.exception_action AS RecommendedAction, COUNT(*) AS ExceptionCount
                         FROM TBL_RECON_GST_MATCH m
-                        WHERE m.company2bus_acc = @nCompanyRowId
+                        WHERE m.company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(m.our_gstin, '')) = @sGstin)
                           AND m.return_period = @sReturnPeriod
                           AND m.exception_type IS NOT NULL
                         GROUP BY m.exception_type, m.exception_action
                         ORDER BY COUNT(*) DESC;", oConn);
                     oExceptions.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
                     oExceptions.Parameters.AddWithValue("@sReturnPeriod", sReturnPeriod);
+                    oExceptions.Parameters.AddWithValue("@sGstin", sGstin ?? "");
                     using var oReader = oExceptions.ExecuteReader();
                     oRetData["Exceptions"] = JsonConvert.SerializeObject(readRows(oReader));
                 }
 
                 string sAgentTime = hasColumn(oConn, "TBL_RECON_GST_MATCH", "exception_analyzed_on")
-                    ? "(SELECT CONVERT(VARCHAR(19), MAX(exception_analyzed_on), 120) FROM TBL_RECON_GST_MATCH WHERE company2bus_acc = @nCompanyRowId AND return_period = @sReturnPeriod)"
+                    ? "(SELECT CONVERT(VARCHAR(19), MAX(exception_analyzed_on), 120) FROM TBL_RECON_GST_MATCH WHERE company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(our_gstin, '')) = @sGstin) AND return_period = @sReturnPeriod)"
                     : "CAST(NULL AS VARCHAR(19))";
                 string sImportDeleted = hasColumn(oConn, "TBL_RECON_IMPORT", "is_deleted") ? " AND ISNULL(is_deleted, 0) = 0" : "";
                 using (var oFresh = new SqlCommand($@"
                     SELECT
-                        (SELECT CONVERT(VARCHAR(19), MAX(create_date), 120) FROM TBL_RECON_BOOK_DOC WHERE company2bus_acc = @nCompanyRowId AND book_source = 'SALES' AND period = @sReturnPeriod) AS LastSalesExtract,
-                        (SELECT CONVERT(VARCHAR(19), MAX(create_date), 120) FROM TBL_RECON_BOOK_DOC WHERE company2bus_acc = @nCompanyRowId AND book_source = 'PURCHASE' AND period = @sReturnPeriod) AS LastPurchaseExtract,
-                        (SELECT CONVERT(VARCHAR(19), MAX(imported_on), 120) FROM TBL_RECON_IMPORT WHERE company2bus_acc = @nCompanyRowId AND recon_type = 'GST' AND source_type = 'GSTR1' AND return_period = @sReturnPeriod{sImportDeleted}) AS LastGstr1Import,
-                        (SELECT CONVERT(VARCHAR(19), MAX(imported_on), 120) FROM TBL_RECON_IMPORT WHERE company2bus_acc = @nCompanyRowId AND recon_type = 'GST' AND source_type = 'GSTR2B' AND return_period = @sReturnPeriod{sImportDeleted}) AS LastGstr2bImport,
-                        (SELECT CONVERT(VARCHAR(19), MAX(imported_on), 120) FROM TBL_RECON_IMPORT WHERE company2bus_acc = @nCompanyRowId AND recon_type = 'GST' AND source_type = 'GSTR3B' AND return_period = @sReturnPeriod{sImportDeleted}) AS LastGstr3bImport,
-                        (SELECT CONVERT(VARCHAR(19), MAX(create_date), 120) FROM TBL_RECON_GST_MATCH WHERE company2bus_acc = @nCompanyRowId AND match_scope = 'BOOK_VS_GSTR1' AND return_period = @sReturnPeriod) AS LastSalesMatch,
-                        (SELECT CONVERT(VARCHAR(19), MAX(create_date), 120) FROM TBL_RECON_GST_MATCH WHERE company2bus_acc = @nCompanyRowId AND match_scope = 'BOOK_VS_GSTR2B' AND return_period = @sReturnPeriod) AS LastPurchaseMatch,
-                        (SELECT CONVERT(VARCHAR(19), MAX(create_date), 120) FROM TBL_RECON_GST_MATCH WHERE company2bus_acc = @nCompanyRowId AND match_scope = 'GSTR1_VS_3B' AND return_period = @sReturnPeriod) AS LastGstr1Vs3B,
-                        (SELECT CONVERT(VARCHAR(19), MAX(create_date), 120) FROM TBL_RECON_GST_MATCH WHERE company2bus_acc = @nCompanyRowId AND match_scope = 'GSTR2B_VS_3B' AND return_period = @sReturnPeriod) AS LastGstr2bVs3B,
+                        (SELECT CONVERT(VARCHAR(19), MAX(create_date), 120) FROM TBL_RECON_BOOK_DOC WHERE company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(gstin, '')) = @sGstin) AND book_source = 'SALES' AND period = @sReturnPeriod) AS LastSalesExtract,
+                        (SELECT CONVERT(VARCHAR(19), MAX(create_date), 120) FROM TBL_RECON_BOOK_DOC WHERE company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(gstin, '')) = @sGstin) AND book_source = 'PURCHASE' AND period = @sReturnPeriod) AS LastPurchaseExtract,
+                        (SELECT CONVERT(VARCHAR(19), MAX(imported_on), 120) FROM TBL_RECON_IMPORT WHERE company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(gstin, '')) = @sGstin) AND recon_type = 'GST' AND source_type = 'GSTR1' AND return_period = @sReturnPeriod{sImportDeleted}) AS LastGstr1Import,
+                        (SELECT CONVERT(VARCHAR(19), MAX(imported_on), 120) FROM TBL_RECON_IMPORT WHERE company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(gstin, '')) = @sGstin) AND recon_type = 'GST' AND source_type = 'GSTR2B' AND return_period = @sReturnPeriod{sImportDeleted}) AS LastGstr2bImport,
+                        (SELECT CONVERT(VARCHAR(19), MAX(imported_on), 120) FROM TBL_RECON_IMPORT WHERE company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(gstin, '')) = @sGstin) AND recon_type = 'GST' AND source_type = 'GSTR3B' AND return_period = @sReturnPeriod{sImportDeleted}) AS LastGstr3bImport,
+                        (SELECT CONVERT(VARCHAR(19), MAX(create_date), 120) FROM TBL_RECON_GST_MATCH WHERE company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(our_gstin, '')) = @sGstin) AND match_scope = 'BOOK_VS_GSTR1' AND return_period = @sReturnPeriod) AS LastSalesMatch,
+                        (SELECT CONVERT(VARCHAR(19), MAX(create_date), 120) FROM TBL_RECON_GST_MATCH WHERE company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(our_gstin, '')) = @sGstin) AND match_scope = 'BOOK_VS_GSTR2B' AND return_period = @sReturnPeriod) AS LastPurchaseMatch,
+                        (SELECT CONVERT(VARCHAR(19), MAX(create_date), 120) FROM TBL_RECON_GST_MATCH WHERE company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(our_gstin, '')) = @sGstin) AND match_scope = 'GSTR1_VS_3B' AND return_period = @sReturnPeriod) AS LastGstr1Vs3B,
+                        (SELECT CONVERT(VARCHAR(19), MAX(create_date), 120) FROM TBL_RECON_GST_MATCH WHERE company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(our_gstin, '')) = @sGstin) AND match_scope = 'GSTR2B_VS_3B' AND return_period = @sReturnPeriod) AS LastGstr2bVs3B,
                         {sAgentTime} AS LastAgentRun,
-                        (SELECT COUNT(*) FROM TBL_RECON_BOOK_DOC WHERE company2bus_acc = @nCompanyRowId AND book_source = 'PURCHASE' AND period = @sReturnPeriod AND NULLIF(LTRIM(RTRIM(ISNULL(counterparty_gstin, ''))), '') IS NULL) AS MissingGstinPurchases,
-                        (SELECT COUNT(*) FROM TBL_RECON_BOOK_DOC WHERE company2bus_acc = @nCompanyRowId AND book_source = 'SALES' AND period = @sReturnPeriod AND NULLIF(LTRIM(RTRIM(ISNULL(doc_no, ''))), '') IS NULL) AS MissingDocNoSales;", oConn))
+                        (SELECT COUNT(*) FROM TBL_RECON_BOOK_DOC WHERE company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(gstin, '')) = @sGstin) AND book_source = 'PURCHASE' AND period = @sReturnPeriod AND NULLIF(LTRIM(RTRIM(ISNULL(counterparty_gstin, ''))), '') IS NULL) AS MissingGstinPurchases,
+                        (SELECT COUNT(*) FROM TBL_RECON_BOOK_DOC WHERE company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(gstin, '')) = @sGstin) AND book_source = 'SALES' AND period = @sReturnPeriod AND NULLIF(LTRIM(RTRIM(ISNULL(doc_no, ''))), '') IS NULL) AS MissingDocNoSales;", oConn))
                 {
                     oFresh.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
                     oFresh.Parameters.AddWithValue("@sReturnPeriod", sReturnPeriod);
+                    oFresh.Parameters.AddWithValue("@sGstin", sGstin ?? "");
                     using var oReader = oFresh.ExecuteReader();
                     oRetData["Freshness"] = JsonConvert.SerializeObject(readRows(oReader).FirstOrDefault() ?? new Dictionary<string, object?>());
                 }
@@ -2770,18 +2883,20 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
             return oCmd.ExecuteScalar()?.ToString() ?? "UNKNOWN";
         }
 
-        private static string getLatestPeriod(int nCompanyRowId)
+        private static string getLatestPeriod(int nCompanyRowId, string? sGstin = null)
         {
+            string sFilterGstin = normaliseGstin(sGstin);
             using var oConn = new SqlConnection(ReconConnectionString);
             using var oCmd = new SqlCommand(@"
                 SELECT COALESCE
                 (
-                    (SELECT MAX(return_period) FROM TBL_RECON_GST_DOC WHERE company2bus_acc = @nCompanyRowId),
-                    (SELECT MAX(return_period) FROM TBL_RECON_GSTR3B_SUMMARY WHERE company2bus_acc = @nCompanyRowId),
-                    (SELECT MAX(period) FROM TBL_RECON_BOOK_DOC WHERE company2bus_acc = @nCompanyRowId),
+                    (SELECT MAX(return_period) FROM TBL_RECON_GST_DOC WHERE company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(our_gstin, '')) = @sGstin)),
+                    (SELECT MAX(return_period) FROM TBL_RECON_GSTR3B_SUMMARY WHERE company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(our_gstin, '')) = @sGstin)),
+                    (SELECT MAX(period) FROM TBL_RECON_BOOK_DOC WHERE company2bus_acc = @nCompanyRowId AND (@sGstin = '' OR UPPER(ISNULL(gstin, '')) = @sGstin)),
                     ''
                 );", oConn);
             oCmd.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
+            oCmd.Parameters.AddWithValue("@sGstin", sFilterGstin);
             oConn.Open();
             return oCmd.ExecuteScalar()?.ToString() ?? "";
         }
@@ -2829,7 +2944,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
         /// - match_key rebuild so the matcher sees the corrected values
         /// </summary>
         private static int normaliseLegacyBookRows(SqlConnection oConn, int nCompanyRowId, string sFromDate,
-            string sToDate, string sBookSource, int nLoginUserRowId)
+            string sToDate, string sBookSource, int nLoginUserRowId, string? sFilterGstin = null)
         {
             var aRows = new List<(int RowId, string DocNo, string RawRef, DateTime? DocDate, string Gstin, string DocType, string OurGstin)>();
 
@@ -2837,6 +2952,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                 SELECT b.row_id, b.doc_no, b.raw_ref, b.doc_date, b.counterparty_gstin, b.doc_type, b.gstin
                 FROM TBL_RECON_BOOK_DOC b
                 WHERE b.company2bus_acc = @nCompanyRowId
+                  AND (@sGstin = '' OR UPPER(ISNULL(b.gstin, '')) = @sGstin)
                   AND b.schema_variant = 'LEGACY'
                   AND b.book_source = @sBookSource
                   AND EXISTS
@@ -2848,6 +2964,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                   );", oConn))
             {
                 oRead.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
+                oRead.Parameters.AddWithValue("@sGstin", normaliseGstin(sFilterGstin));
                 oRead.Parameters.AddWithValue("@sBookSource", sBookSource);
                 oRead.Parameters.AddWithValue("@sFromDate", sFromDate ?? "");
                 oRead.Parameters.AddWithValue("@sToDate", sToDate ?? "");
@@ -3119,46 +3236,48 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
         }
 
         private static void clearAutoMatchesForSource(SqlConnection oConn, int nCompanyRowId,
-            string sReturnPeriod, string sSourceType)
+            string sReturnPeriod, string sSourceType, string sGstin = "")
         {
             if (sSourceType == "GSTR1")
             {
-                clearAutoMatchesForPeriod(oConn, nCompanyRowId, sReturnPeriod, MatchScopeBookVsGstr1);
-                clearAutoMatchesForPeriod(oConn, nCompanyRowId, sReturnPeriod, MatchScopeGstr1Vs3B);
+                clearAutoMatchesForPeriod(oConn, nCompanyRowId, sReturnPeriod, MatchScopeBookVsGstr1, sGstin);
+                clearAutoMatchesForPeriod(oConn, nCompanyRowId, sReturnPeriod, MatchScopeGstr1Vs3B, sGstin);
             }
             else if (sSourceType == "GSTR2B")
             {
-                clearAutoMatchesForPeriod(oConn, nCompanyRowId, sReturnPeriod, MatchScopeBookVsGstr2B);
-                clearAutoMatchesForPeriod(oConn, nCompanyRowId, sReturnPeriod, MatchScopeGstr2BVs3B);
+                clearAutoMatchesForPeriod(oConn, nCompanyRowId, sReturnPeriod, MatchScopeBookVsGstr2B, sGstin);
+                clearAutoMatchesForPeriod(oConn, nCompanyRowId, sReturnPeriod, MatchScopeGstr2BVs3B, sGstin);
             }
             else if (sSourceType == "GSTR3B")
             {
-                clearAutoMatchesForPeriod(oConn, nCompanyRowId, sReturnPeriod, MatchScopeGstr1Vs3B);
-                clearAutoMatchesForPeriod(oConn, nCompanyRowId, sReturnPeriod, MatchScopeGstr2BVs3B);
+                clearAutoMatchesForPeriod(oConn, nCompanyRowId, sReturnPeriod, MatchScopeGstr1Vs3B, sGstin);
+                clearAutoMatchesForPeriod(oConn, nCompanyRowId, sReturnPeriod, MatchScopeGstr2BVs3B, sGstin);
             }
             else if (sSourceType == "PURCHASE_BOOK")
             {
-                clearAutoMatchesForPeriod(oConn, nCompanyRowId, sReturnPeriod, MatchScopeBookVsGstr2B);
+                clearAutoMatchesForPeriod(oConn, nCompanyRowId, sReturnPeriod, MatchScopeBookVsGstr2B, sGstin);
             }
         }
 
         private static void clearAutoMatchesForPeriod(SqlConnection oConn, int nCompanyRowId,
-            string sReturnPeriod, string sMatchScope)
+            string sReturnPeriod, string sMatchScope, string sGstin = "")
         {
             using var oCmd = new SqlCommand(@"
                 DELETE FROM TBL_RECON_GST_MATCH
                 WHERE company2bus_acc = @nCompanyRowId
+                  AND (@sGstin = '' OR ISNULL(our_gstin, '') = @sGstin)
                   AND match_scope = @sMatchScope
                   AND return_period = @sReturnPeriod
                   AND ISNULL(match_type, '') <> 'MANUAL';", oConn);
             oCmd.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
+            oCmd.Parameters.AddWithValue("@sGstin", normaliseGstin(sGstin));
             oCmd.Parameters.AddWithValue("@sMatchScope", sMatchScope);
             oCmd.Parameters.AddWithValue("@sReturnPeriod", sReturnPeriod ?? "");
             oCmd.ExecuteNonQuery();
         }
 
         private static void clearAutoMatches(SqlConnection oConn, int nCompanyRowId, string sFromDate,
-            string sToDate, string sMatchScope)
+            string sToDate, string sMatchScope, string sGstin = "")
         {
             /* Remove rows whose book/portal document no longer exists. This can
                happen because the adapters replace book rows for the window;
@@ -3167,6 +3286,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                 DELETE m
                 FROM TBL_RECON_GST_MATCH m
                 WHERE m.company2bus_acc = @nCompanyRowId
+                  AND (@sGstin = '' OR ISNULL(m.our_gstin, '') = @sGstin)
                   AND m.match_scope = @sMatchScope
                   AND
                   (
@@ -3178,6 +3298,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                   );", oConn))
             {
                 oOrphan.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
+                oOrphan.Parameters.AddWithValue("@sGstin", normaliseGstin(sGstin));
                 oOrphan.Parameters.AddWithValue("@sMatchScope", sMatchScope);
                 oOrphan.ExecuteNonQuery();
             }
@@ -3185,11 +3306,13 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
             using var oCmd = new SqlCommand(@"
                 DELETE FROM TBL_RECON_GST_MATCH
                 WHERE company2bus_acc = @nCompanyRowId
+                  AND (@sGstin = '' OR ISNULL(our_gstin, '') = @sGstin)
                   AND match_scope = @sMatchScope
                   AND ISNULL(match_type, '') <> 'MANUAL'
                   AND return_period >= CONVERT(char(7), TRY_CONVERT(date, @sFromDate), 120)
                   AND return_period <= CONVERT(char(7), TRY_CONVERT(date, @sToDate), 120);", oConn);
             oCmd.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
+            oCmd.Parameters.AddWithValue("@sGstin", normaliseGstin(sGstin));
             oCmd.Parameters.AddWithValue("@sMatchScope", sMatchScope);
             oCmd.Parameters.AddWithValue("@sFromDate", sFromDate ?? "");
             oCmd.Parameters.AddWithValue("@sToDate", sToDate ?? "");
@@ -3212,7 +3335,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
             return readRows(oReader);
         }
 
-        private static List<Dictionary<string, object?>> getImportList(int nCompanyRowId, int nTop)
+        private static List<Dictionary<string, object?>> getImportList(int nCompanyRowId, int nTop, string? sGstin = null)
         {
             using var oConn = new SqlConnection(ReconConnectionString);
             oConn.Open();
@@ -3229,13 +3352,16 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
             using var oCmd = new SqlCommand($@"
                 SELECT TOP ({Math.Max(1, nTop)})
                     row_id AS ImportRowId, source_type AS SourceType, return_period AS ReturnPeriod,
+                    ISNULL(gstin, '') AS Gstin,
                     file_name AS FileName, status AS Status, total_rows AS TotalRows,
                     success_rows AS SuccessRows, error_rows AS ErrorRows,
                     CONVERT(VARCHAR(19), imported_on, 120) AS ImportedOn {sExtra}
                 FROM TBL_RECON_IMPORT
                 WHERE company2bus_acc = @nCompanyRowId AND recon_type = 'GST'
+                  AND (@sGstin = '' OR UPPER(ISNULL(gstin, '')) = @sGstin)
                 ORDER BY row_id DESC;", oConn);
             oCmd.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
+            oCmd.Parameters.AddWithValue("@sGstin", normaliseGstin(sGstin));
             using var oReader = oCmd.ExecuteReader();
             return readRows(oReader);
         }
@@ -3494,21 +3620,23 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
         }
 
         private static void addMatchFilterParameters(SqlCommand oCmd, int nCompanyRowId, string sReturnPeriod,
-            string sMatchStatus, string sActionStatus, string sMatchScope, string sExceptionType = "")
+            string sMatchStatus, string sActionStatus, string sMatchScope, string sExceptionType = "", string sGstin = "")
         {
             oCmd.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
             oCmd.Parameters.AddWithValue("@sMatchScope", string.IsNullOrWhiteSpace(sMatchScope) ? MatchScopeBookVsGstr1 : sMatchScope);
             oCmd.Parameters.AddWithValue("@sReturnPeriod", sReturnPeriod ?? "");
+            oCmd.Parameters.AddWithValue("@sGstin", normaliseGstin(sGstin));
             oCmd.Parameters.AddWithValue("@sMatchStatus", sMatchStatus ?? "");
             oCmd.Parameters.AddWithValue("@sActionStatus", sActionStatus ?? "");
             oCmd.Parameters.AddWithValue("@sExceptionType", sExceptionType ?? "");
         }
 
         private static void addExceptionQueueParameters(SqlCommand oCmd, int nCompanyRowId, string sReturnPeriod,
-            string sMatchScope, string sExceptionType, string sActionStatus, string sMatchStatus)
+            string sMatchScope, string sExceptionType, string sActionStatus, string sMatchStatus, string sGstin = "")
         {
             oCmd.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
             oCmd.Parameters.AddWithValue("@sReturnPeriod", sReturnPeriod ?? "");
+            oCmd.Parameters.AddWithValue("@sGstin", normaliseGstin(sGstin));
             oCmd.Parameters.AddWithValue("@sMatchScope", sMatchScope ?? "");
             oCmd.Parameters.AddWithValue("@sExceptionType", sExceptionType ?? "");
             oCmd.Parameters.AddWithValue("@sActionStatus", sActionStatus ?? "");

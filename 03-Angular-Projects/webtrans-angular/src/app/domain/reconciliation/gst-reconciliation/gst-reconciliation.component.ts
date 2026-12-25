@@ -32,6 +32,11 @@ export class GstReconciliationComponent implements OnInit {
   sSchemaVariant = '';
   sCompanyName = '';
   sCompanyGstin = '';
+  aGstinList: any[] = [];
+  sGstinPanelOpen = false;
+  sNewGstin = '';
+  sNewGstinLegalName = '';
+  sEmailProvider: any = {};
 
   // Filters
   sReturnPeriod = '';
@@ -160,6 +165,11 @@ export class GstReconciliationComponent implements OnInit {
   sVendorStatus = 'NOT_STARTED';
   sVendorNote = '';
   sVendorLastContact = '';
+  sVendorContactName = '';
+  sVendorEmailTo = '';
+  sVendorEmailCc = '';
+  lEmailBusy = false;
+  oEmailPreview: any = null;
 
   // Manual GSTR-3B entry
   a3BManualRows: any[] = [];
@@ -540,7 +550,7 @@ export class GstReconciliationComponent implements OnInit {
     this.oRestApiService.getPostApiResponse(
       sGbComponentId,
       'getGstReconPageData',
-      { CompanyRowId: this.getCompanyRowId() },
+      { CompanyRowId: this.getCompanyRowId(), Gstin: this.sOurGstin },
       true,
       (oApiResponse: any) => {
         if (oApiResponse?.Result !== 1) {
@@ -558,6 +568,12 @@ export class GstReconciliationComponent implements OnInit {
         oGbThis.sSchemaVariant = oPackets['SchemaVariant'] || '';
         oGbThis.sCompanyName = oPackets['CompanyName'] || '';
         oGbThis.sCompanyGstin = oPackets['CompanyGstin'] || '';
+        oGbThis.aGstinList = oGbThis.parseJson(oPackets['GstinList'], []);
+        oGbThis.sEmailProvider = oGbThis.parseJson(oPackets['EmailProvider'], {});
+        const sSelectedGstin = oPackets['SelectedGstin'] || oPackets['CompanyGstin'] || '';
+        if (sSelectedGstin) {
+          oGbThis.sOurGstin = sSelectedGstin;
+        }
         oGbThis.oProviderStatus = oGbThis.parseJson(oPackets['ProviderStatus'], {});
         if (!oGbThis.sOurGstin && oGbThis.sCompanyGstin) {
           oGbThis.sOurGstin = oGbThis.sCompanyGstin;
@@ -599,6 +615,55 @@ export class GstReconciliationComponent implements OnInit {
     this.nQueuePageNo = 1;
     if (this.sActiveTab === 'exceptions') this.loadExceptionQueue();
     if (this.sActiveTab === 'vendors') this.loadVendors();
+  }
+
+  onGstinChanged(): void {
+    this.clearImportPreview();
+    this.sPageNo = 1;
+    this.sPurchasePageNo = 1;
+    this.nQueuePageNo = 1;
+    this.oEmailPreview = null;
+    this.loadImports();
+    this.loadWorkbench();
+    this.loadPurchaseWorkbench();
+    this.loadGstr3BSummary();
+    this.loadDashboard();
+    this.loadPeriodStatus();
+    if (this.sActiveTab === 'exceptions') this.loadExceptionQueue();
+    if (this.sActiveTab === 'vendors') this.loadVendors();
+  }
+
+  addGstin(): void {
+    if (!this.sNewGstin || !this.sNewGstin.trim()) {
+      this.showError('Enter a GSTIN first.');
+      return;
+    }
+    this.clearMessages();
+    this.oRestApiService.getPostApiResponse(
+      sGbComponentId,
+      'saveGstReconGstin',
+      {
+        CompanyRowId: this.getCompanyRowId(),
+        Gstin: this.sNewGstin.trim().toUpperCase(),
+        LegalName: this.sNewGstinLegalName || '',
+        IsDefault: '1',
+      },
+      true,
+      (oApiResponse: any) => {
+        if (oApiResponse?.Result !== 1) {
+          oGbThis.showError(oApiResponse?.ErrorMsg || 'Unable to save GSTIN.');
+          return;
+        }
+        const oPackets = oApiResponse.DataOutPackets || {};
+        oGbThis.aGstinList = oGbThis.parseJson(oPackets['GstinList'], oGbThis.aGstinList);
+        oGbThis.sOurGstin = oPackets['Gstin'] || oGbThis.sNewGstin.trim().toUpperCase();
+        oGbThis.sNewGstin = '';
+        oGbThis.sNewGstinLegalName = '';
+        oGbThis.sGstinPanelOpen = false;
+        oGbThis.sStatusMsg = oPackets['StatusMsg'] || 'GSTIN saved.';
+        oGbThis.onGstinChanged();
+      },
+    );
   }
 
   setTab(sTab: string): void {
@@ -663,6 +728,7 @@ export class GstReconciliationComponent implements OnInit {
       {
         CompanyRowId: this.getCompanyRowId(),
         ReturnPeriod: this.sReturnPeriod,
+        Gstin: this.sOurGstin,
         MatchScope: 'BOOK_VS_GSTR1',
       },
       true,
@@ -688,6 +754,7 @@ export class GstReconciliationComponent implements OnInit {
       {
         CompanyRowId: this.getCompanyRowId(),
         ReturnPeriod: this.sReturnPeriod,
+        Gstin: this.sOurGstin,
         MatchScope: 'GSTR1_VS_3B',
       },
       true,
@@ -712,6 +779,7 @@ export class GstReconciliationComponent implements OnInit {
       {
         CompanyRowId: this.getCompanyRowId(),
         ReturnPeriod: this.sReturnPeriod,
+        Gstin: this.sOurGstin,
         MatchScope: 'GSTR2B_VS_3B',
       },
       true,
@@ -761,6 +829,7 @@ export class GstReconciliationComponent implements OnInit {
       {
         CompanyRowId: this.getCompanyRowId(),
         ReturnPeriod: this.sReturnPeriod,
+        Gstin: this.sOurGstin,
         MatchScope: 'BOOK_VS_GSTR2B',
       },
       true,
@@ -1061,7 +1130,7 @@ export class GstReconciliationComponent implements OnInit {
     this.oRestApiService.getPostApiResponse(
       sGbComponentId,
       'getGstReconImportList',
-      { CompanyRowId: this.getCompanyRowId() },
+      { CompanyRowId: this.getCompanyRowId(), Gstin: this.sOurGstin },
       false,
       (oApiResponse: any) => {
         if (oApiResponse?.Result === 1) {
@@ -1166,6 +1235,7 @@ export class GstReconciliationComponent implements OnInit {
       'getGstReconWorkbench',
       {
         CompanyRowId: this.getCompanyRowId(),
+        Gstin: this.sOurGstin,
         ReturnPeriod: this.sReturnPeriod,
         MatchStatus: this.sMatchStatus,
         ActionStatus: this.sActionStatus,
@@ -1192,6 +1262,7 @@ export class GstReconciliationComponent implements OnInit {
       'getGstReconGstr2BWorkbench',
       {
         CompanyRowId: this.getCompanyRowId(),
+        Gstin: this.sOurGstin,
         ReturnPeriod: this.sReturnPeriod,
         MatchScope: 'BOOK_VS_GSTR2B',
         MatchStatus: this.sPurchaseMatchStatus,
@@ -1219,6 +1290,7 @@ export class GstReconciliationComponent implements OnInit {
       'getGstReconGstr3BSummary',
       {
         CompanyRowId: this.getCompanyRowId(),
+        Gstin: this.sOurGstin,
         ReturnPeriod: this.sReturnPeriod,
       },
       false,
@@ -1238,6 +1310,7 @@ export class GstReconciliationComponent implements OnInit {
       'getGstReconDashboard',
       {
         CompanyRowId: this.getCompanyRowId(),
+        Gstin: this.sOurGstin,
         ReturnPeriod: this.sReturnPeriod,
       },
       false,
@@ -1431,6 +1504,7 @@ export class GstReconciliationComponent implements OnInit {
       'getGstReconExceptionQueue',
       {
         CompanyRowId: this.getCompanyRowId(),
+        Gstin: this.sOurGstin,
         ReturnPeriod: this.sReturnPeriod,
         MatchScope: this.sQueueScope,
         ExceptionType: this.sQueueExceptionType,
@@ -1689,6 +1763,94 @@ export class GstReconciliationComponent implements OnInit {
     this.sVendorStatus = oRow?.FollowupStatus || 'NOT_STARTED';
     this.sVendorNote = oRow?.FollowupNote || '';
     this.sVendorLastContact = oRow?.LastContactOn || '';
+    this.sVendorContactName = oRow?.ContactName || '';
+    this.sVendorEmailTo = oRow?.EmailTo || '';
+    this.sVendorEmailCc = oRow?.EmailCc || '';
+    this.oEmailPreview = null;
+  }
+
+  saveVendorContact(): void {
+    const aSelected = this.vendorGrid?.api?.getSelectedRows() || [];
+    const oRow: any = aSelected.length > 0 ? aSelected[0] : null;
+    if (!oRow) { this.showError('Select a supplier row first.'); return; }
+    if (!this.sVendorEmailTo || !this.sVendorEmailTo.trim()) { this.showError('Enter the supplier email address.'); return; }
+    this.clearMessages();
+    this.oRestApiService.getPostApiResponse(
+      sGbComponentId,
+      'saveGstReconVendorContact',
+      {
+        CompanyRowId: this.getCompanyRowId(),
+        Gstin: this.sOurGstin,
+        SupplierGstin: oRow.SupplierGstin || '',
+        SupplierName: oRow.SupplierName || '',
+        ContactName: this.sVendorContactName || '',
+        EmailTo: this.sVendorEmailTo || '',
+        EmailCc: this.sVendorEmailCc || '',
+      },
+      true,
+      (oApiResponse: any) => {
+        if (oApiResponse?.Result !== 1) { oGbThis.showError(oApiResponse?.ErrorMsg || 'Unable to save email contact.'); return; }
+        oGbThis.sStatusMsg = oApiResponse.DataOutPackets?.StatusMsg || 'Vendor email contact saved.';
+        oGbThis.loadVendors();
+      },
+    );
+  }
+
+  previewMissing2BEmail(): void {
+    const aSelected = this.vendorGrid?.api?.getSelectedRows() || [];
+    const oRow: any = aSelected.length > 0 ? aSelected[0] : null;
+    if (!oRow) { this.showError('Select a supplier row first.'); return; }
+    if (!this.sVendorEmailTo || !this.sVendorEmailTo.trim()) { this.showError('Enter the supplier email address.'); return; }
+    this.clearMessages();
+    this.lEmailBusy = true;
+    this.oRestApiService.getPostApiResponse(
+      sGbComponentId,
+      'previewGstReconMissing2BEmail',
+      {
+        CompanyRowId: this.getCompanyRowId(),
+        Gstin: this.sOurGstin,
+        ReturnPeriod: this.sReturnPeriod,
+        SupplierGstin: oRow.SupplierGstin || '',
+        EmailTo: this.sVendorEmailTo || '',
+        EmailCc: this.sVendorEmailCc || '',
+      },
+      false,
+      (oApiResponse: any) => {
+        oGbThis.lEmailBusy = false;
+        if (oApiResponse?.Result !== 1) { oGbThis.oEmailPreview = null; oGbThis.showError(oApiResponse?.ErrorMsg || 'Email preview failed.'); return; }
+        oGbThis.oEmailPreview = oApiResponse.DataOutPackets || {};
+        oGbThis.sStatusMsg = oGbThis.oEmailPreview.StatusMsg || 'Email preview ready.';
+      },
+    );
+  }
+
+  sendMissing2BEmail(): void {
+    const aSelected = this.vendorGrid?.api?.getSelectedRows() || [];
+    const oRow: any = aSelected.length > 0 ? aSelected[0] : null;
+    if (!oRow) { this.showError('Select a supplier row first.'); return; }
+    if (!this.oEmailPreview) { this.showError('Preview the email before sending.'); return; }
+    this.clearMessages();
+    this.lEmailBusy = true;
+    this.oRestApiService.getPostApiResponse(
+      sGbComponentId,
+      'sendGstReconMissing2BEmail',
+      {
+        CompanyRowId: this.getCompanyRowId(),
+        Gstin: this.sOurGstin,
+        ReturnPeriod: this.sReturnPeriod,
+        SupplierGstin: oRow.SupplierGstin || '',
+        EmailTo: this.sVendorEmailTo || '',
+        EmailCc: this.sVendorEmailCc || '',
+      },
+      true,
+      (oApiResponse: any) => {
+        oGbThis.lEmailBusy = false;
+        if (oApiResponse?.Result !== 1) { oGbThis.showError(oApiResponse?.ErrorMsg || 'Email send failed.'); return; }
+        oGbThis.sStatusMsg = oApiResponse.DataOutPackets?.StatusMsg || 'Email processed.';
+        oGbThis.oEmailPreview = null;
+        oGbThis.loadVendors();
+      },
+    );
   }
 
   saveVendorFollowup(): void {
@@ -2164,6 +2326,7 @@ export class GstReconciliationComponent implements OnInit {
       'exportGstReconWorkbench',
       {
         CompanyRowId: this.getCompanyRowId(),
+        Gstin: this.sOurGstin,
         ReturnPeriod: this.sReturnPeriod,
         MatchScope: sScope,
         MatchStatus: sMatchStatus,

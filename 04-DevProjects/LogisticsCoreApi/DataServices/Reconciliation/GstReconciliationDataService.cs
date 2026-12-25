@@ -81,6 +81,21 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                     case "getGstReconVendorSummary":
                         oApiOutputWrap = GstReconciliationDataAccess.getGstReconVendorSummary(oPackets, oPostData.CoreSessionData!);
                         break;
+                    case "saveGstReconGstin":
+                        oApiOutputWrap = GstReconciliationDataAccess.saveGstReconGstin(oPackets, oPostData.CoreSessionData!);
+                        break;
+                    case "saveGstReconVendorContact":
+                        oApiOutputWrap = GstReconciliationDataAccess.saveGstReconVendorContact(oPackets, oPostData.CoreSessionData!);
+                        break;
+                    case "getGstReconEmailProviderStatus":
+                        oApiOutputWrap = GstReconciliationDataAccess.getGstReconEmailProviderStatus(oPackets, oPostData.CoreSessionData!);
+                        break;
+                    case "previewGstReconMissing2BEmail":
+                        oApiOutputWrap = GstReconciliationDataAccess.previewGstReconMissing2BEmail(oPackets, oPostData.CoreSessionData!);
+                        break;
+                    case "sendGstReconMissing2BEmail":
+                        oApiOutputWrap = GstReconciliationDataAccess.sendGstReconMissing2BEmail(oPackets, oPostData.CoreSessionData!);
+                        break;
                     case "saveGstReconVendorFollowup":
                         oApiOutputWrap = GstReconciliationDataAccess.saveGstReconVendorFollowup(oPackets, oPostData.CoreSessionData!);
                         break;

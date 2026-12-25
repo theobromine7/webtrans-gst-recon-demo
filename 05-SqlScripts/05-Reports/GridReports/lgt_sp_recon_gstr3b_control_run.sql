@@ -7,6 +7,7 @@ CREATE OR ALTER PROCEDURE lgt_sp_recon_gstr3b_control_run
 (
     @nCompanyRowId   INT,
     @sReturnPeriod   VARCHAR(7),
+    @sOurGstin       VARCHAR(20) = '',
     @nLoginUserRowId INT = -1
 )
 AS
@@ -37,6 +38,7 @@ BEGIN
 
     DELETE FROM TBL_RECON_GST_MATCH
     WHERE company2bus_acc = @nCompanyRowId
+      AND (@sOurGstin = '' OR our_gstin = @sOurGstin)
       AND match_scope = 'GSTR1_VS_3B'
       AND return_period = @sReturnPeriod
       AND ISNULL(match_type, '') <> 'MANUAL';
@@ -67,12 +69,13 @@ BEGIN
             SUM(CASE WHEN section IN ('NIL') THEN ISNULL(taxable_value, 0) ELSE 0 END) AS nil_taxable
         FROM TBL_RECON_GST_DOC
         WHERE company2bus_acc = @nCompanyRowId
+          AND (@sOurGstin = '' OR our_gstin = @sOurGstin)
           AND return_type = 'GSTR1'
           AND return_period = @sReturnPeriod
     )
     INSERT INTO TBL_RECON_GST_MATCH
     (
-        row_id, company2bus_acc, match_scope, return_period, book_source,
+        row_id, company2bus_acc, our_gstin, match_scope, return_period, book_source,
         book_row_id, gst_doc2recon_gst_doc, section,
         book_value, return_value, book_tax, return_tax,
         difference_value, difference_tax, match_status, match_type, match_score,
@@ -81,6 +84,7 @@ BEGIN
     SELECT
         NEXT VALUE FOR seq_RECON_GST_MATCH,
         @nCompanyRowId,
+        @sOurGstin,
         'GSTR1_VS_3B',
         @sReturnPeriod,
         'GSTR1',
@@ -125,6 +129,7 @@ BEGIN
             END AS book_tax
     ) b
     WHERE s.company2bus_acc = @nCompanyRowId
+      AND (@sOurGstin = '' OR s.our_gstin = @sOurGstin)
       AND s.return_period = @sReturnPeriod;
 
     COMMIT TRANSACTION;
@@ -135,6 +140,7 @@ BEGIN
         SUM(CASE WHEN match_status IN ('UNDER_REPORTED_IN_3B', 'OVER_REPORTED_IN_3B') THEN 1 ELSE 0 END) AS DifferenceRows
     FROM TBL_RECON_GST_MATCH
     WHERE company2bus_acc = @nCompanyRowId
+      AND (@sOurGstin = '' OR our_gstin = @sOurGstin)
       AND match_scope = 'GSTR1_VS_3B'
       AND return_period = @sReturnPeriod;
 END

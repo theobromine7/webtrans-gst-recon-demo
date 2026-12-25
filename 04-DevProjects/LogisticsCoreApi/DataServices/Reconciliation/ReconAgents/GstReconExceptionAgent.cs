@@ -215,10 +215,11 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
         private const string TypeMissingInBooks = "MISSING_IN_BOOKS";
 
         public static ReconExceptionAgentSummary AnalyzePeriod(SqlConnection oConn, int nCompanyRowId,
-            string sReturnPeriod, string? sScope, int nLoginUserRowId)
+            string sReturnPeriod, string? sScope, int nLoginUserRowId, string? sGstin = null)
         {
             var oSummary = new ReconExceptionAgentSummary();
             if (string.IsNullOrWhiteSpace(sReturnPeriod)) return oSummary;
+            string sFilterGstin = string.IsNullOrWhiteSpace(sGstin) ? "" : sGstin.Trim().ToUpperInvariant();
 
             var oSettings = loadSettings(oConn, nCompanyRowId);
             var aPeriods = new List<string> { sReturnPeriod };
@@ -229,11 +230,11 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                 aPeriods.Add(dPeriod.AddMonths(1).ToString("yyyy-MM", CultureInfo.InvariantCulture));
             }
 
-            var aMatches = loadMatches(oConn, nCompanyRowId, sReturnPeriod, sScope);
+            var aMatches = loadMatches(oConn, nCompanyRowId, sReturnPeriod, sScope, sFilterGstin);
             if (aMatches.Count == 0) return oSummary;
 
-            var aBookDocs = loadBookDocs(oConn, nCompanyRowId, aPeriods);
-            var aPortalDocs = loadPortalDocs(oConn, nCompanyRowId, aPeriods);
+            var aBookDocs = loadBookDocs(oConn, nCompanyRowId, aPeriods, sFilterGstin);
+            var aPortalDocs = loadPortalDocs(oConn, nCompanyRowId, aPeriods, sFilterGstin);
             var oBookMap = aBookDocs.GroupBy(x => x.RowId).ToDictionary(g => g.Key, g => g.First());
             var oPortalMap = aPortalDocs.GroupBy(x => x.RowId).ToDictionary(g => g.Key, g => g.First());
             var oBookDupCounts = buildBookDupCounts(aBookDocs);
@@ -330,9 +331,11 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                     m.exception_analyzed_on = SYSUTCDATETIME()
                 FROM TBL_RECON_GST_MATCH m
                 INNER JOIN #AgentGstDecisions d ON d.RowId = m.row_id
-                WHERE m.company2bus_acc = @nCompanyRowId;", oConn, oTransaction))
+                WHERE m.company2bus_acc = @nCompanyRowId
+                  AND (@sGstin = '' OR ISNULL(m.our_gstin, '') = @sGstin);", oConn, oTransaction))
             {
                 oUpdate.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
+                oUpdate.Parameters.AddWithValue("@sGstin", sFilterGstin);
                 oUpdate.ExecuteNonQuery();
             }
 
@@ -932,7 +935,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
             return oSettings;
         }
 
-        private static List<AgentGstMatch> loadMatches(SqlConnection oConn, int nCompanyRowId, string sReturnPeriod, string? sScope)
+        private static List<AgentGstMatch> loadMatches(SqlConnection oConn, int nCompanyRowId, string sReturnPeriod, string? sScope, string? sGstin = null)
         {
             var aRows = new List<AgentGstMatch>();
             using var oCmd = new SqlCommand(@"
@@ -943,12 +946,14 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                 FROM TBL_RECON_GST_MATCH
                 WHERE company2bus_acc = @nCompanyRowId
                   AND return_period = @sReturnPeriod
+                  AND (@sGstin = '' OR ISNULL(our_gstin, '') = @sGstin)
                   AND (@sScope = '' OR match_scope = @sScope)
                   AND match_scope IN ('BOOK_VS_GSTR1', 'BOOK_VS_GSTR2B', 'GSTR1_VS_3B', 'GSTR2B_VS_3B')
                 ORDER BY row_id;", oConn);
             oCmd.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
             oCmd.Parameters.AddWithValue("@sReturnPeriod", sReturnPeriod);
             oCmd.Parameters.AddWithValue("@sScope", sScope ?? "");
+            oCmd.Parameters.AddWithValue("@sGstin", string.IsNullOrWhiteSpace(sGstin) ? "" : sGstin.Trim().ToUpperInvariant());
             using var oReader = oCmd.ExecuteReader();
             while (oReader.Read())
             {
@@ -979,7 +984,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
             return aRows;
         }
 
-        private static List<AgentGstBookDoc> loadBookDocs(SqlConnection oConn, int nCompanyRowId, List<string> aPeriods)
+        private static List<AgentGstBookDoc> loadBookDocs(SqlConnection oConn, int nCompanyRowId, List<string> aPeriods, string? sGstin = null)
         {
             var aRows = new List<AgentGstBookDoc>();
             using var oCmd = new SqlCommand(@"
@@ -990,8 +995,10 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                        ISNULL(invoice_value, 0), ISNULL(reverse_charge, 0), ISNULL(period, '')
                 FROM TBL_RECON_BOOK_DOC
                 WHERE company2bus_acc = @nCompanyRowId
+                  AND (@sGstin = '' OR UPPER(ISNULL(gstin, '')) = @sGstin)
                   AND period IN (@sPeriod0, @sPeriod1, @sPeriod2);", oConn);
             oCmd.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
+            oCmd.Parameters.AddWithValue("@sGstin", string.IsNullOrWhiteSpace(sGstin) ? "" : sGstin.Trim().ToUpperInvariant());
             addPeriodParameters(oCmd, aPeriods);
             using var oReader = oCmd.ExecuteReader();
             while (oReader.Read())
@@ -1016,7 +1023,7 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
             return aRows;
         }
 
-        private static List<AgentGstPortalDoc> loadPortalDocs(SqlConnection oConn, int nCompanyRowId, List<string> aPeriods)
+        private static List<AgentGstPortalDoc> loadPortalDocs(SqlConnection oConn, int nCompanyRowId, List<string> aPeriods, string? sGstin = null)
         {
             var aRows = new List<AgentGstPortalDoc>();
             using var oCmd = new SqlCommand(@"
@@ -1028,8 +1035,10 @@ namespace LogisticsCoreApi.DataServices.Reconciliation
                        itc_available, ISNULL(itc_eligibility, ''), ISNULL(return_period, '')
                 FROM TBL_RECON_GST_DOC
                 WHERE company2bus_acc = @nCompanyRowId
+                  AND (@sGstin = '' OR UPPER(ISNULL(our_gstin, '')) = @sGstin)
                   AND return_period IN (@sPeriod0, @sPeriod1, @sPeriod2);", oConn);
             oCmd.Parameters.AddWithValue("@nCompanyRowId", nCompanyRowId);
+            oCmd.Parameters.AddWithValue("@sGstin", string.IsNullOrWhiteSpace(sGstin) ? "" : sGstin.Trim().ToUpperInvariant());
             addPeriodParameters(oCmd, aPeriods);
             using var oReader = oCmd.ExecuteReader();
             while (oReader.Read())
